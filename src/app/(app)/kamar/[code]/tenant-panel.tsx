@@ -1,0 +1,176 @@
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { formatDate, rupiah } from "@/lib/format";
+import { formatWhatsapp } from "@/lib/phone";
+import type { RoomRow } from "@/lib/rooms";
+
+const DOC_LABEL: Record<string, string> = {
+  ktp_tenant: "KTP penghuni",
+  ktp_husband: "KTP suami",
+  marriage_book: "Buku nikah",
+  other: "Dokumen lain",
+};
+
+type Tenancy = {
+  id: string;
+  status: "active" | "booked";
+  occupant_type: "single" | "married_couple";
+  husband_name: string | null;
+  start_date: string;
+  monthly_rate: number;
+  intro_rate: number | null;
+  intro_months: number;
+  deposit_amount: number;
+  tenant: {
+    id: string;
+    full_name: string;
+    whatsapp: string;
+    occupation: string | null;
+    emergency_contact_name: string | null;
+    emergency_contact_phone: string | null;
+  };
+};
+
+export async function TenantPanel({ room }: { room: RoomRow }) {
+  if (room.status === "keluarga" || room.status === "perbaikan") {
+    return (
+      <Shell>
+        <p className="text-sm text-stone-600">
+          {room.status === "keluarga" ? "Dipakai keluarga, tidak disewakan." : "Sedang perbaikan, belum bisa disewa."}
+        </p>
+      </Shell>
+    );
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("tenancies")
+    .select(
+      "id, status, occupant_type, husband_name, start_date, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
+    )
+    .eq("room_id", room.id)
+    .in("status", ["active", "booked"])
+    .order("start_date")
+    .limit(1)
+    .maybeSingle();
+  const tenancy = data as unknown as Tenancy | null;
+
+  if (!tenancy) {
+    return (
+      <Shell>
+        <p className="text-sm text-stone-600">Kamar kosong dan siap disewakan.</p>
+        <Link
+          href={`/kamar/${room.code}/penghuni-baru`}
+          className="mt-4 inline-flex rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-800"
+        >
+          Tambah penghuni
+        </Link>
+      </Shell>
+    );
+  }
+
+  const t = tenancy.tenant;
+  const couple = tenancy.occupant_type === "married_couple";
+
+  return (
+    <Shell>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-display text-2xl font-semibold text-stone-900">{t.full_name}</p>
+          <p className="mt-0.5 text-sm text-stone-600">
+            {couple ? `Pasutri, suami: ${tenancy.husband_name}` : "Putri (single)"}
+            {t.occupation && `. ${t.occupation}`}
+          </p>
+        </div>
+        <a
+          href={`https://wa.me/${t.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#1f7a4d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#186640]"
+        >
+          WhatsApp {formatWhatsapp(t.whatsapp)}
+        </a>
+      </div>
+
+      <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        <Row label={tenancy.status === "booked" ? "Mulai masuk" : "Masuk sejak"} value={formatDate(tenancy.start_date)} />
+        <Row label="Jatuh tempo" value={`Setiap tanggal ${Number(tenancy.start_date.slice(8, 10))}`} />
+        <Row label="Sewa per bulan" value={rupiah(tenancy.monthly_rate)} />
+        {tenancy.intro_rate && (
+          <Row label="Harga promo" value={`${rupiah(tenancy.intro_rate)} untuk ${tenancy.intro_months} bulan pertama`} />
+        )}
+        <Row label="Deposit" value={rupiah(tenancy.deposit_amount)} />
+        {t.emergency_contact_name && (
+          <Row
+            label="Kontak darurat"
+            value={t.emergency_contact_name + (t.emergency_contact_phone ? `, ${formatWhatsapp(t.emergency_contact_phone)}` : "")}
+          />
+        )}
+      </dl>
+
+      <Documents tenantId={t.id} />
+    </Shell>
+  );
+}
+
+// Owner only: short-lived links to the private photos.
+async function Documents({ tenantId }: { tenantId: string }) {
+  const user = await getCurrentUser();
+  if (user.profile?.role !== "owner") return null;
+
+  const supabase = await createClient();
+  const { data: docs } = await supabase
+    .from("tenant_documents")
+    .select("id, doc_type, storage_path, verified_at")
+    .eq("tenant_id", tenantId)
+    .order("uploaded_at");
+  if (!docs?.length) return null;
+
+  const { data: signed } = await supabase.storage
+    .from("tenant-docs")
+    .createSignedUrls(docs.map((d) => d.storage_path), 300);
+
+  return (
+    <div className="mt-6 border-t border-stone-200 pt-4">
+      <h3 className="text-sm font-semibold text-stone-700">Dokumen</h3>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {docs.map((d, i) => {
+          const url = signed?.[i]?.signedUrl;
+          return (
+            <li key={d.id}>
+              {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1.5 text-sm text-stone-800 ring-1 ring-stone-200 hover:bg-white">
+                  {DOC_LABEL[d.doc_type] ?? d.doc_type}
+                  {d.verified_at && <span className="text-emerald-700">✓</span>}
+                </a>
+              ) : (
+                <span className="text-sm text-stone-500">{DOC_LABEL[d.doc_type]}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-stone-500">Tautan foto berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>
+    </div>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+      <h2 className="mb-3 text-lg">Penghuni</h2>
+      {children}
+    </section>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4 border-b border-stone-100 pb-2 sm:block sm:border-0 sm:pb-0">
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="font-medium text-stone-900 sm:mt-0.5">{value}</dd>
+    </div>
+  );
+}

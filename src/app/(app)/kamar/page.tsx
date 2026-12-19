@@ -43,7 +43,7 @@ export default async function RoomsPage() {
       )}
 
       <p className="text-sm text-stone-500">
-        Menambah penghuni, DP dan deposit hadir di tahap 3.
+        Ketuk kamar kosong untuk menambah penghuni. Pembayaran dan pengingat WhatsApp hadir di tahap 4.
       </p>
     </div>
   );

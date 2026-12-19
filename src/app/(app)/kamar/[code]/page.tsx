@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, rupiah } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 import { getRoom, STATUS_LABEL, STATUS_STYLE } from "@/lib/rooms";
 import { RoomForm } from "./room-form";
+import { TenantPanel } from "./tenant-panel";
 
 export const metadata = { title: "Detail kamar · Aqlan Residence" };
 
@@ -40,22 +41,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
         <Info label="Sewa pasutri" value={rupiah(settings?.rate_couple)} />
       </dl>
 
-      <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Penghuni</h2>
-        {room.tenant_name ? (
-          <p className="mt-2 text-sm text-stone-700">
-            <span className="font-medium">{room.tenant_name}</span>
-            {room.occupant_type === "married_couple" ? " · pasutri" : " · single"}
-            {room.end_date && <> · keluar {formatDate(room.end_date)}</>}
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-stone-500">
-            {room.status === "keluarga" ? "Dipakai keluarga, tidak disewakan." : "Belum ada penghuni."}
-            {room.next_booking_start && <> Dipesan mulai {formatDate(room.next_booking_start)}.</>}
-          </p>
-        )}
-        <p className="mt-3 text-xs text-stone-400">Tambah penghuni, DP dan deposit hadir di tahap 3.</p>
-      </section>
+      <TenantPanel room={room} />
 
       <RoomForm
         code={room.code}
