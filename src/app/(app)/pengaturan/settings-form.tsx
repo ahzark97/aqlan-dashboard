@@ -8,6 +8,11 @@ export type SettingsValues = {
   bankAccountNumber: string;
   bankAccountHolder: string;
   alertEmails: string[];
+  rateSingle: number;
+  rateCouple: number;
+  bookingDp: number;
+  deposit: number;
+  guestFee: number;
 };
 
 const initialState: SettingsState = { ok: false, error: null };
@@ -20,6 +25,20 @@ export function SettingsForm({ values, canEdit }: { values: SettingsValues; canE
 
   return (
     <form action={formAction} className="space-y-6">
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <legend className="px-1 text-sm font-semibold text-stone-800">Harga</legend>
+        <p className="text-xs text-stone-500">
+          Harga standar untuk penghuni baru. Penghuni lama tetap dengan harga yang disepakati saat masuk.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <MoneyField name="rate_single" label="Sewa single / bulan" value={values.rateSingle} />
+          <MoneyField name="rate_couple" label="Sewa pasutri / bulan" value={values.rateCouple} />
+          <MoneyField name="booking_dp_amount" label="DP booking" value={values.bookingDp} />
+          <MoneyField name="security_deposit_amount" label="Deposit (dikembalikan saat keluar)" value={values.deposit} />
+          <MoneyField name="guest_fee_per_night" label="Biaya tamu / malam" value={values.guestFee} />
+        </div>
+      </fieldset>
+
       <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
         <legend className="px-1 text-sm font-semibold text-stone-800">Rekening untuk transfer sewa</legend>
         <p className="text-xs text-stone-500">
@@ -98,5 +117,26 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor: string; c
       </label>
       {children}
     </div>
+  );
+}
+
+function MoneyField({ name, label, value }: { name: string; label: string; value: number }) {
+  return (
+    <Field label={label} htmlFor={name}>
+      <div className="relative">
+        <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-stone-500">
+          Rp
+        </span>
+        <input
+          id={name}
+          name={name}
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          defaultValue={value.toLocaleString("id-ID")}
+          className={inputClass + " pl-10"}
+        />
+      </div>
+    </Field>
   );
 }

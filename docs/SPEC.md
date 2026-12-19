@@ -115,7 +115,7 @@ Per calendar month, counting money when it actually came in or went out:
 
 ## 10. Build slices
 1. **Login.** Email + password, invite-only, sign-up off (built: Slice 1). Email codes and "forgot password" come with the email slice, because new free Supabase projects cannot customise auth emails without custom SMTP.
-2. **Data Kamar.** Room grid, room info, settings (prices, bank account).
+2. **Data Kamar.** Room grid, room info, settings (prices, bank account) (built: Slice 2, with the Aqlan brand look: teal, gold, cream, logo).
 3. **Penghuni and move-in.**
    - Tenant data and documents.
    - Booking (creates month-1 rent and the deposit invoice), recording the DP.
@@ -127,6 +127,7 @@ Per calendar month, counting money when it actually came in or went out:
 7. **Fasilitas & Inventaris.**
 8. **Laporan Keuangan.**
 9. **Daily email alerts.** Needs the domain and a Resend account.
+10. **English / Indonesian switch** (owner asked for it later). Interface text is Indonesian until then.
 
 Slices 1–5 replace your current notebook and WhatsApp-group routine. Slices 6–9 add what you don't track yet.
 

@@ -18,13 +18,20 @@ function isActive(pathname: string, href: string) {
 }
 
 // Phones: one scrollable row of tabs under the header. Computers: a sidebar.
+// The active item depends on the URL, which for pages like /kamar/2-5 is only
+// known at request time, so the layout shows <MenuList pathname={null} />
+// (no highlight) inside <Suspense> until <Nav /> streams in.
 export function Nav() {
   const pathname = usePathname();
+  return <MenuList pathname={pathname} />;
+}
+
+export function MenuList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Menu utama">
       <ul className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:overflow-visible md:p-0">
         {MENU.map((item) => {
-          const active = isActive(pathname, item.href);
+          const active = pathname !== null && isActive(pathname, item.href);
           return (
             <li key={item.href} className="shrink-0">
               <Link

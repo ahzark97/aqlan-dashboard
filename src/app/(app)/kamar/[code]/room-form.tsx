@@ -1,0 +1,106 @@
+"use client";
+
+import { useActionState } from "react";
+import { updateRoom, type RoomFormState } from "./actions";
+
+type Values = {
+  availability: "rentable" | "maintenance" | "family_use";
+  hasCoupleBed: boolean;
+  notes: string;
+};
+
+const initialState: RoomFormState = { ok: false, error: null };
+
+const OPTIONS: { value: Values["availability"]; label: string; hint: string }[] = [
+  { value: "rentable", label: "Disewakan", hint: "Normal. Status kosong / terisi mengikuti data penghuni." },
+  { value: "maintenance", label: "Sedang perbaikan", hint: "Sementara tidak bisa disewa." },
+  { value: "family_use", label: "Dipakai keluarga", hint: "Tidak disewakan dan tidak dihitung di okupansi." },
+];
+
+export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant: boolean; values: Values }) {
+  const [state, formAction, pending] = useActionState(updateRoom.bind(null, code), initialState);
+
+  return (
+    <form action={formAction} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+      <h2 className="text-lg font-semibold">Ubah data kamar</h2>
+
+      <fieldset disabled={pending} className="space-y-2">
+        <legend className="mb-1 text-sm font-medium text-stone-700">Status kamar</legend>
+        {OPTIONS.map((opt) => {
+          const locked = hasTenant && opt.value !== "rentable";
+          return (
+            <label
+              key={opt.value}
+              className={
+                "flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 has-checked:border-emerald-600 has-checked:bg-emerald-50 " +
+                (locked ? "cursor-not-allowed opacity-50" : "")
+              }
+            >
+              <input
+                type="radio"
+                name="availability"
+                value={opt.value}
+                defaultChecked={values.availability === opt.value}
+                disabled={locked}
+                className="mt-0.5 accent-emerald-700"
+              />
+              <span>
+                <span className="block text-sm font-medium text-stone-800">{opt.label}</span>
+                <span className="block text-xs text-stone-500">{opt.hint}</span>
+              </span>
+            </label>
+          );
+        })}
+        {hasTenant && (
+          <p className="text-xs text-stone-500">Kamar ini sedang ditempati, jadi statusnya tidak bisa diubah.</p>
+        )}
+      </fieldset>
+
+      <label className="flex items-center gap-3 text-sm text-stone-800">
+        <input
+          type="checkbox"
+          name="has_couple_bed"
+          defaultChecked={values.hasCoupleBed}
+          disabled={pending}
+          className="h-4 w-4 accent-emerald-700"
+        />
+        Ranjang pasutri (200×160)
+      </label>
+
+      <div className="space-y-1.5">
+        <label htmlFor="notes" className="block text-sm font-medium text-stone-700">
+          Catatan
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows={3}
+          maxLength={500}
+          defaultValue={values.notes}
+          disabled={pending}
+          placeholder="mis. AC baru diservis, jendela menghadap jalan"
+          className="block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+        />
+      </div>
+
+      {state.error && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {state.error}
+        </p>
+      )}
+      {state.ok && !pending && (
+        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          Data kamar tersimpan.
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+      >
+        {pending ? "Menyimpan…" : "Simpan"}
+      </button>
+    </form>
+  );
+}

@@ -10,7 +10,9 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("property_settings")
-    .select("bank_name, bank_account_number, bank_account_holder, alert_emails")
+    .select(
+      "bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
+    )
     .maybeSingle();
 
   const canEdit = user.profile?.role === "owner";
@@ -28,6 +30,11 @@ export default async function SettingsPage() {
           bankAccountNumber: data?.bank_account_number ?? "",
           bankAccountHolder: data?.bank_account_holder ?? "",
           alertEmails: data?.alert_emails ?? [],
+          rateSingle: data?.rate_single ?? 2100000,
+          rateCouple: data?.rate_couple ?? 2400000,
+          bookingDp: data?.booking_dp_amount ?? 700000,
+          deposit: data?.security_deposit_amount ?? 500000,
+          guestFee: data?.guest_fee_per_night ?? 70000,
         }}
       />
     </div>

@@ -1,0 +1,28 @@
+// Money is stored as whole rupiah (bigint) in the database.
+const rupiahFormat = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+export function rupiah(amount: number | null | undefined): string {
+  return amount == null ? "—" : rupiahFormat.format(amount);
+}
+
+// "Rp 2.100.000" / "2,1jt" / "2100000" typed by a person -> 2100000.
+// Only digits count; anything else (Rp, dots, spaces) is ignored.
+export function parseRupiah(input: FormDataEntryValue | null): number | null {
+  const digits = String(input ?? "").replace(/\D/g, "");
+  if (!digits) return null;
+  const value = Number(digits);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}

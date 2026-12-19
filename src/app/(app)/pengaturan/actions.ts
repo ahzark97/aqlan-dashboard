@@ -3,10 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { parseRupiah } from "@/lib/format";
 
 export type SettingsState = { ok: boolean; error: string | null };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Price fields: [form name, label, smallest allowed, largest allowed]
+const PRICES = [
+  ["rate_single", "Sewa single", 100_000, 50_000_000],
+  ["rate_couple", "Sewa pasutri", 100_000, 50_000_000],
+  ["booking_dp_amount", "DP booking", 0, 50_000_000],
+  ["security_deposit_amount", "Deposit", 0, 50_000_000],
+  ["guest_fee_per_night", "Biaya tamu per malam", 0, 5_000_000],
+] as const;
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   // Re-check the session and role here; never trust the page that called us.
@@ -31,6 +41,14 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   const badEmail = emails.find((e) => !EMAIL.test(e));
   if (badEmail) return { ok: false, error: `Alamat email tidak valid: ${badEmail}` };
 
+  const prices: Record<string, number> = {};
+  for (const [name, label, min, max] of PRICES) {
+    const value = parseRupiah(formData.get(name));
+    if (value == null) return { ok: false, error: `${label} belum diisi.` };
+    if (value < min || value > max) return { ok: false, error: `${label} tidak masuk akal: ${value}.` };
+    prices[name] = value;
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("property_settings")
@@ -39,6 +57,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_number: accountNumber || null,
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
+      ...prices,
       updated_at: new Date().toISOString(),
     })
     .eq("id", true)

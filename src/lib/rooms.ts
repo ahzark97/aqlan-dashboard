@@ -1,0 +1,59 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+
+// One row of the room_overview view (see 0001_init.sql). Status is worked out
+// in the database: family use / maintenance first, then active tenant, then booking.
+export type RoomStatus = "kosong" | "terisi" | "dipesan" | "keluarga" | "perbaikan";
+
+export type RoomRow = {
+  id: string;
+  code: string;
+  floor: number;
+  has_couple_bed: boolean;
+  blocked_reason: "family_use" | "maintenance" | null;
+  notes: string | null;
+  tenancy_id: string | null;
+  occupant_type: "single" | "married_couple" | null;
+  tenant_name: string | null;
+  end_date: string | null;
+  next_booking_start: string | null;
+  status: RoomStatus;
+};
+
+export const STATUS_LABEL: Record<RoomStatus, string> = {
+  kosong: "Kosong",
+  terisi: "Terisi",
+  dipesan: "Dipesan",
+  keluarga: "Keluarga",
+  perbaikan: "Perbaikan",
+};
+
+export const STATUS_STYLE: Record<RoomStatus, string> = {
+  kosong: "bg-white text-emerald-800 ring-1 ring-inset ring-emerald-300",
+  terisi: "bg-emerald-700 text-white",
+  dipesan: "bg-gold-100 text-gold-700 ring-1 ring-inset ring-gold-200",
+  keluarga: "bg-stone-200 text-stone-600",
+  perbaikan: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200",
+};
+
+const COLUMNS =
+  "id, code, floor, has_couple_bed, blocked_reason, notes, tenancy_id, occupant_type, tenant_name, end_date, next_booking_start, status";
+
+export async function listRooms(): Promise<{ rooms: RoomRow[]; error: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("room_overview").select(COLUMNS).order("code");
+  return { rooms: (data ?? []) as RoomRow[], error: Boolean(error) };
+}
+
+export async function getRoom(code: string): Promise<RoomRow | null> {
+  if (!/^[0-9]-[0-9]+$/.test(code)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("room_overview").select(COLUMNS).eq("code", code).maybeSingle();
+  return (data as RoomRow | null) ?? null;
+}
+
+// Rooms that can be rented (not family use). Maintenance rooms still count:
+// they are rentable stock that is temporarily out.
+export function rentableCount(rooms: RoomRow[]): number {
+  return rooms.filter((r) => r.blocked_reason !== "family_use").length;
+}
