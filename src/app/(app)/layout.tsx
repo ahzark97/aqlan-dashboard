@@ -6,49 +6,50 @@ import { AccountGate, UserBadge } from "./account";
 
 function PageSkeleton() {
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="Memuat">
-      <div className="h-7 w-48 animate-pulse rounded bg-stone-200" />
-      <div className="h-24 animate-pulse rounded-2xl bg-stone-200" />
-      <div className="h-24 animate-pulse rounded-2xl bg-stone-200" />
+    <div className="space-y-4" aria-busy="true" aria-label="Memuat">
+      <div className="h-8 w-52 animate-pulse rounded-lg bg-stone-200" />
+      <div className="h-36 animate-pulse rounded-3xl bg-stone-200/70" />
+      <div className="h-24 animate-pulse rounded-2xl bg-stone-200/70" />
     </div>
   );
 }
 
-// The header and menu are static and load instantly. Everything that reads
-// the login session streams in behind <Suspense> (required by Cache Components).
+// Teal brand rail: a sticky header on phones, a full-height sidebar on computers.
+// The menu and logo load instantly; anything that reads the login session
+// streams in behind <Suspense> (required by Cache Components).
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/95 backdrop-blur md:static">
-        <div className="flex items-center justify-between px-4 py-3">
-          <Link href="/" aria-label="Aqlan Residence, ke Dashboard">
-            <Logo />
+    <div className="flex min-h-full flex-1 flex-col md:flex-row">
+      <aside className="sticky top-0 z-20 bg-emerald-800 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:pb-8 md:pt-7">
+          <Link href="/" aria-label="Aqlan Residence, ke Dashboard" className="rounded-xl">
+            <Logo tone="light" />
           </Link>
-          <Suspense fallback={<div className="h-8 w-16" />}>
+          <div className="md:hidden">
+            <Suspense fallback={<div className="h-8 w-24" />}>
+              <UserBadge />
+            </Suspense>
+          </div>
+        </div>
+        <div className="md:flex-1 md:px-3">
+          <Suspense fallback={<MenuList pathname={null} />}>
+            <Nav />
+          </Suspense>
+        </div>
+        <div className="hidden border-t border-white/10 px-4 py-4 md:block">
+          <Suspense fallback={<div className="h-8" />}>
             <UserBadge />
           </Suspense>
         </div>
-        <div className="md:hidden">
-          <Suspense fallback={<MenuList pathname={null} />}>
-            <Nav />
+      </aside>
+
+      <main className="w-full min-w-0 flex-1 px-4 py-6 md:px-10 md:py-10">
+        <div className="mx-auto max-w-5xl">
+          <Suspense fallback={<PageSkeleton />}>
+            <AccountGate>{children}</AccountGate>
           </Suspense>
         </div>
-      </header>
-
-      <div className="flex flex-1">
-        <aside className="hidden w-56 shrink-0 border-r border-stone-200 bg-stone-100/60 p-3 md:block">
-          <Suspense fallback={<MenuList pathname={null} />}>
-            <Nav />
-          </Suspense>
-        </aside>
-        <main className="w-full min-w-0 flex-1 px-4 py-6 md:px-8">
-          <div className="mx-auto max-w-4xl">
-            <Suspense fallback={<PageSkeleton />}>
-              <AccountGate>{children}</AccountGate>
-            </Suspense>
-          </div>
-        </main>
-      </div>
+      </main>
     </div>
   );
 }

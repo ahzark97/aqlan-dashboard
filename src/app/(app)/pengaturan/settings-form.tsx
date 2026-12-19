@@ -18,15 +18,15 @@ export type SettingsValues = {
 const initialState: SettingsState = { ok: false, error: null };
 
 const inputClass =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:bg-stone-100";
+  "block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:bg-stone-100";
 
 export function SettingsForm({ values, canEdit }: { values: SettingsValues; canEdit: boolean }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
 
   return (
     <form action={formAction} className="space-y-6">
-      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-stone-800">Harga</legend>
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+        <legend className="px-1 font-display text-lg font-semibold text-stone-900">Harga</legend>
         <p className="text-xs text-stone-500">
           Harga standar untuk penghuni baru. Penghuni lama tetap dengan harga yang disepakati saat masuk.
         </p>
@@ -39,8 +39,8 @@ export function SettingsForm({ values, canEdit }: { values: SettingsValues; canE
         </div>
       </fieldset>
 
-      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-stone-800">Rekening untuk transfer sewa</legend>
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+        <legend className="px-1 font-display text-lg font-semibold text-stone-900">Rekening untuk transfer sewa</legend>
         <p className="text-xs text-stone-500">
           Muncul di pesan pengingat dan konfirmasi WhatsApp. Hanya bisa dilihat oleh akun pengelola.
         </p>
@@ -67,8 +67,8 @@ export function SettingsForm({ values, canEdit }: { values: SettingsValues; canE
         </Field>
       </fieldset>
 
-      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-stone-800">Email peringatan harian</legend>
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+        <legend className="px-1 font-display text-lg font-semibold text-stone-900">Email peringatan harian</legend>
         <p className="text-xs text-stone-500">
           Setiap pagi, daftar penghuni yang telat bayar lebih dari 3 hari dikirim ke alamat ini.
           Pisahkan dengan koma. Fitur email aktif di tahap 9.
@@ -100,7 +100,7 @@ export function SettingsForm({ values, canEdit }: { values: SettingsValues; canE
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+          className="w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
         >
           {pending ? "Menyimpan…" : "Simpan"}
         </button>

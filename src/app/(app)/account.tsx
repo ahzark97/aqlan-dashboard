@@ -7,7 +7,7 @@ export function LogoutButton() {
     <form action={logout}>
       <button
         type="submit"
-        className="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-200/60 hover:text-stone-900"
+        className="rounded-full px-3 py-1.5 text-sm font-medium text-emerald-100/80 ring-1 ring-white/15 hover:bg-white/10 hover:text-white"
       >
         Keluar
       </button>
@@ -15,13 +15,20 @@ export function LogoutButton() {
   );
 }
 
-// Name + logout in the header. Reads the session, so it sits behind <Suspense>.
+// Name + logout, shown on teal (mobile header, bottom of the desktop sidebar).
+// Reads the session, so it sits behind <Suspense>.
 export async function UserBadge() {
   const user = await getCurrentUser();
   const name = user.profile?.fullName ?? user.email ?? "Pengguna";
   return (
-    <div className="flex items-center gap-2">
-      <span className="hidden max-w-40 truncate text-sm text-stone-600 sm:inline">{name}</span>
+    <div className="flex min-w-0 items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-emerald-950"
+      >
+        {name.trim().charAt(0).toUpperCase()}
+      </span>
+      <span className="hidden min-w-0 flex-1 truncate text-sm font-medium text-cream md:block">{name}</span>
       <LogoutButton />
     </div>
   );

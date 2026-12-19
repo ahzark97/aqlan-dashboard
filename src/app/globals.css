@@ -1,46 +1,50 @@
 @import "tailwindcss";
 
 /*
- * Aqlan brand: deep teal, warm gold, cream paper (from the logo and listing).
+ * Aqlan brand: deep teal structure, gold accent, light warm paper.
  * The app was written with Tailwind's "emerald" (accent) and "stone" (neutrals)
  * names; they are remapped here so every page follows the brand at once.
  */
 @theme {
-  --color-emerald-50: #eef5f4;
-  --color-emerald-100: #d6e8e6;
-  --color-emerald-200: #adcfcc;
-  --color-emerald-300: #7fb0ad;
-  --color-emerald-400: #4f8d8b;
-  --color-emerald-500: #2c6f70;
-  --color-emerald-600: #175b5e;
+  --color-emerald-50: #edf5f4;
+  --color-emerald-100: #d3e7e5;
+  --color-emerald-200: #a9cfcb;
+  --color-emerald-300: #79b0ab;
+  --color-emerald-400: #4a8f8b;
+  --color-emerald-500: #2a7171;
+  --color-emerald-600: #175c5f;
   --color-emerald-700: #0e4b50;
-  --color-emerald-800: #0b3d41;
-  --color-emerald-900: #082f32;
-  --color-emerald-950: #041d1f;
+  --color-emerald-800: #0b3e42;
+  --color-emerald-900: #083236;
+  --color-emerald-950: #052225;
 
-  --color-stone-50: #f6f0e5;
-  --color-stone-100: #efe7d8;
-  --color-stone-200: #e5dac5;
-  --color-stone-300: #d2c5ac;
-  --color-stone-400: #a39883;
-  --color-stone-500: #786f60;
-  --color-stone-600: #5a584e;
-  --color-stone-700: #404641;
-  --color-stone-800: #283533;
-  --color-stone-900: #12292a;
+  --color-stone-50: #faf8f3;
+  --color-stone-100: #f3efe6;
+  --color-stone-200: #e8e2d5;
+  --color-stone-300: #d4ccbb;
+  --color-stone-400: #a29a8a;
+  --color-stone-500: #736e63;
+  --color-stone-600: #57574f;
+  --color-stone-700: #3d4541;
+  --color-stone-800: #253331;
+  --color-stone-900: #13282a;
   --color-stone-950: #0a1b1c;
 
   --color-gold-50: #fbf4e7;
-  --color-gold-100: #f4e4c6;
-  --color-gold-200: #e8c98f;
+  --color-gold-100: #f5e5c7;
+  --color-gold-200: #ebcd95;
+  --color-gold-300: #e0b56b;
   --color-gold-400: #d6a24f;
   --color-gold-500: #c8923a;
   --color-gold-600: #a9772b;
   --color-gold-700: #865c22;
+
+  --color-cream: #f6f0e5;
 }
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
@@ -51,9 +55,34 @@
 
 @layer base {
   h1,
-  h2 {
-    font-family: var(--font-serif);
-    color: var(--color-emerald-800);
-    letter-spacing: -0.01em;
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--color-stone-900);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-weight: 700;
+  }
+  h2,
+  h3 {
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

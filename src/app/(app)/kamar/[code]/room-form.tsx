@@ -21,7 +21,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
   const [state, formAction, pending] = useActionState(updateRoom.bind(null, code), initialState);
 
   return (
-    <form action={formAction} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+    <form action={formAction} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Ubah data kamar</h2>
 
       <fieldset disabled={pending} className="space-y-2">
@@ -79,7 +79,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
           defaultValue={values.notes}
           disabled={pending}
           placeholder="mis. AC baru diservis, jendela menghadap jalan"
-          className="block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+          className="block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
         />
       </div>
 
@@ -97,7 +97,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+        className="w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Menyimpan…" : "Simpan"}
       </button>

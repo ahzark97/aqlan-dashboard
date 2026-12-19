@@ -25,7 +25,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
           ← Semua kamar
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold">Kamar {room.code}</h1>
+          <h1 className="text-3xl sm:text-4xl">Kamar {room.code}</h1>
           <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_STYLE[room.status]}>
             {STATUS_LABEL[room.status]}
           </span>
@@ -40,7 +40,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
         <Info label="Sewa pasutri" value={rupiah(settings?.rate_couple)} />
       </dl>
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-5">
+      <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
         <h2 className="text-lg font-semibold">Penghuni</h2>
         {room.tenant_name ? (
           <p className="mt-2 text-sm text-stone-700">
@@ -72,9 +72,9 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-3">
+    <div className="rounded-2xl border border-stone-200 bg-white p-4">
       <dt className="text-xs font-medium text-stone-500">{label}</dt>
-      <dd className="mt-1 text-sm font-semibold text-stone-800">{value}</dd>
+      <dd className="mt-1 font-display text-base font-semibold tabular text-stone-900">{value}</dd>
     </div>
   );
 }

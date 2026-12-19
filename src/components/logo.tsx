@@ -26,26 +26,31 @@ export function LogoMark({ className = "h-9 w-9", inverted = false }: { classNam
   );
 }
 
-export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
+// tone "dark" = teal text for light backgrounds; "light" = cream text for teal backgrounds.
+export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?: "dark" | "light" }) {
   const large = size === "lg";
+  const light = tone === "light";
   return (
-    <span className={"inline-flex items-center " + (large ? "gap-3" : "gap-2.5")}>
-      <LogoMark className={large ? "h-14 w-14" : "h-9 w-9"} />
+    <span className={"inline-flex items-center " + (large ? "gap-3.5" : "gap-2.5")}>
+      <LogoMark className={large ? "h-14 w-14" : "h-9 w-9"} inverted={light} />
       <span className="leading-none">
         <span
           className={
-            "block font-serif font-bold text-emerald-700 " + (large ? "text-4xl" : "text-[1.35rem]")
+            "block font-serif font-bold " +
+            (light ? "text-cream " : "text-emerald-700 ") +
+            (large ? "text-[2.6rem]" : "text-[1.4rem]")
           }
         >
           Aqlan
         </span>
         <span
           className={
-            "mt-1 block font-medium uppercase text-emerald-700 " +
-            (large ? "text-[11px] tracking-[0.28em]" : "text-[9px] tracking-[0.24em]")
+            "mt-1 block font-medium tracking-[0.22em] " +
+            (light ? "text-gold-300 " : "text-emerald-700 ") +
+            (large ? "text-[11px]" : "text-[9px]")
           }
         >
-          Kost · Sumur Batu
+          KOST · SUMUR BATU
         </span>
       </span>
     </span>

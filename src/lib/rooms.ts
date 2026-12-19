@@ -29,9 +29,9 @@ export const STATUS_LABEL: Record<RoomStatus, string> = {
 };
 
 export const STATUS_STYLE: Record<RoomStatus, string> = {
-  kosong: "bg-white text-emerald-800 ring-1 ring-inset ring-emerald-300",
-  terisi: "bg-emerald-700 text-white",
-  dipesan: "bg-gold-100 text-gold-700 ring-1 ring-inset ring-gold-200",
+  kosong: "bg-white text-emerald-800 ring-1 ring-inset ring-stone-300",
+  terisi: "bg-emerald-700 text-cream",
+  dipesan: "bg-gold-100 text-gold-700 ring-1 ring-inset ring-gold-300",
   keluarga: "bg-stone-200 text-stone-600",
   perbaikan: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200",
 };

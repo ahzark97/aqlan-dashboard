@@ -17,7 +17,7 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-// Phones: one scrollable row of tabs under the header. Computers: a sidebar.
+// Phones: one scrollable row of tabs in the teal header. Computers: the teal sidebar.
 // The active item depends on the URL, which for pages like /kamar/2-5 is only
 // known at request time, so the layout shows <MenuList pathname={null} />
 // (no highlight) inside <Suspense> until <Nav /> streams in.
@@ -29,7 +29,7 @@ export function Nav() {
 export function MenuList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Menu utama">
-      <ul className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:overflow-visible md:p-0">
+      <ul className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:flex-col md:gap-0.5 md:overflow-visible md:p-0">
         {MENU.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
           return (
@@ -38,12 +38,18 @@ export function MenuList({ pathname }: { pathname: string | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium " +
+                  "flex items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors md:rounded-xl md:px-3 md:py-2.5 " +
                   (active
-                    ? "bg-emerald-700 text-white"
-                    : "text-stone-600 hover:bg-stone-200/60 hover:text-stone-900")
+                    ? "bg-cream text-emerald-900"
+                    : "text-emerald-100/80 hover:bg-white/10 hover:text-white")
                 }
               >
+                <span
+                  aria-hidden="true"
+                  className={
+                    "hidden h-1.5 w-1.5 rounded-full md:block " + (active ? "bg-gold-500" : "bg-emerald-100/25")
+                  }
+                />
                 {item.label}
               </Link>
             </li>

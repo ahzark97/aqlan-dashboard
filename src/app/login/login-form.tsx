@@ -23,7 +23,7 @@ export function LoginForm() {
           autoComplete="email"
           required
           defaultValue={state.email}
-          className="block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+          className="block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
         />
       </div>
 
@@ -38,7 +38,7 @@ export function LoginForm() {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 pr-20 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+            className="block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 pr-20 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
           />
           <button
             type="button"
@@ -60,7 +60,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
+        className="w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60"
       >
         {pending ? "Masuk…" : "Masuk"}
       </button>

@@ -62,11 +62,11 @@ export async function SetupChecklist() {
     <section
       aria-labelledby="setup-title"
       className={
-        "rounded-2xl border p-4 " +
-        (urgent ? "border-amber-300 bg-amber-50" : "border-stone-200 bg-white")
+        "rounded-3xl border p-5 " +
+        (urgent ? "border-gold-200 bg-gold-50" : "border-stone-200 bg-white")
       }
     >
-      <h2 id="setup-title" className="font-semibold text-amber-900">
+      <h2 id="setup-title" className="text-lg text-gold-700">
         Lengkapi pengaturan
       </h2>
       <ul className="mt-3 space-y-2">
@@ -74,7 +74,7 @@ export async function SetupChecklist() {
           <li key={item.label}>
             <Link
               href={item.href}
-              className="flex items-start justify-between gap-3 rounded-xl bg-white/70 px-3 py-2.5 hover:bg-white"
+              className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-gold-100 transition-colors hover:ring-gold-300"
             >
               <span>
                 <span className="block text-sm font-medium text-stone-900">

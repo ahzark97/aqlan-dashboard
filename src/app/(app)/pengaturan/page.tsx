@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 
 export const metadata = { title: "Pengaturan · Aqlan Residence" };
@@ -18,11 +19,11 @@ export default async function SettingsPage() {
   const canEdit = user.profile?.role === "owner";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Pengaturan</h1>
-        {!canEdit && <p className="mt-1 text-sm text-stone-500">Hanya pemilik yang bisa mengubah.</p>}
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        title="Pengaturan"
+        subtitle={canEdit ? "Harga, rekening dan email peringatan." : "Hanya pemilik yang bisa mengubah."}
+      />
       <SettingsForm
         canEdit={canEdit}
         values={{
