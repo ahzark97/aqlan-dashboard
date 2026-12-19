@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+
+type Item = { done: boolean; label: string; hint: string; href: string; later?: boolean };
+
+// Yellow "finish setup" card at the top of the dashboard. It stays until the
+// owner has entered the bank account and alert emails. Bill amounts are a
+// softer reminder: the owner will know them after the first month.
+export async function SetupChecklist() {
+  const supabase = await createClient();
+  const [{ data: settings, error }, { count: billsMissingDueDay }] = await Promise.all([
+    supabase
+      .from("property_settings")
+      .select("bank_name, bank_account_number, bank_account_holder, alert_emails")
+      .maybeSingle(),
+    supabase
+      .from("recurring_bills")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true)
+      .is("due_day", null),
+  ]);
+
+  if (error || !settings) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <p className="font-semibold">Database belum siap</p>
+        <p className="mt-1">
+          Tabel pengaturan tidak terbaca. Pastikan file migrasi di folder{" "}
+          <code>supabase/migrations</code> sudah dijalankan (lihat docs/SETUP.md).
+        </p>
+      </div>
+    );
+  }
+
+  const items: Item[] = [
+    {
+      done: Boolean(settings.bank_name && settings.bank_account_number && settings.bank_account_holder),
+      label: "Isi rekening bank",
+      hint: "Dipakai di pesan pengingat dan konfirmasi WhatsApp.",
+      href: "/pengaturan",
+    },
+    {
+      done: (settings.alert_emails ?? []).length > 0,
+      label: "Isi email untuk peringatan harian",
+      hint: "Email Anda dan Ayah, untuk daftar penghuni yang telat bayar.",
+      href: "/pengaturan",
+    },
+    {
+      done: (billsMissingDueDay ?? 0) === 0,
+      label: "Isi nominal & jatuh tempo bill bulanan",
+      hint: "Setelah satu bulan berjalan: listrik, IndiHome, PAM, gaji penjaga.",
+      href: "/bill",
+      later: true,
+    },
+  ];
+
+  const open = items.filter((i) => !i.done);
+  if (open.length === 0) return null;
+  const urgent = open.some((i) => !i.later);
+
+  return (
+    <section
+      aria-labelledby="setup-title"
+      className={
+        "rounded-2xl border p-4 " +
+        (urgent ? "border-amber-300 bg-amber-50" : "border-stone-200 bg-white")
+      }
+    >
+      <h2 id="setup-title" className="font-semibold text-amber-900">
+        Lengkapi pengaturan
+      </h2>
+      <ul className="mt-3 space-y-2">
+        {open.map((item) => (
+          <li key={item.label}>
+            <Link
+              href={item.href}
+              className="flex items-start justify-between gap-3 rounded-xl bg-white/70 px-3 py-2.5 hover:bg-white"
+            >
+              <span>
+                <span className="block text-sm font-medium text-stone-900">
+                  {item.label}
+                  {item.later && (
+                    <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-normal text-stone-500">
+                      nanti
+                    </span>
+                  )}
+                </span>
+                <span className="block text-xs text-stone-500">{item.hint}</span>
+              </span>
+              <span aria-hidden className="pt-0.5 text-stone-400">
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

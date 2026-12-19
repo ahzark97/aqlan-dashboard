@@ -1,0 +1,74 @@
+# Setup guide — Aqlan Residence (Slice 1)
+
+Follow these steps once. Total time: about 20 minutes. Nothing here costs money.
+
+## 1. Create the Supabase project (free)
+1. Go to <https://supabase.com/dashboard> and sign in.
+2. **New project**:
+   - Name: `aqlan-residence`
+   - Region: **Southeast Asia (Singapore)**, the closest to Jakarta
+   - Plan: Free
+3. Choose a strong database password and save it in your password manager. The app itself doesn't need it.
+
+## 2. Create the database tables
+1. In the project, open **SQL Editor**, then **New query**.
+2. Run these three files from `supabase/migrations/` one at a time, in this order:
+   1. `0001_init.sql`
+   2. `0002_seed_rooms.sql`
+   3. `0003_bills_inventory_reports.sql`
+
+   For each one: open the file, copy everything, paste it into the editor, and press **Run**. Each should say "Success".
+3. Open **Advisors → Security Advisor** and check there are no red (error) items.
+
+## 3. Lock down sign-in
+1. **Authentication → Sign In / Providers**:
+   - Turn **off** "Allow new users to sign up". This is important: otherwise anyone could create an account.
+   - Keep **Email** enabled.
+2. **Authentication → Users → Add user → Create new user**, done twice: once for you and once for your dad.
+   - Enter the email and a strong password. Each person can change theirs later.
+   - Tick **Auto Confirm User**, so no confirmation email is needed.
+3. Copy each new user's **UID** from the Users list.
+
+## 4. Give both accounts access
+In the **SQL Editor**, run this with the two UIDs and your dad's name filled in:
+
+```sql
+insert into public.profiles (id, full_name, role) values
+  ('PASTE-YOUR-UID-HERE', 'Ahza Fam', 'owner'),
+  ('PASTE-DAD-UID-HERE',  'NAMA AYAH', 'owner');
+```
+
+An account with no row here can log in, but sees only "Akun belum diaktifkan" and can read no data.
+
+## 5. Run the app on your computer
+1. Copy `.env.example` to a new file called `.env.local`.
+2. Fill in the two values from Supabase **Connect** (or **Project Settings → API Keys**):
+   - the Project URL
+   - the **publishable** key, which starts with `sb_publishable_`
+
+   **Never** use the secret key (`sb_secret_…`); the app refuses to start with it.
+3. In a terminal in this folder:
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+4. Open <http://localhost:3000>, log in, then go to **Pengaturan** and enter the bank account details.
+
+## 6. Put it online (later, when you're ready)
+Planned host: **Netlify free** (allows business use). Domain: **aqlanresidence.com** (yearly, about USD 12).
+
+1. Put the code on GitHub (private repository).
+2. In Netlify: **Add new site → Import from GitHub**, and set the same two environment variables there.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to the live address.
+
+I'll walk you through this step when we get there.
+
+## Notes
+- **Why passwords and not email codes?** New free Supabase projects can't customise login emails without their own email service. Email login codes and "forgot password" will come with the email-alert slice, which sets up that service. Until then, a forgotten password is reset by the other owner in **Authentication → Users**.
+- Login attempts are rate-limited by Supabase.
+- The 13 rooms, standard facilities and the four monthly bills are already created by the migrations.

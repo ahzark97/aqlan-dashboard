@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Light theme only for now: the app is used in bright rooms on phones. */
+:root {
+  color-scheme: light;
+}

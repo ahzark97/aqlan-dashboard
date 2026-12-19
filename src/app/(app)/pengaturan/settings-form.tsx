@@ -1,0 +1,102 @@
+"use client";
+
+import { useActionState } from "react";
+import { saveSettings, type SettingsState } from "./actions";
+
+export type SettingsValues = {
+  bankName: string;
+  bankAccountNumber: string;
+  bankAccountHolder: string;
+  alertEmails: string[];
+};
+
+const initialState: SettingsState = { ok: false, error: null };
+
+const inputClass =
+  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:bg-stone-100";
+
+export function SettingsForm({ values, canEdit }: { values: SettingsValues; canEdit: boolean }) {
+  const [state, formAction, pending] = useActionState(saveSettings, initialState);
+
+  return (
+    <form action={formAction} className="space-y-6">
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <legend className="px-1 text-sm font-semibold text-stone-800">Rekening untuk transfer sewa</legend>
+        <p className="text-xs text-stone-500">
+          Muncul di pesan pengingat dan konfirmasi WhatsApp. Hanya bisa dilihat oleh akun pengelola.
+        </p>
+        <Field label="Nama bank" htmlFor="bank_name">
+          <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder="mis. BCA" className={inputClass} />
+        </Field>
+        <Field label="Nomor rekening" htmlFor="bank_account_number">
+          <input
+            id="bank_account_number"
+            name="bank_account_number"
+            inputMode="numeric"
+            autoComplete="off"
+            defaultValue={values.bankAccountNumber}
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Atas nama" htmlFor="bank_account_holder">
+          <input
+            id="bank_account_holder"
+            name="bank_account_holder"
+            defaultValue={values.bankAccountHolder}
+            className={inputClass}
+          />
+        </Field>
+      </fieldset>
+
+      <fieldset disabled={!canEdit || pending} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <legend className="px-1 text-sm font-semibold text-stone-800">Email peringatan harian</legend>
+        <p className="text-xs text-stone-500">
+          Setiap pagi, daftar penghuni yang telat bayar lebih dari 3 hari dikirim ke alamat ini.
+          Pisahkan dengan koma. Fitur email aktif di tahap 9.
+        </p>
+        <Field label="Alamat email" htmlFor="alert_emails">
+          <textarea
+            id="alert_emails"
+            name="alert_emails"
+            rows={2}
+            defaultValue={values.alertEmails.join(", ")}
+            placeholder="anda@email.com, ayah@email.com"
+            className={inputClass}
+          />
+        </Field>
+      </fieldset>
+
+      {state.error && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {state.error}
+        </p>
+      )}
+      {state.ok && !pending && (
+        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          Pengaturan tersimpan.
+        </p>
+      )}
+
+      {canEdit && (
+        <button
+          type="submit"
+          disabled={pending}
+          className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+        >
+          {pending ? "Menyimpan…" : "Simpan"}
+        </button>
+      )}
+    </form>
+  );
+}
+
+function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-stone-700">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
