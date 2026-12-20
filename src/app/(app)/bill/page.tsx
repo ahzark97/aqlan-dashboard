@@ -89,12 +89,12 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       <SummaryStrip
         heading={
           <nav aria-label={t("Pilih bulan", "Choose month")} className="flex w-full items-center justify-between gap-2">
-            <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} aria-label={t("Bulan sebelumnya", "Previous month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+            <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} aria-label={t("Bulan sebelumnya", "Previous month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100">
               ‹
             </Link>
-            <h2 className="text-lg text-cream">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
+            <h2 className="text-lg">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
             {month < thisMonth ? (
-              <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} aria-label={t("Bulan berikutnya", "Next month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+              <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} aria-label={t("Bulan berikutnya", "Next month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100">
                 ›
               </Link>
             ) : (
@@ -165,7 +165,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       <AddBill month={month} today={today} />
 
       {isOwner && (
-        <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+        <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
           <h2 className="text-lg">{t("Tagihan rutin", "Recurring bills")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(

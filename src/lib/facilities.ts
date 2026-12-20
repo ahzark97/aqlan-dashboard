@@ -12,10 +12,10 @@ export const CONDITION_LABEL: Record<Condition, string> = {
 
 // Text colour + dot colour, used with StatusText-like markup.
 export const CONDITION_TONE: Record<Condition, { text: string; dot: string; chip: string }> = {
-  tersedia: { text: "text-emerald-700", dot: "bg-emerald-600", chip: "bg-emerald-700 text-cream" },
-  perlu_perbaikan: { text: "text-gold-700", dot: "bg-gold-500", chip: "bg-gold-500 text-white" },
-  perlu_penggantian: { text: "text-gold-700", dot: "bg-gold-600", chip: "bg-gold-700 text-white" },
-  rusak: { text: "text-red-700", dot: "bg-red-600", chip: "bg-red-700 text-white" },
+  tersedia: { text: "text-emerald-700", dot: "bg-emerald-600", chip: "bg-brand text-cream" },
+  perlu_perbaikan: { text: "text-gold-700", dot: "bg-gold-500", chip: "bg-gold-500 text-on-gold" },
+  perlu_penggantian: { text: "text-gold-700", dot: "bg-gold-600", chip: "bg-brass-deep text-snow" },
+  rusak: { text: "text-red-700", dot: "bg-red-600", chip: "bg-danger text-snow" },
 };
 
 export const EVENT_LABEL: Record<EventType, string> = {

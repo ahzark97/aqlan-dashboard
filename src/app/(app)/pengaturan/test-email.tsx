@@ -13,7 +13,7 @@ export function TestEmailButton({ ready }: { ready: boolean }) {
         type="button"
         disabled={pending || !ready}
         onClick={() => startTransition(() => action())}
-        className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60"
+        className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60"
       >
         {pending ? t("Mengirim…", "Sending…") : t("Kirim email tes sekarang", "Send a test email now")}
       </button>

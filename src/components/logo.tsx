@@ -59,7 +59,7 @@ export function Logo({
         <span
           className={
             "mt-1 block font-semibold " +
-            (light ? "text-gold-300 " : "text-emerald-700 ") +
+            (light ? "text-brass-light " : "text-emerald-700 ") +
             (large ? "text-sm" : "text-[11px]")
           }
         >

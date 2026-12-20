@@ -1,11 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Aqlan brand: deep teal structure, gold accent, light warm paper.
- * The app was written with Tailwind's "emerald" (accent) and "stone" (neutrals)
- * names; they are remapped here so every page follows the brand at once.
+ * Kosmik colours. The app is written with Tailwind's "stone" (neutrals),
+ * "emerald" (teal) and "gold" names; they are remapped here, once for the
+ * light theme and once for the dark theme, so every page follows at once.
+ * Named roles that look the same on any background:
+ *   brand      button fill (with text-cream)    chrome  sidebar / login
+ *   danger     destructive button (text-snow)   tile    picture background
+ *   snow       always white (overlays on chrome)
+ * Dark theme: follows the phone (prefers-color-scheme) unless the person
+ * picked light or dark, which sets data-theme on <html> (see theme-switch).
  */
 @theme {
+  --color-stone-50: #f4f4f2;
+  --color-stone-100: #ebebe8;
+  --color-stone-200: #e0e0dc;
+  --color-stone-300: #cbcbc5;
+  --color-stone-400: #9c9d97;
+  --color-stone-500: #6e706b;
+  --color-stone-600: #575a56;
+  --color-stone-700: #3d4240;
+  --color-stone-800: #272d2c;
+  --color-stone-900: #171d1c;
+  --color-stone-950: #0c1110;
   --color-emerald-50: #edf5f4;
   --color-emerald-100: #d3e7e5;
   --color-emerald-200: #a9cfcb;
@@ -17,39 +34,146 @@
   --color-emerald-800: #0b3e42;
   --color-emerald-900: #083236;
   --color-emerald-950: #052225;
-
-  --color-stone-50: #faf8f3;
-  --color-stone-100: #f3efe6;
-  --color-stone-200: #e8e2d5;
-  --color-stone-300: #d4ccbb;
-  --color-stone-400: #a29a8a;
-  --color-stone-500: #736e63;
-  --color-stone-600: #57574f;
-  --color-stone-700: #3d4541;
-  --color-stone-800: #253331;
-  --color-stone-900: #13282a;
-  --color-stone-950: #0a1b1c;
-
-  --color-gold-50: #fbf4e7;
-  --color-gold-100: #f5e5c7;
-  --color-gold-200: #ebcd95;
-  --color-gold-300: #e0b56b;
-  --color-gold-400: #d6a24f;
-  --color-gold-500: #c8923a;
-  --color-gold-600: #a9772b;
-  --color-gold-700: #865c22;
-
+  --color-gold-50: #faf5ea;
+  --color-gold-100: #f2e6cc;
+  --color-gold-200: #e6cf9e;
+  --color-gold-300: #d9b673;
+  --color-gold-400: #c9a258;
+  --color-gold-500: #b88a3a;
+  --color-gold-600: #9c742d;
+  --color-gold-700: #7d5c22;
+  --color-white: #ffffff;
+  --color-brand: #0e4b50;
+  --color-brand-hover: #0b3e42;
+  --color-chrome: #0b3e42;
+  --color-chrome-deep: #083236;
+  --color-danger: #a83228;
+  --color-danger-hover: #8f2a21;
+  --color-tile: #efeeea;
+  --color-brass: #a3864f;
   --color-cream: #f6f0e5;
+  --color-snow: #ffffff;
+  --color-chrome-ink: #d3e7e5;
+  --color-brass-light: #e0b56b;
+  --color-brass-deep: #865c22;
+  --color-on-gold: #041a1c;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-stone-50: #0d1413;
+    --color-stone-100: #141d1c;
+    --color-stone-200: #233030;
+    --color-stone-300: #34413f;
+    --color-stone-400: #5d6966;
+    --color-stone-500: #8a9592;
+    --color-stone-600: #a2ada9;
+    --color-stone-700: #bcc5c2;
+    --color-stone-800: #d3dad8;
+    --color-stone-900: #e7ecea;
+    --color-stone-950: #f3f6f5;
+    --color-emerald-50: #10211f;
+    --color-emerald-100: #15302d;
+    --color-emerald-200: #1f423f;
+    --color-emerald-300: #2e5c57;
+    --color-emerald-400: #3f7f78;
+    --color-emerald-500: #4f9c93;
+    --color-emerald-600: #5fb3aa;
+    --color-emerald-700: #74c6bc;
+    --color-emerald-800: #8fd4cb;
+    --color-emerald-900: #b0e2dc;
+    --color-emerald-950: #d4f1ed;
+    --color-gold-50: #231c10;
+    --color-gold-100: #2f2617;
+    --color-gold-200: #4a3a1e;
+    --color-gold-300: #6b5427;
+    --color-gold-400: #a2803f;
+    --color-gold-500: #c8a05a;
+    --color-gold-600: #d6b06c;
+    --color-gold-700: #e3c287;
+    --color-red-50: #2a1513;
+    --color-red-100: #3b1a17;
+    --color-red-200: #5c2822;
+    --color-red-300: #7d362d;
+    --color-red-400: #b5544a;
+    --color-red-500: #d9675a;
+    --color-red-600: #ec8273;
+    --color-red-700: #f29a8c;
+    --color-red-800: #f6b2a6;
+    --color-red-900: #f9c8bf;
+    --color-white: #162120;
+    --color-brand: #1f7a73;
+    --color-brand-hover: #268a82;
+    --color-chrome: #09110f;
+    --color-chrome-deep: #060c0b;
+    --color-danger: #b23b30;
+    --color-danger-hover: #c24a3e;
+    --color-tile: #1b2726;
+    --color-brass: #c4a265;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-stone-50: #0d1413;
+      --color-stone-100: #141d1c;
+      --color-stone-200: #233030;
+      --color-stone-300: #34413f;
+      --color-stone-400: #5d6966;
+      --color-stone-500: #8a9592;
+      --color-stone-600: #a2ada9;
+      --color-stone-700: #bcc5c2;
+      --color-stone-800: #d3dad8;
+      --color-stone-900: #e7ecea;
+      --color-stone-950: #f3f6f5;
+      --color-emerald-50: #10211f;
+      --color-emerald-100: #15302d;
+      --color-emerald-200: #1f423f;
+      --color-emerald-300: #2e5c57;
+      --color-emerald-400: #3f7f78;
+      --color-emerald-500: #4f9c93;
+      --color-emerald-600: #5fb3aa;
+      --color-emerald-700: #74c6bc;
+      --color-emerald-800: #8fd4cb;
+      --color-emerald-900: #b0e2dc;
+      --color-emerald-950: #d4f1ed;
+      --color-gold-50: #231c10;
+      --color-gold-100: #2f2617;
+      --color-gold-200: #4a3a1e;
+      --color-gold-300: #6b5427;
+      --color-gold-400: #a2803f;
+      --color-gold-500: #c8a05a;
+      --color-gold-600: #d6b06c;
+      --color-gold-700: #e3c287;
+      --color-red-50: #2a1513;
+      --color-red-100: #3b1a17;
+      --color-red-200: #5c2822;
+      --color-red-300: #7d362d;
+      --color-red-400: #b5544a;
+      --color-red-500: #d9675a;
+      --color-red-600: #ec8273;
+      --color-red-700: #f29a8c;
+      --color-red-800: #f6b2a6;
+      --color-red-900: #f9c8bf;
+      --color-white: #162120;
+      --color-brand: #1f7a73;
+      --color-brand-hover: #268a82;
+      --color-chrome: #09110f;
+      --color-chrome-deep: #060c0b;
+      --color-danger: #b23b30;
+      --color-danger-hover: #c24a3e;
+      --color-tile: #1b2726;
+      --color-brass: #c4a265;
+    }
+  }
 }
 
 @theme inline {
   --font-sans: var(--font-rh-text), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-rh-display), var(--font-rh-text), ui-sans-serif, sans-serif;
-}
-
-/* Light theme only for now: the app is used in bright rooms on phones. */
-:root {
-  color-scheme: light;
 }
 
 @layer base {
@@ -62,7 +186,7 @@
     text-wrap: balance;
   }
   h1 {
-    font-weight: 800;
+    font-weight: 700;
   }
   h2,
   h3 {

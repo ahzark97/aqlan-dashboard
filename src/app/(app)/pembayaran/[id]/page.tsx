@@ -84,7 +84,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       </div>
 
       {justSaved && (
-        <div role="status" className="space-y-3 rounded-3xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
+        <div role="status" className="space-y-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
           <p className="font-semibold text-emerald-900">
             {tr(`Pembayaran ${rupiah(Number(justSaved.amount))} tercatat.`, `Payment of ${rupiah(Number(justSaved.amount))} recorded.`)}{" "}
             {inv.status === "paid"
@@ -95,17 +95,17 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             <CopyButton
               label={tr("Salin pesan untuk grup", "Copy message for the group")}
               text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue)}
-              className="inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover"
             />
             <a
               href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue))}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
+              className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
             >
               {tr("Buka WhatsApp", "Open WhatsApp")}
             </a>
-            <Link href="/pembayaran" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+            <Link href="/pembayaran" className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
               {tr("Kembali ke tagihan", "Back to bills")}
             </Link>
           </div>
@@ -121,8 +121,8 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       <div className="space-y-3">
         <SummaryStrip
           heading={
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-100">
-              <span className={"font-semibold " + (inv.status_label === "Terlambat" ? "text-red-200" : "text-cream")}>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
+              <span className={"font-semibold " + (inv.status_label === "Terlambat" ? "text-red-700" : "text-stone-900")}>
                 {word(inv.status_label, lang)}
                 {inv.days_late > 0 && tr(` ${inv.days_late} hari`, ` ${inv.days_late} day${inv.days_late === 1 ? "" : "s"}`)}
               </span>
@@ -146,7 +146,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       </div>
 
       {open && (
-        <section className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+        <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
           <div>
             <h2 className="text-lg">{tr("Tandai lunas", "Mark paid")}</h2>
             <p className="mt-1 text-sm text-stone-600">
@@ -160,7 +160,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
-      <section className="space-y-3 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+      <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
         <h2 className="text-lg">{tr("Pembayaran", "Payments")}</h2>
         {!payments?.length ? (
           <p className="text-sm text-stone-600">{tr("Belum ada pembayaran untuk tagihan ini.", "No payments for this bill yet.")}</p>

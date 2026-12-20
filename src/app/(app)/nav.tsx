@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeSwitch } from "@/components/theme-switch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -46,10 +47,10 @@ export function MenuList({ pathname }: { pathname: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className={
                   "flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors " +
-                  (active ? "bg-cream text-emerald-900" : "text-emerald-100/80 hover:bg-white/10 hover:text-white")
+                  (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >
-                <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (active ? "bg-gold-500" : "bg-emerald-100/25")} />
+                <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (active ? "bg-gold-500" : "bg-chrome-ink/25")} />
                 {t(item.label[0], item.label[1])}
               </Link>
             </li>
@@ -88,7 +89,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-30 bg-emerald-950/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
       )}
       <nav aria-label={t("Menu utama", "Main menu")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
         {open && (
@@ -112,9 +113,13 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 );
               })}
             </ul>
+            <div className="mt-1 flex items-center justify-between gap-3 border-t border-stone-200 px-4 pb-1 pt-3">
+              <span className="text-sm text-stone-600">{t("Tampilan", "Appearance")}</span>
+              <ThemeSwitch tone="card" />
+            </div>
           </div>
         )}
-        <ul className="grid grid-cols-4 border-t border-white/10 bg-emerald-800 pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid grid-cols-4 border-t border-snow/10 bg-chrome pb-[env(safe-area-inset-bottom)]">
           {BAR.map((item) => {
             const active = pathname !== null && isActive(pathname, item.href);
             return (
@@ -122,7 +127,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={"flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium " + (active ? "text-cream" : "text-emerald-100/75")}
+                  className={"flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium " + (active ? "text-cream" : "text-chrome-ink/75")}
                 >
                   <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (active ? "bg-gold-500" : "bg-transparent")} />
                   {t(item.short[0], item.short[1])}
@@ -136,7 +141,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               aria-expanded={open}
               aria-controls="menu-lainnya"
               onClick={() => setOpen(!open)}
-              className={"flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium " + (open || moreActive ? "text-cream" : "text-emerald-100/75")}
+              className={"flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium " + (open || moreActive ? "text-cream" : "text-chrome-ink/75")}
             >
               <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (moreActive ? "bg-gold-500" : "bg-transparent")} />
               {open ? t("Tutup", "Close") : t("Lainnya", "More")}

@@ -22,7 +22,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
         title={t("Pembayaran", "Payments")}
         subtitle={t("Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp.", "Rent and deposit bills: mark them paid and send WhatsApp reminders.")}
       />
-      <nav aria-label={t("Tampilan", "View")} className="inline-flex rounded-full bg-stone-100 p-1 ring-1 ring-stone-200">
+      <nav aria-label={t("Tampilan", "View")} className="inline-flex rounded-xl bg-stone-100 p-1 ring-1 ring-stone-200">
         <Tab href="/pembayaran" active={!history}>
           {t("Tagihan", "Bills")}
         </Tab>
@@ -41,7 +41,7 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
       href={href}
       aria-current={active ? "page" : undefined}
       className={
-        "inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold " +
+        "inline-flex min-h-11 items-center rounded-lg px-6 text-sm font-semibold " +
         (active ? "bg-white text-emerald-800 shadow-sm ring-1 ring-stone-200" : "text-stone-600 hover:text-stone-900")
       }
     >

@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 // Shared look for the money pages (Dashboard, Pembayaran, Bill Bulanan).
-// One dark-teal summary strip with a gold roof line, echoing the building
-// drawing; everything else is quiet rows inside a single panel.
+// A quiet summary card with the key figures; everything else is rows
+// inside a single panel.
 
 export type Figure = {
   label: string;
@@ -16,9 +16,8 @@ export type Figure = {
 
 export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figures: Figure[] }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-emerald-800 text-cream">
-      <div aria-hidden="true" className="h-1.5 bg-gold-500" />
-      {heading && <div className="flex items-center justify-between gap-2 px-5 pt-4 sm:px-6">{heading}</div>}
+    <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
+      {heading && <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-5 py-2 sm:px-6">{heading}</div>}
       <dl
         className={
           "grid gap-x-6 gap-y-4 px-5 py-4 sm:px-6 sm:py-5 " +
@@ -28,22 +27,22 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
         {figures.map((f, i) => {
           const body = (
             <>
-              <dt className="text-sm text-emerald-100">{f.label}</dt>
+              <dt className="text-sm text-stone-600">{f.label}</dt>
               <dd
                 className={
-                  "mt-0.5 font-display text-xl font-extrabold tabular-nums leading-tight sm:text-2xl lg:text-3xl " +
-                  (f.tone === "alert" ? "text-red-200" : f.tone === "good" ? "text-gold-200" : "text-cream")
+                  "mt-0.5 font-display text-xl font-semibold tabular-nums leading-tight sm:text-2xl " +
+                  (f.tone === "alert" ? "text-red-700" : f.tone === "good" ? "text-emerald-700" : "text-stone-900")
                 }
               >
                 {f.value}
               </dd>
-              {f.note && <dd className="mt-1 text-xs leading-snug text-emerald-100/90">{f.note}</dd>}
+              {f.note && <dd className="mt-1 text-xs leading-snug text-stone-500">{f.note}</dd>}
             </>
           );
           const span = figures.length === 3 && i === 2 ? " col-span-2 sm:col-span-1" : "";
           const cls = "min-w-0" + span;
           return f.href ? (
-            <Link key={f.label} href={f.href} className={cls + " -m-2 rounded-xl p-2 hover:bg-white/5"}>
+            <Link key={f.label} href={f.href} className={cls + " -m-2 rounded-xl p-2 hover:bg-stone-50"}>
               {body}
             </Link>
           ) : (
@@ -117,9 +116,9 @@ export function StatusText({ label, daysLate, lang = "id" }: { label: string; da
 }
 
 export const buttonPrimary =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800";
+  "inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover";
 export const buttonQuiet =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
 
 export function WhatsAppIcon() {
   return (

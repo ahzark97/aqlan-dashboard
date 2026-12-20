@@ -10,9 +10,9 @@ import { FacilityArt } from "@/components/facility-art";
 
 const initial: FacilityState = { error: null };
 const primary =
-  "min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800 disabled:opacity-60";
+  "min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
 const quiet =
-  "min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
+  "min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
 
 // Tap a condition to record a check with that result.
 export function ConditionPicker({ code, itemId, current, name }: { code: string; itemId: string; current: Condition; name: string }) {
@@ -230,7 +230,7 @@ export function ItemPhoto({
         onClick={() => input.current?.click()}
         disabled={pending}
         aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
-        className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-cream text-emerald-800"
+        className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-tile text-emerald-800"
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview

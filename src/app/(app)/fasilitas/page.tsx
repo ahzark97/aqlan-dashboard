@@ -94,7 +94,7 @@ export default async function FacilitiesPage() {
               return (
                 <li key={i.id}>
                   <Link href={`/fasilitas/${code}`} className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-cream text-emerald-800 ring-1 ring-stone-200">
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-tile text-emerald-800 ring-1 ring-stone-200">
                       {i.photo_path && photoUrl.get(i.photo_path) ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed URL
                         <img src={photoUrl.get(i.photo_path) ?? undefined} alt={`${t("Foto", "Photo of")} ${named(i.type.name, i.type.name_en, lang)}`} className="h-full w-full object-cover" />

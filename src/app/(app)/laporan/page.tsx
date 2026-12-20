@@ -83,18 +83,18 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
             <Link
               href={`/laporan?tahun=${year - 1}`}
               aria-label={tr("Tahun sebelumnya", "Previous year")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
             >
               ‹
             </Link>
-            <h2 className="text-lg text-cream">
+            <h2 className="text-lg">
               {tr("Tahun", "Year")} {year}
             </h2>
             {year < thisYear ? (
               <Link
                 href={`/laporan?tahun=${year + 1}`}
                 aria-label={tr("Tahun berikutnya", "Next year")}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
               >
                 ›
               </Link>

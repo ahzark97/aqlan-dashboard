@@ -5,6 +5,7 @@ import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export const generateMetadata = () => titled("Masuk", "Sign in");
 
@@ -12,7 +13,7 @@ export const generateMetadata = () => titled("Masuk", "Sign in");
 // in behind <Suspense>; the teal background shows meanwhile.
 export default function LoginPage() {
   return (
-    <Suspense fallback={<main className="flex-1 bg-emerald-800" />}>
+    <Suspense fallback={<main className="flex-1 bg-chrome" />}>
       <LoginBody />
     </Suspense>
   );
@@ -23,7 +24,7 @@ async function LoginBody() {
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-hidden bg-emerald-800 px-4 py-12">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-hidden bg-chrome px-4 py-12">
         {/* a large roof line from the logo, as the one decorative element */}
         <svg
           aria-hidden="true"
@@ -43,21 +44,22 @@ async function LoginBody() {
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
             <Logo size="lg" tone="light" />
-            <p className="mt-6 text-[15px] text-emerald-100/80">
+            <p className="mt-6 text-[15px] text-chrome-ink/80">
               {t("Masuk untuk mengelola kos.", "Sign in to manage the kos.")}
             </p>
           </div>
-          <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
+          <div className="rounded-2xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
             <LoginForm />
           </div>
-          <p className="mt-6 text-center text-xs text-emerald-100/60">
+          <p className="mt-6 text-center text-xs text-chrome-ink/60">
             {t(
               "Akun dibuat oleh pemilik. Tidak ada pendaftaran umum.",
               "Accounts are created by the owner. There is no public sign-up.",
             )}
           </p>
-          <div className="mt-4 flex justify-center">
-            <LangSwitch />
+          <div className="mt-4 flex justify-center gap-2">
+            <ThemeSwitch />
+          <LangSwitch />
           </div>
         </div>
       </main>

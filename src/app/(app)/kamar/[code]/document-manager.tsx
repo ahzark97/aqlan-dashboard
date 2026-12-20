@@ -92,13 +92,13 @@ export function DocumentManager({
             <span className="flex gap-1">
               {d.url && (
                 <a href={d.url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-emerald-800 hover:bg-white">
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-white">
                   {tr("Lihat", "View")}
                 </a>
               )}
               {d.type !== "other" && (
                 <button type="button" onClick={() => open(d.type)}
-                  className="min-h-11 rounded-full px-3 text-sm font-semibold text-stone-700 hover:bg-white">
+                  className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-white">
                   {tr("Ganti", "Replace")}
                 </button>
               )}
@@ -111,7 +111,7 @@ export function DocumentManager({
 
       {type === null || saved ? (
         <button type="button" onClick={() => open(missing[0] ?? "kk")}
-          className="mt-3 min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
+          className="mt-3 min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
           + {tr("Tambah dokumen", "Add document")}
         </button>
       ) : (
@@ -150,7 +150,7 @@ export function DocumentManager({
 
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending || preparing}
-              className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800 disabled:opacity-60">
+              className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
               {preparing
                 ? tr("Menyiapkan foto…", "Preparing photo…")
                 : pending
@@ -160,7 +160,7 @@ export function DocumentManager({
                     : tr("Simpan dokumen", "Save document")}
             </button>
             <button type="button" onClick={() => setType(null)}
-              className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
+              className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
               {tr("Batal", "Cancel")}
             </button>
           </div>

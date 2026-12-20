@@ -64,7 +64,7 @@ async function EmailStatus() {
     .maybeSingle();
   const missing = emailSetupMissing();
   return (
-    <section className="grid gap-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+    <section className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
       <div>
         <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
         <p className="mt-1 text-sm text-stone-600">

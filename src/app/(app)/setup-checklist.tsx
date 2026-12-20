@@ -64,7 +64,7 @@ export async function SetupChecklist() {
     <section
       aria-labelledby="setup-title"
       className={
-        "rounded-3xl border p-5 " +
+        "rounded-2xl border p-5 " +
         (urgent ? "border-gold-200 bg-gold-50" : "border-stone-200 bg-white")
       }
     >

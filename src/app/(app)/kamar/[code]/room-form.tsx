@@ -32,7 +32,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
   const t = useT();
 
   return (
-    <form onSubmit={keepOnError(formAction)} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+    <form onSubmit={keepOnError(formAction)} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-lg font-semibold">{t("Ubah data kamar", "Edit room")}</h2>
 
       <fieldset disabled={pending} className="space-y-2">
@@ -110,7 +110,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+        className="min-h-11 w-full rounded-lg bg-brand px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
       >
         {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
       </button>

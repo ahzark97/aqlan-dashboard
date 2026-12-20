@@ -9,7 +9,7 @@ function PageSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Memuat / Loading">
       <div className="h-8 w-52 animate-pulse rounded-lg bg-stone-200" />
-      <div className="h-36 animate-pulse rounded-3xl bg-stone-200/70" />
+      <div className="h-36 animate-pulse rounded-2xl bg-stone-200/70" />
       <div className="h-24 animate-pulse rounded-2xl bg-stone-200/70" />
     </div>
   );
@@ -22,7 +22,7 @@ function PageSkeleton() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
-      <aside className="sticky top-0 z-20 bg-emerald-800 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
+      <aside className="sticky top-0 z-20 bg-chrome md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-5 md:pb-8 md:pt-7">
           <Link href="/" aria-label="Kosmik, Dashboard" className="rounded-xl">
             <Logo
@@ -49,7 +49,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </WithLang>
           </Suspense>
         </div>
-        <div className="hidden border-t border-white/10 px-4 py-4 md:block">
+        <div className="hidden border-t border-snow/10 px-4 py-4 md:block">
           <Suspense fallback={<div className="h-8" />}>
             <WithLang>
               <UserBadge />

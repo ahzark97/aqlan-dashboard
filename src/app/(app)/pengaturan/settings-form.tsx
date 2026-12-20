@@ -131,7 +131,7 @@ function EditForm({ values }: { values: SettingsValues }) {
                 form.current?.reset();
                 setChanged(false);
               }}
-              className="min-h-11 rounded-full px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+              className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
             >
               {t("Batalkan", "Discard")}
             </button>
@@ -139,7 +139,7 @@ function EditForm({ values }: { values: SettingsValues }) {
           <button
             type="submit"
             disabled={!canSave}
-            className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:bg-stone-300 disabled:text-stone-600 disabled:shadow-none"
+            className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:bg-stone-300 disabled:text-stone-600 disabled:shadow-none"
           >
             {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
           </button>
@@ -178,7 +178,7 @@ function ReadOnly({ values }: { values: SettingsValues }) {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+    <section className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
       <div>
         <h2 className="text-lg">{title}</h2>
         {hint && <p className="mt-1 text-sm text-stone-600">{hint}</p>}

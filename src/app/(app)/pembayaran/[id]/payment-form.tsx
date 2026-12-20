@@ -65,11 +65,11 @@ export function PaymentForm({
           {dpAmount && dpAmount < remaining && (
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" onClick={() => setAmount(dpAmount)}
-                className="min-h-11 rounded-full bg-gold-50 px-4 text-sm font-semibold text-gold-700 ring-1 ring-gold-300 hover:bg-gold-100">
+                className="min-h-11 rounded-lg bg-gold-50 px-4 text-sm font-semibold text-gold-700 ring-1 ring-gold-300 hover:bg-gold-100">
                 DP {rupiahText(dpAmount)}
               </button>
               <button type="button" onClick={() => setAmount(remaining)}
-                className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+                className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
                 {t("Lunas", "Full")} {rupiahText(remaining)}
               </button>
             </div>
@@ -91,7 +91,7 @@ export function PaymentForm({
       </div>
       <FormError state={state} />
       <button type="submit" disabled={pending || preparing}
-        className="min-h-12 w-full rounded-full bg-emerald-700 px-6 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto">
+        className="min-h-12 w-full rounded-lg bg-brand px-6 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60 sm:w-auto">
         {preparing ? t("Menyiapkan foto…", "Preparing photo…") : pending ? t("Menyimpan…", "Saving…") : t("Simpan pembayaran", "Save payment")}
       </button>
     </form>
@@ -118,10 +118,10 @@ export function VoidPayment({ invoiceId, paymentId }: { invoiceId: string; payme
       <input id={`reason-${paymentId}`} name="reason" required minLength={3} autoFocus className={inputClass} />
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60">
+        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60">
           {pending ? t("Membatalkan…", "Voiding…") : t("Ya, batalkan pembayaran", "Yes, void payment")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
+        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
           {t("Tidak jadi", "Keep it")}
         </button>
       </div>

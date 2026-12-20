@@ -51,7 +51,7 @@ export function CopyButton({ text, label, className }: { text: string; label: st
         onClick={copy}
         className={
           className ??
-          "inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          "inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
         }
       >
         <span aria-live="polite">{state === "done" ? t("Tersalin, tinggal paste", "Copied, ready to paste") : label}</span>

@@ -105,7 +105,7 @@ export function EditTenantForm({ code, tenancyId, values }: { code: string; tena
       <FormError state={state} />
 
       <button type="submit" disabled={pending}
-        className="min-h-12 w-full rounded-full bg-emerald-700 px-6 py-3 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto">
+        className="min-h-12 w-full rounded-lg bg-brand px-6 py-3 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60 sm:w-auto">
         {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
       </button>
     </form>
@@ -114,7 +114,7 @@ export function EditTenantForm({ code, tenancyId, values }: { code: string; tena
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-lg">{title}</h2>
       {children}
     </section>

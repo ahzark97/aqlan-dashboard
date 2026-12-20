@@ -6,7 +6,7 @@ import { word, type Lang } from "@/lib/i18n-shared";
 // per room, coloured by status. Used big on /kamar and small on the Dashboard.
 
 export const TILE_STYLE: Record<RoomStatus, string> = {
-  terisi: "bg-emerald-600 text-cream ring-1 ring-inset ring-white/10",
+  terisi: "bg-brand text-cream ring-1 ring-inset ring-snow/10",
   kosong: "bg-white text-emerald-800 ring-1 ring-inset ring-stone-300",
   dipesan: "bg-gold-100 text-gold-700 ring-1 ring-inset ring-gold-300",
   perbaikan: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200",
@@ -49,7 +49,7 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
         />
       </svg>
 
-      <div className={"rounded-2xl bg-emerald-900 " + (large ? "p-3 sm:p-4" : "p-2.5")}>
+      <div className={"rounded-2xl bg-chrome-deep " + (large ? "p-3 sm:p-4" : "p-2.5")}>
         <ol className={large ? "space-y-3" : "space-y-2"}>
           {floors.map((floor) => {
             const onFloor = rooms.filter((r) => r.floor === floor);
@@ -57,7 +57,7 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
               <li key={floor} className="flex items-stretch gap-1.5 sm:gap-3">
                 <span
                   className={
-                    "flex shrink-0 items-center justify-center font-display font-semibold text-emerald-200 " +
+                    "flex shrink-0 items-center justify-center font-display font-semibold text-chrome-ink " +
                     (large ? "w-5 text-xs sm:w-9 sm:text-sm" : "w-5 text-[11px]")
                   }
                   title={lang === "en" ? `Floor ${floor}` : `Lantai ${floor}`}
@@ -78,7 +78,7 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
           })}
         </ol>
         {/* ground */}
-        <div className={"rounded-full bg-emerald-950/40 " + (large ? "mt-3 h-1.5" : "mt-2 h-1")} />
+        <div className={"rounded-full bg-black/30 " + (large ? "mt-3 h-1.5" : "mt-2 h-1")} />
       </div>
     </div>
   );

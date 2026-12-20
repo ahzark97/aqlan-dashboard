@@ -22,11 +22,11 @@ type Props = {
 };
 
 const primary =
-  "min-h-11 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-800 disabled:opacity-60";
+  "min-h-11 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
 const danger =
-  "min-h-11 rounded-full bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60";
+  "min-h-11 rounded-lg bg-danger px-5 py-2.5 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60";
 const quiet =
-  "min-h-11 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
+  "min-h-11 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
 const initial: ActionState = { error: null };
 
 const longDate = (iso: string, lang: Lang) =>

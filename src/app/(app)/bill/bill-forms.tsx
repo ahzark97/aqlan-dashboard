@@ -18,10 +18,10 @@ import {
 
 const initial: BillState = { error: null };
 const primary =
-  "min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800 disabled:opacity-60";
+  "min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
 const quiet =
-  "min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
-const link = "min-h-11 rounded-full px-3 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
+  "min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
+const link = "min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
 
 // A form stays open until its action succeeds. `opened` is the result that
 // was showing when it was opened, so an older "saved" doesn't close it.
@@ -97,7 +97,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
               )}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={unpaying} onClick={() => unpay()} className="min-h-11 rounded-full bg-red-700 px-4 text-sm font-semibold text-white">
+              <button type="button" disabled={unpaying} onClick={() => unpay()} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
                 {unpaying ? t("Menyimpan…", "Saving…") : t("Ya, batalkan lunas", "Yes, undo paid")}
               </button>
               <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>
@@ -134,7 +134,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
             {t(`Hapus ${bill.description}? Ini tidak bisa dibatalkan.`, `Delete ${bill.description}? This can't be undone.`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={deleting} onClick={() => del()} className="min-h-11 rounded-full bg-red-700 px-4 text-sm font-semibold text-white">
+            <button type="button" disabled={deleting} onClick={() => del()} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
               {deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
             </button>
             <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>

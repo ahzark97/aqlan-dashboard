@@ -53,7 +53,7 @@ async function OccupancyPanel() {
   return (
     <section
       aria-labelledby="okupansi"
-      className="grid items-center gap-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-7 md:grid-cols-[1fr_1.15fr]"
+      className="grid items-center gap-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7 md:grid-cols-[1fr_1.15fr]"
     >
       <div>
         <h2 id="okupansi" className="text-base font-semibold text-stone-600">
@@ -69,7 +69,7 @@ async function OccupancyPanel() {
         </p>
         <Link
           href="/kamar"
-          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
+          className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover"
         >
           {t("Lihat semua kamar", "See all rooms")}
         </Link>
@@ -147,7 +147,7 @@ async function MoneyPanel() {
   return (
     <div className="space-y-8">
       <SummaryStrip
-        heading={<h2 className="text-base font-semibold text-cream">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
+        heading={<h2 className="text-base font-semibold">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
         figures={[
           {
             label: t("Pemasukan", "Income"),

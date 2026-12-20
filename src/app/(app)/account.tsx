@@ -4,13 +4,14 @@ import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { LangSwitch } from "@/components/lang-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export function LogoutButton({ label }: { label: string }) {
   return (
     <form action={logout}>
       <button
         type="submit"
-        className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-emerald-100/80 ring-1 ring-white/15 hover:bg-white/10 hover:text-white"
+        className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
       >
         {label}
       </button>
@@ -27,11 +28,14 @@ export async function UserBadge() {
     <div className="flex min-w-0 items-center gap-2.5">
       <span
         aria-hidden="true"
-        className="hidden h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 md:grid font-display text-sm font-bold text-emerald-950"
+        className="hidden h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 md:grid font-display text-sm font-bold text-on-gold"
       >
         {name.trim().charAt(0).toUpperCase()}
       </span>
       <span className="hidden min-w-0 flex-1 truncate text-sm font-medium text-cream md:block">{name}</span>
+      <span className="hidden md:contents">
+        <ThemeSwitch />
+      </span>
       <LangSwitch />
       <LogoutButton label={t("Keluar", "Log out")} />
     </div>
@@ -44,7 +48,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   if (!user.profile) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
+      <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
         <h1 className="text-lg font-semibold">{t("Akun belum diaktifkan", "Account not activated yet")}</h1>
         <p className="mt-2 text-sm">
           {t("Anda sudah masuk sebagai", "You are signed in as")} <strong>{user.email}</strong>

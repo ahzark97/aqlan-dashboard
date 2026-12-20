@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 // Red Hat Text (body) and Red Hat Display (headings, amounts): one family
 // with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b3e42",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0b3e42" },
+    { media: "(prefers-color-scheme: dark)", color: "#09110f" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +27,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       className={`${text.variable} ${display.variable} h-full antialiased`}
+      // THEME_SCRIPT may add data-theme before React loads.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">{children}</body>
     </html>
   );
