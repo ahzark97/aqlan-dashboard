@@ -86,6 +86,16 @@ export function receiptText(inv: InvoiceRow, payment: { amount: number; paid_on:
   return lines.join("\n");
 }
 
+// Monthly recap for the family group: every payment received that month.
+export function recapText(
+  monthLabel: string,
+  rows: { room: string; name: string; title: string; amount: number; paid_on: string }[],
+): string {
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  const lines = rows.map((r, i) => `${i + 1}. Kamar ${r.room} · ${r.name}\n   ${r.title}\n   ${rupiah(r.amount)}, tgl ${formatDate(r.paid_on)}`);
+  return [`📋 Rekap pembayaran ${monthLabel}`, "", ...lines, "", `Total masuk: ${rupiah(total)} (${rows.length} pembayaran)`].join("\n");
+}
+
 export function waLink(text: string, phone?: string): string {
   return `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`;
 }

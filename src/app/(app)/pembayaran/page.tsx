@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
+import { CopyButton } from "@/components/copy-button";
 import { formatDate, rupiah } from "@/lib/format";
 import {
   INVOICE_COLUMNS,
   STATUS_CHIP,
   invoiceTitle,
+  recapText,
   reminderText,
   toInvoice,
   waLink,
@@ -198,15 +200,28 @@ async function History() {
   return (
     <div className="space-y-6">
       {[...months].map(([key, list]) => {
-        const total = list.filter((p) => !p.voided_at).reduce((s, p) => s + Number(p.amount), 0);
+        const kept = list.filter((p) => !p.voided_at);
+        const total = kept.reduce((s, p) => s + Number(p.amount), 0);
+        const label = monthName.format(new Date(key + "-01T00:00:00Z"));
+        const recap = recapText(
+          label,
+          [...kept].reverse().map((p) => ({
+            room: p.invoice.tenancy.room.code,
+            name: p.invoice.tenancy.tenant.full_name,
+            title: invoiceTitle(p.invoice),
+            amount: Number(p.amount),
+            paid_on: p.paid_on,
+          })),
+        );
         return (
           <section key={key} className="space-y-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg">{monthName.format(new Date(key + "-01T00:00:00Z"))}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h2 className="text-lg">{label}</h2>
               <p className="text-sm text-stone-600">
                 Masuk <span className="font-semibold tabular-nums text-stone-900">{rupiah(total)}</span>
               </p>
             </div>
+            {kept.length > 0 && <CopyButton label="Salin rekap untuk grup" text={recap} />}
             <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
               {list.map((p) => (
                 <li key={p.id}>

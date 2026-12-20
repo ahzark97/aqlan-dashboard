@@ -15,6 +15,7 @@ import {
   waLink,
 } from "@/lib/invoices";
 import { PaymentForm, VoidPayment } from "./payment-form";
+import { CopyButton } from "@/components/copy-button";
 
 export const metadata = { title: "Tagihan · Aqlan Residence" };
 
@@ -82,19 +83,24 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             {inv.status === "paid" ? "Tagihan ini lunas." : `Sisa ${rupiah(inv.remaining)}.`}
           </p>
           <div className="flex flex-wrap gap-2">
+            <CopyButton
+              label="Salin pesan untuk grup"
+              text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue)}
+              className="inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
+            />
             <a
               href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue))}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-full bg-[#1f7a4d] px-5 text-sm font-semibold text-white hover:bg-[#186640]"
+              className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
             >
-              Bagikan ke grup keluarga
+              Buka WhatsApp
             </a>
             <Link href="/pembayaran" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
               Kembali ke tagihan
             </Link>
           </div>
-          <p className="text-xs text-emerald-900/80">WhatsApp terbuka dengan pesan siap kirim; pilih grup keluarga di sana.</p>
+          <p className="text-xs text-emerald-900/80">Salin lalu paste di grup keluarga, atau buka WhatsApp dengan pesan yang sudah terisi.</p>
         </div>
       )}
 
