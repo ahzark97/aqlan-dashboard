@@ -5,7 +5,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 
-export type SettingsState = { ok: boolean; error: string | null };
+export type SettingsState = { ok: boolean; error: string | null; field?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,19 +33,19 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
-  if (bankName.length > 60) return { ok: false, error: "Nama bank terlalu panjang." };
+  if (bankName.length > 60) return { ok: false, error: "Nama bank terlalu panjang.", field: "bank_name" };
   if (accountNumber && !/^\d{5,30}$/.test(accountNumber))
-    return { ok: false, error: "Nomor rekening hanya boleh berisi angka (5–30 digit)." };
-  if (accountHolder.length > 80) return { ok: false, error: "Nama pemilik rekening terlalu panjang." };
-  if (emails.length > 5) return { ok: false, error: "Maksimal 5 alamat email." };
+    return { ok: false, error: "Nomor rekening hanya boleh berisi angka (5–30 digit).", field: "bank_account_number" };
+  if (accountHolder.length > 80) return { ok: false, error: "Nama pemilik rekening terlalu panjang.", field: "bank_account_holder" };
+  if (emails.length > 5) return { ok: false, error: "Maksimal 5 alamat email.", field: "alert_emails" };
   const badEmail = emails.find((e) => !EMAIL.test(e));
-  if (badEmail) return { ok: false, error: `Alamat email tidak valid: ${badEmail}` };
+  if (badEmail) return { ok: false, error: `Alamat email tidak valid: ${badEmail}`, field: "alert_emails" };
 
   const prices: Record<string, number> = {};
   for (const [name, label, min, max] of PRICES) {
     const value = parseRupiah(formData.get(name));
-    if (value == null) return { ok: false, error: `${label} belum diisi.` };
-    if (value < min || value > max) return { ok: false, error: `${label} tidak masuk akal: ${value}.` };
+    if (value == null) return { ok: false, error: `${label} belum diisi.`, field: name };
+    if (value < min || value > max) return { ok: false, error: `${label} di luar batas wajar (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`, field: name };
     prices[name] = value;
   }
 

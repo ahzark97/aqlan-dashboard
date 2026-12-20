@@ -22,7 +22,7 @@ export default async function SettingsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Pengaturan"
-        subtitle={canEdit ? "Harga, rekening dan email peringatan." : "Hanya pemilik yang bisa mengubah."}
+        subtitle={canEdit ? "Harga, rekening transfer dan email peringatan." : "Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang."}
       />
       <SettingsForm
         canEdit={canEdit}
