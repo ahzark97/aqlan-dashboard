@@ -116,7 +116,7 @@ Per calendar month, counting money when it actually came in or went out:
 ## 10. Build slices
 1. **Login.** Email + password, invite-only, sign-up off (built: Slice 1). Email codes and "forgot password" come with the email slice, because new free Supabase projects cannot customise auth emails without custom SMTP.
 2. **Data Kamar.** Room grid, room info, settings (prices, bank account) (built: Slice 2, with the Aqlan brand look: teal, gold, cream, logo).
-3. **Penghuni and move-in.**
+3. **Penghuni and move-in** (built: Slice 3, 2026-12-20; database moved to Supabase Singapore the same day). Owner-only: add tenant, cancel booking, room move, move-out. Staff may edit tenant details and check in. "Penghuni lama" records months already due and the deposit as paid (opening balance). DP payments are recorded in Slice 4.
    - Tenant data and documents.
    - Booking (creates month-1 rent and the deposit invoice), recording the DP.
    - Move-in check: KTP verified, plus marriage book and husband's KTP for pasutri.

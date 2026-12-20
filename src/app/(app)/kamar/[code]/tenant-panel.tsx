@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
-import type { RoomRow } from "@/lib/rooms";
+import { listRooms, type RoomRow } from "@/lib/rooms";
+import { TenancyActions } from "./tenancy-panel-actions";
 
 const DOC_LABEL: Record<string, string> = {
   ktp_tenant: "KTP penghuni",
@@ -73,6 +74,17 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const t = tenancy.tenant;
   const couple = tenancy.occupant_type === "married_couple";
 
+  // For the action forms: who is acting, today's date, empty rooms, deposit paid.
+  const [user, { rooms }, { data: depositRow }] = await Promise.all([
+    getCurrentUser(),
+    listRooms(),
+    supabase.from("invoice_overview").select("paid_amount").eq("tenancy_id", tenancy.id).eq("kind", "deposit").maybeSingle(),
+  ]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  // After a room move the deposit bill sits on the earlier stay; the database
+  // checks the real paid amount at move-out, so show the agreed deposit then.
+  const depositPaid = depositRow ? Number(depositRow.paid_amount) : tenancy.deposit_amount;
+
   return (
     <Shell>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -118,6 +130,17 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
       </dl>
 
       <Documents tenantId={t.id} />
+
+      <TenancyActions
+        code={room.code}
+        tenancyId={tenancy.id}
+        status={tenancy.status}
+        isOwner={user.profile?.role === "owner"}
+        today={today}
+        startDate={tenancy.start_date}
+        depositPaid={depositPaid}
+        emptyRooms={rooms.filter((r) => r.status === "kosong" && r.code !== room.code).map((r) => r.code)}
+      />
     </Shell>
   );
 }
