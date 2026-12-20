@@ -1,0 +1,172 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
+
+// Cash basis: money counts on the day it came in or went out.
+// Deposits received are not income (they're owed back); only the part kept
+// at move-out is. Matches the monthly_finance view in the database.
+
+export type LedgerLine = {
+  date: string;
+  side: "in" | "out";
+  category: string;
+  description: string;
+  room: string | null;
+  amount: number;
+};
+
+export type MonthTotals = {
+  month: string; // YYYY-MM-01
+  income: number;
+  depositKept: number;
+  bills: number;
+  repairs: number;
+  net: number;
+};
+
+export const CHART = { income: "#008f88", expense: "#b97f2c" };
+
+const BILL_LABEL: Record<string, string> = {
+  listrik_gedung: "Listrik gedung",
+  internet: "Internet",
+  air_pam: "Air PAM",
+  gaji_penjaga: "Gaji penjaga",
+  lainnya: "Bill lainnya",
+};
+
+export async function monthTotals(supabase: SupabaseClient, from: string, to: string): Promise<MonthTotals[]> {
+  const { data } = await supabase.from("monthly_finance").select("*").gte("month", from).lte("month", to).order("month");
+  return (data ?? []).map((r) => ({
+    month: r.month,
+    income: Number(r.income_rent_and_fees),
+    depositKept: Number(r.income_deposit_kept),
+    bills: Number(r.expense_bills),
+    repairs: Number(r.expense_repairs),
+    net: Number(r.net),
+  }));
+}
+
+type PaymentRow = {
+  amount: number;
+  paid_on: string;
+  invoice: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & {
+    tenancy: { room: { code: string }; tenant: { full_name: string } };
+  };
+};
+type RepairRow = {
+  event_date: string;
+  event_type: string;
+  cost: number;
+  notes: string | null;
+  item: { location_note: string | null; type: { name: string }; room: { code: string } | null };
+};
+
+// Every money line between two dates (inclusive), oldest first.
+export async function ledger(supabase: SupabaseClient, from: string, to: string): Promise<LedgerLine[]> {
+  const [pay, kept, bills, repairs] = await Promise.all([
+    supabase
+      .from("payments")
+      .select(
+        "amount, paid_on, invoice:invoices!inner(kind, period_start, period_end, description, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))",
+      )
+      .is("voided_at", null)
+      .neq("invoice.kind", "deposit")
+      .gte("paid_on", from)
+      .lte("paid_on", to),
+    supabase
+      .from("tenancies")
+      .select("deposit_amount, deposit_returned_amount, deposit_returned_on, deposit_deduction_note, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .not("deposit_returned_on", "is", null)
+      .gte("deposit_returned_on", from)
+      .lte("deposit_returned_on", to),
+    supabase.from("expenses").select("description, category, amount, paid_on").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
+    supabase
+      .from("facility_events")
+      .select("event_date, event_type, cost, notes, item:facility_items!inner(location_note, type:facility_types!inner(name), room:rooms(code))")
+      .gt("cost", 0)
+      .gte("event_date", from)
+      .lte("event_date", to),
+  ]);
+
+  const lines: LedgerLine[] = [];
+  for (const p of (pay.data ?? []) as unknown as PaymentRow[]) {
+    if (p.invoice.kind === "deposit") continue;
+    lines.push({
+      date: p.paid_on,
+      side: "in",
+      category: p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : "Biaya lain",
+      description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice)}`,
+      room: p.invoice.tenancy.room.code,
+      amount: Number(p.amount),
+    });
+  }
+  for (const t of (kept.data ?? []) as unknown as {
+    deposit_amount: number;
+    deposit_returned_amount: number | null;
+    deposit_returned_on: string;
+    deposit_deduction_note: string | null;
+    room: { code: string };
+    tenant: { full_name: string };
+  }[]) {
+    const amount = Number(t.deposit_amount) - Number(t.deposit_returned_amount ?? 0);
+    if (amount <= 0) continue;
+    lines.push({
+      date: t.deposit_returned_on,
+      side: "in",
+      category: "Potongan deposit",
+      description: `${t.tenant.full_name}${t.deposit_deduction_note ? `, ${t.deposit_deduction_note}` : ""}`,
+      room: t.room.code,
+      amount,
+    });
+  }
+  for (const b of bills.data ?? []) {
+    lines.push({
+      date: b.paid_on!,
+      side: "out",
+      category: BILL_LABEL[b.category] ?? "Bill",
+      description: b.description,
+      room: null,
+      amount: Number(b.amount ?? 0),
+    });
+  }
+  for (const r of (repairs.data ?? []) as unknown as RepairRow[]) {
+    lines.push({
+      date: r.event_date,
+      side: "out",
+      category: r.event_type === "perbaikan" ? "Perbaikan" : r.event_type === "penggantian" ? "Penggantian barang" : "Pembelian barang",
+      description: `${r.item.type.name}${r.notes ? `, ${r.notes}` : ""}`,
+      room: r.item.room?.code ?? r.item.location_note ?? "Area bersama",
+      amount: Number(r.cost),
+    });
+  }
+  return lines.sort((a, b) => a.date.localeCompare(b.date) || (a.side === b.side ? 0 : a.side === "in" ? -1 : 1));
+}
+
+export type DepositHeld = { room: string; name: string; amount: number; since: string };
+
+// Deposits actually paid by tenants who still live here (owed back at
+// move-out). Follows room moves: the deposit bill may sit on an earlier stay.
+export async function depositsHeld(supabase: SupabaseClient): Promise<DepositHeld[]> {
+  const [{ data: stays }, { data: pays }] = await Promise.all([
+    supabase.from("tenancies").select("id, previous_tenancy_id, status, start_date, room:rooms!inner(code), tenant:tenants!inner(full_name)"),
+    supabase.from("payments").select("amount, invoice:invoices!inner(kind, tenancy_id)").is("voided_at", null).eq("invoice.kind", "deposit"),
+  ]);
+  type Stay = { id: string; previous_tenancy_id: string | null; status: string; start_date: string; room: { code: string }; tenant: { full_name: string } };
+  const byId = new Map(((stays ?? []) as unknown as Stay[]).map((s) => [s.id, s]));
+  const paid = new Map<string, number>();
+  for (const p of (pays ?? []) as unknown as { amount: number; invoice: { tenancy_id: string } }[]) {
+    paid.set(p.invoice.tenancy_id, (paid.get(p.invoice.tenancy_id) ?? 0) + Number(p.amount));
+  }
+  const held: DepositHeld[] = [];
+  for (const s of byId.values()) {
+    if (s.status !== "active" && s.status !== "booked") continue;
+    let total = 0;
+    let first = s.start_date;
+    for (let cur: Stay | undefined = s; cur; cur = cur.previous_tenancy_id ? byId.get(cur.previous_tenancy_id) : undefined) {
+      total += paid.get(cur.id) ?? 0;
+      first = cur.start_date;
+    }
+    if (total > 0) held.push({ room: s.room.code, name: s.tenant.full_name, amount: total, since: first });
+  }
+  return held.sort((a, b) => a.room.localeCompare(b.room));
+}
