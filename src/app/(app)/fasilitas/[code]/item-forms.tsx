@@ -28,7 +28,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
 
   return (
     <div className="space-y-1">
-      <div role="radiogroup" aria-label={`Kondisi ${name}`} className="flex flex-wrap gap-1.5">
+      <div role="radiogroup" aria-label={`Kondisi ${name}`} className="grid grid-cols-2 gap-1.5">
         {CONDITIONS.map((c) => {
           const on = shown === c;
           return (
@@ -40,7 +40,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
               disabled={pending}
               onClick={() => (on ? undefined : pick(c))}
               className={
-                "min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors disabled:opacity-70 " +
+                "min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors disabled:opacity-70 " +
                 (on ? CONDITION_TONE[c].chip : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50")
               }
             >
@@ -188,31 +188,30 @@ export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; item
 
   const src = state.error ? photoUrl : local ?? photoUrl;
   return (
-    <div className="shrink-0">
+    <div className="relative">
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
         aria-label={src ? `Ganti foto ${name}` : `Tambah foto ${name}`}
-        className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-cream text-emerald-800 ring-1 ring-stone-200 transition hover:ring-emerald-600 sm:h-28 sm:w-28"
+        className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-cream text-emerald-800"
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview
           <img src={src} alt={`Foto ${name}`} className="h-full w-full object-cover" />
         ) : (
-          <FacilityArt name={name} className="mb-4 h-16 w-16 sm:h-20 sm:w-20" />
+          <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}
-        <span
-          className={
-            "absolute inset-x-0 bottom-0 bg-emerald-900/75 py-1 text-center text-[11px] font-semibold text-cream " +
-            (pending ? "" : src ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" : "")
-          }
-        >
-          {pending ? "Mengunggah…" : src ? "Ganti foto" : "+ Foto"}
+        <span className="absolute right-3 top-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-emerald-800 shadow-sm ring-1 ring-stone-200">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          {pending ? "Mengunggah…" : src ? "Ganti foto" : "Tambah foto"}
         </span>
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />
-      {state.error && <p role="alert" className="mt-1 w-24 text-xs text-red-700 sm:w-28">{state.error}</p>}
+      {state.error && <p role="alert" className="px-4 pt-2 text-xs text-red-700">{state.error}</p>}
     </div>
   );
 }
