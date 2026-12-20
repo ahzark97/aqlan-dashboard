@@ -30,10 +30,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // THEME_SCRIPT may add data-theme before React loads.
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
-      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">{children}</body>
+      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
+        {/* First thing in <body>, not <head>: browser extensions often inject
+            their own scripts into <head>, which made React report a hydration
+            mismatch here. It still runs before anything is painted. */}
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {children}
+      </body>
     </html>
   );
 }
