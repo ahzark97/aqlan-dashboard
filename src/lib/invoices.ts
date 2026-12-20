@@ -1,0 +1,95 @@
+import { formatDate, rupiah } from "@/lib/format";
+
+// One row of public.invoice_overview.
+export type InvoiceRow = {
+  id: string;
+  kind: "rent" | "deposit" | "guest_fee" | "other";
+  period_index: number | null;
+  period_start: string | null;
+  period_end: string | null;
+  description: string | null;
+  amount: number;
+  due_date: string;
+  status: "unpaid" | "partial" | "paid" | "void";
+  status_label: "Lunas" | "Batal" | "Terlambat" | "Kurang bayar" | "Belum bayar";
+  paid_amount: number;
+  remaining: number;
+  days_late: number;
+  needs_alert: boolean;
+  tenancy_id: string;
+  room_code: string;
+  tenant_name: string;
+  whatsapp: string;
+};
+
+export const INVOICE_COLUMNS =
+  "id, kind, period_index, period_start, period_end, description, amount, due_date, status, status_label, paid_amount, remaining, days_late, needs_alert, tenancy_id, room_code, tenant_name, whatsapp";
+
+// Supabase returns bigint columns as strings; make the money fields numbers.
+export function toInvoice(row: Record<string, unknown>): InvoiceRow {
+  return {
+    ...(row as InvoiceRow),
+    amount: Number(row.amount),
+    paid_amount: Number(row.paid_amount),
+    remaining: Number(row.remaining),
+    days_late: Number(row.days_late),
+  };
+}
+
+export const STATUS_CHIP: Record<InvoiceRow["status_label"], string> = {
+  Lunas: "bg-emerald-100 text-emerald-800",
+  Batal: "bg-stone-200 text-stone-600",
+  Terlambat: "bg-red-100 text-red-800",
+  "Kurang bayar": "bg-gold-100 text-gold-700",
+  "Belum bayar": "bg-stone-100 text-stone-700",
+};
+
+const KIND_LABEL: Record<InvoiceRow["kind"], string> = {
+  rent: "Sewa",
+  deposit: "Deposit",
+  guest_fee: "Biaya tamu",
+  other: "Lainnya",
+};
+
+// "Sewa 5 Des 2026 – 4 Jan 2027" / "Deposit" / description for others.
+export function invoiceTitle(inv: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description">): string {
+  if (inv.kind === "rent" && inv.period_start && inv.period_end) {
+    return `Sewa ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`;
+  }
+  return inv.description ? `${KIND_LABEL[inv.kind]}: ${inv.description}` : KIND_LABEL[inv.kind];
+}
+
+export type Bank = { name: string | null; number: string | null; holder: string | null };
+
+// Reminder to the tenant (spec §5).
+export function reminderText(inv: InvoiceRow, bank: Bank): string {
+  const firstName = inv.tenant_name.split(" ")[0];
+  const what = inv.kind === "rent" ? `sewa kamar ${inv.room_code} periode ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}` : `${invoiceTitle(inv).toLowerCase()} kamar ${inv.room_code}`;
+  const transfer =
+    bank.name && bank.number
+      ? ` Mohon transfer ke ${bank.name} ${bank.number}${bank.holder ? ` a.n. ${bank.holder}` : ""} dan kirim bukti transfernya ya.`
+      : " Mohon kirim bukti transfernya ya.";
+  return `Halo Kak ${firstName}, ini pengingat ${what} di Kost Aqlan sebesar ${rupiah(inv.remaining)}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
+}
+
+// Confirmation for the family WhatsApp group (spec §5).
+export function receiptText(inv: InvoiceRow, payment: { amount: number; paid_on: string }, nextDue: string | null): string {
+  const lines = [
+    inv.remaining <= 0 ? "✅ Pembayaran diterima" : "✅ Pembayaran sebagian diterima",
+    `Kamar ${inv.room_code} · ${inv.tenant_name}`,
+    invoiceTitle(inv),
+    `${rupiah(payment.amount)} via transfer, tgl ${formatDate(payment.paid_on)}`,
+    inv.remaining <= 0
+      ? `Status: LUNAS${nextDue ? ` · Jatuh tempo berikutnya: ${formatDate(nextDue)}` : ""}`
+      : `Status: KURANG BAYAR · Sisa ${rupiah(inv.remaining)}`,
+  ];
+  return lines.join("\n");
+}
+
+export function waLink(text: string, phone?: string): string {
+  return `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`;
+}
+
+export function todayJakarta(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}

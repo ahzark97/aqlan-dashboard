@@ -121,7 +121,7 @@ Per calendar month, counting money when it actually came in or went out:
    - Booking (creates month-1 rent and the deposit invoice), recording the DP.
    - Move-in check: KTP verified, plus marriage book and husband's KTP for pasutri.
    - Room move, cancel booking, move-out with deposit refund.
-4. **Pembayaran Kos.** Invoices, Tandai lunas, history, WhatsApp buttons.
+4. **Pembayaran Kos.** Invoices, Tandai lunas, history, WhatsApp buttons (built: 2026-12-20). Staff and owners record payments (partial allowed, DP shortcut on a booking's first bill, optional proof photo in the private bucket). Only owners void a payment, with a reason; payments can't be edited or deleted (database guards, migration 0007). Rent bills appear 7 days before they fall due.
 5. **Dashboard.**
 6. **Bill Bulanan.**
 7. **Fasilitas & Inventaris.**

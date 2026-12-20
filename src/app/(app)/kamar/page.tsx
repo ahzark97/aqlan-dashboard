@@ -43,7 +43,7 @@ export default async function RoomsPage() {
       )}
 
       <p className="text-sm text-stone-500">
-        Ketuk kamar kosong untuk menambah penghuni. Pembayaran dan pengingat WhatsApp hadir di tahap 4.
+        Ketuk kamar kosong untuk menambah penghuni. Tagihan dan pengingat WhatsApp ada di menu Pembayaran.
       </p>
     </div>
   );
