@@ -83,6 +83,13 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
             {t.occupation && `. ${t.occupation}`}
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/kamar/${room.code}/ubah-penghuni`}
+          className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+        >
+          Ubah data
+        </Link>
         <a
           href={`https://wa.me/${t.whatsapp}`}
           target="_blank"
@@ -91,6 +98,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         >
           WhatsApp {formatWhatsapp(t.whatsapp)}
         </a>
+        </div>
       </div>
 
       <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
