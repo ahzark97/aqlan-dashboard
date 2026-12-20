@@ -1,10 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, CONDITION_LABEL, CONDITION_TONE, type Condition } from "@/lib/facilities";
-import { addItem, checkAll, recordEvent, setCondition, type FacilityState } from "../actions";
+import { addItem, checkAll, recordEvent, savePhoto, setCondition, type FacilityState } from "../actions";
+import { FacilityArt } from "@/components/facility-art";
 
 const initial: FacilityState = { error: null };
 const primary =
@@ -162,5 +163,56 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
         <button type="button" onClick={() => setOpen(false)} className={quiet}>Batal</button>
       </div>
     </form>
+  );
+}
+
+// The item's picture: its photo if one was taken, otherwise the drawing.
+// Tapping it opens the camera or gallery; the photo saves right away.
+export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; itemId: string; name: string; photoUrl: string | null }) {
+  const [state, action, pending] = useActionState(savePhoto.bind(null, code, itemId), initial);
+  const [local, setLocal] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => {
+    if (local) URL.revokeObjectURL(local);
+  }, [local]);
+
+  function picked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLocal(URL.createObjectURL(file));
+    const fd = new FormData();
+    fd.set("photo", file);
+    startTransition(() => action(fd));
+    e.target.value = "";
+  }
+
+  const src = state.error ? photoUrl : local ?? photoUrl;
+  return (
+    <div className="shrink-0">
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        disabled={pending}
+        aria-label={src ? `Ganti foto ${name}` : `Tambah foto ${name}`}
+        className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-cream text-emerald-800 ring-1 ring-stone-200 transition hover:ring-emerald-600 sm:h-28 sm:w-28"
+      >
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview
+          <img src={src} alt={`Foto ${name}`} className="h-full w-full object-cover" />
+        ) : (
+          <FacilityArt name={name} className="mb-4 h-16 w-16 sm:h-20 sm:w-20" />
+        )}
+        <span
+          className={
+            "absolute inset-x-0 bottom-0 bg-emerald-900/75 py-1 text-center text-[11px] font-semibold text-cream " +
+            (pending ? "" : src ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" : "")
+          }
+        >
+          {pending ? "Mengunggah…" : src ? "Ganti foto" : "+ Foto"}
+        </span>
+      </button>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />
+      {state.error && <p role="alert" className="mt-1 w-24 text-xs text-red-700 sm:w-28">{state.error}</p>}
+    </div>
   );
 }

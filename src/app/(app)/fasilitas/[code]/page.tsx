@@ -6,9 +6,19 @@ import { formatDate, rupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import { CONDITION_LABEL, EVENT_LABEL, SHARED_CODE, type Condition, type EventType } from "@/lib/facilities";
 import { Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
-import { AddItem, CheckAll, ConditionPicker, EventForm } from "./item-forms";
+import { AddItem, CheckAll, ConditionPicker, EventForm, ItemPhoto } from "./item-forms";
 
 export const metadata = { title: "Fasilitas kamar · Aqlan Residence" };
+
+const GROUP: Record<number, string> = {
+  1: "Tempat tidur dan lemari",
+  2: "Meja dan kursi",
+  3: "Listrik dan AC",
+  4: "Kamar mandi",
+  5: "Perlengkapan",
+  6: "Jendela",
+  9: "Area bersama",
+};
 
 type Item = {
   id: string;
@@ -18,6 +28,7 @@ type Item = {
   last_checked_on: string | null;
   notes: string | null;
   location_note: string | null;
+  photo_path: string | null;
   type: { name: string; spec: string | null; sort_order: number };
 };
 type Event = { id: string; item_id: string; event_type: EventType; event_date: string; cost: number; condition_after: Condition | null; notes: string | null };
@@ -37,7 +48,7 @@ export default async function RoomFacilitiesPage({ params }: PageProps<"/fasilit
 
   let query = supabase
     .from("facility_items")
-    .select("id, condition, purchased_on, purchase_cost, last_checked_on, notes, location_note, type:facility_types!inner(name, spec, sort_order)");
+    .select("id, condition, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, spec, sort_order)");
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
   const [{ data: rawItems, error }, user, { data: types }] = await Promise.all([
     query,
@@ -58,6 +69,18 @@ export default async function RoomFacilitiesPage({ params }: PageProps<"/fasilit
         .order("created_at", { ascending: false })
     : { data: [] };
   const events = (rawEvents ?? []) as Event[];
+  const paths = items.map((i) => i.photo_path).filter((p): p is string => Boolean(p));
+  const { data: signed } = paths.length
+    ? await supabase.storage.from("facility-photos").createSignedUrls(paths, 300)
+    : { data: [] };
+  const photoUrl = new Map((signed ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+
+  // Group by area, using the tens of the type's sort order.
+  const groups = new Map<string, Item[]>();
+  for (const i of items) {
+    const g = GROUP[Math.floor(i.type.sort_order / 10)] ?? "Lainnya";
+    groups.set(g, [...(groups.get(g) ?? []), i]);
+  }
   const isOwner = user.profile?.role === "owner";
   const today = todayJakarta();
 
@@ -75,7 +98,7 @@ export default async function RoomFacilitiesPage({ params }: PageProps<"/fasilit
           {shared ? null : <RoomBadge code={code} />}
           <div>
             <h1 className="text-2xl sm:text-3xl">{shared ? "Area bersama" : `Fasilitas kamar ${code}`}</h1>
-            <p className="text-stone-600">Ketuk kondisi tiap barang saat mengecek. Semua perubahan tersimpan di riwayat.</p>
+            <p className="text-stone-600">Ketuk kondisi tiap barang saat mengecek. Ketuk gambar untuk menambah foto asli.</p>
           </div>
         </div>
       </div>
@@ -88,31 +111,48 @@ export default async function RoomFacilitiesPage({ params }: PageProps<"/fasilit
         ]}
       />
 
-      {items.length > 0 && <CheckAll code={code} itemIds={ids} />}
+      {items.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 sm:px-5">
+          <p className="text-sm text-stone-600">Semua barang masih sama seperti terakhir dicek?</p>
+          <CheckAll code={code} itemIds={ids} />
+        </div>
+      )}
 
-      <Panel title="Daftar barang" id="items">
-        {items.length === 0 ? (
+      {items.length === 0 && (
+        <Panel title="Daftar barang">
           <p className="px-4 py-4 text-sm text-stone-600">Belum ada barang tercatat.</p>
-        ) : (
-          <ul className="divide-y divide-stone-100">
-            {items.map((i) => {
+        </Panel>
+      )}
+
+      {[...groups].map(([group, list]) => (
+        <section key={group} aria-labelledby={`g-${group}`} className="space-y-3">
+          <h2 id={`g-${group}`} className="px-1 text-lg">
+            {group} <span className="text-base font-normal text-stone-500">{list.length}</span>
+          </h2>
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {list.map((i) => {
               const history = events.filter((e) => e.item_id === i.id);
+              const bad = i.condition !== "tersedia";
               return (
-                <li key={i.id} className="space-y-3 px-4 py-4 sm:px-5">
-                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-stone-900">{i.type.name}</p>
-                      <p className="text-sm text-stone-600">
-                        {[i.location_note, i.notes ?? i.type.spec].filter(Boolean).join(", ") || "\u00a0"}
+                <li
+                  key={i.id}
+                  className={"space-y-3 rounded-2xl bg-white p-4 ring-1 " + (bad ? "ring-gold-300" : "ring-stone-200")}
+                >
+                  <div className="flex gap-4">
+                    <ItemPhoto code={code} itemId={i.id} name={i.type.name} photoUrl={i.photo_path ? photoUrl.get(i.photo_path) ?? null : null} />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="font-display text-lg font-semibold leading-tight text-stone-900">{i.type.name}</p>
+                      {(i.location_note || i.notes || i.type.spec) && (
+                        <p className="text-sm text-stone-600">{[i.location_note, i.notes ?? i.type.spec].filter(Boolean).join(", ")}</p>
+                      )}
+                      <p className="text-xs text-stone-500">
+                        {i.last_checked_on ? `Dicek ${formatDate(i.last_checked_on)}` : "Belum pernah dicek"}
+                        {i.purchased_on && `. Dibeli ${formatDate(i.purchased_on)}`}
+                        {i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
                       </p>
                     </div>
                   </div>
                   <ConditionPicker code={code} itemId={i.id} current={i.condition} name={i.type.name} />
-                  <p className="text-xs text-stone-500">
-                    {i.last_checked_on ? `Dicek ${formatDate(i.last_checked_on)}` : "Belum pernah dicek"}
-                    {i.purchased_on && `. Dibeli ${formatDate(i.purchased_on)}`}
-                    {i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
-                  </p>
                   <EventForm code={code} itemId={i.id} today={today} />
                   {history.length > 0 && (
                     <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
@@ -138,8 +178,8 @@ export default async function RoomFacilitiesPage({ params }: PageProps<"/fasilit
               );
             })}
           </ul>
-        )}
-      </Panel>
+        </section>
+      ))}
 
       {isOwner && (
         <AddItem

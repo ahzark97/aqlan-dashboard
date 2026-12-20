@@ -110,3 +110,32 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   if (error) return { error: friendly(error.message, "Gagal menambah barang. Coba lagi.") };
   return done(code, "Barang ditambahkan.");
 }
+
+const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+// Add or replace the photo of one item. Upload first, then swap the path,
+// then remove the old file.
+export async function savePhoto(code: string, itemId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  await requireActiveUser();
+  if (!validCode(code) || !UUID.test(itemId)) return { error: "Barang tidak dikenal." };
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto dulu." };
+  if (!PHOTO_TYPES[file.type]) return { error: "Foto harus JPG, PNG, atau WebP." };
+  if (file.size > 5 * 1024 * 1024) return { error: "Foto maksimal 5 MB." };
+
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("facility_items").select("photo_path").eq("id", itemId).maybeSingle();
+  if (!item) return { error: "Barang tidak ditemukan." };
+
+  const path = `${itemId}/${crypto.randomUUID()}.${PHOTO_TYPES[file.type]}`;
+  const { error: upErr } = await supabase.storage.from("facility-photos").upload(path, file, { contentType: file.type });
+  if (upErr) return { error: "Foto gagal diunggah. Coba lagi." };
+
+  const { error } = await supabase.from("facility_items").update({ photo_path: path }).eq("id", itemId);
+  if (error) {
+    await supabase.storage.from("facility-photos").remove([path]);
+    return { error: friendly(error.message, "Gagal menyimpan foto. Coba lagi.") };
+  }
+  if (item.photo_path) await supabase.storage.from("facility-photos").remove([item.photo_path]);
+  return done(code, "Foto tersimpan.");
+}
