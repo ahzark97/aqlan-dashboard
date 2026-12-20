@@ -1,6 +1,7 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
+import { dbMessage } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -30,7 +31,7 @@ function file(formData: FormData, name: string): File | null {
 }
 
 export async function addTenant(code: string, _prev: TenantFormState, formData: FormData): Promise<TenantFormState> {
-  const { t } = await getT();
+  const { t, lang } = await getT();
   // ID documents are owner-only (RLS on tenant_documents and the private bucket).
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh menambah penghuni.", "Only an owner may add tenants.") };
@@ -166,8 +167,8 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
       return { error: t("Database belum diperbarui. Jalankan file 0004_start_tenancy.sql di Supabase (lihat docs/SETUP.md).", "The database isn't updated. Run 0004_start_tenancy.sql in Supabase (see docs/SETUP.md).") };
     }
     return rpcError.message.startsWith("Penghuni lama")
-      ? { error: rpcError.message, field: "start_date" }
-      : { error: t("Gagal menyimpan sewa: ", "Couldn't save the stay: ") + rpcError.message };
+      ? { error: dbMessage(rpcError.message, lang), field: "start_date" }
+      : { error: t("Gagal menyimpan sewa: ", "Couldn't save the stay: ") + dbMessage(rpcError.message, lang) };
   }
 
   revalidatePath("/", "layout");

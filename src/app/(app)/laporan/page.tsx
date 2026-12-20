@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +10,7 @@ import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/in
 import { CHART, depositsHeld, ledger, monthTotals, type MonthTotals } from "@/lib/finance";
 import { LineList, MonthChart } from "./parts";
 
-export const metadata = { title: "Laporan Keuangan · Aqlan Residence" };
+export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
 const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 const monthName = (m: string) => MONTH.format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));

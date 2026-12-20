@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +19,7 @@ import { PaymentForm, VoidPayment } from "./payment-form";
 import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
 
-export const metadata = { title: "Tagihan · Aqlan Residence" };
+export const generateMetadata = () => titled("Tagihan", "Bill");
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -37,7 +37,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       .select("id, amount, paid_on, payer_name, proof_path, recorded_at, voided_at, void_reason")
       .eq("invoice_id", id)
       .order("recorded_at"),
-    supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder, booking_dp_amount").maybeSingle(),
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, booking_dp_amount").maybeSingle(),
     getCurrentUser(),
   ]);
   if (!row) notFound();
@@ -65,6 +65,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
+    kos: settings?.property_name ?? null,
   };
 
   return (

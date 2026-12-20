@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
-import type { Lang } from "@/lib/i18n-shared";
+import { named, type Lang } from "@/lib/i18n-shared";
 
 // Cash basis: money counts on the day it came in or went out.
 // Deposits received are not income (they're owed back); only the part kept
@@ -59,7 +59,7 @@ type RepairRow = {
   event_type: string;
   cost: number;
   notes: string | null;
-  item: { location_note: string | null; type: { name: string }; room: { code: string } | null };
+  item: { location_note: string | null; type: { name: string; name_en: string | null }; room: { code: string } | null };
 };
 
 // Every money line between two dates (inclusive), oldest first.
@@ -99,10 +99,10 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       .not("deposit_returned_on", "is", null)
       .gte("deposit_returned_on", from)
       .lte("deposit_returned_on", to),
-    supabase.from("expenses").select("description, category, amount, paid_on").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
+    supabase.from("expenses").select("description, category, amount, paid_on, recurring:recurring_bills(name_en)").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
     supabase
       .from("facility_events")
-      .select("event_date, event_type, cost, notes, item:facility_items!inner(location_note, type:facility_types!inner(name), room:rooms(code))")
+      .select("event_date, event_type, cost, notes, item:facility_items!inner(location_note, type:facility_types!inner(name, name_en), room:rooms(code))")
       .gt("cost", 0)
       .gte("event_date", from)
       .lte("event_date", to),
@@ -144,7 +144,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       date: b.paid_on!,
       side: "out",
       category: w(BILL_LABEL[b.category] ?? "Bill"),
-      description: b.description,
+      description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
       room: null,
       amount: Number(b.amount ?? 0),
     });
@@ -154,7 +154,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       date: r.event_date,
       side: "out",
       category: w(r.event_type === "perbaikan" ? "Perbaikan" : r.event_type === "penggantian" ? "Penggantian barang" : "Pembelian barang"),
-      description: `${r.item.type.name}${r.notes ? `, ${r.notes}` : ""}`,
+      description: `${named(r.item.type.name, r.item.type.name_en, lang)}${r.notes ? `, ${r.notes}` : ""}`,
       room: r.item.room?.code ?? r.item.location_note ?? w("Area bersama"),
       amount: Number(r.cost),
     });

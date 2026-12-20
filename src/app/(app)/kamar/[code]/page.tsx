@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +8,7 @@ import { getRoom, STATUS_LABEL, STATUS_STYLE } from "@/lib/rooms";
 import { RoomForm } from "./room-form";
 import { TenantPanel } from "./tenant-panel";
 
-export const metadata = { title: "Detail kamar · Aqlan Residence" };
+export const generateMetadata = () => titled("Detail kamar", "Room details");
 
 export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   const { code } = await params;

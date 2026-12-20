@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { TenantForm } from "./tenant-form";
 
-export const metadata = { title: "Tambah penghuni · Aqlan Residence" };
+export const generateMetadata = () => titled("Tambah penghuni", "Add tenant");
 
 export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]/penghuni-baru">) {
   const { code } = await params;

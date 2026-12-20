@@ -65,7 +65,8 @@ export function invoiceTitle(
   return inv.description ? `${kind}: ${inv.description}` : kind;
 }
 
-export type Bank = { name: string | null; number: string | null; holder: string | null };
+// Bank details for transfer messages, plus the kos name shown in them.
+export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null };
 
 // Reminder to the tenant (spec §5).
 export function reminderText(inv: InvoiceRow, bank: Bank): string {
@@ -75,7 +76,7 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
     bank.name && bank.number
       ? ` Mohon transfer ke ${bank.name} ${bank.number}${bank.holder ? ` a.n. ${bank.holder}` : ""} dan kirim bukti transfernya ya.`
       : " Mohon kirim bukti transfernya ya.";
-  return `Halo Kak ${firstName}, ini pengingat ${what} di Kost Aqlan sebesar ${rupiah(inv.remaining)}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
+  return `Halo Kak ${firstName}, ini pengingat ${what} di ${bank.kos || "kos"} sebesar ${rupiah(inv.remaining)}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
 }
 
 // Confirmation for the family WhatsApp group (spec §5).

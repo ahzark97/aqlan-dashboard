@@ -1,4 +1,5 @@
-import { getT } from "@/lib/i18n";
+import { named } from "@/lib/i18n-shared";
+import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -22,7 +23,7 @@ import {
   ItemPhoto,
 } from "./item-forms";
 
-export const metadata = { title: "Fasilitas kamar · Aqlan Residence" };
+export const generateMetadata = () => titled("Fasilitas kamar", "Room facilities");
 
 const GROUP: Record<number, [string, string]> = {
   1: ["Tempat tidur dan lemari", "Bed and wardrobe"],
@@ -43,7 +44,7 @@ type Item = {
   notes: string | null;
   location_note: string | null;
   photo_path: string | null;
-  type: { name: string; spec: string | null; sort_order: number };
+  type: { name: string; name_en: string | null; spec: string | null; spec_en: string | null; sort_order: number };
 };
 type Event = {
   id: string;
@@ -78,7 +79,7 @@ export default async function RoomFacilitiesPage({
   let query = supabase
     .from("facility_items")
     .select(
-      "id, condition, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, spec, sort_order)",
+      "id, condition, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
     );
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
   const [{ data: rawItems, error }, user, { data: types }] = await Promise.all([
@@ -86,7 +87,7 @@ export default async function RoomFacilitiesPage({
     getCurrentUser(),
     supabase
       .from("facility_types")
-      .select("id, name, per_room, sort_order")
+      .select("id, name, name_en, per_room, sort_order")
       .order("sort_order"),
   ]);
   if (error) {
@@ -240,6 +241,7 @@ export default async function RoomFacilitiesPage({
                     code={code}
                     itemId={i.id}
                     name={i.type.name}
+                    label={named(i.type.name, i.type.name_en, lang)}
                     photoUrl={
                       i.photo_path ? (photoUrl.get(i.photo_path) ?? null) : null
                     }
@@ -248,7 +250,7 @@ export default async function RoomFacilitiesPage({
                     <div className="space-y-0.5">
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-display text-lg font-semibold leading-tight text-stone-900">
-                          {i.type.name}
+                          {named(i.type.name, i.type.name_en, lang)}
                         </p>
                         {bad && (
                           <span
@@ -267,7 +269,7 @@ export default async function RoomFacilitiesPage({
                       </div>
                       {(i.location_note || i.notes || i.type.spec) && (
                         <p className="text-sm text-stone-600">
-                          {[i.location_note, i.notes ?? i.type.spec]
+                          {[i.location_note, i.notes ?? named(i.type.spec ?? "", i.type.spec_en, lang)]
                             .filter(Boolean)
                             .join(", ")}
                         </p>
@@ -287,7 +289,7 @@ export default async function RoomFacilitiesPage({
                       code={code}
                       itemId={i.id}
                       current={i.condition}
-                      name={i.type.name}
+                      name={named(i.type.name, i.type.name_en, lang)}
                     />
                     <div className="mt-auto space-y-3">
                       <EventForm code={code} itemId={i.id} today={today} />
@@ -340,7 +342,7 @@ export default async function RoomFacilitiesPage({
           shared={shared}
           types={(types ?? [])
             .filter((t) => t.per_room !== shared)
-            .map((t) => ({ id: t.id, name: t.name }))}
+            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))}
         />
       )}
     </div>

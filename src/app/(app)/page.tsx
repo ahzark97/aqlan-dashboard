@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
 import { PageHeader } from "@/components/page-header";
@@ -9,16 +9,23 @@ import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
-import { getT } from "@/lib/i18n";
-import { locale } from "@/lib/i18n-shared";
+import { getT, titled } from "@/lib/i18n";
+import { locale, named } from "@/lib/i18n-shared";
 
-export const metadata: Metadata = { title: "Dashboard · Aqlan Residence" };
+export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
 export default async function DashboardPage() {
   const { t } = await getT();
   return (
     <div className="space-y-8">
-      <PageHeader title="Dashboard" subtitle={t("Ringkasan Kost Aqlan Kemayoran.", "Overview of Kost Aqlan Kemayoran.")} />
+      <PageHeader
+        title="Dashboard"
+        subtitle={
+          <Suspense fallback={t("Ringkasan kos.", "Kos overview.")}>
+            <DashboardSubtitle />
+          </Suspense>
+        }
+      />
 
       <SetupChecklist />
 
@@ -97,11 +104,11 @@ async function MoneyPanel() {
       .gte("paid_on", monthStart)
       .lte("paid_on", today),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
-    supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
     supabase.from("expenses").select("amount").gte("paid_on", monthStart).lte("paid_on", today),
     supabase
       .from("expenses")
-      .select("id, description, category, amount, due_date")
+      .select("id, description, category, amount, due_date, recurring:recurring_bills(name_en)")
       .is("paid_on", null)
       .not("due_date", "is", null)
       .lte("due_date", weekAhead.toISOString().slice(0, 10))
@@ -131,6 +138,7 @@ async function MoneyPanel() {
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
+    kos: settings?.property_name ?? null,
   };
 
   const net = income - expenses;
@@ -202,7 +210,9 @@ async function MoneyPanel() {
                     <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
                       <BillIcon category={b.category} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-stone-900">{b.description}</span>
+                        <span className="block truncate font-semibold text-stone-900">
+                          {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}
+                        </span>
                         <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
                       </span>
                       <span className="text-right">
@@ -251,4 +261,11 @@ async function FacilityNotice() {
       <span className="shrink-0 text-sm font-semibold text-emerald-800">{t("Lihat fasilitas", "See facilities")}</span>
     </Link>
   );
+}
+
+async function DashboardSubtitle() {
+  const supabase = await createClient();
+  const [{ t }, { data }] = await Promise.all([getT(), supabase.from("property_settings").select("property_name").maybeSingle()]);
+  const name = data?.property_name ?? "kos";
+  return <>{t(`Ringkasan ${name}.`, `Overview of ${name}.`)}</>;
 }

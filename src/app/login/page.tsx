@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
-import { getLang } from "@/lib/i18n";
+import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 
-export const metadata: Metadata = { title: "Masuk · Aqlan Residence" };
+export const generateMetadata = () => titled("Masuk", "Sign in");
 
 // The saved language is a cookie (request-time), so the page body streams
 // in behind <Suspense>; the teal background shows meanwhile.

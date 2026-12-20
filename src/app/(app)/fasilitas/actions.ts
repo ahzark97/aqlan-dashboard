@@ -1,6 +1,7 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
+import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -13,10 +14,6 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CODE = /^[0-9]-[0-9]+$/;
 const EVENTS = ["pembelian", "perbaikan", "penggantian"] as const;
-
-function friendly(message: string, fallback: string): string {
-  return /^[A-Z][a-z]/.test(message) && !/violates|permission|syntax|column|relation|null value/i.test(message) ? message : fallback;
-}
 
 function validCode(code: string) {
   return code === SHARED_CODE || CODE.test(code);
@@ -42,7 +39,7 @@ export async function setCondition(code: string, itemId: string, _prev: Facility
   const { error } = await supabase
     .from("facility_events")
     .insert({ item_id: itemId, event_type: "pemeriksaan", condition_after: condition, notes: notes || null });
-  if (error) return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
   return done(code, t("Kondisi tercatat.", "Condition recorded."));
 }
 
@@ -68,7 +65,7 @@ export async function recordEvent(code: string, itemId: string, _prev: FacilityS
     .from("facility_events")
     .insert({ item_id: itemId, event_type: type, event_date: date, cost, condition_after: after, notes: notes || null });
   if (error) {
-    const msg = friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."));
+    const msg = await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."));
     return { error: msg, field: /tanggal/i.test(msg) ? `${p}-date` : undefined };
   }
   return done(code, t("Tercatat di riwayat.", "Added to the history."));
@@ -84,7 +81,7 @@ export async function checkAll(code: string, itemIds: string[], _prev: FacilityS
   const { data, error } = await supabase.rpc("check_items", { p_item_ids: itemIds });
   if (error) {
     if (error.code === "PGRST202") return { error: t("Database belum diperbarui (migrasi 0010). Hubungi pengembang.", "The database isn't updated yet (migration 0010). Contact the developer.") };
-    return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+    return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
   }
   return done(code, t(`${data} barang tercatat sudah dicek hari ini.`, `${data} items recorded as checked today.`));
 }
@@ -112,7 +109,7 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   const { error } = await supabase
     .from("facility_items")
     .insert({ facility_type_id: typeId, room_id: roomId, location_note: roomId ? null : location, notes: notes || null });
-  if (error) return { error: friendly(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
   return done(code, t("Barang ditambahkan.", "Item added."));
 }
 
@@ -140,7 +137,7 @@ export async function savePhoto(code: string, itemId: string, _prev: FacilitySta
   const { error } = await supabase.from("facility_items").update({ photo_path: path }).eq("id", itemId);
   if (error) {
     await supabase.storage.from("facility-photos").remove([path]);
-    return { error: friendly(error.message, t("Gagal menyimpan foto. Coba lagi.", "Couldn't save the photo. Try again.")) };
+    return { error: await friendlyError(error.message, t("Gagal menyimpan foto. Coba lagi.", "Couldn't save the photo. Try again.")) };
   }
   if (item.photo_path) await supabase.storage.from("facility-photos").remove([item.photo_path]);
   return done(code, t("Foto tersimpan.", "Photo saved."));

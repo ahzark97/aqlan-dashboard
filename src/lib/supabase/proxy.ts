@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
-const PUBLIC_PATHS = ["/login"];
+// /api/alerts is called by the scheduler and checks its own secret.
+const PUBLIC_PATHS = ["/login", "/api/alerts"];
 
 // Runs before every page: refreshes the login session cookie and sends
 // logged-out visitors to /login. Follows Supabase's Next.js SSR guide.

@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ import { InvoiceRowItem } from "@/components/invoice-row";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, type Bank, type InvoiceRow } from "@/lib/invoices";
 
-export const metadata = { title: "Pembayaran · Aqlan Residence" };
+export const generateMetadata = () => titled("Pembayaran", "Payments");
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/pembayaran">) {
   const { tab } = await searchParams;
@@ -58,7 +58,7 @@ async function OpenInvoices() {
 
   const [{ data, error }, { data: settings }] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
-    supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
   ]);
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Tagihan gagal dimuat. Muat ulang halaman.", "Bills couldn't load. Reload the page.")}</p>;
@@ -67,6 +67,7 @@ async function OpenInvoices() {
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
+    kos: settings?.property_name ?? null,
   };
   const rows = (data ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");

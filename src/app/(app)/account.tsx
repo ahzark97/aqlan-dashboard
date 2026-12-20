@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 import { LangSwitch } from "@/components/lang-switch";
 
 export function LogoutButton({ label }: { label: string }) {
@@ -56,4 +57,11 @@ export async function AccountGate({ children }: { children: ReactNode }) {
     );
   }
   return <>{children}</>;
+}
+
+// The kos name under the Kosmik logo, set by the owner in Pengaturan.
+export async function KosName() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("property_settings").select("property_name").maybeSingle();
+  return <>{data?.property_name ?? "Kosmik"}</>;
 }

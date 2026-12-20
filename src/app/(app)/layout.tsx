@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
-import { AccountGate, UserBadge } from "./account";
+import { AccountGate, KosName, UserBadge } from "./account";
 import { WithLang } from "@/components/with-lang";
 
 function PageSkeleton() {
@@ -24,8 +24,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="sticky top-0 z-20 bg-emerald-800 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-5 md:pb-8 md:pt-7">
-          <Link href="/" aria-label="Aqlan Residence, Dashboard" className="rounded-xl">
-            <Logo tone="light" />
+          <Link href="/" aria-label="Kosmik, Dashboard" className="rounded-xl">
+            <Logo
+              tone="light"
+              subtitle={
+                <Suspense fallback={<span className="opacity-0">.</span>}>
+                  <KosName />
+                </Suspense>
+              }
+            />
           </Link>
           <div className="md:hidden">
             <Suspense fallback={<div className="h-8 w-24" />}>

@@ -1,6 +1,7 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
+import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -14,11 +15,6 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 const MAX_FILE = 5 * 1024 * 1024;
-
-// Our own database messages are Indonesian and written for the owner.
-function friendly(message: string, fallback: string): string {
-  return /^[A-Z][a-z]/.test(message) && !/violates|permission|syntax|column|relation/i.test(message) ? message : fallback;
-}
 
 export async function recordPayment(invoiceId: string, _prev: PayState, formData: FormData): Promise<PayState> {
   const { t } = await getT();
@@ -54,7 +50,7 @@ export async function recordPayment(invoiceId: string, _prev: PayState, formData
   if (error) {
     if (proofPath) await supabase.storage.from("payment-proofs").remove([proofPath]);
     if (error.code === "PGRST202") return { error: t("Database belum diperbarui (migrasi 0007). Hubungi pengembang.", "The database isn't updated yet (migration 0007). Contact the developer.") };
-    const msg = friendly(error.message, t("Gagal mencatat pembayaran. Coba lagi.", "Couldn't record the payment. Try again."));
+    const msg = await friendlyError(error.message, t("Gagal mencatat pembayaran. Coba lagi.", "Couldn't record the payment. Try again."));
     return { error: msg, field: /jumlah|sisa/i.test(msg) ? "amount" : /tanggal/i.test(msg) ? "paid_on" : undefined };
   }
 
@@ -72,7 +68,7 @@ export async function voidPayment(invoiceId: string, paymentId: string, _prev: V
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("void_payment", { p_payment_id: paymentId, p_reason: reason });
-  if (error) return { error: friendly(error.message, t("Gagal membatalkan pembayaran. Coba lagi.", "Couldn't void the payment. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan pembayaran. Coba lagi.", "Couldn't void the payment. Try again.")) };
 
   revalidatePath("/", "layout");
   redirect(`/pembayaran/${invoiceId}`);

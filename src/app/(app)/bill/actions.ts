@@ -1,6 +1,7 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
+import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -13,11 +14,6 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 const MAX_FILE = 5 * 1024 * 1024;
 const CATEGORIES = ["listrik_gedung", "internet", "air_pam", "gaji_penjaga", "lainnya"] as const;
-
-// Our own database messages are Indonesian and written for the owner.
-function friendly(message: string, fallback: string): string {
-  return /^[A-Z][a-z]/.test(message) && !/violates|permission|syntax|column|relation|null value/i.test(message) ? message : fallback;
-}
 
 function done(ok: string): BillState {
   revalidatePath("/bill");
@@ -42,7 +38,7 @@ export async function saveBill(id: string, prefix: string, _prev: BillState, for
 
   const supabase = await createClient();
   const { error } = await supabase.from("expenses").update({ amount, due_date: due || null }).eq("id", id);
-  if (error) return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
   return done(t("Tersimpan.", "Saved."));
 }
 
@@ -74,7 +70,7 @@ export async function payBill(id: string, prefix: string, _prev: BillState, form
   const { error } = await supabase.from("expenses").update(update).eq("id", id);
   if (error) {
     if (proofPath) await supabase.storage.from("payment-proofs").remove([proofPath]);
-    const msg = friendly(error.message, t("Gagal mencatat pembayaran. Coba lagi.", "Couldn't record the payment. Try again."));
+    const msg = await friendlyError(error.message, t("Gagal mencatat pembayaran. Coba lagi.", "Couldn't record the payment. Try again."));
     return { error: msg, field: /tanggal/i.test(msg) ? `${prefix}-paid-on` : undefined };
   }
   return done(t("Tercatat lunas.", "Recorded as paid."));
@@ -88,7 +84,7 @@ export async function unpayBill(id: string, _prev: BillState): Promise<BillState
   if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const supabase = await createClient();
   const { error } = await supabase.from("expenses").update({ paid_on: null }).eq("id", id);
-  if (error) return { error: friendly(error.message, t("Gagal membatalkan. Coba lagi.", "Couldn't undo. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan. Coba lagi.", "Couldn't undo. Try again.")) };
   return done(t("Status lunas dibatalkan.", "Paid status undone."));
 }
 
@@ -115,7 +111,7 @@ export async function addBill(month: string, _prev: BillState, formData: FormDat
     due_date: due || null,
     paid_on: paidNow ? (due && due <= today ? due : today) : null,
   });
-  if (error) return { error: friendly(error.message, t("Gagal menambah tagihan. Coba lagi.", "Couldn't add the bill. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menambah tagihan. Coba lagi.", "Couldn't add the bill. Try again.")) };
   return done(t("Tagihan ditambahkan.", "Bill added."));
 }
 
@@ -130,7 +126,7 @@ export async function deleteBill(id: string, _prev: BillState): Promise<BillStat
   if (!row) return { error: t("Tagihan tidak ditemukan.", "Bill not found.") };
   if (row.recurring_bill_id) return { error: t("Tagihan rutin tidak dihapus. Nonaktifkan di bagian Tagihan rutin.", "Recurring bills aren't deleted. Turn them off under Recurring bills.") };
   const { error } = await supabase.from("expenses").delete().eq("id", id);
-  if (error) return { error: friendly(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
   if (row.proof_path) await supabase.storage.from("payment-proofs").remove([row.proof_path]);
   return done(t("Tagihan dihapus.", "Bill deleted."));
 }
@@ -150,13 +146,14 @@ export async function saveRecurring(id: string, _prev: BillState, formData: Form
     return { error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."), field: `rec-${id}-day` };
   }
   const active = formData.get("is_active") === "on";
+  const nameEn = String(formData.get("name_en") ?? "").trim().slice(0, 60) || null;
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("recurring_bills")
-    .update({ default_amount: amount, due_day: day, is_active: active })
+    .update({ default_amount: amount, due_day: day, is_active: active, name_en: nameEn })
     .eq("id", id);
-  if (error) return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
 
   // Carry the change into this month's bill if it hasn't been paid yet.
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -186,10 +183,10 @@ export async function addRecurring(_prev: BillState, formData: FormData): Promis
   if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28)) return { error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."), field: "rec-new-day" };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("recurring_bills").insert({ name, category, default_amount: amount, due_day: day });
+  const { error } = await supabase.from("recurring_bills").insert({ name, name_en: String(formData.get("name_en") ?? "").trim().slice(0, 60) || null, category, default_amount: amount, due_day: day });
   if (error) {
     if (error.code === "23505") return { error: t("Nama tagihan itu sudah ada.", "A bill with that name already exists."), field: "rec-new-name" };
-    return { error: friendly(error.message, t("Gagal menambah. Coba lagi.", "Couldn't add. Try again.")) };
+    return { error: await friendlyError(error.message, t("Gagal menambah. Coba lagi.", "Couldn't add. Try again.")) };
   }
   await supabase.rpc("generate_monthly_bills");
   return done(t("Tagihan rutin ditambahkan.", "Recurring bill added."));

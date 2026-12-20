@@ -190,7 +190,20 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
 
 // The item's picture: its photo if one was taken, otherwise the drawing.
 // Tapping it opens the camera or gallery; the photo saves right away.
-export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; itemId: string; name: string; photoUrl: string | null }) {
+// name picks the drawing (Indonesian type name); label is what people read.
+export function ItemPhoto({
+  code,
+  itemId,
+  name,
+  label,
+  photoUrl,
+}: {
+  code: string;
+  itemId: string;
+  name: string;
+  label: string;
+  photoUrl: string | null;
+}) {
   const [state, action, pending] = useActionState(savePhoto.bind(null, code, itemId), initial);
   const [local, setLocal] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -216,12 +229,12 @@ export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; item
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
-        aria-label={src ? `${t("Ganti foto", "Change photo of")} ${name}` : `${t("Tambah foto", "Add photo of")} ${name}`}
+        aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
         className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-cream text-emerald-800"
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview
-          <img src={src} alt={`${t("Foto", "Photo of")} ${name}`} className="h-full w-full object-cover" />
+          <img src={src} alt={`${t("Foto", "Photo of")} ${label}`} className="h-full w-full object-cover" />
         ) : (
           <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}

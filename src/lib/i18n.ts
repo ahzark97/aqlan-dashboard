@@ -1,4 +1,5 @@
 import "server-only";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LANG_COOKIE, isLang, makeT, type Lang, type T } from "./i18n-shared";
 
@@ -11,4 +12,10 @@ export async function getLang(): Promise<Lang> {
 export async function getT(): Promise<{ t: T; lang: Lang }> {
   const lang = await getLang();
   return { t: makeT(lang), lang };
+}
+
+// Browser tab title in the chosen language; the root layout adds " · Kosmik".
+export async function titled(id: string, en: string): Promise<Metadata> {
+  const lang = await getLang();
+  return { title: lang === "en" ? en : id };
 }

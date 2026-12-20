@@ -1,4 +1,5 @@
-import { getT } from "@/lib/i18n";
+import { named } from "@/lib/i18n-shared";
+import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { todayJakarta } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { AddBill, AddRecurring, BillActions, RecurringRow, type BillItem } from "./bill-forms";
 
-export const metadata = { title: "Bill Bulanan · Aqlan Residence" };
+export const generateMetadata = () => titled("Bill Bulanan", "Monthly Bills");
 
 function shiftMonth(month: string, by: number): string {
   const d = new Date(month + "T00:00:00Z");
@@ -35,11 +36,11 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const [{ data: rows, error }, { data: recurring }, user] = await Promise.all([
     supabase
       .from("expenses")
-      .select("id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path")
+      .select("id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en)")
       .eq("period_month", month)
       .order("due_date", { nullsFirst: false })
       .order("description"),
-    supabase.from("recurring_bills").select("id, name, default_amount, due_day, is_active").order("name"),
+    supabase.from("recurring_bills").select("id, name, name_en, default_amount, due_day, is_active").order("name"),
     getCurrentUser(),
   ]);
   const isOwner = user.profile?.role === "owner";
@@ -68,7 +69,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const bills: (BillItem & { late: boolean; category: string })[] = (rows ?? []).map((r) => ({
     id: r.id,
     category: r.category,
-    description: r.description,
+    description: named(r.description, (r.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
     amount: r.amount == null ? null : Number(r.amount),
     dueDate: r.due_date,
     paidOn: r.paid_on,
@@ -178,7 +179,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                 key={r.id}
                 bill={{
                   id: r.id,
-                  name: r.name,
+                  name: named(r.name, r.name_en, lang),
+                  nameEn: r.name_en ?? "",
                   amount: r.default_amount == null ? null : Number(r.default_amount),
                   dueDay: r.due_day,
                   active: r.is_active,

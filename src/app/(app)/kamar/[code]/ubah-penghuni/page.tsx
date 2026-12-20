@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getRoom } from "@/lib/rooms";
@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { EditTenantForm } from "./edit-form";
 
-export const metadata = { title: "Ubah penghuni · Aqlan Residence" };
+export const generateMetadata = () => titled("Ubah penghuni", "Edit tenant");
 
 type Row = {
   id: string;

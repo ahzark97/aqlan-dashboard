@@ -1,6 +1,7 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
+import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -12,14 +13,6 @@ export type ActionState = { error: string | null };
 const CODE = /^[0-9]-[0-9]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
-
-// Messages raised by our own database functions are written for the owner,
-// in Indonesian; pass those through and hide anything technical.
-function friendly(message: string, fallback: string): string {
-  return /^[A-Z][a-z]/.test(message) && !/violates|permission|syntax|column|relation/i.test(message)
-    ? message
-    : fallback;
-}
 
 async function ownerOnly() {
   const user = await requireActiveUser();
@@ -37,7 +30,7 @@ export async function checkIn(code: string, tenancyId: string): Promise<ActionSt
   if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const supabase = await createClient();
   const { error } = await supabase.rpc("check_in", { p_tenancy_id: tenancyId });
-  if (error) return { error: friendly(error.message, t("Gagal check-in. Coba lagi.", "Couldn't check in. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal check-in. Coba lagi.", "Couldn't check in. Try again.")) };
   done(code);
 }
 
@@ -53,7 +46,7 @@ export async function cancelBooking(code: string, tenancyId: string, _prev: Acti
     p_reason: reason,
     p_refund_dp: formData.get("refund_dp") === "on",
   });
-  if (error) return { error: friendly(error.message, t("Gagal membatalkan pesanan. Coba lagi.", "Couldn't cancel the booking. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan pesanan. Coba lagi.", "Couldn't cancel the booking. Try again.")) };
   done(code);
 }
 
@@ -79,7 +72,7 @@ export async function moveRoom(code: string, tenancyId: string, _prev: ActionSta
     p_move_date: date,
     p_new_rate: newRate,
   });
-  if (error) return { error: friendly(error.message, t("Gagal memindahkan penghuni. Coba lagi.", "Couldn't move the tenant. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal memindahkan penghuni. Coba lagi.", "Couldn't move the tenant. Try again.")) };
   done(code, target);
 }
 
@@ -101,7 +94,7 @@ export async function moveOut(code: string, tenancyId: string, _prev: ActionStat
     p_deduction_note: note || null,
     p_keys_returned: formData.get("keys_returned") === "on",
   });
-  if (error) return { error: friendly(error.message, t("Gagal mencatat penghuni keluar. Coba lagi.", "Couldn't record the move-out. Try again.")) };
+  if (error) return { error: await friendlyError(error.message, t("Gagal mencatat penghuni keluar. Coba lagi.", "Couldn't record the move-out. Try again.")) };
   done(code);
 }
 
@@ -119,7 +112,7 @@ export async function correctDeposit(code: string, tenancyId: string, _prev: Act
   const { error } = await supabase.rpc("correct_deposit", { p_tenancy_id: tenancyId, p_mode: mode, p_reason: reason });
   if (error) {
     if (error.code === "PGRST202") return { error: t("Database belum diperbarui (migrasi 0008). Hubungi pengembang.", "The database isn't updated yet (migration 0008). Contact the developer.") };
-    return { error: friendly(error.message, t("Gagal mengoreksi deposit. Coba lagi.", "Couldn't correct the deposit. Try again.")) };
+    return { error: await friendlyError(error.message, t("Gagal mengoreksi deposit. Coba lagi.", "Couldn't correct the deposit. Try again.")) };
   }
   done(code);
 }

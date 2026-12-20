@@ -8,6 +8,7 @@ import { rupiahText } from "@/lib/money-client";
 import { saveSettings, type SettingsState } from "./actions";
 
 export type SettingsValues = {
+  propertyName: string;
   bankName: string;
   bankAccountNumber: string;
   bankAccountHolder: string;
@@ -56,6 +57,19 @@ function EditForm({ values }: { values: SettingsValues }) {
       })}
       className="space-y-5"
     >
+      <Section
+        title={t("Nama kos", "Kos name")}
+        hint={t(
+          "Tampil di bawah logo Kosmik dan di pesan pengingat WhatsApp.",
+          "Shown under the Kosmik logo and in WhatsApp reminders.",
+        )}
+      >
+        <Field label={t("Nama kos", "Kos name")} htmlFor="property_name" error={errorFor(state, "property_name")}>
+          <input id="property_name" name="property_name" required maxLength={80} defaultValue={values.propertyName}
+            className={inputClass} {...invalidProps(state, "property_name")} />
+        </Field>
+      </Section>
+
       <Section title={t("Sewa bulanan", "Monthly rent")} hint={t("Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.", "Standard prices for new tenants. Current tenants keep the price agreed when they moved in.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="rate_single" label={t("Putri (single)", "Single woman")} value={values.rateSingle} state={state} />
@@ -90,7 +104,7 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi, daftar penghuni yang telat bayar lebih dari 3 hari dikirim ke alamat ini. Email mulai terkirim setelah fitur email selesai dibuat.", "Each morning, the list of tenants more than 3 days late is sent here. Emails start once the email feature is built.")}>
+      <Section title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi jam 07.00, daftar sewa yang telat lebih dari 3 hari dan bill gedung yang lewat jatuh tempo dikirim ke alamat ini. Tidak ada email kalau tidak ada yang telat.", "Every morning at 07:00, rent more than 3 days late and overdue building bills are sent here. No email when nothing is late.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
@@ -143,6 +157,9 @@ function ReadOnly({ values }: { values: SettingsValues }) {
     .join(" · ");
   return (
     <div className="space-y-5">
+      <Section title={t("Nama kos", "Kos name")}>
+        <p className="text-sm text-stone-800">{values.propertyName}</p>
+      </Section>
       <Section title={t("Harga", "Prices")}>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           <Item label={t("Sewa putri (single)", "Single woman rent")} value={rupiahText(values.rateSingle)} />

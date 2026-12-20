@@ -1,10 +1,13 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
+import { TestEmailButton } from "./test-email";
+import { emailSetupMissing } from "@/lib/alerts";
+import { formatDate } from "@/lib/format";
 
-export const metadata = { title: "Pengaturan · Aqlan Residence" };
+export const generateMetadata = () => titled("Pengaturan", "Settings");
 
 // Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
 export default async function SettingsPage() {
@@ -13,7 +16,7 @@ export default async function SettingsPage() {
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
+      "property_name, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
     )
     .maybeSingle();
 
@@ -32,6 +35,7 @@ export default async function SettingsPage() {
       <SettingsForm
         canEdit={canEdit}
         values={{
+          propertyName: data?.property_name ?? "",
           bankName: data?.bank_name ?? "",
           bankAccountNumber: data?.bank_account_number ?? "",
           bankAccountHolder: data?.bank_account_holder ?? "",
@@ -43,6 +47,49 @@ export default async function SettingsPage() {
           guestFee: data?.guest_fee_per_night ?? 70000,
         }}
       />
+      {canEdit && <EmailStatus />}
     </div>
+  );
+}
+
+// Owner only: is the daily email set up, and when did it last go out.
+async function EmailStatus() {
+  const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
+  const { data: last } = await supabase
+    .from("alert_log")
+    .select("day, sent_at, recipients, items")
+    .not("sent_at", "is", null)
+    .order("day", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const missing = emailSetupMissing();
+  return (
+    <section className="grid gap-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+      <div>
+        <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
+        <p className="mt-1 text-sm text-stone-600">
+          {t("Dikirim lewat Resend setiap pagi jam 07.00 WIB.", "Sent through Resend every morning at 07:00 WIB.")}
+        </p>
+      </div>
+      <div className="space-y-3 text-sm">
+        {missing.length > 0 ? (
+          <p className="rounded-xl bg-gold-50 px-4 py-3 text-stone-800 ring-1 ring-gold-200">
+            {t("Belum aktif. Isi di pengaturan server (env):", "Not active yet. Set these in the server environment (env):")}{" "}
+            <code className="font-semibold">{missing.join(", ")}</code>
+          </p>
+        ) : (
+          <p className="text-emerald-800">{t("Siap mengirim.", "Ready to send.")}</p>
+        )}
+        <p className="text-stone-600">
+          {last?.sent_at
+            ? t(
+                `Terakhir terkirim ${formatDate(last.day, lang)} ke ${last.recipients} alamat (${last.items} item).`,
+                `Last sent ${formatDate(last.day, lang)} to ${last.recipients} address${last.recipients === 1 ? "" : "es"} (${last.items} item${last.items === 1 ? "" : "s"}).`,
+              )
+            : t("Belum pernah terkirim.", "Not sent yet.")}
+        </p>
+        <TestEmailButton ready={!missing.includes("RESEND_API_KEY")} />
+      </div>
+    </section>
   );
 }

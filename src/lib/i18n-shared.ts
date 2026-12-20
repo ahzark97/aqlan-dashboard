@@ -44,3 +44,8 @@ const EN_WORDS: Record<string, string> = {
 export function word(id: string, lang: Lang): string {
   return lang === "en" ? EN_WORDS[id] ?? id : id;
 }
+
+// A stored name with an optional English version (facility types, bills).
+export function named(id: string, en: string | null | undefined, lang: Lang): string {
+  return lang === "en" && en ? en : id;
+}

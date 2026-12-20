@@ -1,5 +1,8 @@
-// Aqlan logo, redrawn as SVG from the brand artwork: a teal tile with a
-// cream house, a gold roof line and a gold arched door.
+// Kosmik logo: a teal tile with a cream house, a gold roof line, a gold
+// arched door and a small gold star (the "kosmik" in the name).
+
+export const APP_NAME = "Kosmik";
+export const TAGLINE = "Urusan kos, beres sejagat.";
 
 const TEAL = "#0e4b50";
 const GOLD = "#c8923a";
@@ -22,12 +25,22 @@ export function LogoMark({ className = "h-9 w-9", inverted = false }: { classNam
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <path d="M80 13 L82.6 20.4 L90 23 L82.6 25.6 L80 33 L77.4 25.6 L70 23 L77.4 20.4 Z" fill={GOLD} />
     </svg>
   );
 }
 
 // tone "dark" = teal text for light backgrounds; "light" = cream text for teal backgrounds.
-export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?: "dark" | "light" }) {
+// subtitle: the kos name in the app, the tagline on the login page.
+export function Logo({
+  size = "md",
+  tone = "dark",
+  subtitle = TAGLINE,
+}: {
+  size?: "md" | "lg";
+  tone?: "dark" | "light";
+  subtitle?: React.ReactNode;
+}) {
   const large = size === "lg";
   const light = tone === "light";
   return (
@@ -41,7 +54,7 @@ export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?
             (large ? "text-[2.6rem]" : "text-[1.4rem]")
           }
         >
-          Aqlan
+          Kosmik
         </span>
         <span
           className={
@@ -50,7 +63,7 @@ export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?
             (large ? "text-sm" : "text-[11px]")
           }
         >
-          Kost Sumur Batu
+          {subtitle}
         </span>
       </span>
     </span>

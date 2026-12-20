@@ -1,11 +1,11 @@
-import { getT } from "@/lib/i18n";
+import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus, Legend } from "@/components/building";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata = { title: "Kamar & Penghuni · Aqlan Residence" };
+export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenants");
 
 export default async function RoomsPage() {
   const supabase = await createClient();
