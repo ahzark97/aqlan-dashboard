@@ -122,7 +122,7 @@ Per calendar month, counting money when it actually came in or went out:
    - Move-in check: KTP verified, plus marriage book and husband's KTP for pasutri.
    - Room move, cancel booking, move-out with deposit refund.
 4. **Pembayaran Kos.** Invoices, Tandai lunas, history, WhatsApp buttons (built: 2026-12-20). Staff and owners record payments (partial allowed, DP shortcut on a booking's first bill, optional proof photo in the private bucket). Only owners void a payment, with a reason; payments can't be edited or deleted (database guards, migration 0007). Rent bills appear 7 days before they fall due.
-5. **Dashboard.**
+5. **Dashboard** (built: 2026-12-20). Occupancy, this month's income (rent and other charges; deposits shown apart), tunggakan (all Terlambat amounts), the Terlambat list with WA reminders, and bills due in the next 7 days. Building bills and repairs join the dashboard in Slices 6 and 7.
 6. **Bill Bulanan.**
 7. **Fasilitas & Inventaris.**
 8. **Laporan Keuangan.**

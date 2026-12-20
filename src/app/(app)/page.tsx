@@ -4,6 +4,19 @@ import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
 import { PageHeader } from "@/components/page-header";
 import { SetupChecklist } from "./setup-checklist";
+import { createClient } from "@/lib/supabase/server";
+import { formatDate, rupiah } from "@/lib/format";
+import {
+  INVOICE_COLUMNS,
+  STATUS_CHIP,
+  invoiceTitle,
+  reminderText,
+  toInvoice,
+  todayJakarta,
+  waLink,
+  type Bank,
+  type InvoiceRow,
+} from "@/lib/invoices";
 
 export const metadata: Metadata = { title: "Dashboard · Aqlan Residence" };
 
@@ -13,6 +26,8 @@ export default function DashboardPage() {
       <PageHeader title="Dashboard" subtitle="Ringkasan Kost Aqlan Kemayoran." />
 
       <SetupChecklist />
+
+      <MoneyPanel />
 
       <OccupancyPanel />
     </div>
@@ -56,6 +71,127 @@ async function OccupancyPanel() {
         </Link>
       </div>
       <Building rooms={rooms} size="sm" />
+    </section>
+  );
+}
+
+const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+
+// This month's income, arrears, and the bills that need action.
+async function MoneyPanel() {
+  const supabase = await createClient();
+  // Make sure rent bills due in the next 7 days exist (idempotent).
+  await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
+
+  const today = todayJakarta();
+  const monthStart = today.slice(0, 8) + "01";
+  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }] = await Promise.all([
+    supabase
+      .from("payments")
+      .select("amount, invoice:invoices!inner(kind)")
+      .is("voided_at", null)
+      .gte("paid_on", monthStart)
+      .lte("paid_on", today),
+    supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
+    supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+  ]);
+  if (paidErr || openErr) {
+    return (
+      <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        Data pembayaran tidak terbaca. Muat ulang halaman.
+      </p>
+    );
+  }
+
+  // Deposits are money held for the tenant, not income.
+  let income = 0;
+  let deposits = 0;
+  for (const p of (paid ?? []) as unknown as { amount: string; invoice: { kind: string } }[]) {
+    if (p.invoice.kind === "deposit") deposits += Number(p.amount);
+    else income += Number(p.amount);
+  }
+  const rows = (open ?? []).map(toInvoice);
+  const late = rows.filter((r) => r.status_label === "Terlambat");
+  const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
+  const arrears = late.reduce((s, r) => s + r.remaining, 0);
+  const bank: Bank = {
+    name: settings?.bank_name ?? null,
+    number: settings?.bank_account_number ?? null,
+    holder: settings?.bank_account_holder ?? null,
+  };
+
+  return (
+    <div className="space-y-6">
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <Link href="/pembayaran?tab=riwayat" className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 hover:ring-emerald-400">
+          <dt className="text-sm text-stone-600">Pemasukan {MONTH.format(new Date(monthStart + "T00:00:00Z"))}</dt>
+          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-emerald-800 sm:text-4xl">{rupiah(income)}</dd>
+          <dd className="mt-1 text-sm text-stone-600">
+            {deposits > 0 ? `Belum termasuk deposit masuk ${rupiah(deposits)} (dikembalikan saat keluar).` : "Sewa dan biaya lain yang sudah dicatat lunas."}
+          </dd>
+        </Link>
+        <Link
+          href="/pembayaran"
+          className={"rounded-3xl p-5 ring-1 " + (late.length ? "bg-red-50 ring-red-200 hover:ring-red-400" : "bg-white ring-stone-200 hover:ring-emerald-400")}
+        >
+          <dt className={"text-sm " + (late.length ? "text-red-800" : "text-stone-600")}>Tunggakan</dt>
+          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-stone-900 sm:text-4xl">{rupiah(arrears)}</dd>
+          <dd className="mt-1 text-sm text-stone-600">
+            {late.length ? `${late.length} tagihan lewat jatuh tempo.` : "Tidak ada yang terlambat."}
+          </dd>
+        </Link>
+      </dl>
+
+      {late.length > 0 && <BillList title="Terlambat" rows={late} bank={bank} />}
+      <BillList
+        title="Jatuh tempo 7 hari ke depan"
+        rows={upcoming}
+        bank={bank}
+        empty="Tidak ada tagihan yang jatuh tempo minggu ini."
+      />
+    </div>
+  );
+}
+
+function BillList({ title, rows, bank, empty }: { title: string; rows: InvoiceRow[]; bank: Bank; empty?: string }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="rounded-2xl bg-white px-4 py-3 text-sm text-stone-600 ring-1 ring-stone-200">{empty}</p>
+      ) : (
+        <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+              <Link href={`/pembayaran/${r.id}`} className="min-w-0 flex-1 hover:underline">
+                <span className="block font-semibold text-stone-900">
+                  {r.room_code} · {r.tenant_name}
+                </span>
+                <span className="block text-sm text-stone-600">
+                  {invoiceTitle(r)} · jatuh tempo {formatDate(r.due_date)}
+                </span>
+              </Link>
+              <span className="flex items-center gap-2">
+                <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + STATUS_CHIP[r.status_label]}>
+                  {r.status_label}
+                  {r.days_late > 0 && ` ${r.days_late} hari`}
+                </span>
+                <span className="font-semibold tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
+              </span>
+              {r.status_label === "Terlambat" && (
+                <a
+                  href={waLink(reminderText(r, bank), r.whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-4 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50 sm:w-auto"
+                >
+                  Ingatkan via WA
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
