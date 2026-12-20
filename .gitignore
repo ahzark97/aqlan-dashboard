@@ -42,3 +42,13 @@ next-env.d.ts
 
 # allow the template, keep real secrets ignored
 !.env.example
+
+# Personal documents (KTP, buku nikah, photos) never go in git.
+# They belong only in the app's private storage bucket.
+/Confidential Visitor Data/
+/*.pdf
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+/*.webp
