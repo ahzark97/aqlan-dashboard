@@ -5,14 +5,9 @@ import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import { listRooms, type RoomRow } from "@/lib/rooms";
 import { TenancyActions } from "./tenancy-panel-actions";
+import { DocumentManager } from "./document-manager";
 import { INVOICE_COLUMNS, STATUS_CHIP, invoiceTitle, toInvoice, type InvoiceRow } from "@/lib/invoices";
 
-const DOC_LABEL: Record<string, string> = {
-  ktp_tenant: "KTP penghuni",
-  ktp_husband: "KTP suami",
-  marriage_book: "Buku nikah",
-  other: "Dokumen lain",
-};
 
 type Tenancy = {
   id: string;
@@ -79,7 +74,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const [user, { rooms }, { data: depositRow }, { data: openBills }] = await Promise.all([
     getCurrentUser(),
     listRooms(),
-    supabase.from("invoice_overview").select("paid_amount").eq("tenancy_id", tenancy.id).eq("kind", "deposit").maybeSingle(),
+    supabase.from("invoice_overview").select("paid_amount, status_label").eq("tenancy_id", tenancy.id).eq("kind", "deposit").neq("status", "void").maybeSingle(),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("tenancy_id", tenancy.id).in("status", ["unpaid", "partial"]).order("due_date"),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -122,7 +117,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         {tenancy.intro_rate && (
           <Row label="Harga promo" value={`${rupiah(tenancy.intro_rate)} untuk ${tenancy.intro_months} bulan pertama`} />
         )}
-        <Row label="Deposit" value={rupiah(tenancy.deposit_amount)} />
+        <Row label="Deposit" value={tenancy.deposit_amount === 0 ? "Tidak ada" : depositRow ? `${rupiah(tenancy.deposit_amount)} (${depositRow.status_label})` : rupiah(tenancy.deposit_amount)} />
         {t.emergency_contact_name && (
           <Row
             label="Kontak darurat"
@@ -133,7 +128,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
 
       <OpenBills rows={(openBills ?? []).map(toInvoice)} />
 
-      <Documents tenantId={t.id} />
+      <Documents code={room.code} tenantId={t.id} tenancyId={tenancy.id} couple={couple} />
 
       <TenancyActions
         code={room.code}
@@ -144,14 +139,15 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         today={today}
         startDate={tenancy.start_date}
         depositPaid={depositPaid}
+        depositState={tenancy.deposit_amount === 0 ? "none" : depositPaid > 0 ? "paid" : "unpaid"}
         emptyRooms={rooms.filter((r) => r.status === "kosong" && r.code !== room.code).map((r) => r.code)}
       />
     </Shell>
   );
 }
 
-// Owner only: short-lived links to the private photos.
-async function Documents({ tenantId }: { tenantId: string }) {
+// Owner only: the ID documents, with short-lived links and add/replace.
+async function Documents({ code, tenantId, tenancyId, couple }: { code: string; tenantId: string; tenancyId: string; couple: boolean }) {
   const user = await getCurrentUser();
   if (user.profile?.role !== "owner") return null;
 
@@ -161,35 +157,19 @@ async function Documents({ tenantId }: { tenantId: string }) {
     .select("id, doc_type, storage_path, verified_at")
     .eq("tenant_id", tenantId)
     .order("uploaded_at");
-  if (!docs?.length) return null;
-
-  const { data: signed } = await supabase.storage
-    .from("tenant-docs")
-    .createSignedUrls(docs.map((d) => d.storage_path), 300);
+  const list = docs ?? [];
+  const { data: signed } = list.length
+    ? await supabase.storage.from("tenant-docs").createSignedUrls(list.map((d) => d.storage_path), 300)
+    : { data: [] };
 
   return (
-    <div className="mt-6 border-t border-stone-200 pt-4">
-      <h3 className="text-sm font-semibold text-stone-700">Dokumen</h3>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {docs.map((d, i) => {
-          const url = signed?.[i]?.signedUrl;
-          return (
-            <li key={d.id}>
-              {url ? (
-                <a href={url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-800 ring-1 ring-stone-200 hover:bg-white">
-                  {DOC_LABEL[d.doc_type] ?? d.doc_type}
-                  {d.verified_at && <span className="text-emerald-700">✓</span>}
-                </a>
-              ) : (
-                <span className="text-sm text-stone-500">{DOC_LABEL[d.doc_type]}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 text-xs text-stone-500">Tautan foto berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>
-    </div>
+    <DocumentManager
+      code={code}
+      tenantId={tenantId}
+      tenancyId={tenancyId}
+      couple={couple}
+      docs={list.map((d, i) => ({ id: d.id, type: d.doc_type, url: signed?.[i]?.signedUrl ?? null, verified: Boolean(d.verified_at) }))}
+    />
   );
 }
 

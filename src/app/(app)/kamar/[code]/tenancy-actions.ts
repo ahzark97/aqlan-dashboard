@@ -99,3 +99,21 @@ export async function moveOut(code: string, tenancyId: string, _prev: ActionStat
   if (error) return { error: friendly(error.message, "Gagal mencatat penghuni keluar. Coba lagi.") };
   done(code);
 }
+
+// Owner only: fix a deposit recorded as paid by mistake, or remove it.
+export async function correctDeposit(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await ownerOnly())) return { error: "Hanya pemilik yang bisa mengoreksi deposit." };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  const mode = String(formData.get("mode") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
+  if (mode !== "unpaid" && mode !== "none") return { error: "Pilih salah satu koreksi." };
+  if (reason.length < 3) return { error: "Tulis alasan koreksi." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("correct_deposit", { p_tenancy_id: tenancyId, p_mode: mode, p_reason: reason });
+  if (error) {
+    if (error.code === "PGRST202") return { error: "Database belum diperbarui (migrasi 0008). Hubungi pengembang." };
+    return { error: friendly(error.message, "Gagal mengoreksi deposit. Coba lagi.") };
+  }
+  done(code);
+}

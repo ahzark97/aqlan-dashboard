@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent, type ReactNo
 import { keepOnError } from "@/lib/submit";
 import { parseRupiahClient, rupiahText } from "@/lib/money-client";
 import { DateInput, Field, FormError, MoneyInput, inputClass } from "@/components/form-fields";
-import { cancelBooking, checkIn, moveOut, moveRoom, type ActionState } from "./tenancy-actions";
+import { cancelBooking, checkIn, correctDeposit, moveOut, moveRoom, type ActionState } from "./tenancy-actions";
 
 type Props = {
   code: string;
@@ -15,6 +15,7 @@ type Props = {
   today: string;
   startDate: string;
   depositPaid: number;
+  depositState: "paid" | "unpaid" | "none";
   emptyRooms: string[];
 };
 
@@ -47,6 +48,7 @@ export function TenancyActions(p: Props) {
             <MoveOut {...p} />
           </>
         )}
+        {p.isOwner && p.depositState !== "none" && <CorrectDeposit {...p} />}
       </div>
     </div>
   );
@@ -229,6 +231,51 @@ function MoveOut({ code, tenancyId, tenantName, today, depositPaid }: Props) {
           </button>
         )}
         <FormError state={serverState} />
+      </form>
+    </Section>
+  );
+}
+
+// Owner only: fix a deposit that was recorded wrongly.
+function CorrectDeposit({ code, tenancyId, tenantName, depositState }: Props) {
+  const [state, action, pending] = useActionState(correctDeposit.bind(null, code, tenancyId), initial);
+  const [mode, setMode] = useState<"unpaid" | "none" | null>(null);
+  const { held, hold, go, cancel } = useConfirm(action);
+  const choices = [
+    ...(depositState === "paid"
+      ? [{ v: "unpaid" as const, t: "Belum dibayar", d: "Deposit tercatat lunas padahal belum. Deposit jadi tagihan yang masih harus dibayar." }]
+      : []),
+    { v: "none" as const, t: "Tidak ada deposit", d: "Disepakati tanpa deposit. Tagihan deposit dihapus; saat keluar tidak ada yang dikembalikan." },
+  ];
+  return (
+    <Section title="Koreksi deposit">
+      <form onSubmit={keepOnError(hold)} className="space-y-3">
+        <fieldset className="space-y-2">
+          <legend className="sr-only">Pilih koreksi</legend>
+          {choices.map((c) => (
+            <label key={c.v} className={"flex min-h-11 cursor-pointer gap-3 rounded-xl p-3 ring-1 " + (mode === c.v ? "bg-emerald-50 ring-emerald-500" : "bg-white ring-stone-300")}>
+              <input type="radio" name="mode" value={c.v} required checked={mode === c.v} onChange={() => setMode(c.v)} className="mt-1 h-4 w-4 accent-emerald-700" />
+              <span>
+                <span className="block text-sm font-semibold text-stone-900">{c.t}</span>
+                <span className="block text-sm text-stone-600">{c.d}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <Field label="Alasan (mis. salah input saat data awal)" htmlFor="deposit-reason">
+          <input id="deposit-reason" name="reason" required minLength={3} className={inputClass} />
+        </Field>
+        <FormError state={state} />
+        {held ? (
+          <Confirm
+            text={`Deposit ${tenantName} ${mode === "none" ? "dihapus (tidak ada deposit)" : "diubah menjadi belum dibayar"}. Pembayaran deposit yang tercatat akan dibatalkan.`}
+            yes={pending ? "Menyimpan…" : "Ya, koreksi"}
+            onYes={go}
+            onNo={cancel}
+          />
+        ) : (
+          <button type="submit" className={primary}>Lanjut</button>
+        )}
       </form>
     </Section>
   );
