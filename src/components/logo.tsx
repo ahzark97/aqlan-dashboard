@@ -36,7 +36,7 @@ export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?
       <span className="leading-none">
         <span
           className={
-            "block font-serif font-bold " +
+            "block font-extrabold tracking-[-0.02em] " +
             (light ? "text-cream " : "text-emerald-700 ") +
             (large ? "text-[2.6rem]" : "text-[1.4rem]")
           }
@@ -45,12 +45,12 @@ export function Logo({ size = "md", tone = "dark" }: { size?: "md" | "lg"; tone?
         </span>
         <span
           className={
-            "mt-1 block font-medium tracking-[0.22em] " +
+            "mt-1 block font-semibold " +
             (light ? "text-gold-300 " : "text-emerald-700 ") +
-            (large ? "text-[11px]" : "text-[9px]")
+            (large ? "text-sm" : "text-[11px]")
           }
         >
-          KOST · SUMUR BATU
+          Kost Sumur Batu
         </span>
       </span>
     </span>
