@@ -19,12 +19,14 @@ function shiftMonth(month: string, by: number): string {
 
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const { bulan } = await searchParams;
+  // Open the session first: it marks the page as request-time, so reading
+  // today's date below is allowed.
+  const supabase = await createClient();
   const today = todayJakarta();
   const thisMonth = today.slice(0, 8) + "01";
   const requested = typeof bulan === "string" && /^\d{4}-\d{2}$/.test(bulan) ? `${bulan}-01` : thisMonth;
   const month = requested > thisMonth ? thisMonth : requested;
 
-  const supabase = await createClient();
   // Create this month's rows for the standing bills (idempotent).
   if (month === thisMonth) await supabase.rpc("generate_monthly_bills");
 
