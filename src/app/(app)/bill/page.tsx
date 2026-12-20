@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { formatDate, rupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
+import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { AddBill, AddRecurring, BillActions, RecurringRow, type BillItem } from "./bill-forms";
 
 export const metadata = { title: "Bill Bulanan · Aqlan Residence" };
@@ -30,7 +31,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const [{ data: rows, error }, { data: recurring }, user] = await Promise.all([
     supabase
       .from("expenses")
-      .select("id, recurring_bill_id, description, amount, due_date, paid_on, proof_path")
+      .select("id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path")
       .eq("period_month", month)
       .order("due_date", { nullsFirst: false })
       .order("description"),
@@ -52,8 +53,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const signed = proofPaths.length
     ? (await supabase.storage.from("payment-proofs").createSignedUrls(proofPaths, 300)).data ?? []
     : [];
-  const bills: (BillItem & { late: boolean })[] = (rows ?? []).map((r) => ({
+  const bills: (BillItem & { late: boolean; category: string })[] = (rows ?? []).map((r) => ({
     id: r.id,
+    category: r.category,
     description: r.description,
     amount: r.amount == null ? null : Number(r.amount),
     dueDate: r.due_date,
@@ -71,69 +73,70 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     <div className="space-y-6">
       <PageHeader title="Bill Bulanan" subtitle="Listrik, internet, air, gaji penjaga, dan pengeluaran gedung lain." />
 
-      <nav aria-label="Pilih bulan" className="flex items-center justify-between gap-2 rounded-2xl bg-white p-2 ring-1 ring-stone-200">
-        <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-emerald-800 hover:bg-stone-100">
-          ‹ Sebelumnya
-        </Link>
-        <h2 className="text-lg">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
-        {month < thisMonth ? (
-          <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-emerald-800 hover:bg-stone-100">
-            Berikutnya ›
-          </Link>
+      <SummaryStrip
+        heading={
+          <nav aria-label="Pilih bulan" className="flex w-full items-center justify-between gap-2">
+            <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} aria-label="Bulan sebelumnya" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+              ‹
+            </Link>
+            <h2 className="text-lg text-cream">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
+            {month < thisMonth ? (
+              <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} aria-label="Bulan berikutnya" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+                ›
+              </Link>
+            ) : (
+              <span className="min-w-11" aria-hidden="true" />
+            )}
+          </nav>
+        }
+        figures={[
+          { label: "Sudah dibayar", value: rupiah(paidTotal), note: `${bills.length - unpaid.length} dari ${bills.length} tagihan` },
+          {
+            label: "Belum dibayar",
+            value: rupiah(unpaidTotal),
+            note: missing > 0 ? `${missing} belum ada nominalnya` : bills.some((b) => b.late) ? "Ada yang terlambat" : `${unpaid.length} tagihan`,
+            tone: bills.some((b) => b.late) ? "alert" : "plain",
+          },
+        ]}
+      />
+
+      <Panel title="Tagihan bulan ini" id="bills">
+        {bills.length === 0 ? (
+          <EmptyRow>Tidak ada tagihan tercatat di bulan ini.</EmptyRow>
         ) : (
-          <span className="min-w-24" aria-hidden="true" />
+          <ul className="divide-y divide-stone-100">
+            {bills.map((b) => (
+              <li key={b.id} className="px-4 py-4 sm:px-5">
+                <div className="flex items-start gap-3">
+                  <BillIcon category={b.category} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <p className="font-semibold text-stone-900">{b.description}</p>
+                      <span className={"font-display text-lg font-extrabold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
+                        {b.amount == null ? "Isi nominal" : rupiah(b.amount)}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                      <p className="text-sm text-stone-600">
+                        {b.paidOn
+                          ? `Dibayar ${formatDate(b.paidOn)}`
+                          : b.dueDate
+                            ? `Jatuh tempo ${formatDate(b.dueDate)}`
+                            : "Jatuh tempo belum diatur"}
+                      </p>
+                      <StatusText label={b.paidOn ? "Lunas" : b.late ? "Terlambat" : "Belum bayar"} />
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 pl-14">
+                  <BillActions bill={b} today={today} isOwner={isOwner} />
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </nav>
-
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-          <dt className="text-sm text-stone-600">Sudah dibayar</dt>
-          <dd className="mt-1 font-display text-xl font-bold tabular-nums text-stone-900 sm:text-2xl">{rupiah(paidTotal)}</dd>
-        </div>
-        <div className={"rounded-2xl p-4 ring-1 " + (bills.some((b) => b.late) ? "bg-red-50 ring-red-200" : "bg-white ring-stone-200")}>
-          <dt className="text-sm text-stone-600">Belum dibayar</dt>
-          <dd className="mt-1 font-display text-xl font-bold tabular-nums text-stone-900 sm:text-2xl">{rupiah(unpaidTotal)}</dd>
-          {missing > 0 && <dd className="text-xs text-stone-600">{missing} tagihan belum ada nominalnya</dd>}
-        </div>
-      </dl>
-
-      {bills.length === 0 ? (
-        <p className="rounded-2xl bg-white px-4 py-3 text-sm text-stone-600 ring-1 ring-stone-200">Tidak ada tagihan tercatat di bulan ini.</p>
-      ) : (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
-          {bills.map((b) => (
-            <li key={b.id} className="space-y-2 px-4 py-4">
-              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                <div className="min-w-0">
-                  <p className="font-semibold text-stone-900">{b.description}</p>
-                  <p className="text-sm text-stone-600">
-                    {b.paidOn
-                      ? `Dibayar ${formatDate(b.paidOn)}`
-                      : b.dueDate
-                        ? `Jatuh tempo ${formatDate(b.dueDate)}`
-                        : "Jatuh tempo belum diatur"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={
-                      "rounded-full px-2.5 py-0.5 text-xs font-semibold " +
-                      (b.paidOn ? "bg-emerald-100 text-emerald-800" : b.late ? "bg-red-100 text-red-800" : "bg-stone-100 text-stone-700")
-                    }
-                  >
-                    {b.paidOn ? "Lunas" : b.late ? "Terlambat" : "Belum bayar"}
-                  </span>
-                  <span className={"font-semibold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
-                    {b.amount == null ? "Isi nominal" : rupiah(b.amount)}
-                  </span>
-                </div>
-              </div>
-              <BillActions bill={b} today={today} isOwner={isOwner} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {proofPaths.length > 0 && <p className="text-xs text-stone-600">Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>}
+      </Panel>
+      {proofPaths.length > 0 && <p className="px-1 text-xs text-stone-600">Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>}
 
       <AddBill month={month} today={today} />
 

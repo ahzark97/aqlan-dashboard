@@ -1,0 +1,164 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+// Shared look for the money pages (Dashboard, Pembayaran, Bill Bulanan).
+// One dark-teal summary strip with a gold roof line, echoing the building
+// drawing; everything else is quiet rows inside a single panel.
+
+export type Figure = {
+  label: string;
+  value: string;
+  note?: string;
+  href?: string;
+  tone?: "plain" | "alert" | "good";
+};
+
+export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figures: Figure[] }) {
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-emerald-800 text-cream">
+      <div aria-hidden="true" className="h-1.5 bg-gold-500" />
+      {heading && <div className="flex items-center justify-between gap-2 px-5 pt-4 sm:px-6">{heading}</div>}
+      <dl
+        className={
+          "grid gap-x-6 gap-y-4 px-5 py-4 sm:px-6 sm:py-5 " +
+          (figures.length === 4 ? "grid-cols-2 lg:grid-cols-4" : figures.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")
+        }
+      >
+        {figures.map((f, i) => {
+          const body = (
+            <>
+              <dt className="text-sm text-emerald-100">{f.label}</dt>
+              <dd
+                className={
+                  "mt-0.5 font-display text-xl font-extrabold tabular-nums leading-tight sm:text-2xl lg:text-3xl " +
+                  (f.tone === "alert" ? "text-red-200" : f.tone === "good" ? "text-gold-200" : "text-cream")
+                }
+              >
+                {f.value}
+              </dd>
+              {f.note && <dd className="mt-1 text-xs leading-snug text-emerald-100/90">{f.note}</dd>}
+            </>
+          );
+          const span = figures.length === 3 && i === 2 ? " col-span-2 sm:col-span-1" : "";
+          const cls = "min-w-0" + span;
+          return f.href ? (
+            <Link key={f.label} href={f.href} className={cls + " -m-2 rounded-xl p-2 hover:bg-white/5"}>
+              {body}
+            </Link>
+          ) : (
+            <div key={f.label} className={cls}>
+              {body}
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
+// The room number as a small tile, like in the building grid.
+export function RoomBadge({ code }: { code: string }) {
+  return (
+    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-[15px] font-extrabold text-emerald-800">
+      {code}
+    </span>
+  );
+}
+
+// A titled list: one panel, rows separated by hairlines.
+export function Panel({
+  title,
+  action,
+  children,
+  id,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  id?: string;
+}) {
+  return (
+    <section aria-labelledby={id} className="space-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+        <h2 id={id} className="text-lg">
+          {title}
+        </h2>
+        {action}
+      </div>
+      <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">{children}</div>
+    </section>
+  );
+}
+
+export function EmptyRow({ children }: { children: ReactNode }) {
+  return <p className="px-4 py-4 text-sm text-stone-600">{children}</p>;
+}
+
+// Status in words; only late gets colour.
+export function StatusText({ label, daysLate }: { label: string; daysLate?: number }) {
+  const late = label === "Terlambat";
+  const paid = label === "Lunas";
+  return (
+    <span
+      className={
+        "inline-flex items-center gap-1.5 text-sm font-semibold " +
+        (late ? "text-red-700" : paid ? "text-emerald-700" : label === "Kurang bayar" ? "text-gold-700" : "text-stone-600")
+      }
+    >
+      <span
+        aria-hidden="true"
+        className={"h-2 w-2 rounded-full " + (late ? "bg-red-600" : paid ? "bg-emerald-600" : label === "Kurang bayar" ? "bg-gold-500" : "bg-stone-400")}
+      />
+      {label}
+      {late && daysLate ? ` ${daysLate} hari` : ""}
+    </span>
+  );
+}
+
+export const buttonPrimary =
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800";
+export const buttonQuiet =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
+
+export function WhatsAppIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-[#1f7a4d]">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.3-.9 2.1 0 .9.4 1.8 1 2.6 1.1 1.5 2.4 2.7 4.1 3.4 1.4.6 2.2.7 3 .4.6-.2 1.2-.6 1.5-1.2.1-.3.2-.7.1-1-.1-.1-.3-.2-.5-.3Z" />
+    </svg>
+  );
+}
+
+// Small line icons for building bills.
+export function BillIcon({ category }: { category: string }) {
+  const path: Record<string, ReactNode> = {
+    listrik_gedung: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
+    internet: (
+      <>
+        <path d="M2 9a15 15 0 0 1 20 0" />
+        <path d="M5 12.5a10 10 0 0 1 14 0" />
+        <path d="M8.5 16a5 5 0 0 1 7 0" />
+        <circle cx="12" cy="19.5" r="1" />
+      </>
+    ),
+    air_pam: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />,
+    gaji_penjaga: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </>
+    ),
+    lainnya: (
+      <>
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+        <path d="M9 8h6M9 12h6" />
+      </>
+    ),
+  };
+  return (
+    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700 ring-1 ring-gold-100">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {path[category] ?? path.lainnya}
+      </svg>
+    </span>
+  );
+}

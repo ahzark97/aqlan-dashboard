@@ -43,8 +43,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-rh-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rh-display), var(--font-rh-text), ui-sans-serif, sans-serif;
 }
 
 /* Light theme only for now: the app is used in bright rooms on phones. */

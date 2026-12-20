@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 
-// Atkinson Hyperlegible Next (everything): drawn for the Braille Institute so
-// look-alike characters (1 l I, 0 O, 6 8) never get confused. That matters
-// for rupiah amounts and room numbers read on a phone.
-const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"] });
+// Red Hat Text (body) and Red Hat Display (headings, amounts): one family
+// with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
+const text = Red_Hat_Text({ variable: "--font-rh-text", subsets: ["latin"] });
+const display = Red_Hat_Display({ variable: "--font-rh-display", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Aqlan Residence",
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${atkinson.variable} h-full antialiased`}
+      className={`${text.variable} ${display.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">{children}</body>
     </html>

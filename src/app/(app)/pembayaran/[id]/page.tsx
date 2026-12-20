@@ -6,7 +6,6 @@ import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import {
   INVOICE_COLUMNS,
-  STATUS_CHIP,
   invoiceTitle,
   receiptText,
   reminderText,
@@ -15,6 +14,7 @@ import {
   waLink,
 } from "@/lib/invoices";
 import { PaymentForm, VoidPayment } from "./payment-form";
+import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
 
 export const metadata = { title: "Tagihan · Aqlan Residence" };
@@ -70,10 +70,13 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         <Link href="/pembayaran" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline">
           ← Semua tagihan
         </Link>
-        <h1 className="text-3xl sm:text-4xl">
-          {inv.room_code} · {inv.tenant_name}
-        </h1>
-        <p className="mt-1 text-stone-600">{invoiceTitle(inv)}</p>
+        <div className="mt-1 flex items-center gap-3">
+          <RoomBadge code={inv.room_code} />
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl sm:text-3xl">{inv.tenant_name}</h1>
+            <p className="text-stone-600">{invoiceTitle(inv)}</p>
+          </div>
+        </div>
       </div>
 
       {justSaved && (
@@ -104,30 +107,30 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </div>
       )}
 
-      <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_CHIP[inv.status_label]}>
-            {inv.status_label}
-            {inv.days_late > 0 && ` ${inv.days_late} hari`}
-          </span>
-          <span className="text-sm text-stone-600">Jatuh tempo {formatDate(inv.due_date)}</span>
-        </div>
-        <dl className="mt-4 grid grid-cols-3 gap-3">
-          <Money label="Tagihan" value={inv.amount} />
-          <Money label="Sudah dibayar" value={inv.paid_amount} />
-          <Money label="Sisa" value={inv.remaining} strong />
-        </dl>
+      <div className="space-y-3">
+        <SummaryStrip
+          heading={
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-100">
+              <span className={"font-semibold " + (inv.status_label === "Terlambat" ? "text-red-200" : "text-cream")}>
+                {inv.status_label}
+                {inv.days_late > 0 && ` ${inv.days_late} hari`}
+              </span>
+              <span>Jatuh tempo {formatDate(inv.due_date)}</span>
+            </p>
+          }
+          figures={[
+            { label: "Tagihan", value: rupiah(inv.amount) },
+            { label: "Sudah dibayar", value: rupiah(inv.paid_amount) },
+            { label: "Sisa", value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
+          ]}
+        />
         {open && (
-          <a
-            href={waLink(reminderText(inv, bank), inv.whatsapp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
-          >
+          <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
+            <WhatsAppIcon />
             Ingatkan via WA ({formatWhatsapp(inv.whatsapp)})
           </a>
         )}
-      </section>
+      </div>
 
       {open && (
         <section className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
@@ -176,17 +179,6 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         )}
         {proofPaths.length > 0 && <p className="text-xs text-stone-600">Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>}
       </section>
-    </div>
-  );
-}
-
-function Money({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
-  return (
-    <div>
-      <dt className="text-xs text-stone-600 sm:text-sm">{label}</dt>
-      <dd className={"tabular-nums " + (strong ? "font-display text-lg font-bold text-stone-900 sm:text-xl" : "text-sm font-semibold text-stone-800 sm:text-base")}>
-        {rupiah(value)}
-      </dd>
     </div>
   );
 }

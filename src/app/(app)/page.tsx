@@ -6,17 +6,9 @@ import { PageHeader } from "@/components/page-header";
 import { SetupChecklist } from "./setup-checklist";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
-import {
-  INVOICE_COLUMNS,
-  STATUS_CHIP,
-  invoiceTitle,
-  reminderText,
-  toInvoice,
-  todayJakarta,
-  waLink,
-  type Bank,
-  type InvoiceRow,
-} from "@/lib/invoices";
+import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoices";
+import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
+import { InvoiceRowItem } from "@/components/invoice-row";
 
 export const metadata: Metadata = { title: "Dashboard · Aqlan Residence" };
 
@@ -65,7 +57,7 @@ async function OccupancyPanel() {
         </p>
         <Link
           href="/kamar"
-          className="mt-5 inline-flex items-center rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-cream hover:bg-emerald-800"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
         >
           Lihat semua kamar
         </Link>
@@ -103,7 +95,7 @@ async function MoneyPanel() {
     supabase.from("expenses").select("amount").gte("paid_on", monthStart).lte("paid_on", today),
     supabase
       .from("expenses")
-      .select("id, description, amount, due_date")
+      .select("id, description, category, amount, due_date")
       .is("paid_on", null)
       .not("due_date", "is", null)
       .lte("due_date", weekAhead.toISOString().slice(0, 10))
@@ -135,111 +127,92 @@ async function MoneyPanel() {
     holder: settings?.bank_account_holder ?? null,
   };
 
-  return (
-    <div className="space-y-6">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Link href="/pembayaran?tab=riwayat" className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 hover:ring-emerald-400">
-          <dt className="text-sm text-stone-600">Pemasukan {MONTH.format(new Date(monthStart + "T00:00:00Z"))}</dt>
-          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-emerald-800 sm:text-4xl">{rupiah(income)}</dd>
-          <dd className="mt-1 text-sm text-stone-600">
-            {deposits > 0 ? `Belum termasuk deposit masuk ${rupiah(deposits)} (dikembalikan saat keluar).` : "Sewa dan biaya lain yang sudah dicatat lunas."}
-          </dd>
-        </Link>
-        <Link href="/bill" className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 hover:ring-emerald-400">
-          <dt className="text-sm text-stone-600">Bill gedung dibayar</dt>
-          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-stone-900 sm:text-4xl">{rupiah(expenses)}</dd>
-          <dd className="mt-1 text-sm text-stone-600">Sisa bulan ini {rupiah(income - expenses)} setelah bill.</dd>
-        </Link>
-        <Link
-          href="/pembayaran"
-          className={"rounded-3xl p-5 ring-1 " + (late.length ? "bg-red-50 ring-red-200 hover:ring-red-400" : "bg-white ring-stone-200 hover:ring-emerald-400")}
-        >
-          <dt className={"text-sm " + (late.length ? "text-red-800" : "text-stone-600")}>Tunggakan</dt>
-          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-stone-900 sm:text-4xl">{rupiah(arrears)}</dd>
-          <dd className="mt-1 text-sm text-stone-600">
-            {late.length ? `${late.length} tagihan lewat jatuh tempo.` : "Tidak ada yang terlambat."}
-          </dd>
-        </Link>
-      </dl>
+  const net = income - expenses;
+  const due = billsDue ?? [];
 
-      {late.length > 0 && <BillList title="Terlambat" rows={late} bank={bank} />}
-      {(billsDue ?? []).length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-lg">Bill gedung yang harus dibayar</h2>
-          <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
-            {(billsDue ?? []).map((b) => {
-              const late = b.due_date! < today;
-              return (
-                <li key={b.id}>
-                  <Link href="/bill" className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-stone-50">
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-stone-900">{b.description}</span>
-                      <span className="block text-sm text-stone-600">Jatuh tempo {formatDate(b.due_date)}</span>
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + (late ? "bg-red-100 text-red-800" : "bg-stone-100 text-stone-700")}>
-                        {late ? "Terlambat" : "Belum bayar"}
-                      </span>
-                      <span className={"font-semibold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
-                        {b.amount == null ? "Isi nominal" : rupiah(Number(b.amount))}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      <BillList
-        title="Jatuh tempo 7 hari ke depan"
-        rows={upcoming}
-        bank={bank}
-        empty="Tidak ada tagihan yang jatuh tempo minggu ini."
+  return (
+    <div className="space-y-8">
+      <SummaryStrip
+        heading={<h2 className="text-base font-semibold text-cream">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
+        figures={[
+          {
+            label: "Pemasukan",
+            value: rupiah(income),
+            note: deposits > 0 ? `Belum termasuk deposit ${rupiah(deposits)}` : "Sewa dan biaya lain",
+            href: "/pembayaran?tab=riwayat",
+          },
+          { label: "Bill gedung", value: rupiah(expenses), note: "Sudah dibayar", href: "/bill" },
+          { label: "Sisa", value: rupiah(net), note: "Pemasukan dikurangi bill", tone: net >= 0 ? "good" : "alert" },
+          {
+            label: "Tunggakan",
+            value: rupiah(arrears),
+            note: late.length ? `${late.length} tagihan terlambat` : "Tidak ada yang terlambat",
+            href: "/pembayaran",
+            tone: late.length ? "alert" : "plain",
+          },
+        ]}
       />
-    </div>
-  );
-}
 
-function BillList({ title, rows, bank, empty }: { title: string; rows: InvoiceRow[]; bank: Bank; empty?: string }) {
-  return (
-    <section className="space-y-2">
-      <h2 className="text-lg">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="rounded-2xl bg-white px-4 py-3 text-sm text-stone-600 ring-1 ring-stone-200">{empty}</p>
-      ) : (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
-          {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-              <Link href={`/pembayaran/${r.id}`} className="min-w-0 flex-1 hover:underline">
-                <span className="block font-semibold text-stone-900">
-                  {r.room_code} · {r.tenant_name}
-                </span>
-                <span className="block text-sm text-stone-600">
-                  {invoiceTitle(r)} · jatuh tempo {formatDate(r.due_date)}
-                </span>
-              </Link>
-              <span className="flex items-center gap-2">
-                <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + STATUS_CHIP[r.status_label]}>
-                  {r.status_label}
-                  {r.days_late > 0 && ` ${r.days_late} hari`}
-                </span>
-                <span className="font-semibold tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
-              </span>
-              {r.status_label === "Terlambat" && (
-                <a
-                  href={waLink(reminderText(r, bank), r.whatsapp)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-4 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50 sm:w-auto"
-                >
-                  Ingatkan via WA
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+      {late.length > 0 && (
+        <Panel title="Perlu ditagih" id="late">
+          <ul className="divide-y divide-stone-100">
+            {late.map((r) => (
+              <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="remind" />
+            ))}
+          </ul>
+        </Panel>
       )}
-    </section>
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        <Panel
+          title="Sewa jatuh tempo minggu ini"
+          id="upcoming"
+          action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">Semua tagihan</Link>}
+        >
+          {upcoming.length === 0 ? (
+            <EmptyRow>Tidak ada sewa yang jatuh tempo dalam 7 hari.</EmptyRow>
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {upcoming.map((r) => (
+                <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="none" />
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          title="Bill gedung"
+          id="bills"
+          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">Buka Bill Bulanan</Link>}
+        >
+          {due.length === 0 ? (
+            <EmptyRow>Tidak ada bill gedung yang jatuh tempo dalam 7 hari.</EmptyRow>
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {due.map((b) => {
+                const isLate = b.due_date! < today;
+                return (
+                  <li key={b.id}>
+                    <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
+                      <BillIcon category={b.category} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-stone-900">{b.description}</span>
+                        <span className="block text-sm text-stone-600">Jatuh tempo {formatDate(b.due_date)}</span>
+                      </span>
+                      <span className="text-right">
+                        <span className={"block font-display font-extrabold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
+                          {b.amount == null ? "Isi nominal" : rupiah(Number(b.amount))}
+                        </span>
+                        <StatusText label={isLate ? "Terlambat" : "Belum bayar"} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </div>
   );
 }
