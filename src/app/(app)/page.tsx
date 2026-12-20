@@ -7,13 +7,6 @@ import { SetupChecklist } from "./setup-checklist";
 
 export const metadata: Metadata = { title: "Dashboard · Aqlan Residence" };
 
-// Figures that fill in with later slices.
-const LATER = [
-  { label: "Pendapatan bulan ini", note: "Muncul setelah menu Pembayaran siap (tahap 4)." },
-  { label: "Telat bayar lebih dari 3 hari", note: "Muncul setelah menu Pembayaran siap (tahap 4)." },
-  { label: "Bill jatuh tempo minggu ini", note: "Muncul setelah menu Bill Bulanan siap (tahap 6)." },
-];
-
 export default function DashboardPage() {
   return (
     <div className="space-y-8">
@@ -22,15 +15,6 @@ export default function DashboardPage() {
       <SetupChecklist />
 
       <OccupancyPanel />
-
-      <section aria-label="Segera hadir" className="grid gap-3 sm:grid-cols-3">
-        {LATER.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-dashed border-stone-300 p-4">
-            <p className="text-sm font-medium text-stone-700">{card.label}</p>
-            <p className="mt-1 text-xs text-stone-500">{card.note}</p>
-          </div>
-        ))}
-      </section>
     </div>
   );
 }

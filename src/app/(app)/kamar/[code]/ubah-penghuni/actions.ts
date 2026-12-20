@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 
-export type EditTenantState = { error: string | null };
+export type EditTenantState = { error: string | null; field?: string };
 
 function text(formData: FormData, name: string, max = 120): string {
   return String(formData.get(name) ?? "").trim().slice(0, max);
@@ -32,10 +32,10 @@ export async function updateTenant(
   const notes = text(formData, "notes", 500);
   const monthlyRate = parseRupiah(formData.get("monthly_rate"));
 
-  if (fullName.length < 2) return { error: "Isi nama lengkap penghuni." };
-  if (!whatsapp) return { error: "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890." };
-  if (emergencyPhoneRaw && !emergencyPhone) return { error: "Nomor kontak darurat tidak valid." };
-  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: "Harga sewa per bulan tidak valid." };
+  if (fullName.length < 2) return { error: "Isi nama lengkap penghuni.", field: "full_name" };
+  if (!whatsapp) return { error: "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", field: "whatsapp" };
+  if (emergencyPhoneRaw && !emergencyPhone) return { error: "Nomor kontak darurat tidak valid.", field: "emergency_contact_phone" };
+  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: "Harga sewa per bulan tidak valid.", field: "monthly_rate" };
 
   const supabase = await createClient();
 
@@ -51,7 +51,7 @@ export async function updateTenant(
 
   const couple = tenancy.occupant_type === "married_couple";
   const husbandName = text(formData, "husband_name", 100);
-  if (couple && husbandName.length < 2) return { error: "Isi nama suami." };
+  if (couple && husbandName.length < 2) return { error: "Isi nama suami.", field: "husband_name" };
 
   const { error: tenantError, data: tenantRows } = await supabase
     .from("tenants")

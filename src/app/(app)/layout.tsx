@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { MenuList, Nav } from "./nav";
+import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
 import { AccountGate, UserBadge } from "./account";
 
 function PageSkeleton() {
@@ -14,14 +14,15 @@ function PageSkeleton() {
   );
 }
 
-// Teal brand rail: a sticky header on phones, a full-height sidebar on computers.
+// Teal brand rail: a slim header plus a bottom menu bar on phones, a
+// full-height sidebar on computers.
 // The menu and logo load instantly; anything that reads the login session
 // streams in behind <Suspense> (required by Cache Components).
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="sticky top-0 z-20 bg-emerald-800 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:pb-8 md:pt-7">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-5 md:pb-8 md:pt-7">
           <Link href="/" aria-label="Aqlan Residence, ke Dashboard" className="rounded-xl">
             <Logo tone="light" />
           </Link>
@@ -31,7 +32,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </div>
-        <div className="md:flex-1 md:px-3">
+        <div className="hidden md:block md:flex-1 md:px-3">
           <Suspense fallback={<MenuList pathname={null} />}>
             <Nav />
           </Suspense>
@@ -43,7 +44,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </aside>
 
-      <main className="w-full min-w-0 flex-1 px-4 py-6 md:px-10 md:py-10">
+      <Suspense fallback={<BottomBar pathname={null} />}>
+        <BottomNav />
+      </Suspense>
+
+      <main className="w-full min-w-0 flex-1 px-4 pb-28 pt-6 md:px-10 md:py-10">
         <div className="mx-auto max-w-5xl">
           <Suspense fallback={<PageSkeleton />}>
             <AccountGate>{children}</AccountGate>

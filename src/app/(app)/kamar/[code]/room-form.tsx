@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { keepOnError } from "@/lib/submit";
 import { updateRoom, type RoomFormState } from "./actions";
 
 type Values = {
@@ -21,7 +22,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
   const [state, formAction, pending] = useActionState(updateRoom.bind(null, code), initialState);
 
   return (
-    <form action={formAction} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
+    <form onSubmit={keepOnError(formAction)} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Ubah data kamar</h2>
 
       <fieldset disabled={pending} className="space-y-2">
@@ -97,7 +98,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
+        className="min-h-11 w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Menyimpan…" : "Simpan"}
       </button>

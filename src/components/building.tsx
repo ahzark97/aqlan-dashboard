@@ -12,6 +12,8 @@ export const TILE_STYLE: Record<RoomStatus, string> = {
   keluarga: "bg-stone-200 text-stone-500 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgba(0,0,0,0.04)_6px_12px)]",
 };
 
+const SHORT_DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+
 export const STATUS_TEXT: Record<RoomStatus, string> = {
   terisi: "Terisi",
   kosong: "Kosong",
@@ -99,8 +101,16 @@ function BigTile({ room }: { room: RoomRow }) {
         <span className="sr-only">, </span>
         <span className="mt-2 block max-sm:sr-only">
           <span className="block truncate text-[11px] font-semibold sm:text-xs">{STATUS_TEXT[room.status]}</span>
-          {room.tenant_name && (
+          {room.tenant_name && room.status === "terisi" && (
             <span className="block truncate text-[11px] opacity-80 sm:text-xs">{room.tenant_name}</span>
+          )}
+          {room.status === "dipesan" && room.next_booking_start && (
+            <span className="block truncate text-[11px] sm:text-xs">Masuk {SHORT_DATE.format(new Date(room.next_booking_start + "T00:00:00Z"))}</span>
+          )}
+          {room.status === "kosong" && (
+            <span className="hidden truncate text-xs font-semibold text-emerald-700 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">
+              + Tambah penghuni
+            </span>
           )}
         </span>
       </Link>

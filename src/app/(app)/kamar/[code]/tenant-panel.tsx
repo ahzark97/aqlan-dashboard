@@ -63,7 +63,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         <p className="text-sm text-stone-600">Kamar kosong dan siap disewakan.</p>
         <Link
           href={`/kamar/${room.code}/penghuni-baru`}
-          className="mt-4 inline-flex rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-800"
+          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-800"
         >
           Tambah penghuni
         </Link>
@@ -98,7 +98,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         <div className="flex flex-wrap gap-2">
         <Link
           href={`/kamar/${room.code}/ubah-penghuni`}
-          className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          className="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
         >
           Ubah data
         </Link>
@@ -106,7 +106,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           href={`https://wa.me/${t.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-[#1f7a4d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#186640]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#1f7a4d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#186640]"
         >
           WhatsApp {formatWhatsapp(t.whatsapp)}
         </a>
@@ -134,6 +134,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
       <TenancyActions
         code={room.code}
         tenancyId={tenancy.id}
+        tenantName={t.full_name}
         status={tenancy.status}
         isOwner={user.profile?.role === "owner"}
         today={today}
@@ -172,7 +173,7 @@ async function Documents({ tenantId }: { tenantId: string }) {
             <li key={d.id}>
               {url ? (
                 <a href={url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1.5 text-sm text-stone-800 ring-1 ring-stone-200 hover:bg-white">
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-800 ring-1 ring-stone-200 hover:bg-white">
                   {DOC_LABEL[d.doc_type] ?? d.doc_type}
                   {d.verified_at && <span className="text-emerald-700">✓</span>}
                 </a>
