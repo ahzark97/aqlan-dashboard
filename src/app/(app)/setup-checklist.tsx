@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getT } from "@/lib/i18n";
 
 type Item = { done: boolean; label: string; hint: string; href: string; later?: boolean };
 
@@ -8,6 +9,7 @@ type Item = { done: boolean; label: string; hint: string; href: string; later?: 
 // softer reminder: the owner will know them after the first month.
 export async function SetupChecklist() {
   const supabase = await createClient();
+  const { t } = await getT();
   const [{ data: settings, error }, { count: billsMissingDueDay }] = await Promise.all([
     supabase
       .from("property_settings")
@@ -23,10 +25,10 @@ export async function SetupChecklist() {
   if (error || !settings) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-        <p className="font-semibold">Database belum siap</p>
+        <p className="font-semibold">{t("Database belum siap", "Database not ready")}</p>
         <p className="mt-1">
-          Tabel pengaturan tidak terbaca. Pastikan file migrasi di folder{" "}
-          <code>supabase/migrations</code> sudah dijalankan (lihat docs/SETUP.md).
+          {t("Tabel pengaturan tidak terbaca. Pastikan file migrasi di folder", "The settings table can't be read. Make sure the migration files in")}{" "}
+          <code>supabase/migrations</code> {t("sudah dijalankan (lihat docs/SETUP.md).", "have been run (see docs/SETUP.md).")}
         </p>
       </div>
     );
@@ -35,20 +37,20 @@ export async function SetupChecklist() {
   const items: Item[] = [
     {
       done: Boolean(settings.bank_name && settings.bank_account_number && settings.bank_account_holder),
-      label: "Isi rekening bank",
-      hint: "Dipakai di pesan pengingat dan konfirmasi WhatsApp.",
+      label: t("Isi rekening bank", "Enter the bank account"),
+      hint: t("Dipakai di pesan pengingat dan konfirmasi WhatsApp.", "Used in WhatsApp reminders and confirmations."),
       href: "/pengaturan",
     },
     {
       done: (settings.alert_emails ?? []).length > 0,
-      label: "Isi email untuk peringatan harian",
-      hint: "Email Anda dan Ayah, untuk daftar penghuni yang telat bayar.",
+      label: t("Isi email untuk peringatan harian", "Enter emails for daily alerts"),
+      hint: t("Email Anda dan Ayah, untuk daftar penghuni yang telat bayar.", "Your and your dad's email, for the list of late payers."),
       href: "/pengaturan",
     },
     {
       done: (billsMissingDueDay ?? 0) === 0,
-      label: "Isi nominal & jatuh tempo bill bulanan",
-      hint: "Setelah satu bulan berjalan: listrik, IndiHome, PAM, gaji penjaga.",
+      label: t("Isi nominal & jatuh tempo bill bulanan", "Enter monthly bill amounts and due days"),
+      hint: t("Setelah satu bulan berjalan: listrik, IndiHome, PAM, gaji penjaga.", "After the first month: electricity, IndiHome, water, caretaker's pay."),
       href: "/bill",
       later: true,
     },
@@ -67,7 +69,7 @@ export async function SetupChecklist() {
       }
     >
       <h2 id="setup-title" className="text-lg text-gold-700">
-        Lengkapi pengaturan
+        {t("Lengkapi pengaturan", "Finish setting up")}
       </h2>
       <ul className="mt-3 space-y-2">
         {open.map((item) => (
@@ -81,7 +83,7 @@ export async function SetupChecklist() {
                   {item.label}
                   {item.later && (
                     <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-normal text-stone-500">
-                      nanti
+                      {t("nanti", "later")}
                     </span>
                   )}
                 </span>

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getRoom } from "@/lib/rooms";
@@ -26,7 +27,7 @@ type Row = {
 
 export default async function EditTenantPage({ params }: PageProps<"/kamar/[code]/ubah-penghuni">) {
   const { code } = await params;
-  const room = await getRoom(code);
+  const [room, { t: tr }] = await Promise.all([getRoom(code), getT()]);
   if (!room) notFound();
 
   const supabase = await createClient();
@@ -47,10 +48,10 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
     <div className="space-y-8">
       <div>
         <Link href={`/kamar/${room.code}`} className="text-sm font-medium text-emerald-700 hover:underline">
-          ← Kamar {room.code}
+          ← {tr("Kamar", "Room")} {room.code}
         </Link>
         <div className="mt-2">
-          <PageHeader title={`Ubah data penghuni ${room.code}`} subtitle={t.tenant.full_name} />
+          <PageHeader title={tr(`Ubah data penghuni ${room.code}`, `Edit tenant in ${room.code}`)} subtitle={t.tenant.full_name} />
         </div>
       </div>
       <EditTenantForm

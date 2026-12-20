@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang-provider";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { shrinkImage } from "@/lib/shrink-image";
 import { normalizeWhatsapp } from "@/lib/phone";
@@ -20,6 +21,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const [entry, setEntry] = useState<"new" | "existing" | null>(null);
   const [preparing, setPreparing] = useState(false);
   const busy = pending || preparing;
+  const t = useT();
 
   // After a failed save, jump to the field the message is about.
   useEffect(() => focusField(serverState.field), [serverState]);
@@ -53,69 +55,75 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
 
   return (
     <form onSubmit={keepOnError(formAction, prepare)} className="space-y-6">
-      <Panel title="Penghuni">
+      <Panel title={t("Penghuni", "Tenant")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama lengkap (sesuai KTP)" htmlFor="full_name" error={errorFor(state, "full_name")}>
+          <Field label={t("Nama lengkap (sesuai KTP)", "Full name (as on KTP)")} htmlFor="full_name" error={errorFor(state, "full_name")}>
             <input id="full_name" name="full_name" required autoComplete="off" className={inputClass} {...invalidProps(state, "full_name")} />
           </Field>
-          <Field label="Nomor WhatsApp" htmlFor="whatsapp" error={errorFor(state, "whatsapp")}>
+          <Field label={t("Nomor WhatsApp", "WhatsApp number")} htmlFor="whatsapp" error={errorFor(state, "whatsapp")}>
             <input id="whatsapp" name="whatsapp" required inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
               className={inputClass} {...invalidProps(state, "whatsapp")} />
           </Field>
-          <Field label="Pekerjaan (opsional)" htmlFor="occupation">
+          <Field label={t("Pekerjaan (opsional)", "Occupation (optional)")} htmlFor="occupation">
             <input id="occupation" name="occupation" className={inputClass} />
           </Field>
           <div className="hidden sm:block" />
-          <Field label="Kontak darurat (opsional)" htmlFor="emergency_contact_name">
-            <input id="emergency_contact_name" name="emergency_contact_name" placeholder="Nama" className={inputClass} />
+          <Field label={t("Kontak darurat (opsional)", "Emergency contact (optional)")} htmlFor="emergency_contact_name">
+            <input id="emergency_contact_name" name="emergency_contact_name" placeholder={t("Nama", "Name")} className={inputClass} />
           </Field>
-          <Field label="Nomor kontak darurat" htmlFor="emergency_contact_phone" error={errorFor(state, "emergency_contact_phone")}>
+          <Field label={t("Nomor kontak darurat", "Emergency contact number")} htmlFor="emergency_contact_phone" error={errorFor(state, "emergency_contact_phone")}>
             <input id="emergency_contact_phone" name="emergency_contact_phone" inputMode="tel" className={inputClass}
               {...invalidProps(state, "emergency_contact_phone")} />
           </Field>
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium text-stone-700">Tipe penghuni</legend>
+          <legend className="mb-1 text-sm font-medium text-stone-700">{t("Tipe penghuni", "Tenant type")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             <Choice name="occupant_type" value="single" checked={!couple} onChange={() => setCouple(false)}
-              label="Putri (single)" hint="Wajib KTP penghuni." />
+              label={t("Putri (single)", "Single woman")} hint={t("Wajib KTP penghuni.", "Tenant's KTP required.")} />
             <Choice name="occupant_type" value="married_couple" checked={couple} onChange={() => setCouple(true)}
-              label="Pasutri" hint="Wajib KTP istri, KTP suami dan buku nikah." />
+              label={t("Pasutri", "Married couple")} hint={t("Wajib KTP istri, KTP suami dan buku nikah.", "Wife's KTP, husband's KTP and marriage book required.")} />
           </div>
         </fieldset>
         {couple && (
-          <Field label="Nama suami (sesuai KTP)" htmlFor="husband_name" error={errorFor(state, "husband_name")}>
+          <Field label={t("Nama suami (sesuai KTP)", "Husband's name (as on KTP)")} htmlFor="husband_name" error={errorFor(state, "husband_name")}>
             <input id="husband_name" name="husband_name" required className={inputClass} {...invalidProps(state, "husband_name")} />
           </Field>
         )}
       </Panel>
 
-      <Panel title="Dokumen">
+      <Panel title={t("Dokumen", "Documents")}>
         <p className="text-sm text-stone-600">
-          Foto disimpan di penyimpanan privat dan hanya bisa dibuka oleh akun pemilik.
+          {t(
+            "Foto disimpan di penyimpanan privat dan hanya bisa dibuka oleh akun pemilik.",
+            "Photos are kept in private storage and only owner accounts can open them.",
+          )}
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <FileField name="ktp_tenant" label={couple ? "KTP istri" : "KTP penghuni"} error={errorFor(state, "ktp_tenant")} />
-          {couple && <FileField name="ktp_husband" label="KTP suami" error={errorFor(state, "ktp_husband")} />}
-          {couple && <FileField name="marriage_book" label="Buku nikah" error={errorFor(state, "marriage_book")} />}
+          <FileField name="ktp_tenant" label={couple ? t("KTP istri", "Wife's KTP") : t("KTP penghuni", "Tenant's KTP")} error={errorFor(state, "ktp_tenant")} />
+          {couple && <FileField name="ktp_husband" label={t("KTP suami", "Husband's KTP")} error={errorFor(state, "ktp_husband")} />}
+          {couple && <FileField name="marriage_book" label={t("Buku nikah", "Marriage book")} error={errorFor(state, "marriage_book")} />}
         </div>
         <label className="flex min-h-11 items-start gap-3 rounded-xl bg-gold-50 p-3 text-sm text-stone-800 ring-1 ring-gold-200">
           <input id="docs_checked" type="checkbox" name="docs_checked" required className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
-          Saya sudah mencocokkan foto dengan dokumen aslinya (nama dan wajah sesuai).
+          {t(
+            "Saya sudah mencocokkan foto dengan dokumen aslinya (nama dan wajah sesuai).",
+            "I have checked the photos against the original documents (name and face match).",
+          )}
         </label>
       </Panel>
 
-      <Panel title="Sewa">
+      <Panel title={t("Sewa", "Rent")}>
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium text-stone-700">Penghuni ini…</legend>
+          <legend className="mb-1 text-sm font-medium text-stone-700">{t("Penghuni ini…", "This tenant is…")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             <Choice id="entry-new" name="entry" value="new" checked={entry === "new"} onChange={() => setEntry("new")} required
-              label="Penghuni baru"
-              hint="Baru masuk atau baru memesan. Sewa bulan pertama dan deposit menjadi tagihan." />
+              label={t("Penghuni baru", "New tenant")}
+              hint={t("Baru masuk atau baru memesan. Sewa bulan pertama dan deposit menjadi tagihan.", "Just moving in or booking. First month's rent and the deposit become bills.")} />
             <Choice name="entry" value="existing" checked={entry === "existing"} onChange={() => setEntry("existing")} required
-              label="Sudah tinggal sebelum aplikasi dipakai"
-              hint="Sewa yang sudah jatuh tempo dan deposit dicatat lunas. Tagihan mulai dari jatuh tempo berikutnya." />
+              label={t("Sudah tinggal sebelum aplikasi dipakai", "Living here before the app was used")}
+              hint={t("Sewa yang sudah jatuh tempo dan deposit dicatat lunas. Tagihan mulai dari jatuh tempo berikutnya.", "Rent already due and the deposit are recorded as paid. Bills start from the next due date.")} />
           </div>
           {errorFor(state, "entry-new") && (
             <p className="text-sm font-medium text-red-700">{errorFor(state, "entry-new")}</p>
@@ -125,7 +133,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
         {entry && (
           <>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label={entry === "existing" ? "Tanggal masuk dulu (= tanggal jatuh tempo)" : "Tanggal masuk (= tanggal jatuh tempo)"}
+              <Field label={entry === "existing" ? t("Tanggal masuk dulu (= tanggal jatuh tempo)", "Original move-in date (= due day)") : t("Tanggal masuk (= tanggal jatuh tempo)", "Move-in date (= due day)")}
                 htmlFor="start_date" error={errorFor(state, "start_date")}>
                 <DateInput key={entry} id="start_date" name="start_date" required
                   max={entry === "existing" ? defaults.today : undefined}
@@ -133,7 +141,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
                   defaultValue={entry === "new" ? defaults.today : undefined}
                   invalid={invalidProps(state, "start_date")} />
               </Field>
-              <Field label="Sewa per bulan" htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
+              <Field label={t("Sewa per bulan", "Rent per month")} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
                 <MoneyInput key={couple ? "c" : "s"} id="monthly_rate" name="monthly_rate"
                   defaultValue={couple ? defaults.rateCouple : defaults.rateSingle} invalid={invalidProps(state, "monthly_rate")} />
               </Field>
@@ -145,14 +153,14 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
               <input type="checkbox" name="has_intro" checked={hasIntro} onChange={(e) => setHasIntro(e.target.checked)}
                 className="h-5 w-5 accent-emerald-700" />
-              Ada harga promo di bulan-bulan pertama
+              {t("Ada harga promo di bulan-bulan pertama", "There is a promo rate for the first months")}
             </label>
             {hasIntro && (
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Harga promo per bulan" htmlFor="intro_rate" error={errorFor(state, "intro_rate")}>
+                <Field label={t("Harga promo per bulan", "Promo rate per month")} htmlFor="intro_rate" error={errorFor(state, "intro_rate")}>
                   <MoneyInput id="intro_rate" name="intro_rate" invalid={invalidProps(state, "intro_rate")} />
                 </Field>
-                <Field label="Berlaku berapa bulan pertama" htmlFor="intro_months" error={errorFor(state, "intro_months")}>
+                <Field label={t("Berlaku berapa bulan pertama", "For how many first months")} htmlFor="intro_months" error={errorFor(state, "intro_months")}>
                   <input id="intro_months" name="intro_months" type="number" min={1} max={12} defaultValue={3} required
                     className={inputClass} {...invalidProps(state, "intro_months")} />
                 </Field>
@@ -169,7 +177,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
         disabled={busy}
         className="min-h-12 w-full rounded-full bg-emerald-700 px-6 py-3 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
       >
-        {preparing ? "Menyiapkan foto…" : pending ? "Menyimpan…" : "Simpan penghuni"}
+        {preparing ? t("Menyiapkan foto…", "Preparing photo…") : pending ? t("Menyimpan…", "Saving…") : t("Simpan penghuni", "Save tenant")}
       </button>
     </form>
   );
@@ -210,6 +218,7 @@ function Choice(props: {
 // caught before "sudah dicocokkan" is ticked.
 function FileField({ name, label, error }: { name: string; label: string; error?: string | null }) {
   const [picked, setPicked] = useState<{ name: string; url: string | null } | null>(null);
+  const t = useT();
 
   useEffect(() => () => {
     if (picked?.url) URL.revokeObjectURL(picked.url);
@@ -226,11 +235,11 @@ function FileField({ name, label, error }: { name: string; label: string; error?
         <span className="text-sm font-medium text-stone-900">{label}</span>
         {picked?.url ? (
           // eslint-disable-next-line @next/next/no-img-element -- local preview of a picked file
-          <img src={picked.url} alt={`Pratinjau ${label}`} className="h-24 w-full rounded-lg object-contain" />
+          <img src={picked.url} alt={`${t("Pratinjau", "Preview of")} ${label}`} className="h-24 w-full rounded-lg object-contain" />
         ) : (
-          <span className="max-w-full truncate text-xs text-stone-500">{picked?.name ?? "Ketuk untuk memotret atau memilih file"}</span>
+          <span className="max-w-full truncate text-xs text-stone-500">{picked?.name ?? t("Ketuk untuk memotret atau memilih file", "Tap to take a photo or choose a file")}</span>
         )}
-        {picked && <span className="text-xs font-semibold text-emerald-800 underline underline-offset-2">Ganti foto</span>}
+        {picked && <span className="text-xs font-semibold text-emerald-800 underline underline-offset-2">{t("Ganti foto", "Change photo")}</span>}
         <input
           id={name}
           type="file"

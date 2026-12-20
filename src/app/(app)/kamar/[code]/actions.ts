@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -11,14 +12,15 @@ const AVAILABILITY = { rentable: null, maintenance: "maintenance", family_use: "
 export async function updateRoom(code: string, _prev: RoomFormState, formData: FormData): Promise<RoomFormState> {
   // Both owners may edit rooms (RLS: staff can update rooms). Re-check the session here.
   await requireActiveUser();
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { ok: false, error: "Kamar tidak dikenal." };
+  const { t } = await getT();
+  if (!/^[0-9]-[0-9]+$/.test(code)) return { ok: false, error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   const availabilityKey = String(formData.get("availability") ?? "rentable");
-  if (!(availabilityKey in AVAILABILITY)) return { ok: false, error: "Status kamar tidak valid." };
+  if (!(availabilityKey in AVAILABILITY)) return { ok: false, error: t("Status kamar tidak valid.", "Invalid room status.") };
   const blockedReason = AVAILABILITY[availabilityKey as keyof typeof AVAILABILITY];
   const hasCoupleBed = formData.get("has_couple_bed") === "on";
   const notes = String(formData.get("notes") ?? "").trim();
-  if (notes.length > 500) return { ok: false, error: "Catatan maksimal 500 karakter." };
+  if (notes.length > 500) return { ok: false, error: t("Catatan maksimal 500 karakter.", "Notes can be at most 500 characters.") };
 
   const supabase = await createClient();
 
@@ -26,7 +28,7 @@ export async function updateRoom(code: string, _prev: RoomFormState, formData: F
   if (blockedReason) {
     const { data: room } = await supabase.from("room_overview").select("tenancy_id").eq("code", code).maybeSingle();
     if (room?.tenancy_id) {
-      return { ok: false, error: "Kamar ini masih ada penghuninya. Selesaikan sewanya dulu sebelum mengubah status." };
+      return { ok: false, error: t("Kamar ini masih ada penghuninya. Selesaikan sewanya dulu sebelum mengubah status.", "Someone still lives in this room. End the stay before changing its status.") };
     }
   }
 
@@ -37,7 +39,7 @@ export async function updateRoom(code: string, _prev: RoomFormState, formData: F
     .select("id");
 
   if (error || !data?.length) {
-    return { ok: false, error: "Gagal menyimpan. Coba lagi, atau periksa akses akun Anda." };
+    return { ok: false, error: t("Gagal menyimpan. Coba lagi, atau periksa akses akun Anda.", "Couldn't save. Try again, or check your account's access.") };
   }
 
   revalidatePath("/", "layout");

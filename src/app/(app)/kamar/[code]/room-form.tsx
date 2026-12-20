@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang-provider";
 import { useActionState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { updateRoom, type RoomFormState } from "./actions";
@@ -12,21 +13,30 @@ type Values = {
 
 const initialState: RoomFormState = { ok: false, error: null };
 
-const OPTIONS: { value: Values["availability"]; label: string; hint: string }[] = [
-  { value: "rentable", label: "Disewakan", hint: "Normal. Status kosong / terisi mengikuti data penghuni." },
-  { value: "maintenance", label: "Sedang perbaikan", hint: "Sementara tidak bisa disewa." },
-  { value: "family_use", label: "Dipakai keluarga", hint: "Tidak disewakan dan tidak dihitung di okupansi." },
+const OPTIONS: { value: Values["availability"]; label: [string, string]; hint: [string, string] }[] = [
+  {
+    value: "rentable",
+    label: ["Disewakan", "For rent"],
+    hint: ["Normal. Status kosong / terisi mengikuti data penghuni.", "Normal. Empty / occupied follows the tenant data."],
+  },
+  { value: "maintenance", label: ["Sedang perbaikan", "Under repair"], hint: ["Sementara tidak bisa disewa.", "Can't be rented for now."] },
+  {
+    value: "family_use",
+    label: ["Dipakai keluarga", "Family use"],
+    hint: ["Tidak disewakan dan tidak dihitung di okupansi.", "Not rented and not counted in occupancy."],
+  },
 ];
 
 export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant: boolean; values: Values }) {
   const [state, formAction, pending] = useActionState(updateRoom.bind(null, code), initialState);
+  const t = useT();
 
   return (
     <form onSubmit={keepOnError(formAction)} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">Ubah data kamar</h2>
+      <h2 className="text-lg font-semibold">{t("Ubah data kamar", "Edit room")}</h2>
 
       <fieldset disabled={pending} className="space-y-2">
-        <legend className="mb-1 text-sm font-medium text-stone-700">Status kamar</legend>
+        <legend className="mb-1 text-sm font-medium text-stone-700">{t("Status kamar", "Room status")}</legend>
         {OPTIONS.map((opt) => {
           const locked = hasTenant && opt.value !== "rentable";
           return (
@@ -46,14 +56,16 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
                 className="mt-0.5 accent-emerald-700"
               />
               <span>
-                <span className="block text-sm font-medium text-stone-800">{opt.label}</span>
-                <span className="block text-xs text-stone-500">{opt.hint}</span>
+                <span className="block text-sm font-medium text-stone-800">{t(opt.label[0], opt.label[1])}</span>
+                <span className="block text-xs text-stone-500">{t(opt.hint[0], opt.hint[1])}</span>
               </span>
             </label>
           );
         })}
         {hasTenant && (
-          <p className="text-xs text-stone-500">Kamar ini sedang ditempati, jadi statusnya tidak bisa diubah.</p>
+          <p className="text-xs text-stone-500">
+            {t("Kamar ini sedang ditempati, jadi statusnya tidak bisa diubah.", "Someone lives in this room, so its status can't be changed.")}
+          </p>
         )}
       </fieldset>
 
@@ -65,12 +77,12 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
           disabled={pending}
           className="h-4 w-4 accent-emerald-700"
         />
-        Ranjang pasutri (200×160)
+        {t("Ranjang pasutri (200×160)", "Couple bed (200×160)")}
       </label>
 
       <div className="space-y-1.5">
         <label htmlFor="notes" className="block text-sm font-medium text-stone-700">
-          Catatan
+          {t("Catatan", "Notes")}
         </label>
         <textarea
           id="notes"
@@ -79,7 +91,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
           maxLength={500}
           defaultValue={values.notes}
           disabled={pending}
-          placeholder="mis. AC baru diservis, jendela menghadap jalan"
+          placeholder={t("mis. AC baru diservis, jendela menghadap jalan", "e.g. AC just serviced, window faces the street")}
           className="block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
         />
       </div>
@@ -91,7 +103,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
       )}
       {state.ok && !pending && (
         <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          Data kamar tersimpan.
+          {t("Data kamar tersimpan.", "Room saved.")}
         </p>
       )}
 
@@ -100,7 +112,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
         disabled={pending}
         className="min-h-11 w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"
       >
-        {pending ? "Menyimpan…" : "Simpan"}
+        {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
       </button>
     </form>
   );

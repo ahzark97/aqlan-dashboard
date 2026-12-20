@@ -26,3 +26,23 @@ export const EVENT_LABEL: Record<EventType, string> = {
 };
 
 export const SHARED_CODE = "bersama";
+
+const CONDITION_EN: Record<Condition, string> = {
+  tersedia: "Good",
+  perlu_perbaikan: "Needs repair",
+  perlu_penggantian: "Needs replacing",
+  rusak: "Broken",
+};
+const EVENT_EN: Record<EventType, string> = {
+  pembelian: "Purchase",
+  pemeriksaan: "Checked",
+  perbaikan: "Repair",
+  penggantian: "Replacement",
+};
+
+export function conditionLabel(c: Condition, lang: "id" | "en" = "id"): string {
+  return lang === "en" ? CONDITION_EN[c] : CONDITION_LABEL[c];
+}
+export function eventLabel(e: EventType, lang: "id" | "en" = "id"): string {
+  return lang === "en" ? EVENT_EN[e] : EVENT_LABEL[e];
+}

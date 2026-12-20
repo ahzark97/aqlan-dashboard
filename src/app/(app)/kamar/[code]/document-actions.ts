@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -16,22 +17,23 @@ const DOC_TYPES = ["ktp_tenant", "ktp_husband", "marriage_book", "kk", "other"] 
 // The new file is saved first; only then are the old file and its record
 // deleted, so a failed upload never leaves the tenant without a document.
 export async function saveDocument(code: string, tenantId: string, tenancyId: string, _prev: DocState, formData: FormData): Promise<DocState> {
+  const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: "Hanya pemilik yang bisa mengubah dokumen." };
-  if (!/^[0-9]-[0-9]+$/.test(code) || !UUID.test(tenantId) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah dokumen.", "Only an owner can change documents.") };
+  if (!/^[0-9]-[0-9]+$/.test(code) || !UUID.test(tenantId) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
 
   const type = String(formData.get("doc_type") ?? "") as (typeof DOC_TYPES)[number];
-  if (!DOC_TYPES.includes(type)) return { error: "Pilih jenis dokumen." };
+  if (!DOC_TYPES.includes(type)) return { error: t("Pilih jenis dokumen.", "Choose the document type.") };
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto atau PDF dokumennya." };
-  if (!TYPES[file.type]) return { error: "Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF." };
-  if (file.size > MAX_FILE) return { error: "Ukuran dokumen maksimal 5 MB." };
-  if (formData.get("checked") !== "on") return { error: "Centang bahwa foto sudah dicocokkan dengan dokumen aslinya." };
+  if (!(file instanceof File) || file.size === 0) return { error: t("Pilih foto atau PDF dokumennya.", "Choose a photo or PDF of the document.") };
+  if (!TYPES[file.type]) return { error: t("Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", "The document must be a photo (JPG, PNG, WebP) or a PDF.") };
+  if (file.size > MAX_FILE) return { error: t("Ukuran dokumen maksimal 5 MB.", "The document can be at most 5 MB.") };
+  if (formData.get("checked") !== "on") return { error: t("Centang bahwa foto sudah dicocokkan dengan dokumen aslinya.", "Tick to confirm you checked the photo against the original document.") };
 
   const supabase = await createClient();
   const path = `${tenantId}/${type}-${crypto.randomUUID()}.${TYPES[file.type]}`;
   const { error: upErr } = await supabase.storage.from("tenant-docs").upload(path, file, { contentType: file.type });
-  if (upErr) return { error: "Gagal mengunggah dokumen. Coba lagi." };
+  if (upErr) return { error: t("Gagal mengunggah dokumen. Coba lagi.", "Couldn't upload the document. Try again.") };
 
   const now = new Date().toISOString();
   const { data: inserted, error: insErr } = await supabase
@@ -41,7 +43,7 @@ export async function saveDocument(code: string, tenantId: string, tenancyId: st
     .single();
   if (insErr || !inserted) {
     await supabase.storage.from("tenant-docs").remove([path]);
-    return { error: "Gagal menyimpan dokumen. Coba lagi." };
+    return { error: t("Gagal menyimpan dokumen. Coba lagi.", "Couldn't save the document. Try again.") };
   }
 
   let replaced = false;
@@ -60,5 +62,5 @@ export async function saveDocument(code: string, tenantId: string, tenancyId: st
   }
 
   revalidatePath(`/kamar/${code}`);
-  return { error: null, ok: replaced ? "Dokumen diganti. Foto lama sudah dihapus." : "Dokumen ditambahkan." };
+  return { error: null, ok: replaced ? t("Dokumen diganti. Foto lama sudah dihapus.", "Document replaced. The old photo was deleted.") : t("Dokumen ditambahkan.", "Document added.") };
 }

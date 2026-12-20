@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -12,13 +14,21 @@ export const metadata = { title: "Pembayaran · Aqlan Residence" };
 export default async function PaymentsPage({ searchParams }: PageProps<"/pembayaran">) {
   const { tab } = await searchParams;
   const history = tab === "riwayat";
+  const { t } = await getT();
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Pembayaran" subtitle="Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp." />
-      <nav aria-label="Tampilan" className="inline-flex rounded-full bg-stone-100 p-1 ring-1 ring-stone-200">
-        <Tab href="/pembayaran" active={!history}>Tagihan</Tab>
-        <Tab href="/pembayaran?tab=riwayat" active={history}>Riwayat</Tab>
+      <PageHeader
+        title={t("Pembayaran", "Payments")}
+        subtitle={t("Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp.", "Rent and deposit bills: mark them paid and send WhatsApp reminders.")}
+      />
+      <nav aria-label={t("Tampilan", "View")} className="inline-flex rounded-full bg-stone-100 p-1 ring-1 ring-stone-200">
+        <Tab href="/pembayaran" active={!history}>
+          {t("Tagihan", "Bills")}
+        </Tab>
+        <Tab href="/pembayaran?tab=riwayat" active={history}>
+          {t("Riwayat", "History")}
+        </Tab>
       </nav>
       {history ? <History /> : <OpenInvoices />}
     </div>
@@ -42,6 +52,7 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
 
 async function OpenInvoices() {
   const supabase = await createClient();
+  const { t, lang } = await getT();
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
@@ -50,7 +61,7 @@ async function OpenInvoices() {
     supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
   ]);
   if (error) {
-    return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">Tagihan gagal dimuat. Muat ulang halaman.</p>;
+    return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Tagihan gagal dimuat. Muat ulang halaman.", "Bills couldn't load. Reload the page.")}</p>;
   }
   const bank: Bank = {
     name: settings?.bank_name ?? null,
@@ -67,42 +78,55 @@ async function OpenInvoices() {
       <SummaryStrip
         figures={[
           {
-            label: "Terlambat",
+            label: t("Terlambat", "Late"),
             value: rupiah(sum(late)),
-            note: late.length ? `${late.length} tagihan lewat jatuh tempo` : "Tidak ada yang terlambat",
+            note: late.length
+              ? t(`${late.length} tagihan lewat jatuh tempo`, `${late.length} bill${late.length === 1 ? "" : "s"} past due`)
+              : t("Tidak ada yang terlambat", "Nothing is late"),
             tone: late.length ? "alert" : "plain",
           },
-          { label: "Jatuh tempo 7 hari", value: rupiah(sum(upcoming)), note: `${upcoming.length} tagihan` },
+          {
+            label: t("Jatuh tempo 7 hari", "Due in 7 days"),
+            value: rupiah(sum(upcoming)),
+            note: t(`${upcoming.length} tagihan`, `${upcoming.length} bill${upcoming.length === 1 ? "" : "s"}`),
+          },
         ]}
       />
 
       {!bank.number && (
         <p className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
-          Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.{" "}
-          <Link href="/pengaturan" className="font-semibold text-emerald-800 underline">Isi di Pengaturan</Link>
+          {t("Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.", "The bank account isn't filled in, so reminders don't include it yet.")}{" "}
+          <Link href="/pengaturan" className="font-semibold text-emerald-800 underline">
+            {t("Isi di Pengaturan", "Fill it in Settings")}
+          </Link>
         </p>
       )}
 
       {rows.length === 0 ? (
-        <Panel title="Tagihan">
-          <EmptyRow>Semua tagihan sudah lunas. Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.</EmptyRow>
+        <Panel title={t("Tagihan", "Bills")}>
+          <EmptyRow>
+            {t(
+              "Semua tagihan sudah lunas. Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
+              "Every bill is paid. The next rent bill shows up here 7 days before it's due.",
+            )}
+          </EmptyRow>
         </Panel>
       ) : (
         <>
           {late.length > 0 && (
-            <Panel title="Terlambat" id="late">
+            <Panel title={t("Terlambat", "Late")} id="late">
               <ul className="divide-y divide-stone-100">
                 {late.map((r) => (
-                  <InvoiceRowItem key={r.id} inv={r} bank={bank} />
+                  <InvoiceRowItem key={r.id} inv={r} bank={bank} lang={lang} />
                 ))}
               </ul>
             </Panel>
           )}
           {upcoming.length > 0 && (
-            <Panel title="Belum jatuh tempo" id="upcoming">
+            <Panel title={t("Belum jatuh tempo", "Not yet due")} id="upcoming">
               <ul className="divide-y divide-stone-100">
                 {upcoming.map((r) => (
-                  <InvoiceRowItem key={r.id} inv={r} bank={bank} />
+                  <InvoiceRowItem key={r.id} inv={r} bank={bank} lang={lang} />
                 ))}
               </ul>
             </Panel>
@@ -131,6 +155,7 @@ type PaymentRow = {
 
 async function History() {
   const supabase = await createClient();
+  const { t, lang } = await getT();
   const { data, error } = await supabase
     .from("payments")
     .select(
@@ -140,13 +165,13 @@ async function History() {
     .order("recorded_at", { ascending: false })
     .limit(200);
   if (error) {
-    return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">Riwayat gagal dimuat. Muat ulang halaman.</p>;
+    return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Riwayat gagal dimuat. Muat ulang halaman.", "History couldn't load. Reload the page.")}</p>;
   }
   const rows = (data ?? []) as unknown as PaymentRow[];
   if (!rows.length) {
     return (
-      <Panel title="Riwayat">
-        <EmptyRow>Belum ada pembayaran yang dicatat.</EmptyRow>
+      <Panel title={t("Riwayat", "History")}>
+        <EmptyRow>{t("Belum ada pembayaran yang dicatat.", "No payments recorded yet.")}</EmptyRow>
       </Panel>
     );
   }
@@ -157,7 +182,9 @@ async function History() {
     const key = p.paid_on.slice(0, 7);
     months.set(key, [...(months.get(key) ?? []), p]);
   }
+  // The WhatsApp recap stays Indonesian; the heading follows the chosen language.
   const monthName = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+  const monthShown = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="space-y-8">
@@ -179,12 +206,14 @@ async function History() {
           <section key={key} className="space-y-2">
             <div className="flex flex-wrap items-end justify-between gap-3 px-1">
               <div>
-                <h2 className="text-lg">{label}</h2>
+                <h2 className="text-lg">{monthShown.format(new Date(key + "-01T00:00:00Z"))}</h2>
                 <p className="text-sm text-stone-600">
-                  Masuk <span className="font-display font-extrabold tabular-nums text-emerald-800">{rupiah(total)}</span>, {kept.length} pembayaran
+                  {t("Masuk", "In")}{" "}
+                  <span className="font-display font-extrabold tabular-nums text-emerald-800">{rupiah(total)}</span>,{" "}
+                  {t(`${kept.length} pembayaran`, `${kept.length} payment${kept.length === 1 ? "" : "s"}`)}
                 </p>
               </div>
-              {kept.length > 0 && <CopyButton label="Salin rekap untuk grup" text={recap} />}
+              {kept.length > 0 && <CopyButton label={t("Salin rekap untuk grup", "Copy recap for the group")} text={recap} />}
             </div>
             <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
               {list.map((p) => (
@@ -196,8 +225,8 @@ async function History() {
                         {p.invoice.tenancy.tenant.full_name}
                       </span>
                       <span className="block truncate text-sm text-stone-600">
-                        {formatDate(p.paid_on)}, {invoiceTitle(p.invoice)}
-                        {p.voided_at && " (dibatalkan)"}
+                        {formatDate(p.paid_on, lang)}, {invoiceTitle(p.invoice, lang)}
+                        {p.voided_at && t(" (dibatalkan)", " (voided)")}
                       </span>
                     </span>
                     <span className={"shrink-0 font-display font-extrabold tabular-nums " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>

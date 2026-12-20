@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { makeT, word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -30,11 +32,15 @@ type Tenancy = {
 };
 
 export async function TenantPanel({ room }: { room: RoomRow }) {
+  const { t: tr, lang } = await getT();
+  const title = tr("Penghuni", "Tenant");
   if (room.status === "keluarga" || room.status === "perbaikan") {
     return (
-      <Shell>
+      <Shell title={title}>
         <p className="text-sm text-stone-600">
-          {room.status === "keluarga" ? "Dipakai keluarga, tidak disewakan." : "Sedang perbaikan, belum bisa disewa."}
+          {room.status === "keluarga"
+            ? tr("Dipakai keluarga, tidak disewakan.", "Family use, not for rent.")
+            : tr("Sedang perbaikan, belum bisa disewa.", "Under repair, can't be rented yet.")}
         </p>
       </Shell>
     );
@@ -55,13 +61,13 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
 
   if (!tenancy) {
     return (
-      <Shell>
-        <p className="text-sm text-stone-600">Kamar kosong dan siap disewakan.</p>
+      <Shell title={title}>
+        <p className="text-sm text-stone-600">{tr("Kamar kosong dan siap disewakan.", "The room is empty and ready to rent.")}</p>
         <Link
           href={`/kamar/${room.code}/penghuni-baru`}
           className="mt-4 inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-800"
         >
-          Tambah penghuni
+          {tr("Tambah penghuni", "Add tenant")}
         </Link>
       </Shell>
     );
@@ -83,12 +89,12 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const depositPaid = depositRow ? Number(depositRow.paid_amount) : tenancy.deposit_amount;
 
   return (
-    <Shell>
+    <Shell title={title}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-display text-2xl font-semibold text-stone-900">{t.full_name}</p>
           <p className="mt-0.5 text-sm text-stone-600">
-            {couple ? `Pasutri, suami: ${tenancy.husband_name}` : "Putri (single)"}
+            {couple ? tr(`Pasutri, suami: ${tenancy.husband_name}`, `Married couple, husband: ${tenancy.husband_name}`) : tr("Putri (single)", "Single woman")}
             {t.occupation && `. ${t.occupation}`}
           </p>
         </div>
@@ -97,7 +103,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           href={`/kamar/${room.code}/ubah-penghuni`}
           className="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
         >
-          Ubah data
+          {tr("Ubah data", "Edit details")}
         </Link>
         <a
           href={`https://wa.me/${t.whatsapp}`}
@@ -111,22 +117,40 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
       </div>
 
       <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        <Row label={tenancy.status === "booked" ? "Mulai masuk" : "Masuk sejak"} value={formatDate(tenancy.start_date)} />
-        <Row label="Jatuh tempo" value={`Setiap tanggal ${Number(tenancy.start_date.slice(8, 10))}`} />
-        <Row label="Sewa per bulan" value={rupiah(tenancy.monthly_rate)} />
+        <Row
+          label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
+          value={formatDate(tenancy.start_date, lang)}
+        />
+        <Row
+          label={tr("Jatuh tempo", "Due day")}
+          value={tr(`Setiap tanggal ${Number(tenancy.start_date.slice(8, 10))}`, `Day ${Number(tenancy.start_date.slice(8, 10))} of each month`)}
+        />
+        <Row label={tr("Sewa per bulan", "Rent per month")} value={rupiah(tenancy.monthly_rate)} />
         {tenancy.intro_rate && (
-          <Row label="Harga promo" value={`${rupiah(tenancy.intro_rate)} untuk ${tenancy.intro_months} bulan pertama`} />
+          <Row
+            label={tr("Harga promo", "Promo rate")}
+            value={tr(`${rupiah(tenancy.intro_rate)} untuk ${tenancy.intro_months} bulan pertama`, `${rupiah(tenancy.intro_rate)} for the first ${tenancy.intro_months} months`)}
+          />
         )}
-        <Row label="Deposit" value={tenancy.deposit_amount === 0 ? "Tidak ada" : depositRow ? `${rupiah(tenancy.deposit_amount)} (${depositRow.status_label})` : rupiah(tenancy.deposit_amount)} />
+        <Row
+          label="Deposit"
+          value={
+            tenancy.deposit_amount === 0
+              ? tr("Tidak ada", "None")
+              : depositRow
+                ? `${rupiah(tenancy.deposit_amount)} (${word(depositRow.status_label, lang)})`
+                : rupiah(tenancy.deposit_amount)
+          }
+        />
         {t.emergency_contact_name && (
           <Row
-            label="Kontak darurat"
+            label={tr("Kontak darurat", "Emergency contact")}
             value={t.emergency_contact_name + (t.emergency_contact_phone ? `, ${formatWhatsapp(t.emergency_contact_phone)}` : "")}
           />
         )}
       </dl>
 
-      <OpenBills rows={(openBills ?? []).map(toInvoice)} />
+      <OpenBills rows={(openBills ?? []).map(toInvoice)} lang={lang} />
 
       <Documents code={room.code} tenantId={t.id} tenancyId={tenancy.id} couple={couple} />
 
@@ -173,20 +197,21 @@ async function Documents({ code, tenantId, tenancyId, couple }: { code: string; 
   );
 }
 
-function OpenBills({ rows }: { rows: InvoiceRow[] }) {
+function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
+  const tr = makeT(lang);
   return (
     <div className="mt-6 border-t border-stone-200 pt-4">
-      <h3 className="text-sm font-semibold text-stone-700">Tagihan belum lunas</h3>
+      <h3 className="text-sm font-semibold text-stone-700">{tr("Tagihan belum lunas", "Unpaid bills")}</h3>
       {rows.length === 0 ? (
-        <p className="mt-1 text-sm text-stone-600">Tidak ada. Semua tagihan sudah lunas.</p>
+        <p className="mt-1 text-sm text-stone-600">{tr("Tidak ada. Semua tagihan sudah lunas.", "None. Every bill is paid.")}</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {rows.map((r) => (
             <li key={r.id}>
               <Link href={`/pembayaran/${r.id}`} className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200 hover:bg-white">
-                <span className="min-w-0 text-sm text-stone-800">{invoiceTitle(r)}</span>
+                <span className="min-w-0 text-sm text-stone-800">{invoiceTitle(r, lang)}</span>
                 <span className="flex items-center gap-2">
-                  <span className={"rounded-full px-2 py-0.5 text-xs font-semibold " + STATUS_CHIP[r.status_label]}>{r.status_label}</span>
+                  <span className={"rounded-full px-2 py-0.5 text-xs font-semibold " + STATUS_CHIP[r.status_label]}>{word(r.status_label, lang)}</span>
                   <span className="text-sm font-semibold tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
                 </span>
               </Link>
@@ -198,10 +223,10 @@ function OpenBills({ rows }: { rows: InvoiceRow[] }) {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="mb-3 text-lg">Penghuni</h2>
+      <h2 className="mb-3 text-lg">{title}</h2>
       {children}
     </section>
   );

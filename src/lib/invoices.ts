@@ -1,3 +1,4 @@
+import { word, type Lang } from "./i18n-shared";
 import { formatDate, rupiah } from "@/lib/format";
 
 // One row of public.invoice_overview.
@@ -52,11 +53,16 @@ const KIND_LABEL: Record<InvoiceRow["kind"], string> = {
 };
 
 // "Sewa 5 Des 2026 – 4 Jan 2027" / "Deposit" / description for others.
-export function invoiceTitle(inv: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description">): string {
+// lang only changes what the screen shows; WhatsApp messages use Indonesian.
+export function invoiceTitle(
+  inv: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description">,
+  lang: Lang = "id",
+): string {
+  const kind = word(KIND_LABEL[inv.kind], lang);
   if (inv.kind === "rent" && inv.period_start && inv.period_end) {
-    return `Sewa ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`;
+    return `${kind} ${formatDate(inv.period_start, lang)} – ${formatDate(inv.period_end, lang)}`;
   }
-  return inv.description ? `${KIND_LABEL[inv.kind]}: ${inv.description}` : KIND_LABEL[inv.kind];
+  return inv.description ? `${kind}: ${inv.description}` : kind;
 }
 
 export type Bank = { name: string | null; number: string | null; holder: string | null };

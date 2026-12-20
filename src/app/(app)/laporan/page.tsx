@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -21,6 +23,9 @@ const lastDay = (m: string) => {
 export default async function ReportPage({ searchParams }: PageProps<"/laporan">) {
   const { tahun, bulan } = await searchParams;
   const supabase = await createClient();
+  const { t: tr, lang } = await getT();
+  const shownMonth = (m: string) =>
+    new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));
   const today = todayJakarta();
   const thisYear = Number(today.slice(0, 4));
   const year = typeof tahun === "string" && /^\d{4}$/.test(tahun) && Number(tahun) <= thisYear ? Number(tahun) : thisYear;
@@ -29,7 +34,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
 
   const [totals, lines, held, { data: openRows }] = await Promise.all([
     monthTotals(supabase, `${year}-01-01`, `${year}-12-01`),
-    ledger(supabase, `${month}-01`, lastDay(month)),
+    ledger(supabase, `${month}-01`, lastDay(month), lang),
     depositsHeld(supabase),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
   ]);
@@ -67,23 +72,28 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Laporan Keuangan" subtitle="Uang masuk dan keluar per bulan, dihitung pada tanggal transfer." />
+      <PageHeader
+        title={tr("Laporan Keuangan", "Financial Report")}
+        subtitle={tr("Uang masuk dan keluar per bulan, dihitung pada tanggal transfer.", "Money in and out each month, counted on the transfer date.")}
+      />
 
       <SummaryStrip
         heading={
-          <nav aria-label="Pilih tahun" className="flex w-full items-center justify-between gap-2">
+          <nav aria-label={tr("Pilih tahun", "Choose year")} className="flex w-full items-center justify-between gap-2">
             <Link
               href={`/laporan?tahun=${year - 1}`}
-              aria-label="Tahun sebelumnya"
+              aria-label={tr("Tahun sebelumnya", "Previous year")}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10"
             >
               ‹
             </Link>
-            <h2 className="text-lg text-cream">Tahun {year}</h2>
+            <h2 className="text-lg text-cream">
+              {tr("Tahun", "Year")} {year}
+            </h2>
             {year < thisYear ? (
               <Link
                 href={`/laporan?tahun=${year + 1}`}
-                aria-label="Tahun berikutnya"
+                aria-label={tr("Tahun berikutnya", "Next year")}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10"
               >
                 ›
@@ -94,53 +104,69 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           </nav>
         }
         figures={[
-          { label: "Pemasukan", value: rupiah(yIncome), note: "Sewa, biaya lain, potongan deposit" },
-          { label: "Pengeluaran", value: rupiah(yOut), note: "Bill gedung dan perbaikan" },
-          { label: "Bersih", value: rupiah(yIncome - yOut), tone: yIncome - yOut >= 0 ? "good" : "alert" },
-          { label: "Deposit dipegang", value: rupiah(heldTotal), note: "Uang penghuni, bukan pendapatan" },
+          { label: tr("Pemasukan", "Income"), value: rupiah(yIncome), note: tr("Sewa, biaya lain, potongan deposit", "Rent, other fees, deposits kept") },
+          { label: tr("Pengeluaran", "Expenses"), value: rupiah(yOut), note: tr("Bill gedung dan perbaikan", "Building bills and repairs") },
+          { label: tr("Bersih", "Net"), value: rupiah(yIncome - yOut), tone: yIncome - yOut >= 0 ? "good" : "alert" },
+          {
+            label: tr("Deposit dipegang", "Deposits held"),
+            value: rupiah(heldTotal),
+            note: tr("Uang penghuni, bukan pendapatan", "Tenants' money, not income"),
+          },
         ]}
       />
 
       <Panel
-        title="Per bulan"
+        title={tr("Per bulan", "By month")}
         id="months"
         action={
           <a href={`/laporan/csv?tahun=${year}`} className="text-sm font-semibold text-emerald-800 hover:underline">
-            Unduh CSV {year}
+            {tr("Unduh CSV", "Download CSV")} {year}
           </a>
         }
       >
-        <MonthChart months={months} selected={month} />
+        <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
 
       <section aria-labelledby="detail" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3 px-1">
           <div>
             <h2 id="detail" className="text-lg">
-              Rincian {monthName(month)}
+              {tr("Rincian", "Details for")} {shownMonth(month)}
             </h2>
             <p className="text-sm text-stone-600">
-              Masuk <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.income }}>{rupiah(cur.income + cur.depositKept)}</span>, keluar{" "}
-              <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.expense }}>{rupiah(cur.bills + cur.repairs)}</span>, bersih{" "}
+              {tr("Masuk", "In")}{" "}
+              <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.income }}>
+                {rupiah(cur.income + cur.depositKept)}
+              </span>
+              , {tr("keluar", "out")}{" "}
+              <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.expense }}>
+                {rupiah(cur.bills + cur.repairs)}
+              </span>
+              , {tr("bersih", "net")}{" "}
               <span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(cur.net)}</span>
             </p>
           </div>
-          <CopyButton label="Salin ringkasan untuk grup" text={recap} />
+          <CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
-          <LineList title="Uang masuk" lines={inLines} empty="Belum ada pembayaran di bulan ini." />
-          <LineList title="Uang keluar" lines={outLines} empty="Belum ada bill atau perbaikan dibayar di bulan ini." />
+          <LineList title={tr("Uang masuk", "Money in")} lines={inLines} empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
+          <LineList
+            title={tr("Uang keluar", "Money out")}
+            lines={outLines}
+            empty={tr("Belum ada bill atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
+            lang={lang}
+          />
         </div>
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Panel
-          title="Tunggakan saat ini"
+          title={tr("Tunggakan saat ini", "Current arrears")}
           id="arrears"
           action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(arrears)}</span>}
         >
           {late.length === 0 ? (
-            <EmptyRow>Tidak ada tagihan yang terlambat.</EmptyRow>
+            <EmptyRow>{tr("Tidak ada tagihan yang terlambat.", "No late bills.")}</EmptyRow>
           ) : (
             <ul className="divide-y divide-stone-100">
               {late.map((r) => (
@@ -149,11 +175,11 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
                     <RoomBadge code={r.room_code} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-stone-900">{r.tenant_name}</span>
-                      <span className="block truncate text-sm text-stone-600">{invoiceTitle(r)}</span>
+                      <span className="block truncate text-sm text-stone-600">{invoiceTitle(r, lang)}</span>
                     </span>
                     <span className="text-right">
                       <span className="block font-display font-extrabold tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
-                      <StatusText label="Terlambat" daysLate={r.days_late} />
+                      <StatusText label="Terlambat" daysLate={r.days_late} lang={lang} />
                     </span>
                   </Link>
                 </li>
@@ -163,12 +189,12 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         </Panel>
 
         <Panel
-          title="Deposit dipegang"
+          title={tr("Deposit dipegang", "Deposits held")}
           id="deposits"
           action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(heldTotal)}</span>}
         >
           {held.length === 0 ? (
-            <EmptyRow>Belum ada deposit yang dibayar.</EmptyRow>
+            <EmptyRow>{tr("Belum ada deposit yang dibayar.", "No deposits paid yet.")}</EmptyRow>
           ) : (
             <ul className="divide-y divide-stone-100">
               {held.map((d) => (
@@ -176,7 +202,9 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
                   <RoomBadge code={d.room} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-stone-900">{d.name}</span>
-                    <span className="block text-sm text-stone-600">Sejak {formatDate(d.since)}</span>
+                    <span className="block text-sm text-stone-600">
+                      {tr("Sejak", "Since")} {formatDate(d.since, lang)}
+                    </span>
                   </span>
                   <span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(d.amount)}</span>
                 </li>
@@ -184,7 +212,10 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
             </ul>
           )}
           <p className="border-t border-stone-100 px-4 py-3 text-xs text-stone-600 sm:px-5">
-            Dikembalikan saat penghuni keluar, dikurangi kerusakan. Yang dipotong baru dihitung sebagai pemasukan.
+            {tr(
+              "Dikembalikan saat penghuni keluar, dikurangi kerusakan. Yang dipotong baru dihitung sebagai pemasukan.",
+              "Returned when the tenant moves out, minus damage. Only the part kept counts as income.",
+            )}
           </p>
         </Panel>
       </div>

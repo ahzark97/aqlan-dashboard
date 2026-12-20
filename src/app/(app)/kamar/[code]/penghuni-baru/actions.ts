@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -29,10 +30,11 @@ function file(formData: FormData, name: string): File | null {
 }
 
 export async function addTenant(code: string, _prev: TenantFormState, formData: FormData): Promise<TenantFormState> {
+  const { t } = await getT();
   // ID documents are owner-only (RLS on tenant_documents and the private bucket).
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: "Hanya pemilik yang boleh menambah penghuni." };
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: "Kamar tidak dikenal." };
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh menambah penghuni.", "Only an owner may add tenants.") };
+  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   // ---- Tenant ----
   const fullName = text(formData, "full_name", 100);
@@ -44,17 +46,17 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const couple = formData.get("occupant_type") === "married_couple";
   const husbandName = couple ? text(formData, "husband_name", 100) : "";
 
-  if (fullName.length < 2) return { error: "Isi nama lengkap penghuni.", field: "full_name" };
-  if (!whatsapp) return { error: "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", field: "whatsapp" };
-  if (emergencyPhoneRaw && !emergencyPhone) return { error: "Nomor kontak darurat tidak valid.", field: "emergency_contact_phone" };
-  if (couple && husbandName.length < 2) return { error: "Isi nama suami.", field: "husband_name" };
+  if (fullName.length < 2) return { error: t("Isi nama lengkap penghuni.", "Enter the tenant's full name."), field: "full_name" };
+  if (!whatsapp) return { error: t("Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", "Invalid WhatsApp number. Example: 0812 3456 7890."), field: "whatsapp" };
+  if (emergencyPhoneRaw && !emergencyPhone) return { error: t("Nomor kontak darurat tidak valid.", "Invalid emergency contact number."), field: "emergency_contact_phone" };
+  if (couple && husbandName.length < 2) return { error: t("Isi nama suami.", "Enter the husband's name."), field: "husband_name" };
 
   // ---- Tenancy ----
   const startDate = text(formData, "start_date", 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "Isi tanggal masuk.", field: "start_date" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: t("Isi tanggal masuk.", "Enter the move-in date."), field: "start_date" };
   const entry = formData.get("entry");
   if (entry !== "new" && entry !== "existing") {
-    return { error: "Pilih: penghuni baru atau sudah tinggal sebelum aplikasi dipakai.", field: "entry-new" };
+    return { error: t("Pilih: penghuni baru atau sudah tinggal sebelum aplikasi dipakai.", "Choose: new tenant, or already living here before the app."), field: "entry-new" };
   }
   const existing = entry === "existing";
   const monthlyRate = parseRupiah(formData.get("monthly_rate"));
@@ -63,39 +65,39 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const introRate = hasIntro ? parseRupiah(formData.get("intro_rate")) : null;
   const introMonths = hasIntro ? Number(formData.get("intro_months")) : 0;
 
-  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: "Harga sewa per bulan tidak valid.", field: "monthly_rate" };
-  if (deposit > 50_000_000) return { error: "Deposit tidak valid.", field: "deposit" };
+  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
+  if (deposit > 50_000_000) return { error: t("Deposit tidak valid.", "The deposit isn't valid."), field: "deposit" };
   if (hasIntro) {
-    if (!introRate || introRate < 100_000 || introRate > 50_000_000) return { error: "Harga promo tidak valid.", field: "intro_rate" };
+    if (!introRate || introRate < 100_000 || introRate > 50_000_000) return { error: t("Harga promo tidak valid.", "The promo rate isn't valid."), field: "intro_rate" };
     if (!Number.isInteger(introMonths) || introMonths < 1 || introMonths > 12)
-      return { error: "Lama promo harus 1–12 bulan.", field: "intro_months" };
+      return { error: t("Lama promo harus 1–12 bulan.", "The promo must last 1–12 months."), field: "intro_months" };
   }
 
   // ---- Documents ----
   const docs: { type: DocType; file: File }[] = [];
   const ktp = file(formData, "ktp_tenant");
-  if (!ktp) return { error: "Unggah foto KTP penghuni.", field: "ktp_tenant" };
+  if (!ktp) return { error: t("Unggah foto KTP penghuni.", "Upload a photo of the tenant's KTP."), field: "ktp_tenant" };
   docs.push({ type: "ktp_tenant", file: ktp });
   if (couple) {
     const ktpHusband = file(formData, "ktp_husband");
     const marriageBook = file(formData, "marriage_book");
-    if (!ktpHusband) return { error: "Unggah foto KTP suami.", field: "ktp_husband" };
-    if (!marriageBook) return { error: "Unggah foto buku nikah.", field: "marriage_book" };
+    if (!ktpHusband) return { error: t("Unggah foto KTP suami.", "Upload a photo of the husband's KTP."), field: "ktp_husband" };
+    if (!marriageBook) return { error: t("Unggah foto buku nikah.", "Upload a photo of the marriage book."), field: "marriage_book" };
     docs.push({ type: "ktp_husband", file: ktpHusband }, { type: "marriage_book", file: marriageBook });
   }
   for (const d of docs) {
-    if (!TYPES[d.file.type]) return { error: "Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", field: d.type };
-    if (d.file.size > MAX_FILE) return { error: "Ukuran dokumen maksimal 5 MB.", field: d.type };
+    if (!TYPES[d.file.type]) return { error: t("Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", "The document must be a photo (JPG, PNG, WebP) or a PDF."), field: d.type };
+    if (d.file.size > MAX_FILE) return { error: t("Ukuran dokumen maksimal 5 MB.", "The document can be at most 5 MB."), field: d.type };
   }
   if (formData.get("docs_checked") !== "on") {
-    return { error: "Centang bahwa dokumen sudah dicocokkan dengan aslinya.", field: "docs_checked" };
+    return { error: t("Centang bahwa dokumen sudah dicocokkan dengan aslinya.", "Tick to confirm you checked the documents against the originals."), field: "docs_checked" };
   }
 
   const supabase = await createClient();
 
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", code).maybeSingle();
-  if (!room) return { error: "Kamar tidak ditemukan." };
-  if (room.status !== "kosong") return { error: "Kamar ini tidak kosong. Muat ulang halaman." };
+  if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
+  if (room.status !== "kosong") return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
 
   // 1. tenant row
   const { data: tenant, error: tenantError } = await supabase
@@ -109,7 +111,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     })
     .select("id")
     .single();
-  if (tenantError || !tenant) return { error: "Gagal menyimpan data penghuni. Coba lagi." };
+  if (tenantError || !tenant) return { error: t("Gagal menyimpan data penghuni. Coba lagi.", "Couldn't save the tenant. Try again.") };
 
   const uploaded: string[] = [];
   const undo = async () => {
@@ -126,7 +128,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
       .upload(path, d.file, { contentType: d.file.type, upsert: false });
     if (error) {
       await undo();
-      return { error: "Gagal mengunggah dokumen. Periksa koneksi lalu coba lagi." };
+      return { error: t("Gagal mengunggah dokumen. Periksa koneksi lalu coba lagi.", "Couldn't upload the documents. Check the connection and try again.") };
     }
     uploaded.push(path);
   }
@@ -142,7 +144,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   );
   if (docError) {
     await undo();
-    return { error: "Gagal menyimpan data dokumen. Coba lagi." };
+    return { error: t("Gagal menyimpan data dokumen. Coba lagi.", "Couldn't save the documents. Try again.") };
   }
 
   // 3. the tenancy itself (one transaction in the database, see 0004_start_tenancy.sql)
@@ -161,11 +163,11 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   if (rpcError) {
     await undo();
     if (rpcError.code === "PGRST202") {
-      return { error: "Database belum diperbarui. Jalankan file 0004_start_tenancy.sql di Supabase (lihat docs/SETUP.md)." };
+      return { error: t("Database belum diperbarui. Jalankan file 0004_start_tenancy.sql di Supabase (lihat docs/SETUP.md).", "The database isn't updated. Run 0004_start_tenancy.sql in Supabase (see docs/SETUP.md).") };
     }
     return rpcError.message.startsWith("Penghuni lama")
       ? { error: rpcError.message, field: "start_date" }
-      : { error: "Gagal menyimpan sewa: " + rpcError.message };
+      : { error: t("Gagal menyimpan sewa: ", "Couldn't save the stay: ") + rpcError.message };
   }
 
   revalidatePath("/", "layout");

@@ -1,3 +1,4 @@
+import { word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -95,7 +96,7 @@ export function EmptyRow({ children }: { children: ReactNode }) {
 }
 
 // Status in words; only late gets colour.
-export function StatusText({ label, daysLate }: { label: string; daysLate?: number }) {
+export function StatusText({ label, daysLate, lang = "id" }: { label: string; daysLate?: number; lang?: Lang }) {
   const late = label === "Terlambat";
   const paid = label === "Lunas";
   return (
@@ -109,8 +110,8 @@ export function StatusText({ label, daysLate }: { label: string; daysLate?: numb
         aria-hidden="true"
         className={"h-2 w-2 rounded-full " + (late ? "bg-red-600" : paid ? "bg-emerald-600" : label === "Kurang bayar" ? "bg-gold-500" : "bg-stone-400")}
       />
-      {label}
-      {late && daysLate ? ` ${daysLate} hari` : ""}
+      {word(label, lang)}
+      {late && daysLate ? (lang === "en" ? ` ${daysLate} day${daysLate === 1 ? "" : "s"}` : ` ${daysLate} hari`) : ""}
     </span>
   );
 }

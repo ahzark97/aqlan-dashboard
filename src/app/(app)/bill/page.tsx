@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,8 +10,6 @@ import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/component
 import { AddBill, AddRecurring, BillActions, RecurringRow, type BillItem } from "./bill-forms";
 
 export const metadata = { title: "Bill Bulanan · Aqlan Residence" };
-
-const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 
 function shiftMonth(month: string, by: number): string {
   const d = new Date(month + "T00:00:00Z");
@@ -22,6 +22,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.
   const supabase = await createClient();
+  const { t, lang } = await getT();
+  const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
   const today = todayJakarta();
   const thisMonth = today.slice(0, 8) + "01";
   const requested = typeof bulan === "string" && /^\d{4}-\d{2}$/.test(bulan) ? `${bulan}-01` : thisMonth;
@@ -41,12 +43,20 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     getCurrentUser(),
   ]);
   const isOwner = user.profile?.role === "owner";
+  const header = (
+    <PageHeader
+      title={t("Bill Bulanan", "Monthly Bills")}
+      subtitle={t("Listrik, internet, air, gaji penjaga, dan pengeluaran gedung lain.", "Electricity, internet, water, caretaker's pay and other building costs.")}
+    />
+  );
 
   if (error) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Bill Bulanan" subtitle="Listrik, internet, air, gaji penjaga, dan pengeluaran gedung lain." />
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">Data tagihan tidak terbaca. Muat ulang halaman.</p>
+        {header}
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          {t("Data tagihan tidak terbaca. Muat ulang halaman.", "Bill data can't be read. Reload the page.")}
+        </p>
       </div>
     );
   }
@@ -73,17 +83,17 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Bill Bulanan" subtitle="Listrik, internet, air, gaji penjaga, dan pengeluaran gedung lain." />
+      {header}
 
       <SummaryStrip
         heading={
-          <nav aria-label="Pilih bulan" className="flex w-full items-center justify-between gap-2">
-            <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} aria-label="Bulan sebelumnya" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+          <nav aria-label={t("Pilih bulan", "Choose month")} className="flex w-full items-center justify-between gap-2">
+            <Link href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`} aria-label={t("Bulan sebelumnya", "Previous month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
               ‹
             </Link>
             <h2 className="text-lg text-cream">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
             {month < thisMonth ? (
-              <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} aria-label="Bulan berikutnya" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
+              <Link href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`} aria-label={t("Bulan berikutnya", "Next month")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-semibold text-cream hover:bg-white/10">
                 ›
               </Link>
             ) : (
@@ -92,19 +102,28 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </nav>
         }
         figures={[
-          { label: "Sudah dibayar", value: rupiah(paidTotal), note: `${bills.length - unpaid.length} dari ${bills.length} tagihan` },
           {
-            label: "Belum dibayar",
+            label: t("Sudah dibayar", "Paid"),
+            value: rupiah(paidTotal),
+            note: t(`${bills.length - unpaid.length} dari ${bills.length} tagihan`, `${bills.length - unpaid.length} of ${bills.length} bills`),
+          },
+          {
+            label: t("Belum dibayar", "Unpaid"),
             value: rupiah(unpaidTotal),
-            note: missing > 0 ? `${missing} belum ada nominalnya` : bills.some((b) => b.late) ? "Ada yang terlambat" : `${unpaid.length} tagihan`,
+            note:
+              missing > 0
+                ? t(`${missing} belum ada nominalnya`, `${missing} without an amount yet`)
+                : bills.some((b) => b.late)
+                  ? t("Ada yang terlambat", "Some are late")
+                  : t(`${unpaid.length} tagihan`, `${unpaid.length} bill${unpaid.length === 1 ? "" : "s"}`),
             tone: bills.some((b) => b.late) ? "alert" : "plain",
           },
         ]}
       />
 
-      <Panel title="Tagihan bulan ini" id="bills">
+      <Panel title={t("Tagihan bulan ini", "This month's bills")} id="bills">
         {bills.length === 0 ? (
-          <EmptyRow>Tidak ada tagihan tercatat di bulan ini.</EmptyRow>
+          <EmptyRow>{t("Tidak ada tagihan tercatat di bulan ini.", "No bills recorded this month.")}</EmptyRow>
         ) : (
           <ul className="divide-y divide-stone-100">
             {bills.map((b) => (
@@ -115,18 +134,18 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                       <p className="font-semibold text-stone-900">{b.description}</p>
                       <span className={"font-display text-lg font-extrabold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
-                        {b.amount == null ? "Isi nominal" : rupiah(b.amount)}
+                        {b.amount == null ? t("Isi nominal", "Enter amount") : rupiah(b.amount)}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                       <p className="text-sm text-stone-600">
                         {b.paidOn
-                          ? `Dibayar ${formatDate(b.paidOn)}`
+                          ? `${t("Dibayar", "Paid")} ${formatDate(b.paidOn, lang)}`
                           : b.dueDate
-                            ? `Jatuh tempo ${formatDate(b.dueDate)}`
-                            : "Jatuh tempo belum diatur"}
+                            ? `${t("Jatuh tempo", "Due")} ${formatDate(b.dueDate, lang)}`
+                            : t("Jatuh tempo belum diatur", "No due date set")}
                       </p>
-                      <StatusText label={b.paidOn ? "Lunas" : b.late ? "Terlambat" : "Belum bayar"} />
+                      <StatusText label={b.paidOn ? "Lunas" : b.late ? "Terlambat" : "Belum bayar"} lang={lang} />
                     </div>
                   </div>
                 </div>
@@ -138,16 +157,20 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </ul>
         )}
       </Panel>
-      {proofPaths.length > 0 && <p className="px-1 text-xs text-stone-600">Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>}
+      {proofPaths.length > 0 && <p className="px-1 text-xs text-stone-600">
+          {t("Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Receipt links last 5 minutes. Reload the page to open them again.")}
+        </p>}
 
       <AddBill month={month} today={today} />
 
       {isOwner && (
         <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-          <h2 className="text-lg">Tagihan rutin</h2>
+          <h2 className="text-lg">{t("Tagihan rutin", "Recurring bills")}</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Dibuat otomatis tiap bulan. Isi nominal biasa untuk tagihan tetap (IndiHome, gaji); kosongkan untuk yang berubah (listrik, air).
-            Perubahan ikut ke tagihan bulan ini selama belum dibayar.
+            {t(
+              "Dibuat otomatis tiap bulan. Isi nominal biasa untuk tagihan tetap (IndiHome, gaji); kosongkan untuk yang berubah (listrik, air). Perubahan ikut ke tagihan bulan ini selama belum dibayar.",
+              "Created every month. Enter the usual amount for fixed bills (IndiHome, pay); leave it empty for ones that change (electricity, water). Changes carry over to this month's bill while it's unpaid.",
+            )}
           </p>
           <div className="divide-y divide-stone-100">
             {(recurring ?? []).map((r) => (

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -10,16 +11,19 @@ export const metadata = { title: "Tambah penghuni · Aqlan Residence" };
 
 export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]/penghuni-baru">) {
   const { code } = await params;
-  const [user, room] = await Promise.all([getCurrentUser(), getRoom(code)]);
+  const [user, room, { t }] = await Promise.all([getCurrentUser(), getRoom(code), getT()]);
   if (!room) notFound();
   if (room.status !== "kosong") redirect(`/kamar/${code}`);
 
   if (user.profile?.role !== "owner") {
     return (
       <div className="space-y-4">
-        <PageHeader title={`Tambah penghuni · ${room.code}`} />
+        <PageHeader title={`${t("Tambah penghuni", "Add tenant")} · ${room.code}`} />
         <p className="rounded-2xl bg-gold-50 p-4 text-sm text-stone-800 ring-1 ring-gold-200">
-          Hanya akun pemilik yang bisa menambah penghuni, karena formulir ini menyimpan foto KTP.
+          {t(
+            "Hanya akun pemilik yang bisa menambah penghuni, karena formulir ini menyimpan foto KTP.",
+            "Only an owner account can add tenants, because this form stores KTP photos.",
+          )}
         </p>
       </div>
     );
@@ -38,15 +42,15 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
     <div className="space-y-8">
       <div>
         <Link href={`/kamar/${room.code}`} className="text-sm font-medium text-emerald-700 hover:underline">
-          ← Kamar {room.code}
+          ← {t("Kamar", "Room")} {room.code}
         </Link>
         <div className="mt-2">
           <PageHeader
-            title={`Tambah penghuni di ${room.code}`}
+            title={t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}
             subtitle={
               room.has_couple_bed
-                ? "Kamar ini punya ranjang pasutri 200×160."
-                : "Pasutri juga boleh menyewa kamar ini."
+                ? t("Kamar ini punya ranjang pasutri 200×160.", "This room has a 200×160 couple bed.")
+                : t("Pasutri juga boleh menyewa kamar ini.", "Married couples may also rent this room.")
             }
           />
         </div>

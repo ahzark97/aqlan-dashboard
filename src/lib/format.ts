@@ -18,9 +18,9 @@ export function parseRupiah(input: FormDataEntryValue | null): number | null {
   return Number.isSafeInteger(value) ? value : null;
 }
 
-export function formatDate(iso: string | null | undefined): string {
+export function formatDate(iso: string | null | undefined, lang: "id" | "en" = "id"): string {
   if (!iso) return "—";
-  return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", {
+  return new Date(iso + "T00:00:00").toLocaleDateString(lang === "en" ? "en-GB" : "id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",

@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -27,6 +29,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
+  const { t: tr, lang } = await getT();
   const [{ data: row }, { data: payments }, { data: settings }, user] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", id).maybeSingle(),
     supabase
@@ -68,13 +71,13 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     <div className="space-y-6">
       <div>
         <Link href="/pembayaran" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline">
-          ← Semua tagihan
+          ← {tr("Semua tagihan", "All bills")}
         </Link>
         <div className="mt-1 flex items-center gap-3">
           <RoomBadge code={inv.room_code} />
           <div className="min-w-0">
             <h1 className="truncate text-2xl sm:text-3xl">{inv.tenant_name}</h1>
-            <p className="text-stone-600">{invoiceTitle(inv)}</p>
+            <p className="text-stone-600">{invoiceTitle(inv, lang)}</p>
           </div>
         </div>
       </div>
@@ -82,12 +85,14 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       {justSaved && (
         <div role="status" className="space-y-3 rounded-3xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
           <p className="font-semibold text-emerald-900">
-            Pembayaran {rupiah(Number(justSaved.amount))} tercatat.{" "}
-            {inv.status === "paid" ? "Tagihan ini lunas." : `Sisa ${rupiah(inv.remaining)}.`}
+            {tr(`Pembayaran ${rupiah(Number(justSaved.amount))} tercatat.`, `Payment of ${rupiah(Number(justSaved.amount))} recorded.`)}{" "}
+            {inv.status === "paid"
+              ? tr("Tagihan ini lunas.", "This bill is paid.")
+              : tr(`Sisa ${rupiah(inv.remaining)}.`, `${rupiah(inv.remaining)} left.`)}
           </p>
           <div className="flex flex-wrap gap-2">
             <CopyButton
-              label="Salin pesan untuk grup"
+              label={tr("Salin pesan untuk grup", "Copy message for the group")}
               text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue)}
               className="inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
             />
@@ -97,13 +102,18 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
             >
-              Buka WhatsApp
+              {tr("Buka WhatsApp", "Open WhatsApp")}
             </a>
             <Link href="/pembayaran" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
-              Kembali ke tagihan
+              {tr("Kembali ke tagihan", "Back to bills")}
             </Link>
           </div>
-          <p className="text-xs text-emerald-900/80">Salin lalu paste di grup keluarga, atau buka WhatsApp dengan pesan yang sudah terisi.</p>
+          <p className="text-xs text-emerald-900/80">
+            {tr(
+              "Salin lalu paste di grup keluarga, atau buka WhatsApp dengan pesan yang sudah terisi.",
+              "Copy and paste it in the family group, or open WhatsApp with the message filled in. The message is in Indonesian.",
+            )}
+          </p>
         </div>
       )}
 
@@ -112,22 +122,24 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
           heading={
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-100">
               <span className={"font-semibold " + (inv.status_label === "Terlambat" ? "text-red-200" : "text-cream")}>
-                {inv.status_label}
-                {inv.days_late > 0 && ` ${inv.days_late} hari`}
+                {word(inv.status_label, lang)}
+                {inv.days_late > 0 && tr(` ${inv.days_late} hari`, ` ${inv.days_late} day${inv.days_late === 1 ? "" : "s"}`)}
               </span>
-              <span>Jatuh tempo {formatDate(inv.due_date)}</span>
+              <span>
+                {tr("Jatuh tempo", "Due")} {formatDate(inv.due_date, lang)}
+              </span>
             </p>
           }
           figures={[
-            { label: "Tagihan", value: rupiah(inv.amount) },
-            { label: "Sudah dibayar", value: rupiah(inv.paid_amount) },
-            { label: "Sisa", value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
+            { label: tr("Tagihan", "Bill"), value: rupiah(inv.amount) },
+            { label: tr("Sudah dibayar", "Paid"), value: rupiah(inv.paid_amount) },
+            { label: tr("Sisa", "Left"), value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
           ]}
         />
         {open && (
           <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
             <WhatsAppIcon />
-            Ingatkan via WA ({formatWhatsapp(inv.whatsapp)})
+            {tr("Ingatkan via WA", "Remind on WhatsApp")} ({formatWhatsapp(inv.whatsapp)})
           </a>
         )}
       </div>
@@ -135,9 +147,12 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       {open && (
         <section className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
           <div>
-            <h2 className="text-lg">Tandai lunas</h2>
+            <h2 className="text-lg">{tr("Tandai lunas", "Mark paid")}</h2>
             <p className="mt-1 text-sm text-stone-600">
-              Catat setelah transfer benar-benar masuk ke rekening. Bayar sebagian juga bisa; sisanya tetap tertagih.
+              {tr(
+                "Catat setelah transfer benar-benar masuk ke rekening. Bayar sebagian juga bisa; sisanya tetap tertagih.",
+                "Record it once the transfer has actually reached the account. Part payments work too; the rest stays billed.",
+              )}
             </p>
           </div>
           <PaymentForm invoiceId={inv.id} remaining={inv.remaining} today={todayJakarta()} dpAmount={dpAmount} />
@@ -145,9 +160,9 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       )}
 
       <section className="space-y-3 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg">Pembayaran</h2>
+        <h2 className="text-lg">{tr("Pembayaran", "Payments")}</h2>
         {!payments?.length ? (
-          <p className="text-sm text-stone-600">Belum ada pembayaran untuk tagihan ini.</p>
+          <p className="text-sm text-stone-600">{tr("Belum ada pembayaran untuk tagihan ini.", "No payments for this bill yet.")}</p>
         ) : (
           <ul className="divide-y divide-stone-100">
             {payments.map((p) => {
@@ -159,15 +174,17 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                       {rupiah(Number(p.amount))}
                     </p>
                     <p className="text-sm text-stone-600">
-                      Transfer {formatDate(p.paid_on)}
-                      {p.payer_name && ` · dari ${p.payer_name}`}
+                      Transfer {formatDate(p.paid_on, lang)}
+                      {p.payer_name && tr(` · dari ${p.payer_name}`, ` · from ${p.payer_name}`)}
                     </p>
-                    {p.voided_at && <p className="text-sm text-red-700">Dibatalkan: {p.void_reason}</p>}
+                    {p.voided_at && <p className="text-sm text-red-700">
+                        {tr("Dibatalkan", "Voided")}: {p.void_reason}
+                      </p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {url && (
                       <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">
-                        Lihat bukti
+                        {tr("Lihat bukti", "View proof")}
                       </a>
                     )}
                     {isOwner && !p.voided_at && <VoidPayment invoiceId={inv.id} paymentId={p.id} />}
@@ -177,7 +194,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             })}
           </ul>
         )}
-        {proofPaths.length > 0 && <p className="text-xs text-stone-600">Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.</p>}
+        {proofPaths.length > 0 && <p className="text-xs text-stone-600">{tr("Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Proof links last 5 minutes. Reload the page to open them again.")}</p>}
       </section>
     </div>
   );

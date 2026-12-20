@@ -9,13 +9,16 @@ import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
+import { getT } from "@/lib/i18n";
+import { locale } from "@/lib/i18n-shared";
 
 export const metadata: Metadata = { title: "Dashboard · Aqlan Residence" };
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const { t } = await getT();
   return (
     <div className="space-y-8">
-      <PageHeader title="Dashboard" subtitle="Ringkasan Kost Aqlan Kemayoran." />
+      <PageHeader title="Dashboard" subtitle={t("Ringkasan Kost Aqlan Kemayoran.", "Overview of Kost Aqlan Kemayoran.")} />
 
       <SetupChecklist />
 
@@ -29,11 +32,11 @@ export default function DashboardPage() {
 }
 
 async function OccupancyPanel() {
-  const { rooms, error } = await listRooms();
+  const [{ rooms, error }, { t, lang }] = await Promise.all([listRooms(), getT()]);
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-        Data kamar tidak terbaca. Muat ulang halaman.
+        {t("Data kamar tidak terbaca. Muat ulang halaman.", "Room data can't be read. Reload the page.")}
       </div>
     );
   }
@@ -47,33 +50,34 @@ async function OccupancyPanel() {
     >
       <div>
         <h2 id="okupansi" className="text-base font-semibold text-stone-600">
-          Kamar terisi
+          {t("Kamar terisi", "Rooms occupied")}
         </h2>
         <p className="mt-1 font-display text-6xl font-bold leading-none tracking-tight text-emerald-800 tabular sm:text-7xl">
           {counts.terisi}
           <span className="text-3xl font-semibold text-stone-400 sm:text-4xl">/{total}</span>
         </p>
         <p className="mt-3 text-sm text-stone-600">
-          {counts.kosong} kamar kosong siap disewakan
-          {counts.dipesan > 0 && `, ${counts.dipesan} sudah dipesan`}.
+          {counts.kosong} {t("kamar kosong siap disewakan", "empty rooms ready to rent")}
+          {counts.dipesan > 0 && `, ${counts.dipesan} ${t("sudah dipesan", "booked")}`}.
         </p>
         <Link
           href="/kamar"
           className="mt-5 inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800"
         >
-          Lihat semua kamar
+          {t("Lihat semua kamar", "See all rooms")}
         </Link>
       </div>
-      <Building rooms={rooms} size="sm" />
+      <Building rooms={rooms} size="sm" lang={lang} />
     </section>
   );
 }
 
-const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 
 // This month's income, arrears, and the bills that need action.
 async function MoneyPanel() {
   const supabase = await createClient();
+  const { t, lang } = await getT();
+  const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
   // Make sure rent bills due in the next 7 days and this month's building
   // bills exist (both idempotent).
   await Promise.all([
@@ -107,7 +111,7 @@ async function MoneyPanel() {
   if (paidErr || openErr) {
     return (
       <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-        Data pembayaran tidak terbaca. Muat ulang halaman.
+        {t("Data pembayaran tidak terbaca. Muat ulang halaman.", "Payment data can't be read. Reload the page.")}
       </p>
     );
   }
@@ -138,17 +142,17 @@ async function MoneyPanel() {
         heading={<h2 className="text-base font-semibold text-cream">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
         figures={[
           {
-            label: "Pemasukan",
+            label: t("Pemasukan", "Income"),
             value: rupiah(income),
-            note: deposits > 0 ? `Belum termasuk deposit ${rupiah(deposits)}` : "Sewa dan biaya lain",
+            note: deposits > 0 ? t(`Belum termasuk deposit ${rupiah(deposits)}`, `Excludes deposits of ${rupiah(deposits)}`) : t("Sewa dan biaya lain", "Rent and other fees"),
             href: "/pembayaran?tab=riwayat",
           },
-          { label: "Bill gedung", value: rupiah(expenses), note: "Sudah dibayar", href: "/bill" },
-          { label: "Sisa", value: rupiah(net), note: "Pemasukan dikurangi bill", tone: net >= 0 ? "good" : "alert" },
+          { label: t("Bill gedung", "Building bills"), value: rupiah(expenses), note: t("Sudah dibayar", "Paid"), href: "/bill" },
+          { label: t("Sisa", "Left over"), value: rupiah(net), note: t("Pemasukan dikurangi bill", "Income minus bills"), tone: net >= 0 ? "good" : "alert" },
           {
-            label: "Tunggakan",
+            label: t("Tunggakan", "Arrears"),
             value: rupiah(arrears),
-            note: late.length ? `${late.length} tagihan terlambat` : "Tidak ada yang terlambat",
+            note: late.length ? t(`${late.length} tagihan terlambat`, `${late.length} late bill${late.length === 1 ? "" : "s"}`) : t("Tidak ada yang terlambat", "Nothing is late"),
             href: "/pembayaran",
             tone: late.length ? "alert" : "plain",
           },
@@ -156,10 +160,10 @@ async function MoneyPanel() {
       />
 
       {late.length > 0 && (
-        <Panel title="Perlu ditagih" id="late">
+        <Panel title={t("Perlu ditagih", "To collect")} id="late">
           <ul className="divide-y divide-stone-100">
             {late.map((r) => (
-              <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="remind" />
+              <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="remind" lang={lang} />
             ))}
           </ul>
         </Panel>
@@ -167,28 +171,28 @@ async function MoneyPanel() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Panel
-          title="Sewa jatuh tempo minggu ini"
+          title={t("Sewa jatuh tempo minggu ini", "Rent due this week")}
           id="upcoming"
-          action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">Semua tagihan</Link>}
+          action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
         >
           {upcoming.length === 0 ? (
-            <EmptyRow>Tidak ada sewa yang jatuh tempo dalam 7 hari.</EmptyRow>
+            <EmptyRow>{t("Tidak ada sewa yang jatuh tempo dalam 7 hari.", "No rent due in the next 7 days.")}</EmptyRow>
           ) : (
             <ul className="divide-y divide-stone-100">
               {upcoming.map((r) => (
-                <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="none" />
+                <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="none" lang={lang} />
               ))}
             </ul>
           )}
         </Panel>
 
         <Panel
-          title="Bill gedung"
+          title={t("Bill gedung", "Building bills")}
           id="bills"
-          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">Buka Bill Bulanan</Link>}
+          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Bill Bulanan", "Open Monthly Bills")}</Link>}
         >
           {due.length === 0 ? (
-            <EmptyRow>Tidak ada bill gedung yang jatuh tempo dalam 7 hari.</EmptyRow>
+            <EmptyRow>{t("Tidak ada bill gedung yang jatuh tempo dalam 7 hari.", "No building bills due in the next 7 days.")}</EmptyRow>
           ) : (
             <ul className="divide-y divide-stone-100">
               {due.map((b) => {
@@ -199,13 +203,13 @@ async function MoneyPanel() {
                       <BillIcon category={b.category} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-stone-900">{b.description}</span>
-                        <span className="block text-sm text-stone-600">Jatuh tempo {formatDate(b.due_date)}</span>
+                        <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
                       </span>
                       <span className="text-right">
                         <span className={"block font-display font-extrabold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
-                          {b.amount == null ? "Isi nominal" : rupiah(Number(b.amount))}
+                          {b.amount == null ? t("Isi nominal", "Enter amount") : rupiah(Number(b.amount))}
                         </span>
-                        <StatusText label={isLate ? "Terlambat" : "Belum bayar"} />
+                        <StatusText label={isLate ? "Terlambat" : "Belum bayar"} lang={lang} />
                       </span>
                     </Link>
                   </li>
@@ -222,23 +226,29 @@ async function MoneyPanel() {
 // Only shows when an item is broken or needs repair.
 async function FacilityNotice() {
   const supabase = await createClient();
+  const { t } = await getT();
   const { data } = await supabase
     .from("facility_items")
     .select("id, room:rooms(code)")
     .neq("condition", "tersedia");
   const list = (data ?? []) as unknown as { id: string; room: { code: string } | null }[];
   if (!list.length) return null;
-  const places = [...new Set(list.map((i) => (i.room ? `kamar ${i.room.code}` : "area bersama")))];
+  const places = [...new Set(list.map((i) => (i.room ? t(`kamar ${i.room.code}`, `room ${i.room.code}`) : t("area bersama", "shared area"))))];
   return (
     <Link
       href="/fasilitas#issues"
       className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200 hover:bg-stone-50"
     >
       <span>
-        <span className="block font-semibold text-stone-900">{list.length} barang perlu perbaikan atau diganti</span>
-        <span className="block text-sm text-stone-600">Di {places.slice(0, 4).join(", ")}{places.length > 4 ? ", dan lainnya" : ""}</span>
+        <span className="block font-semibold text-stone-900">
+          {t(`${list.length} barang perlu perbaikan atau diganti`, `${list.length} item${list.length === 1 ? "" : "s"} need repair or replacement`)}
+        </span>
+        <span className="block text-sm text-stone-600">
+          {t("Di", "In")} {places.slice(0, 4).join(", ")}
+          {places.length > 4 ? t(", dan lainnya", ", and more") : ""}
+        </span>
       </span>
-      <span className="shrink-0 text-sm font-semibold text-emerald-800">Lihat fasilitas</span>
+      <span className="shrink-0 text-sm font-semibold text-emerald-800">{t("Lihat fasilitas", "See facilities")}</span>
     </Link>
   );
 }

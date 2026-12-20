@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -30,34 +31,36 @@ function done(code: string, ok: string): FacilityState {
 
 // Record a check of one item with the condition found.
 export async function setCondition(code: string, itemId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
   await requireActiveUser();
-  if (!validCode(code) || !UUID.test(itemId)) return { error: "Barang tidak dikenal." };
+  if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
   const condition = String(formData.get("condition") ?? "") as Condition;
-  if (!CONDITIONS.includes(condition)) return { error: "Pilih kondisi." };
+  if (!CONDITIONS.includes(condition)) return { error: t("Pilih kondisi.", "Choose a condition.") };
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("facility_events")
     .insert({ item_id: itemId, event_type: "pemeriksaan", condition_after: condition, notes: notes || null });
-  if (error) return { error: friendly(error.message, "Gagal menyimpan. Coba lagi.") };
-  return done(code, "Kondisi tercatat.");
+  if (error) return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  return done(code, t("Kondisi tercatat.", "Condition recorded."));
 }
 
 // Repair, replacement or purchase, with cost (counted as an expense).
 export async function recordEvent(code: string, itemId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
   await requireActiveUser();
-  if (!validCode(code) || !UUID.test(itemId)) return { error: "Barang tidak dikenal." };
+  if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
   const p = `ev-${itemId.slice(0, 8)}`;
   const type = String(formData.get("event_type") ?? "") as (typeof EVENTS)[number];
-  if (!EVENTS.includes(type)) return { error: "Pilih jenis catatan.", field: `${p}-type` };
+  if (!EVENTS.includes(type)) return { error: t("Pilih jenis catatan.", "Choose the record type."), field: `${p}-type` };
   const date = String(formData.get("event_date") ?? "");
-  if (!DATE.test(date)) return { error: "Isi tanggal.", field: `${p}-date` };
+  if (!DATE.test(date)) return { error: t("Isi tanggal.", "Enter the date."), field: `${p}-date` };
   const rawCost = String(formData.get("cost") ?? "").trim();
   const cost = rawCost ? parseRupiah(rawCost) : 0;
-  if (cost == null || cost < 0) return { error: "Biaya tidak valid.", field: `${p}-cost` };
+  if (cost == null || cost < 0) return { error: t("Biaya tidak valid.", "The cost isn't valid."), field: `${p}-cost` };
   const after = String(formData.get("condition_after") ?? "tersedia") as Condition;
-  if (!CONDITIONS.includes(after)) return { error: "Pilih kondisi setelahnya." };
+  if (!CONDITIONS.includes(after)) return { error: t("Pilih kondisi setelahnya.", "Choose the condition afterwards.") };
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
 
   const supabase = await createClient();
@@ -65,33 +68,35 @@ export async function recordEvent(code: string, itemId: string, _prev: FacilityS
     .from("facility_events")
     .insert({ item_id: itemId, event_type: type, event_date: date, cost, condition_after: after, notes: notes || null });
   if (error) {
-    const msg = friendly(error.message, "Gagal menyimpan. Coba lagi.");
+    const msg = friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."));
     return { error: msg, field: /tanggal/i.test(msg) ? `${p}-date` : undefined };
   }
-  return done(code, "Tercatat di riwayat.");
+  return done(code, t("Tercatat di riwayat.", "Added to the history."));
 }
 
 // "Sudah dicek semua": one check event per item, conditions unchanged.
 export async function checkAll(code: string, itemIds: string[], _prev: FacilityState): Promise<FacilityState> {
+  const { t } = await getT();
   void _prev;
   await requireActiveUser();
-  if (!validCode(code) || !itemIds.length || !itemIds.every((id) => UUID.test(id))) return { error: "Data tidak dikenal." };
+  if (!validCode(code) || !itemIds.length || !itemIds.every((id) => UUID.test(id))) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("check_items", { p_item_ids: itemIds });
   if (error) {
-    if (error.code === "PGRST202") return { error: "Database belum diperbarui (migrasi 0010). Hubungi pengembang." };
-    return { error: friendly(error.message, "Gagal menyimpan. Coba lagi.") };
+    if (error.code === "PGRST202") return { error: t("Database belum diperbarui (migrasi 0010). Hubungi pengembang.", "The database isn't updated yet (migration 0010). Contact the developer.") };
+    return { error: friendly(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
   }
-  return done(code, `${data} barang tercatat sudah dicek hari ini.`);
+  return done(code, t(`${data} barang tercatat sudah dicek hari ini.`, `${data} items recorded as checked today.`));
 }
 
 // Owner only: add an extra item (e.g. a second chair, a new shared fridge).
 export async function addItem(code: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: "Hanya pemilik yang bisa menambah barang." };
-  if (!validCode(code)) return { error: "Kamar tidak dikenal." };
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
+  if (!validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   const typeId = String(formData.get("type_id") ?? "");
-  if (!UUID.test(typeId)) return { error: "Pilih jenis barang.", field: "add-type" };
+  if (!UUID.test(typeId)) return { error: t("Pilih jenis barang.", "Choose the item type."), field: "add-type" };
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
   const location = String(formData.get("location") ?? "").trim().slice(0, 80);
 
@@ -99,16 +104,16 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   let roomId: string | null = null;
   if (code !== SHARED_CODE) {
     const { data: room } = await supabase.from("rooms").select("id").eq("code", code).maybeSingle();
-    if (!room) return { error: "Kamar tidak ditemukan." };
+    if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
     roomId = room.id;
   } else if (!location) {
-    return { error: "Isi lokasinya (mis. dapur, lantai 2).", field: "add-location" };
+    return { error: t("Isi lokasinya (mis. dapur, lantai 2).", "Enter the location (e.g. kitchen, floor 2)."), field: "add-location" };
   }
   const { error } = await supabase
     .from("facility_items")
     .insert({ facility_type_id: typeId, room_id: roomId, location_note: roomId ? null : location, notes: notes || null });
-  if (error) return { error: friendly(error.message, "Gagal menambah barang. Coba lagi.") };
-  return done(code, "Barang ditambahkan.");
+  if (error) return { error: friendly(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
+  return done(code, t("Barang ditambahkan.", "Item added."));
 }
 
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -116,26 +121,27 @@ const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": 
 // Add or replace the photo of one item. Upload first, then swap the path,
 // then remove the old file.
 export async function savePhoto(code: string, itemId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
   await requireActiveUser();
-  if (!validCode(code) || !UUID.test(itemId)) return { error: "Barang tidak dikenal." };
+  if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
   const file = formData.get("photo");
-  if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto dulu." };
-  if (!PHOTO_TYPES[file.type]) return { error: "Foto harus JPG, PNG, atau WebP." };
-  if (file.size > 5 * 1024 * 1024) return { error: "Foto maksimal 5 MB." };
+  if (!(file instanceof File) || file.size === 0) return { error: t("Pilih foto dulu.", "Choose a photo first.") };
+  if (!PHOTO_TYPES[file.type]) return { error: t("Foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG or WebP.") };
+  if (file.size > 5 * 1024 * 1024) return { error: t("Foto maksimal 5 MB.", "The photo can be at most 5 MB.") };
 
   const supabase = await createClient();
   const { data: item } = await supabase.from("facility_items").select("photo_path").eq("id", itemId).maybeSingle();
-  if (!item) return { error: "Barang tidak ditemukan." };
+  if (!item) return { error: t("Barang tidak ditemukan.", "Item not found.") };
 
   const path = `${itemId}/${crypto.randomUUID()}.${PHOTO_TYPES[file.type]}`;
   const { error: upErr } = await supabase.storage.from("facility-photos").upload(path, file, { contentType: file.type });
-  if (upErr) return { error: "Foto gagal diunggah. Coba lagi." };
+  if (upErr) return { error: t("Foto gagal diunggah. Coba lagi.", "The photo couldn't upload. Try again.") };
 
   const { error } = await supabase.from("facility_items").update({ photo_path: path }).eq("id", itemId);
   if (error) {
     await supabase.storage.from("facility-photos").remove([path]);
-    return { error: friendly(error.message, "Gagal menyimpan foto. Coba lagi.") };
+    return { error: friendly(error.message, t("Gagal menyimpan foto. Coba lagi.", "Couldn't save the photo. Try again.")) };
   }
   if (item.photo_path) await supabase.storage.from("facility-photos").remove([item.photo_path]);
-  return done(code, "Foto tersimpan.");
+  return done(code, t("Foto tersimpan.", "Photo saved."));
 }

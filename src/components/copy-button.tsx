@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang-provider";
 import { useState } from "react";
 
 // Older copy method for browsers that block the clipboard API.
@@ -24,6 +25,7 @@ function legacyCopy(text: string): boolean {
 // Copies a ready-made message so it can be pasted into a WhatsApp group.
 // If the browser refuses, the text is shown so it can be copied by hand.
 export function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
+  const t = useT();
   const [state, setState] = useState<"idle" | "done" | "manual">("idle");
 
   async function copy() {
@@ -52,11 +54,16 @@ export function CopyButton({ text, label, className }: { text: string; label: st
           "inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
         }
       >
-        <span aria-live="polite">{state === "done" ? "Tersalin, tinggal paste" : label}</span>
+        <span aria-live="polite">{state === "done" ? t("Tersalin, tinggal paste", "Copied, ready to paste") : label}</span>
       </button>
       {state === "manual" && (
         <div className="space-y-1">
-          <p className="text-sm text-stone-700">Browser menolak menyalin otomatis. Tekan lama teks di bawah, pilih semua, lalu salin.</p>
+          <p className="text-sm text-stone-700">
+            {t(
+              "Browser menolak menyalin otomatis. Tekan lama teks di bawah, pilih semua, lalu salin.",
+              "The browser blocked automatic copying. Long-press the text below, select all, then copy.",
+            )}
+          </p>
           <textarea
             readOnly
             value={text}

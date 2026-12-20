@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { RoomRow, RoomStatus } from "@/lib/rooms";
+import { word, type Lang } from "@/lib/i18n-shared";
 
 // The kos drawn as a building: floor 3 on top, floor 1 at the bottom, one tile
 // per room, coloured by status. Used big on /kamar and small on the Dashboard.
@@ -12,7 +13,8 @@ export const TILE_STYLE: Record<RoomStatus, string> = {
   keluarga: "bg-stone-200 text-stone-500 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgba(0,0,0,0.04)_6px_12px)]",
 };
 
-const SHORT_DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+const shortDate = (iso: string, lang: Lang) =>
+  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
 
 export const STATUS_TEXT: Record<RoomStatus, string> = {
   terisi: "Terisi",
@@ -22,7 +24,7 @@ export const STATUS_TEXT: Record<RoomStatus, string> = {
   keluarga: "Keluarga",
 };
 
-export function Building({ rooms, size = "lg" }: { rooms: RoomRow[]; size?: "sm" | "lg" }) {
+export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang }) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
 
@@ -58,9 +60,9 @@ export function Building({ rooms, size = "lg" }: { rooms: RoomRow[]; size?: "sm"
                     "flex shrink-0 items-center justify-center font-display font-semibold text-emerald-200 " +
                     (large ? "w-5 text-xs sm:w-9 sm:text-sm" : "w-5 text-[11px]")
                   }
-                  title={`Lantai ${floor}`}
+                  title={lang === "en" ? `Floor ${floor}` : `Lantai ${floor}`}
                 >
-                  <span className="sr-only">Lantai </span>
+                  <span className="sr-only">{lang === "en" ? "Floor " : "Lantai "}</span>
                   {large ? `L${floor}` : floor}
                 </span>
                 <ul
@@ -68,7 +70,7 @@ export function Building({ rooms, size = "lg" }: { rooms: RoomRow[]; size?: "sm"
                   style={{ gridTemplateColumns: `repeat(5, minmax(0, 1fr))` }}
                 >
                   {onFloor.map((room) =>
-                    large ? <BigTile key={room.id} room={room} /> : <SmallTile key={room.id} room={room} />,
+                    large ? <BigTile key={room.id} room={room} lang={lang} /> : <SmallTile key={room.id} room={room} lang={lang} />,
                   )}
                 </ul>
               </li>
@@ -82,7 +84,7 @@ export function Building({ rooms, size = "lg" }: { rooms: RoomRow[]; size?: "sm"
   );
 }
 
-function BigTile({ room }: { room: RoomRow }) {
+function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
   return (
     <li>
       <Link
@@ -95,21 +97,21 @@ function BigTile({ room }: { room: RoomRow }) {
         <span className="flex items-start justify-between gap-1">
           <span className="whitespace-nowrap font-display text-base font-bold leading-none sm:text-2xl">{room.code}</span>
           {room.has_couple_bed && (
-            <span title="Ranjang pasutri 200×160" className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-gold-500" />
+            <span title={lang === "en" ? "Couple bed 200×160" : "Ranjang pasutri 200×160"} className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-gold-500" />
           )}
         </span>
         <span className="sr-only">, </span>
         <span className="mt-2 block max-sm:sr-only">
-          <span className="block truncate text-[11px] font-semibold sm:text-xs">{STATUS_TEXT[room.status]}</span>
+          <span className="block truncate text-[11px] font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
           {room.tenant_name && room.status === "terisi" && (
             <span className="block truncate text-[11px] opacity-80 sm:text-xs">{room.tenant_name}</span>
           )}
           {room.status === "dipesan" && room.next_booking_start && (
-            <span className="block truncate text-[11px] sm:text-xs">Masuk {SHORT_DATE.format(new Date(room.next_booking_start + "T00:00:00Z"))}</span>
+            <span className="block truncate text-[11px] sm:text-xs">{lang === "en" ? "Moves in" : "Masuk"} {shortDate(room.next_booking_start, lang)}</span>
           )}
           {room.status === "kosong" && (
             <span className="hidden truncate text-xs font-semibold text-emerald-700 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">
-              + Tambah penghuni
+              {lang === "en" ? "+ Add tenant" : "+ Tambah penghuni"}
             </span>
           )}
         </span>
@@ -118,10 +120,10 @@ function BigTile({ room }: { room: RoomRow }) {
   );
 }
 
-function SmallTile({ room }: { room: RoomRow }) {
+function SmallTile({ room, lang }: { room: RoomRow; lang: Lang }) {
   return (
     <li
-      title={`${room.code}: ${STATUS_TEXT[room.status]}`}
+      title={`${room.code}: ${word(STATUS_TEXT[room.status], lang)}`}
       className={
         "flex h-9 items-center justify-center rounded-lg font-display text-xs font-semibold sm:h-10 " +
         TILE_STYLE[room.status]
@@ -132,23 +134,23 @@ function SmallTile({ room }: { room: RoomRow }) {
   );
 }
 
-export function Legend({ counts }: { counts: Record<RoomStatus, number> }) {
+export function Legend({ counts, lang = "id" }: { counts: Record<RoomStatus, number>; lang?: Lang }) {
   const order: RoomStatus[] = ["terisi", "kosong", "dipesan", "perbaikan", "keluarga"];
   return (
-    <ul aria-label="Keterangan warna" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-600">
+    <ul aria-label={lang === "en" ? "Colour key" : "Keterangan warna"} className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-600">
       {order
         .filter((s) => counts[s] > 0 || s === "terisi" || s === "kosong")
         .map((s) => (
           <li key={s} className="flex items-center gap-2">
             <span aria-hidden="true" className={"h-3.5 w-3.5 rounded " + TILE_STYLE[s]} />
             <span className="tabular">
-              {counts[s]} {STATUS_TEXT[s].toLowerCase()}
+              {counts[s]} {word(STATUS_TEXT[s], lang).toLowerCase()}
             </span>
           </li>
         ))}
       <li className="flex items-center gap-2">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gold-500" />
-        ranjang pasutri
+        {lang === "en" ? "couple bed" : "ranjang pasutri"}
       </li>
     </ul>
   );

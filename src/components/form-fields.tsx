@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang, useT } from "@/components/lang-provider";
 import { useState, type ReactNode } from "react";
 
 export const inputClass =
@@ -50,6 +51,13 @@ const LONG_DATE = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
   timeZone: "UTC",
 });
+const LONG_DATE_EN = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 // <input type="date"> shows dates in the browser's own order (12/20/2026 on
 // some computers), so the date is also written out underneath in Indonesian.
@@ -71,7 +79,9 @@ export function DateInput({
   invalid?: object;
 }) {
   const [value, setValue] = useState(defaultValue ?? "");
-  const written = /^\d{4}-\d{2}-\d{2}$/.test(value) ? LONG_DATE.format(new Date(value + "T00:00:00Z")) : null;
+  const t = useT();
+  const lang = useLang();
+  const written = /^\d{4}-\d{2}-\d{2}$/.test(value) ? (lang === "en" ? LONG_DATE_EN : LONG_DATE).format(new Date(value + "T00:00:00Z")) : null;
   return (
     <>
       <input
@@ -87,7 +97,7 @@ export function DateInput({
         {...invalid}
       />
       <p className="text-xs text-stone-500" aria-live="polite">
-        {written ?? "Belum dipilih"}
+        {written ?? t("Belum dipilih", "Not chosen yet")}
       </p>
     </>
   );

@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -11,18 +12,19 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Price fields: [form name, label, smallest allowed, largest allowed]
 const PRICES = [
-  ["rate_single", "Sewa single", 100_000, 50_000_000],
-  ["rate_couple", "Sewa pasutri", 100_000, 50_000_000],
-  ["booking_dp_amount", "DP booking", 0, 50_000_000],
-  ["security_deposit_amount", "Deposit", 0, 50_000_000],
-  ["guest_fee_per_night", "Biaya tamu per malam", 0, 5_000_000],
+  ["rate_single", ["Sewa single", "Single rent"], 100_000, 50_000_000],
+  ["rate_couple", ["Sewa pasutri", "Couple rent"], 100_000, 50_000_000],
+  ["booking_dp_amount", ["DP booking", "Booking down payment"], 0, 50_000_000],
+  ["security_deposit_amount", ["Deposit", "Deposit"], 0, 50_000_000],
+  ["guest_fee_per_night", ["Biaya tamu per malam", "Guest fee per night"], 0, 5_000_000],
 ] as const;
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const { t } = await getT();
   // Re-check the session and role here; never trust the page that called us.
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") {
-    return { ok: false, error: "Hanya pemilik yang boleh mengubah pengaturan." };
+    return { ok: false, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
   }
 
   const bankName = String(formData.get("bank_name") ?? "").trim();
@@ -33,19 +35,23 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
-  if (bankName.length > 60) return { ok: false, error: "Nama bank terlalu panjang.", field: "bank_name" };
+  if (bankName.length > 60) return { ok: false, error: t("Nama bank terlalu panjang.", "The bank name is too long."), field: "bank_name" };
   if (accountNumber && !/^\d{5,30}$/.test(accountNumber))
-    return { ok: false, error: "Nomor rekening hanya boleh berisi angka (5–30 digit).", field: "bank_account_number" };
-  if (accountHolder.length > 80) return { ok: false, error: "Nama pemilik rekening terlalu panjang.", field: "bank_account_holder" };
-  if (emails.length > 5) return { ok: false, error: "Maksimal 5 alamat email.", field: "alert_emails" };
+    return { ok: false, error: t("Nomor rekening hanya boleh berisi angka (5–30 digit).", "The account number may only contain digits (5–30)."), field: "bank_account_number" };
+  if (accountHolder.length > 80) return { ok: false, error: t("Nama pemilik rekening terlalu panjang.", "The account holder's name is too long."), field: "bank_account_holder" };
+  if (emails.length > 5) return { ok: false, error: t("Maksimal 5 alamat email.", "At most 5 email addresses."), field: "alert_emails" };
   const badEmail = emails.find((e) => !EMAIL.test(e));
-  if (badEmail) return { ok: false, error: `Alamat email tidak valid: ${badEmail}`, field: "alert_emails" };
+  if (badEmail) return { ok: false, error: t(`Alamat email tidak valid: ${badEmail}`, `Invalid email address: ${badEmail}`), field: "alert_emails" };
 
   const prices: Record<string, number> = {};
-  for (const [name, label, min, max] of PRICES) {
+  for (const [name, [labelId, labelEn], min, max] of PRICES) {
+    const label = t(labelId, labelEn);
     const value = parseRupiah(formData.get(name));
-    if (value == null) return { ok: false, error: `${label} belum diisi.`, field: name };
-    if (value < min || value > max) return { ok: false, error: `${label} di luar batas wajar (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`, field: name };
+    if (value == null) return { ok: false, error: t(`${label} belum diisi.`, `${label} is empty.`), field: name };
+    if (value < min || value > max) return { ok: false, error: t(
+          `${label} di luar batas wajar (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`,
+          `${label} is outside the sensible range (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`,
+        ), field: name };
     prices[name] = value;
   }
 
@@ -65,7 +71,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
 
   // RLS can silently block an update (0 rows changed) instead of erroring.
   if (error || !data?.length) {
-    return { ok: false, error: "Gagal menyimpan. Coba lagi, atau periksa akses akun Anda." };
+    return { ok: false, error: t("Gagal menyimpan. Coba lagi, atau periksa akses akun Anda.", "Couldn't save. Try again, or check your account's access.") };
   }
 
   revalidatePath("/", "layout");

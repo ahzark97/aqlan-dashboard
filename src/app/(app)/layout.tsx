@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
 import { AccountGate, UserBadge } from "./account";
+import { WithLang } from "@/components/with-lang";
 
 function PageSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Memuat">
+    <div className="space-y-4" aria-busy="true" aria-label="Memuat / Loading">
       <div className="h-8 w-52 animate-pulse rounded-lg bg-stone-200" />
       <div className="h-36 animate-pulse rounded-3xl bg-stone-200/70" />
       <div className="h-24 animate-pulse rounded-2xl bg-stone-200/70" />
@@ -23,35 +24,45 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="sticky top-0 z-20 bg-emerald-800 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-5 md:pb-8 md:pt-7">
-          <Link href="/" aria-label="Aqlan Residence, ke Dashboard" className="rounded-xl">
+          <Link href="/" aria-label="Aqlan Residence, Dashboard" className="rounded-xl">
             <Logo tone="light" />
           </Link>
           <div className="md:hidden">
             <Suspense fallback={<div className="h-8 w-24" />}>
-              <UserBadge />
+              <WithLang>
+                <UserBadge />
+              </WithLang>
             </Suspense>
           </div>
         </div>
         <div className="hidden md:block md:flex-1 md:px-3">
           <Suspense fallback={<MenuList pathname={null} />}>
-            <Nav />
+            <WithLang>
+              <Nav />
+            </WithLang>
           </Suspense>
         </div>
         <div className="hidden border-t border-white/10 px-4 py-4 md:block">
           <Suspense fallback={<div className="h-8" />}>
-            <UserBadge />
+            <WithLang>
+              <UserBadge />
+            </WithLang>
           </Suspense>
         </div>
       </aside>
 
       <Suspense fallback={<BottomBar pathname={null} />}>
-        <BottomNav />
+        <WithLang>
+          <BottomNav />
+        </WithLang>
       </Suspense>
 
       <main className="w-full min-w-0 flex-1 px-4 pb-28 pt-6 md:px-10 md:py-10">
         <div className="mx-auto max-w-5xl">
           <Suspense fallback={<PageSkeleton />}>
-            <AccountGate>{children}</AccountGate>
+            <WithLang>
+              <AccountGate>{children}</AccountGate>
+            </WithLang>
           </Suspense>
         </div>
       </main>

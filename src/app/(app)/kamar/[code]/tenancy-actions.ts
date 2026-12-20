@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -31,43 +32,46 @@ function done(code: string, target = code): never {
 }
 
 export async function checkIn(code: string, tenancyId: string): Promise<ActionState> {
+  const { t } = await getT();
   await requireActiveUser();
-  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const supabase = await createClient();
   const { error } = await supabase.rpc("check_in", { p_tenancy_id: tenancyId });
-  if (error) return { error: friendly(error.message, "Gagal check-in. Coba lagi.") };
+  if (error) return { error: friendly(error.message, t("Gagal check-in. Coba lagi.", "Couldn't check in. Try again.")) };
   done(code);
 }
 
 export async function cancelBooking(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  if (!(await ownerOnly())) return { error: "Hanya pemilik yang bisa membatalkan pesanan." };
-  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa membatalkan pesanan.", "Only an owner can cancel a booking.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
-  if (reason.length < 3) return { error: "Tulis alasan pembatalan." };
+  if (reason.length < 3) return { error: t("Tulis alasan pembatalan.", "Write the reason for cancelling.") };
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_booking", {
     p_tenancy_id: tenancyId,
     p_reason: reason,
     p_refund_dp: formData.get("refund_dp") === "on",
   });
-  if (error) return { error: friendly(error.message, "Gagal membatalkan pesanan. Coba lagi.") };
+  if (error) return { error: friendly(error.message, t("Gagal membatalkan pesanan. Coba lagi.", "Couldn't cancel the booking. Try again.")) };
   done(code);
 }
 
 export async function moveRoom(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  if (!(await ownerOnly())) return { error: "Hanya pemilik yang bisa memindahkan penghuni." };
-  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa memindahkan penghuni.", "Only an owner can move a tenant.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const target = String(formData.get("new_room") ?? "");
   const date = String(formData.get("move_date") ?? "");
   const rateRaw = String(formData.get("new_rate") ?? "").trim();
   const newRate = rateRaw ? parseRupiah(rateRaw) : null;
-  if (!CODE.test(target) || target === code) return { error: "Pilih kamar tujuan." };
-  if (!DATE.test(date)) return { error: "Isi tanggal pindah." };
-  if (rateRaw && (!newRate || newRate < 100_000 || newRate > 50_000_000)) return { error: "Harga sewa baru tidak valid." };
+  if (!CODE.test(target) || target === code) return { error: t("Pilih kamar tujuan.", "Choose the new room.") };
+  if (!DATE.test(date)) return { error: t("Isi tanggal pindah.", "Enter the move date.") };
+  if (rateRaw && (!newRate || newRate < 100_000 || newRate > 50_000_000)) return { error: t("Harga sewa baru tidak valid.", "The new rent isn't valid.") };
 
   const supabase = await createClient();
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", target).maybeSingle();
-  if (!room || room.status !== "kosong") return { error: `Kamar ${target} tidak kosong.` };
+  if (!room || room.status !== "kosong") return { error: t(`Kamar ${target} tidak kosong.`, `Room ${target} isn't empty.`) };
 
   const { error } = await supabase.rpc("move_room", {
     p_tenancy_id: tenancyId,
@@ -75,18 +79,19 @@ export async function moveRoom(code: string, tenancyId: string, _prev: ActionSta
     p_move_date: date,
     p_new_rate: newRate,
   });
-  if (error) return { error: friendly(error.message, "Gagal memindahkan penghuni. Coba lagi.") };
+  if (error) return { error: friendly(error.message, t("Gagal memindahkan penghuni. Coba lagi.", "Couldn't move the tenant. Try again.")) };
   done(code, target);
 }
 
 export async function moveOut(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  if (!(await ownerOnly())) return { error: "Hanya pemilik yang bisa mencatat penghuni keluar." };
-  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mencatat penghuni keluar.", "Only an owner can record a move-out.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const date = String(formData.get("end_date") ?? "");
   const returned = parseRupiah(formData.get("deposit_returned"));
   const note = String(formData.get("deduction_note") ?? "").trim().slice(0, 300);
-  if (!DATE.test(date)) return { error: "Isi tanggal keluar." };
-  if (returned == null) return { error: "Isi deposit yang dikembalikan (boleh 0)." };
+  if (!DATE.test(date)) return { error: t("Isi tanggal keluar.", "Enter the move-out date.") };
+  if (returned == null) return { error: t("Isi deposit yang dikembalikan (boleh 0).", "Enter the deposit returned (0 is fine).") };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("move_out", {
@@ -96,24 +101,25 @@ export async function moveOut(code: string, tenancyId: string, _prev: ActionStat
     p_deduction_note: note || null,
     p_keys_returned: formData.get("keys_returned") === "on",
   });
-  if (error) return { error: friendly(error.message, "Gagal mencatat penghuni keluar. Coba lagi.") };
+  if (error) return { error: friendly(error.message, t("Gagal mencatat penghuni keluar. Coba lagi.", "Couldn't record the move-out. Try again.")) };
   done(code);
 }
 
 // Owner only: fix a deposit recorded as paid by mistake, or remove it.
 export async function correctDeposit(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  if (!(await ownerOnly())) return { error: "Hanya pemilik yang bisa mengoreksi deposit." };
-  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: "Data tidak dikenal." };
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mengoreksi deposit.", "Only an owner can correct a deposit.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const mode = String(formData.get("mode") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
-  if (mode !== "unpaid" && mode !== "none") return { error: "Pilih salah satu koreksi." };
-  if (reason.length < 3) return { error: "Tulis alasan koreksi." };
+  if (mode !== "unpaid" && mode !== "none") return { error: t("Pilih salah satu koreksi.", "Choose one correction.") };
+  if (reason.length < 3) return { error: t("Tulis alasan koreksi.", "Write the reason for the correction.") };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("correct_deposit", { p_tenancy_id: tenancyId, p_mode: mode, p_reason: reason });
   if (error) {
-    if (error.code === "PGRST202") return { error: "Database belum diperbarui (migrasi 0008). Hubungi pengembang." };
-    return { error: friendly(error.message, "Gagal mengoreksi deposit. Coba lagi.") };
+    if (error.code === "PGRST202") return { error: t("Database belum diperbarui (migrasi 0008). Hubungi pengembang.", "The database isn't updated yet (migration 0008). Contact the developer.") };
+    return { error: friendly(error.message, t("Gagal mengoreksi deposit. Coba lagi.", "Couldn't correct the deposit. Try again.")) };
   }
   done(code);
 }

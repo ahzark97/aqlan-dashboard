@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -5,9 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import {
-  CONDITION_LABEL,
+  conditionLabel,
   CONDITION_TONE,
-  EVENT_LABEL,
+  eventLabel,
   SHARED_CODE,
   type Condition,
   type EventType,
@@ -23,14 +24,14 @@ import {
 
 export const metadata = { title: "Fasilitas kamar · Aqlan Residence" };
 
-const GROUP: Record<number, string> = {
-  1: "Tempat tidur dan lemari",
-  2: "Meja dan kursi",
-  3: "Listrik dan AC",
-  4: "Kamar mandi",
-  5: "Perlengkapan",
-  6: "Jendela",
-  9: "Area bersama",
+const GROUP: Record<number, [string, string]> = {
+  1: ["Tempat tidur dan lemari", "Bed and wardrobe"],
+  2: ["Meja dan kursi", "Desk and chair"],
+  3: ["Listrik dan AC", "Electrical and AC"],
+  4: ["Kamar mandi", "Bathroom"],
+  5: ["Perlengkapan", "Supplies"],
+  6: ["Jendela", "Windows"],
+  9: ["Area bersama", "Shared area"],
 };
 
 type Item = {
@@ -62,6 +63,7 @@ export default async function RoomFacilitiesPage({
   if (!shared && !/^[0-9]-[0-9]+$/.test(code)) notFound();
 
   const supabase = await createClient();
+  const { t: tr, lang } = await getT();
   let roomId: string | null = null;
   if (!shared) {
     const { data: room } = await supabase
@@ -93,7 +95,7 @@ export default async function RoomFacilitiesPage({
         role="alert"
         className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
       >
-        Data fasilitas tidak terbaca. Muat ulang halaman.
+        {tr("Data fasilitas tidak terbaca. Muat ulang halaman.", "Facility data can't be read. Reload the page.")}
       </p>
     );
   }
@@ -129,7 +131,8 @@ export default async function RoomFacilitiesPage({
   // Group by area, using the tens of the type's sort order.
   const groups = new Map<string, Item[]>();
   for (const i of items) {
-    const g = GROUP[Math.floor(i.type.sort_order / 10)] ?? "Lainnya";
+    const pair = GROUP[Math.floor(i.type.sort_order / 10)];
+    const g = pair ? tr(pair[0], pair[1]) : tr("Lainnya", "Other");
     groups.set(g, [...(groups.get(g) ?? []), i]);
   }
   const isOwner = user.profile?.role === "owner";
@@ -152,17 +155,19 @@ export default async function RoomFacilitiesPage({
           href="/fasilitas"
           className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline"
         >
-          ← Semua kamar
+          ← {tr("Semua kamar", "All rooms")}
         </Link>
         <div className="mt-1 flex items-center gap-3">
           {shared ? null : <RoomBadge code={code} />}
           <div>
             <h1 className="text-2xl sm:text-3xl">
-              {shared ? "Area bersama" : `Fasilitas kamar ${code}`}
+              {shared ? tr("Area bersama", "Shared area") : tr(`Fasilitas kamar ${code}`, `Room ${code} facilities`)}
             </h1>
             <p className="text-stone-600">
-              Ketuk kondisi tiap barang saat mengecek. Ketuk gambar untuk
-              menambah foto asli.
+              {tr(
+                "Ketuk kondisi tiap barang saat mengecek. Ketuk gambar untuk menambah foto asli.",
+                "Tap each item's condition when checking. Tap the picture to add a real photo.",
+              )}
             </p>
           </div>
         </div>
@@ -171,20 +176,20 @@ export default async function RoomFacilitiesPage({
       <SummaryStrip
         figures={[
           {
-            label: "Perlu tindakan",
+            label: tr("Perlu tindakan", "Needs action"),
             value: String(issues),
-            note: `dari ${items.length} barang`,
+            note: tr(`dari ${items.length} barang`, `of ${items.length} items`),
             tone: issues ? "alert" : "plain",
           },
           {
-            label: "Terakhir dicek",
-            value: lastCheck ? formatDate(lastCheck) : "Belum",
-            note: "Cek saat penghuni keluar dan masuk",
+            label: tr("Terakhir dicek", "Last checked"),
+            value: lastCheck ? formatDate(lastCheck, lang) : tr("Belum", "Never"),
+            note: tr("Cek saat penghuni keluar dan masuk", "Check when tenants move out and in"),
           },
           {
-            label: "Biaya tercatat",
+            label: tr("Biaya tercatat", "Recorded costs"),
             value: rupiah(spent),
-            note: "Perbaikan dan penggantian",
+            note: tr("Perbaikan dan penggantian", "Repairs and replacements"),
           },
         ]}
       />
@@ -192,16 +197,16 @@ export default async function RoomFacilitiesPage({
       {items.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 sm:px-5">
           <p className="text-sm text-stone-600">
-            Semua barang masih sama seperti terakhir dicek?
+            {tr("Semua barang masih sama seperti terakhir dicek?", "Is everything the same as at the last check?")}
           </p>
           <CheckAll code={code} itemIds={ids} />
         </div>
       )}
 
       {items.length === 0 && (
-        <Panel title="Daftar barang">
+        <Panel title={tr("Daftar barang", "Items")}>
           <p className="px-4 py-4 text-sm text-stone-600">
-            Belum ada barang tercatat.
+            {tr("Belum ada barang tercatat.", "No items recorded yet.")}
           </p>
         </Panel>
       )}
@@ -256,7 +261,7 @@ export default async function RoomFacilitiesPage({
                               aria-hidden="true"
                               className={"h-2 w-2 rounded-full " + tone.dot}
                             />
-                            {CONDITION_LABEL[i.condition]}
+                            {conditionLabel(i.condition, lang)}
                           </span>
                         )}
                       </div>
@@ -269,10 +274,10 @@ export default async function RoomFacilitiesPage({
                       )}
                       <p className="text-xs text-stone-500">
                         {i.last_checked_on
-                          ? `Dicek ${formatDate(i.last_checked_on)}`
-                          : "Belum pernah dicek"}
+                          ? `${tr("Dicek", "Checked")} ${formatDate(i.last_checked_on, lang)}`
+                          : tr("Belum pernah dicek", "Never checked")}
                         {i.purchased_on &&
-                          `. Dibeli ${formatDate(i.purchased_on)}`}
+                          `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
                         {i.purchase_cost
                           ? ` (${rupiah(Number(i.purchase_cost))})`
                           : ""}
@@ -295,7 +300,7 @@ export default async function RoomFacilitiesPage({
                             >
                               ›
                             </span>
-                            Riwayat ({history.length})
+                            {tr("Riwayat", "History")} ({history.length})
                           </summary>
                           <ul className="space-y-2 px-3 pb-3">
                             {history.map((e) => (
@@ -304,10 +309,10 @@ export default async function RoomFacilitiesPage({
                                 className="flex flex-wrap justify-between gap-x-3 text-sm"
                               >
                                 <span className="text-stone-800">
-                                  {formatDate(e.event_date)},{" "}
-                                  {EVENT_LABEL[e.event_type]}
+                                  {formatDate(e.event_date, lang)},{" "}
+                                  {eventLabel(e.event_type, lang)}
                                   {e.condition_after &&
-                                    `: ${CONDITION_LABEL[e.condition_after]}`}
+                                    `: ${conditionLabel(e.condition_after, lang)}`}
                                   {e.notes && ` (${e.notes})`}
                                 </span>
                                 {Number(e.cost) > 0 && (

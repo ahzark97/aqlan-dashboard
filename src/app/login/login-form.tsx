@@ -2,12 +2,14 @@
 
 import { useActionState, useState } from "react";
 import { login, type LoginState } from "./actions";
+import { useT } from "@/components/lang-provider";
 
 const initialState: LoginState = { error: null, email: "" };
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
+  const t = useT();
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -29,7 +31,7 @@ export function LoginForm() {
 
       <div className="space-y-1.5">
         <label htmlFor="password" className="block text-sm font-medium text-stone-700">
-          Kata sandi
+          {t("Kata sandi", "Password")}
         </label>
         <div className="relative">
           <input
@@ -44,9 +46,9 @@ export function LoginForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-emerald-700"
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={showPassword ? t("Sembunyikan kata sandi", "Hide password") : t("Tampilkan kata sandi", "Show password")}
           >
-            {showPassword ? "Sembunyi" : "Lihat"}
+            {showPassword ? t("Sembunyi", "Hide") : t("Lihat", "Show")}
           </button>
         </div>
       </div>
@@ -62,7 +64,7 @@ export function LoginForm() {
         disabled={pending}
         className="w-full rounded-full bg-emerald-700 px-5 py-2.5 text-base font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:opacity-60"
       >
-        {pending ? "Masuk…" : "Masuk"}
+        {pending ? t("Masuk…", "Signing in…") : t("Masuk", "Sign in")}
       </button>
     </form>
   );

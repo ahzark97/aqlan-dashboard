@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -7,7 +8,7 @@ export const metadata = { title: "Pengaturan · Aqlan Residence" };
 
 // Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
 export default async function SettingsPage() {
-  const user = await getCurrentUser();
+  const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
   const { data } = await supabase
     .from("property_settings")
@@ -21,8 +22,12 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Pengaturan"
-        subtitle={canEdit ? "Harga, rekening transfer dan email peringatan." : "Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang."}
+        title={t("Pengaturan", "Settings")}
+        subtitle={
+          canEdit
+            ? t("Harga, rekening transfer dan email peringatan.", "Prices, the transfer account and alert emails.")
+            : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
+        }
       />
       <SettingsForm
         canEdit={canEdit}

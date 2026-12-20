@@ -1,11 +1,23 @@
 import Link from "next/link";
 import { formatDate, rupiah } from "@/lib/format";
 import { invoiceTitle, reminderText, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
+import { makeT, type Lang } from "@/lib/i18n-shared";
 import { RoomBadge, StatusText, WhatsAppIcon, buttonPrimary, buttonQuiet } from "@/components/ledger";
 
 // One open rent/deposit bill: room tile, who and what, amount on the right,
 // then the two things you do with it.
-export function InvoiceRowItem({ inv, bank, actions = "both" }: { inv: InvoiceRow; bank: Bank; actions?: "both" | "remind" | "none" }) {
+export function InvoiceRowItem({
+  inv,
+  bank,
+  actions = "both",
+  lang = "id",
+}: {
+  inv: InvoiceRow;
+  bank: Bank;
+  actions?: "both" | "remind" | "none";
+  lang?: Lang;
+}) {
+  const t = makeT(lang);
   const remind = actions === "both" || (actions === "remind" && inv.status_label === "Terlambat");
   return (
     <li className="px-4 py-4 sm:px-5">
@@ -20,24 +32,26 @@ export function InvoiceRowItem({ inv, bank, actions = "both" }: { inv: InvoiceRo
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="text-sm text-stone-600">
-              {invoiceTitle(inv)}, jatuh tempo {formatDate(inv.due_date)}
+              {invoiceTitle(inv, lang)}, {t("jatuh tempo", "due")} {formatDate(inv.due_date, lang)}
             </p>
-            <StatusText label={inv.status_label} daysLate={inv.days_late} />
+            <StatusText label={inv.status_label} daysLate={inv.days_late} lang={lang} />
           </div>
-          {inv.paid_amount > 0 && <p className="text-xs text-stone-500">Sudah dibayar {rupiah(inv.paid_amount)} dari {rupiah(inv.amount)}</p>}
+          {inv.paid_amount > 0 && <p className="text-xs text-stone-500">
+              {t("Sudah dibayar", "Paid")} {rupiah(inv.paid_amount)} {t("dari", "of")} {rupiah(inv.amount)}
+            </p>}
         </div>
       </div>
       {actions !== "none" && (
         <div className="mt-3 flex flex-wrap gap-2 pl-14">
           {actions === "both" && (
             <Link href={`/pembayaran/${inv.id}`} className={buttonPrimary}>
-              Tandai lunas
+              {t("Tandai lunas", "Mark paid")}
             </Link>
           )}
           {remind && (
             <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
               <WhatsAppIcon />
-              Ingatkan
+              {t("Ingatkan", "Remind")}
             </a>
           )}
         </div>

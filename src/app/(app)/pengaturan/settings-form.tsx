@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang-provider";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -29,20 +30,21 @@ function EditForm({ values }: { values: SettingsValues }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
   const [changed, setChanged] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const t = useT();
 
   // After a failed save, jump to the field the message is about.
   useEffect(() => focusField(state.field), [state]);
 
   const canSave = !pending && (changed || Boolean(state.error));
   const status = pending
-    ? "Menyimpan…"
+    ? t("Menyimpan…", "Saving…")
     : changed
-      ? "Ada perubahan yang belum disimpan."
+      ? t("Ada perubahan yang belum disimpan.", "There are unsaved changes.")
       : state.error
         ? state.error
         : state.ok
-          ? "Pengaturan tersimpan."
-          : "Belum ada perubahan.";
+          ? t("Pengaturan tersimpan.", "Settings saved.")
+          : t("Belum ada perubahan.", "No changes yet.");
 
   return (
     <form
@@ -54,33 +56,33 @@ function EditForm({ values }: { values: SettingsValues }) {
       })}
       className="space-y-5"
     >
-      <Section title="Sewa bulanan" hint="Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.">
+      <Section title={t("Sewa bulanan", "Monthly rent")} hint={t("Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.", "Standard prices for new tenants. Current tenants keep the price agreed when they moved in.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Money name="rate_single" label="Putri (single)" value={values.rateSingle} state={state} />
-          <Money name="rate_couple" label="Pasutri" value={values.rateCouple} state={state} />
+          <Money name="rate_single" label={t("Putri (single)", "Single woman")} value={values.rateSingle} state={state} />
+          <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
         </div>
       </Section>
 
-      <Section title="Biaya masuk dan tamu" hint="DP dihitung sebagai bagian sewa bulan pertama dan hangus jika penghuni batal. Deposit dikembalikan saat keluar.">
+      <Section title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP dihitung sebagai bagian sewa bulan pertama dan hangus jika penghuni batal. Deposit dikembalikan saat keluar.", "The down payment counts toward the first month's rent and is kept if the tenant cancels. The deposit is returned at move-out.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Money name="booking_dp_amount" label="DP booking" value={values.bookingDp} state={state} />
+          <Money name="booking_dp_amount" label={t("DP booking", "Booking down payment")} value={values.bookingDp} state={state} />
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
-          <Money name="guest_fee_per_night" label="Biaya tamu per malam" value={values.guestFee} state={state} />
+          <Money name="guest_fee_per_night" label={t("Biaya tamu per malam", "Guest fee per night")} value={values.guestFee} state={state} />
         </div>
       </Section>
 
-      <Section title="Rekening untuk transfer" hint="Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.">
+      <Section title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.", "Shown in WhatsApp reminders and confirmations. Only staff accounts can see it.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama bank" htmlFor="bank_name" error={errorFor(state, "bank_name")}>
-            <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder="mis. BCA"
+          <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
+            <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder={t("mis. BCA", "e.g. BCA")}
               className={inputClass} {...invalidProps(state, "bank_name")} />
           </Field>
-          <Field label="Nomor rekening" htmlFor="bank_account_number" error={errorFor(state, "bank_account_number")}>
+          <Field label={t("Nomor rekening", "Account number")} htmlFor="bank_account_number" error={errorFor(state, "bank_account_number")}>
             <input id="bank_account_number" name="bank_account_number" inputMode="numeric" autoComplete="off"
               defaultValue={values.bankAccountNumber} className={inputClass} {...invalidProps(state, "bank_account_number")} />
           </Field>
           <div className="sm:col-span-2">
-            <Field label="Atas nama" htmlFor="bank_account_holder" error={errorFor(state, "bank_account_holder")}>
+            <Field label={t("Atas nama", "Account holder")} htmlFor="bank_account_holder" error={errorFor(state, "bank_account_holder")}>
               <input id="bank_account_holder" name="bank_account_holder" defaultValue={values.bankAccountHolder}
                 className={inputClass} {...invalidProps(state, "bank_account_holder")} />
             </Field>
@@ -88,12 +90,12 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section title="Email peringatan" hint="Setiap pagi, daftar penghuni yang telat bayar lebih dari 3 hari dikirim ke alamat ini. Email mulai terkirim setelah fitur email selesai dibuat.">
-        <Field label="Alamat email (maksimal 5)" htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
+      <Section title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi, daftar penghuni yang telat bayar lebih dari 3 hari dikirim ke alamat ini. Email mulai terkirim setelah fitur email selesai dibuat.", "Each morning, the list of tenants more than 3 days late is sent here. Emails start once the email feature is built.")}>
+        <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
         </Field>
-        <p className="text-xs text-stone-600">Satu alamat per baris, atau pisahkan dengan koma.</p>
+        <p className="text-xs text-stone-600">{t("Satu alamat per baris, atau pisahkan dengan koma.", "One address per line, or separate them with commas.")}</p>
       </Section>
 
       {/* Save bar: stays in view while scrolling; above the phone's bottom menu. */}
@@ -117,7 +119,7 @@ function EditForm({ values }: { values: SettingsValues }) {
               }}
               className="min-h-11 rounded-full px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
             >
-              Batalkan
+              {t("Batalkan", "Discard")}
             </button>
           )}
           <button
@@ -125,7 +127,7 @@ function EditForm({ values }: { values: SettingsValues }) {
             disabled={!canSave}
             className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream shadow-sm hover:bg-emerald-800 disabled:bg-stone-300 disabled:text-stone-600 disabled:shadow-none"
           >
-            {pending ? "Menyimpan…" : "Simpan perubahan"}
+            {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
           </button>
         </div>
       </div>
@@ -135,22 +137,23 @@ function EditForm({ values }: { values: SettingsValues }) {
 
 // Staff see the current values, without disabled inputs that look broken.
 function ReadOnly({ values }: { values: SettingsValues }) {
-  const bank = [values.bankName, values.bankAccountNumber, values.bankAccountHolder && `a.n. ${values.bankAccountHolder}`]
+  const t = useT();
+  const bank = [values.bankName, values.bankAccountNumber, values.bankAccountHolder && `${t("a.n.", "in the name of")} ${values.bankAccountHolder}`]
     .filter(Boolean)
     .join(" · ");
   return (
     <div className="space-y-5">
-      <Section title="Harga">
+      <Section title={t("Harga", "Prices")}>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-          <Item label="Sewa putri (single)" value={rupiahText(values.rateSingle)} />
-          <Item label="Sewa pasutri" value={rupiahText(values.rateCouple)} />
-          <Item label="DP booking" value={rupiahText(values.bookingDp)} />
+          <Item label={t("Sewa putri (single)", "Single woman rent")} value={rupiahText(values.rateSingle)} />
+          <Item label={t("Sewa pasutri", "Couple rent")} value={rupiahText(values.rateCouple)} />
+          <Item label={t("DP booking", "Booking down payment")} value={rupiahText(values.bookingDp)} />
           <Item label="Deposit" value={rupiahText(values.deposit)} />
-          <Item label="Biaya tamu per malam" value={rupiahText(values.guestFee)} />
+          <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={rupiahText(values.guestFee)} />
         </dl>
       </Section>
-      <Section title="Rekening untuk transfer">
-        <p className="text-sm text-stone-800">{bank || "Belum diisi pemilik."}</p>
+      <Section title={t("Rekening untuk transfer", "Account for transfers")}>
+        <p className="text-sm text-stone-800">{bank || t("Belum diisi pemilik.", "Not filled in by an owner yet.")}</p>
       </Section>
     </div>
   );

@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
@@ -19,9 +20,10 @@ export async function updateTenant(
   _prev: EditTenantState,
   formData: FormData,
 ): Promise<EditTenantState> {
+  const { t } = await getT();
   // Owners and staff may edit (RLS: staff can update tenants and tenancies).
   await requireActiveUser();
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: "Kamar tidak dikenal." };
+  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   const fullName = text(formData, "full_name", 100);
   const whatsapp = normalizeWhatsapp(text(formData, "whatsapp", 30));
@@ -32,10 +34,10 @@ export async function updateTenant(
   const notes = text(formData, "notes", 500);
   const monthlyRate = parseRupiah(formData.get("monthly_rate"));
 
-  if (fullName.length < 2) return { error: "Isi nama lengkap penghuni.", field: "full_name" };
-  if (!whatsapp) return { error: "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", field: "whatsapp" };
-  if (emergencyPhoneRaw && !emergencyPhone) return { error: "Nomor kontak darurat tidak valid.", field: "emergency_contact_phone" };
-  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: "Harga sewa per bulan tidak valid.", field: "monthly_rate" };
+  if (fullName.length < 2) return { error: t("Isi nama lengkap penghuni.", "Enter the tenant's full name."), field: "full_name" };
+  if (!whatsapp) return { error: t("Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", "Invalid WhatsApp number. Example: 0812 3456 7890."), field: "whatsapp" };
+  if (emergencyPhoneRaw && !emergencyPhone) return { error: t("Nomor kontak darurat tidak valid.", "Invalid emergency contact number."), field: "emergency_contact_phone" };
+  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
 
   const supabase = await createClient();
 
@@ -47,11 +49,11 @@ export async function updateTenant(
     .eq("rooms.code", code)
     .in("status", ["active", "booked"])
     .maybeSingle();
-  if (!tenancy) return { error: "Data sewa tidak ditemukan. Muat ulang halaman." };
+  if (!tenancy) return { error: t("Data sewa tidak ditemukan. Muat ulang halaman.", "Stay not found. Reload the page.") };
 
   const couple = tenancy.occupant_type === "married_couple";
   const husbandName = text(formData, "husband_name", 100);
-  if (couple && husbandName.length < 2) return { error: "Isi nama suami.", field: "husband_name" };
+  if (couple && husbandName.length < 2) return { error: t("Isi nama suami.", "Enter the husband's name."), field: "husband_name" };
 
   const { error: tenantError, data: tenantRows } = await supabase
     .from("tenants")
@@ -64,7 +66,7 @@ export async function updateTenant(
     })
     .eq("id", tenancy.tenant_id)
     .select("id");
-  if (tenantError || !tenantRows?.length) return { error: "Gagal menyimpan data penghuni. Coba lagi." };
+  if (tenantError || !tenantRows?.length) return { error: t("Gagal menyimpan data penghuni. Coba lagi.", "Couldn't save the tenant. Try again.") };
 
   const { error: tenancyError, data: tenancyRows } = await supabase
     .from("tenancies")
@@ -75,7 +77,7 @@ export async function updateTenant(
     })
     .eq("id", tenancy.id)
     .select("id");
-  if (tenancyError || !tenancyRows?.length) return { error: "Gagal menyimpan data sewa. Coba lagi." };
+  if (tenancyError || !tenancyRows?.length) return { error: t("Gagal menyimpan data sewa. Coba lagi.", "Couldn't save the stay. Try again.") };
 
   // A new rent also applies to bills that are already made but not yet due and
   // not paid at all. Bills that are due, partly paid or in the promo months stay.

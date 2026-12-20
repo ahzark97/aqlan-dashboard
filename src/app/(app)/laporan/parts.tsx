@@ -1,15 +1,17 @@
+import { locale, makeT, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { EmptyRow, Panel } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { CHART, type LedgerLine, type MonthTotals } from "@/lib/finance";
 
-const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
-const SHORT = new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" });
-const monthName = (m: string) => MONTH.format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));
 
 // Paired bars per month (income, expenses), one shared scale. The numbers
 // sit next to the bars, so the chart doubles as its own table.
-export function MonthChart({ months, selected }: { months: MonthTotals[]; selected: string }) {
+export function MonthChart({ months, selected, lang = "id" }: { months: MonthTotals[]; selected: string; lang?: Lang }) {
+  const t = makeT(lang);
+  const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
+  const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
+  const monthName = (m: string) => MONTH.format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));
   const max = Math.max(1, ...months.map((m) => Math.max(m.income + m.depositKept, m.bills + m.repairs)));
   const pct = (v: number) => `${Math.max(v > 0 ? 1.5 : 0, (v / max) * 100)}%`;
   return (
@@ -17,13 +19,13 @@ export function MonthChart({ months, selected }: { months: MonthTotals[]; select
       <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
         <span className="inline-flex items-center gap-2">
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: CHART.income }} />
-          Pemasukan
+          {t("Pemasukan", "Income")}
         </span>
         <span className="inline-flex items-center gap-2">
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: CHART.expense }} />
-          Pengeluaran
+          {t("Pengeluaran", "Expenses")}
         </span>
-        <span className="text-stone-500">Ketuk bulan untuk melihat rinciannya</span>
+        <span className="text-stone-500">{t("Ketuk bulan untuk melihat rinciannya", "Tap a month to see its details")}</span>
       </div>
       <ul>
         {[...months].reverse().map((m) => {
@@ -45,12 +47,13 @@ export function MonthChart({ months, selected }: { months: MonthTotals[]; select
                   {SHORT.format(new Date(m.month + "T00:00:00Z"))}
                 </span>
                 <span className="space-y-[2px]" aria-hidden="true">
-                  <span className="block h-2.5 rounded-r" style={{ width: pct(inc), background: CHART.income }} title={`Pemasukan ${rupiah(inc)}`} />
-                  <span className="block h-2.5 rounded-r" style={{ width: pct(out), background: CHART.expense }} title={`Pengeluaran ${rupiah(out)}`} />
+                  <span className="block h-2.5 rounded-r" style={{ width: pct(inc), background: CHART.income }} title={`${t("Pemasukan", "Income")} ${rupiah(inc)}`} />
+                  <span className="block h-2.5 rounded-r" style={{ width: pct(out), background: CHART.expense }} title={`${t("Pengeluaran", "Expenses")} ${rupiah(out)}`} />
                 </span>
                 <span className="text-right text-xs leading-tight tabular-nums">
                   <span className="sr-only">
-                    {monthName(m.month)}: pemasukan {rupiah(inc)}, pengeluaran {rupiah(out)}, bersih {rupiah(m.net)}
+                    {monthName(m.month)}: {t("pemasukan", "income")} {rupiah(inc)}, {t("pengeluaran", "expenses")} {rupiah(out)}, {t("bersih", "net")}{" "}
+                    {rupiah(m.net)}
                   </span>
                   <span aria-hidden="true" className="block text-stone-700">{rupiah(inc)}</span>
                   <span aria-hidden="true" className="block text-stone-500">{rupiah(out)}</span>
@@ -65,7 +68,7 @@ export function MonthChart({ months, selected }: { months: MonthTotals[]; select
   );
 }
 
-export function LineList({ title, lines, empty }: { title: string; lines: LedgerLine[]; empty: string }) {
+export function LineList({ title, lines, empty, lang = "id" }: { title: string; lines: LedgerLine[]; empty: string; lang?: Lang }) {
   const total = lines.reduce((s, l) => s + l.amount, 0);
   return (
     <Panel title={title} action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(total)}</span>}>
@@ -75,11 +78,11 @@ export function LineList({ title, lines, empty }: { title: string; lines: Ledger
         <ul className="divide-y divide-stone-100">
           {lines.map((l, i) => (
             <li key={i} className="flex items-start gap-3 px-4 py-3 sm:px-5">
-              <span className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-stone-500">{formatDate(l.date).replace(/ \d{4}$/, "")}</span>
+              <span className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-stone-500">{formatDate(l.date, lang).replace(/ \d{4}$/, "")}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-stone-900">{l.category}</span>
                 <span className="block text-sm text-stone-600">
-                  {l.room && /^\d-\d+$/.test(l.room) ? `Kamar ${l.room}, ` : l.room ? `${l.room}, ` : ""}
+                  {l.room && /^\d-\d+$/.test(l.room) ? `${lang === "en" ? "Room" : "Kamar"} ${l.room}, ` : l.room ? `${l.room}, ` : ""}
                   {l.description}
                 </span>
               </span>

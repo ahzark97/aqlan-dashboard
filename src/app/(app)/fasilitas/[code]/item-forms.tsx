@@ -1,9 +1,10 @@
 "use client";
 
+import { useLang, useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
-import { CONDITIONS, CONDITION_LABEL, CONDITION_TONE, type Condition } from "@/lib/facilities";
+import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
 import { addItem, checkAll, recordEvent, savePhoto, setCondition, type FacilityState } from "../actions";
 import { FacilityArt } from "@/components/facility-art";
 
@@ -18,6 +19,8 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
   const [state, action, pending] = useActionState(setCondition.bind(null, code, itemId), initial);
   const [chosen, setChosen] = useState<Condition | null>(null);
   const shown = pending && chosen ? chosen : current;
+  const t = useT();
+  const lang = useLang();
 
   function pick(c: Condition) {
     setChosen(c);
@@ -28,7 +31,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
 
   return (
     <div className="space-y-1">
-      <div role="radiogroup" aria-label={`Kondisi ${name}`} className="grid grid-cols-2 gap-1.5">
+      <div role="radiogroup" aria-label={`${t("Kondisi", "Condition of")} ${name}`} className="grid grid-cols-2 gap-1.5">
         {CONDITIONS.map((c) => {
           const on = shown === c;
           return (
@@ -44,7 +47,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
                 (on ? CONDITION_TONE[c].chip : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50")
               }
             >
-              {CONDITION_LABEL[c]}
+              {conditionLabel(c, lang)}
             </button>
           );
         })}
@@ -61,12 +64,14 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const p = `ev-${itemId.slice(0, 8)}`;
   const closed = Boolean(state.ok) && state !== opened;
+  const t = useT();
+  const lang = useLang();
 
   if (!open || closed) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet}>
-          Catat perbaikan / ganti
+          {t("Catat perbaikan / ganti", "Record repair / replacement")}
         </button>
         {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
       </div>
@@ -75,35 +80,44 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Jenis" htmlFor={`${p}-type`} error={errorFor(state, `${p}-type`)}>
+        <Field label={t("Jenis", "Type")} htmlFor={`${p}-type`} error={errorFor(state, `${p}-type`)}>
           <select id={`${p}-type`} name="event_type" defaultValue="perbaikan" className={inputClass}>
-            <option value="perbaikan">Perbaikan</option>
-            <option value="penggantian">Penggantian (barang baru)</option>
-            <option value="pembelian">Pembelian pertama</option>
+            <option value="perbaikan">{t("Perbaikan", "Repair")}</option>
+            <option value="penggantian">{t("Penggantian (barang baru)", "Replacement (new item)")}</option>
+            <option value="pembelian">{t("Pembelian pertama", "First purchase")}</option>
           </select>
         </Field>
-        <Field label="Tanggal" htmlFor={`${p}-date`} error={errorFor(state, `${p}-date`)}>
+        <Field label={t("Tanggal", "Date")} htmlFor={`${p}-date`} error={errorFor(state, `${p}-date`)}>
           <DateInput id={`${p}-date`} name="event_date" required max={today} defaultValue={today} invalid={invalidProps(state, `${p}-date`)} />
         </Field>
-        <Field label="Biaya (boleh 0)" htmlFor={`${p}-cost`} error={errorFor(state, `${p}-cost`)}>
+        <Field label={t("Biaya (boleh 0)", "Cost (0 is fine)")} htmlFor={`${p}-cost`} error={errorFor(state, `${p}-cost`)}>
           <MoneyInput id={`${p}-cost`} name="cost" required={false} placeholder="0" invalid={invalidProps(state, `${p}-cost`)} />
         </Field>
-        <Field label="Kondisi setelahnya" htmlFor={`${p}-after`}>
+        <Field label={t("Kondisi setelahnya", "Condition afterwards")} htmlFor={`${p}-after`}>
           <select id={`${p}-after`} name="condition_after" defaultValue="tersedia" className={inputClass}>
             {CONDITIONS.map((c) => (
-              <option key={c} value={c}>{CONDITION_LABEL[c]}</option>
+              <option key={c} value={c}>
+                {conditionLabel(c, lang)}
+              </option>
             ))}
           </select>
         </Field>
       </div>
-      <Field label="Catatan (opsional)" htmlFor={`${p}-notes`}>
-        <input id={`${p}-notes`} name="notes" maxLength={200} placeholder="mis. isi freon, ganti kran" className={inputClass} />
+      <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-notes`}>
+        <input id={`${p}-notes`} name="notes" maxLength={200} placeholder={t("mis. isi freon, ganti kran", "e.g. refilled freon, replaced tap")} className={inputClass} />
       </Field>
-      <p className="text-xs text-stone-600">Biaya masuk ke pengeluaran di Laporan Keuangan. Jangan dicatat lagi di Bill Bulanan.</p>
+      <p className="text-xs text-stone-600">
+        {t(
+          "Biaya masuk ke pengeluaran di Laporan Keuangan. Jangan dicatat lagi di Bill Bulanan.",
+          "The cost goes into expenses in the Financial Report. Don't record it again in Monthly Bills.",
+        )}
+      </p>
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Simpan"}</button>
-        <button type="button" onClick={() => setOpen(false)} className={quiet}>Batal</button>
+        <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
+        <button type="button" onClick={() => setOpen(false)} className={quiet}>
+          {t("Batal", "Cancel")}
+        </button>
       </div>
     </form>
   );
@@ -111,10 +125,11 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
 
 export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] }) {
   const [state, action, pending] = useActionState(checkAll.bind(null, code, itemIds), initial);
+  const t = useT();
   return (
     <div className="space-y-1">
       <button type="button" disabled={pending} onClick={() => startTransition(() => action())} className={primary}>
-        {pending ? "Menyimpan…" : "Tandai semua sudah dicek"}
+        {pending ? t("Menyimpan…", "Saving…") : t("Tandai semua sudah dicek", "Mark all as checked")}
       </button>
       {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
@@ -124,6 +139,7 @@ export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] })
 
 export function AddItem({ code, types, shared }: { code: string; types: { id: string; name: string }[]; shared: boolean }) {
   const [state, action, pending] = useActionState(addItem.bind(null, code), initial);
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const closed = Boolean(state.ok) && state !== opened;
@@ -132,7 +148,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
       <div className="space-y-1">
         {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
         <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet + " text-emerald-800"}>
-          + Tambah barang
+          + {t("Tambah barang", "Add item")}
         </button>
       </div>
     );
@@ -140,27 +156,33 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Jenis barang" htmlFor="add-type" error={errorFor(state, "add-type")}>
+        <Field label={t("Jenis barang", "Item type")} htmlFor="add-type" error={errorFor(state, "add-type")}>
           <select id="add-type" name="type_id" required defaultValue="" className={inputClass}>
-            <option value="" disabled>Pilih…</option>
-            {types.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
+            <option value="" disabled>
+              {t("Pilih…", "Choose…")}
+            </option>
+            {types.map((ty) => (
+              <option key={ty.id} value={ty.id}>
+                {ty.name}
+              </option>
             ))}
           </select>
         </Field>
         {shared && (
-          <Field label="Lokasi" htmlFor="add-location" error={errorFor(state, "add-location")}>
+          <Field label={t("Lokasi", "Location")} htmlFor="add-location" error={errorFor(state, "add-location")}>
             <input id="add-location" name="location" required maxLength={80} className={inputClass} {...invalidProps(state, "add-location")} />
           </Field>
         )}
-        <Field label="Catatan (opsional)" htmlFor="add-notes">
+        <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor="add-notes">
           <input id="add-notes" name="notes" maxLength={200} className={inputClass} />
         </Field>
       </div>
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Tambah"}</button>
-        <button type="button" onClick={() => setOpen(false)} className={quiet}>Batal</button>
+        <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
+        <button type="button" onClick={() => setOpen(false)} className={quiet}>
+          {t("Batal", "Cancel")}
+        </button>
       </div>
     </form>
   );
@@ -172,6 +194,7 @@ export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; item
   const [state, action, pending] = useActionState(savePhoto.bind(null, code, itemId), initial);
   const [local, setLocal] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const t = useT();
   useEffect(() => () => {
     if (local) URL.revokeObjectURL(local);
   }, [local]);
@@ -193,12 +216,12 @@ export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; item
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
-        aria-label={src ? `Ganti foto ${name}` : `Tambah foto ${name}`}
+        aria-label={src ? `${t("Ganti foto", "Change photo of")} ${name}` : `${t("Tambah foto", "Add photo of")} ${name}`}
         className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-cream text-emerald-800"
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview
-          <img src={src} alt={`Foto ${name}`} className="h-full w-full object-cover" />
+          <img src={src} alt={`${t("Foto", "Photo of")} ${name}`} className="h-full w-full object-cover" />
         ) : (
           <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}
@@ -207,7 +230,7 @@ export function ItemPhoto({ code, itemId, name, photoUrl }: { code: string; item
             <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
             <circle cx="12" cy="13" r="3.5" />
           </svg>
-          {pending ? "Mengunggah…" : src ? "Ganti foto" : "Tambah foto"}
+          {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
         </span>
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />

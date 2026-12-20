@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang-provider";
 import { useActionState, useState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { shrinkImage } from "@/lib/shrink-image";
@@ -59,6 +60,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
   const [preparing, setPreparing] = useState(false);
   const [confirm, setConfirm] = useState<"unpay" | "delete" | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const t = useT();
 
   async function shrink(data: FormData) {
     const f = data.get("proof");
@@ -78,22 +80,29 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
       <div className="flex flex-wrap items-center gap-1">
         {bill.proofUrl && (
           <a href={bill.proofUrl} target="_blank" rel="noopener noreferrer" className={link + " inline-flex items-center"}>
-            Lihat struk
+            {t("Lihat struk", "View receipt")}
           </a>
         )}
         {isOwner && confirm !== "unpay" && (
           <button type="button" onClick={() => setConfirm("unpay")} className={link + " text-red-700"}>
-            Batalkan lunas
+            {t("Batalkan lunas", "Undo paid")}
           </button>
         )}
         {confirm === "unpay" && (
-          <div role="alertdialog" aria-label="Batalkan lunas" className="w-full space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
-            <p className="text-sm text-red-900">Tandai {bill.description} belum dibayar lagi? Nominal dan tanggal bisa diubah setelahnya.</p>
+          <div role="alertdialog" aria-label={t("Batalkan lunas", "Undo paid")} className="w-full space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+            <p className="text-sm text-red-900">
+              {t(
+                `Tandai ${bill.description} belum dibayar lagi? Nominal dan tanggal bisa diubah setelahnya.`,
+                `Mark ${bill.description} as unpaid again? You can change the amount and date afterwards.`,
+              )}
+            </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={unpaying} onClick={() => unpay()} className="min-h-11 rounded-full bg-red-700 px-4 text-sm font-semibold text-white">
-                {unpaying ? "Menyimpan…" : "Ya, batalkan lunas"}
+                {unpaying ? t("Menyimpan…", "Saving…") : t("Ya, batalkan lunas", "Yes, undo paid")}
               </button>
-              <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>Tidak jadi</button>
+              <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>
+              {t("Tidak jadi", "Keep it")}
+            </button>
             </div>
           </div>
         )}
@@ -106,23 +115,31 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
     <div className="w-full space-y-2">
       {ui.open === null && (
         <div className="flex flex-wrap gap-1">
-          <button type="button" onClick={() => ui.show("pay")} className={primary}>Catat lunas</button>
+          <button type="button" onClick={() => ui.show("pay")} className={primary}>
+            {t("Catat lunas", "Record paid")}
+          </button>
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>
-            {bill.amount ? "Ubah nominal" : "Isi nominal"}
+            {bill.amount ? t("Ubah nominal", "Edit amount") : t("Isi nominal", "Enter amount")}
           </button>
           {isOwner && !bill.recurring && confirm !== "delete" && (
-            <button type="button" onClick={() => setConfirm("delete")} className={link + " text-red-700"}>Hapus</button>
+            <button type="button" onClick={() => setConfirm("delete")} className={link + " text-red-700"}>
+              {t("Hapus", "Delete")}
+            </button>
           )}
         </div>
       )}
       {confirm === "delete" && ui.open === null && (
-        <div role="alertdialog" aria-label="Hapus tagihan" className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
-          <p className="text-sm text-red-900">Hapus {bill.description}? Ini tidak bisa dibatalkan.</p>
+        <div role="alertdialog" aria-label={t("Hapus tagihan", "Delete bill")} className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+          <p className="text-sm text-red-900">
+            {t(`Hapus ${bill.description}? Ini tidak bisa dibatalkan.`, `Delete ${bill.description}? This can't be undone.`)}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={deleting} onClick={() => del()} className="min-h-11 rounded-full bg-red-700 px-4 text-sm font-semibold text-white">
-              {deleting ? "Menghapus…" : "Ya, hapus"}
+              {deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
             </button>
-            <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>Tidak jadi</button>
+            <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>
+              {t("Tidak jadi", "Keep it")}
+            </button>
           </div>
           {delState.error && <p role="alert" className="text-sm text-red-700">{delState.error}</p>}
         </div>
@@ -131,17 +148,19 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
       {ui.open === "edit" && (
         <form onSubmit={keepOnError(edit)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nominal" htmlFor={`${p}-amount`} error={errorFor(editState, `${p}-amount`)}>
+            <Field label={t("Nominal", "Amount")} htmlFor={`${p}-amount`} error={errorFor(editState, `${p}-amount`)}>
               <MoneyInput id={`${p}-amount`} name="amount" defaultValue={bill.amount} invalid={invalidProps(editState, `${p}-amount`)} />
             </Field>
-            <Field label="Jatuh tempo (opsional)" htmlFor={`${p}-due`} error={errorFor(editState, `${p}-due`)}>
+            <Field label={t("Jatuh tempo (opsional)", "Due date (optional)")} htmlFor={`${p}-due`} error={errorFor(editState, `${p}-due`)}>
               <DateInput id={`${p}-due`} name="due_date" defaultValue={bill.dueDate ?? undefined} />
             </Field>
           </div>
           <FormError state={editState} />
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={editing} className={primary}>{editing ? "Menyimpan…" : "Simpan"}</button>
-            <button type="button" onClick={ui.hide} className={quiet}>Batal</button>
+            <button type="submit" disabled={editing} className={primary}>{editing ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
+            <button type="button" onClick={ui.hide} className={quiet}>
+              {t("Batal", "Cancel")}
+            </button>
           </div>
         </form>
       )}
@@ -149,16 +168,16 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
       {ui.open === "pay" && (
         <form onSubmit={keepOnError(pay, shrink)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nominal dibayar" htmlFor={`${p}-pay-amount`} error={errorFor(payState, `${p}-pay-amount`)}>
+            <Field label={t("Nominal dibayar", "Amount paid")} htmlFor={`${p}-pay-amount`} error={errorFor(payState, `${p}-pay-amount`)}>
               <MoneyInput id={`${p}-pay-amount`} name="amount" defaultValue={bill.amount} invalid={invalidProps(payState, `${p}-pay-amount`)} />
             </Field>
-            <Field label="Tanggal bayar" htmlFor={`${p}-paid-on`} error={errorFor(payState, `${p}-paid-on`)}>
+            <Field label={t("Tanggal bayar", "Payment date")} htmlFor={`${p}-paid-on`} error={errorFor(payState, `${p}-paid-on`)}>
               <DateInput id={`${p}-paid-on`} name="paid_on" required max={today} defaultValue={today} invalid={invalidProps(payState, `${p}-paid-on`)} />
             </Field>
           </div>
-          <Field label="Foto struk (opsional)" htmlFor={`${p}-proof`} error={errorFor(payState, `${p}-proof`)}>
+          <Field label={t("Foto struk (opsional)", "Receipt photo (optional)")} htmlFor={`${p}-proof`} error={errorFor(payState, `${p}-proof`)}>
             <label className="flex min-h-11 cursor-pointer items-center rounded-xl border border-dashed border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-700 hover:border-emerald-400 has-[input:focus-visible]:border-gold-500">
-              <span className="truncate">{fileName ?? "Pilih foto atau PDF"}</span>
+              <span className="truncate">{fileName ?? t("Pilih foto atau PDF", "Choose a photo or PDF")}</span>
               <input id={`${p}-proof`} name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only"
                 onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
             </label>
@@ -166,9 +185,11 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
           <FormError state={payState} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={paying || preparing} className={primary}>
-              {preparing ? "Menyiapkan foto…" : paying ? "Menyimpan…" : "Simpan lunas"}
+              {preparing ? t("Menyiapkan foto…", "Preparing photo…") : paying ? t("Menyimpan…", "Saving…") : t("Simpan lunas", "Save as paid")}
             </button>
-            <button type="button" onClick={ui.hide} className={quiet}>Batal</button>
+            <button type="button" onClick={ui.hide} className={quiet}>
+              {t("Batal", "Cancel")}
+            </button>
           </div>
         </form>
       )}
@@ -179,39 +200,47 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
 export function AddBill({ month, today }: { month: string; today: string }) {
   const [state, action, pending] = useActionState(addBill.bind(null, month), initial);
   const ui = useOpen(state);
+  const t = useT();
   if (ui.open === null) {
     return (
       <div className="space-y-2">
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
         <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
-          + Tambah tagihan lain
+          + {t("Tambah tagihan lain", "Add another bill")}
         </button>
       </div>
     );
   }
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-      <h3 className="text-base">Tagihan lain bulan ini</h3>
-      <p className="text-sm text-stone-600">Untuk pengeluaran sekali, mis. isi gas atau servis pompa air. Perbaikan barang kamar nanti dicatat di Fasilitas.</p>
-      <Field label="Nama tagihan" htmlFor="new-description" error={errorFor(state, "new-description")}>
+      <h3 className="text-base">{t("Tagihan lain bulan ini", "Another bill this month")}</h3>
+      <p className="text-sm text-stone-600">
+        {t(
+          "Untuk pengeluaran sekali, mis. isi gas atau servis pompa air. Perbaikan barang kamar nanti dicatat di Fasilitas.",
+          "For one-off costs, e.g. a gas refill or a water pump service. Room item repairs go in Facilities.",
+        )}
+      </p>
+      <Field label={t("Nama tagihan", "Bill name")} htmlFor="new-description" error={errorFor(state, "new-description")}>
         <input id="new-description" name="description" required maxLength={80} className={inputClass} {...invalidProps(state, "new-description")} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Nominal" htmlFor="new-amount" error={errorFor(state, "new-amount")}>
+        <Field label={t("Nominal", "Amount")} htmlFor="new-amount" error={errorFor(state, "new-amount")}>
           <MoneyInput id="new-amount" name="amount" invalid={invalidProps(state, "new-amount")} />
         </Field>
-        <Field label="Tanggal (jatuh tempo atau bayar)" htmlFor="new-due" error={errorFor(state, "new-due")}>
+        <Field label={t("Tanggal (jatuh tempo atau bayar)", "Date (due or paid)")} htmlFor="new-due" error={errorFor(state, "new-due")}>
           <DateInput id="new-due" name="due_date" defaultValue={today} />
         </Field>
       </div>
       <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
         <input type="checkbox" name="paid_now" className="h-5 w-5 accent-emerald-700" />
-        Sudah dibayar
+        {t("Sudah dibayar", "Already paid")}
       </label>
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Tambah"}</button>
-        <button type="button" onClick={ui.hide} className={quiet}>Batal</button>
+        <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
+        <button type="button" onClick={ui.hide} className={quiet}>
+              {t("Batal", "Cancel")}
+            </button>
       </div>
     </form>
   );
@@ -222,27 +251,28 @@ export type RecurringItem = { id: string; name: string; amount: number | null; d
 export function RecurringRow({ bill }: { bill: RecurringItem }) {
   const [state, action, pending] = useActionState(saveRecurring.bind(null, bill.id), initial);
   const id = `rec-${bill.id}`;
+  const t = useT();
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-stone-900">{bill.name}</p>
         <label className="flex min-h-11 items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" name="is_active" defaultChecked={bill.active} className="h-5 w-5 accent-emerald-700" />
-          Aktif
+          {t("Aktif", "Active")}
         </label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Nominal biasa (kosongkan jika berubah tiap bulan)" htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
+        <Field label={t("Nominal biasa (kosongkan jika berubah tiap bulan)", "Usual amount (leave empty if it changes monthly)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
         </Field>
-        <Field label="Jatuh tempo tiap tanggal (1–28)" htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
+        <Field label={t("Jatuh tempo tiap tanggal (1–28)", "Due on day (1–28)")} htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
           <input id={`${id}-day`} name="due_day" type="number" inputMode="numeric" min={1} max={28}
             defaultValue={bill.dueDay ?? ""} className={inputClass} {...invalidProps(state, `${id}-day`)} />
         </Field>
       </div>
       <FormError state={state} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={quiet}>{pending ? "Menyimpan…" : "Simpan"}</button>
+        <button type="submit" disabled={pending} className={quiet}>{pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
       </div>
     </form>
@@ -252,40 +282,45 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
 export function AddRecurring() {
   const [state, action, pending] = useActionState(addRecurring, initial);
   const ui = useOpen(state);
+  const t = useT();
   if (ui.open === null) {
     return (
       <div className="space-y-2 pt-4">
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-        <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>+ Tambah tagihan rutin</button>
+        <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
+          + {t("Tambah tagihan rutin", "Add recurring bill")}
+        </button>
       </div>
     );
   }
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 pt-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Nama (mis. Iuran sampah)" htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
+        <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
           <input id="rec-new-name" name="name" required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
         </Field>
-        <Field label="Jenis" htmlFor="rec-new-category">
+        <Field label={t("Jenis", "Type")} htmlFor="rec-new-category">
           <select id="rec-new-category" name="category" defaultValue="lainnya" className={inputClass}>
-            <option value="listrik_gedung">Listrik</option>
+            <option value="listrik_gedung">{t("Listrik", "Electricity")}</option>
             <option value="internet">Internet</option>
-            <option value="air_pam">Air</option>
-            <option value="gaji_penjaga">Gaji</option>
-            <option value="lainnya">Lainnya</option>
+            <option value="air_pam">{t("Air", "Water")}</option>
+            <option value="gaji_penjaga">{t("Gaji", "Pay")}</option>
+            <option value="lainnya">{t("Lainnya", "Other")}</option>
           </select>
         </Field>
-        <Field label="Nominal biasa (opsional)" htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
+        <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
         </Field>
-        <Field label="Jatuh tempo tiap tanggal (opsional)" htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
+        <Field label={t("Jatuh tempo tiap tanggal (opsional)", "Due on day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
           <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} className={inputClass} {...invalidProps(state, "rec-new-day")} />
         </Field>
       </div>
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Tambah"}</button>
-        <button type="button" onClick={ui.hide} className={quiet}>Batal</button>
+        <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
+        <button type="button" onClick={ui.hide} className={quiet}>
+              {t("Batal", "Cancel")}
+            </button>
       </div>
     </form>
   );

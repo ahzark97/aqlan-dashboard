@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/lang-provider";
 
 export const MENU = [
-  { href: "/", label: "Dashboard", short: "Dashboard" },
-  { href: "/kamar", label: "Kamar & Penghuni", short: "Kamar" },
-  { href: "/pembayaran", label: "Pembayaran", short: "Bayar" },
-  { href: "/bill", label: "Bill Bulanan", short: "Bill" },
-  { href: "/fasilitas", label: "Fasilitas", short: "Fasilitas" },
-  { href: "/laporan", label: "Laporan", short: "Laporan" },
-  { href: "/pengaturan", label: "Pengaturan", short: "Pengaturan" },
+  { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"] },
+  { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"] },
+  { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"] },
+  { href: "/bill", label: ["Bill Bulanan", "Monthly Bills"], short: ["Bill", "Bills"] },
+  { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"] },
+  { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"] },
+  { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"] },
 ] as const;
 
 // On phones the first three sit in the bottom bar; the rest open from "Lainnya".
@@ -32,8 +33,9 @@ export function Nav() {
 }
 
 export function MenuList({ pathname }: { pathname: string | null }) {
+  const t = useT();
   return (
-    <nav aria-label="Menu utama">
+    <nav aria-label={t("Menu utama", "Main menu")}>
       <ul className="flex flex-col gap-0.5">
         {MENU.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
@@ -48,7 +50,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
                 }
               >
                 <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (active ? "bg-gold-500" : "bg-emerald-100/25")} />
-                {item.label}
+                {t(item.label[0], item.label[1])}
               </Link>
             </li>
           );
@@ -65,6 +67,7 @@ export function BottomNav() {
 }
 
 export function BottomBar({ pathname }: { pathname: string | null }) {
+  const t = useT();
   // Remember which page the sheet was opened on, so moving to another page
   // closes it without an extra render.
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
@@ -87,7 +90,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
       {open && (
         <div className="fixed inset-0 z-30 bg-emerald-950/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
       )}
-      <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+      <nav aria-label={t("Menu utama", "Main menu")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
         {open && (
           <div ref={sheet} id="menu-lainnya" className="mx-3 mb-2 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-stone-200">
             <ul>
@@ -103,7 +106,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                         (active ? "bg-emerald-50 text-emerald-900" : "text-stone-800 hover:bg-stone-50")
                       }
                     >
-                      {item.label}
+                      {t(item.label[0], item.label[1])}
                     </Link>
                   </li>
                 );
@@ -122,7 +125,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                   className={"flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium " + (active ? "text-cream" : "text-emerald-100/75")}
                 >
                   <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (active ? "bg-gold-500" : "bg-transparent")} />
-                  {item.short}
+                  {t(item.short[0], item.short[1])}
                 </Link>
               </li>
             );
@@ -136,7 +139,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               className={"flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium " + (open || moreActive ? "text-cream" : "text-emerald-100/75")}
             >
               <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (moreActive ? "bg-gold-500" : "bg-transparent")} />
-              {open ? "Tutup" : "Lainnya"}
+              {open ? t("Tutup", "Close") : t("Lainnya", "More")}
             </button>
           </li>
         </ul>

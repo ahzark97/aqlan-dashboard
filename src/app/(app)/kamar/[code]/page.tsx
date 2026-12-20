@@ -1,3 +1,5 @@
+import { getT } from "@/lib/i18n";
+import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +16,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   if (!room) notFound();
 
   const supabase = await createClient();
+  const { t, lang } = await getT();
   const { data: settings } = await supabase
     .from("property_settings")
     .select("rate_single, rate_couple, room_size")
@@ -23,22 +26,22 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
     <div className="space-y-6">
       <div>
         <Link href="/kamar" className="text-sm font-medium text-emerald-700 hover:underline">
-          ← Semua kamar
+          ← {t("Semua kamar", "All rooms")}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl sm:text-4xl">Kamar {room.code}</h1>
+          <h1 className="text-3xl sm:text-4xl">{t("Kamar", "Room")} {room.code}</h1>
           <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_STYLE[room.status]}>
-            {STATUS_LABEL[room.status]}
+            {word(STATUS_LABEL[room.status], lang)}
           </span>
         </div>
-        <p className="mt-1 text-sm text-stone-500">Lantai {room.floor}</p>
+        <p className="mt-1 text-sm text-stone-500">{t("Lantai", "Floor")} {room.floor}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Info label="Ukuran" value={settings?.room_size ?? "—"} />
-        <Info label="Ranjang" value={room.has_couple_bed ? "Pasutri 200×160" : "Single"} />
-        <Info label="Sewa single" value={rupiah(settings?.rate_single)} />
-        <Info label="Sewa pasutri" value={rupiah(settings?.rate_couple)} />
+        <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
+        <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
+        <Info label={t("Sewa single", "Single rent")} value={rupiah(settings?.rate_single)} />
+        <Info label={t("Sewa pasutri", "Couple rent")} value={rupiah(settings?.rate_couple)} />
       </dl>
 
       <TenantPanel room={room} />

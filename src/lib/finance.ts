@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
+import type { Lang } from "@/lib/i18n-shared";
 
 // Cash basis: money counts on the day it came in or went out.
 // Deposits received are not income (they're owed back); only the part kept
@@ -62,7 +63,26 @@ type RepairRow = {
 };
 
 // Every money line between two dates (inclusive), oldest first.
-export async function ledger(supabase: SupabaseClient, from: string, to: string): Promise<LedgerLine[]> {
+const CATEGORY_EN: Record<string, string> = {
+  Sewa: "Rent",
+  "Biaya tamu": "Guest fee",
+  "Biaya lain": "Other fee",
+  "Potongan deposit": "Deposit kept",
+  "Listrik gedung": "Building electricity",
+  Internet: "Internet",
+  "Air PAM": "Water (PAM)",
+  "Gaji penjaga": "Caretaker's pay",
+  "Bill lainnya": "Other bill",
+  Bill: "Bill",
+  Perbaikan: "Repair",
+  "Penggantian barang": "Item replacement",
+  "Pembelian barang": "Item purchase",
+  "Area bersama": "Shared area",
+};
+
+// lang only changes the words on screen; the CSV export uses Indonesian.
+export async function ledger(supabase: SupabaseClient, from: string, to: string, lang: Lang = "id"): Promise<LedgerLine[]> {
+  const w = (id: string) => (lang === "en" ? CATEGORY_EN[id] ?? id : id);
   const [pay, kept, bills, repairs] = await Promise.all([
     supabase
       .from("payments")
@@ -94,8 +114,8 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string)
     lines.push({
       date: p.paid_on,
       side: "in",
-      category: p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : "Biaya lain",
-      description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice)}`,
+      category: w(p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : "Biaya lain"),
+      description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice, lang)}`,
       room: p.invoice.tenancy.room.code,
       amount: Number(p.amount),
     });
@@ -113,7 +133,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string)
     lines.push({
       date: t.deposit_returned_on,
       side: "in",
-      category: "Potongan deposit",
+      category: w("Potongan deposit"),
       description: `${t.tenant.full_name}${t.deposit_deduction_note ? `, ${t.deposit_deduction_note}` : ""}`,
       room: t.room.code,
       amount,
@@ -123,7 +143,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string)
     lines.push({
       date: b.paid_on!,
       side: "out",
-      category: BILL_LABEL[b.category] ?? "Bill",
+      category: w(BILL_LABEL[b.category] ?? "Bill"),
       description: b.description,
       room: null,
       amount: Number(b.amount ?? 0),
@@ -133,9 +153,9 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string)
     lines.push({
       date: r.event_date,
       side: "out",
-      category: r.event_type === "perbaikan" ? "Perbaikan" : r.event_type === "penggantian" ? "Penggantian barang" : "Pembelian barang",
+      category: w(r.event_type === "perbaikan" ? "Perbaikan" : r.event_type === "penggantian" ? "Penggantian barang" : "Pembelian barang"),
       description: `${r.item.type.name}${r.notes ? `, ${r.notes}` : ""}`,
-      room: r.item.room?.code ?? r.item.location_note ?? "Area bersama",
+      room: r.item.room?.code ?? r.item.location_note ?? w("Area bersama"),
       amount: Number(r.cost),
     });
   }

@@ -127,7 +127,7 @@ Per calendar month, counting money when it actually came in or went out:
 7. **Fasilitas & Inventaris** (built: 2026-12-20). Overview of what needs action and every room with its last check; a checklist page per room and for the shared area. Tap a condition to record a check, "Tandai semua sudah dicek" for a whole room, and a repair/replacement/purchase with date and cost (counted as an expense in the finance report). Owners add extra items. Condition changes only through events, so every change has history; dates can't be in the future (migration 0010). The dashboard shows a notice while anything needs repair.
 8. **Laporan Keuangan** (built: 2026-12-20). Year strip (income, expenses, net, deposits held), paired income/expense bars per month, a month's detail lines (money in, money out), a copyable WhatsApp summary, current arrears per bill, and deposits held per tenant (actually paid, following room moves). "Unduh CSV" gives the year's money lines (semicolon-separated for Indonesian Excel, formula-safe).
 9. **Daily email alerts.** Needs the domain and a Resend account.
-10. **English / Indonesian switch** (owner asked for it later). Interface text is Indonesian until then.
+10. **English / Indonesian switch** (built: 2026-12-20). ID/EN buttons in the header (and on the login page) set a cookie per browser; Indonesian is the default. Every page, form and error message follows it. Not translated on purpose: WhatsApp messages and recaps (the family group reads Indonesian), the CSV export, messages raised by the database, and names stored as data (facility types, bill names, tenant notes). Browser tab titles stay Indonesian.
 
 Slices 1–5 replace your current notebook and WhatsApp-group routine. Slices 6–9 add what you don't track yet.
 
