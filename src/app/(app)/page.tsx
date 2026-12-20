@@ -80,12 +80,18 @@ const MONTH = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric",
 // This month's income, arrears, and the bills that need action.
 async function MoneyPanel() {
   const supabase = await createClient();
-  // Make sure rent bills due in the next 7 days exist (idempotent).
-  await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
+  // Make sure rent bills due in the next 7 days and this month's building
+  // bills exist (both idempotent).
+  await Promise.all([
+    supabase.rpc("generate_due_invoices", { p_horizon_days: 7 }),
+    supabase.rpc("generate_monthly_bills"),
+  ]);
 
   const today = todayJakarta();
   const monthStart = today.slice(0, 8) + "01";
-  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }] = await Promise.all([
+  const weekAhead = new Date(today + "T00:00:00Z");
+  weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
+  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }] = await Promise.all([
     supabase
       .from("payments")
       .select("amount, invoice:invoices!inner(kind)")
@@ -94,7 +100,16 @@ async function MoneyPanel() {
       .lte("paid_on", today),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    supabase.from("expenses").select("amount").gte("paid_on", monthStart).lte("paid_on", today),
+    supabase
+      .from("expenses")
+      .select("id, description, amount, due_date")
+      .is("paid_on", null)
+      .not("due_date", "is", null)
+      .lte("due_date", weekAhead.toISOString().slice(0, 10))
+      .order("due_date"),
   ]);
+  const expenses = (spent ?? []).reduce((s, e) => s + Number(e.amount ?? 0), 0);
   if (paidErr || openErr) {
     return (
       <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -122,13 +137,18 @@ async function MoneyPanel() {
 
   return (
     <div className="space-y-6">
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Link href="/pembayaran?tab=riwayat" className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 hover:ring-emerald-400">
           <dt className="text-sm text-stone-600">Pemasukan {MONTH.format(new Date(monthStart + "T00:00:00Z"))}</dt>
           <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-emerald-800 sm:text-4xl">{rupiah(income)}</dd>
           <dd className="mt-1 text-sm text-stone-600">
             {deposits > 0 ? `Belum termasuk deposit masuk ${rupiah(deposits)} (dikembalikan saat keluar).` : "Sewa dan biaya lain yang sudah dicatat lunas."}
           </dd>
+        </Link>
+        <Link href="/bill" className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 hover:ring-emerald-400">
+          <dt className="text-sm text-stone-600">Bill gedung dibayar</dt>
+          <dd className="mt-1 font-display text-3xl font-bold tabular-nums text-stone-900 sm:text-4xl">{rupiah(expenses)}</dd>
+          <dd className="mt-1 text-sm text-stone-600">Sisa bulan ini {rupiah(income - expenses)} setelah bill.</dd>
         </Link>
         <Link
           href="/pembayaran"
@@ -143,6 +163,34 @@ async function MoneyPanel() {
       </dl>
 
       {late.length > 0 && <BillList title="Terlambat" rows={late} bank={bank} />}
+      {(billsDue ?? []).length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-lg">Bill gedung yang harus dibayar</h2>
+          <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+            {(billsDue ?? []).map((b) => {
+              const late = b.due_date! < today;
+              return (
+                <li key={b.id}>
+                  <Link href="/bill" className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-stone-50">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-stone-900">{b.description}</span>
+                      <span className="block text-sm text-stone-600">Jatuh tempo {formatDate(b.due_date)}</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + (late ? "bg-red-100 text-red-800" : "bg-stone-100 text-stone-700")}>
+                        {late ? "Terlambat" : "Belum bayar"}
+                      </span>
+                      <span className={"font-semibold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
+                        {b.amount == null ? "Isi nominal" : rupiah(Number(b.amount))}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <BillList
         title="Jatuh tempo 7 hari ke depan"
         rows={upcoming}

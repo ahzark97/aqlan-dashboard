@@ -123,7 +123,7 @@ Per calendar month, counting money when it actually came in or went out:
    - Room move, cancel booking, move-out with deposit refund.
 4. **Pembayaran Kos.** Invoices, Tandai lunas, history, WhatsApp buttons (built: 2026-12-20). Staff and owners record payments (partial allowed, DP shortcut on a booking's first bill, optional proof photo in the private bucket). Only owners void a payment, with a reason; payments can't be edited or deleted (database guards, migration 0007). Rent bills appear 7 days before they fall due.
 5. **Dashboard** (built: 2026-12-20). Occupancy, this month's income (rent and other charges; deposits shown apart), tunggakan (all Terlambat amounts), the Terlambat list with WA reminders, and bills due in the next 7 days. Building bills and repairs join the dashboard in Slices 6 and 7.
-6. **Bill Bulanan.**
+6. **Bill Bulanan** (built: 2026-12-20). Month view with previous months, fill in amount and due date, Catat lunas with date and optional receipt photo, one-off bills (staff and owners). Owners manage the standing bills (usual amount, due day, active) and can undo a lunas or delete a one-off. A paid bill can't be changed and dates can't be in the future (migration 0009). The dashboard shows bills paid this month, what's left after bills, and building bills due within 7 days or late.
 7. **Fasilitas & Inventaris.**
 8. **Laporan Keuangan.**
 9. **Daily email alerts.** Needs the domain and a Resend account.
