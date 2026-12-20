@@ -21,6 +21,8 @@ export default function DashboardPage() {
 
       <MoneyPanel />
 
+      <FacilityNotice />
+
       <OccupancyPanel />
     </div>
   );
@@ -214,5 +216,29 @@ async function MoneyPanel() {
         </Panel>
       </div>
     </div>
+  );
+}
+
+// Only shows when an item is broken or needs repair.
+async function FacilityNotice() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("facility_items")
+    .select("id, room:rooms(code)")
+    .neq("condition", "tersedia");
+  const list = (data ?? []) as unknown as { id: string; room: { code: string } | null }[];
+  if (!list.length) return null;
+  const places = [...new Set(list.map((i) => (i.room ? `kamar ${i.room.code}` : "area bersama")))];
+  return (
+    <Link
+      href="/fasilitas#issues"
+      className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200 hover:bg-stone-50"
+    >
+      <span>
+        <span className="block font-semibold text-stone-900">{list.length} barang perlu perbaikan atau diganti</span>
+        <span className="block text-sm text-stone-600">Di {places.slice(0, 4).join(", ")}{places.length > 4 ? ", dan lainnya" : ""}</span>
+      </span>
+      <span className="shrink-0 text-sm font-semibold text-emerald-800">Lihat fasilitas</span>
+    </Link>
   );
 }

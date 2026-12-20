@@ -1,0 +1,166 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { keepOnError } from "@/lib/submit";
+import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
+import { CONDITIONS, CONDITION_LABEL, CONDITION_TONE, type Condition } from "@/lib/facilities";
+import { addItem, checkAll, recordEvent, setCondition, type FacilityState } from "../actions";
+
+const initial: FacilityState = { error: null };
+const primary =
+  "min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-cream hover:bg-emerald-800 disabled:opacity-60";
+const quiet =
+  "min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
+
+// Tap a condition to record a check with that result.
+export function ConditionPicker({ code, itemId, current, name }: { code: string; itemId: string; current: Condition; name: string }) {
+  const [state, action, pending] = useActionState(setCondition.bind(null, code, itemId), initial);
+  const [chosen, setChosen] = useState<Condition | null>(null);
+  const shown = pending && chosen ? chosen : current;
+
+  function pick(c: Condition) {
+    setChosen(c);
+    const fd = new FormData();
+    fd.set("condition", c);
+    startTransition(() => action(fd));
+  }
+
+  return (
+    <div className="space-y-1">
+      <div role="radiogroup" aria-label={`Kondisi ${name}`} className="flex flex-wrap gap-1.5">
+        {CONDITIONS.map((c) => {
+          const on = shown === c;
+          return (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={pending}
+              onClick={() => (on ? undefined : pick(c))}
+              className={
+                "min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors disabled:opacity-70 " +
+                (on ? CONDITION_TONE[c].chip : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50")
+              }
+            >
+              {CONDITION_LABEL[c]}
+            </button>
+          );
+        })}
+      </div>
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+    </div>
+  );
+}
+
+// Repair / replacement / purchase with cost.
+export function EventForm({ code, itemId, today }: { code: string; itemId: string; today: string }) {
+  const [state, action, pending] = useActionState(recordEvent.bind(null, code, itemId), initial);
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState<FacilityState | null>(null);
+  const p = `ev-${itemId.slice(0, 8)}`;
+  const closed = Boolean(state.ok) && state !== opened;
+
+  if (!open || closed) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet}>
+          Catat perbaikan / ganti
+        </button>
+        {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Jenis" htmlFor={`${p}-type`} error={errorFor(state, `${p}-type`)}>
+          <select id={`${p}-type`} name="event_type" defaultValue="perbaikan" className={inputClass}>
+            <option value="perbaikan">Perbaikan</option>
+            <option value="penggantian">Penggantian (barang baru)</option>
+            <option value="pembelian">Pembelian pertama</option>
+          </select>
+        </Field>
+        <Field label="Tanggal" htmlFor={`${p}-date`} error={errorFor(state, `${p}-date`)}>
+          <DateInput id={`${p}-date`} name="event_date" required max={today} defaultValue={today} invalid={invalidProps(state, `${p}-date`)} />
+        </Field>
+        <Field label="Biaya (boleh 0)" htmlFor={`${p}-cost`} error={errorFor(state, `${p}-cost`)}>
+          <MoneyInput id={`${p}-cost`} name="cost" required={false} placeholder="0" invalid={invalidProps(state, `${p}-cost`)} />
+        </Field>
+        <Field label="Kondisi setelahnya" htmlFor={`${p}-after`}>
+          <select id={`${p}-after`} name="condition_after" defaultValue="tersedia" className={inputClass}>
+            {CONDITIONS.map((c) => (
+              <option key={c} value={c}>{CONDITION_LABEL[c]}</option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <Field label="Catatan (opsional)" htmlFor={`${p}-notes`}>
+        <input id={`${p}-notes`} name="notes" maxLength={200} placeholder="mis. isi freon, ganti kran" className={inputClass} />
+      </Field>
+      <p className="text-xs text-stone-600">Biaya masuk ke pengeluaran di Laporan Keuangan. Jangan dicatat lagi di Bill Bulanan.</p>
+      <FormError state={state} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Simpan"}</button>
+        <button type="button" onClick={() => setOpen(false)} className={quiet}>Batal</button>
+      </div>
+    </form>
+  );
+}
+
+export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] }) {
+  const [state, action, pending] = useActionState(checkAll.bind(null, code, itemIds), initial);
+  return (
+    <div className="space-y-1">
+      <button type="button" disabled={pending} onClick={() => startTransition(() => action())} className={primary}>
+        {pending ? "Menyimpan…" : "Tandai semua sudah dicek"}
+      </button>
+      {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+    </div>
+  );
+}
+
+export function AddItem({ code, types, shared }: { code: string; types: { id: string; name: string }[]; shared: boolean }) {
+  const [state, action, pending] = useActionState(addItem.bind(null, code), initial);
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState<FacilityState | null>(null);
+  const closed = Boolean(state.ok) && state !== opened;
+  if (!open || closed) {
+    return (
+      <div className="space-y-1">
+        {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+        <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet + " text-emerald-800"}>
+          + Tambah barang
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Jenis barang" htmlFor="add-type" error={errorFor(state, "add-type")}>
+          <select id="add-type" name="type_id" required defaultValue="" className={inputClass}>
+            <option value="" disabled>Pilih…</option>
+            {types.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </Field>
+        {shared && (
+          <Field label="Lokasi" htmlFor="add-location" error={errorFor(state, "add-location")}>
+            <input id="add-location" name="location" required maxLength={80} className={inputClass} {...invalidProps(state, "add-location")} />
+          </Field>
+        )}
+        <Field label="Catatan (opsional)" htmlFor="add-notes">
+          <input id="add-notes" name="notes" maxLength={200} className={inputClass} />
+        </Field>
+      </div>
+      <FormError state={state} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={primary}>{pending ? "Menyimpan…" : "Tambah"}</button>
+        <button type="button" onClick={() => setOpen(false)} className={quiet}>Batal</button>
+      </div>
+    </form>
+  );
+}
