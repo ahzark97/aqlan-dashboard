@@ -269,7 +269,7 @@ export function DemoScreens() {
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
                   ["ac", t("AC 3/4 PK", "AC 3/4 HP"), t("Servis 14 Jan", "Service 14 Jan"), "bg-gold-50 text-gold-700 ring-gold-100"],
-                  ["shower", "Shower", t("Perlu perbaikan", "Needs repair"), "bg-red-50 text-red-700 ring-red-100"],
+                  ["shower", "Shower", t("Perbaikan", "Repair"), "bg-red-50 text-red-700 ring-red-100"],
                   ["kasur-rebonit", t("Kasur 200 x 120", "Mattress 200 x 120"), t("Baik", "Good"), "bg-emerald-50 text-emerald-700 ring-emerald-100"],
                   ["meteran-listrik-token", t("Meteran token", "Power meter"), t("No. 45012… · salin", "No. 45012… · copy"), "bg-stone-100 text-stone-700 ring-stone-200"],
                   ["lemari", t("Lemari + safe", "Wardrobe + safe"), t("Baik", "Good"), "bg-emerald-50 text-emerald-700 ring-emerald-100"],

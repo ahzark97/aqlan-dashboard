@@ -13,6 +13,8 @@ import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoi
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { DesktopTitle } from "@/components/desktop-title";
+import { purgeDueDocuments } from "@/lib/doc-purge";
+import { ShieldCheck } from "lucide-react";
 import { Greeting } from "./greeting";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
@@ -44,6 +46,12 @@ export default async function DashboardPage() {
       {owner ? <MoneyPanel /> : <MoneyBlurred />}
 
       <Shortcuts owner={owner} />
+
+      {owner && (
+        <Suspense fallback={null}>
+          <IdPhotoNotice />
+        </Suspense>
+      )}
 
       <FacilityNotice />
 
@@ -341,6 +349,46 @@ async function Shortcuts({ owner }: { owner: boolean }) {
                 <span className="mt-0.5 block text-xs leading-snug text-stone-600">{l.note}</span>
               </span>
             </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Owner only: ID photos are deleted 3 months after move-out. Deletes any
+// that are due, then says what goes within a week and what just went.
+async function IdPhotoNotice() {
+  const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
+  const { soon, done } = await purgeDueDocuments(supabase);
+  if (!soon.length && !done.length) return null;
+  return (
+    <section aria-labelledby="id-photos" className="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 id="id-photos" className="flex items-center gap-2 text-base font-semibold">
+        <ShieldCheck className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+        {t("Foto KTP penghuni lama", "Former tenants' ID photos")}
+      </h2>
+      <p className="mt-1 text-sm text-stone-600">
+        {t(
+          "Dihapus otomatis 3 bulan setelah penghuni keluar. Nama dan riwayat pembayaran tetap disimpan.",
+          "Deleted automatically 3 months after a tenant moves out. Names and payment history are kept.",
+        )}
+      </p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {soon.map((s) => (
+          <li key={s.tenant_id} className="rounded-lg bg-gold-50 px-3 py-2 text-stone-800 ring-1 ring-gold-200">
+            {t(
+              `${s.tenant_name} (kamar ${s.room_code ?? "-"}): ${s.files} foto akan dihapus ${formatDate(s.purge_on, lang)}. Unduh dulu jika masih perlu.`,
+              `${s.tenant_name} (room ${s.room_code ?? "-"}): ${s.files} photo${s.files === 1 ? "" : "s"} will be deleted on ${formatDate(s.purge_on, lang)}. Download them first if you still need them.`,
+            )}
+          </li>
+        ))}
+        {done.map((d, i) => (
+          <li key={i} className="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">
+            {t(
+              `${d.tenant_name} (kamar ${d.room_code ?? "-"}): ${d.files} foto sudah dihapus ${formatDate(d.purged_at.slice(0, 10), lang)}.`,
+              `${d.tenant_name} (room ${d.room_code ?? "-"}): ${d.files} photo${d.files === 1 ? "" : "s"} deleted on ${formatDate(d.purged_at.slice(0, 10), lang)}.`,
+            )}
           </li>
         ))}
       </ul>

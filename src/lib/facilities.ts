@@ -6,8 +6,8 @@ export const CONDITIONS: Condition[] = ["tersedia", "perlu_perbaikan", "perlu_pe
 
 export const CONDITION_LABEL: Record<Condition, string> = {
   tersedia: "Baik",
-  perlu_perbaikan: "Perlu perbaikan",
-  perlu_penggantian: "Perlu diganti",
+  perlu_perbaikan: "Perbaikan",
+  perlu_penggantian: "Diganti",
   rusak: "Rusak",
 };
 
@@ -30,8 +30,8 @@ export const SHARED_CODE = "bersama";
 
 const CONDITION_EN: Record<Condition, string> = {
   tersedia: "Good",
-  perlu_perbaikan: "Needs repair",
-  perlu_penggantian: "Needs replacing",
+  perlu_perbaikan: "Repair",
+  perlu_penggantian: "Replace",
   rusak: "Broken",
 };
 const EVENT_EN: Record<EventType, string> = {

@@ -22,6 +22,7 @@ export type Digest = {
     days_late: number;
   }[];
   bills: { description: string; amount: number | null; due_date: string }[];
+  docs?: { tenant: string; room: string | null; files: number; purge_on: string }[];
 };
 
 const KIND: Record<string, string> = { rent: "Sewa", deposit: "Deposit", guest_fee: "Biaya tamu", other: "Lainnya" };
@@ -38,11 +39,12 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string } = {}) {
   const rentTotal = d.rent.reduce((s, r) => s + Number(r.remaining), 0);
-  const count = d.rent.length + d.bills.length;
+  const docs = d.docs ?? [];
+  const count = d.rent.length + d.bills.length + docs.length;
   const subject =
     (opts.test ? "[Tes] " : "") +
     (count
-      ? `${d.kos}: ${d.rent.length} tunggakan sewa${d.bills.length ? `, ${d.bills.length} bill telat` : ""}`
+      ? `${d.kos}: ${d.rent.length} tunggakan sewa${d.bills.length ? `, ${d.bills.length} bill telat` : ""}${docs.length ? `, foto KTP ${docs.length} penghuni lama akan dihapus` : ""}`
       : `${d.kos}: tidak ada yang telat hari ini`);
 
   const rentLines = d.rent.map(
@@ -57,6 +59,9 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
     d.rent.length ? `Sewa telat lebih dari ${d.grace} hari (total ${rupiah(rentTotal)}):` : "Tidak ada sewa yang telat.",
     ...rentLines,
     ...(d.bills.length ? ["", "Bill gedung lewat jatuh tempo:", ...billLines] : []),
+    ...(docs.length
+      ? ["", "Foto KTP penghuni lama yang akan dihapus (3 bulan setelah keluar):", ...docs.map((x) => `- Kamar ${x.room ?? "-"} · ${x.tenant}: ${x.files} foto, ${formatDate(x.purge_on)}`)]
+      : []),
     "",
     opts.appUrl ? `Buka Kozin: ${opts.appUrl}/pembayaran` : "Buka Kozin untuk mengirim pengingat WhatsApp.",
   ].join("\n");
@@ -95,6 +100,17 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
           b.amount == null ? "belum diisi" : esc(rupiah(Number(b.amount))),
         ]),
       )
+      .join("")}</table>
+  </div>`
+      : ""
+  }
+  ${
+    docs.length
+      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:15px">Foto KTP penghuni lama akan dihapus</h2>
+    <p style="margin:0 0 8px;font-size:13px;color:#57534e">Otomatis 3 bulan setelah keluar, saat pemilik membuka Kozin. Unduh dulu jika masih perlu.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">${docs
+      .map((x) => row([`<b>${esc(x.room ?? "-")}</b>`, `${esc(x.tenant)}<br><span style="color:#78716c;font-size:12px">${x.files} foto</span>`, esc(formatDate(x.purge_on))]))
       .join("")}</table>
   </div>`
       : ""

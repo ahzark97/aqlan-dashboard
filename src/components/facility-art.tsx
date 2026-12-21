@@ -220,6 +220,8 @@ const PHOTO: Record<string, string> = {
   "Alat kebersihan": "alat-kebersihan",
   Sofa: "sofa",
   "Rak sepatu": "rak-sepatu",
+  "Kunci pintu": "kunci-pintu",
+  "Kunci safe": "kunci-safe",
 };
 
 export function facilityPhoto(name: string): string | null {
