@@ -33,7 +33,6 @@ const ROOMS: DemoRoom[] = [
   { code: "1-3", floor: 1, status: "keluarga" },
 ];
 
-const TALLEST = ROOMS.find((r) => r.code === "2-1")!;
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
 export function DemoHouse() {
@@ -49,9 +48,9 @@ export function DemoHouse() {
     keluarga: t("Keluarga", "Family"),
   };
 
-  // The tapped room, like the room page in the app. Drawn once more, hidden,
-  // in its tallest state (couple, reminder sent) in the same grid cell, so
-  // the card keeps one height whichever room is tapped.
+  // The tapped room, like the room page in the app. Every room is also drawn
+  // hidden (reminder sent) in the same grid cell, so the card always has the
+  // tallest room's height and never jumps when another room is tapped.
   const card = (r: DemoRoom, done: boolean) => (
     <div className="h-full rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
       <div className="flex items-center justify-between gap-3">
@@ -88,26 +87,108 @@ export function DemoHouse() {
               </button>
             )}
           </div>
-          {done && (
+          {r.status === "dipesan" && (
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+              {[
+                [t("DP", "Down payment"), "Rp600.000", t("diterima 14 Des", "received 14 Dec"), "text-emerald-700"],
+                [t("Deposit", "Deposit"), "Rp500.000", t("dibayar saat masuk", "due at move-in"), "text-gold-700"],
+                [t("Sisa bulan pertama", "Rest of first month"), "Rp1.200.000", t("jatuh tempo 1 Feb", "due 1 Feb"), "text-stone-600"],
+                [t("Kunci", "Keys"), t("Pintu + safe", "Door + safe"), t("diserahkan saat masuk", "handed over at move-in"), "text-stone-600"],
+              ].map(([k, v, note, tone]) => (
+                <div key={k} className="rounded-lg bg-stone-50 p-2 ring-1 ring-stone-100">
+                  <dt className="text-xs text-stone-500">{k}</dt>
+                  <dd className="font-semibold tabular-nums">{v}</dd>
+                  <dd className={"text-xs font-semibold " + tone}>{note}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {r.status === "terisi" && (
+            <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+              {[
+                r.couple ? t("Buku nikah + KTP suami", "Marriage book + husband's KTP") : t("KTP tersimpan", "KTP on file"),
+                t("Deposit Rp500.000", "Deposit Rp500,000"),
+                t("Kunci pintu + safe", "Door + safe keys"),
+              ].map((x) => (
+                <li key={x} className="rounded-full bg-stone-100 px-2.5 py-1 text-stone-700">
+                  {x}
+                </li>
+              ))}
+            </ul>
+          )}
+          {r.status === "terisi" && (
             <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
-              <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm">
+              <p className="mb-1.5 text-xs font-semibold text-stone-600">
+                {done ? t("Terkirim lewat WhatsApp", "Sent on WhatsApp") : t("Draf pesan, siap dikirim", "Draft message, ready to send")}
+              </p>
+              <p
+                className={
+                  "ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm transition-opacity " +
+                  (done ? "" : "opacity-60")
+                }
+              >
                 {t(
                   `Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar ${rp(r.rent!)}, jatuh tempo ${r.due}. Terima kasih 🙏`,
                   `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of ${rp(r.rent!)}, due ${r.due}. Thank you 🙏`,
                 )}
-                <span className="mt-0.5 block text-right text-xs opacity-60">✓✓</span>
+                <span className="mt-0.5 block text-right text-xs opacity-60">{done ? "✓✓" : "…"}</span>
               </p>
             </div>
           )}
         </>
       ) : (
-        <p className="mt-1 text-sm text-stone-600">
-          {r.status === "kosong"
-            ? t("Siap disewakan. Satu ketukan untuk tambah penghuni.", "Ready to rent. One tap to add a tenant.")
-            : r.status === "perbaikan"
-              ? t("AC sedang diservis. Tercatat di Fasilitas.", "The AC is being serviced. Logged in Facilities.")
-              : t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}
-        </p>
+        <div className="mt-1 text-sm text-stone-600">
+          {r.status === "kosong" ? (
+            <>
+              <p>{t("Siap disewakan. Tambah penghuni langsung dari sini:", "Ready to rent. Add a tenant right from here:")}</p>
+              <div aria-hidden="true" className="mt-3 space-y-2">
+                {[
+                  [t("Nama penghuni", "Tenant name"), t("Contoh: Intan", "e.g. Intan")],
+                  [t("Mulai sewa", "Starts"), "1 Jan 2027"],
+                  [t("Sewa / DP / deposit", "Rent / down payment / deposit"), "Rp1.800.000 · Rp600.000 · Rp500.000"],
+                ].map(([k, v]) => (
+                  <div key={k} className="rounded-lg px-3 py-1.5 ring-1 ring-stone-200">
+                    <span className="block text-xs text-stone-500">{k}</span>
+                    <span className="text-stone-400">{v}</span>
+                  </div>
+                ))}
+                <span className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 font-semibold text-cream">{t("+ Tambah penghuni", "+ Add tenant")}</span>
+              </div>
+            </>
+          ) : r.status === "perbaikan" ? (
+            <>
+              <p>{t("Sedang diperbaiki, tidak ditawarkan dulu.", "Under repair, not offered for now.")}</p>
+              <ul className="mt-3 space-y-2">
+                {[
+                  [t("Shower bocor", "Leaking shower"), t("Dilaporkan petugas kebersihan, 20 Des", "Reported by the cleaner, 20 Dec"), "bg-red-50 text-red-700"],
+                  [t("Tukang dijadwalkan", "Plumber booked"), t("23 Des · perkiraan Rp150.000", "23 Dec · about Rp150,000"), "bg-gold-50 text-gold-700"],
+                  [t("Biaya masuk laporan", "Cost goes to the report"), t("Tercatat di Fasilitas dan Laporan", "Logged in Facilities and the report"), "bg-stone-100 text-stone-700"],
+                ].map(([k, v, tone]) => (
+                  <li key={k} className={"rounded-lg px-3 py-2 " + tone}>
+                    <span className="block font-semibold">{k}</span>
+                    <span className="text-xs">{v}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p>{t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}</p>
+              <ul className="mt-3 space-y-2">
+                {[
+                  t("Tidak dibuatkan tagihan sewa.", "No rent bills are made."),
+                  t("Tidak dihitung di tingkat hunian.", "Not counted in occupancy."),
+                  t("Fasilitas dan kunci tetap tercatat.", "Facilities and keys are still tracked."),
+                  t("Bisa dibuka untuk disewakan lagi kapan saja.", "Can be opened for rent again at any time."),
+                ].map((x) => (
+                  <li key={x} className="rounded-lg bg-stone-50 px-3 py-2 ring-1 ring-stone-100">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       )}
     </div>
   );
@@ -162,9 +243,11 @@ export function DemoHouse() {
       </div>
 
       <div className="mt-4 grid">
-        <div aria-hidden="true" className="invisible [grid-area:1/1]">
-          {card(TALLEST, true)}
-        </div>
+        {ROOMS.map((r) => (
+          <div key={r.code} aria-hidden="true" className="invisible [grid-area:1/1]">
+            {card(r, true)}
+          </div>
+        ))}
         <div aria-live="polite" className="[grid-area:1/1]">
           {card(room, sent)}
         </div>
@@ -220,10 +303,10 @@ export function DemoScreens() {
               <p className="font-display text-xl font-extrabold">Dashboard</p>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  [t("Kamar terisi", "Occupied"), "8/11"],
-                  [t("Pemasukan Des", "Dec income"), "Rp14,6 jt"],
-                  [t("Bill gedung", "Building bills"), "Rp2,1 jt"],
-                  [t("Tunggakan", "Arrears"), "Rp2,2 jt"],
+                  [t("Kamar terisi", "Occupied"), "6/10"],
+                  [t("Pemasukan Des", "Dec income"), "Rp9,9 jt"],
+                  [t("Bill gedung", "Building bills"), "Rp3,7 jt"],
+                  [t("Tunggakan", "Arrears"), "Rp2,5 jt"],
                 ].map(([k, v], i) => (
                   <div key={k} className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-100">
                     <dt className="text-xs text-stone-500">{k}</dt>
@@ -234,17 +317,53 @@ export function DemoScreens() {
               <div className="rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
                 {t("Perlu ditagih: Sari & Budi, kamar 2-1, telat 2 hari.", "To collect: Sari & Budi, room 2-1, 2 days late.")}
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl p-3 ring-1 ring-stone-100">
+                  <p className="text-sm font-semibold">{t("Jatuh tempo minggu ini", "Due this week")}</p>
+                  <ul className="mt-2 space-y-2 text-sm">
+                    {[
+                      ["2-1", "Sari & Budi", t("3 Jan · telat", "3 Jan · late"), "text-red-700"],
+                      ["3-1", "Rina", "5 Jan", "text-stone-600"],
+                      ["2-4", "Ayu", "8 Jan", "text-stone-600"],
+                    ].map(([code, name, when, tone]) => (
+                      <li key={code} className="flex items-center justify-between gap-2">
+                        <span>
+                          <span className="font-semibold">{code}</span> · {name}
+                        </span>
+                        <span className={"shrink-0 font-semibold " + tone}>{when}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-xl p-3 ring-1 ring-stone-100">
+                  <p className="text-sm font-semibold">{t("Kabar terbaru", "Latest")}</p>
+                  <ul className="mt-2 space-y-2 text-sm text-stone-700">
+                    <li>{t("Nadia booking kamar 3-4, DP Rp600.000 diterima.", "Nadia booked room 3-4, Rp600,000 down payment received.")}</li>
+                    <li>{t("Tamu Dewi (2-2), 2 malam, dibayar di muka.", "Dewi's guest (2-2), 2 nights, paid upfront.")}</li>
+                    <li>{t("Shower kamar 2-3 dicatat perlu perbaikan.", "Room 2-3 shower logged for repair.")}</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "pay" ? "" : "invisible")} aria-hidden={tab !== "pay"}>
-            <ul className="divide-y divide-stone-100">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-display text-xl font-extrabold">{t("Pembayaran Desember", "December payments")}</p>
+              <p className="text-sm text-stone-500">
+                {t("Diterima", "Received")} <span className="font-semibold text-emerald-700">Rp9,9 jt</span> · {t("belum", "open")}{" "}
+                <span className="font-semibold text-red-700">Rp2,5 jt</span>
+              </p>
+            </div>
+            <ul className="mt-2 divide-y divide-stone-100">
               {[
-                ["2-1", "Sari & Budi", "Rp2.200.000", t("Terlambat 2 hari", "2 days late"), "text-red-700"],
-                ["1-1", "Putri", "Rp1.800.000", t("Lunas 2 Des", "Paid 2 Dec"), "text-emerald-700"],
-                ["3-1", "Rina", "Rp1.800.000", t("Jatuh tempo 5 Jan", "Due 5 Jan"), "text-stone-600"],
+                ["2-1", "Sari & Budi", "Rp2.200.000", t("Terlambat 2 hari · kirim pengingat WA", "2 days late · send WhatsApp reminder"), "text-red-700"],
                 ["2-4", "Ayu", "Rp1.800.000", t("Kurang Rp300.000", "Rp300,000 short"), "text-gold-700"],
+                ["3-4", "Nadia", "Rp600.000", t("DP booking diterima · masuk 1 Feb", "Booking down payment received · moves in 1 Feb"), "text-emerald-700"],
+                ["2-2", "Dewi", "Rp100.000", t("Tamu 2 malam · dibayar sebelum menginap", "Guest, 2 nights · paid before the stay"), "text-emerald-700"],
+                ["1-1", "Putri", "Rp1.800.000", t("Lunas 2 Des", "Paid 2 Dec"), "text-emerald-700"],
+                ["3-2", "Laras", "Rp500.000", t("Deposit disimpan · dikembalikan saat keluar", "Deposit held · returned at move-out"), "text-stone-600"],
               ].map(([code, name, amount, status, tone]) => (
-                <li key={code} className="flex items-center gap-3 py-3">
+                <li key={code + amount} className="flex items-center gap-3 py-2.5">
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-sm font-extrabold text-emerald-800">{code}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{name}</p>
@@ -256,9 +375,17 @@ export function DemoScreens() {
             </ul>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "bill" ? "" : "invisible")} aria-hidden={tab !== "bill"}>
-            <ul className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-display text-xl font-extrabold">{t("Bill Desember", "December bills")}</p>
+              <p className="text-sm text-stone-500">
+                {t("Total", "Total")} <span className="font-semibold text-stone-800">Rp3.745.000</span>
+              </p>
+            </div>
+            <ul className="mt-3 space-y-2">
               {[
+                ["gaji_penjaga", t("Gaji penjaga", "Caretaker's pay"), "Rp1.500.000", t("Lunas · tiap tanggal 1", "Paid · every 1st")],
                 ["listrik_gedung", t("Listrik gedung", "Building power"), "Rp1.250.000", t("Lunas", "Paid")],
+                ["lainnya", t("Servis AC, 4 unit", "AC service, 4 units"), "Rp400.000", t("Lunas · berikutnya Apr", "Paid · next in Apr")],
                 ["internet", "Internet", "Rp385.000", t("3 hari lagi", "In 3 days")],
                 ["air_pam", t("Air PAM", "Water"), "Rp210.000", t("Lunas", "Paid")],
                 ["layanan_online", t("Domain website", "Website domain"), "Rp180.000", t("Tahunan · Maret", "Yearly · March")],
