@@ -78,7 +78,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section aria-labelledby={id} className="space-y-2">
+    <section id={id ? `${id}-section` : undefined} aria-labelledby={id} className="jump-target scroll-mt-6 space-y-2">
       <div className="flex flex-wrap items-end justify-between gap-2 px-1">
         <h2 id={id} className="text-lg">
           {title}
@@ -116,7 +116,7 @@ export function StatusText({ label, daysLate, lang = "id" }: { label: string; da
 }
 
 export const buttonPrimary =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover";
 export const buttonQuiet =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
 

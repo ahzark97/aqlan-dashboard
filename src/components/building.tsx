@@ -27,38 +27,62 @@ export const STATUS_TEXT: Record<RoomStatus, string> = {
 export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang }) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
+  const ground = floors[floors.length - 1];
+  const cols = Math.max(5, ...floors.map((f) => rooms.filter((r) => r.floor === f).length));
 
   return (
-    <div className={"relative " + (large ? "pt-7" : "pt-5")}>
-      {/* roof line, echoing the logo */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 10"
-        preserveAspectRatio="none"
-        className={"absolute inset-x-0 top-0 w-full text-gold-500 " + (large ? "h-8" : "h-6")}
-      >
-        <path
-          d="M1.5 9 L50 1.5 L98.5 9"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-          style={{ strokeWidth: large ? 5 : 4 }}
+    <div className="relative">
+      {/* Pitched roof with tile lines and a round attic window. It overhangs
+          the walls a little, like a real eave. */}
+      <div className={"relative -mx-1.5 sm:-mx-2.5 " + (large ? "h-12 sm:h-20 lg:h-24" : "h-9")}>
+        <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <defs>
+            <clipPath id={`roof-${size}`}>
+              <polygon points="0,40 100,1 200,40" />
+            </clipPath>
+          </defs>
+          <polygon points="0,40 100,1 200,40" className="fill-gold-600" />
+          <g clipPath={`url(#roof-${size})`} className="stroke-gold-700/40" strokeWidth="1" vectorEffect="non-scaling-stroke">
+            {[10, 18, 26, 34].map((y) => (
+              <line key={y} x1="0" x2="200" y1={y} y2={y} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
+          <polyline
+            points="0,40 100,1 200,40"
+            fill="none"
+            className="stroke-gold-400"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          aria-hidden="true"
+          className={
+            "absolute left-1/2 -translate-x-1/2 rounded-full bg-cream ring-gold-700/50 " +
+            (large ? "bottom-1.5 h-5 w-5 ring-4 sm:bottom-2 sm:h-7 sm:w-7" : "bottom-1 h-3.5 w-3.5 ring-2")
+          }
         />
-      </svg>
+      </div>
 
-      <div className={"rounded-2xl bg-chrome-deep " + (large ? "p-3 sm:p-4" : "p-2.5")}>
-        <ol className={large ? "space-y-3" : "space-y-2"}>
-          {floors.map((floor) => {
+      {/* Walls: one storey per floor, floor 3 at the top. */}
+      <div className={"bg-chrome-deep " + (large ? "px-2 pt-2.5 sm:px-4 sm:pt-4" : "px-2 pt-2")}>
+        <ol>
+          {floors.map((floor, i) => {
             const onFloor = rooms.filter((r) => r.floor === floor);
+            const spare = cols - onFloor.length;
             return (
-              <li key={floor} className="flex items-stretch gap-1.5 sm:gap-3">
+              <li
+                key={floor}
+                className={
+                  "flex items-stretch gap-1.5 sm:gap-3 " +
+                  (i > 0 ? "border-t-4 border-black/25 " + (large ? "mt-2.5 pt-2.5 sm:mt-4 sm:pt-4" : "mt-2 pt-2") : "")
+                }
+              >
                 <span
                   className={
                     "flex shrink-0 items-center justify-center font-display font-semibold text-chrome-ink " +
-                    (large ? "w-5 text-xs sm:w-9 sm:text-sm" : "w-5 text-[11px]")
+                    (large ? "w-5 text-xs sm:w-9 sm:text-sm" : "w-5 text-xs")
                   }
                   title={lang === "en" ? `Floor ${floor}` : `Lantai ${floor}`}
                 >
@@ -67,20 +91,63 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
                 </span>
                 <ul
                   className={"grid flex-1 " + (large ? "gap-1.5 sm:gap-2" : "gap-1.5 sm:gap-2")}
-                  style={{ gridTemplateColumns: `repeat(5, minmax(0, 1fr))` }}
+                  style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                 >
                   {onFloor.map((room) =>
                     large ? <BigTile key={room.id} room={room} lang={lang} /> : <SmallTile key={room.id} room={room} lang={lang} />,
+                  )}
+                  {Array.from({ length: spare }, (_, k) =>
+                    floor === ground && k === 0 ? (
+                      <FrontDoor key="door" large={large} lang={lang} />
+                    ) : (
+                      <WallWindow key={`w${k}`} large={large} />
+                    ),
                   )}
                 </ul>
               </li>
             );
           })}
         </ol>
-        {/* ground */}
-        <div className={"rounded-full bg-black/30 " + (large ? "mt-3 h-1.5" : "mt-2 h-1")} />
       </div>
+
+      {/* Ground: a strip of grass the house stands on. */}
+      <div aria-hidden="true" className={"-mx-1.5 rounded-b-xl bg-[#3d7350] sm:-mx-2.5 " + (large ? "h-3 sm:h-4" : "h-2")} />
     </div>
+  );
+}
+
+// The main entrance, in the spare spot on the ground floor.
+function FrontDoor({ large, lang }: { large: boolean; lang: Lang }) {
+  return (
+    <li aria-hidden="true" className="flex flex-col items-center justify-end">
+      <span
+        className={
+          "relative block w-[62%] rounded-t-full bg-gold-600 ring-2 ring-gold-400/70 " +
+          (large ? "h-full min-h-14 sm:min-h-24" : "h-9 sm:h-10")
+        }
+        title={lang === "en" ? "Entrance" : "Pintu masuk"}
+      >
+        <span className="absolute right-[18%] top-1/2 h-1.5 w-1.5 rounded-full bg-cream" />
+      </span>
+      <span className="block h-1 w-[86%] rounded-sm bg-stone-300/70" />
+    </li>
+  );
+}
+
+// A plain window where a floor has no room in that spot.
+function WallWindow({ large }: { large: boolean }) {
+  return (
+    <li aria-hidden="true" className="flex items-center justify-center">
+      <span
+        className={
+          "grid w-[55%] grid-cols-2 gap-0.5 rounded-md bg-black/25 p-0.5 " + (large ? "aspect-square max-w-12" : "aspect-square max-w-5")
+        }
+      >
+        {[0, 1, 2, 3].map((n) => (
+          <span key={n} className="rounded-[2px] bg-chrome-ink/15" />
+        ))}
+      </span>
+    </li>
   );
 }
 
@@ -102,12 +169,12 @@ function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
         </span>
         <span className="sr-only">, </span>
         <span className="mt-2 block max-sm:sr-only">
-          <span className="block truncate text-[11px] font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
+          <span className="block truncate text-xs font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
           {room.tenant_name && room.status === "terisi" && (
-            <span className="block truncate text-[11px] opacity-80 sm:text-xs">{room.tenant_name}</span>
+            <span className="block truncate text-xs opacity-80 sm:text-xs">{room.tenant_name}</span>
           )}
           {room.status === "dipesan" && room.next_booking_start && (
-            <span className="block truncate text-[11px] sm:text-xs">{lang === "en" ? "Moves in" : "Masuk"} {shortDate(room.next_booking_start, lang)}</span>
+            <span className="block truncate text-xs sm:text-xs">{lang === "en" ? "Moves in" : "Masuk"} {shortDate(room.next_booking_start, lang)}</span>
           )}
           {room.status === "kosong" && (
             <span className="hidden truncate text-xs font-semibold text-emerald-700 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">

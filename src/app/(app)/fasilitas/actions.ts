@@ -158,3 +158,34 @@ export async function saveMeterNumber(code: string, _prev: FacilityState, formDa
   if (error || !data?.length) return { error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
   return done(code, t("Nomor meter tersimpan.", "Meter number saved."));
 }
+
+// Owner only: a building meter's number (meters that serve no single room).
+export async function saveBuildingMeter(meterId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
+  if (!UUID.test(meterId)) return { error: t("Meter tidak dikenal.", "Unknown meter.") };
+  const raw = String(formData.get("meter") ?? "").replace(/[\s.-]/g, "");
+  if (raw && !/^[0-9]{6,20}$/.test(raw)) {
+    return { error: t("Nomor meter hanya angka (6–20 digit).", "The meter number must be 6–20 digits."), field: "meter" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("building_meters").update({ meter_no: raw || null }).eq("id", meterId).select("id");
+  if (error || !data?.length) return { error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  revalidatePath("/fasilitas");
+  return { error: null, ok: t("Nomor meter tersimpan.", "Meter number saved.") };
+}
+
+// How many of an item a room has (e.g. two pillows). Staff may change it.
+export async function setQuantity(code: string, itemId: string, quantity: number): Promise<FacilityState> {
+  const { t } = await getT();
+  await requireActiveUser();
+  if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+    return { error: t("Jumlah harus 1 sampai 50.", "The quantity must be 1 to 50.") };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("facility_items").update({ quantity }).eq("id", itemId).select("id");
+  if (error || !data?.length) return { error: await friendlyError(error?.message ?? "", t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  return done(code, t("Jumlah tersimpan.", "Quantity saved."));
+}

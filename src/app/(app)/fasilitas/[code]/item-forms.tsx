@@ -5,7 +5,8 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
-import { addItem, checkAll, recordEvent, saveMeterNumber, savePhoto, setCondition, type FacilityState } from "../actions";
+import { addItem, checkAll, recordEvent, saveBuildingMeter, saveMeterNumber, savePhoto, setCondition, setQuantity, type FacilityState } from "../actions";
+import { Minus, Pencil, Plus } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 
@@ -267,8 +268,24 @@ export function ItemPhoto({
 
 // The room's prepaid electricity meter number, to top up tokens (e.g. in
 // Shopee) when the meter starts beeping. Owners can edit it.
-export function MeterNumber({ code, number, canEdit }: { code: string; number: string | null; canEdit: boolean }) {
-  const [state, action, pending] = useActionState(saveMeterNumber.bind(null, code), initial);
+export function MeterNumber({
+  code,
+  number,
+  canEdit,
+  buildingMeterId,
+  label,
+}: {
+  code: string;
+  number: string | null;
+  canEdit: boolean;
+  // Set for a building meter (no room); label replaces the default caption.
+  buildingMeterId?: string;
+  label?: string;
+}) {
+  const [state, action, pending] = useActionState(
+    buildingMeterId ? saveBuildingMeter.bind(null, buildingMeterId) : saveMeterNumber.bind(null, code),
+    initial,
+  );
   const [editing, setEditing] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const t = useT();
@@ -276,7 +293,9 @@ export function MeterNumber({ code, number, canEdit }: { code: string; number: s
   if (!editing || closed) {
     return (
       <div className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-        <p className="text-xs text-stone-600">{t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")}</p>
+        <p className={label ? "text-sm font-semibold text-stone-800" : "text-xs text-stone-600"}>
+          {label ?? t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")}
+        </p>
         {number ? (
           <p className="font-display text-xl font-semibold tracking-wider tabular-nums text-stone-900">{number.replace(/(\d{4})(?=\d)/g, "$1 ")}</p>
         ) : (
@@ -291,7 +310,8 @@ export function MeterNumber({ code, number, canEdit }: { code: string; number: s
             />
           )}
           {canEdit && (
-            <button type="button" onClick={() => { setEditing(true); setOpened(state); }} className={quiet}>
+            <button type="button" onClick={() => { setEditing(true); setOpened(state); }} className={quiet + " inline-flex items-center gap-2"}>
+              <Pencil className="h-4 w-4" aria-hidden="true" />
               {number ? t("Ubah", "Edit") : t("Isi nomor", "Add number")}
             </button>
           )}
@@ -302,8 +322,8 @@ export function MeterNumber({ code, number, canEdit }: { code: string; number: s
   }
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-      <Field label={t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")} htmlFor={`meter-${code}`} error={errorFor(state, "meter")}>
-        <input id={`meter-${code}`} name="meter" inputMode="numeric" autoComplete="off" defaultValue={number ?? ""} placeholder="14123456789"
+      <Field label={label ?? t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")} htmlFor={`meter-${buildingMeterId ?? code}`} error={errorFor(state, "meter")}>
+        <input id={`meter-${buildingMeterId ?? code}`} name="meter" inputMode="numeric" autoComplete="off" defaultValue={number ?? ""} placeholder="14123456789"
           className={inputClass} {...invalidProps(state, "meter")} />
       </Field>
       <FormError state={state} />
@@ -312,5 +332,56 @@ export function MeterNumber({ code, number, canEdit }: { code: string; number: s
         <button type="button" onClick={() => setEditing(false)} className={quiet}>{t("Batal", "Cancel")}</button>
       </div>
     </form>
+  );
+}
+
+// How many of this item the room has, e.g. 2 pillows. Minus stops at 1;
+// to remove an item entirely, an owner deletes it.
+export function QuantityStepper({ code, itemId, quantity, name }: { code: string; itemId: string; quantity: number; name: string }) {
+  const t = useT();
+  const [shown, setShown] = useState(quantity);
+  const [saved, setSaved] = useState(quantity);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  // A new value from the server (another device, or after saving) wins.
+  if (saved !== quantity) {
+    setSaved(quantity);
+    setShown(quantity);
+  }
+
+  async function change(next: number) {
+    if (next < 1 || next > 50 || pending) return;
+    const before = shown;
+    setShown(next);
+    setPending(true);
+    setError(null);
+    const res = await setQuantity(code, itemId, next);
+    setPending(false);
+    if (res.error) {
+      setShown(before);
+      setError(res.error);
+    }
+  }
+
+  const btn =
+    "flex h-11 w-11 items-center justify-center rounded-xl bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-40";
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-stone-600">{t("Jumlah", "Quantity")}</span>
+        <div className="flex items-center gap-1.5" role="group" aria-label={`${t("Jumlah", "Quantity of")} ${name}`}>
+          <button type="button" className={btn} onClick={() => change(shown - 1)} disabled={shown <= 1 || pending} aria-label={t("Kurangi", "Decrease")}>
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span aria-live="polite" className="min-w-8 text-center font-display text-lg font-semibold tabular-nums text-stone-900">
+            {shown}
+          </span>
+          <button type="button" className={btn} onClick={() => change(shown + 1)} disabled={shown >= 50 || pending} aria-label={t("Tambah", "Increase")}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CircleCheck } from "lucide-react";
 import { formatDate, rupiah } from "@/lib/format";
 import { invoiceTitle, reminderText, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { makeT, type Lang } from "@/lib/i18n-shared";
@@ -45,6 +46,7 @@ export function InvoiceRowItem({
         <div className="mt-3 flex flex-wrap gap-2 pl-14">
           {actions === "both" && (
             <Link href={`/pembayaran/${inv.id}`} className={buttonPrimary}>
+              <CircleCheck className="h-4 w-4" aria-hidden="true" />
               {t("Tandai lunas", "Mark paid")}
             </Link>
           )}

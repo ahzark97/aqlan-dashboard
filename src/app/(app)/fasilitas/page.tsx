@@ -10,6 +10,7 @@ import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED
 import { isOwner } from "@/lib/auth";
 import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
+import { MeterNumber } from "./[code]/item-forms";
 import { todayJakarta, waLink } from "@/lib/invoices";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
@@ -31,7 +32,7 @@ export default async function FacilitiesPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
-  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }] = await Promise.all([
+  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }] = await Promise.all([
     supabase
       .from("facility_items")
       .select("id, condition, last_checked_on, location_note, notes, photo_path, type:facility_types!inner(name, name_en), room:rooms(code)"),
@@ -43,6 +44,7 @@ export default async function FacilitiesPage() {
       .select("id, purchased_on, room:rooms(code), type:facility_types!inner(name), events:facility_events(event_type, event_date)")
       .eq("type.name", AC_NAME),
     supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
+    supabase.from("building_meters").select("id, label, meter_no").order("sort_order"),
   ]);
   const today = todayJakarta();
   const months = settings?.ac_service_months ?? 6;
@@ -223,7 +225,14 @@ export default async function FacilitiesPage() {
             "Copy the meter number to buy a token (e.g. in Shopee) when the meter starts beeping. Change it on the room's page.",
           )}
         </p>
-        <ul className="grid divide-y divide-stone-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+        {(buildingMeters ?? []).length > 0 && (
+          <div className="grid gap-3 border-b border-stone-100 p-3 sm:grid-cols-2 sm:p-4">
+            {(buildingMeters ?? []).map((m) => (
+              <MeterNumber key={m.id} code="bangunan" buildingMeterId={m.id} label={m.label} number={m.meter_no} canEdit={owner} />
+            ))}
+          </div>
+        )}
+        <ul className="grid divide-y divide-stone-100 sm:divide-y-0 lg:grid-cols-2">
           {(rooms ?? []).map((r) => (
             <li key={r.code} className="flex min-h-14 items-center gap-3 px-4 py-2 sm:border-b sm:border-stone-100 sm:px-5">
               <RoomBadge code={r.code} />

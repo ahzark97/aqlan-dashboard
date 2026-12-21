@@ -1,6 +1,7 @@
 import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
+import { BedDouble, ReceiptText, UserPlus, Wallet, Wind, Zap, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
@@ -33,6 +34,8 @@ export default async function DashboardPage() {
       {owner && <SetupChecklist />}
 
       {owner ? <MoneyPanel /> : <MoneyBlurred />}
+
+      <Shortcuts owner={owner} />
 
       <FacilityNotice />
 
@@ -285,5 +288,48 @@ async function MoneyBlurred() {
         { label: t("Tunggakan", "Arrears"), value: <BlurredAmount /> },
       ]}
     />
+  );
+}
+
+// One tap to the place where each frequent job is done: the token list to
+// top up electricity, the AC service list, and so on. AC tiles show how many
+// units are due, from the same rule as the Fasilitas page.
+async function Shortcuts({ owner }: { owner: boolean }) {
+  const { t } = await getT();
+  const links: { href: string; label: string; note: string; icon: LucideIcon }[] = [
+    { href: "/fasilitas#token", label: t("Isi token listrik", "Top up electricity"), note: t("Nomor meter siap disalin", "Meter numbers ready to copy"), icon: Zap },
+    { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind },
+    ...(owner
+      ? [
+          { href: "/pembayaran", label: t("Tagih sewa", "Collect rent"), note: t("Tandai lunas, kirim pengingat", "Mark paid, send reminders"), icon: Wallet },
+          { href: "/bill", label: t("Bayar bill gedung", "Pay building bills"), note: t("Listrik, internet, air", "Power, internet, water"), icon: ReceiptText },
+        ]
+      : [{ href: "/kamar", label: t("Lihat kamar", "See rooms"), note: t("Denah dan penghuni", "Map and tenants"), icon: BedDouble }]),
+    { href: "/kamar", label: t("Tambah penghuni", "Add a tenant"), note: t("Pilih kamar kosong", "Pick an empty room"), icon: UserPlus },
+  ];
+  return (
+    <section aria-labelledby="pintas">
+      <h2 id="pintas" className="mb-2 px-1 text-lg">
+        {t("Jalan pintas", "Shortcuts")}
+      </h2>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {links.map((l) => (
+          <li key={l.href + l.label}>
+            <Link
+              href={l.href}
+              className="flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 hover:bg-stone-50 hover:ring-emerald-300"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <l.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold leading-tight text-stone-900">{l.label}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-stone-600">{l.note}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

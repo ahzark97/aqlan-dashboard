@@ -116,3 +116,34 @@ export async function correctDeposit(code: string, tenancyId: string, _prev: Act
   }
   done(code);
 }
+
+export type GuestState = { error: string | null; field?: string; ok?: string };
+
+// An overnight guest: nights x the rate in Pengaturan, billed with the rent
+// for that month. Owner or staff may record it; the database function adds
+// the bill (staff can't write bills directly).
+export async function recordGuestStay(code: string, tenancyId: string, _prev: GuestState, formData: FormData): Promise<GuestState> {
+  const { t } = await getT();
+  await requireActiveUser();
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const start = String(formData.get("start") ?? "");
+  if (!DATE.test(start)) return { error: t("Pilih tanggal malam pertama.", "Choose the first night."), field: "start" };
+  const nights = Number(String(formData.get("nights") ?? "").trim());
+  if (!Number.isInteger(nights) || nights < 1 || nights > 31) {
+    return { error: t("Jumlah malam harus 1 sampai 31.", "Nights must be 1 to 31."), field: "nights" };
+  }
+  const note = String(formData.get("note") ?? "").trim().slice(0, 60);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_guest_stay", {
+    p_tenancy_id: tenancyId,
+    p_start_date: start,
+    p_nights: nights,
+    p_note: note || null,
+  });
+  if (error) return { error: await friendlyError(error.message, t("Gagal mencatat tamu. Coba lagi.", "Couldn't record the guest. Try again.")) };
+  revalidatePath("/", "layout");
+  return {
+    error: null,
+    ok: t(`Tamu ${nights} malam tercatat dan ditambahkan ke tagihan.`, `${nights}-night guest recorded and added to the bills.`),
+  };
+}

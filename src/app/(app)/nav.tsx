@@ -6,15 +6,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useIsOwner, useT } from "@/components/lang-provider";
+import {
+  BedDouble,
+  ChartColumn,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ReceiptText,
+  Settings,
+  Wallet,
+  Wrench,
+  X,
+} from "lucide-react";
 
 export const MENU = [
-  { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"] },
-  { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"] },
-  { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"] },
-  { href: "/bill", label: ["Bill Bulanan", "Monthly Bills"], short: ["Bill", "Bills"] },
-  { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"] },
-  { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"] },
-  { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"] },
+  { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"], icon: LayoutDashboard },
+  { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"], icon: BedDouble },
+  { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
+  { href: "/bill", label: ["Bill Bulanan", "Monthly Bills"], short: ["Bill", "Bills"], icon: ReceiptText },
+  { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
+  { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
+  { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
 // Everyone sees every tab (staff see money blurred inside the pages). On
@@ -59,7 +71,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
                   (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >
-                <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (active ? "bg-gold-500" : "bg-chrome-ink/25")} />
+                <item.icon aria-hidden="true" className={"h-5 w-5 shrink-0 " + (active ? "text-gold-600" : "text-chrome-ink/60")} />
                 {t(item.label[0], item.label[1])}
               </Link>
             </li>
@@ -113,10 +125,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={
-                        "flex min-h-12 items-center rounded-xl px-4 text-base font-medium " +
+                        "flex min-h-12 items-center gap-3 rounded-xl px-4 text-base font-medium " +
                         (active ? "bg-emerald-50 text-emerald-900" : "text-stone-800 hover:bg-stone-50")
                       }
                     >
+                      <item.icon aria-hidden="true" className={"h-5 w-5 " + (active ? "text-emerald-700" : "text-stone-500")} />
                       {t(item.label[0], item.label[1])}
                     </Link>
                   </li>
@@ -132,9 +145,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 type="submit"
                 className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-base font-medium text-stone-800 hover:bg-stone-50"
               >
-                <svg viewBox="0 0 24 24" className="h-5 w-5 text-stone-500" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4" />
-                </svg>
+                <LogOut className="h-5 w-5 text-stone-500" aria-hidden="true" />
                 {t("Keluar", "Log out")}
               </button>
             </form>
@@ -148,9 +159,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={"flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium " + (active ? "text-cream" : "text-chrome-ink/75")}
+                  className={"flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold " + (active ? "text-cream" : "text-chrome-ink/75")}
                 >
-                  <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (active ? "bg-gold-500" : "bg-transparent")} />
+                  <span aria-hidden="true" className={"flex h-7 w-12 items-center justify-center rounded-full " + (active ? "bg-gold-500/20" : "")}>
+                    <item.icon className={"h-5 w-5 " + (active ? "text-gold-400" : "")} />
+                  </span>
                   {t(item.short[0], item.short[1])}
                 </Link>
               </li>
@@ -162,9 +175,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               aria-expanded={open}
               aria-controls="menu-lainnya"
               onClick={() => setOpen(!open)}
-              className={"flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium " + (open || moreActive ? "text-cream" : "text-chrome-ink/75")}
+              className={"flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold " + (open || moreActive ? "text-cream" : "text-chrome-ink/75")}
             >
-              <span aria-hidden="true" className={"h-1 w-6 rounded-full " + (moreActive ? "bg-gold-500" : "bg-transparent")} />
+              <span aria-hidden="true" className={"flex h-7 w-12 items-center justify-center rounded-full " + (moreActive ? "bg-gold-500/20" : "")}>
+                {open ? <X className="h-5 w-5" /> : <Menu className={"h-5 w-5 " + (moreActive ? "text-gold-400" : "")} />}
+              </span>
               {open ? t("Tutup", "Close") : t("Lainnya", "More")}
             </button>
           </li>

@@ -60,7 +60,7 @@ export function Logo({
           className={
             "mt-1 block font-semibold " +
             (light ? "text-brass-light " : "text-emerald-700 ") +
-            (large ? "text-sm" : "text-[11px]")
+            (large ? "text-sm" : "text-xs")
           }
         >
           {subtitle}

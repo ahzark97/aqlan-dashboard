@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { AccountGate, KosName, UserBadge } from "./account";
 import { WithLang } from "@/components/with-lang";
 
@@ -61,6 +62,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<BottomBar pathname={null} />}>
         <WithLang>
           <BottomNav />
+          <ScrollToHash />
         </WithLang>
       </Suspense>
 

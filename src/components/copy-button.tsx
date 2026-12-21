@@ -2,6 +2,7 @@
 
 import { useT } from "@/components/lang-provider";
 import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 
 // Older copy method for browsers that block the clipboard API.
 function legacyCopy(text: string): boolean {
@@ -50,10 +51,11 @@ export function CopyButton({ text, label, className }: { text: string; label: st
         type="button"
         onClick={copy}
         className={
-          className ??
-          "inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          (className ? "gap-1.5 " + className : null) ??
+          "inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
         }
       >
+        {state === "done" ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />}
         <span aria-live="polite">{state === "done" ? t("Tersalin, tinggal paste", "Copied, ready to paste") : label}</span>
       </button>
       {state === "manual" && (

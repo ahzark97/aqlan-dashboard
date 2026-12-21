@@ -14,7 +14,7 @@ export async function getT(): Promise<{ t: T; lang: Lang }> {
   return { t: makeT(lang), lang };
 }
 
-// Browser tab title in the chosen language; the root layout adds " · Kozin".
+// Browser tab title in the chosen language; the root layout puts "Kozin | " in front.
 export async function titled(id: string, en: string): Promise<Metadata> {
   const lang = await getLang();
   return { title: lang === "en" ? en : id };

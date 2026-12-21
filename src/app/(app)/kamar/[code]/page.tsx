@@ -3,6 +3,7 @@ import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { ArrowLeft, Armchair, Wind, Zap } from "lucide-react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -29,7 +30,10 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
     <div className="space-y-6">
       <div>
         <Link href="/kamar" className="text-sm font-medium text-emerald-700 hover:underline">
-          ← {t("Semua kamar", "All rooms")}
+          <span className="inline-flex items-center gap-1.5">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t("Semua kamar", "All rooms")}
+          </span>
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-3xl sm:text-4xl">{t("Kamar", "Room")} {room.code}</h1>
@@ -46,6 +50,24 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
         <Info label={t("Sewa single", "Single rent")} value={owner ? rupiah(settings?.rate_single) : noAccess} />
         <Info label={t("Sewa pasutri", "Couple rent")} value={owner ? rupiah(settings?.rate_couple) : noAccess} />
       </dl>
+
+      {/* Straight to this room's meter number, AC and item list. */}
+      <nav aria-label={t("Pintasan kamar", "Room shortcuts")} className="flex flex-wrap gap-2">
+        {[
+          { href: `/fasilitas/${room.code}#meter`, label: t("Token listrik", "Electricity token"), icon: Zap },
+          { href: `/fasilitas/${room.code}#ac`, label: t("Servis AC", "AC service"), icon: Wind },
+          { href: `/fasilitas/${room.code}`, label: t("Fasilitas kamar", "Room facilities"), icon: Armchair },
+        ].map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          >
+            <l.icon className="h-4 w-4" aria-hidden="true" />
+            {l.label}
+          </Link>
+        ))}
+      </nav>
 
       <TenantPanel room={room} />
 

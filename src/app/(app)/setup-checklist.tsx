@@ -82,7 +82,7 @@ export async function SetupChecklist() {
                 <span className="block text-sm font-medium text-stone-900">
                   {item.label}
                   {item.later && (
-                    <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-normal text-stone-500">
+                    <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-xs font-normal text-stone-500">
                       {t("nanti", "later")}
                     </span>
                   )}

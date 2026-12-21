@@ -24,7 +24,7 @@ async function LoginBody() {
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-hidden bg-chrome px-4 py-12">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
         {/* a large roof line from the logo, as the one decorative element */}
         <svg
           aria-hidden="true"

@@ -12,6 +12,17 @@
  * picked light or dark, which sets data-theme on <html> (see theme-switch).
  */
 @theme {
+  /* Type scale, one notch larger than Tailwind's default so phone text is
+     comfortable to read: small labels 13px, body 15px, inputs 16px (which
+     also stops iPhones zooming into a field). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.6rem;
   --color-stone-50: #f4f4f2;
   --color-stone-100: #ebebe8;
   --color-stone-200: #e0e0dc;
@@ -223,5 +234,29 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shortcut links (e.g. "Isi token" -> /fasilitas#token) land on a section
+   heading: leave room above it and flash the section so it's easy to spot. */
+:target {
+  scroll-margin-top: 1.5rem;
+}
+.jump-now {
+  animation: jump-flash 1.6s ease-out 1;
+}
+@keyframes jump-flash {
+  0%,
+  35% {
+    box-shadow: 0 0 0 3px var(--color-gold-500);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump-now {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--color-gold-500);
   }
 }

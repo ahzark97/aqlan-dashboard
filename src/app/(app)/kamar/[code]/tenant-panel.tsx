@@ -2,6 +2,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { getT } from "@/lib/i18n";
 import { makeT, word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { GuestStays } from "./guest-stay";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
@@ -94,7 +95,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const couple = tenancy.occupant_type === "married_couple";
 
   // For the action forms: who is acting, today's date, empty rooms, deposit paid.
-  const [user, { rooms }, { data: depositRow }, { data: openBills }] =
+  const [user, { rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }] =
     await Promise.all([
       getCurrentUser(),
       listRooms(),
@@ -111,6 +112,13 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         .eq("tenancy_id", tenancy.id)
         .in("status", ["unpaid", "partial"])
         .order("due_date"),
+      supabase
+        .from("guest_stays")
+        .select("id, start_date, nights, rate, note")
+        .eq("tenancy_id", tenancy.id)
+        .order("start_date", { ascending: false })
+        .limit(6),
+      supabase.from("property_settings").select("guest_fee_per_night").maybeSingle(),
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -218,6 +226,17 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
 
       {owner && (
         <OpenBills rows={(openBills ?? []).map(toInvoice)} lang={lang} />
+      )}
+
+      {tenancy.status === "active" && (
+        <GuestStays
+          code={room.code}
+          tenancyId={tenancy.id}
+          today={today}
+          minDate={tenancy.start_date}
+          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 70000) : null}
+          stays={(guestStays ?? []).map((g) => ({ ...g, rate: owner ? Number(g.rate) : 0 }))}
+        />
       )}
 
       <Documents

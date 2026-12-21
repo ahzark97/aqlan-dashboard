@@ -27,6 +27,7 @@ import {
   EventForm,
   ItemPhoto,
   MeterNumber,
+  QuantityStepper,
 } from "./item-forms";
 import { BlurredAmount } from "@/components/money-blur";
 import { waLink } from "@/lib/invoices";
@@ -46,6 +47,7 @@ const GROUP: Record<number, [string, string]> = {
 type Item = {
   id: string;
   condition: Condition;
+  quantity: number;
   purchased_on: string | null;
   purchase_cost: number | null;
   last_checked_on: string | null;
@@ -94,7 +96,7 @@ export default async function RoomFacilitiesPage({
   let query = supabase
     .from("facility_items")
     .select(
-      "id, condition, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
+      "id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
     );
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
   const [{ data: rawItems, error }, user, { data: types }] = await Promise.all([
@@ -247,7 +249,8 @@ export default async function RoomFacilitiesPage({
               return (
                 <li
                   key={i.id}
-                  className={
+                  id={i.type.name === METER_NAME ? "meter" : i.type.name === AC_NAME ? "ac" : undefined}
+                  className={"jump-card scroll-mt-6 " +
                     // Phones: a small photo on the left, details on the right, so a
                     // room's ~20 items don't need endless scrolling. Wider
                     // screens: the photo across the top of the card.
@@ -269,6 +272,7 @@ export default async function RoomFacilitiesPage({
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-display text-lg font-semibold leading-tight text-stone-900">
                           {named(i.type.name, i.type.name_en, lang)}
+                          {i.quantity > 1 && <span className="ml-1.5 text-base font-semibold text-emerald-700">×{i.quantity}</span>}
                         </p>
                         {bad && (
                           <span
@@ -309,6 +313,9 @@ export default async function RoomFacilitiesPage({
                       current={i.condition}
                       name={named(i.type.name, i.type.name_en, lang)}
                     />
+                    {i.type.name !== METER_NAME && i.type.name !== AC_NAME && (
+                      <QuantityStepper code={code} itemId={i.id} quantity={i.quantity} name={named(i.type.name, i.type.name_en, lang)} />
+                    )}
                     {i.type.name === METER_NAME && !shared && (
                       <MeterNumber code={code} number={meterNo} canEdit={isOwner} />
                     )}
