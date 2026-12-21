@@ -22,6 +22,9 @@ const primary =
 const quiet =
   "min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
 const link = "min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
+// Small outlined buttons with an icon, for the actions on a paid bill.
+const chip =
+  "inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-semibold ring-1 ring-stone-200 transition-colors hover:bg-stone-50";
 
 // A form stays open until its action succeeds. `opened` is the result that
 // was showing when it was opened, so an older "saved" doesn't close it.
@@ -77,14 +80,22 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
 
   if (bill.paidOn) {
     return (
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-2">
         {bill.proofUrl && (
-          <a href={bill.proofUrl} target="_blank" rel="noopener noreferrer" className={link + " inline-flex items-center"}>
+          <a href={bill.proofUrl} target="_blank" rel="noopener noreferrer" className={chip + " text-stone-800"}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z" />
+              <path d="M9 7h6M9 11h6M9 15h4" />
+            </svg>
             {t("Lihat struk", "View receipt")}
           </a>
         )}
         {isOwner && confirm !== "unpay" && (
-          <button type="button" onClick={() => setConfirm("unpay")} className={link + " text-red-700"}>
+          <button type="button" onClick={() => setConfirm("unpay")} className={chip + " text-stone-600 hover:text-red-700"}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
             {t("Batalkan lunas", "Undo paid")}
           </button>
         )}

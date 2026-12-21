@@ -1,10 +1,8 @@
-import { BILL_DOT } from "@/components/ledger";
 import { rupiah } from "@/lib/format";
 import type { ReactNode } from "react";
 
 // The top of Bill Bulanan: how much of the month is paid (a ring that
-// fills up), the two totals, and a strip of the month's days with a dot on
-// each bill's due day.
+// fills up), the two totals, and the month's bills in due-date order.
 
 export type StripBill = {
   id: string;
@@ -23,9 +21,9 @@ export function BillHero({
   count,
   missing,
   late,
-  daysInMonth,
   todayDay,
   strip,
+  monthShort,
   t,
 }: {
   nav: ReactNode;
@@ -35,9 +33,9 @@ export function BillHero({
   count: number;
   missing: number;
   late: boolean;
-  daysInMonth: number;
   todayDay: number | null;
   strip: StripBill[];
+  monthShort: string;
   t: (id: string, en: string) => string;
 }) {
   const allPaid = count > 0 && paidCount === count;
@@ -47,6 +45,28 @@ export function BillHero({
   const R = 34;
   const C = 2 * Math.PI * R;
   const pct = Math.round(share * 100);
+
+  // Bills with a due day, in date order, plus a "today" marker in place
+  // when this is the current month.
+  type Item = { kind: "bill"; bill: StripBill } | { kind: "today" };
+  const dated = strip.filter((b) => b.dueDay).sort((a, b) => a.dueDay! - b.dueDay!);
+  const timeline: Item[] = [];
+  let placed = todayDay === null;
+  for (const b of dated) {
+    if (!placed && b.dueDay! > todayDay!) {
+      timeline.push({ kind: "today" });
+      placed = true;
+    }
+    timeline.push({ kind: "bill", bill: b });
+  }
+  if (!placed && dated.length) timeline.push({ kind: "today" });
+  const status = (b: StripBill) => {
+    if (b.paid) return t("Lunas", "Paid");
+    if (b.late) return t("Terlambat", "Late");
+    if (todayDay === null) return t("Belum bayar", "Unpaid");
+    const left = b.dueDay! - todayDay;
+    return left === 0 ? t("Jatuh tempo hari ini", "Due today") : t(`${left} hari lagi`, `In ${left} day${left === 1 ? "" : "s"}`);
+  };
 
   return (
     <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
@@ -107,46 +127,41 @@ export function BillHero({
         </dl>
       </div>
 
-      {strip.some((b) => b.dueDay) && (
-        <div className="border-t border-stone-100 px-5 pb-4 pt-3 sm:px-6">
-          <p className="mb-2 text-xs font-semibold text-stone-500">{t("Jatuh tempo bulan ini", "Due dates this month")}</p>
-          <ol className="relative flex h-10 items-end gap-[2px]" aria-label={t("Tanggal jatuh tempo", "Due dates")}>
-            {Array.from({ length: daysInMonth }, (_, i) => {
-              const day = i + 1;
-              const due = strip.filter((b) => b.dueDay === day);
-              const isToday = day === todayDay;
-              return (
-                <li key={day} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5">
-                  {due.map((b) => (
-                    <span
-                      key={b.id}
-                      title={`${b.name} · ${day}`}
-                      className={
-                        "h-2.5 w-2.5 rounded-full ring-2 ring-white " +
-                        (b.paid ? "bg-emerald-600" : b.late ? "bg-red-600" : BILL_DOT[b.category] ?? BILL_DOT.lainnya)
-                      }
-                    >
-                      <span className="sr-only">
-                        {b.name}, {t("tanggal", "day")} {day}, {b.paid ? t("lunas", "paid") : b.late ? t("terlambat", "late") : t("belum bayar", "unpaid")}
-                      </span>
-                    </span>
-                  ))}
-                  <span
-                    aria-hidden="true"
-                    className={
-                      "w-full rounded-full " +
-                      (isToday ? "h-2 bg-gold-500" : due.length ? "h-1.5 bg-stone-300" : "h-1 bg-stone-100")
-                    }
-                  />
+      {timeline.length > 0 && (
+        <div className="border-t border-stone-100 px-5 pb-5 pt-4 sm:px-6">
+          <h3 className="mb-3 text-sm font-semibold text-stone-700">{t("Urutan jatuh tempo", "Due dates in order")}</h3>
+          {/* One card per bill, in date order, with a "today" marker between
+              what's behind and what's ahead. Scrolls sideways on a phone,
+              wraps into rows on a computer. */}
+          <ol className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {timeline.map((item) =>
+              item.kind === "today" ? (
+                <li key="today" className="flex shrink-0 snap-start flex-col items-center justify-center px-1" aria-label={t(`Hari ini, tanggal ${todayDay}`, `Today, day ${todayDay}`)}>
+                  <span className="rounded-full bg-gold-500 px-2.5 py-1 text-xs font-bold text-on-gold">{t("Hari ini", "Today")}</span>
+                  <span aria-hidden="true" className="mt-1 h-6 w-0.5 rounded-full bg-gold-500" />
                 </li>
-              );
-            })}
+              ) : (
+                <li
+                  key={item.bill.id}
+                  className={
+                    "flex w-44 shrink-0 snap-start items-center gap-3 rounded-xl p-2.5 ring-1 sm:w-auto sm:min-w-44 " +
+                    (item.bill.paid ? "bg-emerald-50/60 ring-emerald-200" : item.bill.late ? "bg-red-50 ring-red-200" : "bg-stone-50 ring-stone-200")
+                  }
+                >
+                  <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-white leading-none ring-1 ring-stone-200">
+                    <span className="font-display text-lg font-extrabold tabular-nums">{item.bill.dueDay}</span>
+                    <span className="text-xs font-semibold uppercase text-stone-500">{monthShort}</span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-stone-900">{item.bill.name}</span>
+                    <span className={"block text-xs font-semibold " + (item.bill.paid ? "text-emerald-700" : item.bill.late ? "text-red-700" : "text-stone-600")}>
+                      {status(item.bill)}
+                    </span>
+                  </span>
+                </li>
+              ),
+            )}
           </ol>
-          <div className="mt-1 flex justify-between text-xs tabular-nums text-stone-500" aria-hidden="true">
-            <span>1</span>
-            {todayDay && <span className="font-semibold text-gold-700">{t(`Hari ini, ${todayDay}`, `Today, ${todayDay}`)}</span>}
-            <span>{daysInMonth}</span>
-          </div>
         </div>
       )}
     </section>

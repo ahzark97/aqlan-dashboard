@@ -16,7 +16,7 @@ import { About, Faq, WaFloat } from "./faq";
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi pengelolaan kos", "Kos management app")),
-  description: "Kozin: aplikasi pengelolaan kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp dari HP.",
+  description: "Kozin: aplikasi pengelolaan kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp, dari HP maupun komputer.",
   robots: { index: true, follow: true },
 });
 
@@ -74,8 +74,8 @@ async function Landing() {
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-chrome-ink/90">
                 {t(
-                  "Kozin mencatat kamar, penghuni, sewa, dan bill gedung untuk pemilik kos. Pengingat bayar tinggal kirim lewat WhatsApp. Dari HP, tanpa buku dan tanpa Excel.",
-                  "Kozin keeps rooms, tenants, rent and building bills in one place for kos owners. Payment reminders go out by WhatsApp. From your phone, with no notebook and no spreadsheet.",
+                  "Kozin mencatat kamar, penghuni, sewa, dan bill gedung untuk pemilik kos. Pengingat bayar tinggal kirim lewat WhatsApp. Dari HP atau komputer, tanpa buku dan tanpa Excel.",
+                  "Kozin keeps rooms, tenants, rent and building bills in one place for kos owners. Payment reminders go out by WhatsApp. From your phone or computer, with no notebook and no spreadsheet.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">

@@ -14,10 +14,10 @@ export function Faq({ t }: { t: T }) {
       ),
     ],
     [
-      t("Perlu pasang aplikasi? Bisa dipakai di HP?", "Do I need to install an app? Does it work on a phone?"),
+      t("Bisa dipakai di HP dan komputer? Perlu pasang aplikasi?", "Does it work on a phone and a computer? Do I need to install an app?"),
       t(
-        "Tidak perlu pasang apa pun. Kozin dibuka di browser dan dirancang untuk HP Android lebih dulu, lalu komputer.",
-        "Nothing to install. Kozin opens in the browser and is designed for Android phones first, then computers.",
+        "Bisa keduanya. Kozin dibuka di browser, jadi jalan di HP, tablet, laptop, maupun komputer, dengan data yang sama di semuanya. Tidak perlu pasang apa pun. Aplikasi HP sedang disiapkan.",
+        "Both. Kozin opens in the browser, so it runs on phones, tablets, laptops and computers, with the same data on each. Nothing to install. A phone app is on the way.",
       ),
     ],
     [

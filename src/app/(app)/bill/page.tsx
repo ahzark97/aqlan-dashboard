@@ -187,8 +187,6 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           : t("Tiap tahun · bulan belum diatur", "Every year · month not set")
         : t("Tiap bulan", "Every month");
 
-  const [y, m] = month.split("-").map(Number);
-  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const daysLeft = (due: string) =>
     Math.round((Date.parse(due + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86400000);
 
@@ -246,7 +244,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         count={bills.length}
         missing={missing}
         late={bills.some((b) => b.late)}
-        daysInMonth={daysInMonth}
+        monthShort={new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" }).format(new Date(month.slice(0, 7) + "-01T00:00:00Z"))}
         todayDay={month === thisMonth ? Number(today.slice(8, 10)) : null}
         strip={bills.map((b) => ({
           id: b.id,

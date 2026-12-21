@@ -56,7 +56,7 @@ export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
     [t("Daftar dengan email", "Sign up with your email"), t("Buat akun pemilik dalam satu menit. Paket berbayar bisa dicoba gratis dulu.", "Create an owner account in a minute. Paid plans start with a free trial.")],
     [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf.", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff.")],
-    [t("Mulai catat dari HP", "Start from your phone"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark as paid.")],
+    [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark as paid.")],
   ];
   return (
     <section className="px-4 py-20 sm:px-6">
