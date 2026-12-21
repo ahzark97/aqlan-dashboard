@@ -1,6 +1,6 @@
-# Kosmik — Kos Management Dashboard: Spec v0.5
+# Kozin — Kos Management Dashboard: Spec v0.5
 
-App name: **Kosmik** ("Urusan kos, beres sejagat."). The kos name (now Kost Aqlan Kemayoran) is a setting the owner edits in Pengaturan.
+App name: **Kozin** (kos + -in; tagline "Kelola kos, tanpa ribet.", to be confirmed). The kos name (now Kost Aqlan Kemayoran) is a setting the owner edits in Pengaturan.
 
 Date: 2026-12-20 · Status: v0.4 (2026-12-20), owner answers folded in. Ready to build Slice 1 once §11 is answered (none of it blocks Slice 1).
 Property: Kost Aqlan Kemayoran, kos putri / pasutri, Sumur Batu, Kemayoran, Jakarta Pusat
@@ -132,6 +132,8 @@ Per calendar month, counting money when it actually came in or went out:
 10. **English / Indonesian switch** (built: 2026-12-20; tab titles, database messages and English names for facility types and standing bills added the same day, migration 0012). ID/EN buttons in the header (and on the login page) set a cookie per browser; Indonesian is the default. Every page, form and error message follows it. Not translated on purpose: WhatsApp messages, recaps and the daily email (the family reads Indonesian), the CSV export, and free text people type (tenant names, notes, one-off bill names). Facility types and standing bills have an English name (editable for bills).
 
 11. **Light and dark theme** (built: 2026-12-21). Quieter look: neutral greys instead of cream, a white summary card, rectangular buttons, gold only as a small accent. Dark theme follows the phone's setting; a three-way switch (phone / light / dark) sits in the desktop sidebar, the phone's More menu and the login page, saved per browser. Colours live in globals.css as light and dark sets; buttons, the sidebar and danger buttons use named roles (brand, chrome, danger) so they read right in both.
+
+12. **Facility photos** (built: 2026-12-21). The 24 standard facility types show a catalogue-style product photo (made with Figma AI, 512px WebP in public/facilities, about 5 KB each) instead of the drawing; a real photo the owner uploads still comes first, and new types without a photo keep the drawing. Photos are dimmed slightly in dark mode.
 
 Slices 1–5 replace your current notebook and WhatsApp-group routine. Slices 6–9 add what you don't track yet.
 

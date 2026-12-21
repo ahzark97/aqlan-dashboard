@@ -189,6 +189,48 @@ const FALLBACK = (
   </>
 );
 
+// Product photos in public/facilities (made in Figma, 512px WebP), keyed by
+// the Indonesian facility type name. Types without one keep the drawing.
+const PHOTO: Record<string, string> = {
+  "Tempat tidur besi": "tempat-tidur-besi",
+  "Kasur rebonit": "kasur-rebonit",
+  Bantal: "bantal",
+  Guling: "guling",
+  Sprei: "sprei",
+  "Lemari (dengan safe)": "lemari",
+  Meja: "meja",
+  Kursi: "kursi",
+  AC: "ac",
+  "Meteran listrik token": "meteran-listrik-token",
+  Shower: "shower",
+  "Toilet duduk": "toilet-duduk",
+  "Rak tempat sabun": "rak-tempat-sabun",
+  "Jemuran handuk": "jemuran-handuk",
+  Ember: "ember",
+  Gayung: "gayung",
+  Keset: "keset",
+  "Tempat sampah": "tempat-sampah",
+  "Rak helm": "rak-helm",
+  Jendela: "jendela",
+  "Ruang jemur / gudang": "ruang-jemur",
+  "Kulkas bersama": "kulkas-bersama",
+  "Router WiFi": "router-wifi",
+  CCTV: "cctv",
+};
+
+export function facilityPhoto(name: string): string | null {
+  return PHOTO[name] ? `/facilities/${PHOTO[name]}.webp` : null;
+}
+
+// The product photo for a facility type, or null when it has none. Sits on
+// a bg-photo surface so its grey background blends in (dimmed in dark mode).
+export function FacilityPhoto({ name, className }: { name: string; className: string }) {
+  const src = facilityPhoto(name);
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- small static WebP, already sized
+  return <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className={"facility-photo " + className} />;
+}
+
 export function FacilityArt({ name, className = "h-10 w-10" }: { name: string; className?: string }) {
   return (
     <svg

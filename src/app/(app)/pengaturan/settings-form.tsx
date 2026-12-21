@@ -60,8 +60,8 @@ function EditForm({ values }: { values: SettingsValues }) {
       <Section
         title={t("Nama kos", "Kos name")}
         hint={t(
-          "Tampil di bawah logo Kosmik dan di pesan pengingat WhatsApp.",
-          "Shown under the Kosmik logo and in WhatsApp reminders.",
+          "Tampil di bawah logo Kozin dan di pesan pengingat WhatsApp.",
+          "Shown under the Kozin logo and in WhatsApp reminders.",
         )}
       >
         <Field label={t("Nama kos", "Kos name")} htmlFor="property_name" error={errorFor(state, "property_name")}>

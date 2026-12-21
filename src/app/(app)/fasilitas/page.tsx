@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
-import { FacilityArt } from "@/components/facility-art";
+import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { conditionLabel, CONDITION_TONE, SHARED_CODE, type Condition } from "@/lib/facilities";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
@@ -94,12 +94,21 @@ export default async function FacilitiesPage() {
               return (
                 <li key={i.id}>
                   <Link href={`/fasilitas/${code}`} className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-tile text-emerald-800 ring-1 ring-stone-200">
+                    <span
+                      className={
+                        "flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-emerald-800 ring-1 ring-stone-200 " +
+                        (!i.photo_path && facilityPhoto(i.type.name) ? "bg-photo" : "bg-tile")
+                      }
+                    >
                       {i.photo_path && photoUrl.get(i.photo_path) ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed URL
                         <img src={photoUrl.get(i.photo_path) ?? undefined} alt={`${t("Foto", "Photo of")} ${named(i.type.name, i.type.name_en, lang)}`} className="h-full w-full object-cover" />
                       ) : (
-                        <FacilityArt name={i.type.name} className="h-11 w-11" />
+                        (facilityPhoto(i.type.name) ? (
+                          <FacilityPhoto name={i.type.name} className="h-full w-full object-cover" />
+                        ) : (
+                          <FacilityArt name={i.type.name} className="h-11 w-11" />
+                        ))
                       )}
                     </span>
                     <span className="min-w-0 flex-1">

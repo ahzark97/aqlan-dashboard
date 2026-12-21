@@ -1,8 +1,9 @@
-// Kosmik logo: a teal tile with a cream house, a gold roof line, a gold
-// arched door and a small gold star (the "kosmik" in the name).
+// Kozin logo: a teal tile with a cream house, a gold roof line and a gold
+// arched door.
 
-export const APP_NAME = "Kosmik";
-export const TAGLINE = "Urusan kos, beres sejagat.";
+export const APP_NAME = "Kozin";
+// Placeholder until the owner picks one (see the chat options).
+export const TAGLINE = "Kelola kos, tanpa ribet.";
 
 const TEAL = "#0e4b50";
 const GOLD = "#c8923a";
@@ -25,7 +26,6 @@ export function LogoMark({ className = "h-9 w-9", inverted = false }: { classNam
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M80 13 L82.6 20.4 L90 23 L82.6 25.6 L80 33 L77.4 25.6 L70 23 L77.4 20.4 Z" fill={GOLD} />
     </svg>
   );
 }
@@ -54,7 +54,7 @@ export function Logo({
             (large ? "text-[2.6rem]" : "text-[1.4rem]")
           }
         >
-          Kosmik
+          Kozin
         </span>
         <span
           className={

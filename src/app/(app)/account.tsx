@@ -63,9 +63,9 @@ export async function AccountGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-// The kos name under the Kosmik logo, set by the owner in Pengaturan.
+// The kos name under the Kozin logo, set by the owner in Pengaturan.
 export async function KosName() {
   const supabase = await createClient();
   const { data } = await supabase.from("property_settings").select("property_name").maybeSingle();
-  return <>{data?.property_name ?? "Kosmik"}</>;
+  return <>{data?.property_name ?? "Kozin"}</>;
 }

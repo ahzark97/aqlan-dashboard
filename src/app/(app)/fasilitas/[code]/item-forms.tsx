@@ -6,7 +6,7 @@ import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
 import { addItem, checkAll, recordEvent, savePhoto, setCondition, type FacilityState } from "../actions";
-import { FacilityArt } from "@/components/facility-art";
+import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 
 const initial: FacilityState = { error: null };
 const primary =
@@ -230,11 +230,16 @@ export function ItemPhoto({
         onClick={() => input.current?.click()}
         disabled={pending}
         aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
-        className="group relative flex aspect-[2/1] w-full sm:aspect-[16/10] items-center justify-center overflow-hidden bg-tile text-emerald-800"
+        className={
+          "group relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden text-emerald-800 sm:aspect-[16/10] " +
+          (!src && facilityPhoto(name) ? "bg-photo" : "bg-tile")
+        }
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL / local preview
           <img src={src} alt={`${t("Foto", "Photo of")} ${label}`} className="h-full w-full object-cover" />
+        ) : facilityPhoto(name) ? (
+          <FacilityPhoto name={name} className="h-full w-auto object-contain transition-transform duration-200 group-hover:scale-105" />
         ) : (
           <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}

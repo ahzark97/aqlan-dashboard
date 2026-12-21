@@ -58,14 +58,14 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
     ...rentLines,
     ...(d.bills.length ? ["", "Bill gedung lewat jatuh tempo:", ...billLines] : []),
     "",
-    opts.appUrl ? `Buka Kosmik: ${opts.appUrl}/pembayaran` : "Buka Kosmik untuk mengirim pengingat WhatsApp.",
+    opts.appUrl ? `Buka Kozin: ${opts.appUrl}/pembayaran` : "Buka Kozin untuk mengirim pengingat WhatsApp.",
   ].join("\n");
 
   const row = (cells: string[]) =>
     `<tr>${cells.map((c, i) => `<td style="padding:8px 10px;border-bottom:1px solid #e7e5e4;${i === cells.length - 1 ? "text-align:right;white-space:nowrap;font-weight:700" : ""}">${c}</td>`).join("")}</tr>`;
   const html = `<!doctype html><html><body style="margin:0;background:#f6f0e5;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
 <div style="max-width:560px;margin:0 auto;padding:24px">
-  <p style="margin:0 0 4px;font-size:13px;color:#865c22;font-weight:700">Kosmik${opts.test ? " · email tes" : ""}</p>
+  <p style="margin:0 0 4px;font-size:13px;color:#865c22;font-weight:700">Kozin${opts.test ? " · email tes" : ""}</p>
   <h1 style="margin:0 0 16px;font-size:20px;color:#0e4b50">Peringatan harian ${esc(d.kos)}</h1>
   <p style="margin:0 0 16px;font-size:14px;color:#57534e">${esc(formatDate(d.today))}</p>
   <div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
@@ -104,7 +104,7 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
       ? `<p style="margin:0"><a href="${esc(opts.appUrl)}/pembayaran" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px">Buka Pembayaran</a></p>`
       : ""
   }
-  <p style="margin:16px 0 0;font-size:12px;color:#78716c">Dikirim otomatis setiap pagi oleh Kosmik. Ubah penerima di Pengaturan.</p>
+  <p style="margin:16px 0 0;font-size:12px;color:#78716c">Dikirim otomatis setiap pagi oleh Kozin. Ubah penerima di Pengaturan.</p>
 </div></body></html>`;
 
   return { subject, text, html, count };
@@ -124,7 +124,7 @@ export async function sendEmail(to: string[], mail: { subject: string; text: str
     body: JSON.stringify({
       // Until the domain is verified in Resend, only onboarding@resend.dev
       // works, and only to the Resend account's own email address.
-      from: process.env.ALERT_FROM || "Kosmik <onboarding@resend.dev>",
+      from: process.env.ALERT_FROM || "Kozin <onboarding@resend.dev>",
       to,
       subject: mail.subject,
       text: mail.text,

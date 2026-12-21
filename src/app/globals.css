@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Kosmik colours. The app is written with Tailwind's "stone" (neutrals),
+ * Kozin colours. The app is written with Tailwind's "stone" (neutrals),
  * "emerald" (teal) and "gold" names; they are remapped here, once for the
  * light theme and once for the dark theme, so every page follows at once.
  * Named roles that look the same on any background:
@@ -50,6 +50,7 @@
   --color-danger: #a83228;
   --color-danger-hover: #8f2a21;
   --color-tile: #efeeea;
+  --color-photo: #e8e7e3;
   --color-brass: #a3864f;
   --color-cream: #f6f0e5;
   --color-snow: #ffffff;
@@ -113,6 +114,7 @@
     --color-danger: #b23b30;
     --color-danger-hover: #c24a3e;
     --color-tile: #1b2726;
+    --color-photo: #bebdba;
     --color-brass: #c4a265;
   }
   @media (prefers-color-scheme: dark) {
@@ -166,6 +168,7 @@
       --color-danger: #b23b30;
       --color-danger-hover: #c24a3e;
       --color-tile: #1b2726;
+      --color-photo: #bebdba;
       --color-brass: #c4a265;
     }
   }
@@ -198,6 +201,19 @@
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Facility product photos are light grey; in dark mode dim them so they
+   don't glare. 0.82 turns their #e8e7e3 background into --color-photo. */
+@layer base {
+  :root[data-theme="dark"] .facility-photo {
+    filter: brightness(0.82);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .facility-photo {
+      filter: brightness(0.82);
+    }
   }
 }
 
