@@ -1,8 +1,7 @@
 // Everything the public landing page says about you and your plans lives
 // here, so you can change it without touching the page.
-// EDIT ME: prices are null until you decide them (the page then shows
-// "Tanya harga" with a WhatsApp link). The plan contents below are a first
-// draft: change, add or remove lines freely.
+// Prices are in rupiah. null shows "Tanya harga". The plan contents below
+// are a first draft: change, add or remove lines freely.
 
 export const SITE = {
   whatsapp: "6289524807894", // international format, no + or spaces
@@ -19,6 +18,8 @@ export type Plan = {
   name: string;
   // Rupiah per month; 0 = free; null = not decided yet.
   price: number | null;
+  // Rupiah per year, paid up front; null = no yearly option.
+  yearly?: number | null;
   featured?: boolean;
   forId: string;
   forEn: string;
@@ -39,7 +40,8 @@ export const PLANS: Plan[] = [
   {
     id: "basic",
     name: "Basic",
-    price: null,
+    price: 49000,
+    yearly: 490000,
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
     featuresId: ["Sampai 20 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
@@ -48,7 +50,8 @@ export const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    price: null,
+    price: 129000,
+    yearly: 1290000,
     featured: true,
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",

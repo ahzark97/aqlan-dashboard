@@ -105,6 +105,16 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
                 {p.price === 0 ? t("Gratis", "Free") : p.price ? `Rp${p.price.toLocaleString("id-ID")}` : t("Tanya harga", "Ask for price")}
                 {p.price ? <span className="text-base font-semibold opacity-70"> /{t("bulan", "month")}</span> : null}
               </p>
+              {p.price && p.yearly ? (
+                <p className={"mt-1 text-sm " + (p.featured ? "text-chrome-ink/80" : "text-stone-600")}>
+                  {t("atau", "or")} <span className="font-semibold tabular-nums">Rp{p.yearly.toLocaleString("id-ID")}</span> /{t("tahun", "year")}
+                  {p.price * 12 > p.yearly && (
+                    <span className={"ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold " + (p.featured ? "bg-gold-500 text-on-gold" : "bg-emerald-100 text-emerald-800")}>
+                      {t(`hemat ${Math.round((p.price * 12 - p.yearly) / p.price)} bulan`, `${Math.round((p.price * 12 - p.yearly) / p.price)} months free`)}
+                    </span>
+                  )}
+                </p>
+              ) : null}
               <ul className="mt-5 space-y-2.5">
                 {(lang === "en" ? p.featuresEn : p.featuresId).map((f) => (
                   <li key={f} className="flex gap-2.5">
