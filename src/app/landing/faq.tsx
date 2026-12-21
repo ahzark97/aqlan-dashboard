@@ -118,7 +118,7 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/about/ahza-2.jpg"
+            src="/about/ahza-3.jpg"
             alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
             width={480}
             height={480}
