@@ -19,7 +19,7 @@ export default async function SettingsPage() {
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
+      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name",
     )
     .maybeSingle();
 
@@ -50,7 +50,9 @@ export default async function SettingsPage() {
           rateCouple: data?.rate_couple ?? 2400000,
           bookingDp: data?.booking_dp_amount ?? 700000,
           deposit: data?.security_deposit_amount ?? 500000,
-          guestFee: data?.guest_fee_per_night ?? 70000,
+          guestFee: data?.guest_fee_per_night ?? 50000,
+          commission: data?.agent_commission_amount ?? 500000,
+          agentName: data?.agent_name ?? "",
         }}
       />
       {canEdit && <EmailStatus />}

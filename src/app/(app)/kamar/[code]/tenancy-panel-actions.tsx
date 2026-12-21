@@ -177,8 +177,8 @@ function MoveRoom({ code, tenancyId, today, emptyRooms }: Props) {
         </div>
         <p className="text-sm text-stone-600">
           {t(
-            "Tanggal pindah menjadi tanggal jatuh tempo baru. Deposit ikut pindah. Tagihan yang belum dibayar untuk bulan setelah tanggal pindah di kamar lama dibatalkan. Sisa sewa yang sudah dibayar di kamar lama diselesaikan sesuai kesepakatan.",
-            "The move date becomes the new due day. The deposit moves too. Unpaid bills in the old room for months after the move are cancelled. Rent already paid for the old room is settled as agreed.",
+            "Jika bulan ini sudah dibayar di kamar lama, tagihan berikutnya tetap di tanggal jatuh tempo lama. Jika belum, tanggal pindah menjadi jatuh tempo baru. Deposit ikut pindah, dan tagihan kamar lama untuk bulan setelah pindah dibatalkan. Jatuh tempo bisa diubah lagi lewat \"Ubah\".",
+            "If this month is already paid in the old room, the next bill keeps the old due day. If not, the move date becomes the new due day. The deposit moves too, and old-room bills for months after the move are cancelled. You can change the due day again with \"Change\".",
           )}
         </p>
         <button type="submit" disabled={pending} className={primary}>

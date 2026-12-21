@@ -133,7 +133,15 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
-  const nextRentDue = (openBills ?? []).find((b) => b.kind === "rent")?.due_date as string | undefined;
+  // Next rent due: the first open rent bill, else the next date on the schedule.
+  const anchor = tenancy.billing_start ?? tenancy.start_date;
+  let nextRentDue = (openBills ?? []).find((b) => b.kind === "rent")?.due_date as string | undefined;
+  for (let k = 0; !nextRentDue && k < 240; k++) {
+    const [y, m, d] = anchor.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m + k, 0)).getUTCDate();
+    const iso = new Date(Date.UTC(y, m - 1 + k, Math.min(d, last))).toISOString().slice(0, 10);
+    if (iso > today) nextRentDue = iso;
+  }
 
   return (
     <Shell title={title}>

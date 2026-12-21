@@ -290,7 +290,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                             )}
                           </p>
                           {b.account && (
-                            <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
+                            <div className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
                               <span>
                                 {t("No. pelanggan", "Customer no.")}{" "}
                                 <span className="font-semibold tabular-nums text-stone-900">{b.account.number}</span>
@@ -301,7 +301,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                                 label={t("Salin", "Copy")}
                                 className="inline-flex min-h-9 items-center rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100"
                               />
-                            </p>
+                            </div>
                           )}
                         </div>
                         <span

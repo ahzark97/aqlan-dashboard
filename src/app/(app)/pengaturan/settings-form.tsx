@@ -19,6 +19,8 @@ export type SettingsValues = {
   rateSingle: number;
   rateCouple: number;
   bookingDp: number;
+  commission: number;
+  agentName: string;
   deposit: number;
   guestFee: number;
 };
@@ -135,6 +137,15 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
+      <Section id="s-commission" icon="fees" title={t("Komisi agen", "Agent commission")} hint={t("Dicatat sebagai pengeluaran pada hari setiap penghuni baru check in (pindah kamar tidak dihitung lagi). Isi Rp0 untuk mematikan. Perubahan berlaku untuk penghuni berikutnya.", "Recorded as an expense on the day each new tenant checks in (a room move doesn't count again). Enter Rp0 to turn it off. Changes apply to the next tenants.")}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
+          <Field label={t("Penerima komisi", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
+            <input id="agent_name" name="agent_name" maxLength={60} defaultValue={values.agentName} placeholder={t("mis. Ahza", "e.g. Ahza")} className={inputClass} {...invalidProps(state, "agent_name")} />
+          </Field>
+        </div>
+      </Section>
+
       <Section id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.", "Shown in WhatsApp reminders and confirmations. Only staff accounts can see it.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
@@ -244,6 +255,7 @@ function ReadOnly({ values }: { values: SettingsValues }) {
           <Item label={t("DP booking", "Booking down payment")} value={rupiahText(values.bookingDp)} />
           <Item label="Deposit" value={rupiahText(values.deposit)} />
           <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={rupiahText(values.guestFee)} />
+          <Item label={t("Komisi agen per penghuni", "Agent commission per tenant")} value={rupiahText(values.commission)} />
         </dl>
       </Section>
       <Section title={t("Rekening untuk transfer", "Account for transfers")}>

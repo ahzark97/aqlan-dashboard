@@ -19,6 +19,7 @@ const PRICES = [
   ["booking_dp_amount", ["DP booking", "Booking down payment"], 0, 50_000_000],
   ["security_deposit_amount", ["Deposit", "Deposit"], 0, 50_000_000],
   ["guest_fee_per_night", ["Biaya tamu per malam", "Guest fee per night"], 0, 5_000_000],
+  ["agent_commission_amount", ["Komisi agen", "Agent commission"], 0, 50_000_000],
 ] as const;
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
@@ -44,6 +45,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (acTechPhoneRaw && !acTechPhone) {
     return { ok: false, error: t("Nomor WhatsApp teknisi tidak valid.", "The technician's WhatsApp number isn't valid."), field: "ac_technician_phone" };
   }
+  const agentName = String(formData.get("agent_name") ?? "").trim().replace(/\s+/g, " ");
+  if (agentName.length > 60) return { ok: false, error: t("Nama penerima komisi terlalu panjang.", "The commission recipient's name is too long."), field: "agent_name" };
   const acMonths = Number(formData.get("ac_service_months"));
   if (!Number.isInteger(acMonths) || acMonths < 1 || acMonths > 24) {
     return { ok: false, error: t("Servis AC tiap 1–24 bulan.", "AC service must be every 1–24 months."), field: "ac_service_months" };
@@ -83,6 +86,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_number: accountNumber || null,
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
+      agent_name: agentName,
       ...prices,
       updated_at: new Date().toISOString(),
     })

@@ -149,9 +149,11 @@ export async function GET(req: NextRequest) {
       row([cell("Dibuat dari Kozin. Nominal dalam rupiah.")]),
       "",
       row(["Kamar", "Penghuni", "Tagihan", "Jatuh tempo", "Hari terlambat", "Total tagihan", "Sudah dibayar", "Sisa"]),
-      ...late.map((r) =>
-        row([cell(r.room_code), cell(r.tenant_name), cell(invoiceTitle(r)), r.due_date ?? "", num(r.days_late), num(r.amount), num(r.paid_amount), num(r.remaining)]),
-      ),
+      ...(late.length
+        ? late.map((r) =>
+            row([cell(r.room_code), cell(r.tenant_name), cell(invoiceTitle(r)), r.due_date ?? "", num(r.days_late), num(r.amount), num(r.paid_amount), num(r.remaining)]),
+          )
+        : [row([cell(`Tidak ada tagihan yang terlambat per ${today}.`)])]),
       row(["", "", "", "", "", "", "Total", num(late.reduce((s, r) => s + r.remaining, 0))]),
     ];
   } else {
