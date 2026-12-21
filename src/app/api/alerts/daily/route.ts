@@ -2,8 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
 
-// Slice 9: called once a day by Vercel Schedules (vercel.json, 07:00 WIB).
-// Vercel sends "Authorization: Bearer <CRON_SECRET>". The data comes from
+// Slice 9: called once a day by the Netlify scheduled function
+// netlify/functions/daily-alert.mts (07:00 WIB), which sends
+// "Authorization: Bearer <CRON_SECRET>". The data comes from
 // daily_alert_claim(), which checks ALERT_SECRET and claims the day so the
 // email never goes out twice. ?dry=1 shows what would be sent, sends nothing.
 export async function GET(request: Request) {
