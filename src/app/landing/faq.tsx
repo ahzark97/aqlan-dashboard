@@ -160,18 +160,3 @@ function WaGlyph() {
     </svg>
   );
 }
-
-export function WaFloat({ t }: { t: T }) {
-  return (
-    <a
-      href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={t("Chat lewat WhatsApp", "Chat on WhatsApp")}
-      className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#25d366] px-5 font-semibold text-[#0b3d22] shadow-xl hover:bg-[#2be06f]"
-    >
-      <WaGlyph />
-      <span className="hidden sm:inline">{t("Tanya via WhatsApp", "Ask on WhatsApp")}</span>
-    </a>
-  );
-}

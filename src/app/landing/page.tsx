@@ -9,7 +9,7 @@ import { makeT } from "@/lib/i18n-shared";
 
 import { DemoHouse, DemoScreens } from "./demo";
 import { Features, Pricing, Steps } from "./sections";
-import { About, Faq, WaFloat } from "./faq";
+import { About, Faq } from "./faq";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
@@ -126,7 +126,6 @@ async function Landing() {
           </div>
         </div>
       </footer>
-      <WaFloat t={t} />
     </LangProvider>
   );
 }
