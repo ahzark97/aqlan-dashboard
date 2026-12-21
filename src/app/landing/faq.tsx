@@ -116,9 +116,9 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
   return (
     <section id="tentang" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
-        <div>
+        <div className="flex flex-col items-center text-center">
           <Image
-            src="/about/ahza.jpg"
+            src="/about/ahza-2.jpg"
             alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
             width={480}
             height={480}
@@ -126,7 +126,7 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
           />
           <h2 className="mt-6 font-display text-3xl font-extrabold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
           <p className="mt-3 max-w-lg leading-relaxed text-stone-600">{about}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a
               href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))}
               target="_blank"
