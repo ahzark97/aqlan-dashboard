@@ -9,6 +9,8 @@ const ICONS: Record<string, ReactNode> = {
   staff: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="m16 11 2 2 4-4" /></>,
   bill: <><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></>,
   chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+  booking: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="m9 15 2 2 4-4" /></>,
+  guest: <><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></>,
 };
 const TONES = [
   "bg-cat-online text-cat-online-ink",
@@ -21,12 +23,12 @@ const TONES = [
 
 export function Features({ t }: { t: T }) {
   const items: [string, string, string][] = [
-    ["map", t("Peta kamar", "Room map"), t("Kos digambar seperti rumahnya: kamar terisi, kosong, dipesan, atau sedang diperbaiki terlihat sekilas.", "Your kos drawn as a house: occupied, empty, booked or under repair at a glance.")],
-    ["wa", t("Tagihan dan pengingat WhatsApp", "Bills and WhatsApp reminders"), t("Tagihan sewa dibuat tiap bulan. Pesan pengingat lengkap dengan nominal dan rekening, tinggal kirim.", "Rent bills are made every month. Reminders with the amount and bank account are ready to send.")],
-    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri buku nikah serta KTP suami. Hanya pemilik yang bisa membukanya.", "KTP, family card, and for couples the marriage book and husband's KTP. Only owners can open them.")],
+    ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas di peta kos. Tagihan sewa dibuat tiap bulan, dan pengingat lengkap dengan nominal dan rekening tinggal kirim.", "Occupied, empty or booked rooms at a glance on the kos map. Rent bills are made every month, and reminders with the amount and bank account are ready to send.")],
+    ["booking", t("Booking, DP, dan deposit", "Bookings, down payments and deposits"), t("Calon penghuni bisa booking dengan DP yang masuk ke bulan pertama. Deposit dicatat, lalu dikembalikan atau dipotong dengan alasan saat keluar.", "Book a room with a down payment that counts toward the first month. Deposits are recorded, then returned or partly kept with a reason at move-out.")],
+    ["guest", t("Tamu menginap", "Overnight guests"), t("Biaya per malam dibayar sebelum tamu menginap. Pesan WhatsApp ke penghuni, lengkap dengan nominal dan rekening, sudah disiapkan.", "A per-night fee, paid before the guest stays. The WhatsApp message to the tenant, with the amount and bank account, is ready to send.")],
+    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri buku nikah serta KTP suami. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis 3 bulan setelah penghuni keluar.", "KTP, family card, and for couples the marriage book and husband's KTP. Only owners can open them, and ID photos are deleted automatically 3 months after a tenant moves out.")],
     ["staff", t("Staf tanpa melihat uang", "Staff without the money"), t("Penjaga dan petugas kebersihan bisa membantu, sementara angka keuangan tetap tersembunyi.", "Caretakers and cleaners can help while the money figures stay hidden.")],
-    ["bill", t("Bill gedung dan token listrik", "Building bills and power tokens"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan. Nomor meter tiap kamar siap disalin.", "Power, water, internet, caretaker's pay and yearly bills. Each room's meter number ready to copy.")],
-    ["chart", t("Laporan keuangan", "Financial report"), t("Pemasukan dan pengeluaran tiap bulan, bisa diunduh sebagai CSV untuk pembukuan.", "Income and spending each month, downloadable as CSV for your books.")],
+    ["chart", t("Bill gedung dan laporan keuangan", "Building bills and financial report"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan. Pemasukan dan pengeluaran tiap bulan bisa diunduh sebagai CSV.", "Power, water, internet, caretaker's pay and yearly bills. Monthly income and spending, downloadable as CSV.")],
   ];
   return (
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
@@ -57,8 +59,8 @@ const basicTrial = PLANS.find((p) => p.id === "basic")?.trialDays ?? 0;
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
     [t("Daftar dengan email", "Sign up with your email"), t(`Buat akun pemilik dalam satu menit. Mulai dari Free, atau coba Basic gratis ${basicTrial} hari.`, `Create an owner account in a minute. Start on Free, or try Basic free for ${basicTrial} days.`)],
-    [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf.", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff.")],
-    [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark as paid.")],
+    [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf (Basic ke atas).", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff (Basic and up).")],
+    [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Masukkan penghuni yang sudah tinggal, lalu kirim pengingat WhatsApp dan tandai lunas.", "Enter the tenants who already live there, then send WhatsApp reminders and mark bills as paid.")],
   ];
   return (
     <section className="px-4 py-20 sm:px-6">
@@ -102,7 +104,7 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
           {PLANS.map((p) => (
             <li key={p.id} className={"relative rounded-2xl p-6 " + (p.featured ? "bg-chrome text-cream shadow-2xl lg:-mt-4 lg:pb-10" : "bg-stone-50 ring-1 ring-stone-200")}>
               {p.featured && (
-                <span className="absolute -top-3 right-6 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-on-gold">{t("Paling lengkap", "Most complete")}</span>
+                <span className="absolute -top-3 right-6 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-on-gold">{t("Paling pas untuk kos kecil", "Best fit for a small kos")}</span>
               )}
               <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>
               <p className={"mt-1 text-sm " + (p.featured ? "text-chrome-ink/80" : "text-stone-600")}>{lang === "en" ? p.forEn : p.forId}</p>
