@@ -69,6 +69,23 @@
   --color-brass-light: #e0b56b;
   --color-brass-deep: #865c22;
   --color-on-gold: #041a1c;
+  /* Bill types: a soft tile and its ink (Bill Bulanan, Dashboard). */
+  --color-cat-power: #fdf0d2;
+  --color-cat-power-ink: #8a5a00;
+  --color-cat-net: #ece8fb;
+  --color-cat-net-ink: #5b45b0;
+  --color-cat-water: #e1f0fb;
+  --color-cat-water-ink: #1f6c9e;
+  --color-cat-pay: #fbe6ec;
+  --color-cat-pay-ink: #a3375a;
+  --color-cat-online: #dcf1ee;
+  --color-cat-online-ink: #0e6b62;
+  --color-cat-other: #efece6;
+  --color-cat-other-ink: #5e5a52;
+  /* WhatsApp chat preview (Pengaturan, landing page). */
+  --color-wa-wall: #e9dfd3;
+  --color-wa-bubble: #d9fdd3;
+  --color-wa-ink: #111b21;
   /* Room map (designed in Figma "Kozin room map"; dark values below). */
   --color-map-roof: #0e4b50;
   --color-map-roof-line: #0b3e42;
@@ -154,6 +171,21 @@
     --color-tile: #1b2726;
     --color-photo: #bebdba;
     --color-brass: #c4a265;
+    --color-cat-power: #3a2c10;
+    --color-cat-power-ink: #f0c467;
+    --color-cat-net: #27223f;
+    --color-cat-net-ink: #b7a8f5;
+    --color-cat-water: #142c3b;
+    --color-cat-water-ink: #8cc8ef;
+    --color-cat-pay: #3a1a24;
+    --color-cat-pay-ink: #f0a3bb;
+    --color-cat-online: #12302d;
+    --color-cat-online-ink: #7fd6c9;
+    --color-cat-other: #23292a;
+    --color-cat-other-ink: #b5bcbb;
+    --color-wa-wall: #0b1412;
+    --color-wa-bubble: #005c4b;
+    --color-wa-ink: #e9edef;
     --color-map-roof: #14393b;
     --color-map-roof-line: #0f2e30;
     --color-map-ridge: #d6b06c;
@@ -234,6 +266,21 @@
       --color-tile: #1b2726;
       --color-photo: #bebdba;
       --color-brass: #c4a265;
+      --color-cat-power: #3a2c10;
+      --color-cat-power-ink: #f0c467;
+      --color-cat-net: #27223f;
+      --color-cat-net-ink: #b7a8f5;
+      --color-cat-water: #142c3b;
+      --color-cat-water-ink: #8cc8ef;
+      --color-cat-pay: #3a1a24;
+      --color-cat-pay-ink: #f0a3bb;
+      --color-cat-online: #12302d;
+      --color-cat-online-ink: #7fd6c9;
+      --color-cat-other: #23292a;
+      --color-cat-other-ink: #b5bcbb;
+      --color-wa-wall: #0b1412;
+      --color-wa-bubble: #005c4b;
+      --color-wa-ink: #e9edef;
       --color-map-roof: #14393b;
       --color-map-roof-line: #0f2e30;
       --color-map-ridge: #d6b06c;

@@ -1,0 +1,62 @@
+// Everything the public landing page says about you and your plans lives
+// here, so you can change it without touching the page.
+// EDIT ME: prices are null until you decide them (the page then shows
+// "Tanya harga" with a WhatsApp link). The plan contents below are a first
+// draft: change, add or remove lines freely.
+
+export const SITE = {
+  whatsapp: "6289524807894", // international format, no + or spaces
+  email: "ahzarafiekhalis@gmail.com",
+  founder: "Ahza",
+  // One or two sentences about you, in each language. Empty = a short default.
+  aboutId: "",
+  aboutEn: "",
+  trialDays: 14,
+};
+
+export type Plan = {
+  id: "free" | "basic" | "pro";
+  name: string;
+  // Rupiah per month; 0 = free; null = not decided yet.
+  price: number | null;
+  featured?: boolean;
+  forId: string;
+  forEn: string;
+  featuresId: string[];
+  featuresEn: string[];
+};
+
+export const PLANS: Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: 0,
+    forId: "Untuk mulai mencoba dengan kos kecil.",
+    forEn: "For trying it out with a small kos.",
+    featuresId: ["Sampai 5 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp"],
+    featuresEn: ["Up to 5 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders"],
+  },
+  {
+    id: "basic",
+    name: "Basic",
+    price: null,
+    forId: "Untuk kos yang dikelola sendiri.",
+    forEn: "For a kos you run yourself.",
+    featuresId: ["Sampai 20 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
+    featuresEn: ["Up to 20 rooms", "Everything in Free", "Building bills, yearly ones too", "Financial report and CSV download", "1 staff account"],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: null,
+    featured: true,
+    forId: "Untuk kos besar dengan staf.",
+    forEn: "For bigger kos with staff.",
+    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Fasilitas, token listrik, servis AC", "Email peringatan setiap pagi", "Staf tanpa batas"],
+    featuresEn: ["Unlimited rooms", "Everything in Basic", "Facilities, power tokens, AC service", "Alert email every morning", "Unlimited staff"],
+  },
+];
+
+export function waLink(text: string): string {
+  return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+}

@@ -1,0 +1,282 @@
+"use client";
+
+import { useState } from "react";
+import { useT } from "@/components/lang-provider";
+import { TILE_STYLE } from "@/components/building";
+import { BILL_TINT } from "@/components/ledger";
+import type { RoomStatus } from "@/lib/rooms";
+
+// Everything here is made-up sample data: no real kos, no real tenants.
+
+type DemoRoom = {
+  code: string;
+  floor: number;
+  status: RoomStatus;
+  tenant?: string;
+  couple?: boolean;
+  rent?: number;
+  due?: string;
+  late?: number;
+};
+
+const ROOMS: DemoRoom[] = [
+  { code: "3-1", floor: 3, status: "terisi", tenant: "Rina", rent: 1800000, due: "5 Jan" },
+  { code: "3-2", floor: 3, status: "terisi", tenant: "Laras", rent: 1800000, due: "12 Jan" },
+  { code: "3-3", floor: 3, status: "kosong" },
+  { code: "3-4", floor: 3, status: "dipesan", tenant: "Nadia", rent: 1800000, due: "1 Feb" },
+  { code: "2-1", floor: 2, status: "terisi", tenant: "Sari & Budi", couple: true, rent: 2200000, due: "3 Jan", late: 2 },
+  { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "20 Jan" },
+  { code: "2-3", floor: 2, status: "perbaikan" },
+  { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "8 Jan" },
+  { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 1800000, due: "15 Jan" },
+  { code: "1-2", floor: 1, status: "kosong" },
+  { code: "1-3", floor: 1, status: "keluarga" },
+];
+
+const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
+
+export function DemoHouse() {
+  const t = useT();
+  const [pick, setPick] = useState("2-1");
+  const [sent, setSent] = useState(false);
+  const room = ROOMS.find((r) => r.code === pick)!;
+  const label: Record<RoomStatus, string> = {
+    terisi: t("Terisi", "Occupied"),
+    kosong: t("Kosong", "Empty"),
+    dipesan: t("Dipesan", "Booked"),
+    perbaikan: t("Perbaikan", "Repair"),
+    keluarga: t("Keluarga", "Family"),
+  };
+
+  return (
+    <div className="w-full max-w-md">
+      <div className="relative h-14">
+        <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+          <polygon points="0,40 100,1 200,40" className="fill-map-roof" />
+          <polyline points="0.5,39.5 100,1 199.5,39.5" fill="none" className="stroke-map-ridge" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span aria-hidden="true" className="absolute bottom-2 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-map-glass ring-[3px] ring-map-ridge" />
+      </div>
+      <div className="mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade px-3 pb-3 pt-3">
+        {[3, 2, 1].map((floor, i) => (
+          <div key={floor}>
+            {i > 0 && <span aria-hidden="true" className="my-2.5 block h-1 rounded-full bg-map-slab" />}
+            <ul className="grid grid-cols-4 gap-2" aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}>
+              {ROOMS.filter((r) => r.floor === floor).map((r) => (
+                <li key={r.code}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPick(r.code);
+                      setSent(false);
+                    }}
+                    aria-pressed={pick === r.code}
+                    className={
+                      "relative flex h-14 w-full flex-col items-center justify-center rounded-lg font-display text-sm font-extrabold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 " +
+                      TILE_STYLE[r.status] +
+                      (pick === r.code ? " ring-[3px] ring-gold-400 ring-offset-2 ring-offset-map-facade" : "")
+                    }
+                  >
+                    {r.code}
+                    {r.late && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
+                    <span className="sr-only">, {label[r.status]}</span>
+                  </button>
+                </li>
+              ))}
+              {floor === 1 && (
+                <li aria-hidden="true" className="flex items-end justify-center">
+                  <span className="block h-14 w-[52%] rounded-t-full border-[3px] border-map-door-frame bg-map-door" />
+                </li>
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true">
+        <div className="h-2 bg-map-pavement" />
+        <div className="h-3 rounded-b-xl bg-map-grass" />
+      </div>
+
+      {/* The tapped room, like the room page in the app. */}
+      <div aria-live="polite" className="mt-4 rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-display text-lg font-extrabold">
+            {t("Kamar", "Room")} {room.code}
+          </p>
+          <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[room.status]}>{label[room.status]}</span>
+        </div>
+        {room.tenant ? (
+          <>
+            <p className="mt-1 text-sm text-stone-600">
+              {room.tenant}
+              {room.couple && ` · ${t("pasutri, buku nikah tersimpan", "couple, marriage book on file")}`}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm">
+                <span className="font-semibold tabular-nums">{rp(room.rent!)}</span>
+                <span className="text-stone-600">
+                  {" · "}
+                  {room.late
+                    ? t(`telat ${room.late} hari`, `${room.late} days late`)
+                    : room.status === "dipesan"
+                      ? t(`masuk ${room.due}`, `moves in ${room.due}`)
+                      : t(`jatuh tempo ${room.due}`, `due ${room.due}`)}
+                </span>
+              </p>
+              {room.status === "terisi" && !sent && (
+                <button
+                  type="button"
+                  onClick={() => setSent(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-white hover:bg-[#19653f]"
+                >
+                  {t("Kirim pengingat", "Send reminder")}
+                </button>
+              )}
+            </div>
+            {sent && (
+              <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
+                <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-[13px] leading-relaxed text-wa-ink shadow-sm">
+                  {t(
+                    `Halo Kak ${room.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${room.code} sebesar ${rp(room.rent!)}, jatuh tempo ${room.due}. Terima kasih 🙏`,
+                    `Hi ${room.tenant!.split(" ")[0]}, a reminder for room ${room.code} rent of ${rp(room.rent!)}, due ${room.due}. Thank you 🙏`,
+                  )}
+                  <span className="mt-0.5 block text-right text-[10px] opacity-60">✓✓</span>
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-stone-600">
+            {room.status === "kosong"
+              ? t("Siap disewakan. Satu ketukan untuk tambah penghuni.", "Ready to rent. One tap to add a tenant.")
+              : room.status === "perbaikan"
+                ? t("AC sedang diservis. Tercatat di Fasilitas.", "The AC is being serviced. Logged in Facilities.")
+                : t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}
+          </p>
+        )}
+      </div>
+      <p className="mt-2 text-center text-xs text-chrome-ink/70">{t("Coba ketuk kamar lain. Data contoh.", "Tap another room. Sample data.")}</p>
+    </div>
+  );
+}
+
+// "Screenshots": small working views of four pages, with sample data.
+export function DemoScreens() {
+  const t = useT();
+  const tabs = [
+    { id: "dash", label: "Dashboard" },
+    { id: "pay", label: t("Pembayaran", "Payments") },
+    { id: "bill", label: t("Bill gedung", "Building bills") },
+    { id: "fac", label: t("Fasilitas", "Facilities") },
+  ] as const;
+  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("dash");
+
+  return (
+    <div>
+      <div role="tablist" aria-label={t("Tampilan aplikasi", "App views")} className="flex flex-wrap justify-center gap-2">
+        {tabs.map((x) => (
+          <button
+            key={x.id}
+            role="tab"
+            type="button"
+            aria-selected={tab === x.id}
+            onClick={() => setTab(x.id)}
+            className={
+              "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors " +
+              (tab === x.id ? "bg-brand text-cream" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300")
+            }
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-[1.75rem] bg-stone-100 p-2 shadow-2xl ring-1 ring-stone-200 sm:p-3">
+        <div className="flex items-center gap-1.5 px-2 pb-2" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+          <span className="h-2.5 w-2.5 rounded-full bg-gold-400" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span className="ml-2 truncate text-xs text-stone-500">kozin.app</span>
+        </div>
+        <div className="min-h-72 rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
+          {tab === "dash" && (
+            <div className="space-y-4">
+              <p className="font-display text-xl font-extrabold">Dashboard</p>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  [t("Kamar terisi", "Occupied"), "8/11"],
+                  [t("Pemasukan Des", "Dec income"), "Rp14,6 jt"],
+                  [t("Bill gedung", "Building bills"), "Rp2,1 jt"],
+                  [t("Tunggakan", "Arrears"), "Rp2,2 jt"],
+                ].map(([k, v], i) => (
+                  <div key={k} className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-100">
+                    <dt className="text-xs text-stone-500">{k}</dt>
+                    <dd className={"font-display text-lg font-bold tabular-nums " + (i === 3 ? "text-red-700" : "")}>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
+                {t("Perlu ditagih: Sari & Budi, kamar 2-1, telat 2 hari.", "To collect: Sari & Budi, room 2-1, 2 days late.")}
+              </div>
+            </div>
+          )}
+          {tab === "pay" && (
+            <ul className="divide-y divide-stone-100">
+              {[
+                ["2-1", "Sari & Budi", "Rp2.200.000", t("Terlambat 2 hari", "2 days late"), "text-red-700"],
+                ["1-1", "Putri", "Rp1.800.000", t("Lunas 2 Des", "Paid 2 Dec"), "text-emerald-700"],
+                ["3-1", "Rina", "Rp1.800.000", t("Jatuh tempo 5 Jan", "Due 5 Jan"), "text-stone-600"],
+                ["2-4", "Ayu", "Rp1.800.000", t("Kurang Rp300.000", "Rp300,000 short"), "text-gold-700"],
+              ].map(([code, name, amount, status, tone]) => (
+                <li key={code} className="flex items-center gap-3 py-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-sm font-extrabold text-emerald-800">{code}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{name}</p>
+                    <p className={"text-sm font-semibold " + tone}>{status}</p>
+                  </div>
+                  <span className="font-display font-bold tabular-nums">{amount}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {tab === "bill" && (
+            <ul className="space-y-2">
+              {[
+                ["listrik_gedung", t("Listrik gedung", "Building power"), "Rp1.250.000", t("Lunas", "Paid")],
+                ["internet", "Internet", "Rp385.000", t("3 hari lagi", "In 3 days")],
+                ["air_pam", t("Air PAM", "Water"), "Rp210.000", t("Lunas", "Paid")],
+                ["layanan_online", t("Domain website", "Website domain"), "Rp180.000", t("Tahunan · Maret", "Yearly · March")],
+              ].map(([cat, name, amount, note]) => (
+                <li key={name} className="flex items-center gap-3 rounded-xl p-2 ring-1 ring-stone-100">
+                  <span className={"h-10 w-10 shrink-0 rounded-xl " + BILL_TINT[cat]} aria-hidden="true" />
+                  <p className="min-w-0 flex-1 font-semibold">{name}</p>
+                  <div className="text-right">
+                    <p className="font-display font-bold tabular-nums">{amount}</p>
+                    <p className="text-xs text-stone-500">{note}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {tab === "fac" && (
+            <div className="space-y-3">
+              <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
+              {[
+                [t("AC 3/4 PK", "AC 3/4 HP"), t("Servis berikutnya 14 Jan", "Next service 14 Jan"), "text-gold-700"],
+                [t("Kasur 200 x 120", "Mattress 200 x 120"), t("Baik", "Good"), "text-emerald-700"],
+                [t("Meteran token", "Power meter"), t("No. 45012… · salin", "No. 45012… · copy"), "text-stone-600"],
+                [t("Shower", "Shower"), t("Perlu perbaikan", "Needs repair"), "text-red-700"],
+              ].map(([name, note, tone]) => (
+                <div key={name} className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-3 py-2.5">
+                  <span className="font-semibold">{name}</span>
+                  <span className={"text-sm font-semibold " + tone}>{note}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh.", "Sample views with sample data.")}</p>
+    </div>
+  );
+}

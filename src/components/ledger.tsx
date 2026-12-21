@@ -128,6 +128,25 @@ export function WhatsAppIcon() {
   );
 }
 
+// Each bill type keeps its own colour, so a glance tells them apart.
+export const BILL_TINT: Record<string, string> = {
+  listrik_gedung: "bg-cat-power text-cat-power-ink",
+  internet: "bg-cat-net text-cat-net-ink",
+  air_pam: "bg-cat-water text-cat-water-ink",
+  gaji_penjaga: "bg-cat-pay text-cat-pay-ink",
+  layanan_online: "bg-cat-online text-cat-online-ink",
+  lainnya: "bg-cat-other text-cat-other-ink",
+};
+// Dot colours for the month strip (same hues, solid).
+export const BILL_DOT: Record<string, string> = {
+  listrik_gedung: "bg-cat-power-ink",
+  internet: "bg-cat-net-ink",
+  air_pam: "bg-cat-water-ink",
+  gaji_penjaga: "bg-cat-pay-ink",
+  layanan_online: "bg-cat-online-ink",
+  lainnya: "bg-cat-other-ink",
+};
+
 // Small line icons for building bills.
 export function BillIcon({ category }: { category: string }) {
   const path: Record<string, ReactNode> = {
@@ -161,7 +180,7 @@ export function BillIcon({ category }: { category: string }) {
     ),
   };
   return (
-    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700 ring-1 ring-gold-100">
+    <span className={"inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl " + (BILL_TINT[category] ?? BILL_TINT.lainnya)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {path[category] ?? path.lainnya}
       </svg>

@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
 // /api/alerts is called by the scheduler and checks its own secret.
-const PUBLIC_PATHS = ["/login", "/api/alerts"];
+// /landing is the public intro page.
+const PUBLIC_PATHS = ["/login", "/landing", "/api/alerts"];
 
 // Runs before every page: refreshes the login session cookie and sends
 // logged-out visitors to /login. Follows Supabase's Next.js SSR guide.
@@ -35,6 +36,14 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
+  // Logged-out visitors to the home page get the intro page, at the same URL.
+  if (!isLoggedIn && path === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/landing";
+    const response = NextResponse.rewrite(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+    return response;
+  }
   if (!isLoggedIn && !isPublic) {
     return redirectKeepingCookies(request, supabaseResponse, "/login");
   }

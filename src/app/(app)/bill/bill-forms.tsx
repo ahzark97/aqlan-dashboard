@@ -206,14 +206,14 @@ export function AddBill({ month, today }: { month: string; today: string }) {
       <div className="space-y-2">
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
         <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
-          + {t("Tambah tagihan lain", "Add another bill")}
+          + {t("Tagihan sekali bulan ini", "One-off bill this month")}
         </button>
       </div>
     );
   }
   return (
-    <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-      <h3 className="text-base">{t("Tagihan lain bulan ini", "Another bill this month")}</h3>
+    <form onSubmit={keepOnError(action)} className="w-full space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <h3 className="text-base">{t("Tagihan sekali bulan ini", "One-off bill this month")}</h3>
       <p className="text-sm text-stone-600">
         {t(
           "Untuk pengeluaran sekali, mis. isi gas atau servis pompa air. Perbaikan barang kamar nanti dicatat di Fasilitas.",
@@ -362,7 +362,7 @@ export function AddRecurring() {
   const t = useT();
   if (ui.open === null) {
     return (
-      <div className="space-y-2 pt-4">
+      <div className="space-y-2">
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
         <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
           + {t("Tambah tagihan rutin", "Add recurring bill")}
@@ -371,7 +371,8 @@ export function AddRecurring() {
     );
   }
   return (
-    <form onSubmit={keepOnError(action)} className="space-y-3 pt-4">
+    <form onSubmit={keepOnError(action)} className="w-full space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <h3 className="text-base">{t("Tagihan rutin baru", "New recurring bill")}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
           <input id="rec-new-name" name="name" required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />

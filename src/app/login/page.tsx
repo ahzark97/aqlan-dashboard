@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
@@ -56,6 +57,11 @@ async function LoginBody() {
               "Akun dibuat oleh pemilik. Tidak ada pendaftaran umum.",
               "Accounts are created by the owner. There is no public sign-up.",
             )}
+          </p>
+          <p className="mt-2 text-center text-xs">
+            <Link href="/" className="font-semibold text-brass-light hover:underline">
+              {t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
+            </Link>
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <ThemeSwitch />

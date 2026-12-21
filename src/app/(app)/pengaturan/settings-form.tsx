@@ -35,6 +35,26 @@ function EditForm({ values }: { values: SettingsValues }) {
   const [changed, setChanged] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const t = useT();
+  // What the WhatsApp reminder will say, updated as the owner types.
+  const [live, setLive] = useState({
+    kos: values.propertyName,
+    rent: values.rateSingle,
+    bank: values.bankName,
+    number: values.bankAccountNumber,
+    holder: values.bankAccountHolder,
+  });
+  function readLive() {
+    if (!form.current) return;
+    const d = new FormData(form.current);
+    const text = (k: string) => String(d.get(k) ?? "").trim();
+    setLive({
+      kos: text("property_name"),
+      rent: Number(text("rate_single").replace(/\D/g, "")) || 0,
+      bank: text("bank_name"),
+      number: text("bank_account_number"),
+      holder: text("bank_account_holder"),
+    });
+  }
 
   // After a failed save, jump to the field the message is about.
   useEffect(() => focusField(state.field), [state]);
@@ -53,14 +73,41 @@ function EditForm({ values }: { values: SettingsValues }) {
   return (
     <form
       ref={form}
-      onInput={() => setChanged(true)}
+      onInput={() => {
+        setChanged(true);
+        readLive();
+      }}
       onSubmit={keepOnError(formAction, (data) => {
         setChanged(false);
         return data;
       })}
       className="space-y-5"
     >
+      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {[
+          ["s-kos", t("Nama kos", "Kos name"), "kos"],
+          ["s-rent", t("Sewa", "Rent"), "rent"],
+          ["s-fees", t("Biaya", "Fees"), "fees"],
+          ["s-bank", t("Rekening", "Bank"), "bank"],
+          ["s-ac", t("Servis AC", "AC"), "ac"],
+          ["s-email", "Email", "email"],
+        ].map(([href, label, icon]) => (
+          <a
+            key={href}
+            href={`#${href}`}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300"
+          >
+            <span className={"inline-flex h-6 w-6 items-center justify-center rounded-full " + TONE[icon as IconName]}>
+              <Icon name={icon as IconName} small />
+            </span>
+            {label}
+          </a>
+        ))}
+      </nav>
+
       <Section
+        id="s-kos"
+        icon="kos"
         title={t("Nama kos", "Kos name")}
         hint={t(
           "Tampil di bawah logo Kozin dan di pesan pengingat WhatsApp.",
@@ -73,14 +120,14 @@ function EditForm({ values }: { values: SettingsValues }) {
         </Field>
       </Section>
 
-      <Section title={t("Sewa bulanan", "Monthly rent")} hint={t("Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.", "Standard prices for new tenants. Current tenants keep the price agreed when they moved in.")}>
+      <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.", "Standard prices for new tenants. Current tenants keep the price agreed when they moved in.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="rate_single" label={t("Putri (single)", "Single woman")} value={values.rateSingle} state={state} />
           <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
         </div>
       </Section>
 
-      <Section title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP dihitung sebagai bagian sewa bulan pertama dan hangus jika penghuni batal. Deposit dikembalikan saat keluar.", "The down payment counts toward the first month's rent and is kept if the tenant cancels. The deposit is returned at move-out.")}>
+      <Section id="s-fees" icon="fees" title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP dihitung sebagai bagian sewa bulan pertama dan hangus jika penghuni batal. Deposit dikembalikan saat keluar.", "The down payment counts toward the first month's rent and is kept if the tenant cancels. The deposit is returned at move-out.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="booking_dp_amount" label={t("DP booking", "Booking down payment")} value={values.bookingDp} state={state} />
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
@@ -88,7 +135,7 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.", "Shown in WhatsApp reminders and confirmations. Only staff accounts can see it.")}>
+      <Section id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.", "Shown in WhatsApp reminders and confirmations. Only staff accounts can see it.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
             <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder={t("mis. BCA", "e.g. BCA")}
@@ -105,9 +152,12 @@ function EditForm({ values }: { values: SettingsValues }) {
             </Field>
           </div>
         </div>
+        <WhatsAppPreview {...live} />
       </Section>
 
       <Section
+        id="s-ac"
+        icon="ac"
         title={t("Servis AC", "AC service")}
         hint={t(
           "Dipakai di Fasilitas: kapan AC perlu diservis, dan tombol WhatsApp ke teknisi.",
@@ -130,7 +180,7 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi jam 07.00, daftar sewa yang telat lebih dari 3 hari dan bill gedung yang lewat jatuh tempo dikirim ke alamat ini. Tidak ada email kalau tidak ada yang telat.", "Every morning at 07:00, rent more than 3 days late and overdue building bills are sent here. No email when nothing is late.")}>
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi jam 07.00, daftar sewa yang telat lebih dari 3 hari dan bill gedung yang lewat jatuh tempo dikirim ke alamat ini. Tidak ada email kalau tidak ada yang telat.", "Every morning at 07:00, rent more than 3 days late and overdue building bills are sent here. No email when nothing is late.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
@@ -156,6 +206,7 @@ function EditForm({ values }: { values: SettingsValues }) {
               onClick={() => {
                 form.current?.reset();
                 setChanged(false);
+                requestAnimationFrame(readLive);
               }}
               className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
             >
@@ -202,10 +253,70 @@ function ReadOnly({ values }: { values: SettingsValues }) {
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+type IconName = "kos" | "rent" | "fees" | "bank" | "ac" | "email";
+const TONE: Record<IconName, string> = {
+  kos: "bg-cat-online text-cat-online-ink",
+  rent: "bg-cat-power text-cat-power-ink",
+  fees: "bg-cat-pay text-cat-pay-ink",
+  bank: "bg-cat-net text-cat-net-ink",
+  ac: "bg-cat-water text-cat-water-ink",
+  email: "bg-cat-other text-cat-other-ink",
+};
+const PATHS: Record<IconName, ReactNode> = {
+  kos: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-5h4v5" /></>,
+  rent: <><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 9v.01M18 15v.01" /></>,
+  fees: <><path d="M20 12v8H4v-8" /><path d="M2 7h20v5H2z" /><path d="M12 22V7" /><path d="M12 7H8a2 2 0 1 1 0-4c3 0 4 4 4 4Zm0 0h4a2 2 0 1 0 0-4c-3 0-4 4-4 4Z" /></>,
+  bank: <><path d="M3 10 12 4l9 6" /><path d="M5 10v8M9 10v8M15 10v8M19 10v8" /><path d="M3 20h18" /></>,
+  ac: <><rect x="3" y="5" width="18" height="8" rx="2" /><path d="M7 17c0 1.5-1 2-1 3M12 17v3M17 17c0 1.5 1 2 1 3" /></>,
+  email: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+};
+function Icon({ name, small }: { name: IconName; small?: boolean }) {
   return (
-    <section className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+    <svg viewBox="0 0 24 24" className={small ? "h-3.5 w-3.5" : "h-5 w-5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+// How the bank details read inside a tenant's WhatsApp reminder.
+function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; rent: number; bank: string; number: string; holder: string }) {
+  const t = useT();
+  const money = rupiahText(rent);
+  const transfer =
+    bank && number
+      ? ` Mohon transfer ke ${bank} ${number}${holder ? ` a.n. ${holder}` : ""} dan kirim bukti transfernya ya.`
+      : "";
+  return (
+    <figure className="mt-2 rounded-2xl bg-wa-wall p-3" aria-label={t("Contoh pesan pengingat WhatsApp", "Sample WhatsApp reminder")}>
+      <figcaption className="mb-2 flex items-center gap-2 text-xs font-semibold text-stone-600">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25d366] text-[10px] text-white" aria-hidden="true">
+          WA
+        </span>
+        {t("Begini penghuni membacanya", "This is what tenants read")}
+      </figcaption>
+      <p className="ml-auto max-w-[34rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3.5 py-2.5 text-sm leading-relaxed text-wa-ink shadow-sm">
+        Halo Kak Rina, ini pengingat sewa kamar 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
+        {transfer} Terima kasih 🙏
+        <span className="mt-1 block text-right text-[11px] opacity-60">07.00 ✓✓</span>
+      </p>
+      {!transfer && (
+        <p className="mt-2 text-xs text-stone-600">
+          {t("Isi bank dan nomor rekening agar pesan menyebut tujuan transfer.", "Fill in the bank and account number so the message says where to transfer.")}
+        </p>
+      )}
+    </figure>
+  );
+}
+
+function Section({ id, icon, title, hint, children }: { id?: string; icon?: IconName; title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section id={id} className="grid scroll-mt-6 gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
       <div>
+        {icon && (
+          <span className={"mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl " + TONE[icon]}>
+            <Icon name={icon} />
+          </span>
+        )}
         <h2 className="text-lg">{title}</h2>
         {hint && <p className="mt-1 text-sm text-stone-600">{hint}</p>}
       </div>
