@@ -21,7 +21,7 @@ Status: **waiting for the owner's approval. No database change has been made.**
 - One login belongs to one kos. A second kos means a second login.
 
 **Flows**
-1. **Sign up** (`/daftar`): name, email, password, kos name. This creates the account, the kos, the owner membership and the 14-day trial, then opens the wizard.
+1. **Sign up** (`/daftar`): name, email, password, kos name. This creates the account, the kos, the owner membership and the plan the owner picked (Free, or a 7-day Basic trial), then opens the wizard.
 2. **Setup wizard** (`/mulai`). Each step can be skipped and finished later from Settings. Progress is shown on the dashboard's existing yellow "finish setup" card.
    1. *Rooms*: the number of floors, and rooms per floor. Codes are generated as `floor-number` (`1-1`, `1-2` …), the format the app already uses. Rooms can be removed or marked "not for rent" afterwards.
    2. *Prices*: single rent, couple rent, booking DP, deposit, guest fee per night.
@@ -29,15 +29,15 @@ Status: **waiting for the owner's approval. No database change has been made.**
    4. *Staff*: an optional invite link to send by WhatsApp. No email service is needed.
 3. **Invite staff**: the owner creates a link that is valid for 7 days and can be used once. The staff member opens it, signs up or logs in, and joins that kos as staff.
 4. **Plans and trial**
-   - A new kos starts on a **14-day Pro trial**.
+   - A new kos starts on **Free**, or on a **7-day Basic trial** if the owner picks it. **Pro has no trial**: it starts paid. (Owner decision, 2026-12-21.)
    - The trial ends, or a paid plan's `paid_until` date passes → the kos becomes **read-only**. The owner and staff can still see everything, but nothing can be added or changed. A banner says how to pay, with a WhatsApp link to you.
-   - Whenever the kos is within Free limits (≤ 5 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
+   - Whenever the kos is within Free limits (≤ 4 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
    - You record a payment by setting `plan` and `paid_until` in SQL.
    - Limits are enforced in the database, not only in the screens:
 
      | | Free | Basic | Pro |
      |---|---|---|---|
-     | Rooms | 5 | 20 | No limit |
+     | Rooms | 4 | 10 | No limit |
      | Staff | 0 | 1 | No limit |
      | Bills and reports | No | Yes | Yes |
      | Facilities and morning email | No | No | Yes |
@@ -52,7 +52,7 @@ Status: **waiting for the owner's approval. No database change has been made.**
 properties (
   id uuid pk, name text,
   plan text check (plan in ('free','basic','pro')) default 'pro',
-  trial_ends_at timestamptz,        -- set at creation: now() + 14 days
+  trial_ends_at timestamptz,        -- Basic trial only: now() + 7 days
   paid_until date,                  -- null + plan 'free' = free forever
   comped boolean default false,     -- true for Aqlan: never read-only
   created_by uuid, created_at timestamptz
@@ -158,7 +158,7 @@ Rollback: before step 8 the transaction simply aborts. After it, the old tables 
 
 ## 5. Decisions I need from you
 
-1. **When the trial ends unpaid: read-only, with "switch to Free" offered (my recommendation), or drop straight to Free?** Dropping to Free is awkward when the kos has more than 5 rooms.
+1. **When the trial ends unpaid: read-only, with "switch to Free" offered (my recommendation), or drop straight to Free?** Dropping to Free is awkward when the kos has more than 4 rooms.
 2. **May sign-up go live without email confirmation for now** (§0 risk 3)? The alternative is to wait until you buy a domain for email.
 3. **OK to keep room codes in the `floor-number` format** (`2-5`) for new kos? Free-form codes like "A1" would mean changing the room pages too.
 4. **Approve migrating the live database as described in §3?**

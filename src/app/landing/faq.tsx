@@ -1,10 +1,11 @@
 import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
-import { SITE, waLink } from "@/lib/site";
+import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {
+  const trial = PLANS.filter((p) => p.trialDays);
   const qa: [string, string][] = [
     [
       t("Apakah data penghuni aman, dan siapa yang bisa melihat foto KTP?", "Is my tenants' data safe, and who can see the KTP photos?"),
@@ -65,8 +66,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah ada masa coba gratis?", "Is there a free trial?"),
       t(
-        `Ada. Paket Basic dan Pro bisa dicoba gratis ${SITE.trialDays} hari, tanpa kartu kredit. Paket Free bisa dipakai seterusnya.`,
-        `Yes. Basic and Pro can be tried free for ${SITE.trialDays} days, with no credit card. The Free plan has no time limit.`,
+        `Ada, untuk paket ${trial.map((p) => `${p.name} selama ${p.trialDays} hari`).join(" dan ")}, tanpa kartu kredit. Paket lain langsung berbayar. Paket Free bisa dipakai seterusnya.`,
+        `Yes, for ${trial.map((p) => `${p.name} for ${p.trialDays} days`).join(" and ")}, with no credit card. Other plans are paid from the start. The Free plan has no time limit.`,
       ),
     ],
     [

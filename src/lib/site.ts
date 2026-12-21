@@ -10,7 +10,6 @@ export const SITE = {
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",
-  trialDays: 14,
 };
 
 export type Plan = {
@@ -20,6 +19,8 @@ export type Plan = {
   price: number | null;
   // Rupiah per year, paid up front; null = no yearly option.
   yearly?: number | null;
+  // Free trial length in days; omit for no trial.
+  trialDays?: number;
   featured?: boolean;
   forId: string;
   forEn: string;
@@ -42,6 +43,7 @@ export const PLANS: Plan[] = [
     name: "Basic",
     price: 49000,
     yearly: 490000,
+    trialDays: 7,
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
     featuresId: ["Sampai 10 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],

@@ -52,9 +52,11 @@ export function Features({ t }: { t: T }) {
   );
 }
 
+const basicTrial = PLANS.find((p) => p.id === "basic")?.trialDays ?? 0;
+
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
-    [t("Daftar dengan email", "Sign up with your email"), t("Buat akun pemilik dalam satu menit. Paket berbayar bisa dicoba gratis dulu.", "Create an owner account in a minute. Paid plans start with a free trial.")],
+    [t("Daftar dengan email", "Sign up with your email"), t(`Buat akun pemilik dalam satu menit. Mulai dari Free, atau coba Basic gratis ${basicTrial} hari.`, `Create an owner account in a minute. Start on Free, or try Basic free for ${basicTrial} days.`)],
     [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf.", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff.")],
     [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark as paid.")],
   ];
@@ -91,7 +93,10 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
       <div className="mx-auto max-w-6xl">
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}</h2>
         <p className="mt-3 max-w-2xl text-stone-600">
-          {t(`Semua paket berbayar bisa dicoba gratis ${SITE.trialDays} hari.`, `Every paid plan can be tried free for ${SITE.trialDays} days.`)}
+          {t(
+            PLANS.filter((p) => p.trialDays).map((p) => `${p.name} bisa dicoba gratis ${p.trialDays} hari`).join(", ") + ". Tanpa kartu kredit.",
+            PLANS.filter((p) => p.trialDays).map((p) => `${p.name} can be tried free for ${p.trialDays} days`).join(", ") + ". No credit card.",
+          )}
         </p>
         <ul className="mt-10 grid items-start gap-5 lg:grid-cols-3">
           {PLANS.map((p) => (
@@ -113,6 +118,11 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
                       {t(`hemat ${Math.round((p.price * 12 - p.yearly) / p.price)} bulan`, `${Math.round((p.price * 12 - p.yearly) / p.price)} months free`)}
                     </span>
                   )}
+                </p>
+              ) : null}
+              {p.trialDays ? (
+                <p className={"mt-3 inline-flex rounded-full px-2.5 py-1 text-xs font-bold " + (p.featured ? "bg-white/10 text-cream" : "bg-emerald-100 text-emerald-800")}>
+                  {t(`Coba gratis ${p.trialDays} hari`, `${p.trialDays}-day free trial`)}
                 </p>
               ) : null}
               <ul className="mt-5 space-y-2.5">
