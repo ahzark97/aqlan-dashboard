@@ -1,3 +1,5 @@
+import { BlurredAmount } from "@/components/money-blur";
+import { isOwner } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
@@ -15,7 +17,7 @@ import { locale, named } from "@/lib/i18n-shared";
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
 export default async function DashboardPage() {
-  const { t } = await getT();
+  const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
   return (
     <div className="space-y-8">
       <PageHeader
@@ -27,9 +29,10 @@ export default async function DashboardPage() {
         }
       />
 
-      <SetupChecklist />
+      {/* Staff (cleaning) see rooms and facilities, never money. */}
+      {owner && <SetupChecklist />}
 
-      <MoneyPanel />
+      {owner ? <MoneyPanel /> : <MoneyBlurred />}
 
       <FacilityNotice />
 
@@ -268,4 +271,19 @@ async function DashboardSubtitle() {
   const [{ t }, { data }] = await Promise.all([getT(), supabase.from("property_settings").select("property_name").maybeSingle()]);
   const name = data?.property_name ?? "kos";
   return <>{t(`Ringkasan ${name}.`, `Overview of ${name}.`)}</>;
+}
+
+// Staff see the month's figures as blurred stand-ins (no real amounts).
+async function MoneyBlurred() {
+  const { t } = await getT();
+  return (
+    <SummaryStrip
+      figures={[
+        { label: t("Pemasukan", "Income"), value: <BlurredAmount /> },
+        { label: t("Bill gedung", "Building bills"), value: <BlurredAmount /> },
+        { label: t("Sisa", "Left over"), value: <BlurredAmount /> },
+        { label: t("Tunggakan", "Arrears"), value: <BlurredAmount /> },
+      ]}
+    />
+  );
 }

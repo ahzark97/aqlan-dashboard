@@ -11,9 +11,20 @@ export type BillState = { error: string | null; field?: string; ok?: string };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
+const TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
 const MAX_FILE = 5 * 1024 * 1024;
-const CATEGORIES = ["listrik_gedung", "internet", "air_pam", "gaji_penjaga", "lainnya"] as const;
+const CATEGORIES = [
+  "listrik_gedung",
+  "internet",
+  "air_pam",
+  "gaji_penjaga",
+  "lainnya",
+] as const;
 
 function done(ok: string): BillState {
   revalidatePath("/bill");
@@ -27,82 +38,192 @@ async function owner(): Promise<boolean> {
 }
 
 // Fill in or change the amount and due date of an unpaid bill.
-export async function saveBill(id: string, prefix: string, _prev: BillState, formData: FormData): Promise<BillState> {
+export async function saveBill(
+  id: string,
+  prefix: string,
+  _prev: BillState,
+  formData: FormData,
+): Promise<BillState> {
   const { t } = await getT();
   await requireActiveUser();
-  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  if (!UUID.test(id))
+    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const amount = parseRupiah(formData.get("amount"));
-  if (!amount || amount <= 0) return { error: t("Isi nominal tagihan.", "Enter the bill amount."), field: `${prefix}-amount` };
+  if (!amount || amount <= 0)
+    return {
+      error: t("Isi nominal tagihan.", "Enter the bill amount."),
+      field: `${prefix}-amount`,
+    };
   const due = String(formData.get("due_date") ?? "");
-  if (due && !DATE.test(due)) return { error: t("Tanggal jatuh tempo tidak valid.", "The due date isn't valid."), field: `${prefix}-due` };
+  if (due && !DATE.test(due))
+    return {
+      error: t("Tanggal jatuh tempo tidak valid.", "The due date isn't valid."),
+      field: `${prefix}-due`,
+    };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("expenses").update({ amount, due_date: due || null }).eq("id", id);
-  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  const { error } = await supabase
+    .from("expenses")
+    .update({ amount, due_date: due || null })
+    .eq("id", id);
+  if (error)
+    return {
+      error: await friendlyError(
+        error.message,
+        t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."),
+      ),
+    };
   return done(t("Tersimpan.", "Saved."));
 }
 
 // Mark a bill paid, optionally with a receipt photo.
-export async function payBill(id: string, prefix: string, _prev: BillState, formData: FormData): Promise<BillState> {
+export async function payBill(
+  id: string,
+  prefix: string,
+  _prev: BillState,
+  formData: FormData,
+): Promise<BillState> {
   const { t } = await getT();
   await requireActiveUser();
-  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  if (!UUID.test(id))
+    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const amount = parseRupiah(formData.get("amount"));
-  if (!amount || amount <= 0) return { error: t("Isi nominal yang dibayar.", "Enter the amount paid."), field: `${prefix}-pay-amount` };
+  if (!amount || amount <= 0)
+    return {
+      error: t("Isi nominal yang dibayar.", "Enter the amount paid."),
+      field: `${prefix}-pay-amount`,
+    };
   const paidOn = String(formData.get("paid_on") ?? "");
-  if (!DATE.test(paidOn)) return { error: t("Isi tanggal bayar.", "Enter the payment date."), field: `${prefix}-paid-on` };
+  if (!DATE.test(paidOn))
+    return {
+      error: t("Isi tanggal bayar.", "Enter the payment date."),
+      field: `${prefix}-paid-on`,
+    };
 
   const file = formData.get("proof");
   const proof = file instanceof File && file.size > 0 ? file : null;
-  if (proof && !TYPES[proof.type]) return { error: t("Struk harus berupa foto (JPG, PNG, WebP) atau PDF.", "The receipt must be a photo (JPG, PNG, WebP) or a PDF."), field: `${prefix}-proof` };
-  if (proof && proof.size > MAX_FILE) return { error: t("Ukuran struk maksimal 5 MB.", "The receipt can be at most 5 MB."), field: `${prefix}-proof` };
+  if (proof && !TYPES[proof.type])
+    return {
+      error: t(
+        "Struk harus berupa foto (JPG, PNG, WebP) atau PDF.",
+        "The receipt must be a photo (JPG, PNG, WebP) or a PDF.",
+      ),
+      field: `${prefix}-proof`,
+    };
+  if (proof && proof.size > MAX_FILE)
+    return {
+      error: t(
+        "Ukuran struk maksimal 5 MB.",
+        "The receipt can be at most 5 MB.",
+      ),
+      field: `${prefix}-proof`,
+    };
 
   const supabase = await createClient();
   let proofPath: string | null = null;
   if (proof) {
     proofPath = `bills/${id}/${crypto.randomUUID()}.${TYPES[proof.type]}`;
-    const { error: upErr } = await supabase.storage.from("payment-proofs").upload(proofPath, proof, { contentType: proof.type });
-    if (upErr) return { error: t("Struk gagal diunggah. Coba lagi, atau simpan tanpa struk.", "The receipt couldn't upload. Try again, or save without it."), field: `${prefix}-proof` };
+    const { error: upErr } = await supabase.storage
+      .from("payment-proofs")
+      .upload(proofPath, proof, { contentType: proof.type });
+    if (upErr)
+      return {
+        error: t(
+          "Struk gagal diunggah. Coba lagi, atau simpan tanpa struk.",
+          "The receipt couldn't upload. Try again, or save without it.",
+        ),
+        field: `${prefix}-proof`,
+      };
   }
 
   const update: Record<string, unknown> = { amount, paid_on: paidOn };
   if (proofPath) update.proof_path = proofPath;
   const { error } = await supabase.from("expenses").update(update).eq("id", id);
   if (error) {
-    if (proofPath) await supabase.storage.from("payment-proofs").remove([proofPath]);
-    const msg = await friendlyError(error.message, t("Gagal mencatat pembayaran. Coba lagi.", "Couldn't record the payment. Try again."));
-    return { error: msg, field: /tanggal/i.test(msg) ? `${prefix}-paid-on` : undefined };
+    if (proofPath)
+      await supabase.storage.from("payment-proofs").remove([proofPath]);
+    const msg = await friendlyError(
+      error.message,
+      t(
+        "Gagal mencatat pembayaran. Coba lagi.",
+        "Couldn't record the payment. Try again.",
+      ),
+    );
+    return {
+      error: msg,
+      field: /tanggal/i.test(msg) ? `${prefix}-paid-on` : undefined,
+    };
   }
   return done(t("Tercatat lunas.", "Recorded as paid."));
 }
 
 // Owner only: mark a paid bill unpaid again (e.g. wrong amount or date).
-export async function unpayBill(id: string, _prev: BillState): Promise<BillState> {
+export async function unpayBill(
+  id: string,
+  _prev: BillState,
+): Promise<BillState> {
   const { t } = await getT();
   void _prev;
-  if (!(await owner())) return { error: t("Hanya pemilik yang bisa membatalkan status lunas.", "Only an owner can undo a paid status.") };
-  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  if (!(await owner()))
+    return {
+      error: t(
+        "Hanya pemilik yang bisa membatalkan status lunas.",
+        "Only an owner can undo a paid status.",
+      ),
+    };
+  if (!UUID.test(id))
+    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const supabase = await createClient();
-  const { error } = await supabase.from("expenses").update({ paid_on: null }).eq("id", id);
-  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan. Coba lagi.", "Couldn't undo. Try again.")) };
+  const { error } = await supabase
+    .from("expenses")
+    .update({ paid_on: null })
+    .eq("id", id);
+  if (error)
+    return {
+      error: await friendlyError(
+        error.message,
+        t("Gagal membatalkan. Coba lagi.", "Couldn't undo. Try again."),
+      ),
+    };
   return done(t("Status lunas dibatalkan.", "Paid status undone."));
 }
 
 // A one-off bill this month (e.g. pump repair, gas refill).
-export async function addBill(month: string, _prev: BillState, formData: FormData): Promise<BillState> {
+export async function addBill(
+  month: string,
+  _prev: BillState,
+  formData: FormData,
+): Promise<BillState> {
   const { t } = await getT();
   await requireActiveUser();
-  if (!/^\d{4}-\d{2}-01$/.test(month)) return { error: t("Bulan tidak dikenal.", "Unknown month.") };
-  const description = String(formData.get("description") ?? "").trim().slice(0, 80);
-  if (!description) return { error: t("Isi nama tagihan.", "Enter the bill name."), field: "new-description" };
+  if (!/^\d{4}-\d{2}-01$/.test(month))
+    return { error: t("Bulan tidak dikenal.", "Unknown month.") };
+  const description = String(formData.get("description") ?? "")
+    .trim()
+    .slice(0, 80);
+  if (!description)
+    return {
+      error: t("Isi nama tagihan.", "Enter the bill name."),
+      field: "new-description",
+    };
   const amount = parseRupiah(formData.get("amount"));
-  if (!amount || amount <= 0) return { error: t("Isi nominal tagihan.", "Enter the bill amount."), field: "new-amount" };
+  if (!amount || amount <= 0)
+    return {
+      error: t("Isi nominal tagihan.", "Enter the bill amount."),
+      field: "new-amount",
+    };
   const due = String(formData.get("due_date") ?? "");
-  if (due && !DATE.test(due)) return { error: t("Tanggal tidak valid.", "The date isn't valid."), field: "new-due" };
+  if (due && !DATE.test(due))
+    return {
+      error: t("Tanggal tidak valid.", "The date isn't valid."),
+      field: "new-due",
+    };
   const paidNow = formData.get("paid_now") === "on";
 
   const supabase = await createClient();
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
   const { error } = await supabase.from("expenses").insert({
     category: "lainnya",
     description,
@@ -111,82 +232,218 @@ export async function addBill(month: string, _prev: BillState, formData: FormDat
     due_date: due || null,
     paid_on: paidNow ? (due && due <= today ? due : today) : null,
   });
-  if (error) return { error: await friendlyError(error.message, t("Gagal menambah tagihan. Coba lagi.", "Couldn't add the bill. Try again.")) };
+  if (error)
+    return {
+      error: await friendlyError(
+        error.message,
+        t(
+          "Gagal menambah tagihan. Coba lagi.",
+          "Couldn't add the bill. Try again.",
+        ),
+      ),
+    };
   return done(t("Tagihan ditambahkan.", "Bill added."));
 }
 
 // Owner only: remove a one-off bill entered by mistake.
-export async function deleteBill(id: string, _prev: BillState): Promise<BillState> {
+export async function deleteBill(
+  id: string,
+  _prev: BillState,
+): Promise<BillState> {
   const { t } = await getT();
   void _prev;
-  if (!(await owner())) return { error: t("Hanya pemilik yang bisa menghapus tagihan.", "Only an owner can delete bills.") };
-  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  if (!(await owner()))
+    return {
+      error: t(
+        "Hanya pemilik yang bisa menghapus tagihan.",
+        "Only an owner can delete bills.",
+      ),
+    };
+  if (!UUID.test(id))
+    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const supabase = await createClient();
-  const { data: row } = await supabase.from("expenses").select("recurring_bill_id, proof_path").eq("id", id).maybeSingle();
+  const { data: row } = await supabase
+    .from("expenses")
+    .select("recurring_bill_id, proof_path")
+    .eq("id", id)
+    .maybeSingle();
   if (!row) return { error: t("Tagihan tidak ditemukan.", "Bill not found.") };
-  if (row.recurring_bill_id) return { error: t("Tagihan rutin tidak dihapus. Nonaktifkan di bagian Tagihan rutin.", "Recurring bills aren't deleted. Turn them off under Recurring bills.") };
+  if (row.recurring_bill_id)
+    return {
+      error: t(
+        "Tagihan rutin tidak dihapus. Nonaktifkan di bagian Tagihan rutin.",
+        "Recurring bills aren't deleted. Turn them off under Recurring bills.",
+      ),
+    };
   const { error } = await supabase.from("expenses").delete().eq("id", id);
-  if (error) return { error: await friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
-  if (row.proof_path) await supabase.storage.from("payment-proofs").remove([row.proof_path]);
+  if (error)
+    return {
+      error: await friendlyError(
+        error.message,
+        t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again."),
+      ),
+    };
+  if (row.proof_path)
+    await supabase.storage.from("payment-proofs").remove([row.proof_path]);
   return done(t("Tagihan dihapus.", "Bill deleted."));
 }
 
 // Owner only: change a standing bill's usual amount and due day. This
 // month's bill is updated too while it is still unpaid.
-export async function saveRecurring(id: string, _prev: BillState, formData: FormData): Promise<BillState> {
+export async function saveRecurring(
+  id: string,
+  _prev: BillState,
+  formData: FormData,
+): Promise<BillState> {
   const { t } = await getT();
-  if (!(await owner())) return { error: t("Hanya pemilik yang bisa mengubah tagihan rutin.", "Only an owner can change recurring bills.") };
-  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  if (!(await owner()))
+    return {
+      error: t(
+        "Hanya pemilik yang bisa mengubah tagihan rutin.",
+        "Only an owner can change recurring bills.",
+      ),
+    };
+  if (!UUID.test(id))
+    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
   const amount = rawAmount ? parseRupiah(rawAmount) : null;
-  if (rawAmount && (!amount || amount <= 0)) return { error: t("Nominal tidak valid.", "The amount isn't valid."), field: `rec-${id}-amount` };
+  if (rawAmount && (!amount || amount <= 0))
+    return {
+      error: t("Nominal tidak valid.", "The amount isn't valid."),
+      field: `rec-${id}-amount`,
+    };
   const rawDay = String(formData.get("due_day") ?? "").trim();
   const day = rawDay ? Number(rawDay) : null;
   if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28)) {
-    return { error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."), field: `rec-${id}-day` };
+    return {
+      error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."),
+      field: `rec-${id}-day`,
+    };
   }
   const active = formData.get("is_active") === "on";
-  const nameEn = String(formData.get("name_en") ?? "").trim().slice(0, 60) || null;
+  const nameEn =
+    String(formData.get("name_en") ?? "")
+      .trim()
+      .slice(0, 60) || null;
+  const accountNumber =
+    String(formData.get("account_number") ?? "")
+      .trim()
+      .slice(0, 40) || null;
+  const accountName =
+    String(formData.get("account_name") ?? "")
+      .trim()
+      .slice(0, 80) || null;
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("recurring_bills")
-    .update({ default_amount: amount, due_day: day, is_active: active, name_en: nameEn })
+    .update({
+      default_amount: amount,
+      due_day: day,
+      is_active: active,
+      name_en: nameEn,
+      account_number: accountNumber,
+      account_name: accountName,
+    })
     .eq("id", id);
-  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  if (error)
+    return {
+      error: await friendlyError(
+        error.message,
+        t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."),
+      ),
+    };
 
   // Carry the change into this month's bill if it hasn't been paid yet.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
   const month = today.slice(0, 8) + "01";
   const sync: Record<string, unknown> = {};
   if (amount) sync.amount = amount;
   if (day) sync.due_date = month.slice(0, 8) + String(day).padStart(2, "0");
   if (Object.keys(sync).length) {
-    await supabase.from("expenses").update(sync).eq("recurring_bill_id", id).eq("period_month", month).is("paid_on", null);
+    await supabase
+      .from("expenses")
+      .update(sync)
+      .eq("recurring_bill_id", id)
+      .eq("period_month", month)
+      .is("paid_on", null);
   }
   return done(t("Tagihan rutin tersimpan.", "Recurring bill saved."));
 }
 
 // Owner only: add a new standing bill (e.g. sampah, keamanan).
-export async function addRecurring(_prev: BillState, formData: FormData): Promise<BillState> {
+export async function addRecurring(
+  _prev: BillState,
+  formData: FormData,
+): Promise<BillState> {
   const { t } = await getT();
-  if (!(await owner())) return { error: t("Hanya pemilik yang bisa menambah tagihan rutin.", "Only an owner can add recurring bills.") };
-  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
-  if (!name) return { error: t("Isi nama tagihan.", "Enter the bill name."), field: "rec-new-name" };
-  const category = String(formData.get("category") ?? "lainnya") as (typeof CATEGORIES)[number];
-  if (!CATEGORIES.includes(category)) return { error: t("Pilih jenis tagihan.", "Choose the bill type.") };
+  if (!(await owner()))
+    return {
+      error: t(
+        "Hanya pemilik yang bisa menambah tagihan rutin.",
+        "Only an owner can add recurring bills.",
+      ),
+    };
+  const name = String(formData.get("name") ?? "")
+    .trim()
+    .slice(0, 60);
+  if (!name)
+    return {
+      error: t("Isi nama tagihan.", "Enter the bill name."),
+      field: "rec-new-name",
+    };
+  const category = String(
+    formData.get("category") ?? "lainnya",
+  ) as (typeof CATEGORIES)[number];
+  if (!CATEGORIES.includes(category))
+    return { error: t("Pilih jenis tagihan.", "Choose the bill type.") };
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
   const amount = rawAmount ? parseRupiah(rawAmount) : null;
-  if (rawAmount && (!amount || amount <= 0)) return { error: t("Nominal tidak valid.", "The amount isn't valid."), field: "rec-new-amount" };
+  if (rawAmount && (!amount || amount <= 0))
+    return {
+      error: t("Nominal tidak valid.", "The amount isn't valid."),
+      field: "rec-new-amount",
+    };
   const rawDay = String(formData.get("due_day") ?? "").trim();
   const day = rawDay ? Number(rawDay) : null;
-  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28)) return { error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."), field: "rec-new-day" };
+  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28))
+    return {
+      error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."),
+      field: "rec-new-day",
+    };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("recurring_bills").insert({ name, name_en: String(formData.get("name_en") ?? "").trim().slice(0, 60) || null, category, default_amount: amount, due_day: day });
+  const { error } = await supabase.from("recurring_bills").insert({
+    name,
+    name_en:
+      String(formData.get("name_en") ?? "")
+        .trim()
+        .slice(0, 60) || null,
+    account_number:
+      String(formData.get("account_number") ?? "")
+        .trim()
+        .slice(0, 40) || null,
+    category,
+    default_amount: amount,
+    due_day: day,
+  });
   if (error) {
-    if (error.code === "23505") return { error: t("Nama tagihan itu sudah ada.", "A bill with that name already exists."), field: "rec-new-name" };
-    return { error: await friendlyError(error.message, t("Gagal menambah. Coba lagi.", "Couldn't add. Try again.")) };
+    if (error.code === "23505")
+      return {
+        error: t(
+          "Nama tagihan itu sudah ada.",
+          "A bill with that name already exists.",
+        ),
+        field: "rec-new-name",
+      };
+    return {
+      error: await friendlyError(
+        error.message,
+        t("Gagal menambah. Coba lagi.", "Couldn't add. Try again."),
+      ),
+    };
   }
   await supabase.rpc("generate_monthly_bills");
   return done(t("Tagihan rutin ditambahkan.", "Recurring bill added."));

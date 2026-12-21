@@ -1,3 +1,5 @@
+import { BlurredAmount } from "@/components/money-blur";
+import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -16,7 +18,8 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   if (!room) notFound();
 
   const supabase = await createClient();
-  const { t, lang } = await getT();
+  const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
+  const noAccess = <BlurredAmount />;
   const { data: settings } = await supabase
     .from("property_settings")
     .select("rate_single, rate_couple, room_size")
@@ -40,8 +43,8 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
-        <Info label={t("Sewa single", "Single rent")} value={rupiah(settings?.rate_single)} />
-        <Info label={t("Sewa pasutri", "Couple rent")} value={rupiah(settings?.rate_couple)} />
+        <Info label={t("Sewa single", "Single rent")} value={owner ? rupiah(settings?.rate_single) : noAccess} />
+        <Info label={t("Sewa pasutri", "Couple rent")} value={owner ? rupiah(settings?.rate_couple) : noAccess} />
       </dl>
 
       <TenantPanel room={room} />
@@ -59,7 +62,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-4">
       <dt className="text-xs font-medium text-stone-500">{label}</dt>

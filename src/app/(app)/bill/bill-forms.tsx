@@ -246,7 +246,16 @@ export function AddBill({ month, today }: { month: string; today: string }) {
   );
 }
 
-export type RecurringItem = { id: string; name: string; nameEn: string; amount: number | null; dueDay: number | null; active: boolean };
+export type RecurringItem = {
+  id: string;
+  name: string;
+  nameEn: string;
+  accountNumber: string;
+  accountName: string;
+  amount: number | null;
+  dueDay: number | null;
+  active: boolean;
+};
 
 export function RecurringRow({ bill }: { bill: RecurringItem }) {
   const [state, action, pending] = useActionState(saveRecurring.bind(null, bill.id), initial);
@@ -262,6 +271,12 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
         </label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor={`${id}-acc`}>
+          <input id={`${id}-acc`} name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" defaultValue={bill.accountNumber} className={inputClass} />
+        </Field>
+        <Field label={t("Atas nama (opsional)", "Account name (optional)")} htmlFor={`${id}-accname`}>
+          <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
+        </Field>
         <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor={`${id}-en`}>
           <input id={`${id}-en`} name="name_en" maxLength={60} defaultValue={bill.nameEn} className={inputClass} />
         </Field>
@@ -301,6 +316,9 @@ export function AddRecurring() {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
           <input id="rec-new-name" name="name" required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
+        </Field>
+        <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor="rec-new-acc">
+          <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
         </Field>
         <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor="rec-new-en">
           <input id="rec-new-en" name="name_en" maxLength={60} className={inputClass} />

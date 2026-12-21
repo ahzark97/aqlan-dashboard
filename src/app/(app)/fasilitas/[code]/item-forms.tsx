@@ -5,7 +5,8 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
-import { addItem, checkAll, recordEvent, savePhoto, setCondition, type FacilityState } from "../actions";
+import { addItem, checkAll, recordEvent, saveMeterNumber, savePhoto, setCondition, type FacilityState } from "../actions";
+import { CopyButton } from "@/components/copy-button";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 
 const initial: FacilityState = { error: null };
@@ -31,7 +32,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
 
   return (
     <div className="space-y-1">
-      <div role="radiogroup" aria-label={`${t("Kondisi", "Condition of")} ${name}`} className="grid grid-cols-2 gap-1.5">
+      <div role="radiogroup" aria-label={`${t("Kondisi", "Condition of")} ${name}`} className="grid grid-cols-3 gap-1.5">
         {CONDITIONS.map((c) => {
           const on = shown === c;
           return (
@@ -43,7 +44,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
               disabled={pending}
               onClick={() => (on ? undefined : pick(c))}
               className={
-                "min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors disabled:opacity-70 " +
+                "min-h-11 rounded-xl px-2 text-sm font-semibold leading-tight transition-colors disabled:opacity-70 " +
                 (on ? CONDITION_TONE[c].chip : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50")
               }
             >
@@ -58,7 +59,8 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
 }
 
 // Repair / replacement / purchase with cost.
-export function EventForm({ code, itemId, today }: { code: string; itemId: string; today: string }) {
+// Used only for the AC now: "service" = an AC service (recorded as a repair).
+export function EventForm({ code, itemId, today, service = false }: { code: string; itemId: string; today: string; service?: boolean }) {
   const [state, action, pending] = useActionState(recordEvent.bind(null, code, itemId), initial);
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
@@ -71,7 +73,7 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
     return (
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet}>
-          {t("Catat perbaikan / ganti", "Record repair / replacement")}
+          {service ? t("Catat servis AC", "Record AC service") : t("Catat perbaikan / ganti", "Record repair / replacement")}
         </button>
         {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
       </div>
@@ -80,6 +82,9 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       <div className="grid gap-3 sm:grid-cols-2">
+        {service ? (
+          <input type="hidden" name="event_type" value="perbaikan" />
+        ) : (
         <Field label={t("Jenis", "Type")} htmlFor={`${p}-type`} error={errorFor(state, `${p}-type`)}>
           <select id={`${p}-type`} name="event_type" defaultValue="perbaikan" className={inputClass}>
             <option value="perbaikan">{t("Perbaikan", "Repair")}</option>
@@ -87,6 +92,7 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
             <option value="pembelian">{t("Pembelian pertama", "First purchase")}</option>
           </select>
         </Field>
+        )}
         <Field label={t("Tanggal", "Date")} htmlFor={`${p}-date`} error={errorFor(state, `${p}-date`)}>
           <DateInput id={`${p}-date`} name="event_date" required max={today} defaultValue={today} invalid={invalidProps(state, `${p}-date`)} />
         </Field>
@@ -104,7 +110,7 @@ export function EventForm({ code, itemId, today }: { code: string; itemId: strin
         </Field>
       </div>
       <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-notes`}>
-        <input id={`${p}-notes`} name="notes" maxLength={200} placeholder={t("mis. isi freon, ganti kran", "e.g. refilled freon, replaced tap")} className={inputClass} />
+        <input id={`${p}-notes`} name="notes" maxLength={200} placeholder={service ? t("mis. cuci AC, isi freon", "e.g. cleaned, refilled freon") : t("mis. isi freon, ganti kran", "e.g. refilled freon, replaced tap")} className={inputClass} />
       </Field>
       <p className="text-xs text-stone-600">
         {t(
@@ -231,7 +237,7 @@ export function ItemPhoto({
         disabled={pending}
         aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
         className={
-          "group relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden text-emerald-800 sm:aspect-[16/10] " +
+          "group relative flex aspect-square w-full items-center justify-center overflow-hidden text-emerald-800 sm:aspect-[16/10] " +
           (!src && facilityPhoto(name) ? "bg-photo" : "bg-tile")
         }
       >
@@ -243,16 +249,68 @@ export function ItemPhoto({
         ) : (
           <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}
-        <span className="absolute right-3 top-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-emerald-800 shadow-sm ring-1 ring-stone-200">
+        <span className="absolute right-1.5 top-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/95 px-2 text-xs font-semibold text-emerald-800 shadow-sm ring-1 ring-stone-200 sm:right-3 sm:top-3 sm:min-h-9 sm:px-3">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
             <circle cx="12" cy="13" r="3.5" />
           </svg>
-          {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
+          <span className="sr-only sm:not-sr-only">
+            {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
+          </span>
         </span>
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />
       {state.error && <p role="alert" className="px-4 pt-2 text-xs text-red-700">{state.error}</p>}
     </div>
+  );
+}
+
+// The room's prepaid electricity meter number, to top up tokens (e.g. in
+// Shopee) when the meter starts beeping. Owners can edit it.
+export function MeterNumber({ code, number, canEdit }: { code: string; number: string | null; canEdit: boolean }) {
+  const [state, action, pending] = useActionState(saveMeterNumber.bind(null, code), initial);
+  const [editing, setEditing] = useState(false);
+  const [opened, setOpened] = useState<FacilityState | null>(null);
+  const t = useT();
+  const closed = Boolean(state.ok) && state !== opened;
+  if (!editing || closed) {
+    return (
+      <div className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+        <p className="text-xs text-stone-600">{t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")}</p>
+        {number ? (
+          <p className="font-display text-xl font-semibold tracking-wider tabular-nums text-stone-900">{number.replace(/(\d{4})(?=\d)/g, "$1 ")}</p>
+        ) : (
+          <p className="text-sm text-stone-600">{t("Belum diisi.", "Not filled in yet.")}</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {number && (
+            <CopyButton
+              text={number}
+              label={t("Salin nomor", "Copy number")}
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover"
+            />
+          )}
+          {canEdit && (
+            <button type="button" onClick={() => { setEditing(true); setOpened(state); }} className={quiet}>
+              {number ? t("Ubah", "Edit") : t("Isi nomor", "Add number")}
+            </button>
+          )}
+        </div>
+        {closed && state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={keepOnError(action)} className="space-y-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+      <Field label={t("Nomor meter / ID pelanggan token", "Meter number / token customer ID")} htmlFor={`meter-${code}`} error={errorFor(state, "meter")}>
+        <input id={`meter-${code}`} name="meter" inputMode="numeric" autoComplete="off" defaultValue={number ?? ""} placeholder="14123456789"
+          className={inputClass} {...invalidProps(state, "meter")} />
+      </Field>
+      <FormError state={state} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
+        <button type="button" onClick={() => setEditing(false)} className={quiet}>{t("Batal", "Cancel")}</button>
+      </div>
+    </form>
   );
 }

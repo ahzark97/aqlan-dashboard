@@ -37,7 +37,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <div className="md:hidden">
             <Suspense fallback={<div className="h-8 w-24" />}>
               <WithLang>
-                <UserBadge />
+                <UserBadge place="phone" />
               </WithLang>
             </Suspense>
           </div>
@@ -52,7 +52,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <div className="hidden border-t border-snow/10 px-4 py-4 md:block">
           <Suspense fallback={<div className="h-8" />}>
             <WithLang>
-              <UserBadge />
+              <UserBadge place="sidebar" />
             </WithLang>
           </Suspense>
         </div>

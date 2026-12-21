@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -27,7 +28,7 @@ type Row = {
 
 export default async function EditTenantPage({ params }: PageProps<"/kamar/[code]/ubah-penghuni">) {
   const { code } = await params;
-  const [room, { t: tr }] = await Promise.all([getRoom(code), getT()]);
+  const [room, { t: tr }, owner] = await Promise.all([getRoom(code), getT(), isOwner()]);
   if (!room) notFound();
 
   const supabase = await createClient();
@@ -65,8 +66,9 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
           emergencyPhone: t.tenant.emergency_contact_phone ?? "",
           couple: t.occupant_type === "married_couple",
           husbandName: t.husband_name ?? "",
-          monthlyRate: t.monthly_rate,
-          introRate: t.intro_rate,
+          // Staff never receive amounts, not even hidden in the page.
+          monthlyRate: owner ? t.monthly_rate : 0,
+          introRate: owner ? t.intro_rate : null,
           introMonths: t.intro_months,
           notes: t.notes ?? "",
         }}

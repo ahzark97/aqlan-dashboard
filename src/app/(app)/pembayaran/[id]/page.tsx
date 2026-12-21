@@ -1,8 +1,9 @@
+import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
@@ -24,6 +25,7 @@ export const generateMetadata = () => titled("Tagihan", "Bill");
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function InvoicePage({ params, searchParams }: PageProps<"/pembayaran/[id]">) {
+  if (!(await viewerIsOwner())) return <NoAccessPage title={["Tagihan", "Bill"]} />;
   const { id } = await params;
   const { dicatat } = await searchParams;
   if (!UUID.test(id)) notFound();

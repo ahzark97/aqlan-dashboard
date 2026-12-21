@@ -135,6 +135,15 @@ Per calendar month, counting money when it actually came in or went out:
 
 12. **Facility photos** (built: 2026-12-21). The 24 standard facility types show a catalogue-style product photo (made with Figma AI, 512px WebP in public/facilities, about 5 KB each) instead of the drawing; a real photo the owner uploads still comes first, and new types without a photo keep the drawing. Photos are dimmed slightly in dark mode.
 
+13. **Owner requests, 2026-12-21** (migration 0014).
+   - Standing bills carry a customer number and account name (e.g. IndiHome for Kost Aqlan), shown with a copy button on the month's bill.
+   - Each room has its prepaid electricity meter number (Fasilitas → Token listrik, and on the room's meter card) with a copy button, for topping up tokens.
+   - Facility conditions are Baik / Perlu perbaikan / Perlu diganti ("Rusak" removed and refused by the database). Repairs are recorded only for the AC: service every N months (Pengaturan, default 6), with the technician's WhatsApp button; Fasilitas lists every AC with its next service.
+   - Shared items: helm rack, CCTV, large rubbish bin, cleaning supplies, fridge, WiFi. The drying area is per room.
+   - Kamar & Penghuni lists each tenant's rent due day.
+   - Staff (cleaning) have no access to money: bills, payments, building expenses and transfer proofs are owner-only in the database; in the app every tab stays visible but amounts are blurred stand-ins (the real figures are never sent to their browser).
+   - Phone: Log out moved to the bottom of the More menu (and the sidebar); the phone bottom bar shows Fasilitas instead of Pembayaran for staff; facility item cards are compact rows on phones.
+
 Slices 1–5 replace your current notebook and WhatsApp-group routine. Slices 6–9 add what you don't track yet.
 
 ## 11. Setup reminders and still open

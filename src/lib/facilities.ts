@@ -1,7 +1,8 @@
 export type Condition = "tersedia" | "rusak" | "perlu_perbaikan" | "perlu_penggantian";
 export type EventType = "pembelian" | "pemeriksaan" | "perbaikan" | "penggantian";
 
-export const CONDITIONS: Condition[] = ["tersedia", "perlu_perbaikan", "perlu_penggantian", "rusak"];
+// "Rusak" was dropped (owner request, migration 0014); the database refuses it.
+export const CONDITIONS: Condition[] = ["tersedia", "perlu_perbaikan", "perlu_penggantian"];
 
 export const CONDITION_LABEL: Record<Condition, string> = {
   tersedia: "Baik",
@@ -45,4 +46,38 @@ export function conditionLabel(c: Condition, lang: "id" | "en" = "id"): string {
 }
 export function eventLabel(e: EventType, lang: "id" | "en" = "id"): string {
   return lang === "en" ? EVENT_EN[e] : EVENT_LABEL[e];
+}
+
+// The two item types with extra tools: the AC is serviced every few months
+// (Pengaturan → AC service), and each room's prepaid meter has a number for
+// topping up tokens.
+export const AC_NAME = "AC";
+export const METER_NAME = "Meteran listrik token";
+
+// Event types that count as an AC service (or a new AC).
+const SERVICE_EVENTS: EventType[] = ["perbaikan", "penggantian", "pembelian"];
+
+export function lastService(
+  events: { event_type: EventType; event_date: string }[],
+  purchasedOn: string | null,
+): string | null {
+  const dates = events.filter((e) => SERVICE_EVENTS.includes(e.event_type)).map((e) => e.event_date);
+  if (purchasedOn) dates.push(purchasedOn);
+  return dates.sort().at(-1) ?? null;
+}
+
+// ISO date plus whole months (end-of-month safe).
+export function addMonths(iso: string, months: number): string {
+  const d = new Date(iso + "T00:00:00Z");
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d.toISOString().slice(0, 10);
+}
+
+// WhatsApp message to the AC technician (Indonesian, like all WA texts).
+export function technicianText(kos: string, places: string[]): string {
+  return `Halo, saya dari ${kos}. AC di ${places.join(", ")} sudah waktunya diservis. Kapan bisa datang? Terima kasih 🙏`;
 }

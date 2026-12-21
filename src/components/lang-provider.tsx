@@ -4,12 +4,26 @@ import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { makeT, type Lang } from "@/lib/i18n-shared";
 
 const LangContext = createContext<Lang>("id");
+// null while the page streams in: show only what every role may see.
+const RoleContext = createContext<"owner" | "staff" | null>(null);
 
-export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+export function LangProvider({
+  lang,
+  role = null,
+  children,
+}: {
+  lang: Lang;
+  role?: "owner" | "staff" | null;
+  children: ReactNode;
+}) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
+  return (
+    <LangContext.Provider value={lang}>
+      <RoleContext.Provider value={role}>{children}</RoleContext.Provider>
+    </LangContext.Provider>
+  );
 }
 
 export function useLang(): Lang {
@@ -18,4 +32,9 @@ export function useLang(): Lang {
 
 export function useT() {
   return makeT(useContext(LangContext));
+}
+
+// True only for owners. Staff (cleaning) never see money or money pages.
+export function useIsOwner(): boolean {
+  return useContext(RoleContext) === "owner";
 }

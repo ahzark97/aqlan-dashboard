@@ -9,6 +9,9 @@ import { saveSettings, type SettingsState } from "./actions";
 
 export type SettingsValues = {
   propertyName: string;
+  acMonths: number;
+  acTechName: string;
+  acTechPhone: string;
   bankName: string;
   bankAccountNumber: string;
   bankAccountHolder: string;
@@ -101,6 +104,29 @@ function EditForm({ values }: { values: SettingsValues }) {
                 className={inputClass} {...invalidProps(state, "bank_account_holder")} />
             </Field>
           </div>
+        </div>
+      </Section>
+
+      <Section
+        title={t("Servis AC", "AC service")}
+        hint={t(
+          "Dipakai di Fasilitas: kapan AC perlu diservis, dan tombol WhatsApp ke teknisi.",
+          "Used in Facilities: when each AC is due for service, and the WhatsApp button to the technician.",
+        )}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("Nama teknisi", "Technician's name")} htmlFor="ac_technician_name" error={errorFor(state, "ac_technician_name")}>
+            <input id="ac_technician_name" name="ac_technician_name" maxLength={80} defaultValue={values.acTechName}
+              className={inputClass} {...invalidProps(state, "ac_technician_name")} />
+          </Field>
+          <Field label={t("Nomor WhatsApp teknisi", "Technician's WhatsApp")} htmlFor="ac_technician_phone" error={errorFor(state, "ac_technician_phone")}>
+            <input id="ac_technician_phone" name="ac_technician_phone" inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
+              defaultValue={values.acTechPhone} className={inputClass} {...invalidProps(state, "ac_technician_phone")} />
+          </Field>
+          <Field label={t("Servis tiap (bulan)", "Service every (months)")} htmlFor="ac_service_months" error={errorFor(state, "ac_service_months")}>
+            <input id="ac_service_months" name="ac_service_months" type="number" inputMode="numeric" min={1} max={24} required
+              defaultValue={values.acMonths} className={inputClass} {...invalidProps(state, "ac_service_months")} />
+          </Field>
         </div>
       </Section>
 

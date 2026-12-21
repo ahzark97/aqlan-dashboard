@@ -22,7 +22,9 @@ export async function updateTenant(
 ): Promise<EditTenantState> {
   const { t } = await getT();
   // Owners and staff may edit (RLS: staff can update tenants and tenancies).
-  await requireActiveUser();
+  // Only owners touch money: staff edits leave the rent as it is.
+  const user = await requireActiveUser();
+  const owner = user.profile.role === "owner";
   if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   const fullName = text(formData, "full_name", 100);
@@ -32,12 +34,12 @@ export async function updateTenant(
   const emergencyPhoneRaw = text(formData, "emergency_contact_phone", 30);
   const emergencyPhone = emergencyPhoneRaw ? normalizeWhatsapp(emergencyPhoneRaw) : null;
   const notes = text(formData, "notes", 500);
-  const monthlyRate = parseRupiah(formData.get("monthly_rate"));
+  const monthlyRate = owner ? parseRupiah(formData.get("monthly_rate")) : null;
 
   if (fullName.length < 2) return { error: t("Isi nama lengkap penghuni.", "Enter the tenant's full name."), field: "full_name" };
   if (!whatsapp) return { error: t("Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", "Invalid WhatsApp number. Example: 0812 3456 7890."), field: "whatsapp" };
   if (emergencyPhoneRaw && !emergencyPhone) return { error: t("Nomor kontak darurat tidak valid.", "Invalid emergency contact number."), field: "emergency_contact_phone" };
-  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
+  if (owner && (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000)) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
 
   const supabase = await createClient();
 
@@ -71,7 +73,7 @@ export async function updateTenant(
   const { error: tenancyError, data: tenancyRows } = await supabase
     .from("tenancies")
     .update({
-      monthly_rate: monthlyRate,
+      ...(owner && monthlyRate ? { monthly_rate: monthlyRate } : {}),
       husband_name: couple ? husbandName : null,
       notes: notes || null,
     })
@@ -81,7 +83,7 @@ export async function updateTenant(
 
   // A new rent also applies to bills that are already made but not yet due and
   // not paid at all. Bills that are due, partly paid or in the promo months stay.
-  if (monthlyRate !== tenancy.monthly_rate) {
+  if (owner && monthlyRate && monthlyRate !== tenancy.monthly_rate) {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
     await supabase
       .from("invoices")

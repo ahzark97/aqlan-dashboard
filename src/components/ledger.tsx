@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 export type Figure = {
   label: string;
-  value: string;
+  value: ReactNode;
   note?: string;
   href?: string;
   tone?: "plain" | "alert" | "good";

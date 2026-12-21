@@ -1,10 +1,11 @@
 "use client";
 
 import { ThemeSwitch } from "@/components/theme-switch";
+import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@/components/lang-provider";
+import { useIsOwner, useT } from "@/components/lang-provider";
 
 export const MENU = [
   { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"] },
@@ -16,9 +17,16 @@ export const MENU = [
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"] },
 ] as const;
 
-// On phones the first three sit in the bottom bar; the rest open from "Lainnya".
-const BAR = MENU.slice(0, 3);
-const MORE = MENU.slice(3);
+// Everyone sees every tab (staff see money blurred inside the pages). On
+// phones the first three sit in the bottom bar; the rest open from
+// "Lainnya", which also holds the theme switch and Log out.
+// Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
+function useMenu() {
+  const owner = useIsOwner();
+  const third = owner ? "/pembayaran" : "/fasilitas";
+  const bar = MENU.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third);
+  return { all: MENU, bar, more: MENU.filter((m) => !bar.includes(m)) };
+}
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
@@ -35,10 +43,11 @@ export function Nav() {
 
 export function MenuList({ pathname }: { pathname: string | null }) {
   const t = useT();
+  const { all } = useMenu();
   return (
     <nav aria-label={t("Menu utama", "Main menu")}>
       <ul className="flex flex-col gap-0.5">
-        {MENU.map((item) => {
+        {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
           return (
             <li key={item.href}>
@@ -75,6 +84,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
   const open = openOn === pathname;
   const setOpen = (v: boolean) => setOpenOn(v ? pathname : undefined);
   const sheet = useRef<HTMLDivElement>(null);
+  const { bar: BAR, more: MORE } = useMenu();
   const moreActive = pathname !== null && MORE.some((m) => isActive(pathname, m.href));
 
   // Escape closes the sheet.
@@ -117,6 +127,17 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               <span className="text-sm text-stone-600">{t("Tampilan", "Appearance")}</span>
               <ThemeSwitch tone="card" />
             </div>
+            <form action={logout} className="mt-2 border-t border-stone-200 pt-2">
+              <button
+                type="submit"
+                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-base font-medium text-stone-800 hover:bg-stone-50"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-stone-500" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4" />
+                </svg>
+                {t("Keluar", "Log out")}
+              </button>
+            </form>
           </div>
         )}
         <ul className="grid grid-cols-4 border-t border-snow/10 bg-chrome pb-[env(safe-area-inset-bottom)]">

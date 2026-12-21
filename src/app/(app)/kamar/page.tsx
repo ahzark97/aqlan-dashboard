@@ -1,3 +1,9 @@
+import Link from "next/link";
+import { EmptyRow, Panel, RoomBadge } from "@/components/ledger";
+import { formatDate } from "@/lib/format";
+import { todayJakarta } from "@/lib/invoices";
+import { BlurredAmount } from "@/components/money-blur";
+import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -9,7 +15,7 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 
 export default async function RoomsPage() {
   const supabase = await createClient();
-  const { t, lang } = await getT();
+  const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const [{ rooms, error }, { data: rates }] = await Promise.all([
     listRooms(),
     supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
@@ -24,6 +30,32 @@ export default async function RoomsPage() {
   }
 
   const counts = countByStatus(rooms);
+
+  // Each tenant's due day = the day of the month they moved in (or the room
+  // move date). Sorted by day, so the month reads top to bottom.
+  const { data: stays } = await supabase
+    .from("tenancies")
+    .select("start_date, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+    .in("status", ["active", "booked"]);
+  const today = todayJakarta();
+  const dueList = ((stays ?? []) as unknown as {
+    start_date: string;
+    status: "active" | "booked";
+    room: { code: string };
+    tenant: { full_name: string };
+  }[])
+    .map((s) => {
+      const day = Number(s.start_date.slice(8, 10));
+      return {
+        code: s.room.code,
+        name: s.tenant.full_name,
+        day,
+        start: s.start_date,
+        booked: s.status === "booked",
+        next: nextDue(today, day),
+      };
+    })
+    .sort((a, b) => a.day - b.day || a.code.localeCompare(b.code));
 
   return (
     <div className="space-y-8">
@@ -40,10 +72,38 @@ export default async function RoomsPage() {
         <Legend counts={counts} lang={lang} />
       </section>
 
+      <Panel title={t("Jatuh tempo sewa", "Rent due days")} id="due">
+        {dueList.length === 0 ? (
+          <EmptyRow>{t("Belum ada penghuni.", "No tenants yet.")}</EmptyRow>
+        ) : (
+          <ul className="divide-y divide-stone-100">
+            {dueList.map((d) => (
+              <li key={d.code}>
+                <Link href={`/kamar/${d.code}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+                  <RoomBadge code={d.code} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-stone-900">{d.name}</span>
+                    <span className="block text-sm text-stone-600">
+                      {d.booked
+                        ? t(`Masuk ${formatDate(d.start, lang)}`, `Moves in ${formatDate(d.start, lang)}`)
+                        : t(`Berikutnya ${formatDate(d.next, lang)}`, `Next ${formatDate(d.next, lang)}`)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-xs text-stone-500">{t("Tiap tanggal", "Every month on")}</span>
+                    <span className="block font-display text-xl font-semibold tabular-nums text-stone-900">{d.day}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
       {rates && (
         <section aria-label={t("Harga sewa", "Rent")} className="grid gap-3 sm:grid-cols-2">
-          <Price label={t("Sewa single per bulan", "Single rent per month")} value={rupiah(rates.rate_single)} />
-          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={rupiah(rates.rate_couple)} />
+          <Price label={t("Sewa single per bulan", "Single rent per month")} value={owner ? rupiah(rates.rate_single) : <BlurredAmount />} />
+          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={owner ? rupiah(rates.rate_couple) : <BlurredAmount />} />
         </section>
       )}
 
@@ -57,11 +117,24 @@ export default async function RoomsPage() {
   );
 }
 
-function Price({ label, value }: { label: string; value: string }) {
+function Price({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between rounded-2xl border border-stone-200 bg-white px-5 py-4">
       <span className="text-sm text-stone-600">{label}</span>
       <span className="font-display text-xl font-semibold tabular text-stone-900">{value}</span>
     </div>
   );
+}
+
+// Next date (today or later) that falls on the given day of the month,
+// using the month's last day when it is shorter (e.g. the 31st in June).
+function nextDue(today: string, day: number): string {
+  const [y, m, d] = today.split("-").map(Number);
+  const pick = (year: number, month: number) => {
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+  };
+  const thisMonth = pick(y, m);
+  if (Number(thisMonth.slice(8, 10)) >= d) return thisMonth;
+  return m === 12 ? pick(y + 1, 1) : pick(y, m + 1);
 }

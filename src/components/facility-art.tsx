@@ -150,7 +150,7 @@ const ART: Record<string, ReactNode> = {
       <path d="M14 11l6 6" stroke="var(--color-gold-500)" />
     </>
   ),
-  "Ruang jemur / gudang": (
+  "Ruang jemur": (
     <>
       <path d="M6 20 24 8l18 12" />
       <path d="M9 18v22h30V18" fill={S} />
@@ -212,10 +212,12 @@ const PHOTO: Record<string, string> = {
   "Tempat sampah": "tempat-sampah",
   "Rak helm": "rak-helm",
   Jendela: "jendela",
-  "Ruang jemur / gudang": "ruang-jemur",
+  "Ruang jemur": "ruang-jemur",
   "Kulkas bersama": "kulkas-bersama",
   "Router WiFi": "router-wifi",
   CCTV: "cctv",
+  "Tempat sampah besar": "tempat-sampah-besar",
+  "Alat kebersihan": "alat-kebersihan",
 };
 
 export function facilityPhoto(name: string): string | null {

@@ -10,6 +10,7 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user.profile) return new NextResponse("Tidak diizinkan", { status: 401 });
+  if (user.profile.role !== "owner") return new NextResponse("Tidak ada akses", { status: 403 });
 
   const thisYear = Number(todayJakarta().slice(0, 4));
   const raw = req.nextUrl.searchParams.get("tahun") ?? "";

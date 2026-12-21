@@ -1,5 +1,7 @@
+import { formatWhatsapp } from "@/lib/phone";
+import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
@@ -11,12 +13,13 @@ export const generateMetadata = () => titled("Pengaturan", "Settings");
 
 // Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
 export default async function SettingsPage() {
+  if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "property_name, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
+      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night",
     )
     .maybeSingle();
 
@@ -36,6 +39,9 @@ export default async function SettingsPage() {
         canEdit={canEdit}
         values={{
           propertyName: data?.property_name ?? "",
+          acMonths: data?.ac_service_months ?? 6,
+          acTechName: data?.ac_technician_name ?? "",
+          acTechPhone: data?.ac_technician_phone ? formatWhatsapp(data.ac_technician_phone) : "",
           bankName: data?.bank_name ?? "",
           bankAccountNumber: data?.bank_account_number ?? "",
           bankAccountHolder: data?.bank_account_holder ?? "",

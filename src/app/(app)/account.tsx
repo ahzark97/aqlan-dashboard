@@ -6,38 +6,50 @@ import { createClient } from "@/lib/supabase/server";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
 
-export function LogoutButton({ label }: { label: string }) {
+// Log out sits away from the everyday controls (it used to be next to the
+// language switch in the phone header, an easy mis-tap): at the bottom of
+// the computer sidebar, and at the bottom of the phone's "Lainnya" menu.
+function LogoutRow({ label }: { label: string }) {
   return (
     <form action={logout}>
       <button
         type="submit"
-        className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 hover:bg-snow/10 hover:text-snow"
       >
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4" />
+        </svg>
         {label}
       </button>
     </form>
   );
 }
 
-// Name + logout, shown on teal (mobile header, bottom of the desktop sidebar).
+// "phone": only the language switch in the slim top bar (theme and Log out
+// are in the "Lainnya" menu). "sidebar": name, switches, then Log out.
 // Reads the session, so it sits behind <Suspense>.
-export async function UserBadge() {
+export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
+  if (place === "phone") return <LangSwitch />;
   const name = user.profile?.fullName ?? user.email ?? t("Pengguna", "User");
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className="hidden h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 md:grid font-display text-sm font-bold text-on-gold"
-      >
-        {name.trim().charAt(0).toUpperCase()}
-      </span>
-      <span className="hidden min-w-0 flex-1 truncate text-sm font-medium text-cream md:block">{name}</span>
-      <span className="hidden md:contents">
+    <div className="space-y-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold"
+        >
+          {name.trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-cream">{name}</span>
+      </div>
+      <div className="flex items-center gap-2">
         <ThemeSwitch />
-      </span>
-      <LangSwitch />
-      <LogoutButton label={t("Keluar", "Log out")} />
+        <LangSwitch />
+      </div>
+      <div className="border-t border-snow/10 pt-2">
+        <LogoutRow label={t("Keluar", "Log out")} />
+      </div>
     </div>
   );
 }

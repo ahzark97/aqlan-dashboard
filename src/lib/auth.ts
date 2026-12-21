@@ -43,3 +43,9 @@ export async function requireActiveUser(): Promise<CurrentUser & { profile: NonN
   if (!user.profile) redirect("/");
   return user as CurrentUser & { profile: NonNullable<CurrentUser["profile"]> };
 }
+
+// Money (rent, bills, payments, reports, prices) is for owners only.
+export async function isOwner(): Promise<boolean> {
+  const user = await getCurrentUser();
+  return user.profile?.role === "owner";
+}

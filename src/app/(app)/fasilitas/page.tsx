@@ -6,7 +6,11 @@ import { PageHeader } from "@/components/page-header";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
-import { conditionLabel, CONDITION_TONE, SHARED_CODE, type Condition } from "@/lib/facilities";
+import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
+import { isOwner } from "@/lib/auth";
+import { BlurredAmount } from "@/components/money-blur";
+import { CopyButton } from "@/components/copy-button";
+import { todayJakarta, waLink } from "@/lib/invoices";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
 
@@ -25,15 +29,46 @@ const YEAR = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia
 
 export default async function FacilitiesPage() {
   const supabase = await createClient();
-  const { t, lang } = await getT();
+  const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
-  const [{ data, error }, { data: rooms }, { data: costs }] = await Promise.all([
+  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }] = await Promise.all([
     supabase
       .from("facility_items")
       .select("id, condition, last_checked_on, location_note, notes, photo_path, type:facility_types!inner(name, name_en), room:rooms(code)"),
-    supabase.from("rooms").select("code").order("code"),
+    supabase.from("rooms").select("code, electricity_meter_no").order("code"),
     supabase.from("facility_events").select("cost").gte("event_date", yearStart).gt("cost", 0),
+    // Every AC with its service-type events, for the service panel.
+    supabase
+      .from("facility_items")
+      .select("id, purchased_on, room:rooms(code), type:facility_types!inner(name), events:facility_events(event_type, event_date)")
+      .eq("type.name", AC_NAME),
+    supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
   ]);
+  const today = todayJakarta();
+  const months = settings?.ac_service_months ?? 6;
+  const acs = ((acRaw ?? []) as unknown as {
+    id: string;
+    purchased_on: string | null;
+    room: { code: string } | null;
+    events: { event_type: EventType; event_date: string }[];
+  }[])
+    .map((a) => {
+      const last = lastService(a.events ?? [], a.purchased_on);
+      const next = last ? addMonths(last, months) : null;
+      return { place: a.room?.code ?? SHARED_CODE, last, next, due: !next || next <= today };
+    })
+    .sort((a, b) => Number(b.due) - Number(a.due) || (a.next ?? "").localeCompare(b.next ?? "") || a.place.localeCompare(b.place));
+  const dueAcs = acs.filter((a) => a.due);
+  const techLink =
+    settings?.ac_technician_phone && dueAcs.length
+      ? waLink(
+          technicianText(
+            settings.property_name ?? "kos",
+            dueAcs.map((a) => (a.place === SHARED_CODE ? "area bersama" : `kamar ${a.place}`)),
+          ),
+          settings.ac_technician_phone,
+        )
+      : null;
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Data fasilitas tidak terbaca. Muat ulang halaman.", "Facility data can't be read. Reload the page.")}</p>;
   }
@@ -79,7 +114,7 @@ export default async function FacilitiesPage() {
           },
           {
             label: `${t("Biaya", "Costs")} ${YEAR.format(new Date())}`,
-            value: rupiah(spent),
+            value: owner ? rupiah(spent) : <BlurredAmount />,
             note: t("Perbaikan dan penggantian", "Repairs and replacements"),
           },
         ]}
@@ -129,6 +164,91 @@ export default async function FacilitiesPage() {
           </ul>
         </Panel>
       )}
+
+      <Panel
+        title={t("Servis AC", "AC service")}
+        id="ac"
+        action={
+          techLink ? (
+            <a
+              href={techLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#186640]"
+            >
+              {t("Hubungi teknisi", "Contact technician")}
+            </a>
+          ) : undefined
+        }
+      >
+        <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">
+          {t(`Servis tiap ${months} bulan.`, `Service every ${months} months.`)}{" "}
+          {dueAcs.length
+            ? t(`${dueAcs.length} AC sudah waktunya diservis.`, `${dueAcs.length} AC unit${dueAcs.length === 1 ? " is" : "s are"} due.`)
+            : t("Tidak ada yang jatuh tempo.", "None are due.")}
+          {!settings?.ac_technician_phone &&
+            t(" Isi kontak teknisi di Pengaturan untuk tombol WhatsApp.", " Add the technician's contact in Settings for a WhatsApp button.")}
+        </p>
+        {/* Compact tiles: 13 rooms fit on one phone screen. */}
+        <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
+          {acs.map((a) => (
+            <li key={a.place}>
+              <Link
+                href={`/fasilitas/${a.place}`}
+                className={
+                  "flex h-full flex-col rounded-xl px-3 py-2 ring-1 hover:bg-stone-50 " +
+                  (a.due ? "bg-gold-50 ring-gold-300" : "bg-white ring-stone-200")
+                }
+              >
+                <span className="font-display text-base font-semibold text-stone-900">
+                  {a.place === SHARED_CODE ? t("Bersama", "Shared") : a.place}
+                </span>
+                <span className={"text-xs leading-snug " + (a.due ? "font-semibold text-gold-700" : "text-stone-600")}>
+                  {a.due
+                    ? a.next
+                      ? t("Jatuh tempo", "Due")
+                      : t("Belum tercatat", "Not recorded")
+                    : formatDate(a.next!, lang).replace(/ \d{4}$/, "")}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title={t("Token listrik", "Electricity tokens")} id="token">
+        <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">
+          {t(
+            "Salin nomor meter untuk beli token (mis. di Shopee) saat meteran mulai berbunyi. Ubah nomornya di halaman kamar.",
+            "Copy the meter number to buy a token (e.g. in Shopee) when the meter starts beeping. Change it on the room's page.",
+          )}
+        </p>
+        <ul className="grid divide-y divide-stone-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+          {(rooms ?? []).map((r) => (
+            <li key={r.code} className="flex min-h-14 items-center gap-3 px-4 py-2 sm:border-b sm:border-stone-100 sm:px-5">
+              <RoomBadge code={r.code} />
+              <span className="min-w-0 flex-1">
+                {r.electricity_meter_no ? (
+                  <span className="block truncate font-display font-semibold tracking-wide tabular-nums text-stone-900">
+                    {r.electricity_meter_no.replace(/(\d{4})(?=\d)/g, "$1 ")}
+                  </span>
+                ) : (
+                  <Link href={`/fasilitas/${r.code}#meter`} className="text-sm text-stone-600 underline">
+                    {t("Belum diisi", "Not filled in")}
+                  </Link>
+                )}
+              </span>
+              {r.electricity_meter_no && (
+                <CopyButton
+                  text={r.electricity_meter_no}
+                  label={t("Salin", "Copy")}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </Panel>
 
       <Panel title={t("Per kamar", "By room")} id="rooms">
         {groups.length === 0 ? (

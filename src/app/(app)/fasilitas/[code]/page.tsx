@@ -11,6 +11,11 @@ import {
   CONDITION_TONE,
   eventLabel,
   SHARED_CODE,
+  AC_NAME,
+  METER_NAME,
+  addMonths,
+  lastService,
+  technicianText,
   type Condition,
   type EventType,
 } from "@/lib/facilities";
@@ -21,7 +26,10 @@ import {
   ConditionPicker,
   EventForm,
   ItemPhoto,
+  MeterNumber,
 } from "./item-forms";
+import { BlurredAmount } from "@/components/money-blur";
+import { waLink } from "@/lib/invoices";
 
 export const generateMetadata = () => titled("Fasilitas kamar", "Room facilities");
 
@@ -66,15 +74,22 @@ export default async function RoomFacilitiesPage({
   const supabase = await createClient();
   const { t: tr, lang } = await getT();
   let roomId: string | null = null;
+  let meterNo: string | null = null;
   if (!shared) {
     const { data: room } = await supabase
       .from("rooms")
-      .select("id")
+      .select("id, electricity_meter_no")
       .eq("code", code)
       .maybeSingle();
     if (!room) notFound();
     roomId = room.id;
+    meterNo = room.electricity_meter_no;
   }
+  const { data: settings } = await supabase
+    .from("property_settings")
+    .select("property_name, ac_service_months, ac_technician_name, ac_technician_phone")
+    .maybeSingle();
+  const serviceMonths = settings?.ac_service_months ?? 6;
 
   let query = supabase
     .from("facility_items")
@@ -189,7 +204,7 @@ export default async function RoomFacilitiesPage({
           },
           {
             label: tr("Biaya tercatat", "Recorded costs"),
-            value: rupiah(spent),
+            value: isOwner ? rupiah(spent) : <BlurredAmount />,
             note: tr("Perbaikan dan penggantian", "Repairs and replacements"),
           },
         ]}
@@ -233,7 +248,10 @@ export default async function RoomFacilitiesPage({
                 <li
                   key={i.id}
                   className={
-                    "flex flex-col overflow-hidden rounded-2xl bg-white ring-1 " +
+                    // Phones: a small photo on the left, details on the right, so a
+                    // room's ~20 items don't need endless scrolling. Wider
+                    // screens: the photo across the top of the card.
+                    "grid grid-cols-[5.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl bg-white ring-1 sm:flex sm:flex-col " +
                     (bad ? "ring-2 ring-gold-400" : "ring-stone-200")
                   }
                 >
@@ -246,7 +264,7 @@ export default async function RoomFacilitiesPage({
                       i.photo_path ? (photoUrl.get(i.photo_path) ?? null) : null
                     }
                   />
-                  <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
                     <div className="space-y-0.5">
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-display text-lg font-semibold leading-tight text-stone-900">
@@ -280,7 +298,7 @@ export default async function RoomFacilitiesPage({
                           : tr("Belum pernah dicek", "Never checked")}
                         {i.purchased_on &&
                           `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
-                        {i.purchase_cost
+                        {isOwner && i.purchase_cost
                           ? ` (${rupiah(Number(i.purchase_cost))})`
                           : ""}
                       </p>
@@ -291,8 +309,32 @@ export default async function RoomFacilitiesPage({
                       current={i.condition}
                       name={named(i.type.name, i.type.name_en, lang)}
                     />
+                    {i.type.name === METER_NAME && !shared && (
+                      <MeterNumber code={code} number={meterNo} canEdit={isOwner} />
+                    )}
+                    {i.type.name === AC_NAME && (
+                      <AcService
+                        last={lastService(history, i.purchased_on)}
+                        months={serviceMonths}
+                        today={today}
+                        lang={lang}
+                        technician={
+                          settings?.ac_technician_phone
+                            ? {
+                                name: settings.ac_technician_name,
+                                link: waLink(
+                                  technicianText(settings.property_name ?? "kos", [shared ? "area bersama" : `kamar ${code}`]),
+                                  settings.ac_technician_phone,
+                                ),
+                              }
+                            : null
+                        }
+                      />
+                    )}
                     <div className="mt-auto space-y-3">
-                      <EventForm code={code} itemId={i.id} today={today} />
+                      {i.type.name === AC_NAME && isOwner && (
+                        <EventForm code={code} itemId={i.id} today={today} service />
+                      )}
                       {history.length > 0 && (
                         <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
                           <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-stone-700">
@@ -319,7 +361,7 @@ export default async function RoomFacilitiesPage({
                                 </span>
                                 {Number(e.cost) > 0 && (
                                   <span className="font-semibold tabular-nums text-stone-900">
-                                    {rupiah(Number(e.cost))}
+                                    {isOwner ? rupiah(Number(e.cost)) : <BlurredAmount sample="Rp000.000" />}
                                   </span>
                                 )}
                               </li>
@@ -344,6 +386,57 @@ export default async function RoomFacilitiesPage({
             .filter((t) => t.per_room !== shared)
             .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))}
         />
+      )}
+    </div>
+  );
+}
+
+// The AC's service rhythm: last service, the next one due, and a WhatsApp
+// button to the technician (set in Pengaturan).
+function AcService({
+  last,
+  months,
+  today,
+  lang,
+  technician,
+}: {
+  last: string | null;
+  months: number;
+  today: string;
+  lang: "id" | "en";
+  technician: { name: string | null; link: string } | null;
+}) {
+  const t = (id: string, en: string) => (lang === "en" ? en : id);
+  const next = last ? addMonths(last, months) : null;
+  const due = !next || next <= today;
+  return (
+    <div className={"space-y-2 rounded-xl p-3 ring-1 " + (due ? "bg-gold-50 ring-gold-300" : "bg-stone-50 ring-stone-200")}>
+      <p className="text-sm text-stone-800">
+        {last
+          ? t(`Servis terakhir ${formatDate(last, lang)}.`, `Last service ${formatDate(last, lang)}.`)
+          : t("Belum ada catatan servis.", "No service recorded yet.")}{" "}
+        <span className={"font-semibold " + (due ? "text-gold-700" : "text-stone-900")}>
+          {next
+            ? due
+              ? t(`Waktunya servis (sejak ${formatDate(next, lang)}).`, `Service due (since ${formatDate(next, lang)}).`)
+              : t(`Servis berikutnya ${formatDate(next, lang)}.`, `Next service ${formatDate(next, lang)}.`)
+            : t(`Servis tiap ${months} bulan.`, `Service every ${months} months.`)}
+        </span>
+      </p>
+      {technician ? (
+        <a
+          href={technician.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#186640]"
+        >
+          {t("Hubungi teknisi", "Contact technician")}
+          {technician.name ? ` (${technician.name})` : ""}
+        </a>
+      ) : (
+        <p className="text-xs text-stone-600">
+          {t("Isi kontak teknisi AC di Pengaturan untuk tombol WhatsApp.", "Add the AC technician's contact in Settings for a WhatsApp button.")}
+        </p>
       )}
     </div>
   );

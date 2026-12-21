@@ -1,3 +1,5 @@
+import { NoAccessPage } from "@/components/no-access";
+import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -12,6 +14,7 @@ import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, type Bank, type In
 export const generateMetadata = () => titled("Pembayaran", "Payments");
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/pembayaran">) {
+  if (!(await isOwner())) return <NoAccessPage title={["Pembayaran", "Payments"]} />;
   const { tab } = await searchParams;
   const history = tab === "riwayat";
   const { t } = await getT();

@@ -142,3 +142,19 @@ export async function savePhoto(code: string, itemId: string, _prev: FacilitySta
   if (item.photo_path) await supabase.storage.from("facility-photos").remove([item.photo_path]);
   return done(code, t("Foto tersimpan.", "Photo saved."));
 }
+
+// Owner only: the room's prepaid electricity meter number (digits only).
+export async function saveMeterNumber(code: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
+  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
+  const raw = String(formData.get("meter") ?? "").replace(/[\s.-]/g, "");
+  if (raw && !/^[0-9]{6,20}$/.test(raw)) {
+    return { error: t("Nomor meter hanya angka (6–20 digit).", "The meter number must be 6–20 digits."), field: "meter" };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("rooms").update({ electricity_meter_no: raw || null }).eq("code", code).select("id");
+  if (error || !data?.length) return { error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  return done(code, t("Nomor meter tersimpan.", "Meter number saved."));
+}

@@ -1,5 +1,6 @@
 "use server";
 
+import { normalizeWhatsapp } from "@/lib/phone";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
 import { revalidatePath } from "next/cache";
@@ -37,6 +38,16 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
+  const acTechName = String(formData.get("ac_technician_name") ?? "").trim().slice(0, 80);
+  const acTechPhoneRaw = String(formData.get("ac_technician_phone") ?? "").trim();
+  const acTechPhone = acTechPhoneRaw ? normalizeWhatsapp(acTechPhoneRaw) : null;
+  if (acTechPhoneRaw && !acTechPhone) {
+    return { ok: false, error: t("Nomor WhatsApp teknisi tidak valid.", "The technician's WhatsApp number isn't valid."), field: "ac_technician_phone" };
+  }
+  const acMonths = Number(formData.get("ac_service_months"));
+  if (!Number.isInteger(acMonths) || acMonths < 1 || acMonths > 24) {
+    return { ok: false, error: t("Servis AC tiap 1–24 bulan.", "AC service must be every 1–24 months."), field: "ac_service_months" };
+  }
   if (propertyName.length < 2 || propertyName.length > 80) {
     return { ok: false, error: t("Isi nama kos (2–80 huruf).", "Enter the kos name (2–80 characters)."), field: "property_name" };
   }
@@ -65,6 +76,9 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     .from("property_settings")
     .update({
       property_name: propertyName,
+      ac_technician_name: acTechName || null,
+      ac_technician_phone: acTechPhone,
+      ac_service_months: acMonths,
       bank_name: bankName || null,
       bank_account_number: accountNumber || null,
       bank_account_holder: accountHolder || null,
