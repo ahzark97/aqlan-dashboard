@@ -189,8 +189,21 @@ export function BillIcon({ category }: { category: string }) {
 }
 
 // A bill's tile: the brand's logo when one is known, else the type icon.
-export function BillMark({ category, logo }: { category: string; logo?: { title: string; hex: string; path: string } | null }) {
+export function BillMark({ category, logo }: { category: string; logo?: { title: string; hex: string; path?: string; letters?: string } | null }) {
   if (!logo) return <BillIcon category={category} />;
+  if (!logo.path) {
+    return (
+      <span
+        role="img"
+        aria-label={logo.title}
+        title={logo.title}
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-base font-extrabold tracking-tight text-white"
+        style={{ background: logo.hex }}
+      >
+        {logo.letters}
+      </span>
+    );
+  }
   return (
     <span
       title={logo.title}

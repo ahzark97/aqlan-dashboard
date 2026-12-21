@@ -5,7 +5,20 @@ import * as icons from "simple-icons";
 // CC0, ~3,500 brands; runs on the server, nothing is fetched from outside).
 // Brands it doesn't know (PLN, IndiHome, Midtrans…) keep the bill-type icon.
 
-export type BrandLogo = { title: string; hex: string; path: string };
+// A real logo (path), or for brands the set doesn't know, a lettered tile
+// in a steady colour picked from the name (letters).
+export type BrandLogo = { title: string; hex: string; path?: string; letters?: string };
+
+const LETTER_COLORS = ["#1f5fbf", "#0e7a6d", "#b4472b", "#7a4bc2", "#a0601a", "#2f6f3a", "#b0306a", "#335a7a"];
+function lettered(name: string): BrandLogo | null {
+  const first = name.split(/\s+(?:or|atau|dan|and)\s+|[/,&+|(]/i)[0]?.trim() ?? "";
+  const words = norm(first).split(" ").filter(Boolean);
+  if (!words.length) return null;
+  const letters = (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+  let h = 2166136261;
+  for (const c of first.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return { title: first, hex: LETTER_COLORS[h % LETTER_COLORS.length], letters };
+}
 
 const norm = (s: string) =>
   s
@@ -43,12 +56,11 @@ function fromAccount(text: string): BrandLogo | null {
 }
 
 // Logo for a bill: from "atas nama" first, then the bill's own name when it
-// is exactly a brand ("Supabase"). Pay to a person never gets a logo.
+// is exactly a brand ("Supabase"); an "atas nama" the set doesn't know gets
+// a lettered tile (Midtrans → "MI"). Pay to a person never gets a logo.
 export function brandLogo(category: string, accountName: string | null | undefined, billName: string | null | undefined): BrandLogo | null {
   if (category === "gaji_penjaga") return null;
-  if (accountName?.trim()) {
-    const hit = fromAccount(accountName);
-    if (hit) return hit;
-  }
-  return billName ? (lookup().get(norm(billName)) ?? null) : null;
+  const fromName = billName ? (lookup().get(norm(billName)) ?? null) : null;
+  if (accountName?.trim()) return fromAccount(accountName) ?? fromName ?? lettered(accountName);
+  return fromName;
 }
