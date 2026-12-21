@@ -8,8 +8,8 @@
  *   brand      button fill (with text-cream)    chrome  sidebar / login
  *   danger     destructive button (text-snow)   tile    picture background
  *   snow       always white (overlays on chrome)
- * Dark theme: follows the phone (prefers-color-scheme) unless the person
- * picked light or dark, which sets data-theme on <html> (see theme-switch).
+ * Dark theme is the default: THEME_SCRIPT sets data-theme="dark" on <html>
+ * until the person picks light, or "follow phone" (prefers-color-scheme).
  */
 @theme {
   /* Type scale, one notch larger than Tailwind's default so phone text is

@@ -12,6 +12,7 @@ import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
+import { DesktopTitle } from "@/components/desktop-title";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
 
@@ -21,6 +22,8 @@ export default async function DashboardPage() {
   const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
   return (
     <div className="space-y-8">
+      {/* Computers get the full name in the tab; phones keep "Kozin | Dashboard". */}
+      <DesktopTitle title={t("Kozin | Dashboard Pengelolaan Kos", "Kozin | Kos Management Dashboard")} />
       <PageHeader
         title="Dashboard"
         subtitle={
