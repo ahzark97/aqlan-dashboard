@@ -389,6 +389,18 @@ export async function saveRecurring(
   // A yearly bill only has a row in its due month; make sure it exists if
   // that month is now.
   await supabase.rpc("generate_monthly_bills");
+  // A bill that is now yearly and due in another month shouldn't sit in
+  // this month's list: drop this month's row while it is still unpaid and
+  // has no receipt.
+  if (cycle.frequency === "yearly" && cycle.dueMonth !== Number(month.slice(5, 7))) {
+    await supabase
+      .from("expenses")
+      .delete()
+      .eq("recurring_bill_id", id)
+      .eq("period_month", month)
+      .is("paid_on", null)
+      .is("proof_path", null);
+  }
   const sync: Record<string, unknown> = {};
   if (amount) sync.amount = amount;
   if (day) sync.due_date = month.slice(0, 8) + String(day).padStart(2, "0");
@@ -457,6 +469,10 @@ export async function addRecurring(
       String(formData.get("account_number") ?? "")
         .trim()
         .slice(0, 40) || null,
+    account_name:
+      String(formData.get("account_name") ?? "")
+        .trim()
+        .slice(0, 80) || null,
     category,
     default_amount: amount,
     due_day: day,
@@ -481,4 +497,29 @@ export async function addRecurring(
   }
   await supabase.rpc("generate_monthly_bills");
   return done(t("Tagihan rutin ditambahkan.", "Recurring bill added."));
+}
+
+// Owner only: delete a standing bill. Its unpaid bills go with it; paid
+// ones stay in the reports as ordinary bills (the link is cleared by the
+// database, ON DELETE SET NULL).
+export async function deleteRecurring(id: string, _prev: BillState): Promise<BillState> {
+  const { t } = await getT();
+  void _prev;
+  if (!(await owner()))
+    return { error: t("Hanya pemilik yang bisa menghapus tagihan rutin.", "Only an owner can delete recurring bills.") };
+  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+  const supabase = await createClient();
+  const { data: open } = await supabase
+    .from("expenses")
+    .select("id, proof_path")
+    .eq("recurring_bill_id", id)
+    .is("paid_on", null);
+  const { error: billsError } = await supabase.from("expenses").delete().eq("recurring_bill_id", id).is("paid_on", null);
+  if (billsError)
+    return { error: await friendlyError(billsError.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
+  const proofs = (open ?? []).map((r) => r.proof_path).filter((p): p is string => Boolean(p));
+  if (proofs.length) await supabase.storage.from("payment-proofs").remove(proofs);
+  const { error } = await supabase.from("recurring_bills").delete().eq("id", id);
+  if (error) return { error: await friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
+  return done(t("Tagihan rutin dihapus.", "Recurring bill deleted."));
 }

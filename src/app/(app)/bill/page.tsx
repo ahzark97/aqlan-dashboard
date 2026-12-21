@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { formatDate, rupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
-import { BillIcon, EmptyRow, Panel, StatusText } from "@/components/ledger";
+import { BillMark, EmptyRow, Panel, StatusText } from "@/components/ledger";
+import { brandLogo, type BrandLogo } from "@/lib/brand-logo";
 import {
   AddBill,
   AddRecurring,
@@ -64,7 +65,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("recurring_bills")
       .select(
-        "id, name, name_en, account_number, account_name, default_amount, due_day, frequency, due_month, is_active",
+        "id, name, name_en, category, account_number, account_name, default_amount, due_day, frequency, due_month, is_active",
       )
       .order("frequency")
       .order("name"),
@@ -120,8 +121,10 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     recurringId: string | null;
     yearly: boolean;
     account: { number: string; name: string | null } | null;
+    logo: BrandLogo | null;
   })[] = (rows ?? []).map((r) => ({
     id: r.id,
+    logo: brandLogo(r.category, (r.recurring as unknown as Rec)?.account_name, r.description),
     category: r.category,
     description: named(
       r.description,
@@ -173,7 +176,11 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     ]),
   );
   const shown = new Set(bills.map((b) => b.recurringId).filter(Boolean));
-  const others = [...settings.values()].filter((r) => !shown.has(r.id));
+  // Logo and type for the tiles in "Tagihan rutin lain" (server only).
+  const look = new Map((recurring ?? []).map((r) => [r.id, { category: r.category, logo: brandLogo(r.category, r.account_name, r.name) }]));
+  const others = [...settings.values()]
+    .filter((r) => !shown.has(r.id))
+    .map((r) => ({ ...r, category: look.get(r.id)?.category ?? "lainnya", logo: look.get(r.id)?.logo ?? null }));
   const MONTH_ONLY = new Intl.DateTimeFormat(locale(lang), { month: "long", timeZone: "UTC" });
   const cycleNote = (r: RecurringItem) =>
     !r.active
@@ -270,7 +277,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
               return (
                 <li key={b.id} className={"px-4 py-4 sm:px-5 " + (b.paidOn ? "bg-emerald-50/40" : "")}>
                   <div className="flex items-start gap-3">
-                    <BillIcon category={b.category} />
+                    <BillMark category={b.category} logo={b.logo} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                         <div className="min-w-0">
@@ -353,8 +360,14 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           <ul className="divide-y divide-stone-100">
             {others.map((r) => (
               <li key={r.id} className="px-4 py-3 sm:px-5">
-                <p className={"font-semibold " + (r.active ? "text-stone-900" : "text-stone-500")}>{r.name}</p>
-                {settingsBox(r)}
+                <div className="flex items-center gap-3">
+                  <BillMark category={r.category} logo={r.logo} />
+                  <div className="min-w-0">
+                    <p className={"font-semibold " + (r.active ? "text-stone-900" : "text-stone-500")}>{r.name}</p>
+                    {r.accountName && <p className="truncate text-sm text-stone-600">{r.accountName}</p>}
+                  </div>
+                </div>
+                <div className="pl-14">{settingsBox(settings.get(r.id)!)}</div>
               </li>
             ))}
           </ul>

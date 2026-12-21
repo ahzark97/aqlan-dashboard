@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/lang-provider";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { shrinkImage } from "@/lib/shrink-image";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -9,6 +9,7 @@ import {
   addBill,
   addRecurring,
   deleteBill,
+  deleteRecurring,
   payBill,
   saveBill,
   saveRecurring,
@@ -328,10 +329,20 @@ export type RecurringItem = {
 
 export function RecurringRow({ bill }: { bill: RecurringItem }) {
   const [state, action, pending] = useActionState(saveRecurring.bind(null, bill.id), initial);
+  const [delState, del, deleting] = useActionState(deleteRecurring.bind(null, bill.id), initial);
+  const [confirming, setConfirming] = useState(false);
   const id = `rec-${bill.id}`;
   const t = useT();
+  if (delState.ok) {
+    return (
+      <p role="status" className="py-4 text-sm text-emerald-800">
+        {delState.ok}
+      </p>
+    );
+  }
   return (
-    <form onSubmit={keepOnError(action)} className="space-y-3 py-4">
+    <div className="py-4">
+    <form onSubmit={keepOnError(action)} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-stone-900">{bill.name}</p>
         <label className="flex min-h-11 items-center gap-2 text-sm text-stone-700">
@@ -343,7 +354,7 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
         <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor={`${id}-acc`}>
           <input id={`${id}-acc`} name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" defaultValue={bill.accountNumber} className={inputClass} />
         </Field>
-        <Field label={t("Atas nama (opsional)", "Account name (optional)")} htmlFor={`${id}-accname`}>
+        <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor={`${id}-accname`}>
           <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
         </Field>
         <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor={`${id}-en`}>
@@ -362,8 +373,41 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={quiet}>{pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
         {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+        {!confirming && (
+          <button type="button" onClick={() => setConfirming(true)} className={chip + " ml-auto text-stone-600 hover:text-red-700"}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+            </svg>
+            {t("Hapus", "Delete")}
+          </button>
+        )}
       </div>
     </form>
+    {confirming && (
+      <div role="alertdialog" aria-label={t("Hapus tagihan rutin", "Delete recurring bill")} className="mt-3 space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+        <p className="text-sm text-red-900">
+          {t(
+            `Hapus ${bill.name}? Tagihan yang belum dibayar ikut terhapus. Yang sudah dibayar tetap ada di laporan. Tidak bisa dibatalkan.`,
+            `Delete ${bill.name}? Its unpaid bills are deleted too. Paid ones stay in the reports. This can't be undone.`,
+          )}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => startTransition(() => del())}
+            className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow disabled:opacity-60"
+          >
+            {deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
+          </button>
+          <button type="button" autoFocus onClick={() => setConfirming(false)} className={quiet}>
+            {t("Tidak jadi", "Keep it")}
+          </button>
+        </div>
+        {delState.error && <p role="alert" className="text-sm text-red-700">{delState.error}</p>}
+      </div>
+    )}
+    </div>
   );
 }
 
@@ -390,6 +434,9 @@ export function AddRecurring() {
         </Field>
         <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor="rec-new-acc">
           <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
+        </Field>
+        <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor="rec-new-accname">
+          <input id="rec-new-accname" name="account_name" maxLength={80} className={inputClass} />
         </Field>
         <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor="rec-new-en">
           <input id="rec-new-en" name="name_en" maxLength={60} className={inputClass} />
