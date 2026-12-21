@@ -386,3 +386,11 @@
     box-shadow: 0 0 0 3px var(--color-gold-500);
   }
 }
+
+/* Links to a section (#faq, #harga, ...) glide there instead of jumping.
+   Off for people who ask their phone for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

@@ -142,7 +142,7 @@ export function BillHero({
               );
             })}
           </ol>
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-stone-500" aria-hidden="true">
+          <div className="mt-1 flex justify-between text-xs tabular-nums text-stone-500" aria-hidden="true">
             <span>1</span>
             {todayDay && <span className="font-semibold text-gold-700">{t(`Hari ini, ${todayDay}`, `Today, ${todayDay}`)}</span>}
             <span>{daysInMonth}</span>

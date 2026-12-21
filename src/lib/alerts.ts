@@ -115,7 +115,10 @@ export function emailSetupMissing(): string[] {
   return ["RESEND_API_KEY", "ALERT_SECRET"].filter((k) => !process.env[k]);
 }
 
-export async function sendEmail(to: string[], mail: { subject: string; text: string; html: string }): Promise<string | null> {
+export async function sendEmail(
+  to: string[],
+  mail: { subject: string; text: string; html: string; replyTo?: string },
+): Promise<string | null> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return "RESEND_API_KEY belum diisi.";
   const res = await fetch("https://api.resend.com/emails", {
@@ -129,6 +132,7 @@ export async function sendEmail(to: string[], mail: { subject: string; text: str
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
     }),
   });
   if (res.ok) return null;

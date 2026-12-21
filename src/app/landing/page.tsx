@@ -6,7 +6,7 @@ import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
-import { SITE, waLink } from "@/lib/site";
+
 import { DemoHouse, DemoScreens } from "./demo";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq, WaFloat } from "./faq";
@@ -31,12 +31,6 @@ export default function LandingPage() {
 async function Landing() {
   const lang = await getLang();
   const t = makeT(lang);
-  const trial = waLink(
-    t(
-      `Halo ${SITE.founder}, saya pemilik kos dan ingin coba Kozin gratis ${SITE.trialDays} hari.`,
-      `Hi ${SITE.founder}, I own a kos and would like to try Kozin free for ${SITE.trialDays} days.`,
-    ),
-  );
   const nav = [
     ["#fitur", t("Fitur", "Features")],
     ["#harga", t("Harga", "Pricing")],
@@ -71,6 +65,10 @@ async function Landing() {
         <section className="relative overflow-clip bg-chrome text-cream">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
             <div>
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-semibold text-brass-light ring-1 ring-cream/15">
+                <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
+                {t("Pendaftaran pemilik kos segera dibuka", "Sign-up for kos owners opens soon")}
+              </p>
               <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-6xl">
                 {t("Kos Anda, rapi dalam satu layar.", "Your kos, tidy on one screen.")}
               </h1>
@@ -81,20 +79,15 @@ async function Landing() {
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={trial}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg hover:bg-gold-400"
-                >
-                  {t(`Coba gratis ${SITE.trialDays} hari`, `Try free for ${SITE.trialDays} days`)}
-                </a>
-                <a href="#lihat" className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
+                <a href="#lihat" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg hover:bg-gold-400">
                   {t("Lihat isinya", "See inside")}
+                </a>
+                <a href="#kontak" className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
+                  {t("Kabari saya saat dibuka", "Tell me when it opens")}
                 </a>
               </div>
               <p className="mt-4 text-sm text-chrome-ink/70">
-                {t("Tanpa kartu kredit. Kami bantu siapkan kos Anda lewat WhatsApp.", "No credit card. We set up your kos with you over WhatsApp.")}
+                {t("Daftar sendiri, lalu ikuti panduan setup langkah demi langkah. Tanpa kartu kredit.", "Sign up yourself, then follow a step-by-step setup guide. No credit card.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">
@@ -118,7 +111,7 @@ async function Landing() {
         </section>
 
         <Features t={t} />
-        <Steps t={t} trial={trial} />
+        <Steps t={t} />
         <Pricing t={t} lang={lang} />
         <Faq t={t} />
         <About t={t} lang={lang} />

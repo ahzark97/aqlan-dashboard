@@ -1,5 +1,7 @@
 import type { Lang, T } from "@/lib/i18n-shared";
+import Image from "next/image";
 import { SITE, waLink } from "@/lib/site";
+import { ContactForm } from "./contact-form";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {
@@ -7,15 +9,36 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah data penghuni aman, dan siapa yang bisa melihat foto KTP?", "Is my tenants' data safe, and who can see the KTP photos?"),
       t(
-        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak bisa dibuka lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setiap kos hanya bisa melihat datanya sendiri.",
-        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. Each kos only ever sees its own data.",
+        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Data kos Anda tidak tercampur dengan kos lain.",
+        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. Your kos's data is never mixed with another kos.",
       ),
     ],
     [
-      t("Apakah bisa dipakai di HP?", "Does it work on a phone?"),
+      t("Perlu pasang aplikasi? Bisa dipakai di HP?", "Do I need to install an app? Does it work on a phone?"),
       t(
-        "Bisa. Kozin dirancang untuk HP Android lebih dulu, lalu komputer. Cukup buka di browser, tidak perlu pasang aplikasi.",
-        "Yes. Kozin is designed for Android phones first, then computers. It opens in the browser, with nothing to install.",
+        "Tidak perlu pasang apa pun. Kozin dibuka di browser dan dirancang untuk HP Android lebih dulu, lalu komputer.",
+        "Nothing to install. Kozin opens in the browser and is designed for Android phones first, then computers.",
+      ),
+    ],
+    [
+      t("Apakah penghuni perlu punya akun?", "Do my tenants need an account?"),
+      t(
+        "Tidak. Penghuni cukup menerima pengingat di WhatsApp seperti biasa. Halaman khusus penghuni sedang disiapkan.",
+        "No. Tenants simply get reminders on WhatsApp as usual. A page for tenants is on the way.",
+      ),
+    ],
+    [
+      t("Bagaimana penghuni membayar? Apakah Kozin memotong biaya?", "How do tenants pay? Does Kozin take a cut?"),
+      t(
+        "Penghuni transfer langsung ke rekening Anda, lalu Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
+        "Tenants transfer straight to your bank account, and you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
+      ),
+    ],
+    [
+      t("Bisakah saya memasukkan penghuni yang sudah tinggal?", "Can I add tenants who already live there?"),
+      t(
+        "Bisa. Tambahkan sebagai penghuni lama beserta tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ.",
+        "Yes. Add them as existing tenants with their move-in date and what they've already paid. The next bills carry on from there.",
       ),
     ],
     [
@@ -26,10 +49,17 @@ export function Faq({ t }: { t: T }) {
       ),
     ],
     [
-      t("Apakah data saya bisa diekspor atau dihapus?", "Can I export or delete my data?"),
+      t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
       t(
-        "Laporan keuangan bisa diunduh sebagai CSV kapan saja dari halaman Laporan. Untuk salinan semua data atau penghapusan akun, hubungi kami lewat WhatsApp atau email dan kami bantu.",
-        "The financial report downloads as CSV any time from the Report page. For a copy of all your data or to delete your account, contact us by WhatsApp or email and we'll handle it.",
+        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta buku nikah serta KTP suami sebelum masuk.",
+        "Yes. A couple's room records both people, and Kozin asks for the marriage book and the husband's KTP before move-in.",
+      ),
+    ],
+    [
+      t("Bisakah satu akun untuk beberapa kos?", "Can one account run several kos?"),
+      t(
+        "Untuk saat ini satu akun untuk satu kos. Punya lebih dari satu kos? Buat akun terpisah untuk tiap kos.",
+        "For now, one account runs one kos. Have more than one? Create a separate account for each.",
       ),
     ],
     [
@@ -40,17 +70,17 @@ export function Faq({ t }: { t: T }) {
       ),
     ],
     [
-      t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
+      t("Apa yang terjadi kalau saya berhenti berlangganan?", "What happens if I stop paying?"),
       t(
-        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta buku nikah serta KTP suami sebelum masuk, sesuai aturan kos yang umum.",
-        "Yes. A couple's room records both people, and Kozin asks for the marriage book and the husband's KTP before move-in, as most kos require.",
+        "Akun menjadi hanya-baca: semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi. Data tidak hilang.",
+        "Your account becomes read-only: you can still see all your data, but you can't add or change anything until you subscribe again. Nothing is lost.",
       ),
     ],
     [
-      t("Apa yang terjadi kalau saya berhenti berlangganan?", "What happens if I stop paying?"),
+      t("Apakah data saya bisa diekspor atau dihapus?", "Can I export or delete my data?"),
       t(
-        "Akun Anda menjadi hanya-baca: semua data tetap bisa dilihat, tetapi tidak bisa menambah atau mengubah apa pun sampai Anda berlangganan lagi. Data tidak hilang.",
-        "Your account becomes read-only: you can still see all your data, but you can't add or change anything until you subscribe again. Nothing is lost.",
+        "Laporan keuangan bisa diunduh sebagai CSV kapan saja. Untuk salinan semua data atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "The financial report downloads as CSV any time. For a copy of all your data or to delete your account, send a message with the form below.",
       ),
     ],
   ];
@@ -85,32 +115,37 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
     );
   return (
     <section id="tentang" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
-        <div className="flex items-start gap-5">
-          <span aria-hidden="true" className="inline-flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-chrome font-display text-4xl font-extrabold text-gold-400">
-            {SITE.founder.charAt(0)}
-          </span>
-          <div>
-            <h2 className="font-display text-3xl font-extrabold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
-            <p className="mt-3 leading-relaxed text-stone-600">{about}</p>
-          </div>
-        </div>
-        <div className="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
-          <h3 className="text-lg font-bold">{t("Hubungi saya", "Get in touch")}</h3>
-          <p className="mt-1 text-stone-600">{t("Pertanyaan, demo, atau sekadar ngobrol soal kos.", "Questions, a demo, or just a chat about running a kos.")}</p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <div>
+          <Image
+            src="/about/ahza.jpg"
+            alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
+            width={480}
+            height={480}
+            className="h-40 w-40 rounded-3xl object-cover object-center shadow-lg ring-4 ring-gold-400/60 sm:h-48 sm:w-48"
+          />
+          <h2 className="mt-6 font-display text-3xl font-extrabold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
+          <p className="mt-3 max-w-lg leading-relaxed text-stone-600">{about}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
             <a
               href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1f7a4d] px-5 font-semibold text-white hover:bg-[#19653f]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1f7a4d] px-5 font-semibold text-white hover:bg-[#19653f]"
             >
               <WaGlyph /> WhatsApp
             </a>
-            <a href={`mailto:${SITE.email}`} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-white px-5 font-semibold text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400">
+            <a href={`mailto:${SITE.email}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 font-semibold text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400">
               {SITE.email}
             </a>
           </div>
+        </div>
+        <div id="kontak" className="scroll-mt-24 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
+          <h3 className="text-lg font-bold">{t("Kirim email ke saya", "Send me an email")}</h3>
+          <p className="mb-4 mt-1 text-sm text-stone-600">
+            {t("Minta dikabari saat pendaftaran dibuka, tanya soal fitur, atau ajukan permintaan data.", "Ask to be told when sign-up opens, ask about features, or make a data request.")}
+          </p>
+          <ContactForm />
         </div>
       </div>
     </section>

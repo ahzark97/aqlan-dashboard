@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Lang, T } from "@/lib/i18n-shared";
-import { PLANS, SITE, waLink } from "@/lib/site";
+import { PLANS, SITE } from "@/lib/site";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -52,16 +52,19 @@ export function Features({ t }: { t: T }) {
   );
 }
 
-export function Steps({ t, trial }: { t: T; trial: string }) {
+export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
-    [t("Chat kami di WhatsApp", "Message us on WhatsApp"), t("Ceritakan kos Anda: jumlah kamar, lantai, dan harga sewa.", "Tell us about your kos: rooms, floors and rent prices.")],
-    [t("Kami siapkan Kozin Anda", "We set up your Kozin"), t("Kamar, harga, dan rekening transfer diisi bersama. Anda dapat login sendiri.", "Rooms, prices and the transfer account are filled in with you. You get your own login.")],
-    [t("Mulai catat dari HP", "Start from your phone"), t("Tambah penghuni, kirim pengingat, tandai lunas. Undang staf kalau perlu.", "Add tenants, send reminders, mark as paid. Invite staff when you need to.")],
+    [t("Daftar dengan email", "Sign up with your email"), t("Buat akun pemilik dalam satu menit. Paket berbayar bisa dicoba gratis dulu.", "Create an owner account in a minute. Paid plans start with a free trial.")],
+    [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf.", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff.")],
+    [t("Mulai catat dari HP", "Start from your phone"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark as paid.")],
   ];
   return (
     <section className="px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Mulai dalam tiga langkah.", "Start in three steps.")}</h2>
+        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siapkan sendiri dalam tiga langkah.", "Set it up yourself in three steps.")}</h2>
+        <p className="mt-3 max-w-2xl text-stone-600">
+          {t("Tidak perlu konsultasi atau menunggu dibantu. Panduan setup menuntun Anda dari kamar pertama.", "No consultation and no waiting for help. The setup guide walks you through from the first room.")}
+        </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
             <li key={title} className="relative rounded-2xl bg-white p-6 ring-1 ring-stone-200">
@@ -71,9 +74,12 @@ export function Steps({ t, trial }: { t: T; trial: string }) {
             </li>
           ))}
         </ol>
-        <a href={trial} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-brand px-6 font-semibold text-cream hover:bg-brand-hover">
-          {t("Mulai langkah pertama", "Take the first step")}
-        </a>
+        <p className="mt-8 inline-flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>
+          <a href="#kontak" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+            {t("Kabari saya saat dibuka", "Tell me when it opens")}
+          </a>
+        </p>
       </div>
     </section>
   );
@@ -110,15 +116,13 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
                 ))}
               </ul>
               <a
-                href={waLink(t(`Halo ${SITE.founder}, saya tertarik paket ${p.name} Kozin.`, `Hi ${SITE.founder}, I'm interested in the Kozin ${p.name} plan.`))}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#kontak"
                 className={
                   "mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
                   (p.featured ? "bg-gold-500 text-on-gold hover:bg-gold-400" : "bg-white text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400")
                 }
               >
-                {p.price === 0 ? t("Mulai gratis", "Start free") : t(`Coba ${p.name} ${SITE.trialDays} hari`, `Try ${p.name} for ${SITE.trialDays} days`)}
+                {t("Segera hadir · kabari saya", "Coming soon · notify me")}
               </a>
             </li>
           ))}

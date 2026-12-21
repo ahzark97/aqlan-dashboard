@@ -135,12 +135,12 @@ export function DemoHouse() {
             </div>
             {sent && (
               <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
-                <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-[13px] leading-relaxed text-wa-ink shadow-sm">
+                <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm">
                   {t(
                     `Halo Kak ${room.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${room.code} sebesar ${rp(room.rent!)}, jatuh tempo ${room.due}. Terima kasih 🙏`,
                     `Hi ${room.tenant!.split(" ")[0]}, a reminder for room ${room.code} rent of ${rp(room.rent!)}, due ${room.due}. Thank you 🙏`,
                   )}
-                  <span className="mt-0.5 block text-right text-[10px] opacity-60">✓✓</span>
+                  <span className="mt-0.5 block text-right text-xs opacity-60">✓✓</span>
                 </p>
               </div>
             )}

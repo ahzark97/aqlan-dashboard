@@ -289,7 +289,7 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
   return (
     <figure className="mt-2 rounded-2xl bg-wa-wall p-3" aria-label={t("Contoh pesan pengingat WhatsApp", "Sample WhatsApp reminder")}>
       <figcaption className="mb-2 flex items-center gap-2 text-xs font-semibold text-stone-600">
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25d366] text-[10px] text-white" aria-hidden="true">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25d366] text-xs font-bold text-white" aria-hidden="true">
           WA
         </span>
         {t("Begini penghuni membacanya", "This is what tenants read")}
@@ -297,7 +297,7 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
       <p className="ml-auto max-w-[34rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3.5 py-2.5 text-sm leading-relaxed text-wa-ink shadow-sm">
         Halo Kak Rina, ini pengingat sewa kamar 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
         {transfer} Terima kasih 🙏
-        <span className="mt-1 block text-right text-[11px] opacity-60">07.00 ✓✓</span>
+        <span className="mt-1 block text-right text-xs opacity-60">07.00 ✓✓</span>
       </p>
       {!transfer && (
         <p className="mt-2 text-xs text-stone-600">
