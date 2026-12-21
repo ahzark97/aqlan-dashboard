@@ -264,7 +264,7 @@ export function DemoScreens() {
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
-                <p className="text-sm text-stone-500">{t("6 dari 18 barang", "6 of 18 items")}</p>
+                <p className="text-sm text-stone-500">{t("6 dari 22 barang", "6 of 22 items")}</p>
               </div>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
@@ -277,7 +277,7 @@ export function DemoScreens() {
                 ].map(([photo, name, note, tone]) => (
                   <li key={photo} className="overflow-hidden rounded-xl bg-stone-50 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5">
                     {/* eslint-disable-next-line @next/next/no-img-element -- small static product shots */}
-                    <img src={`/facilities/${photo}.webp`} alt="" loading="lazy" className="aspect-[4/3] w-full bg-white object-contain p-2" />
+                    <img src={`/facilities/${photo}.webp`} alt="" loading="lazy" className="aspect-[4/3] w-full bg-[#ecebe7] object-cover" />
                     <div className="px-3 pb-3 pt-2">
                       <p className="truncate text-sm font-semibold">{name}</p>
                       <span className={"mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ring-1 " + tone}>{note}</span>
