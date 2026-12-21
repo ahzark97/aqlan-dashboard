@@ -9,8 +9,3 @@
 
 # The daily alert function lives in netlify/functions/daily-alert.mts and
 # sets its own schedule (07:00 WIB).
-
-# Netlify adds this automatically for sites linked to GitHub; naming it here
-# also makes uploaded deploys (the demo site) run the Next.js adapter.
-[[plugins]]
-  package = "@netlify/plugin-nextjs"

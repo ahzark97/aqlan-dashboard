@@ -69,6 +69,33 @@
   --color-brass-light: #e0b56b;
   --color-brass-deep: #865c22;
   --color-on-gold: #041a1c;
+  /* Room map (designed in Figma "Kozin room map"; dark values below). */
+  --color-map-roof: #0e4b50;
+  --color-map-roof-line: #0b3e42;
+  --color-map-ridge: #c9a258;
+  --color-map-facade: #efe6d4;
+  --color-map-facade-edge: #e0d2b8;
+  --color-map-slab: #d9c9aa;
+  --color-map-label: #8a7653;
+  --color-map-glass: #cfe0dd;
+  --color-map-door: #9c742d;
+  --color-map-door-frame: #c9a258;
+  --color-map-pavement: #cbcbc5;
+  --color-map-grass: #7fa36b;
+  --color-tile-occupied: #0e4b50;
+  --color-tile-occupied-ink: #f6f0e5;
+  --color-tile-empty: #ffffff;
+  --color-tile-empty-edge: #79b0ab;
+  --color-tile-empty-ink: #0e4b50;
+  --color-tile-booked: #f2e6cc;
+  --color-tile-booked-edge: #d9b673;
+  --color-tile-booked-ink: #7d5c22;
+  --color-tile-repair: #fdecea;
+  --color-tile-repair-edge: #f1b8ae;
+  --color-tile-repair-ink: #a33a2e;
+  --color-tile-family: #e0e0dc;
+  --color-tile-family-ink: #6e706b;
+  --color-tile-couple: #c9a258;
 }
 
 @layer base {
@@ -127,6 +154,32 @@
     --color-tile: #1b2726;
     --color-photo: #bebdba;
     --color-brass: #c4a265;
+    --color-map-roof: #14393b;
+    --color-map-roof-line: #0f2e30;
+    --color-map-ridge: #d6b06c;
+    --color-map-facade: #162120;
+    --color-map-facade-edge: #263332;
+    --color-map-slab: #0d1413;
+    --color-map-label: #8a9592;
+    --color-map-glass: #1f423f;
+    --color-map-door: #c8a05a;
+    --color-map-door-frame: #e3c287;
+    --color-map-pavement: #26302f;
+    --color-map-grass: #2a4a37;
+    --color-tile-occupied: #1f7a73;
+    --color-tile-occupied-ink: #f3f6f5;
+    --color-tile-empty: #10211f;
+    --color-tile-empty-edge: #3f7f78;
+    --color-tile-empty-ink: #74c6bc;
+    --color-tile-booked: #2f2617;
+    --color-tile-booked-edge: #6b5427;
+    --color-tile-booked-ink: #e3c287;
+    --color-tile-repair: #2a1513;
+    --color-tile-repair-edge: #7d362d;
+    --color-tile-repair-ink: #f29a8c;
+    --color-tile-family: #1b2726;
+    --color-tile-family-ink: #8a9592;
+    --color-tile-couple: #e3c287;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -181,6 +234,32 @@
       --color-tile: #1b2726;
       --color-photo: #bebdba;
       --color-brass: #c4a265;
+      --color-map-roof: #14393b;
+      --color-map-roof-line: #0f2e30;
+      --color-map-ridge: #d6b06c;
+      --color-map-facade: #162120;
+      --color-map-facade-edge: #263332;
+      --color-map-slab: #0d1413;
+      --color-map-label: #8a9592;
+      --color-map-glass: #1f423f;
+      --color-map-door: #c8a05a;
+      --color-map-door-frame: #e3c287;
+      --color-map-pavement: #26302f;
+      --color-map-grass: #2a4a37;
+      --color-tile-occupied: #1f7a73;
+      --color-tile-occupied-ink: #f3f6f5;
+      --color-tile-empty: #10211f;
+      --color-tile-empty-edge: #3f7f78;
+      --color-tile-empty-ink: #74c6bc;
+      --color-tile-booked: #2f2617;
+      --color-tile-booked-edge: #6b5427;
+      --color-tile-booked-ink: #e3c287;
+      --color-tile-repair: #2a1513;
+      --color-tile-repair-edge: #7d362d;
+      --color-tile-repair-ink: #f29a8c;
+      --color-tile-family: #1b2726;
+      --color-tile-family-ink: #8a9592;
+      --color-tile-couple: #e3c287;
     }
   }
 }
