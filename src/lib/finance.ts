@@ -32,6 +32,7 @@ const BILL_LABEL: Record<string, string> = {
   internet: "Internet",
   air_pam: "Air PAM",
   gaji_penjaga: "Gaji penjaga",
+  layanan_online: "Layanan online",
   lainnya: "Bill lainnya",
 };
 
@@ -73,6 +74,7 @@ const CATEGORY_EN: Record<string, string> = {
   "Air PAM": "Water (PAM)",
   "Gaji penjaga": "Caretaker's pay",
   "Bill lainnya": "Other bill",
+  "Layanan online": "Online services",
   Bill: "Bill",
   Perbaikan: "Repair",
   "Penggantian barang": "Item replacement",

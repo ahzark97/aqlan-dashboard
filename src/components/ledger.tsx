@@ -147,6 +147,12 @@ export function BillIcon({ category }: { category: string }) {
         <path d="M4 21a8 8 0 0 1 16 0" />
       </>
     ),
+    layanan_online: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+      </>
+    ),
     lainnya: (
       <>
         <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />

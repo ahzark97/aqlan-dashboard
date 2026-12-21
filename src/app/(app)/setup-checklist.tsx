@@ -19,7 +19,7 @@ export async function SetupChecklist() {
       .from("recurring_bills")
       .select("id", { count: "exact", head: true })
       .eq("is_active", true)
-      .is("due_day", null),
+      .or("due_day.is.null,and(frequency.eq.yearly,due_month.is.null)"),
   ]);
 
   if (error || !settings) {

@@ -246,6 +246,62 @@ export function AddBill({ month, today }: { month: string; today: string }) {
   );
 }
 
+// Monthly or yearly; a yearly bill also needs the month it falls due.
+function CycleFields({
+  id,
+  frequency,
+  dueMonth,
+  state,
+}: {
+  id: string;
+  frequency: "monthly" | "yearly";
+  dueMonth: number | null;
+  state: BillState;
+}) {
+  const t = useT();
+  const lang = t("id", "en");
+  const [cycle, setCycle] = useState(frequency);
+  const months = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { month: "long", timeZone: "UTC" }).format(
+      new Date(Date.UTC(2026, i, 1)),
+    ),
+  );
+  return (
+    <>
+      <Field label={t("Dibayar", "Paid")} htmlFor={`${id}-freq`}>
+        <select
+          id={`${id}-freq`}
+          name="frequency"
+          value={cycle}
+          onChange={(e) => setCycle(e.target.value === "yearly" ? "yearly" : "monthly")}
+          className={inputClass}
+        >
+          <option value="monthly">{t("Tiap bulan", "Every month")}</option>
+          <option value="yearly">{t("Tiap tahun", "Every year")}</option>
+        </select>
+      </Field>
+      {cycle === "yearly" && (
+        <Field label={t("Bulan jatuh tempo", "Due month")} htmlFor={`${id}-month`} error={errorFor(state, `${id}-month`)}>
+          <select
+            id={`${id}-month`}
+            name="due_month"
+            defaultValue={dueMonth ?? ""}
+            className={inputClass}
+            {...invalidProps(state, `${id}-month`)}
+          >
+            <option value="">{t("Belum diatur", "Not set yet")}</option>
+            {months.map((m, i) => (
+              <option key={m} value={i + 1}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+    </>
+  );
+}
+
 export type RecurringItem = {
   id: string;
   name: string;
@@ -254,6 +310,8 @@ export type RecurringItem = {
   accountName: string;
   amount: number | null;
   dueDay: number | null;
+  frequency: "monthly" | "yearly";
+  dueMonth: number | null;
   active: boolean;
 };
 
@@ -280,10 +338,11 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
         <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor={`${id}-en`}>
           <input id={`${id}-en`} name="name_en" maxLength={60} defaultValue={bill.nameEn} className={inputClass} />
         </Field>
-        <Field label={t("Nominal biasa (kosongkan jika berubah tiap bulan)", "Usual amount (leave empty if it changes monthly)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
+        <CycleFields id={id} frequency={bill.frequency} dueMonth={bill.dueMonth} state={state} />
+        <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
         </Field>
-        <Field label={t("Jatuh tempo tiap tanggal (1–28)", "Due on day (1–28)")} htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
+        <Field label={t("Jatuh tempo tanggal (1–28)", "Due on day (1–28)")} htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
           <input id={`${id}-day`} name="due_day" type="number" inputMode="numeric" min={1} max={28}
             defaultValue={bill.dueDay ?? ""} className={inputClass} {...invalidProps(state, `${id}-day`)} />
         </Field>
@@ -329,13 +388,15 @@ export function AddRecurring() {
             <option value="internet">Internet</option>
             <option value="air_pam">{t("Air", "Water")}</option>
             <option value="gaji_penjaga">{t("Gaji", "Pay")}</option>
+            <option value="layanan_online">{t("Layanan online (domain, aplikasi)", "Online service (domain, apps)")}</option>
             <option value="lainnya">{t("Lainnya", "Other")}</option>
           </select>
         </Field>
+        <CycleFields id="rec-new" frequency="monthly" dueMonth={null} state={state} />
         <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
         </Field>
-        <Field label={t("Jatuh tempo tiap tanggal (opsional)", "Due on day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
+        <Field label={t("Jatuh tempo tanggal (opsional)", "Due on day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
           <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} className={inputClass} {...invalidProps(state, "rec-new-day")} />
         </Field>
       </div>

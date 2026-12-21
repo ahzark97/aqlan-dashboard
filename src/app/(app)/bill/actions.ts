@@ -23,8 +23,31 @@ const CATEGORIES = [
   "internet",
   "air_pam",
   "gaji_penjaga",
+  "layanan_online",
   "lainnya",
 ] as const;
+
+// Monthly or yearly, and the month a yearly bill falls due (1–12, or null
+// until the owner sets it). A yearly bill is only created in that month.
+function readCycle(
+  formData: FormData,
+  field: string,
+  t: (id: string, en: string) => string,
+):
+  | { frequency: "monthly" | "yearly"; dueMonth: number | null }
+  | BillState {
+  const frequency =
+    formData.get("frequency") === "yearly" ? "yearly" : "monthly";
+  if (frequency === "monthly") return { frequency, dueMonth: null };
+  const raw = String(formData.get("due_month") ?? "").trim();
+  const dueMonth = raw ? Number(raw) : null;
+  if (dueMonth !== null && (!Number.isInteger(dueMonth) || dueMonth < 1 || dueMonth > 12))
+    return {
+      error: t("Pilih bulan jatuh tempo.", "Choose the due month."),
+      field,
+    };
+  return { frequency, dueMonth };
+}
 
 function done(ok: string): BillState {
   revalidatePath("/bill");
@@ -320,6 +343,8 @@ export async function saveRecurring(
       field: `rec-${id}-day`,
     };
   }
+  const cycle = readCycle(formData, `rec-${id}-month`, t);
+  if ("error" in cycle) return cycle;
   const active = formData.get("is_active") === "on";
   const nameEn =
     String(formData.get("name_en") ?? "")
@@ -340,6 +365,8 @@ export async function saveRecurring(
     .update({
       default_amount: amount,
       due_day: day,
+      frequency: cycle.frequency,
+      due_month: cycle.dueMonth,
       is_active: active,
       name_en: nameEn,
       account_number: accountNumber,
@@ -359,6 +386,9 @@ export async function saveRecurring(
     timeZone: "Asia/Jakarta",
   }).format(new Date());
   const month = today.slice(0, 8) + "01";
+  // A yearly bill only has a row in its due month; make sure it exists if
+  // that month is now.
+  await supabase.rpc("generate_monthly_bills");
   const sync: Record<string, unknown> = {};
   if (amount) sync.amount = amount;
   if (day) sync.due_date = month.slice(0, 8) + String(day).padStart(2, "0");
@@ -413,6 +443,8 @@ export async function addRecurring(
       error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."),
       field: "rec-new-day",
     };
+  const cycle = readCycle(formData, "rec-new-month", t);
+  if ("error" in cycle) return cycle;
 
   const supabase = await createClient();
   const { error } = await supabase.from("recurring_bills").insert({
@@ -428,6 +460,8 @@ export async function addRecurring(
     category,
     default_amount: amount,
     due_day: day,
+    frequency: cycle.frequency,
+    due_month: cycle.dueMonth,
   });
   if (error) {
     if (error.code === "23505")

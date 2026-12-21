@@ -60,7 +60,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("expenses")
       .select(
-        "id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name)",
+        "id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name, frequency)",
       )
       .eq("period_month", month)
       .order("due_date", { nullsFirst: false })
@@ -68,8 +68,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("recurring_bills")
       .select(
-        "id, name, name_en, account_number, account_name, default_amount, due_day, is_active",
+        "id, name, name_en, account_number, account_name, default_amount, due_day, frequency, due_month, is_active",
       )
+      .order("frequency")
       .order("name"),
     getCurrentUser(),
   ]);
@@ -78,8 +79,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     <PageHeader
       title={t("Bill Bulanan", "Monthly Bills")}
       subtitle={t(
-        "Listrik, internet, air, gaji penjaga, dan pengeluaran gedung lain.",
-        "Electricity, internet, water, caretaker's pay and other building costs.",
+        "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran gedung lain.",
+        "Electricity, internet, water, caretaker's pay, yearly bills and other building costs.",
       )}
     />
   );
@@ -115,10 +116,12 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     name_en: string | null;
     account_number: string | null;
     account_name: string | null;
+    frequency: string;
   } | null;
   const bills: (BillItem & {
     late: boolean;
     category: string;
+    yearly: boolean;
     account: { number: string; name: string | null } | null;
   })[] = (rows ?? []).map((r) => ({
     id: r.id,
@@ -136,6 +139,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       ? (signed.find((s) => s.path === r.proof_path)?.signedUrl ?? null)
       : null,
     late: !r.paid_on && Boolean(r.due_date) && r.due_date! < today,
+    yearly: (r.recurring as unknown as Rec)?.frequency === "yearly",
     account: (r.recurring as unknown as Rec)?.account_number
       ? {
           number: (r.recurring as unknown as Rec)!.account_number!,
@@ -231,6 +235,11 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                       <div className="min-w-0">
                         <p className="font-semibold text-stone-900">
                           {b.description}
+                          {b.yearly && (
+                            <span className="ml-2 rounded-full bg-gold-50 px-2 py-0.5 align-middle text-xs font-semibold text-gold-700 ring-1 ring-gold-100">
+                              {t("Tahunan", "Yearly")}
+                            </span>
+                          )}
                         </p>
                         {b.account && (
                           <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
@@ -308,8 +317,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           <h2 className="text-lg">{t("Tagihan rutin", "Recurring bills")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
-              "Dibuat otomatis tiap bulan. Isi nominal biasa untuk tagihan tetap (IndiHome, gaji); kosongkan untuk yang berubah (listrik, air). Perubahan ikut ke tagihan bulan ini selama belum dibayar.",
-              "Created every month. Enter the usual amount for fixed bills (IndiHome, pay); leave it empty for ones that change (electricity, water). Changes carry over to this month's bill while it's unpaid.",
+              "Dibuat otomatis: yang bulanan tiap bulan, yang tahunan sekali setahun di bulan jatuh temponya (domain, payment gateway). Isi nominal biasa untuk tagihan tetap; kosongkan untuk yang berubah (listrik, air). Perubahan ikut ke tagihan bulan ini selama belum dibayar.",
+              "Created automatically: monthly ones every month, yearly ones once a year in their due month (domain, payment gateway). Enter the usual amount for fixed bills; leave it empty for ones that change (electricity, water). Changes carry over to this month's bill while it's unpaid.",
             )}
           </p>
           <div className="divide-y divide-stone-100">
@@ -325,6 +334,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                   amount:
                     r.default_amount == null ? null : Number(r.default_amount),
                   dueDay: r.due_day,
+                  frequency: r.frequency === "yearly" ? "yearly" : "monthly",
+                  dueMonth: r.due_month,
                   active: r.is_active,
                 }}
               />
