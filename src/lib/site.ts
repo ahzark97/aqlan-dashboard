@@ -46,8 +46,8 @@ export const PLANS: Plan[] = [
     trialDays: 7,
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
-    featuresId: ["Sampai 10 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
-    featuresEn: ["Up to 10 rooms", "Everything in Free", "Building bills, yearly ones too", "Financial report and CSV download", "1 staff account"],
+    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
+    featuresEn: ["Up to 15 rooms", "Everything in Free", "Building bills, yearly ones too", "Financial report and CSV download", "1 staff account"],
   },
   {
     id: "pro",

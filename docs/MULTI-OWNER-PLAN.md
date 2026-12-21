@@ -1,6 +1,6 @@
 # Kozin multi-owner plan: sign-up, setup wizard, plans (draft v1, 2026-12-21)
 
-Status: **waiting for the owner's approval. No database change has been made.**
+Status: **on hold (owner decision 2026-12-21): sign-up for other owners comes after the app's features are finished. No database change has been made.**
 
 ## 0. Risks first
 
@@ -37,7 +37,7 @@ Status: **waiting for the owner's approval. No database change has been made.**
 
      | | Free | Basic | Pro |
      |---|---|---|---|
-     | Rooms | 4 | 10 | No limit |
+     | Rooms | 4 | 15 | No limit |
      | Staff | 0 | 1 | No limit |
      | Bills and reports | No | Yes | Yes |
      | Facilities and morning email | No | No | Yes |
