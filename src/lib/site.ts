@@ -34,8 +34,8 @@ export const PLANS: Plan[] = [
     price: 0,
     forId: "Untuk mulai mencoba dengan kos kecil.",
     forEn: "For trying it out with a small kos.",
-    featuresId: ["Sampai 5 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp"],
-    featuresEn: ["Up to 5 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders"],
+    featuresId: ["Sampai 4 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp"],
+    featuresEn: ["Up to 4 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders"],
   },
   {
     id: "basic",
@@ -44,8 +44,8 @@ export const PLANS: Plan[] = [
     yearly: 490000,
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
-    featuresId: ["Sampai 20 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
-    featuresEn: ["Up to 20 rooms", "Everything in Free", "Building bills, yearly ones too", "Financial report and CSV download", "1 staff account"],
+    featuresId: ["Sampai 10 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
+    featuresEn: ["Up to 10 rooms", "Everything in Free", "Building bills, yearly ones too", "Financial report and CSV download", "1 staff account"],
   },
   {
     id: "pro",

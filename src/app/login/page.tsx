@@ -52,13 +52,7 @@ async function LoginBody() {
           <div className="rounded-2xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
             <LoginForm />
           </div>
-          <p className="mt-6 text-center text-xs text-chrome-ink/60">
-            {t(
-              "Akun dibuat oleh pemilik. Tidak ada pendaftaran umum.",
-              "Accounts are created by the owner. There is no public sign-up.",
-            )}
-          </p>
-          <p className="mt-2 text-center text-xs">
+          <p className="mt-6 text-center text-xs">
             <Link href="/" className="font-semibold text-brass-light hover:underline">
               {t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
             </Link>

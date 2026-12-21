@@ -244,6 +244,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         count={bills.length}
         missing={missing}
         late={bills.some((b) => b.late)}
+        daysInMonth={new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()}
         monthShort={new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" }).format(new Date(month.slice(0, 7) + "-01T00:00:00Z"))}
         todayDay={month === thisMonth ? Number(today.slice(8, 10)) : null}
         strip={bills.map((b) => ({

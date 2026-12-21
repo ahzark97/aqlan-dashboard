@@ -2,7 +2,8 @@ import { rupiah } from "@/lib/format";
 import type { ReactNode } from "react";
 
 // The top of Bill Bulanan: how much of the month is paid (a ring that
-// fills up), the two totals, and the month's bills in due-date order.
+// fills up), the two totals, and the month as a strip with each bill's due
+// day pinned on it, listed underneath in words.
 
 export type StripBill = {
   id: string;
@@ -22,6 +23,7 @@ export function BillHero({
   missing,
   late,
   todayDay,
+  daysInMonth,
   strip,
   monthShort,
   t,
@@ -34,6 +36,7 @@ export function BillHero({
   missing: number;
   late: boolean;
   todayDay: number | null;
+  daysInMonth: number;
   strip: StripBill[];
   monthShort: string;
   t: (id: string, en: string) => string;
@@ -46,27 +49,21 @@ export function BillHero({
   const C = 2 * Math.PI * R;
   const pct = Math.round(share * 100);
 
-  // Bills with a due day, in date order, plus a "today" marker in place
-  // when this is the current month.
-  type Item = { kind: "bill"; bill: StripBill } | { kind: "today" };
+  // Bills with a due day, in date order.
   const dated = strip.filter((b) => b.dueDay).sort((a, b) => a.dueDay! - b.dueDay!);
-  const timeline: Item[] = [];
-  let placed = todayDay === null;
-  for (const b of dated) {
-    if (!placed && b.dueDay! > todayDay!) {
-      timeline.push({ kind: "today" });
-      placed = true;
-    }
-    timeline.push({ kind: "bill", bill: b });
-  }
-  if (!placed && dated.length) timeline.push({ kind: "today" });
+  const days = new Map<number, StripBill[]>();
+  for (const b of dated) days.set(b.dueDay!, [...(days.get(b.dueDay!) ?? []), b]);
+  // Position of a day along the strip, 0–100%.
+  const at = (day: number) => (daysInMonth > 1 ? ((day - 1) / (daysInMonth - 1)) * 100 : 0);
+  const ticks = [1, 8, 15, 22, daysInMonth];
   const status = (b: StripBill) => {
     if (b.paid) return t("Lunas", "Paid");
     if (b.late) return t("Terlambat", "Late");
     if (todayDay === null) return t("Belum bayar", "Unpaid");
     const left = b.dueDay! - todayDay;
-    return left === 0 ? t("Jatuh tempo hari ini", "Due today") : t(`${left} hari lagi`, `In ${left} day${left === 1 ? "" : "s"}`);
+    return left === 0 ? t("Hari ini", "Today") : t(`${left} hari lagi`, `In ${left} day${left === 1 ? "" : "s"}`);
   };
+  const tone = (b: StripBill) => (b.paid ? "paid" : b.late ? "late" : "open");
 
   return (
     <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
@@ -102,7 +99,7 @@ export function BillHero({
           </span>
         </div>
 
-        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-1">
+        <dl className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-1 min-[420px]:grid-cols-2">
           <div>
             <dt className="text-sm text-stone-600">{t("Sudah dibayar", "Paid")}</dt>
             <dd className="font-display text-xl font-semibold tabular-nums text-emerald-700 sm:text-2xl">{rupiah(paidTotal)}</dd>
@@ -113,7 +110,7 @@ export function BillHero({
               {rupiah(unpaidTotal)}
             </dd>
           </div>
-          <dd className="col-span-2 mt-1 text-sm text-stone-600">
+          <dd className="mt-1 text-sm text-stone-600 min-[420px]:col-span-2">
             {count === 0
               ? t("Belum ada tagihan bulan ini.", "No bills this month yet.")
               : allPaid
@@ -127,41 +124,72 @@ export function BillHero({
         </dl>
       </div>
 
-      {timeline.length > 0 && (
+      {dated.length > 0 && (
         <div className="border-t border-stone-100 px-5 pb-5 pt-4 sm:px-6">
-          <h3 className="mb-3 text-sm font-semibold text-stone-700">{t("Urutan jatuh tempo", "Due dates in order")}</h3>
-          {/* One card per bill, in date order, with a "today" marker between
-              what's behind and what's ahead. Scrolls sideways on a phone,
-              wraps into rows on a computer. */}
-          <ol className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {timeline.map((item) =>
-              item.kind === "today" ? (
-                <li key="today" className="flex shrink-0 snap-start flex-col items-center justify-center px-1" aria-label={t(`Hari ini, tanggal ${todayDay}`, `Today, day ${todayDay}`)}>
-                  <span className="rounded-full bg-gold-500 px-2.5 py-1 text-xs font-bold text-on-gold">{t("Hari ini", "Today")}</span>
-                  <span aria-hidden="true" className="mt-1 h-6 w-0.5 rounded-full bg-gold-500" />
-                </li>
-              ) : (
-                <li
-                  key={item.bill.id}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h3 className="text-sm font-semibold text-stone-700">{t("Jatuh tempo bulan ini", "Due dates this month")}</h3>
+            <p className="flex flex-wrap gap-x-3 text-xs text-stone-600" aria-hidden="true">
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />{t("Lunas", "Paid")}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-red-600" />{t("Terlambat", "Late")}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-white ring-2 ring-stone-400" />{t("Belum bayar", "Unpaid")}</span>
+            </p>
+          </div>
+
+          {/* The month as a line: days gone by are filled in, today is the
+              gold marker, each due day has a numbered pin. */}
+          <div className="relative mx-3 mb-10 mt-10" aria-hidden="true">
+            <div className="h-2 rounded-full bg-stone-100" />
+            {todayDay !== null && <div className="absolute left-0 top-0 h-2 rounded-full bg-stone-300" style={{ width: `${at(todayDay)}%` }} />}
+            {todayDay !== null && (
+              <div className="absolute -top-9 bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${at(todayDay)}%` }}>
+                <span className="whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-on-gold">{t(`Hari ini · ${todayDay}`, `Today · ${todayDay}`)}</span>
+                <span className="w-0.5 flex-1 bg-gold-500" />
+              </div>
+            )}
+            {[...days.entries()].map(([day, list]) => {
+              const worst = list.some((b) => tone(b) === "late") ? "late" : list.every((b) => tone(b) === "paid") ? "paid" : "open";
+              return (
+                <span
+                  key={day}
+                  title={list.map((b) => `${b.name}: ${status(b)}`).join("\n")}
                   className={
-                    "flex w-44 shrink-0 snap-start items-center gap-3 rounded-xl p-2.5 ring-1 sm:w-auto sm:min-w-44 " +
-                    (item.bill.paid ? "bg-emerald-50/60 ring-emerald-200" : item.bill.late ? "bg-red-50 ring-red-200" : "bg-stone-50 ring-stone-200")
+                    "absolute top-1 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
+                    (worst === "paid" ? "bg-emerald-600 text-snow ring-white" : worst === "late" ? "bg-red-600 text-snow ring-white" : "bg-white text-stone-900 ring-stone-400")
+                  }
+                  style={{ left: `${at(day)}%` }}
+                >
+                  {day}
+                </span>
+              );
+            })}
+            {ticks.map((d) => (
+              <span key={d} className="absolute top-5 -translate-x-1/2 text-xs tabular-nums text-stone-400" style={{ left: `${at(d)}%` }}>
+                {d}
+              </span>
+            ))}
+          </div>
+
+          {/* The same bills in words, so nothing depends on reading the dots. */}
+          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            {dated.map((b) => (
+              <li key={b.id} className="flex items-center gap-3 text-sm">
+                <span
+                  className={
+                    "flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums " +
+                    (tone(b) === "paid" ? "bg-emerald-600 text-snow" : tone(b) === "late" ? "bg-red-600 text-snow" : "bg-white text-stone-900 ring-2 ring-stone-400")
                   }
                 >
-                  <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-white leading-none ring-1 ring-stone-200">
-                    <span className="font-display text-lg font-extrabold tabular-nums">{item.bill.dueDay}</span>
-                    <span className="text-xs font-semibold uppercase text-stone-500">{monthShort}</span>
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-stone-900">{item.bill.name}</span>
-                    <span className={"block text-xs font-semibold " + (item.bill.paid ? "text-emerald-700" : item.bill.late ? "text-red-700" : "text-stone-600")}>
-                      {status(item.bill)}
-                    </span>
-                  </span>
-                </li>
-              ),
-            )}
-          </ol>
+                  {b.dueDay}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-stone-800">
+                  {b.name} <span className="text-stone-500">· {b.dueDay} {monthShort}</span>
+                </span>
+                <span className={"shrink-0 text-xs font-semibold " + (tone(b) === "paid" ? "text-emerald-700" : tone(b) === "late" ? "text-red-700" : "text-stone-600")}>
+                  {status(b)}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
