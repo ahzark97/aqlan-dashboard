@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
-import { BILL_TINT } from "@/components/ledger";
+import { BillIcon } from "@/components/ledger";
 import type { RoomStatus } from "@/lib/rooms";
 
 // Everything here is made-up sample data: no real kos, no real tenants.
@@ -248,7 +248,9 @@ export function DemoScreens() {
                 ["layanan_online", t("Domain website", "Website domain"), "Rp180.000", t("Tahunan · Maret", "Yearly · March")],
               ].map(([cat, name, amount, note]) => (
                 <li key={name} className="flex items-center gap-3 rounded-xl p-2 ring-1 ring-stone-100">
-                  <span className={"h-10 w-10 shrink-0 rounded-xl " + BILL_TINT[cat]} aria-hidden="true" />
+                  <span aria-hidden="true">
+                    <BillIcon category={cat} />
+                  </span>
                   <p className="min-w-0 flex-1 font-semibold">{name}</p>
                   <div className="text-right">
                     <p className="font-display font-bold tabular-nums">{amount}</p>
@@ -259,19 +261,30 @@ export function DemoScreens() {
             </ul>
           )}
           {tab === "fac" && (
-            <div className="space-y-3">
-              <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
-              {[
-                [t("AC 3/4 PK", "AC 3/4 HP"), t("Servis berikutnya 14 Jan", "Next service 14 Jan"), "text-gold-700"],
-                [t("Kasur 200 x 120", "Mattress 200 x 120"), t("Baik", "Good"), "text-emerald-700"],
-                [t("Meteran token", "Power meter"), t("No. 45012… · salin", "No. 45012… · copy"), "text-stone-600"],
-                [t("Shower", "Shower"), t("Perlu perbaikan", "Needs repair"), "text-red-700"],
-              ].map(([name, note, tone]) => (
-                <div key={name} className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-3 py-2.5">
-                  <span className="font-semibold">{name}</span>
-                  <span className={"text-sm font-semibold " + tone}>{note}</span>
-                </div>
-              ))}
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
+                <p className="text-sm text-stone-500">{t("6 dari 18 barang", "6 of 18 items")}</p>
+              </div>
+              <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  ["ac", t("AC 3/4 PK", "AC 3/4 HP"), t("Servis 14 Jan", "Service 14 Jan"), "bg-gold-50 text-gold-700 ring-gold-100"],
+                  ["shower", "Shower", t("Perlu perbaikan", "Needs repair"), "bg-red-50 text-red-700 ring-red-100"],
+                  ["kasur-rebonit", t("Kasur 200 x 120", "Mattress 200 x 120"), t("Baik", "Good"), "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+                  ["meteran-listrik-token", t("Meteran token", "Power meter"), t("No. 45012… · salin", "No. 45012… · copy"), "bg-stone-100 text-stone-700 ring-stone-200"],
+                  ["lemari", t("Lemari + safe", "Wardrobe + safe"), t("Baik", "Good"), "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+                  ["router-wifi", "Router WiFi", t("Area bersama", "Shared area"), "bg-stone-100 text-stone-700 ring-stone-200"],
+                ].map(([photo, name, note, tone]) => (
+                  <li key={photo} className="overflow-hidden rounded-xl bg-stone-50 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small static product shots */}
+                    <img src={`/facilities/${photo}.webp`} alt="" loading="lazy" className="aspect-[4/3] w-full bg-white object-contain p-2" />
+                    <div className="px-3 pb-3 pt-2">
+                      <p className="truncate text-sm font-semibold">{name}</p>
+                      <span className={"mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ring-1 " + tone}>{note}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
