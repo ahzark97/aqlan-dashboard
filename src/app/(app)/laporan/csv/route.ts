@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
     const sum = (f: (m: (typeof months)[number]) => number) => months.reduce((s, m) => s + f(m), 0);
     lines = [
       ...title("Ringkasan keuangan per bulan"),
-      row(["Bulan", "Sewa dan biaya lain", "Potongan deposit", "Total masuk", "Bill gedung", "Perbaikan dan barang", "Total keluar", "Bersih"]),
+      row(["Bulan", "Sewa dan biaya lain", "Potongan deposit", "Total masuk", "Bill dan komisi", "Perbaikan dan barang", "Total keluar", "Bersih"]),
       ...months.map((m) =>
         row([
           cell(monthName(m.month)),
@@ -105,13 +105,20 @@ export async function GET(req: NextRequest) {
     ];
   } else if (kind === "deposit") {
     label = "deposit";
-    const [moves, held] = await Promise.all([depositMoves(supabase, from, to), depositsHeld(supabase)]);
+    const [moves, held, { data: owed }] = await Promise.all([
+      depositMoves(supabase, from, to),
+      depositsHeld(supabase),
+      supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("kind", "deposit").in("status", ["unpaid", "partial"]).order("due_date"),
+    ]);
+    const waiting = (owed ?? []).map(toInvoice);
     const TYPE = { received: "Diterima", returned: "Dikembalikan", kept: "Dipotong (jadi pemasukan)" } as const;
     const sum = (t: keyof typeof TYPE) => moves.filter((m) => m.type === t).reduce((s, m) => s + m.amount, 0);
     lines = [
       ...title("Pergerakan deposit"),
       row(["Tanggal", "Kamar", "Penghuni", "Jenis", "Jumlah", "Catatan"]),
-      ...moves.map((m) => row([m.date, cell(m.room), cell(m.tenant), cell(TYPE[m.type]), num(m.amount), cell(m.note)])),
+      ...(moves.length
+        ? moves.map((m) => row([m.date, cell(m.room), cell(m.tenant), cell(TYPE[m.type]), num(m.amount), cell(m.note)]))
+        : [row([cell(`Belum ada deposit yang diterima, dikembalikan, atau dipotong pada ${period}.`)])]),
       "",
       row(["", "", "", "Total diterima", num(sum("received")), ""]),
       row(["", "", "", "Total dikembalikan", num(sum("returned")), ""]),
@@ -119,8 +126,17 @@ export async function GET(req: NextRequest) {
       "",
       row([cell(`Deposit yang dipegang per ${today}`)]),
       row(["Kamar", "Penghuni", "Sejak", "Jumlah"]),
-      ...held.map((d) => row([cell(d.room), cell(d.name), d.since, num(d.amount)])),
+      ...(held.length
+        ? held.map((d) => row([cell(d.room), cell(d.name), d.since, num(d.amount)]))
+        : [row([cell("Belum ada deposit yang dipegang.")])]),
       row(["", "", "Total", num(held.reduce((s, d) => s + d.amount, 0))]),
+      "",
+      row([cell(`Deposit yang disepakati tapi belum dibayar per ${today}`)]),
+      row(["Kamar", "Penghuni", "Jatuh tempo", "Jumlah", "Sudah dibayar", "Sisa"]),
+      ...(waiting.length
+        ? waiting.map((r) => row([cell(r.room_code), cell(r.tenant_name), r.due_date, num(r.amount), num(r.paid_amount), num(r.remaining)]))
+        : [row([cell("Tidak ada.")])]),
+      row(["", "", "", "", "Total", num(waiting.reduce((s, r) => s + r.remaining, 0))]),
       "",
       row([cell("Deposit adalah uang titipan penghuni, bukan pendapatan. Dikembalikan saat keluar, dikurangi kerusakan.")]),
     ];

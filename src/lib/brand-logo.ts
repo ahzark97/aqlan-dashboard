@@ -7,7 +7,10 @@ import * as icons from "simple-icons";
 
 // A real logo (path), or for brands the set doesn't know, a lettered tile
 // in a steady colour picked from the name (letters).
-export type BrandLogo = { title: string; hex: string; path?: string; letters?: string };
+export type BrandLogo = { title: string; hex: string; path?: string; letters?: string; src?: string };
+
+// Logos the free set lacks, taken from the brand's own site (public/logos).
+const OWN: BrandLogo[] = [{ title: "Midtrans", hex: "#ffffff", src: "/logos/midtrans.png" }];
 
 const LETTER_COLORS = ["#1f5fbf", "#0e7a6d", "#b4472b", "#7a4bc2", "#a0601a", "#2f6f3a", "#b0306a", "#335a7a"];
 function lettered(name: string): BrandLogo | null {
@@ -35,6 +38,7 @@ function lookup(): Map<string, BrandLogo> {
     const i = icon as { title?: string; hex?: string; path?: string };
     if (i?.title && i.path && i.hex) index.set(norm(i.title), { title: i.title, hex: `#${i.hex}`, path: i.path });
   }
+  for (const o of OWN) index.set(norm(o.title), o);
   return index;
 }
 

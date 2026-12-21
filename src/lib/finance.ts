@@ -40,6 +40,7 @@ const BILL_LABEL: Record<string, string> = {
   gaji_penjaga: "Gaji penjaga",
   layanan_online: "Layanan online",
   lainnya: "Bill lainnya",
+  komisi: "Komisi agen",
 };
 
 export async function monthTotals(supabase: SupabaseClient, from: string, to: string): Promise<MonthTotals[]> {
@@ -81,6 +82,7 @@ const CATEGORY_EN: Record<string, string> = {
   "Air PAM": "Water (PAM)",
   "Gaji penjaga": "Caretaker's pay",
   "Bill lainnya": "Other bill",
+  "Komisi agen": "Agent commission",
   "Layanan online": "Online services",
   Bill: "Bill",
   Perbaikan: "Repair",

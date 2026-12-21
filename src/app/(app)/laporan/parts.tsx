@@ -114,6 +114,7 @@ const KIND_DOT: Record<string, string> = {
   gaji_penjaga: "bg-cat-pay-ink",
   layanan_online: "bg-cat-online-ink",
   lainnya: "bg-cat-other-ink",
+  komisi: "bg-gold-500",
   perbaikan: "bg-red-500",
   penggantian: "bg-stone-500",
   pembelian: "bg-stone-400",

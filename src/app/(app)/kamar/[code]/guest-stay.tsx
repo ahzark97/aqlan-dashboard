@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Moon, Plus } from "lucide-react";
+import { MessageCircle, Moon, Plus } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -71,9 +71,20 @@ export function GuestStays({
       )}
 
       {justSaved && state.ok && (
-        <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-          {state.ok}
-        </p>
+        <div role="status" className="mt-3 space-y-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          <p>{state.ok}</p>
+          {state.wa && (
+            <a
+              href={state.wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-50"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {t("Kirim info ke WA penghuni", "Send details to the tenant on WhatsApp")}
+            </a>
+          )}
+        </div>
       )}
 
       {!open || justSaved ? (
@@ -116,7 +127,7 @@ export function GuestStays({
           </Field>
           {rate !== null && Number.isInteger(n) && n >= 1 && n <= 31 && (
             <p className="text-sm text-stone-700">
-              {t("Ditambahkan ke tagihan bulan ini:", "Added to this month's bills:")}{" "}
+              {t("Dibayar sebelum menginap:", "Paid before the stay:")}{" "}
               <strong className="font-display text-base tabular-nums">{rupiahText(rate * n)}</strong>{" "}
               <span className="text-stone-500">({n} × {rupiahText(rate)})</span>
             </p>

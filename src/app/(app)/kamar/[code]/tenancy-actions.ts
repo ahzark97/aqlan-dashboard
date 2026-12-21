@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { parseRupiah } from "@/lib/format";
+import { formatDate, parseRupiah, rupiah } from "@/lib/format";
+import { INVOICE_COLUMNS, toInvoice, waLink } from "@/lib/invoices";
 
 export type ActionState = { error: string | null };
 
@@ -117,10 +118,10 @@ export async function correctDeposit(code: string, tenancyId: string, _prev: Act
   done(code);
 }
 
-export type GuestState = { error: string | null; field?: string; ok?: string };
+export type GuestState = { error: string | null; field?: string; ok?: string; wa?: string };
 
-// An overnight guest: nights x the rate in Pengaturan, billed with the rent
-// for that month. Owner or staff may record it; the database function adds
+// An overnight guest: nights x the rate in Pengaturan, due on the first
+// night (paid before the guest stays). Owner or staff may record it; the database function adds
 // the bill (staff can't write bills directly).
 export async function recordGuestStay(code: string, tenancyId: string, _prev: GuestState, formData: FormData): Promise<GuestState> {
   const { t } = await getT();
@@ -134,7 +135,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   }
   const note = String(formData.get("note") ?? "").trim().slice(0, 60);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("record_guest_stay", {
+  const { data: invoiceId, error } = await supabase.rpc("record_guest_stay", {
     p_tenancy_id: tenancyId,
     p_start_date: start,
     p_nights: nights,
@@ -142,8 +143,47 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   });
   if (error) return { error: await friendlyError(error.message, t("Gagal mencatat tamu. Coba lagi.", "Couldn't record the guest. Try again.")) };
   revalidatePath("/", "layout");
+
+  // A ready WhatsApp message for the tenant: amount, pay before the stay.
+  const [{ data: bill }, { data: s }] = await Promise.all([
+    supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", String(invoiceId)).maybeSingle(),
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, guest_fee_per_night").maybeSingle(),
+  ]);
+  let wa: string | undefined;
+  if (bill) {
+    const inv = toInvoice(bill);
+    const first = inv.tenant_name.split(" ")[0];
+    const transfer =
+      s?.bank_name && s?.bank_account_number
+        ? ` ke ${s.bank_name} ${s.bank_account_number}${s.bank_account_holder ? ` a.n. ${s.bank_account_holder}` : ""}`
+        : "";
+    const text =
+      `Halo Kak ${first}, untuk tamu menginap ${nights} malam mulai ${formatDate(start)} di kamar ${code}, ` +
+      `biayanya ${rupiah(inv.amount)} (${rupiah(Number(s?.guest_fee_per_night ?? 50000))} per malam). ` +
+      `Mohon dibayar sebelum tamu menginap ya, transfer${transfer} lalu kirim bukti transfernya. Terima kasih 🙏`;
+    wa = waLink(text, inv.whatsapp);
+  }
   return {
     error: null,
-    ok: t(`Tamu ${nights} malam tercatat dan ditambahkan ke tagihan.`, `${nights}-night guest recorded and added to the bills.`),
+    ok: t(`Tamu ${nights} malam tercatat. Bayar sebelum menginap.`, `${nights}-night guest recorded. Payment is due before the stay.`),
+    wa,
   };
+}
+
+export type DueState = { error: string | null; ok?: string };
+
+// Owner moves a tenant's due date. The first unpaid rent bill and every one
+// after it follow the new date; paid bills stay as they were.
+export async function changeDueDate(code: string, tenancyId: string, _prev: DueState, formData: FormData): Promise<DueState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mengubah jatuh tempo.", "Only an owner can change the due date.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const due = String(formData.get("due") ?? "");
+  if (!DATE.test(due)) return { error: t("Pilih tanggal jatuh tempo.", "Choose the due date.") };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_due_date", { p_tenancy_id: tenancyId, p_due: due });
+  if (error) return { error: await friendlyError(error.message, t("Gagal mengubah jatuh tempo. Coba lagi.", "Couldn't change the due date. Try again.")) };
+  revalidatePath("/", "layout");
+  const day = Number(due.slice(8, 10));
+  return { error: null, ok: t(`Jatuh tempo sekarang setiap tanggal ${day}.`, `Now due on day ${day} of each month.`) };
 }

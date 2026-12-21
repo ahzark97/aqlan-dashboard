@@ -3,6 +3,7 @@ import { getT } from "@/lib/i18n";
 import { makeT, word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { GuestStays } from "./guest-stay";
+import { DueDateForm } from "./due-date-form";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
@@ -24,6 +25,7 @@ type Tenancy = {
   occupant_type: "single" | "married_couple";
   husband_name: string | null;
   start_date: string;
+  billing_start: string | null;
   monthly_rate: number;
   intro_rate: number | null;
   intro_months: number;
@@ -63,7 +65,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const { data } = await supabase
     .from("tenancies")
     .select(
-      "id, status, occupant_type, husband_name, start_date, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
+      "id, status, occupant_type, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
     )
     .eq("room_id", room.id)
     .in("status", ["active", "booked"])
@@ -130,6 +132,8 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
     : tenancy.deposit_amount;
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
+  const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
+  const nextRentDue = (openBills ?? []).find((b) => b.kind === "rent")?.due_date as string | undefined;
 
   return (
     <Shell title={title}>
@@ -177,10 +181,12 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         />
         <Row
           label={tr("Jatuh tempo", "Due day")}
-          value={tr(
-            `Setiap tanggal ${Number(tenancy.start_date.slice(8, 10))}`,
-            `Day ${Number(tenancy.start_date.slice(8, 10))} of each month`,
-          )}
+          value={
+            <>
+              {tr(`Setiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
+              {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
+            </>
+          }
         />
         {!owner && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
         {!owner && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
@@ -234,7 +240,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           tenancyId={tenancy.id}
           today={today}
           minDate={tenancy.start_date}
-          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 70000) : null}
+          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 50000) : null}
           stays={(guestStays ?? []).map((g) => ({ ...g, rate: owner ? Number(g.rate) : 0 }))}
         />
       )}

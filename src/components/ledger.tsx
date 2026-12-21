@@ -136,6 +136,7 @@ export const BILL_TINT: Record<string, string> = {
   gaji_penjaga: "bg-cat-pay text-cat-pay-ink",
   layanan_online: "bg-cat-online text-cat-online-ink",
   lainnya: "bg-cat-other text-cat-other-ink",
+  komisi: "bg-gold-100 text-gold-700",
 };
 // Dot colours for the month strip (same hues, solid).
 export const BILL_DOT: Record<string, string> = {
@@ -145,6 +146,7 @@ export const BILL_DOT: Record<string, string> = {
   gaji_penjaga: "bg-cat-pay-ink",
   layanan_online: "bg-cat-online-ink",
   lainnya: "bg-cat-other-ink",
+  komisi: "bg-gold-500",
 };
 
 // Small line icons for building bills.
@@ -172,6 +174,13 @@ export function BillIcon({ category }: { category: string }) {
         <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
       </>
     ),
+    komisi: (
+      <>
+        <path d="M19 5 5 19" />
+        <circle cx="7" cy="7" r="2.5" />
+        <circle cx="17" cy="17" r="2.5" />
+      </>
+    ),
     lainnya: (
       <>
         <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
@@ -189,8 +198,16 @@ export function BillIcon({ category }: { category: string }) {
 }
 
 // A bill's tile: the brand's logo when one is known, else the type icon.
-export function BillMark({ category, logo }: { category: string; logo?: { title: string; hex: string; path?: string; letters?: string } | null }) {
+export function BillMark({ category, logo }: { category: string; logo?: { title: string; hex: string; path?: string; letters?: string; src?: string } | null }) {
   if (!logo) return <BillIcon category={category} />;
+  if (logo.src) {
+    return (
+      <span title={logo.title} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-stone-200">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo.src} alt={logo.title} width={28} height={28} className="h-7 w-7 object-contain" />
+      </span>
+    );
+  }
   if (!logo.path) {
     return (
       <span

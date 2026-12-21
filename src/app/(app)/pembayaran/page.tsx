@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { formatDate, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, type Bank, type InvoiceRow } from "@/lib/invoices";
+import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
 
 export const generateMetadata = () => titled("Pembayaran", "Payments");
 
@@ -106,12 +106,14 @@ async function OpenInvoices() {
         </p>
       )}
 
+      <TenantStatuses openRows={rows} />
+
       {rows.length === 0 ? (
         <Panel title={t("Tagihan", "Bills")}>
           <EmptyRow>
             {t(
-              "Semua tagihan sudah lunas. Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
-              "Every bill is paid. The next rent bill shows up here 7 days before it's due.",
+              "Tidak ada tagihan terbuka. Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
+              "No open bills. The next rent bill shows up here 7 days before it's due.",
             )}
           </EmptyRow>
         </Panel>
@@ -244,5 +246,104 @@ async function History() {
         );
       })}
     </div>
+  );
+}
+
+// Months after an ISO date, clamped to the month's last day (like Postgres).
+function addMonths(iso: string, n: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+type Stay = {
+  id: string;
+  status: "active" | "booked";
+  start_date: string;
+  billing_start: string | null;
+  room: { code: string };
+  tenant: { full_name: string };
+};
+
+// Every tenant, paid or not: Lunas, Belum bayar, or Check in (booked and
+// the first month isn't paid yet).
+async function TenantStatuses({ openRows }: { openRows: InvoiceRow[] }) {
+  const supabase = await createClient();
+  const { t, lang } = await getT();
+  const [{ data: stays }, { data: rents }] = await Promise.all([
+    supabase
+      .from("tenancies")
+      .select("id, status, start_date, billing_start, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .in("status", ["active", "booked"]),
+    supabase.from("invoices").select("tenancy_id, period_index, status").eq("kind", "rent"),
+  ]);
+  const list = ((stays ?? []) as unknown as Stay[]).sort((a, b) => a.room.code.localeCompare(b.room.code, undefined, { numeric: true }));
+  if (!list.length) return null;
+  const today = todayJakarta();
+  const soon = new Date(Date.parse(today + "T00:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+
+  const rowsFor = list.map((s) => {
+    const open = openRows.filter((r) => r.tenancy_id === s.id && r.due_date <= soon);
+    const rent = (rents ?? []).filter((r) => r.tenancy_id === s.id);
+    const firstPaid = rent.some((r) => r.period_index === 1 && (r.status === "paid" || r.status === "void"));
+    const covered = Math.max(0, ...rent.filter((r) => r.status === "paid" || r.status === "void").map((r) => r.period_index ?? 0));
+    const next = addMonths(s.billing_start ?? s.start_date, covered);
+    let state: "Check in" | "Belum bayar" | "Lunas";
+    let note: string;
+    let href: string;
+    if (s.status === "booked" && !firstPaid) {
+      state = "Check in";
+      const due = open[0]?.due_date ?? s.start_date;
+      note = t(`Masuk ${formatDate(s.start_date, lang)}, sewa pertama belum dibayar (jatuh tempo ${formatDate(due, lang)})`, `Moves in ${formatDate(s.start_date, lang)}, first month not paid yet (due ${formatDate(due, lang)})`);
+      href = open[0] ? `/pembayaran/${open[0].id}` : `/kamar/${s.room.code}`;
+    } else if (open.length) {
+      state = "Belum bayar";
+      const sum = open.reduce((x, r) => x + r.remaining, 0);
+      const late = Math.max(...open.map((r) => r.days_late));
+      note =
+        `${rupiah(sum)}, ` +
+        (late > 0 ? t(`terlambat ${late} hari`, `${late} day${late === 1 ? "" : "s"} late`) : t(`jatuh tempo ${formatDate(open[0].due_date, lang)}`, `due ${formatDate(open[0].due_date, lang)}`));
+      href = `/pembayaran/${open[0].id}`;
+    } else {
+      state = "Lunas";
+      note = t(`Tagihan berikutnya ${formatDate(next, lang)}`, `Next bill ${formatDate(next, lang)}`);
+      href = `/kamar/${s.room.code}`;
+    }
+    return { s, state, note, href };
+  });
+
+  const CHIP = {
+    Lunas: "bg-emerald-100 text-emerald-800",
+    "Belum bayar": "bg-red-100 text-red-800",
+    "Check in": "bg-gold-100 text-gold-700",
+  } as const;
+  const LABEL = { Lunas: t("Lunas", "Paid"), "Belum bayar": t("Belum bayar", "Not paid"), "Check in": "Check in" } as const;
+  const count = (k: keyof typeof CHIP) => rowsFor.filter((r) => r.state === k).length;
+
+  return (
+    <Panel
+      title={t("Semua penghuni", "All tenants")}
+      id="penghuni"
+      action={
+        <span className="text-sm text-stone-600">
+          {t(`${count("Lunas")} lunas, ${count("Belum bayar")} belum bayar, ${count("Check in")} check in`, `${count("Lunas")} paid, ${count("Belum bayar")} not paid, ${count("Check in")} check in`)}
+        </span>
+      }
+    >
+      <ul className="divide-y divide-stone-100">
+        {rowsFor.map(({ s, state, note, href }) => (
+          <li key={s.id}>
+            <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+              <RoomBadge code={s.room.code} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-stone-900">{s.tenant.full_name}</span>
+                <span className="block text-sm text-stone-600">{note}</span>
+              </span>
+              <span className={"shrink-0 rounded-full px-3 py-1 text-xs font-semibold " + CHIP[state]}>{LABEL[state]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
