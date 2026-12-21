@@ -46,7 +46,7 @@ export function Logo({
   return (
     <span className={"inline-flex items-center " + (large ? "gap-3.5" : "gap-2.5")}>
       <LogoMark className={large ? "h-14 w-14" : "h-9 w-9"} inverted={light} />
-      <span className="leading-none">
+      <span className="text-left leading-none">
         <span
           className={
             "block font-extrabold tracking-[-0.02em] " +

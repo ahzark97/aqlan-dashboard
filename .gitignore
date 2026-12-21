@@ -52,3 +52,6 @@ next-env.d.ts
 /*.png
 /*.heic
 /*.webp
+
+# Demo-site login details (never commit)
+*.local.txt

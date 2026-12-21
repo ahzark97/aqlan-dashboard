@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { DemoBanner } from "@/components/demo-banner";
 
 // Red Hat Text (body) and Red Hat Display (headings, amounts): one family
 // with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             their own scripts into <head>, which made React report a hydration
             mismatch here. It still runs before anything is painted. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <DemoBanner />
         {children}
       </body>
     </html>
