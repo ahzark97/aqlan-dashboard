@@ -17,6 +17,9 @@ export type LedgerLine = {
   // What kind of money, for colours: rent, guest_fee, other, deposit_kept,
   // a bill category (listrik_gedung, …), perbaikan, penggantian, pembelian.
   kind: string;
+  // For the CSV export: who paid, and how.
+  tenant?: string;
+  method?: "transfer" | "cash";
 };
 
 export type MonthTotals = {
@@ -54,6 +57,7 @@ export async function monthTotals(supabase: SupabaseClient, from: string, to: st
 type PaymentRow = {
   amount: number;
   paid_on: string;
+  method: "transfer" | "cash";
   invoice: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & {
     tenancy: { room: { code: string }; tenant: { full_name: string } };
   };
@@ -92,7 +96,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
     supabase
       .from("payments")
       .select(
-        "amount, paid_on, invoice:invoices!inner(kind, period_start, period_end, description, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))",
+        "amount, paid_on, method, invoice:invoices!inner(kind, period_start, period_end, description, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))",
       )
       .is("voided_at", null)
       .neq("invoice.kind", "deposit")
@@ -124,6 +128,8 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       room: p.invoice.tenancy.room.code,
       amount: Number(p.amount),
       kind: p.invoice.kind === "rent" || p.invoice.kind === "guest_fee" ? p.invoice.kind : "other",
+      tenant: p.invoice.tenancy.tenant.full_name,
+      method: p.method,
     });
   }
   for (const t of (kept.data ?? []) as unknown as {
@@ -144,6 +150,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       room: t.room.code,
       amount,
       kind: "deposit_kept",
+      tenant: t.tenant.full_name,
     });
   }
   for (const b of bills.data ?? []) {
@@ -198,4 +205,53 @@ export async function depositsHeld(supabase: SupabaseClient): Promise<DepositHel
     if (total > 0) held.push({ room: s.room.code, name: s.tenant.full_name, amount: total, since: first });
   }
   return held.sort((a, b) => a.room.localeCompare(b.room));
+}
+
+
+export type DepositMove = {
+  date: string;
+  room: string;
+  tenant: string;
+  type: "received" | "returned" | "kept";
+  amount: number;
+  note: string | null;
+};
+
+// Deposit money moving between dates (inclusive): paid in by tenants,
+// paid back at move-out, and the part kept. Deposits are tenants' money,
+// so this is listed apart from income.
+export async function depositMoves(supabase: SupabaseClient, from: string, to: string): Promise<DepositMove[]> {
+  const [{ data: pays }, { data: outs }] = await Promise.all([
+    supabase
+      .from("payments")
+      .select("amount, paid_on, invoice:invoices!inner(kind, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))")
+      .is("voided_at", null)
+      .eq("invoice.kind", "deposit")
+      .gte("paid_on", from)
+      .lte("paid_on", to),
+    supabase
+      .from("tenancies")
+      .select("deposit_amount, deposit_returned_amount, deposit_returned_on, deposit_deduction_note, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .not("deposit_returned_on", "is", null)
+      .gte("deposit_returned_on", from)
+      .lte("deposit_returned_on", to),
+  ]);
+  const moves: DepositMove[] = [];
+  for (const p of (pays ?? []) as unknown as { amount: number; paid_on: string; invoice: { tenancy: { room: { code: string }; tenant: { full_name: string } } } }[]) {
+    moves.push({ date: p.paid_on, room: p.invoice.tenancy.room.code, tenant: p.invoice.tenancy.tenant.full_name, type: "received", amount: Number(p.amount), note: null });
+  }
+  for (const t of (outs ?? []) as unknown as {
+    deposit_amount: number;
+    deposit_returned_amount: number | null;
+    deposit_returned_on: string;
+    deposit_deduction_note: string | null;
+    room: { code: string };
+    tenant: { full_name: string };
+  }[]) {
+    const back = Number(t.deposit_returned_amount ?? 0);
+    const kept = Number(t.deposit_amount) - back;
+    if (back > 0) moves.push({ date: t.deposit_returned_on, room: t.room.code, tenant: t.tenant.full_name, type: "returned", amount: back, note: null });
+    if (kept > 0) moves.push({ date: t.deposit_returned_on, room: t.room.code, tenant: t.tenant.full_name, type: "kept", amount: kept, note: t.deposit_deduction_note });
+  }
+  return moves.sort((a, b) => a.date.localeCompare(b.date) || a.room.localeCompare(b.room));
 }

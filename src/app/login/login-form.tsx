@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { BedDouble, Crown, Eye, EyeOff, LockKeyhole, LogIn, Mail, UserCog, type LucideIcon } from "lucide-react";
 import { login, type LoginState } from "./actions";
@@ -90,9 +91,14 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700">
-              {t("Kata sandi", "Password")}
-            </label>
+            <div className="flex items-baseline justify-between gap-2">
+              <label htmlFor="password" className="block text-sm font-medium text-stone-700">
+                {t("Kata sandi", "Password")}
+              </label>
+              <Link href="/login/lupa" className="text-sm font-semibold text-emerald-800 hover:underline">
+                {t("Lupa kata sandi?", "Forgot password?")}
+              </Link>
+            </div>
             <div className="relative">
               <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" aria-hidden="true" />
               <input

@@ -1,0 +1,65 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getT } from "@/lib/i18n";
+
+export type ResetRequestState = { error: string | null; sent: boolean; email: string };
+
+// Step 1: email a reset link. The answer is the same whether or not the
+// email has an account, so the form can't be used to find accounts.
+export async function requestReset(_prev: ResetRequestState, formData: FormData): Promise<ResetRequestState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const { t } = await getT();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: t("Tulis alamat email yang benar.", "Enter a valid email address."), sent: false, email };
+  }
+  const h = await headers();
+  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/login/konfirmasi?next=/login/atur-sandi`,
+  });
+  if (error && (error.status === 429 || /rate limit/i.test(error.message))) {
+    return {
+      error: t("Terlalu banyak permintaan. Tunggu sekitar satu jam lalu coba lagi.", "Too many requests. Wait about an hour and try again."),
+      sent: false,
+      email,
+    };
+  }
+  if (error) console.error("resetPasswordForEmail", error.status, error.message);
+  return { error: null, sent: true, email };
+}
+
+export type NewPasswordState = { error: string | null };
+
+// Step 3: the person arrived from the email link with a fresh session and
+// chooses a new password. Other devices are signed out afterwards.
+export async function setNewPassword(_prev: NewPasswordState, formData: FormData): Promise<NewPasswordState> {
+  const password = String(formData.get("password") ?? "");
+  const again = String(formData.get("again") ?? "");
+  const { t } = await getT();
+  if (password.length < 8) return { error: t("Kata sandi minimal 8 karakter.", "Use at least 8 characters.") };
+  if (password !== again) return { error: t("Kedua kata sandi tidak sama.", "The two passwords don't match.") };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) {
+    return { error: t("Tautan sudah tidak berlaku. Minta tautan baru.", "This link has expired. Ask for a new one.") };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const code = (error as { code?: string }).code;
+    return {
+      error:
+        code === "same_password"
+          ? t("Kata sandi baru harus berbeda dari yang lama.", "The new password must differ from the old one.")
+          : code === "weak_password"
+            ? t("Kata sandi terlalu lemah atau pernah bocor di internet. Pilih yang lain.", "That password is too weak or has appeared in a leak. Choose another.")
+            : t("Kata sandi belum tersimpan. Coba lagi.", "The password wasn't saved. Try again."),
+    };
+  }
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/?sandi=baru");
+}

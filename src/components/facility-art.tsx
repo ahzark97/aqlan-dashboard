@@ -218,6 +218,7 @@ const PHOTO: Record<string, string> = {
   CCTV: "cctv",
   "Tempat sampah besar": "tempat-sampah-besar",
   "Alat kebersihan": "alat-kebersihan",
+  Sofa: "sofa",
 };
 
 export function facilityPhoto(name: string): string | null {

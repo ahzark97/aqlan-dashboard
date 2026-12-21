@@ -10,7 +10,7 @@ import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/componen
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
 import { CHART, depositsHeld, ledger, monthTotals, type MonthTotals } from "@/lib/finance";
-import { LineList, MonthChart, MonthHero } from "./parts";
+import { Downloads, LineList, MonthChart, MonthHero } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
@@ -122,11 +122,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
       <Panel
         title={tr("Per bulan", "By month")}
         id="months"
-        action={
-          <a href={`/laporan/csv?tahun=${year}`} className="text-sm font-semibold text-emerald-800 hover:underline">
-            {tr("Unduh CSV", "Download CSV")} {year}
-          </a>
-        }
+        action={<Downloads year={year} month={month} monthLabel={shownMonth(month)} t={tr} />}
       >
         <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
