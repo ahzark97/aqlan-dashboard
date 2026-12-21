@@ -14,6 +14,9 @@ export type LedgerLine = {
   description: string;
   room: string | null;
   amount: number;
+  // What kind of money, for colours: rent, guest_fee, other, deposit_kept,
+  // a bill category (listrik_gedung, …), perbaikan, penggantian, pembelian.
+  kind: string;
 };
 
 export type MonthTotals = {
@@ -120,6 +123,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice, lang)}`,
       room: p.invoice.tenancy.room.code,
       amount: Number(p.amount),
+      kind: p.invoice.kind === "rent" || p.invoice.kind === "guest_fee" ? p.invoice.kind : "other",
     });
   }
   for (const t of (kept.data ?? []) as unknown as {
@@ -139,6 +143,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       description: `${t.tenant.full_name}${t.deposit_deduction_note ? `, ${t.deposit_deduction_note}` : ""}`,
       room: t.room.code,
       amount,
+      kind: "deposit_kept",
     });
   }
   for (const b of bills.data ?? []) {
@@ -149,6 +154,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
       room: null,
       amount: Number(b.amount ?? 0),
+      kind: b.category,
     });
   }
   for (const r of (repairs.data ?? []) as unknown as RepairRow[]) {
@@ -159,6 +165,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       description: `${named(r.item.type.name, r.item.type.name_en, lang)}${r.notes ? `, ${r.notes}` : ""}`,
       room: r.item.room?.code ?? r.item.location_note ?? w("Area bersama"),
       amount: Number(r.cost),
+      kind: r.event_type,
     });
   }
   return lines.sort((a, b) => a.date.localeCompare(b.date) || (a.side === b.side ? 0 : a.side === "in" ? -1 : 1));

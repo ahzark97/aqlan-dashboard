@@ -14,6 +14,8 @@ export function MonthChart({ months, selected, lang = "id" }: { months: MonthTot
   const monthName = (m: string) => MONTH.format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));
   const max = Math.max(1, ...months.map((m) => Math.max(m.income + m.depositKept, m.bills + m.repairs)));
   const pct = (v: number) => `${Math.max(v > 0 ? 1.5 : 0, (v / max) * 100)}%`;
+  // The year's best month (highest positive net) gets a star.
+  const bestNet = Math.max(0, ...months.map((m) => m.net));
   return (
     <div>
       <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
@@ -39,12 +41,17 @@ export function MonthChart({ months, selected, lang = "id" }: { months: MonthTot
                 href={`/laporan?tahun=${key.slice(0, 4)}&bulan=${key}#detail`}
                 aria-current={on ? "true" : undefined}
                 className={
-                  "grid grid-cols-[3rem_1fr_auto] items-center gap-x-3 px-4 py-2.5 hover:bg-stone-50 sm:grid-cols-[4rem_1fr_9rem] sm:px-5 " +
+                  "grid grid-cols-[3.75rem_1fr_auto] items-center gap-x-3 px-4 py-2.5 hover:bg-stone-50 sm:grid-cols-[4rem_1fr_9rem] sm:px-5 " +
                   (on ? "bg-emerald-50/70" : "")
                 }
               >
                 <span className={"text-sm " + (on ? "font-bold text-emerald-800" : "font-semibold text-stone-700")}>
                   {SHORT.format(new Date(m.month + "T00:00:00Z"))}
+                  {bestNet > 0 && m.net === bestNet && (
+                    <span className="ml-1 text-gold-500" title={t("Bulan terbaik", "Best month")}>
+                      ★<span className="sr-only">{t(", bulan terbaik", ", best month")}</span>
+                    </span>
+                  )}
                 </span>
                 <span className="space-y-[2px]" aria-hidden="true">
                   <span className="block h-2.5 rounded-r" style={{ width: pct(inc), background: CHART.income }} title={`${t("Pemasukan", "Income")} ${rupiah(inc)}`} />
@@ -92,5 +99,133 @@ export function LineList({ title, lines, empty, lang = "id" }: { title: string; 
         </ul>
       )}
     </Panel>
+  );
+}
+
+// Colours per kind of money, from the bill-type palette.
+const KIND_DOT: Record<string, string> = {
+  rent: "bg-emerald-600",
+  guest_fee: "bg-gold-500",
+  other: "bg-cat-net-ink",
+  deposit_kept: "bg-cat-water-ink",
+  listrik_gedung: "bg-cat-power-ink",
+  internet: "bg-cat-net-ink",
+  air_pam: "bg-cat-water-ink",
+  gaji_penjaga: "bg-cat-pay-ink",
+  layanan_online: "bg-cat-online-ink",
+  lainnya: "bg-cat-other-ink",
+  perbaikan: "bg-red-500",
+  penggantian: "bg-stone-500",
+  pembelian: "bg-stone-400",
+};
+
+// One bar split by kind (biggest first) with a legend of amounts.
+function Breakdown({ title, lines, lang }: { title: string; lines: LedgerLine[]; lang: Lang }) {
+  const t = makeT(lang);
+  const groups = new Map<string, { label: string; kind: string; amount: number }>();
+  for (const l of lines) {
+    const g = groups.get(l.category) ?? { label: l.category, kind: l.kind, amount: 0 };
+    g.amount += l.amount;
+    groups.set(l.category, g);
+  }
+  const list = [...groups.values()].sort((a, b) => b.amount - a.amount);
+  const total = list.reduce((s, g) => s + g.amount, 0);
+  return (
+    <div className="min-w-0">
+      <p className="text-sm font-semibold text-stone-700">{title}</p>
+      {total === 0 ? (
+        <p className="mt-2 text-sm text-stone-500">{t("Belum ada.", "Nothing yet.")}</p>
+      ) : (
+        <>
+          <div className="mt-2 flex h-3 gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+            {list.map((g) => (
+              <span key={g.label} className={KIND_DOT[g.kind] ?? "bg-stone-400"} style={{ width: `${(g.amount / total) * 100}%` }} title={`${g.label} ${rupiah(g.amount)}`} />
+            ))}
+          </div>
+          <ul className="mt-3 space-y-1.5">
+            {list.map((g) => (
+              <li key={g.label} className="flex items-center gap-2 text-sm">
+                <span aria-hidden="true" className={"h-2.5 w-2.5 shrink-0 rounded-full " + (KIND_DOT[g.kind] ?? "bg-stone-400")} />
+                <span className="min-w-0 flex-1 truncate text-stone-700">{g.label}</span>
+                <span className="tabular-nums text-stone-500">{Math.round((g.amount / total) * 100)}%</span>
+                <span className="w-28 text-right font-semibold tabular-nums text-stone-900">{rupiah(g.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+// The chosen month at a glance: the net result, how it compares with the
+// month before, a ribbon on the year's best month, and where money came
+// from and went.
+export function MonthHero({
+  cur,
+  prev,
+  best,
+  title,
+  lines,
+  lang = "id",
+  action,
+}: {
+  cur: MonthTotals;
+  prev: MonthTotals | null;
+  best: boolean;
+  title: string;
+  lines: LedgerLine[];
+  lang?: Lang;
+  action?: React.ReactNode;
+}) {
+  const t = makeT(lang);
+  const inc = cur.income + cur.depositKept;
+  const out = cur.bills + cur.repairs;
+  const delta = prev ? cur.net - prev.net : null;
+  const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "long", timeZone: "UTC" });
+  return (
+    <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      {best && cur.net > 0 && (
+        <span className="absolute right-0 top-0 rounded-bl-2xl bg-gold-500 px-3 py-1.5 text-xs font-bold text-on-gold">
+          ★ {t("Bulan terbaik tahun ini", "Best month this year")}
+        </span>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-4 pt-5 sm:px-6">
+        <div>
+          <h2 id="detail" className="text-lg">{title}</h2>
+          <p className={"mt-1 font-display text-4xl font-extrabold tabular-nums sm:text-5xl " + (cur.net < 0 ? "text-red-700" : "text-stone-900")}>
+            {rupiah(cur.net)}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+            {t("bersih", "net")}
+            {delta !== null && prev && (
+              <span
+                className={
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold " +
+                  (delta >= 0 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800")
+                }
+              >
+                {delta >= 0 ? "▲" : "▼"} {rupiah(Math.abs(delta))} {t(`dari ${SHORT.format(new Date(prev.month + "T00:00:00Z"))}`, `vs ${SHORT.format(new Date(prev.month + "T00:00:00Z"))}`)}
+              </span>
+            )}
+          </p>
+        </div>
+        <dl className="flex gap-6 text-right">
+          <div>
+            <dt className="text-sm text-stone-600">{t("Masuk", "In")}</dt>
+            <dd className="font-display text-xl font-semibold tabular-nums" style={{ color: CHART.income }}>{rupiah(inc)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-stone-600">{t("Keluar", "Out")}</dt>
+            <dd className="font-display text-xl font-semibold tabular-nums" style={{ color: CHART.expense }}>{rupiah(out)}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="grid gap-6 border-t border-stone-100 px-5 py-4 sm:px-6 md:grid-cols-2">
+        <Breakdown title={t("Dari mana uang masuk", "Where money came from")} lines={lines.filter((l) => l.side === "in")} lang={lang} />
+        <Breakdown title={t("Ke mana uang keluar", "Where money went")} lines={lines.filter((l) => l.side === "out")} lang={lang} />
+      </div>
+      {action && <div className="flex justify-end border-t border-stone-100 px-5 py-2 sm:px-6">{action}</div>}
+    </section>
   );
 }

@@ -10,7 +10,7 @@ import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/componen
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
 import { CHART, depositsHeld, ledger, monthTotals, type MonthTotals } from "@/lib/finance";
-import { LineList, MonthChart } from "./parts";
+import { LineList, MonthChart, MonthHero } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
@@ -59,6 +59,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   const heldTotal = held.reduce((s, d) => s + d.amount, 0);
 
   const cur = months.find((m) => m.month.startsWith(month)) ?? months[months.length - 1];
+  const prev = months[months.indexOf(cur) - 1] ?? null;
   const inLines = lines.filter((l) => l.side === "in");
   const outLines = lines.filter((l) => l.side === "out");
   const recap = [
@@ -130,27 +131,16 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
 
-      <section aria-labelledby="detail" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
-          <div>
-            <h2 id="detail" className="text-lg">
-              {tr("Rincian", "Details for")} {shownMonth(month)}
-            </h2>
-            <p className="text-sm text-stone-600">
-              {tr("Masuk", "In")}{" "}
-              <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.income }}>
-                {rupiah(cur.income + cur.depositKept)}
-              </span>
-              , {tr("keluar", "out")}{" "}
-              <span className="font-display font-extrabold tabular-nums" style={{ color: CHART.expense }}>
-                {rupiah(cur.bills + cur.repairs)}
-              </span>
-              , {tr("bersih", "net")}{" "}
-              <span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(cur.net)}</span>
-            </p>
-          </div>
-          <CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />
-        </div>
+      <section aria-labelledby="detail" className="scroll-mt-6 space-y-6">
+        <MonthHero
+          cur={cur}
+          prev={prev}
+          best={months.length > 1 && cur.net === Math.max(...months.map((m) => m.net))}
+          title={`${tr("Rincian", "Details for")} ${shownMonth(month)}`}
+          lines={lines}
+          lang={lang}
+          action={<CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />}
+        />
         <div className="grid gap-6 lg:grid-cols-2">
           <LineList title={tr("Uang masuk", "Money in")} lines={inLines} empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
           <LineList

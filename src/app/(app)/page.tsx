@@ -13,6 +13,7 @@ import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoi
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { DesktopTitle } from "@/components/desktop-title";
+import { Greeting } from "./greeting";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
 
@@ -32,6 +33,10 @@ export default async function DashboardPage() {
           </Suspense>
         }
       />
+
+      <Suspense fallback={<div className="h-28 rounded-2xl bg-chrome" />}>
+        <Greeting owner={owner} />
+      </Suspense>
 
       {/* Staff (cleaning) see rooms and facilities, never money. */}
       {owner && <SetupChecklist />}
@@ -58,6 +63,7 @@ async function OccupancyPanel() {
   }
   const counts = countByStatus(rooms);
   const total = rentableCount(rooms);
+  const pctFull = total ? Math.round((counts.terisi / total) * 100) : 0;
 
   return (
     <section
@@ -72,7 +78,11 @@ async function OccupancyPanel() {
           {counts.terisi}
           <span className="text-3xl font-semibold text-stone-400 sm:text-4xl">/{total}</span>
         </p>
+        <div className="mt-4 h-2.5 max-w-xs overflow-hidden rounded-full bg-stone-100" role="img" aria-label={t(`${pctFull}% kamar terisi`, `${pctFull}% of rooms occupied`)}>
+          <span className="block h-full rounded-full bg-emerald-600 transition-[width] duration-700" style={{ width: `${pctFull}%` }} />
+        </div>
         <p className="mt-3 text-sm text-stone-600">
+          {pctFull === 100 && <span className="mr-1 font-semibold text-emerald-700">{t("Penuh!", "Full house!")}</span>}
           {counts.kosong} {t("kamar kosong siap disewakan", "empty rooms ready to rent")}
           {counts.dipesan > 0 && `, ${counts.dipesan} ${t("sudah dipesan", "booked")}`}.
         </p>
@@ -299,6 +309,7 @@ async function MoneyBlurred() {
 // units are due, from the same rule as the Fasilitas page.
 async function Shortcuts({ owner }: { owner: boolean }) {
   const { t } = await getT();
+  const tint = ["bg-cat-power text-cat-power-ink", "bg-cat-water text-cat-water-ink", "bg-cat-online text-cat-online-ink", "bg-cat-net text-cat-net-ink", "bg-cat-pay text-cat-pay-ink"];
   const links: { href: string; label: string; note: string; icon: LucideIcon }[] = [
     { href: "/fasilitas#token", label: t("Isi token listrik", "Top up electricity"), note: t("Nomor meter siap disalin", "Meter numbers ready to copy"), icon: Zap },
     { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind },
@@ -316,13 +327,13 @@ async function Shortcuts({ owner }: { owner: boolean }) {
         {t("Jalan pintas", "Shortcuts")}
       </h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {links.map((l) => (
+        {links.map((l, i) => (
           <li key={l.href + l.label}>
             <Link
               href={l.href}
-              className="flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 hover:bg-stone-50 hover:ring-emerald-300"
+              className="group flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5 hover:bg-stone-50 hover:ring-emerald-300"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <span className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-110 " + tint[i % tint.length]}>
                 <l.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
