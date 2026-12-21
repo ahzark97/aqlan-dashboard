@@ -33,6 +33,7 @@ const ROOMS: DemoRoom[] = [
   { code: "1-3", floor: 1, status: "keluarga" },
 ];
 
+const TALLEST = ROOMS.find((r) => r.code === "2-1")!;
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
 export function DemoHouse() {
@@ -47,6 +48,69 @@ export function DemoHouse() {
     perbaikan: t("Perbaikan", "Repair"),
     keluarga: t("Keluarga", "Family"),
   };
+
+  // The tapped room, like the room page in the app. Drawn once more, hidden,
+  // in its tallest state (couple, reminder sent) in the same grid cell, so
+  // the card keeps one height whichever room is tapped.
+  const card = (r: DemoRoom, done: boolean) => (
+    <div className="h-full rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-display text-lg font-extrabold">
+          {t("Kamar", "Room")} {r.code}
+        </p>
+        <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[r.status]}>{label[r.status]}</span>
+      </div>
+      {r.tenant ? (
+        <>
+          <p className="mt-1 text-sm text-stone-600">
+            {r.tenant}
+            {r.couple && ` · ${t("pasutri, buku nikah tersimpan", "couple, marriage book on file")}`}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm">
+              <span className="font-semibold tabular-nums">{rp(r.rent!)}</span>
+              <span className="text-stone-600">
+                {" · "}
+                {r.late
+                  ? t(`telat ${r.late} hari`, `${r.late} days late`)
+                  : r.status === "dipesan"
+                    ? t(`masuk ${r.due}`, `moves in ${r.due}`)
+                    : t(`jatuh tempo ${r.due}`, `due ${r.due}`)}
+              </span>
+            </p>
+            {r.status === "terisi" && !done && (
+              <button
+                type="button"
+                onClick={() => setSent(true)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-white hover:bg-[#19653f]"
+              >
+                {t("Kirim pengingat", "Send reminder")}
+              </button>
+            )}
+          </div>
+          {done && (
+            <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
+              <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm">
+                {t(
+                  `Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar ${rp(r.rent!)}, jatuh tempo ${r.due}. Terima kasih 🙏`,
+                  `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of ${rp(r.rent!)}, due ${r.due}. Thank you 🙏`,
+                )}
+                <span className="mt-0.5 block text-right text-xs opacity-60">✓✓</span>
+              </p>
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="mt-1 text-sm text-stone-600">
+          {r.status === "kosong"
+            ? t("Siap disewakan. Satu ketukan untuk tambah penghuni.", "Ready to rent. One tap to add a tenant.")
+            : r.status === "perbaikan"
+              ? t("AC sedang diservis. Tercatat di Fasilitas.", "The AC is being serviced. Logged in Facilities.")
+              : t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="w-full max-w-md">
@@ -97,63 +161,13 @@ export function DemoHouse() {
         <div className="h-3 rounded-b-xl bg-map-grass" />
       </div>
 
-      {/* The tapped room, like the room page in the app. */}
-      <div aria-live="polite" className="mt-4 rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-display text-lg font-extrabold">
-            {t("Kamar", "Room")} {room.code}
-          </p>
-          <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[room.status]}>{label[room.status]}</span>
+      <div className="mt-4 grid">
+        <div aria-hidden="true" className="invisible [grid-area:1/1]">
+          {card(TALLEST, true)}
         </div>
-        {room.tenant ? (
-          <>
-            <p className="mt-1 text-sm text-stone-600">
-              {room.tenant}
-              {room.couple && ` · ${t("pasutri, buku nikah tersimpan", "couple, marriage book on file")}`}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm">
-                <span className="font-semibold tabular-nums">{rp(room.rent!)}</span>
-                <span className="text-stone-600">
-                  {" · "}
-                  {room.late
-                    ? t(`telat ${room.late} hari`, `${room.late} days late`)
-                    : room.status === "dipesan"
-                      ? t(`masuk ${room.due}`, `moves in ${room.due}`)
-                      : t(`jatuh tempo ${room.due}`, `due ${room.due}`)}
-                </span>
-              </p>
-              {room.status === "terisi" && !sent && (
-                <button
-                  type="button"
-                  onClick={() => setSent(true)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-white hover:bg-[#19653f]"
-                >
-                  {t("Kirim pengingat", "Send reminder")}
-                </button>
-              )}
-            </div>
-            {sent && (
-              <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
-                <p className="ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm">
-                  {t(
-                    `Halo Kak ${room.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${room.code} sebesar ${rp(room.rent!)}, jatuh tempo ${room.due}. Terima kasih 🙏`,
-                    `Hi ${room.tenant!.split(" ")[0]}, a reminder for room ${room.code} rent of ${rp(room.rent!)}, due ${room.due}. Thank you 🙏`,
-                  )}
-                  <span className="mt-0.5 block text-right text-xs opacity-60">✓✓</span>
-                </p>
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-stone-600">
-            {room.status === "kosong"
-              ? t("Siap disewakan. Satu ketukan untuk tambah penghuni.", "Ready to rent. One tap to add a tenant.")
-              : room.status === "perbaikan"
-                ? t("AC sedang diservis. Tercatat di Fasilitas.", "The AC is being serviced. Logged in Facilities.")
-                : t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}
-          </p>
-        )}
+        <div aria-live="polite" className="[grid-area:1/1]">
+          {card(room, sent)}
+        </div>
       </div>
       <p className="mt-2 text-center text-xs text-chrome-ink/70">{t("Coba ketuk kamar lain. Data contoh.", "Tap another room. Sample data.")}</p>
     </div>
@@ -198,8 +212,10 @@ export function DemoScreens() {
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           <span className="ml-2 truncate text-xs text-stone-500">kozin.app</span>
         </div>
-        <div className="min-h-72 rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
-          {tab === "dash" && (
+        {/* All four views share one grid cell; the hidden ones keep their space,
+            so the panel is always as tall as the tallest view and never jumps. */}
+        <div className="grid rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
+          <div className={"[grid-area:1/1] " + (tab === "dash" ? "" : "invisible")} aria-hidden={tab !== "dash"}>
             <div className="space-y-4">
               <p className="font-display text-xl font-extrabold">Dashboard</p>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -219,8 +235,8 @@ export function DemoScreens() {
                 {t("Perlu ditagih: Sari & Budi, kamar 2-1, telat 2 hari.", "To collect: Sari & Budi, room 2-1, 2 days late.")}
               </div>
             </div>
-          )}
-          {tab === "pay" && (
+          </div>
+          <div className={"[grid-area:1/1] " + (tab === "pay" ? "" : "invisible")} aria-hidden={tab !== "pay"}>
             <ul className="divide-y divide-stone-100">
               {[
                 ["2-1", "Sari & Budi", "Rp2.200.000", t("Terlambat 2 hari", "2 days late"), "text-red-700"],
@@ -238,8 +254,8 @@ export function DemoScreens() {
                 </li>
               ))}
             </ul>
-          )}
-          {tab === "bill" && (
+          </div>
+          <div className={"[grid-area:1/1] " + (tab === "bill" ? "" : "invisible")} aria-hidden={tab !== "bill"}>
             <ul className="space-y-2">
               {[
                 ["listrik_gedung", t("Listrik gedung", "Building power"), "Rp1.250.000", t("Lunas", "Paid")],
@@ -259,8 +275,8 @@ export function DemoScreens() {
                 </li>
               ))}
             </ul>
-          )}
-          {tab === "fac" && (
+          </div>
+          <div className={"[grid-area:1/1] " + (tab === "fac" ? "" : "invisible")} aria-hidden={tab !== "fac"}>
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
@@ -286,7 +302,7 @@ export function DemoScreens() {
                 ))}
               </ul>
             </div>
-          )}
+          </div>
         </div>
       </div>
       <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh.", "Sample views with sample data.")}</p>

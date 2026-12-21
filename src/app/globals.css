@@ -325,6 +325,11 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  /* On the dark teal chrome (hero, highlighted price card) headings take the
+     surface's own light text colour, in light mode as well as dark. */
+  .bg-chrome :is(h1, h2, h3) {
+    color: inherit;
+  }
   h1 {
     font-weight: 700;
   }
