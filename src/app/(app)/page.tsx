@@ -1,7 +1,7 @@
 import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
-import { BedDouble, ReceiptText, UserPlus, Wallet, Wind, Zap, type LucideIcon } from "lucide-react";
+import { BedDouble, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Zap, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
@@ -316,9 +316,11 @@ async function MoneyBlurred() {
 // top up electricity, the AC service list, and so on. AC tiles show how many
 // units are due, from the same rule as the Fasilitas page.
 async function Shortcuts({ owner }: { owner: boolean }) {
-  const { t } = await getT();
+  const supabase = await createClient();
+  const [{ t }, { data: kos }] = await Promise.all([getT(), supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle()]);
+  const caretaker = kos?.caretaker_name?.trim() || t("penjaga kos", "the caretaker");
   const tint = ["bg-cat-power text-cat-power-ink", "bg-cat-water text-cat-water-ink", "bg-cat-online text-cat-online-ink", "bg-cat-net text-cat-net-ink", "bg-cat-pay text-cat-pay-ink"];
-  const links: { href: string; label: string; note: string; icon: LucideIcon }[] = [
+  const links: { href: string; label: string; note: string; icon: LucideIcon; external?: boolean }[] = [
     { href: "/fasilitas#token", label: t("Isi token listrik", "Top up electricity"), note: t("Nomor meter siap disalin", "Meter numbers ready to copy"), icon: Zap },
     { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind },
     ...(owner
@@ -329,18 +331,25 @@ async function Shortcuts({ owner }: { owner: boolean }) {
       : [{ href: "/kamar", label: t("Lihat kamar", "See rooms"), note: t("Denah dan penghuni", "Map and tenants"), icon: BedDouble }]),
     { href: "/kamar", label: t("Tambah penghuni", "Add a tenant"), note: t("Pilih kamar kosong", "Pick an empty room"), icon: UserPlus },
   ];
+  // WhatsApp the caretaker. Without a number yet, owners get a tile that
+  // leads to the field in Pengaturan; staff see nothing.
+  if (kos?.caretaker_phone) {
+    links.push({ href: `https://wa.me/${kos.caretaker_phone}`, label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("WhatsApp penjaga kos", "Caretaker on WhatsApp"), icon: MessageCircle, external: true });
+  } else if (owner) {
+    links.push({ href: "/pengaturan#s-commission", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Isi nomor WhatsApp-nya dulu", "Add their WhatsApp number first"), icon: MessageCircle });
+  }
+  const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";
   return (
     <section aria-labelledby="pintas">
       <h2 id="pintas" className="mb-2 px-1 text-lg">
         {t("Jalan pintas", "Shortcuts")}
       </h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className={"grid grid-cols-2 gap-2 " + cols}>
         {links.map((l, i) => (
           <li key={l.href + l.label}>
-            <Link
-              href={l.href}
-              className="group flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5 hover:bg-stone-50 hover:ring-emerald-300"
-            >
+            {(() => {
+              const body = (
+              <>
               <span className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-110 " + tint[i % tint.length]}>
                 <l.icon className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -348,7 +357,19 @@ async function Shortcuts({ owner }: { owner: boolean }) {
                 <span className="block font-semibold leading-tight text-stone-900">{l.label}</span>
                 <span className="mt-0.5 block text-xs leading-snug text-stone-600">{l.note}</span>
               </span>
-            </Link>
+              </>
+              );
+              const className = "group flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5 hover:bg-stone-50 hover:ring-emerald-300";
+              return l.external ? (
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className={className}>
+                  {body}
+                </a>
+              ) : (
+                <Link href={l.href} className={className}>
+                  {body}
+                </Link>
+              );
+            })()}
           </li>
         ))}
       </ul>
