@@ -18,6 +18,9 @@ export type SettingsValues = {
   alertEmails: string[];
   rateSingle: number;
   rateCouple: number;
+  ratePutra: number | null;
+  // Who the kos takes (from the kos types): decides which rent prices show.
+  occupants: ("putri" | "putra" | "pasutri")[];
   bookingDp: number;
   commission: number;
   agentName: string;
@@ -126,8 +129,20 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
 
       <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Money name="rate_single" label={t("Putri (single)", "Single woman")} value={values.rateSingle} state={state} />
-          <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
+          {/* Only the prices this kos uses; the others are sent unchanged. */}
+          {values.occupants.includes("putri") ? (
+            <Money name="rate_single" label={t("Putri", "Women")} value={values.rateSingle} state={state} />
+          ) : (
+            <input type="hidden" name="rate_single" value={values.rateSingle} />
+          )}
+          {values.occupants.includes("putra") && (
+            <Money name="rate_putra" label={t("Putra", "Men")} value={values.ratePutra ?? values.rateSingle} state={state} />
+          )}
+          {values.occupants.includes("pasutri") ? (
+            <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
+          ) : (
+            <input type="hidden" name="rate_couple" value={values.rateCouple} />
+          )}
         </div>
       </Section>
 
@@ -279,8 +294,9 @@ function ReadOnly({ values }: { values: SettingsValues }) {
       </Section>
       <Section title={t("Harga", "Prices")}>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-          <Item label={t("Sewa putri (single)", "Single woman rent")} value={rupiahText(values.rateSingle)} />
-          <Item label={t("Sewa pasutri", "Couple rent")} value={rupiahText(values.rateCouple)} />
+          {values.occupants.includes("putri") && <Item label={t("Sewa putri", "Women's rent")} value={rupiahText(values.rateSingle)} />}
+          {values.occupants.includes("putra") && <Item label={t("Sewa putra", "Men's rent")} value={rupiahText(values.ratePutra ?? values.rateSingle)} />}
+          {values.occupants.includes("pasutri") && <Item label={t("Sewa pasutri", "Couple rent")} value={rupiahText(values.rateCouple)} />}
           <Item label={t("DP booking", "Booking down payment")} value={rupiahText(values.bookingDp)} />
           <Item label="Deposit" value={rupiahText(values.deposit)} />
           <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={rupiahText(values.guestFee)} />

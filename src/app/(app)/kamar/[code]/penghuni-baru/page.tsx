@@ -1,3 +1,4 @@
+import { allowedOccupants } from "@/lib/kos-profile";
 import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -33,13 +34,14 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   const supabase = await createClient();
   const { data: s } = await supabase
     .from("property_settings")
-    .select("rate_single, rate_couple, security_deposit_amount, kos_types")
+    .select("rate_single, rate_couple, rate_putra, security_deposit_amount, kos_types")
     .maybeSingle();
 
   // Only a kos of type 'pasutri' takes couples (set in the setup guide).
   // An empty list means the setup guide isn't filled in yet: no limit.
   const types = (s?.kos_types ?? []) as string[];
-  const couplesAllowed = types.length === 0 || types.includes("pasutri");
+  const occupants = allowedOccupants(types);
+  const couplesAllowed = occupants.includes("pasutri");
   const docRules = await loadDocRules(supabase);
 
   // Today's date in Jakarta, for the date picker limits.
@@ -69,9 +71,10 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
         defaults={{
           rateSingle: s?.rate_single ?? 2100000,
           rateCouple: s?.rate_couple ?? 2400000,
+          ratePutra: s?.rate_putra ?? s?.rate_single ?? 2100000,
           deposit: s?.security_deposit_amount ?? 500000,
           today,
-          couplesAllowed,
+          occupants,
           docRules,
         }}
       />

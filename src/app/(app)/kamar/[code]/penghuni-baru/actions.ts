@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
+import { allowedOccupants } from "@/lib/kos-profile";
 
 export type TenantFormState = { error: string | null; field?: string };
 
@@ -45,7 +46,10 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const emergencyName = text(formData, "emergency_contact_name", 100);
   const emergencyPhoneRaw = text(formData, "emergency_contact_phone", 30);
   const emergencyPhone = emergencyPhoneRaw ? normalizeWhatsapp(emergencyPhoneRaw) : null;
-  const couple = formData.get("occupant_type") === "married_couple";
+  // putri / putra / pasutri (older forms sent occupant_type).
+  const who = String(formData.get("occupant") ?? (formData.get("occupant_type") === "married_couple" ? "pasutri" : "putri"));
+  if (who !== "putri" && who !== "putra" && who !== "pasutri") return { error: t("Pilih tipe penghuni.", "Choose the tenant type.") };
+  const couple = who === "pasutri";
   const husbandName = couple ? text(formData, "husband_name", 100) : "";
 
   if (fullName.length < 2) return { error: t("Isi nama lengkap penghuni.", "Enter the tenant's full name."), field: "full_name" };
@@ -111,12 +115,18 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", code).maybeSingle();
   if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
   if (room.status !== "kosong") return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
-  if (couple) {
-    // Only a kos of type 'pasutri' takes couples (the database checks this too).
+  {
+    // Only who the kos types allow (couples are checked in the database too).
     const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
-    const types = (kos?.kos_types ?? []) as string[];
-    if (types.length > 0 && !types.includes("pasutri")) {
-      return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Panduan setup.", "This kos doesn't take married couples. Change the kos type in the setup guide.") };
+    const allowed = allowedOccupants((kos?.kos_types ?? []) as string[]);
+    if (!allowed.includes(who)) {
+      return {
+        error: couple
+          ? t("Kos ini tidak menerima pasutri. Ubah jenis kos di Panduan setup.", "This kos doesn't take married couples. Change the kos type in the setup guide.")
+          : who === "putra"
+            ? t("Kos ini tidak menerima putra. Ubah jenis kos di Panduan setup.", "This kos doesn't take men. Change the kos type in the setup guide.")
+            : t("Kos ini tidak menerima putri. Ubah jenis kos di Panduan setup.", "This kos doesn't take women. Change the kos type in the setup guide."),
+      };
     }
   }
 
@@ -189,6 +199,11 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     return rpcError.message.startsWith("Penghuni lama")
       ? { error: dbMessage(rpcError.message, lang), field: "start_date" }
       : { error: t("Gagal menyimpan sewa: ", "Couldn't save the stay: ") + dbMessage(rpcError.message, lang) };
+  }
+
+  // Single tenants: remember woman or man (couples stay empty).
+  if (!couple) {
+    await supabase.from("tenancies").update({ tenant_gender: who === "putra" ? "male" : "female" }).eq("tenant_id", tenant.id).is("tenant_gender", null);
   }
 
   revalidatePath("/", "layout");

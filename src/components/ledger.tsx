@@ -137,6 +137,7 @@ export const BILL_TINT: Record<string, string> = {
   layanan_online: "bg-cat-online text-cat-online-ink",
   lainnya: "bg-cat-other text-cat-other-ink",
   komisi: "bg-gold-100 text-gold-700",
+  perawatan: "bg-cat-water text-cat-water-ink",
 };
 // Dot colours for the month strip (same hues, solid).
 export const BILL_DOT: Record<string, string> = {
@@ -147,6 +148,7 @@ export const BILL_DOT: Record<string, string> = {
   layanan_online: "bg-cat-online-ink",
   lainnya: "bg-cat-other-ink",
   komisi: "bg-gold-500",
+  perawatan: "bg-cat-water-ink",
 };
 
 // Small line icons for building bills.
@@ -174,6 +176,7 @@ export function BillIcon({ category }: { category: string }) {
         <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
       </>
     ),
+    perawatan: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z" />,
     komisi: (
       <>
         <path d="M19 5 5 19" />

@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n";
 import { makeT, word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { GuestStays } from "./guest-stay";
+import { TenantServices } from "./tenant-services";
 import { DueDateForm } from "./due-date-form";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ type Tenancy = {
   id: string;
   status: "active" | "booked";
   occupant_type: "single" | "married_couple";
+  tenant_gender: "female" | "male" | null;
   husband_name: string | null;
   start_date: string;
   billing_start: string | null;
@@ -69,7 +71,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const { data } = await supabase
     .from("tenancies")
     .select(
-      "id, status, occupant_type, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
+      "id, status, occupant_type, tenant_gender, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
     )
     .eq("room_id", room.id)
     .in("status", ["active", "booked"])
@@ -138,7 +140,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const owner = user.profile?.role === "owner";
   // A single tenant who marries can become a couple here, if the kos takes couples.
   const kosTypes = (guestRate?.kos_types ?? []) as string[];
-  const coupleRules = owner && !couple && tenancy.status === "active" && (kosTypes.length === 0 || kosTypes.includes("pasutri"))
+  const coupleRules = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active" && (kosTypes.length === 0 || kosTypes.includes("pasutri"))
     ? (await loadDocRules(supabase)).couple
     : null;
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
@@ -165,7 +167,9 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
                   `Pasutri, suami: ${tenancy.husband_name}`,
                   `Married couple, husband: ${tenancy.husband_name}`,
                 )
-              : tr("Putri (single)", "Single woman")}
+              : tenancy.tenant_gender === "male"
+                ? tr("Putra", "Man")
+                : tr("Putri", "Woman")}
             {t.occupation && `. ${t.occupation}`}
           </p>
         </div>
@@ -262,6 +266,10 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           rate={owner ? Number(guestRate?.guest_fee_per_night ?? 50000) : null}
           stays={(guestStays ?? []).map((g) => ({ ...g, rate: owner ? Number(g.rate) : 0 }))}
         />
+      )}
+
+      {tenancy.status === "active" && (
+        <TenantServicesBlock code={room.code} tenancyId={tenancy.id} today={today} minDate={tenancy.start_date} owner={owner} />
       )}
 
       <Documents
@@ -496,5 +504,37 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-stone-500">{label}</dt>
       <dd className="font-medium text-stone-900 sm:mt-0.5">{value}</dd>
     </div>
+  );
+}
+
+// Tenant services (galon, gas, laundry…) for the current stay.
+async function TenantServicesBlock({ code, tenancyId, today, minDate, owner }: { code: string; tenancyId: string; today: string; minDate: string; owner: boolean }) {
+  const supabase = await createClient();
+  const [{ data: svc }, { data: jobs }] = await Promise.all([
+    supabase.from("services").select("id, name, unit_label, unit_price").eq("kind", "tenant").eq("active", true).order("sort").order("created_at"),
+    supabase
+      .from("service_jobs")
+      .select("id, done_on, quantity, amount, service:services!inner(name, unit_label)")
+      .eq("tenancy_id", tenancyId)
+      .order("done_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(6),
+  ]);
+  return (
+    <TenantServices
+      code={code}
+      tenancyId={tenancyId}
+      today={today}
+      minDate={minDate}
+      options={(svc ?? []).map((s) => ({ id: s.id, name: s.name, unit: s.unit_label ?? "", price: owner ? Number(s.unit_price) : null }))}
+      jobs={((jobs ?? []) as unknown as { id: string; done_on: string; quantity: number; amount: number; service: { name: string; unit_label: string | null } }[]).map((j) => ({
+        id: j.id,
+        done_on: j.done_on,
+        name: j.service.name,
+        quantity: Number(j.quantity),
+        unit: j.service.unit_label ?? "",
+        amount: owner ? Number(j.amount) : null,
+      }))}
+    />
   );
 }

@@ -41,6 +41,7 @@ const BILL_LABEL: Record<string, string> = {
   layanan_online: "Layanan online",
   lainnya: "Bill lainnya",
   komisi: "Komisi agen",
+  perawatan: "Perawatan gedung",
 };
 
 export async function monthTotals(supabase: SupabaseClient, from: string, to: string): Promise<MonthTotals[]> {
@@ -128,7 +129,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
     lines.push({
       date: p.paid_on,
       side: "in",
-      category: w(p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : p.invoice.kind === "late_fee" ? "Denda" : "Biaya lain"),
+      category: w(p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : p.invoice.kind === "late_fee" ? "Denda" : p.invoice.kind === "service" ? "Layanan" : "Biaya lain"),
       description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice, lang)}`,
       room: p.invoice.tenancy.room.code,
       amount: Number(p.amount),

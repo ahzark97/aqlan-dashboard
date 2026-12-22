@@ -12,6 +12,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
 import { MeterNumber } from "./[code]/item-forms";
 import { todayJakarta, waLink } from "@/lib/invoices";
+import { UpkeepPanel } from "./upkeep";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
 
@@ -217,6 +218,8 @@ export default async function FacilitiesPage() {
           ))}
         </ul>
       </Panel>
+
+      <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
       <Panel title={t("Token listrik", "Electricity tokens")} id="token">
         <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">

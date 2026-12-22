@@ -1,3 +1,5 @@
+import { ServicesForm } from "./services-form";
+import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import Link from "next/link";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
@@ -9,7 +11,7 @@ import { SettingsForm } from "./settings-form";
 import { TestEmailButton } from "./test-email";
 import { emailSetupMissing } from "@/lib/alerts";
 import { formatDate } from "@/lib/format";
-import { loadKosCard } from "@/lib/kos-profile";
+import { allowedOccupants, loadKosCard } from "@/lib/kos-profile";
 import { todayJakarta } from "@/lib/invoices";
 import { KosCard } from "../setup/kos-card";
 import { loadDocRules } from "@/lib/doc-rules";
@@ -36,11 +38,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
   const [user, { t, lang }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
+  const { data: serviceRows } = tab === "tim" ? await supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : { data: [] };
+  const services = (serviceRows ?? []) as Service[];
   const kos = user.profile?.role === "owner" ? await loadKosCard(supabase) : null;
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
+      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
     )
     .maybeSingle();
   // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
@@ -122,6 +126,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           </div>
         </section>
       )}
+      {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
       {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
@@ -140,6 +145,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           alertEmails: data?.alert_emails ?? [],
           rateSingle: data?.rate_single ?? 2100000,
           rateCouple: data?.rate_couple ?? 2400000,
+          ratePutra: data?.rate_putra ?? null,
+          occupants: allowedOccupants(types),
           bookingDp: data?.booking_dp_amount ?? 700000,
           deposit: data?.security_deposit_amount ?? 500000,
           guestFee: data?.guest_fee_per_night ?? 50000,

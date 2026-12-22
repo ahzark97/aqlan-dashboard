@@ -9,7 +9,8 @@ import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidP
 import { addTenant, type TenantFormState } from "./actions";
 import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
-type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; couplesAllowed: boolean; docRules: DocRules };
+type Who = "putri" | "putra" | "pasutri";
+type Defaults = { rateSingle: number; ratePutra: number; rateCouple: number; deposit: number; today: string; occupants: Who[]; docRules: DocRules };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book", "other_doc"] as const;
 
@@ -17,7 +18,8 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const [serverState, formAction, pending] = useActionState(addTenant.bind(null, code), { error: null } as TenantFormState);
   const [localState, setLocalState] = useState<TenantFormState | null>(null);
   const state = localState ?? serverState;
-  const [couple, setCouple] = useState(false);
+  const [who, setWho] = useState<Who>(defaults.occupants[0] ?? "putri");
+  const couple = who === "pasutri";
   const [hasIntro, setHasIntro] = useState(false);
   const [entry, setEntry] = useState<"new" | "existing" | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -88,16 +90,17 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
           </Field>
         </div>
 
-        {!defaults.couplesAllowed ? (
-          <input type="hidden" name="occupant_type" value="single" />
+        {defaults.occupants.length <= 1 ? (
+          <input type="hidden" name="occupant" value={who} />
         ) : (
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-medium text-stone-700">{t("Tipe penghuni", "Tenant type")}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Choice name="occupant_type" value="single" checked={!couple} onChange={() => setCouple(false)}
-              label={t("Putri (single)", "Single woman")} hint={t(...requiredSummary(rules, false, otherLabel))} />
-            <Choice name="occupant_type" value="married_couple" checked={couple} onChange={() => setCouple(true)}
-              label={t("Pasutri", "Married couple")} hint={t(...requiredSummary(rules, true, otherLabel))} />
+          <div className={"grid gap-2 " + (defaults.occupants.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+            {defaults.occupants.map((o) => (
+              <Choice key={o} name="occupant" value={o} checked={who === o} onChange={() => setWho(o)}
+                label={o === "putri" ? t("Putri", "Woman") : o === "putra" ? t("Putra", "Man") : t("Pasutri", "Married couple")}
+                hint={t(...requiredSummary(rules, o === "pasutri", otherLabel))} />
+            ))}
           </div>
         </fieldset>
         )}
@@ -185,8 +188,8 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
                   invalid={invalidProps(state, "start_date")} />
               </Field>
               <Field label={t("Sewa per bulan", "Rent per month")} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
-                <MoneyInput key={couple ? "c" : "s"} id="monthly_rate" name="monthly_rate"
-                  defaultValue={couple ? defaults.rateCouple : defaults.rateSingle} invalid={invalidProps(state, "monthly_rate")} />
+                <MoneyInput key={who} id="monthly_rate" name="monthly_rate"
+                  defaultValue={who === "pasutri" ? defaults.rateCouple : who === "putra" ? defaults.ratePutra : defaults.rateSingle} invalid={invalidProps(state, "monthly_rate")} />
               </Field>
               <Field label="Deposit" htmlFor="deposit" error={errorFor(state, "deposit")}>
                 <MoneyInput id="deposit" name="deposit" defaultValue={defaults.deposit} invalid={invalidProps(state, "deposit")} />

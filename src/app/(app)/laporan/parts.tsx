@@ -115,6 +115,7 @@ const KIND_DOT: Record<string, string> = {
   layanan_online: "bg-cat-online-ink",
   lainnya: "bg-cat-other-ink",
   komisi: "bg-gold-500",
+  perawatan: "bg-cat-water-ink",
   perbaikan: "bg-red-500",
   penggantian: "bg-stone-500",
   pembelian: "bg-stone-400",

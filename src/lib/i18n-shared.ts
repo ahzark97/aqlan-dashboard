@@ -39,6 +39,8 @@ const EN_WORDS: Record<string, string> = {
   Deposit: "Deposit",
   "Biaya tamu": "Guest fee",
   Denda: "Late fee",
+  Layanan: "Service",
+  "Perawatan gedung": "Building upkeep",
   Lainnya: "Other",
 };
 

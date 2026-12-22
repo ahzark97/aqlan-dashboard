@@ -57,3 +57,16 @@ export async function loadKosCard(supabase: SupabaseClient): Promise<KosCardData
     logoUrl,
   };
 }
+
+// Who may rent, from the kos types chosen in the setup guide. Texas (campur)
+// takes single women and men. An empty list means setup isn't done yet: keep
+// the old behaviour (single women and couples).
+export type Occupant = "putri" | "putra" | "pasutri";
+export function allowedOccupants(types: string[]): Occupant[] {
+  if (types.length === 0) return ["putri", "pasutri"];
+  const out: Occupant[] = [];
+  if (types.includes("putri") || types.includes("campur")) out.push("putri");
+  if (types.includes("putra") || types.includes("campur")) out.push("putra");
+  if (types.includes("pasutri")) out.push("pasutri");
+  return out;
+}

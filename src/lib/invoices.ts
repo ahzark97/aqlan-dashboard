@@ -4,7 +4,7 @@ import { formatDate, rupiah } from "@/lib/format";
 // One row of public.invoice_overview.
 export type InvoiceRow = {
   id: string;
-  kind: "rent" | "deposit" | "guest_fee" | "other" | "late_fee";
+  kind: "rent" | "deposit" | "guest_fee" | "other" | "late_fee" | "service";
   period_index: number | null;
   period_start: string | null;
   period_end: string | null;
@@ -58,6 +58,7 @@ const KIND_LABEL: Record<InvoiceRow["kind"], string> = {
   guest_fee: "Biaya tamu",
   other: "Lainnya",
   late_fee: "Denda",
+  service: "Layanan",
 };
 
 // "Sewa 5 Des 2026 – 4 Jan 2027" / "Deposit" / description for others.

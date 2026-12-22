@@ -90,6 +90,14 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
         ), field: name };
     prices[name] = value;
   }
+  // Putra price: only sent when the kos takes single men (Putra or Texas).
+  if (formData.has("rate_putra")) {
+    const label = t("Sewa putra", "Men's rent");
+    const value = parseRupiah(formData.get("rate_putra"));
+    if (value == null) return { ok: false, error: t(`${label} belum diisi.`, `${label} is empty.`), field: "rate_putra" };
+    if (value < 100_000 || value > 50_000_000) return { ok: false, error: t(`${label} di luar batas wajar (Rp100.000–Rp50.000.000).`, `${label} is outside the sensible range (Rp100.000–Rp50.000.000).`), field: "rate_putra" };
+    prices.rate_putra = value;
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase

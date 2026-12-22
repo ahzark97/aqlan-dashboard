@@ -25,7 +25,7 @@ export type Digest = {
   docs?: { tenant: string; room: string | null; files: number; purge_on: string }[];
 };
 
-const KIND: Record<string, string> = { rent: "Sewa", deposit: "Deposit", guest_fee: "Biaya tamu", other: "Lainnya", late_fee: "Denda" };
+const KIND: Record<string, string> = { rent: "Sewa", deposit: "Deposit", guest_fee: "Biaya tamu", other: "Lainnya", late_fee: "Denda", service: "Layanan" };
 
 function rentTitle(r: Digest["rent"][number]): string {
   if (r.kind === "rent" && r.period_start && r.period_end) {
