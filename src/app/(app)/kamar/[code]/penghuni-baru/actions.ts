@@ -99,6 +99,13 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", code).maybeSingle();
   if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
   if (room.status !== "kosong") return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
+  if (couple) {
+    // Only a kos of type 'pasutri' takes couples (the database checks this too).
+    const { data: kos } = await supabase.from("property_settings").select("kos_type").maybeSingle();
+    if ((kos?.kos_type ?? "pasutri") !== "pasutri") {
+      return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Panduan setup.", "This kos doesn't take married couples. Change the kos type in the setup guide.") };
+    }
+  }
 
   // 1. tenant row
   const { data: tenant, error: tenantError } = await supabase

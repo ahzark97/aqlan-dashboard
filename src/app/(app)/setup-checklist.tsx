@@ -13,7 +13,7 @@ export async function SetupChecklist() {
   const [{ data: settings, error }, { count: billsMissingDueDay }] = await Promise.all([
     supabase
       .from("property_settings")
-      .select("bank_name, bank_account_number, bank_account_holder, alert_emails")
+      .select("bank_name, bank_account_number, bank_account_holder, alert_emails, property_address, kos_type")
       .maybeSingle(),
     supabase
       .from("recurring_bills")
@@ -35,6 +35,12 @@ export async function SetupChecklist() {
   }
 
   const items: Item[] = [
+    {
+      done: Boolean(settings.property_address && settings.kos_type),
+      label: t("Isi data kos", "Fill in the kos details"),
+      hint: t("Nama, alamat, dan jenis kos (putri, putra, campur, atau pasutri).", "Name, address and kos type (women, men, mixed or married couples)."),
+      href: "/setup",
+    },
     {
       done: Boolean(settings.bank_name && settings.bank_account_number && settings.bank_account_holder),
       label: t("Isi rekening bank", "Enter the bank account"),

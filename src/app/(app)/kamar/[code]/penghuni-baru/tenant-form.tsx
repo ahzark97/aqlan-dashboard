@@ -8,7 +8,7 @@ import { focusField, keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { addTenant, type TenantFormState } from "./actions";
 
-type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string };
+type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; kosType: "putri" | "putra" | "campur" | "pasutri" };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book"] as const;
 
@@ -77,6 +77,9 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
           </Field>
         </div>
 
+        {defaults.kosType !== "pasutri" ? (
+          <input type="hidden" name="occupant_type" value="single" />
+        ) : (
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-medium text-stone-700">{t("Tipe penghuni", "Tenant type")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -86,6 +89,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
               label={t("Pasutri", "Married couple")} hint={t("Wajib KTP istri, KTP suami dan buku nikah.", "Wife's KTP, husband's KTP and marriage book required.")} />
           </div>
         </fieldset>
+        )}
         {couple && (
           <Field label={t("Nama suami (sesuai KTP)", "Husband's name (as on KTP)")} htmlFor="husband_name" error={errorFor(state, "husband_name")}>
             <input id="husband_name" name="husband_name" required className={inputClass} {...invalidProps(state, "husband_name")} />

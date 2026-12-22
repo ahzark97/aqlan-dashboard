@@ -32,8 +32,11 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   const supabase = await createClient();
   const { data: s } = await supabase
     .from("property_settings")
-    .select("rate_single, rate_couple, security_deposit_amount")
+    .select("rate_single, rate_couple, security_deposit_amount, kos_type")
     .maybeSingle();
+
+  // Only a kos of type 'pasutri' takes couples (set in the setup guide).
+  const kosType = s?.kos_type ?? "pasutri";
 
   // Today's date in Jakarta, for the date picker limits.
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -48,9 +51,11 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           <PageHeader
             title={t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}
             subtitle={
-              room.has_couple_bed
-                ? t("Kamar ini punya ranjang pasutri 200×160.", "This room has a 200×160 couple bed.")
-                : t("Pasutri juga boleh menyewa kamar ini.", "Married couples may also rent this room.")
+              kosType !== "pasutri"
+                ? undefined
+                : room.has_couple_bed
+                  ? t("Kamar ini punya ranjang pasutri 200×160.", "This room has a 200×160 couple bed.")
+                  : t("Pasutri juga boleh menyewa kamar ini.", "Married couples may also rent this room.")
             }
           />
         </div>
@@ -62,6 +67,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           rateCouple: s?.rate_couple ?? 2400000,
           deposit: s?.security_deposit_amount ?? 500000,
           today,
+          kosType,
         }}
       />
     </div>
