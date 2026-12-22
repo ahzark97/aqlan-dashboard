@@ -45,6 +45,12 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (acTechPhoneRaw && !acTechPhone) {
     return { ok: false, error: t("Nomor WhatsApp teknisi tidak valid.", "The technician's WhatsApp number isn't valid."), field: "ac_technician_phone" };
   }
+  const caretakerName = String(formData.get("caretaker_name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const caretakerPhoneRaw = String(formData.get("caretaker_phone") ?? "").trim();
+  const caretakerPhone = caretakerPhoneRaw ? normalizeWhatsapp(caretakerPhoneRaw) : null;
+  if (caretakerPhoneRaw && !caretakerPhone) {
+    return { ok: false, error: t("Nomor WhatsApp penjaga tidak valid.", "The caretaker's WhatsApp number isn't valid."), field: "caretaker_phone" };
+  }
   const agentName = String(formData.get("agent_name") ?? "").trim().replace(/\s+/g, " ");
   if (agentName.length > 60) return { ok: false, error: t("Nama penerima komisi terlalu panjang.", "The commission recipient's name is too long."), field: "agent_name" };
   const acMonths = Number(formData.get("ac_service_months"));
@@ -87,6 +93,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
       agent_name: agentName,
+      caretaker_name: caretakerName || null,
+      caretaker_phone: caretakerPhone,
       ...prices,
       updated_at: new Date().toISOString(),
     })

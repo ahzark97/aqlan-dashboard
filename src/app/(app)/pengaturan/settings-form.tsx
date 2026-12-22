@@ -21,6 +21,8 @@ export type SettingsValues = {
   bookingDp: number;
   commission: number;
   agentName: string;
+  caretakerName: string;
+  caretakerPhone: string;
   deposit: number;
   guestFee: number;
 };
@@ -89,7 +91,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         {[
           ["s-rent", t("Sewa", "Rent"), "rent"],
           ["s-fees", t("Biaya", "Fees"), "fees"],
-          ["s-commission", t("Komisi", "Commission"), "fees"],
+          ["s-commission", t("Agen & penjaga", "Agent & caretaker"), "fees"],
           ["s-bank", t("Rekening", "Bank"), "bank"],
           ["s-ac", t("Servis AC", "AC"), "ac"],
           ["s-email", "Email", "email"],
@@ -127,11 +129,18 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         </div>
       </Section>
 
-      <Section id="s-commission" icon="fees" title={t("Komisi agen", "Agent commission")} hint={t("Dicatat sebagai pengeluaran saat penghuni baru check in. Isi Rp0 untuk mematikan.", "Recorded as an expense when a new tenant checks in. Enter Rp0 to turn it off.")}>
+      <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")} hint={t("Komisi dicatat sebagai pengeluaran saat penghuni baru check in. Isi Rp0 untuk mematikan.", "The commission is recorded as an expense when a new tenant checks in. Enter Rp0 to turn it off.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
           <Field label={t("Penerima komisi", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
             <input id="agent_name" name="agent_name" maxLength={60} defaultValue={values.agentName} placeholder={t("mis. Ahza", "e.g. Ahza")} className={inputClass} {...invalidProps(state, "agent_name")} />
+          </Field>
+          <Field label={t("Penjaga kos", "Caretaker")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
+            <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Didi", "e.g. Pak Didi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
+          </Field>
+          <Field label={t("WhatsApp penjaga", "Caretaker's WhatsApp")} htmlFor="caretaker_phone" error={errorFor(state, "caretaker_phone")}>
+            <input id="caretaker_phone" name="caretaker_phone" inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
+              defaultValue={values.caretakerPhone} className={inputClass} {...invalidProps(state, "caretaker_phone")} />
           </Field>
         </div>
       </Section>

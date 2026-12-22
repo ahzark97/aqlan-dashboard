@@ -20,7 +20,7 @@ export default async function SettingsPage() {
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name",
+      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
     )
     .maybeSingle();
 
@@ -72,6 +72,8 @@ export default async function SettingsPage() {
           guestFee: data?.guest_fee_per_night ?? 50000,
           commission: data?.agent_commission_amount ?? 500000,
           agentName: data?.agent_name ?? "",
+          caretakerName: data?.caretaker_name ?? "",
+          caretakerPhone: data?.caretaker_phone ? formatWhatsapp(data.caretaker_phone) : "",
         }}
       />
     </div>
