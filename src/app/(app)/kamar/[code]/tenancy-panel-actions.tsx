@@ -6,6 +6,9 @@ import { startTransition, useActionState, useEffect, useState, useTransition, ty
 import { keepOnError } from "@/lib/submit";
 import { parseRupiahClient, rupiahText } from "@/lib/money-client";
 import { DateInput, Field, FormError, MoneyInput, inputClass } from "@/components/form-fields";
+import { becomeCouple, type PasutriState } from "./pasutri-actions";
+import { shrinkImage } from "@/lib/shrink-image";
+import { errorFor, invalidProps } from "@/components/form-fields";
 import { cancelBooking, checkIn, correctDeposit, forceMoveOut, moveOut, moveRoom, quoteForceMoveOut, type ActionState, type ForceQuote } from "./tenancy-actions";
 
 type Props = {
@@ -19,6 +22,13 @@ type Props = {
   depositPaid: number;
   depositState: "paid" | "unpaid" | "none";
   emptyRooms: string[];
+  // Set when a single tenant can become a married couple here (owner, kos takes couples).
+  pasutri?: {
+    currentRate: number;
+    coupleRate: number;
+    husbandKtp: "required" | "optional" | "off";
+    proof: "required" | "optional" | "off";
+  } | null;
 };
 
 const primary =
@@ -48,6 +58,7 @@ export function TenancyActions(p: Props) {
         ) : (
           <>
             <MoveRoom {...p} />
+            {p.pasutri && <BecomeCouple {...p} />}
             <MoveOut {...p} />
             <ForceMoveOut {...p} />
           </>
@@ -267,6 +278,117 @@ function MoveOut({ code, tenancyId, tenantName, today, depositPaid }: Props) {
 
 // Owner only: end a stay for not paying. The deposit covers unpaid bills,
 // oldest first; anything left over is refunded, anything short stays owed.
+// A single tenant marries and her husband moves in: same room, same stay,
+// the couple's rent from a chosen date and the couple's documents.
+function BecomeCouple({ code, tenancyId, tenantName, today, startDate, pasutri }: Props) {
+  const [state, action, pending] = useActionState(becomeCouple.bind(null, code, tenancyId), { error: null } as PasutriState);
+  const [preparing, setPreparing] = useState(false);
+  const confirm = useConfirm(action);
+  const t = useT();
+  const lang = useLang();
+  if (!pasutri) return null;
+  const need = (lv: string) => (lv === "required" ? "" : ` (${t("opsional", "optional")})`);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    setPreparing(true);
+    try {
+      for (const k of ["ktp_husband", "marriage_proof"]) {
+        const f = data.get(k);
+        if (f instanceof File && f.size > 0) data.set(k, await shrinkImage(f));
+      }
+    } finally {
+      setPreparing(false);
+    }
+    confirm.hold(data);
+  }
+
+  if (state.ok) {
+    return <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200">{state.ok}</p>;
+  }
+  const held = confirm.held;
+  const fileClass = "block w-full text-sm text-stone-700 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-white file:px-4 file:font-semibold file:text-emerald-800 file:ring-1 file:ring-stone-300";
+  return (
+    <Section title={t("Jadi pasutri (menikah)", "Becomes a married couple")}>
+      <form onSubmit={submit} className="space-y-3">
+        <p className="text-sm text-stone-600">
+          {t(
+            `${tenantName} tetap di kamar ${code}. Suami ikut tinggal, sewa naik ke harga pasutri mulai tanggal di bawah.`,
+            `${tenantName} stays in room ${code}. Her husband moves in and the rent goes up to the couple's price from the date below.`,
+          )}
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t("Nama suami", "Husband's name")} htmlFor="husband_name" error={errorFor(state, "husband_name")}>
+            <input id="husband_name" name="husband_name" required maxLength={100} autoComplete="off" className={inputClass} {...invalidProps(state, "husband_name")} />
+          </Field>
+          <Field label={t("Mulai tanggal", "From")} htmlFor="couple_from" error={errorFor(state, "couple_from")}>
+            <DateInput id="couple_from" name="couple_from" required min={startDate} defaultValue={today} invalid={invalidProps(state, "couple_from")} />
+          </Field>
+          <Field label={t("Sewa per bulan (pasutri)", "Monthly rent (couple)")} htmlFor="couple_rate" error={errorFor(state, "couple_rate")}>
+            <MoneyInput id="couple_rate" name="couple_rate" defaultValue={pasutri.coupleRate} invalid={invalidProps(state, "couple_rate")} />
+          </Field>
+          <p className="self-end pb-2 text-sm text-stone-600">
+            {t("Sekarang", "Now")} {rupiahText(pasutri.currentRate)}
+          </p>
+        </div>
+        {pasutri.husbandKtp !== "off" && (
+          <Field label={t("Foto KTP suami", "Husband's KTP photo") + need(pasutri.husbandKtp)} htmlFor="ktp_husband" error={errorFor(state, "ktp_husband")}>
+            <input id="ktp_husband" name="ktp_husband" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"
+              required={pasutri.husbandKtp === "required"} className={fileClass} />
+          </Field>
+        )}
+        {pasutri.proof !== "off" && (
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-stone-700">{t("Bukti nikah", "Proof of marriage") + need(pasutri.proof)}</legend>
+            <div className="flex flex-wrap gap-4 text-sm text-stone-800">
+              <label className="flex min-h-11 items-center gap-2">
+                <input type="radio" name="marriage_proof_type" value="marriage_book" defaultChecked className="h-5 w-5 accent-emerald-700" />
+                {t("Buku nikah", "Marriage book")}
+              </label>
+              <label className="flex min-h-11 items-center gap-2">
+                <input type="radio" name="marriage_proof_type" value="kk" className="h-5 w-5 accent-emerald-700" />
+                KK
+              </label>
+            </div>
+            <input id="marriage_proof" name="marriage_proof" type="file" aria-label={t("Foto bukti nikah", "Proof of marriage photo")}
+              accept="image/jpeg,image/png,image/webp,application/pdf" required={pasutri.proof === "required"} className={fileClass} />
+            {errorFor(state, "marriage_proof") && <p className="text-sm font-medium text-red-700">{errorFor(state, "marriage_proof")}</p>}
+          </fieldset>
+        )}
+        {(pasutri.husbandKtp !== "off" || pasutri.proof !== "off") && (
+          <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
+            <input id="couple_docs_checked" type="checkbox" name="couple_docs_checked" className="h-5 w-5 accent-emerald-700" />
+            {t("Foto sudah saya cocokkan dengan dokumen aslinya", "I checked the photos against the original documents")}
+          </label>
+        )}
+        <p className="text-xs text-stone-600">
+          {t(
+            "Tagihan sewa mulai tanggal itu yang belum dibayar ikut berubah. Tagihan lama dan yang sudah dibayar tetap.",
+            "Unpaid rent bills from that date change too. Earlier and paid bills stay as they are.",
+          )}
+        </p>
+        {held ? (
+          <Confirm
+            text={t(
+              `${tenantName} dan ${String(held.get("husband_name"))} tercatat pasutri di kamar ${code} mulai ${longDate(String(held.get("couple_from")), lang)}, sewa ${rupiahText(parseRupiahClient(String(held.get("couple_rate"))) ?? 0)} per bulan.`,
+              `${tenantName} and ${String(held.get("husband_name"))} are recorded as a married couple in room ${code} from ${longDate(String(held.get("couple_from")), lang)}, rent ${rupiahText(parseRupiahClient(String(held.get("couple_rate"))) ?? 0)} a month.`,
+            )}
+            yes={t("Ya, simpan", "Yes, save")}
+            onYes={confirm.go}
+            onNo={confirm.cancel}
+          />
+        ) : (
+          <button type="submit" disabled={pending || preparing} className={primary}>
+            {pending || preparing ? t("Menyimpan…", "Saving…") : t("Simpan sebagai pasutri", "Save as married couple")}
+          </button>
+        )}
+        <FormError state={state} />
+      </form>
+    </Section>
+  );
+}
+
 function ForceMoveOut({ code, tenancyId, tenantName, today }: Props) {
   const [serverState, action, pending] = useActionState(forceMoveOut.bind(null, code, tenancyId), initial);
   const [date, setDate] = useState(today);

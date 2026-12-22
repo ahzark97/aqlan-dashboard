@@ -280,3 +280,25 @@ export async function roomIncome(supabase: SupabaseClient, from: string, to: str
   }
   return sums;
 }
+
+// Rooms lived in during each month: a room counts once if any stay (current
+// or ended) overlaps the month. Bookings not yet checked in don't count.
+export async function occupancyByMonth(supabase: SupabaseClient, months: string[]): Promise<{ month: string; occupied: number }[]> {
+  if (months.length === 0) return [];
+  const last = months[months.length - 1];
+  const end = new Date(last + "T00:00:00Z");
+  end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  const { data } = await supabase
+    .from("tenancies")
+    .select("room_id, start_date, end_date")
+    .in("status", ["active", "ended"])
+    .lte("start_date", end.toISOString().slice(0, 10));
+  const stays = (data ?? []) as { room_id: string; start_date: string; end_date: string | null }[];
+  return months.map((m) => {
+    const e = new Date(m + "T00:00:00Z");
+    e.setUTCMonth(e.getUTCMonth() + 1, 0);
+    const monthEnd = e.toISOString().slice(0, 10);
+    const rooms = new Set(stays.filter((s) => s.start_date <= monthEnd && (!s.end_date || s.end_date >= m)).map((s) => s.room_id));
+    return { month: m, occupied: rooms.size };
+  });
+}

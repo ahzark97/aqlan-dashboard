@@ -324,3 +324,35 @@ export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; a
     </div>
   );
 }
+
+// Rooms lived in each month out of the rooms for rent. Empty rooms are the
+// biggest lost income, so the gap to full is what this shows.
+export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month: string; occupied: number }[]; rentable: number; lang?: Lang }) {
+  const t = makeT(lang);
+  const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
+  const total = Math.max(1, rentable);
+  if (rows.length === 0) return <EmptyRow>{t("Belum ada data.", "No data yet.")}</EmptyRow>;
+  return (
+    <div>
+      <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
+        {t(`Dari ${rentable} kamar yang disewakan. Kamar dihitung terisi kalau ada penghuni di bulan itu.`, `Out of ${rentable} rooms for rent. A room counts if someone lived there that month.`)}
+      </p>
+      <ul>
+        {[...rows].reverse().map((r) => {
+          const pct = Math.round((r.occupied / total) * 100);
+          return (
+            <li key={r.month} className="grid grid-cols-[3.75rem_1fr_7.5rem] items-center gap-x-3 px-4 py-2.5 sm:px-5" title={`${r.occupied}/${rentable}`}>
+              <span className="text-sm font-semibold text-stone-700">{SHORT.format(new Date(r.month + "T00:00:00Z"))}</span>
+              <span className="relative block h-3 rounded-r bg-stone-100" aria-hidden="true">
+                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: `${Math.max(r.occupied ? 1.5 : 0, pct)}%`, background: CHART.income }} />
+              </span>
+              <span className="text-right text-sm tabular-nums text-stone-900">
+                {r.occupied}/{rentable} <span className="text-stone-500">· {pct}%</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

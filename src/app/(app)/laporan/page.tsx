@@ -9,8 +9,8 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
-import { CHART, depositsHeld, ledger, monthTotals, roomIncome, type MonthTotals } from "@/lib/finance";
-import { Downloads, LineList, MonthChart, MonthHero, RoomIncomeChart } from "./parts";
+import { CHART, depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, type MonthTotals } from "@/lib/finance";
+import { Downloads, LineList, MonthChart, MonthHero, OccupancyChart, RoomIncomeChart } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
@@ -59,6 +59,8 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   // mid-year), but always keep the selected month.
   const firstUsed = months.findIndex((m) => m.income || m.depositKept || m.bills || m.repairs || m.month.startsWith(month));
   if (firstUsed > 0) months.splice(0, firstUsed);
+  const occupancy = await occupancyByMonth(supabase, months.map((m) => m.month));
+  const rentable = (roomRows ?? []).filter((r) => r.blocked_reason !== "family_use").length;
   const yIncome = months.reduce((s, m) => s + m.income + m.depositKept, 0);
   const yOut = months.reduce((s, m) => s + m.bills + m.repairs, 0);
   const late = (openRows ?? []).map(toInvoice).filter((r) => r.status_label === "Terlambat");
@@ -157,6 +159,10 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
 
       <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar">
         <RoomIncomeChart rows={roomTotals} lang={lang} />
+      </Panel>
+
+      <Panel title={tr("Kamar terisi per bulan", "Rooms occupied per month")} id="hunian">
+        <OccupancyChart rows={occupancy} rentable={rentable} lang={lang} />
       </Panel>
 
       <div className="grid gap-8 lg:grid-cols-2">

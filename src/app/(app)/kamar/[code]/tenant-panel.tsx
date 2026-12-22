@@ -1,3 +1,4 @@
+import { loadDocRules } from "@/lib/doc-rules";
 import { BlurredAmount } from "@/components/money-blur";
 import { getT } from "@/lib/i18n";
 import { makeT, word, type Lang } from "@/lib/i18n-shared";
@@ -123,7 +124,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         .eq("tenancy_id", tenancy.id)
         .order("start_date", { ascending: false })
         .limit(6),
-      supabase.from("property_settings").select("guest_fee_per_night").maybeSingle(),
+      supabase.from("property_settings").select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -135,6 +136,11 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
     : tenancy.deposit_amount;
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
+  // A single tenant who marries can become a couple here, if the kos takes couples.
+  const kosTypes = (guestRate?.kos_types ?? []) as string[];
+  const coupleRules = owner && !couple && tenancy.status === "active" && (kosTypes.length === 0 || kosTypes.includes("pasutri"))
+    ? (await loadDocRules(supabase)).couple
+    : null;
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
   // Next rent due: the first open rent bill, else the next date on the schedule.
   const anchor = tenancy.billing_start ?? tenancy.start_date;
@@ -284,6 +290,16 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         emptyRooms={rooms
           .filter((r) => r.status === "kosong" && r.code !== room.code)
           .map((r) => r.code)}
+        pasutri={
+          coupleRules
+            ? {
+                currentRate: tenancy.monthly_rate,
+                coupleRate: guestRate?.rate_couple ?? tenancy.monthly_rate,
+                husbandKtp: coupleRules.ktp_husband,
+                proof: coupleRules.marriage_proof,
+              }
+            : null
+        }
       />
     </Shell>
   );
