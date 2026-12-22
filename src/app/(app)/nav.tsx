@@ -29,15 +29,18 @@ export const MENU = [
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
-// Everyone sees every tab (staff see money blurred inside the pages). On
-// phones the first three sit in the bottom bar; the rest open from
-// "Lainnya", which also holds the theme switch and Log out.
+// Pages staff can't open (they only show "no access") are left out of
+// their menu. On phones the first three sit in the bottom bar; the rest open
+// from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
+const OWNER_ONLY = new Set<string>(["/pembayaran", "/laporan", "/pengaturan"]);
+
 function useMenu() {
   const owner = useIsOwner();
+  const all = owner ? MENU : MENU.filter((m) => !OWNER_ONLY.has(m.href));
   const third = owner ? "/pembayaran" : "/fasilitas";
-  const bar = MENU.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third);
-  return { all: MENU, bar, more: MENU.filter((m) => !bar.includes(m)) };
+  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third);
+  return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 
 function isActive(pathname: string, href: string) {
