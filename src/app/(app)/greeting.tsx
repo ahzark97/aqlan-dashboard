@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
@@ -39,7 +40,8 @@ export async function Greeting({ owner }: { owner: boolean }) {
     malam: t("Selamat malam", "Good evening"),
   };
   const first = user.profile?.fullName.split(" ")[0] ?? "";
-  const night = part === "malam";
+  // Dark outside from 18:00 to 05:00: the night picture, otherwise the morning one.
+  const night = hour >= 18 || hour < 5;
 
   const chips = [
     (late.count ?? 0) > 0 && {
@@ -60,20 +62,20 @@ export async function Greeting({ owner }: { owner: boolean }) {
   ].filter(Boolean) as { href: string; tone: string; text: string }[];
 
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-chrome px-5 py-5 text-cream sm:px-7 sm:py-6">
-      {/* Sun by day, moon at night: the one decoration. */}
-      <svg aria-hidden="true" viewBox="0 0 120 120" className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 text-gold-400/25">
-        {night ? (
-          <path d="M84 70A34 34 0 1 1 50 26a26 26 0 0 0 34 44Z" fill="currentColor" />
-        ) : (
-          <g fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round">
-            <circle cx="60" cy="60" r="22" fill="currentColor" />
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-              <line key={a} x1="60" y1="20" x2="60" y2="8" transform={`rotate(${a} 60 60)`} />
-            ))}
-          </g>
-        )}
-      </svg>
+    <section className="relative isolate overflow-hidden rounded-2xl bg-chrome px-5 py-6 sm:min-h-44 text-cream sm:px-7 sm:py-7">
+      {/* A kos street at sunrise or at night; the left fades into the card so the text stays readable. */}
+      <Image
+        src={night ? "/greeting/night.webp" : "/greeting/morning.webp"}
+        alt=""
+        fill
+        priority
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        className="pointer-events-none object-cover object-right"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-chrome via-chrome/80 to-chrome/10 sm:via-chrome/60 sm:to-transparent"
+      />
       <p className="relative font-display text-2xl font-extrabold sm:text-3xl">
         {hello[part]}
         {first && `, ${first}`}
