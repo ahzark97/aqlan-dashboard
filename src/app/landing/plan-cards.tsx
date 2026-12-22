@@ -13,7 +13,7 @@ export function PlanCards() {
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
   return (
-    <ul className="mt-10 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="mt-10 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((p) => {
         const on = p.id === picked;
         return (
@@ -23,15 +23,15 @@ export function PlanCards() {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "relative cursor-pointer rounded-2xl p-6 transition-[background-color,box-shadow,margin] duration-200 " +
+              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
               (on
-                ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500 xl:-mt-4 xl:pb-10"
+                ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500"
                 : "bg-stone-50 ring-1 ring-stone-200 hover:ring-stone-400")
             }
           >
-            {p.featured && (
-              <span className="absolute -top-3 right-6 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-on-gold">
-                {t("Paling pas untuk kos kecil", "Best fit for a small kos")}
+            {p.badgeId && !p.soon && (
+              <span className={"absolute -top-3 right-6 rounded-full px-3 py-1 text-xs font-bold " + (p.featured ? "bg-gold-500 text-on-gold" : "bg-white text-stone-700 ring-1 ring-stone-300")}>
+                {lang === "en" ? p.badgeEn : p.badgeId}
               </span>
             )}
             {p.soon && (
@@ -89,6 +89,11 @@ export function PlanCards() {
                 )}
               </p>
             ) : null}
+            {p.hookId && (
+              <p className={"mt-3 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
+                {lang === "en" ? p.hookEn : p.hookId}
+              </p>
+            )}
             {p.trialDays ? (
               <p
                 className={
@@ -104,7 +109,7 @@ export function PlanCards() {
                 )}
               </p>
             ) : null}
-            <ul className="mt-5 space-y-2.5">
+            <ul className="mt-5 flex-1 space-y-2.5">
               {(lang === "en" ? p.featuresEn : p.featuresId).map((f) => (
                 <li key={f} className="flex gap-2.5">
                   <svg

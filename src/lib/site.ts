@@ -24,6 +24,12 @@ export type Plan = {
   featured?: boolean;
   // Not usable yet: the card says "coming soon" instead of selling it.
   soon?: boolean;
+  // Small label on top of the card.
+  badgeId?: string;
+  badgeEn?: string;
+  // One selling line under the price.
+  hookId?: string;
+  hookEn?: string;
   forId: string;
   forEn: string;
   featuresId: string[];
@@ -46,7 +52,8 @@ export const PLANS: Plan[] = [
     price: 49000,
     yearly: 490000,
     trialDays: 7,
-    featured: true,
+    badgeId: "Pas untuk kos kecil",
+    badgeEn: "Fits a small kos",
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
     featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Biaya operasional, termasuk tagihan tahunan", "Fasilitas, token listrik, dan perbaikan", "Email peringatan setiap pagi", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
@@ -57,6 +64,11 @@ export const PLANS: Plan[] = [
     name: "Pro",
     price: 89000,
     yearly: 890000,
+    featured: true,
+    badgeId: "Paling lengkap",
+    badgeEn: "Most complete",
+    hookId: "Cuma Rp40.000 lebih dari Basic: kamar dan staf tanpa batas.",
+    hookEn: "Just Rp40,000 more than Basic: unlimited rooms and staff.",
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
     featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Bantuan prioritas lewat WhatsApp"],
@@ -68,6 +80,8 @@ export const PLANS: Plan[] = [
     price: 299000,
     yearly: 2990000,
     soon: true,
+    hookId: "Sekitar Rp60.000 per kos kalau punya 5 kos.",
+    hookEn: "About Rp60,000 per kos when you run 5.",
     forId: "Untuk pemilik 2–5 kos.",
     forEn: "For owners of 2–5 kos.",
     featuresId: ["2–5 kos dalam satu akun", "Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Staf bisa dibatasi per kos", "Bantuan setup langsung"],
