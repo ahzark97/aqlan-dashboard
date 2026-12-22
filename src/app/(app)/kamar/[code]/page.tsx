@@ -1,4 +1,5 @@
 import { BlurredAmount } from "@/components/money-blur";
+import { EditSettingLink } from "@/components/edit-setting-link";
 import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
@@ -47,8 +48,8 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
-        <Info label={t("Sewa single", "Single rent")} value={owner ? rupiah(settings?.rate_single) : noAccess} />
-        <Info label={t("Sewa pasutri", "Couple rent")} value={owner ? rupiah(settings?.rate_couple) : noAccess} />
+        <Info label={t("Sewa single", "Single rent")} value={owner ? rupiah(settings?.rate_single) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
+        <Info label={t("Sewa pasutri", "Couple rent")} value={owner ? rupiah(settings?.rate_couple) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
       </dl>
 
       {/* Straight to this room's meter number, AC and item list. */}
@@ -84,10 +85,13 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   );
 }
 
-function Info({ label, value }: { label: string; value: React.ReactNode }) {
+function Info({ label, value, edit }: { label: string; value: React.ReactNode; edit?: string }) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-4">
-      <dt className="text-xs font-medium text-stone-500">{label}</dt>
+      <dt className="flex items-center justify-between gap-2 text-xs font-medium text-stone-500">
+        {label}
+        {edit && <EditSettingLink href="/pengaturan?tab=harga#s-rent" what={edit} className="-my-3 -mr-2" />}
+      </dt>
       <dd className="mt-1 font-display text-base font-semibold tabular text-stone-900">{value}</dd>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { EditSettingLink } from "@/components/edit-setting-link";
 import { useActionState, useState } from "react";
 import { MessageCircle, Moon, Plus } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
@@ -49,8 +50,9 @@ export function GuestStays({
           <Moon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
           {t("Tamu menginap", "Overnight guests")}
         </h3>
-        <span className="text-sm text-stone-600">
+        <span className="flex items-center gap-1 text-sm text-stone-600">
           {rate !== null ? `${rupiahText(rate)} ${t("per malam", "per night")}` : <BlurredAmount sample="Rp00.000" />}
+          {rate !== null && <EditSettingLink href="/pengaturan?tab=harga#s-fees" what={t("biaya tamu", "the guest fee")} />}
         </span>
       </div>
 

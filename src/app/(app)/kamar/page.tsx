@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EditSettingLink } from "@/components/edit-setting-link";
 import { EmptyRow, Panel, RoomBadge } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
@@ -104,8 +105,8 @@ export default async function RoomsPage() {
 
       {rates && (
         <section aria-label={t("Harga sewa", "Rent")} className="grid gap-3 sm:grid-cols-2">
-          <Price label={t("Sewa single per bulan", "Single rent per month")} value={owner ? rupiah(rates.rate_single) : <BlurredAmount />} />
-          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={owner ? rupiah(rates.rate_couple) : <BlurredAmount />} />
+          <Price label={t("Sewa single per bulan", "Single rent per month")} value={owner ? rupiah(rates.rate_single) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
+          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={owner ? rupiah(rates.rate_couple) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
         </section>
       )}
 
@@ -119,11 +120,14 @@ export default async function RoomsPage() {
   );
 }
 
-function Price({ label, value }: { label: string; value: React.ReactNode }) {
+function Price({ label, value, edit, what }: { label: string; value: React.ReactNode; edit?: boolean; what?: string }) {
   return (
-    <div className="flex items-baseline justify-between rounded-2xl border border-stone-200 bg-white px-5 py-4">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white py-3 pl-5 pr-3">
       <span className="text-sm text-stone-600">{label}</span>
-      <span className="font-display text-xl font-semibold tabular text-stone-900">{value}</span>
+      <span className="flex items-center gap-1">
+        <span className="font-display text-xl font-semibold tabular text-stone-900">{value}</span>
+        {edit && <EditSettingLink href="/pengaturan?tab=harga#s-rent" what={what ?? ""} />}
+      </span>
     </div>
   );
 }

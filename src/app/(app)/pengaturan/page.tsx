@@ -1,4 +1,5 @@
 import { ServicesForm } from "./services-form";
+import { SectionHighlight, SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import Link from "next/link";
 import { formatWhatsapp } from "@/lib/phone";
@@ -87,6 +88,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       />
+      <SectionHighlight />
+      {canEdit && <SettingsSearch />}
       <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {(
           [
@@ -110,7 +113,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         ))}
       </nav>
       {tab === "kos" && canEdit && kos && (
-        <section className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
+        <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">
           <KosCard data={kos} lang={lang} today={todayJakarta()} />
           <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="text-base">{t("Data kos", "Kos details")}</h2>

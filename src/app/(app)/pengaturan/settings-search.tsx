@@ -1,0 +1,130 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState } from "react";
+import {
+  BadgePercent, Bell, Building2, FileCheck2, HandPlatter, Home, Landmark, Search, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
+} from "lucide-react";
+import { useT } from "@/components/lang-provider";
+
+type Tab = "harga" | "kos" | "tim" | "email";
+type Entry = { tab: Tab; id: string; title: [string, string]; words: string; Icon: LucideIcon; tone: string };
+
+// Every setting the owner can change, with the words people might type.
+// Opening one switches to its tab, scrolls there and highlights it.
+const ENTRIES: Entry[] = [
+  { tab: "harga", id: "s-rent", title: ["Harga sewa bulanan", "Monthly rent"], words: "sewa harga putri putra pasutri bulanan rent price", Icon: Home, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "harga", id: "s-fees", title: ["DP, deposit dan biaya tamu", "Down payment, deposit and guest fee"], words: "dp uang muka deposit jaminan tamu menginap malam guest fee", Icon: Wallet, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "harga", id: "s-bank", title: ["Rekening untuk transfer", "Account for transfers"], words: "rekening bank transfer norek nomor atas nama account", Icon: Landmark, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "harga", id: "bayar-di-muka", title: ["Diskon bayar di muka", "Pay-ahead discount"], words: "diskon bayar di muka prepay potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },
+  { tab: "harga", id: "denda", title: ["Denda telat bayar", "Late fee"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "kos", id: "data-kos", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "dokumen", title: ["Aturan dokumen penghuni", "Tenant document rules"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
+  { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
+  { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
+];
+
+const TAB_NAME: Record<Tab, [string, string]> = {
+  harga: ["Harga & tagihan", "Prices & bills"],
+  kos: ["Kos & dokumen", "Kos & documents"],
+  tim: ["Penjaga & servis", "Caretaker & service"],
+  email: ["Email", "Email"],
+};
+
+const flash = () => setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 120);
+
+export function SettingsSearch() {
+  const t = useT();
+  const id = useId();
+  const [q, setQ] = useState("");
+  const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const hits = terms.length
+    ? ENTRIES.filter((e) => {
+        const hay = `${e.title[0]} ${e.title[1]} ${e.words}`.toLowerCase();
+        return terms.every((w) => hay.includes(w));
+      })
+    : [];
+  const href = (e: Entry) => `/pengaturan?tab=${e.tab}#${e.id}`;
+
+  return (
+    <div>
+      <div className="relative max-w-md">
+        <label htmlFor={id} className="sr-only">{t("Cari pengaturan", "Search settings")}</label>
+        <div className="flex items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-brand">
+          <Search className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />
+          <input
+            id={id}
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQ("")}
+            placeholder={t("Cari pengaturan…", "Search settings…")}
+            autoComplete="off"
+            className="min-h-11 w-full bg-transparent text-sm text-stone-900 outline-none placeholder:text-stone-500 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {q && (
+            <button type="button" onClick={() => setQ("")} aria-label={t("Hapus pencarian", "Clear search")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {terms.length > 0 && (
+          <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-stone-200">
+            {hits.length === 0 ? (
+              <p className="px-3 py-4 text-sm text-stone-600">{t("Tidak ketemu. Coba kata lain, mis. \u201csewa\u201d atau \u201cAC\u201d.", "Nothing found. Try another word, e.g. \u201crent\u201d or \u201cAC\u201d.")}</p>
+            ) : (
+              <ul>
+                {hits.map((e) => (
+                  <li key={e.id}>
+                    <Link href={href(e)} onClick={() => { setQ(""); flash(); }}
+                      className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-stone-50">
+                      <span className={"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + e.tone} aria-hidden="true">
+                        <e.Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-stone-900">{t(...e.title)}</span>
+                        <span className="block text-xs text-stone-500">{t(...TAB_NAME[e.tab])}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// After opening a setting (from search or an "Ubah" link elsewhere), scroll
+// to its section and give it a short gold highlight so the eye finds it.
+const HIGHLIGHT = ["ring-2", "ring-gold-400", "transition-shadow"];
+export function SectionHighlight() {
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      const target = decodeURIComponent(window.location.hash.slice(1));
+      if (!target) return;
+      // The section can render a moment after navigation; try a few times.
+      let tries = 0;
+      const find = () => {
+        const el = document.getElementById(target);
+        if (!el && tries++ < 10) { timer = setTimeout(find, 100); return; }
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.add(...HIGHLIGHT);
+        timer = setTimeout(() => el.classList.remove(...HIGHLIGHT), 2200);
+      };
+      find();
+    };
+    run();
+    window.addEventListener("hashchange", run);
+    return () => { window.removeEventListener("hashchange", run); if (timer) clearTimeout(timer); };
+  }, []);
+  return null;
+}

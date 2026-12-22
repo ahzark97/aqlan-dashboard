@@ -1,4 +1,5 @@
 import { NoAccessPage } from "@/components/no-access";
+import { EditSettingLink } from "@/components/edit-setting-link";
 import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
@@ -98,6 +99,16 @@ async function OpenInvoices() {
         ]}
       />
 
+      {bank.number && (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
+          {t("Rekening di pesan WhatsApp:", "Account in WhatsApp messages:")}{" "}
+          <span className="font-semibold tabular-nums text-stone-900">
+            {[bank.name, bank.number].filter(Boolean).join(" ")}
+            {bank.holder ? ` a.n. ${bank.holder}` : ""}
+          </span>
+          <EditSettingLink href="/pengaturan?tab=harga#s-bank" what={t("rekening", "the account")} />
+        </p>
+      )}
       {!bank.number && (
         <p className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
           {t("Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.", "The bank account isn't filled in, so reminders don't include it yet.")}{" "}
