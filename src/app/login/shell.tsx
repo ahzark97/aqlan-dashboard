@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthBackdrop } from "@/components/auth-backdrop";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { LangProvider } from "@/components/lang-provider";
@@ -11,9 +12,7 @@ export function AuthShell({ lang, title, intro, children, back }: { lang: Lang; 
   return (
     <LangProvider lang={lang}>
       <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
-        <svg aria-hidden="true" viewBox="0 0 200 100" className="pointer-events-none absolute -top-10 left-1/2 w-[900px] max-w-none -translate-x-1/2 text-gold-400/15">
-          <path d="M10 95 L100 20 L190 95" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <AuthBackdrop />
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
             <Logo size="lg" tone="light" />
