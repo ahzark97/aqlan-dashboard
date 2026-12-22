@@ -40,35 +40,35 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
   const [editing, setEditing] = useState<string | null>(null);
   const HeadIcon = kind === "upkeep" ? Wrench : HandPlatter;
   return (
-    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-      <div className="flex items-start gap-3">
-        <span className={"inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
-          <HeadIcon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
+    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="flex scroll-mt-6 flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+      <div>
+        <div className="flex items-center gap-2.5">
+          <span className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
+            <HeadIcon className="h-4 w-4" aria-hidden="true" />
+          </span>
           <h2 className="text-base">{title}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600">{hint}</p>
         </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{hint}</p>
       </div>
 
       {services.length === 0 && !adding && (
-        <p className="rounded-xl border border-dashed border-stone-300 px-4 py-5 text-center text-sm text-stone-600">
+        <p className="rounded-xl border border-dashed border-stone-300 px-4 py-6 text-center text-sm text-stone-600">
           {t("Belum ada. Tambah yang pertama di bawah.", "None yet. Add the first one below.")}
         </p>
       )}
-      <ul className="space-y-2">
+      {services.length > 0 && <ul className="space-y-2.5">
         {services.map((s) => (
           <li key={s.id}>
             {editing === s.id ? <ServiceEditor kind={kind} service={s} onDone={() => setEditing(null)} /> : <Row service={s} onEdit={() => setEditing(s.id)} />}
           </li>
         ))}
-      </ul>
+      </ul>}
 
       {adding ? (
         <ServiceEditor kind={kind} onDone={() => setAdding(false)} />
       ) : (
         <button type="button" onClick={() => setAdding(true)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover">
+          className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover">
           <Plus className="h-4 w-4" aria-hidden="true" />
           {kind === "upkeep" ? t("Tambah servis", "Add a service") : t("Tambah layanan", "Add a service")}
         </button>
@@ -87,13 +87,13 @@ function Row({ service: s, onEdit }: { service: Service; onEdit: () => void }) {
         ? t(`biasanya ${rupiahText(s.unit_price)}`, `usually ${rupiahText(s.unit_price)}`)
         : null;
   return (
-    <div className={"flex flex-wrap items-center gap-3 rounded-2xl p-2.5 ring-1 ring-stone-200 " + (s.active ? "bg-stone-50" : "bg-white opacity-60")}>
+    <div className={"flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl py-2.5 pl-3 pr-1.5 ring-1 ring-stone-200 " + (s.active ? "bg-stone-50" : "bg-white opacity-60")}>
       <ServiceIcon name={s.name} kind={s.kind} />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-stone-900">
           {s.name} {!s.active && <span className="text-xs font-normal text-stone-500">({t("disembunyikan", "hidden")})</span>}
         </span>
-        <span className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
+        <span className="mt-1 flex flex-wrap gap-1.5 text-xs empty:hidden">
           {price && <span className="rounded-full bg-white px-2 py-0.5 font-semibold tabular-nums text-stone-800 ring-1 ring-stone-200">{price}</span>}
           {s.vendor_name && <span className="rounded-full bg-white px-2 py-0.5 text-stone-600 ring-1 ring-stone-200">{s.vendor_name}</span>}
         </span>

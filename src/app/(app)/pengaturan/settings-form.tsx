@@ -100,7 +100,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       })}
       className="space-y-5"
     >
-      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
         {[
           ["s-rent", t("Sewa", "Rent"), "rent"],
           ["s-fees", t("Biaya", "Fees"), "fees"],
@@ -125,7 +125,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       {/* The kos name is edited in the setup guide (Data kos); sent along unchanged. */}
       <input type="hidden" name="property_name" value={values.propertyName} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
 
       <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
