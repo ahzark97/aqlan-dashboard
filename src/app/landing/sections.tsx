@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
+import { AuthBackdrop } from "@/components/auth-backdrop";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -66,17 +67,19 @@ export function Steps({ t }: { t: T }) {
     [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Masukkan penghuni yang sudah tinggal, lalu kirim pengingat WhatsApp dan tandai lunas.", "Enter the tenants who already live there, then send WhatsApp reminders and mark bills as paid.")],
   ];
   return (
-    <section className="px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <section className="relative overflow-hidden bg-chrome px-4 py-20 text-cream sm:px-6">
+      {/* the same evening kos street as the login page, so the two feel connected */}
+      <AuthBackdrop />
+      <div className="relative mx-auto max-w-6xl">
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siapkan sendiri dalam tiga langkah.", "Set it up yourself in three steps.")}</h2>
-        <p className="mt-3 max-w-2xl text-stone-600">
+        <p className="mt-3 max-w-2xl text-chrome-ink/85">
           {t("Tidak perlu konsultasi atau menunggu dibantu. Panduan setup menuntun Anda dari kamar pertama.", "No consultation and no waiting for help. The setup guide walks you through from the first room.")}
         </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
-            <li key={title} className="relative rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+            <li key={title} className="relative rounded-2xl bg-white p-6 shadow-xl shadow-black/20 ring-1 ring-stone-200">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-extrabold text-on-gold">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3>
+              <h3 className="mt-4 text-lg font-bold text-stone-900">{title}</h3>
               <p className="mt-2 text-stone-600">{body}</p>
               {i === 1 && <KosCardSample t={t} />}
             </li>
@@ -84,7 +87,7 @@ export function Steps({ t }: { t: T }) {
         </ol>
         <p className="mt-8 inline-flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>
-          <a href="#kontak" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+          <a href="#kontak" className="inline-flex min-h-11 items-center rounded-xl bg-gold-500 px-5 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
             {t("Kabari saya saat dibuka", "Tell me when it opens")}
           </a>
         </p>

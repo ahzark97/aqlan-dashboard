@@ -148,6 +148,19 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
           </p>
           <ContactForm />
         </div>
+        <figure className="lg:col-span-2">
+          <Image
+            src="/about/kost-aqlan-lorong.webp"
+            alt={t("Lorong lantai atas Kost Aqlan Kemayoran, dengan pintu kamar di kiri dan roster di kanan", "Upstairs corridor at Kost Aqlan Kemayoran, room doors on the left and ventilation blocks on the right")}
+            width={1600}
+            height={893}
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            className="h-64 w-full rounded-3xl object-cover object-center shadow-lg ring-1 ring-stone-200 sm:h-80"
+          />
+          <figcaption className="mt-3 text-center text-sm text-stone-600">
+            {t("Kost Aqlan Kemayoran, kos yang saya kelola sendiri dengan Kozin.", "Kost Aqlan Kemayoran, the kos I run myself with Kozin.")}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
