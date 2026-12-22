@@ -51,6 +51,16 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (caretakerPhoneRaw && !caretakerPhone) {
     return { ok: false, error: t("Nomor WhatsApp penjaga tidak valid.", "The caretaker's WhatsApp number isn't valid."), field: "caretaker_phone" };
   }
+  const payRaw = String(formData.get("caretaker_pay") ?? "").trim();
+  const caretakerPay = payRaw ? parseRupiah(payRaw) : null;
+  if (payRaw && (caretakerPay == null || caretakerPay < 0 || caretakerPay > 100_000_000)) {
+    return { ok: false, error: t("Gaji penjaga tidak valid.", "The caretaker's pay isn't valid."), field: "caretaker_pay" };
+  }
+  const payDayRaw = String(formData.get("caretaker_pay_day") ?? "").trim();
+  const caretakerPayDay = payDayRaw ? Number(payDayRaw) : null;
+  if (caretakerPayDay != null && (!Number.isInteger(caretakerPayDay) || caretakerPayDay < 1 || caretakerPayDay > 28)) {
+    return { ok: false, error: t("Tanggal gaji 1–28.", "The pay day must be 1–28."), field: "caretaker_pay_day" };
+  }
   const agentName = String(formData.get("agent_name") ?? "").trim().replace(/\s+/g, " ");
   if (agentName.length > 60) return { ok: false, error: t("Nama penerima komisi terlalu panjang.", "The commission recipient's name is too long."), field: "agent_name" };
   const acMonths = Number(formData.get("ac_service_months"));
@@ -104,6 +114,34 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   // RLS can silently block an update (0 rows changed) instead of erroring.
   if (error || !data?.length) {
     return { ok: false, error: t("Gagal menyimpan. Coba lagi, atau periksa akses akun Anda.", "Couldn't save. Try again, or check your account's access.") };
+  }
+
+  // Caretaker's pay: the monthly "gaji penjaga" bill, so Bill Bulanan stays in step.
+  if (caretakerPay != null) {
+    const { data: bill } = await supabase
+      .from("recurring_bills")
+      .select("id")
+      .eq("category", "gaji_penjaga")
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    const { error: billError } = bill
+      ? await supabase
+          .from("recurring_bills")
+          .update({ default_amount: caretakerPay, ...(caretakerPayDay != null ? { due_day: caretakerPayDay } : {}) })
+          .eq("id", bill.id)
+      : await supabase.from("recurring_bills").insert({
+          category: "gaji_penjaga",
+          name: "Gaji penjaga kos",
+          name_en: "Caretaker's pay",
+          default_amount: caretakerPay,
+          due_day: caretakerPayDay ?? 1,
+          frequency: "monthly",
+          is_active: true,
+        });
+    if (billError) {
+      return { ok: false, error: t("Pengaturan tersimpan, tapi gaji penjaga gagal disimpan. Coba lagi.", "Settings saved, but the caretaker's pay couldn't be saved. Try again."), field: "caretaker_pay" };
+    }
   }
 
   revalidatePath("/", "layout");

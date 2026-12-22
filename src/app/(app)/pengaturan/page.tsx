@@ -27,6 +27,14 @@ export default async function SettingsPage() {
       "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
     )
     .maybeSingle();
+  // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
+  const { data: payBill } = await supabase
+    .from("recurring_bills")
+    .select("default_amount, due_day")
+    .eq("category", "gaji_penjaga")
+    .eq("is_active", true)
+    .limit(1)
+    .maybeSingle();
 
   const canEdit = user.profile?.role === "owner";
 
@@ -78,6 +86,8 @@ export default async function SettingsPage() {
           agentName: data?.agent_name ?? "",
           caretakerName: data?.caretaker_name ?? "",
           caretakerPhone: data?.caretaker_phone ? formatWhatsapp(data.caretaker_phone) : "",
+          caretakerPay: payBill?.default_amount ?? null,
+          caretakerPayDay: payBill?.due_day ?? null,
         }}
       />
     </div>
