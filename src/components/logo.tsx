@@ -3,7 +3,7 @@
 
 export const APP_NAME = "Kozin";
 // Placeholder until the owner picks one (see the chat options).
-export const TAGLINE = "Kelola kos, tanpa ribet.";
+export const TAGLINE = "Kelola kos jadi cozy.";
 
 const TEAL = "#0e4b50";
 const GOLD = "#c8923a";

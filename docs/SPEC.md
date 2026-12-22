@@ -1,6 +1,6 @@
 # Kozin — Kos Management Dashboard: Spec v0.5
 
-App name: **Kozin** (kos + -in; tagline "Kelola kos, tanpa ribet.", to be confirmed). The kos name (now Kost Aqlan Kemayoran) is a setting the owner edits in Pengaturan.
+App name: **Kozin** (kos + -in; tagline "Kelola kos jadi cozy.", owner choice 2026-12-22: cozy + kos + check-in). The kos name (now Kost Aqlan Kemayoran) is a setting the owner edits in Pengaturan.
 
 Date: 2026-12-20 · Status: v0.4 (2026-12-20), owner answers folded in. Ready to build Slice 1 once §11 is answered (none of it blocks Slice 1).
 Property: Kost Aqlan Kemayoran, kos putri / pasutri, Sumur Batu, Kemayoran, Jakarta Pusat

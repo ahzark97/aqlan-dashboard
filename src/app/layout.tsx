@@ -9,8 +9,8 @@ const text = Red_Hat_Text({ variable: "--font-rh-text", subsets: ["latin"] });
 const display = Red_Hat_Display({ variable: "--font-rh-display", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { template: "Kozin | %s", default: "Kozin | Kelola kos, tanpa ribet" },
-  description: "Kozin: kelola kos, tanpa ribet.",
+  title: { template: "Kozin | %s", default: "Kozin | Kelola kos jadi cozy" },
+  description: "Kozin: kelola kos jadi cozy.",
   applicationName: "Kozin",
   robots: { index: false, follow: false }, // private tool: keep out of search engines
 };
