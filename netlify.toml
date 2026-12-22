@@ -2,6 +2,10 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  # Only the main branch is ever built. Pushes to other branches (such as
+  # the "backup" branch) are skipped, so they cost no deploy credits.
+  # Exit 0 = skip this build, exit 1 = build.
+  ignore = "[ \"$BRANCH\" != \"main\" ] && exit 0 || exit 1"
 
 [build.environment]
   # Next.js 16 needs Node 20.9+; build on the current LTS line.
