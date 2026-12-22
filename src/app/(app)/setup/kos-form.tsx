@@ -180,14 +180,28 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
               {locating ? t("Mencari…", "Locating…") : t("Pakai lokasi saya", "Use my location")}
             </button>
           </div>
-          <p className="text-xs text-stone-500">
-            {coords
-              ? t(`Terbaca: ${coords.lat}, ${coords.lng}`, `Read as: ${coords.lat}, ${coords.lng}`)
-              : t(
-                  "Di Google Maps, tekan lama titik kos Anda, lalu salin angka koordinatnya ke sini. Link dari address bar juga bisa.",
-                  "In Google Maps, long-press your kos, then copy the coordinates here. A link from the address bar works too.",
-                )}
-          </p>
+          {coords ? (
+            <p className="text-xs text-stone-500">{t(`Terbaca: ${coords.lat}, ${coords.lng}`, `Read as: ${coords.lat}, ${coords.lng}`)}</p>
+          ) : (
+            <div className="rounded-xl bg-stone-50 px-3.5 py-3 text-xs text-stone-600 ring-1 ring-stone-200">
+              <p className="font-semibold text-stone-800">{t("Cara salin koordinat dari Google Maps", "How to copy coordinates from Google Maps")}</p>
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                <li>
+                  {t(
+                    "Di komputer: klik kanan tepat di lokasi kos, lalu klik angka koordinat paling atas di menu. Angkanya langsung tersalin.",
+                    "On a computer: right-click exactly on the kos, then click the coordinates at the top of the menu. They're copied straight away.",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Di HP: tekan lama lokasi kos sampai muncul pin merah, lalu salin angka di kolom pencarian.",
+                    "On a phone: press and hold on the kos until a red pin appears, then copy the numbers in the search box.",
+                  )}
+                </li>
+                <li>{t("Tempel di kolom di atas. Contoh: -6.1617, 106.8452", "Paste into the field above. Example: -6.1617, 106.8452")}</li>
+              </ol>
+            </div>
+          )}
         </Field>
 
         <Field label={t("Tanggal mulai beroperasi (opsional)", "Opening date (optional)")} htmlFor="opening_date" error={errorFor(state, "opening_date")}>
@@ -224,7 +238,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
         </button>
       </form>
 
-      <aside className="order-1 lg:sticky lg:top-24 lg:order-2" aria-label={t("Pratinjau kartu kos", "Kos card preview")}>
+      <aside className="order-1 lg:sticky lg:top-6 lg:order-2" aria-label={t("Pratinjau kartu kos", "Kos card preview")}>
         <p className="mb-2 text-xs font-semibold text-stone-500">{t("Pratinjau, berubah saat Anda mengetik", "Preview, changes as you type")}</p>
         <KosCard data={card} lang={lang} today={today} />
       </aside>
