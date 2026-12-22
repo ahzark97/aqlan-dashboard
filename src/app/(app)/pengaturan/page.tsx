@@ -9,14 +9,18 @@ import { SettingsForm } from "./settings-form";
 import { TestEmailButton } from "./test-email";
 import { emailSetupMissing } from "@/lib/alerts";
 import { formatDate } from "@/lib/format";
+import { loadKosCard } from "@/lib/kos-profile";
+import { todayJakarta } from "@/lib/invoices";
+import { KosCard } from "../setup/kos-card";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
 
 // Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
 export default async function SettingsPage() {
   if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
-  const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, { t, lang }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
+  const kos = user.profile?.role === "owner" ? await loadKosCard(supabase) : null;
   const { data } = await supabase
     .from("property_settings")
     .select(
@@ -36,22 +40,22 @@ export default async function SettingsPage() {
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       />
-      {canEdit && (
-        <Link
-          href="/setup"
-          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3 ring-1 ring-stone-200 transition-colors hover:ring-stone-400"
-        >
-          <span className="min-w-0">
-            <span className="block truncate font-semibold text-stone-900">
-              {t("Data kos", "Kos details")}
-              {data?.property_name ? <span className="font-normal text-stone-600"> · {data.property_name}</span> : null}
-            </span>
-            <span className="block text-xs text-stone-600">
-              {t("Nama, jenis penghuni, alamat, titik peta, tanggal buka, logo", "Name, tenant types, address, map pin, opening date, logo")}
-            </span>
-          </span>
-          <span aria-hidden="true" className="text-xl text-stone-400">›</span>
-        </Link>
+      {canEdit && kos && (
+        <section className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
+          <KosCard data={kos} lang={lang} today={todayJakarta()} />
+          <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+            <h2 className="text-base">{t("Data kos", "Kos details")}</h2>
+            <p className="text-sm text-stone-600">
+              {t(
+                "Nama, kategori, siapa yang boleh menyewa, alamat, titik peta, tanggal buka dan logo. Jenis kos juga menentukan aturan dokumen: pasutri wajib KTP suami, KTP istri, dan buku nikah atau KK.",
+                "Name, category, who can rent, address, map pin, opening date and logo. The kos type also sets the document rule: couples need both KTPs and a marriage book or KK.",
+              )}
+            </p>
+            <Link href="/setup" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover">
+              {t("Ubah data kos", "Edit kos details")}
+            </Link>
+          </div>
+        </section>
       )}
       <SettingsForm
         canEdit={canEdit}

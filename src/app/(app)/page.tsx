@@ -16,6 +16,7 @@ import { DesktopTitle } from "@/components/desktop-title";
 import { purgeDueDocuments } from "@/lib/doc-purge";
 import { ShieldCheck } from "lucide-react";
 import { Greeting } from "./greeting";
+import { KosStrip } from "./kos-strip";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
 
@@ -35,6 +36,10 @@ export default async function DashboardPage() {
           </Suspense>
         }
       />
+
+      <Suspense fallback={null}>
+        <KosStrip owner={owner} />
+      </Suspense>
 
       <Suspense fallback={<div className="h-28 rounded-2xl bg-chrome" />}>
         <Greeting owner={owner} />

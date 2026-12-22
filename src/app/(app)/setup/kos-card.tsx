@@ -3,24 +3,9 @@
 import type { ReactNode } from "react";
 import { useT } from "@/components/lang-provider";
 import type { Lang } from "@/lib/i18n-shared";
+import { TYPE_STYLE, kosInitials, typeLabel, type KosCardData } from "@/lib/kos-profile";
 
-export type KosCardData = {
-  name: string;
-  address: string;
-  category: "kos" | "kontrakan";
-  types: string[];
-  opening: string;
-  coords: { lat: number; lng: number } | null;
-  logoUrl: string | null;
-};
-
-// Tenant-type chips: soft background, strong text, a dot of the same colour.
-const TYPE_STYLE: Record<string, string> = {
-  putri: "bg-[#fbe4ec] text-[#9d2b5a]",
-  putra: "bg-[#e3eef7] text-[#1f5b8c]",
-  campur: "bg-[#efe7fb] text-[#5b3a9c]",
-  pasutri: "bg-[#e4f3ea] text-[#1f6b45]",
-};
+export type { KosCardData };
 
 const PIN = (
   <>
@@ -55,15 +40,9 @@ function Icon({ children, className }: { children: ReactNode; className: string 
 // light and dark mode.
 export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; today: string }) {
   const t = useT();
-  const typeLabel: Record<string, string> = { putri: t("Putri", "Women"), putra: t("Putra", "Men"), campur: "Texas", pasutri: t("Pasutri", "Couples") };
   const hasName = data.name.trim().length > 0;
   const name = hasName ? data.name.trim() : data.category === "kos" ? t("Nama kos Anda", "Your kos name") : t("Nama kontrakan Anda", "Your rental name");
-  const initials = name
-    .replace(/^(kost?|kontrakan)\s+/i, "")
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
+  const initials = kosInitials(name);
   const meta = data.category === "kos" ? t("Kos · sewa per kamar", "Boarding house · by the room") : t("Kontrakan · sewa rumah utuh", "House rental · whole house");
 
   // Address: first line, then the rest (kelurahan, city) smaller.
@@ -108,7 +87,7 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           <img src={data.logoUrl} alt="" className="h-[60px] w-[60px] shrink-0 rounded-[18px] object-cover ring-1 ring-[#e8dfd0]" />
         ) : hasName ? (
           <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#0e4b50] font-display text-[22px] font-extrabold text-[#f6f0e5]">
-            {initials || "K"}
+            {initials}
           </span>
         ) : (
           <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] border border-dashed border-[#b4aa9c] bg-[#f6f0e5] text-[#8a7f72]">
@@ -126,7 +105,7 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           data.types.map((x) => (
             <li key={x} className={"inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold " + (TYPE_STYLE[x] ?? "")}>
               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-              {typeLabel[x] ?? x}
+              {typeLabel(x, t)}
             </li>
           ))
         ) : (

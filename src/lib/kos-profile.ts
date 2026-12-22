@@ -1,0 +1,59 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+// The kos profile from the setup guide, as the kos card shows it.
+export type KosCardData = {
+  name: string;
+  address: string;
+  category: "kos" | "kontrakan";
+  types: string[];
+  opening: string;
+  coords: { lat: number; lng: number } | null;
+  logoUrl: string | null;
+};
+
+// Tenant-type chips: soft background, strong text, a dot of the same colour.
+// Kept here (not in the client card) so server components can use it too.
+export const TYPE_STYLE: Record<string, string> = {
+  putri: "bg-[#fbe4ec] text-[#9d2b5a]",
+  putra: "bg-[#e3eef7] text-[#1f5b8c]",
+  campur: "bg-[#efe7fb] text-[#5b3a9c]",
+  pasutri: "bg-[#e4f3ea] text-[#1f6b45]",
+};
+
+export function typeLabel(type: string, t: (id: string, en: string) => string): string {
+  return ({ putri: t("Putri", "Women"), putra: t("Putra", "Men"), campur: "Texas", pasutri: t("Pasutri", "Couples") } as Record<string, string>)[type] ?? type;
+}
+
+export function kosInitials(name: string): string {
+  return (
+    name
+      .replace(/^(kost?|kontrakan)\s+/i, "")
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "K"
+  );
+}
+
+// Reads the single property_settings row and signs the logo for an hour.
+// Owners and staff can both read it (RLS); the logo bucket allows staff reads.
+export async function loadKosCard(supabase: SupabaseClient): Promise<KosCardData> {
+  const { data } = await supabase
+    .from("property_settings")
+    .select("property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path")
+    .maybeSingle();
+  let logoUrl: string | null = null;
+  if (data?.logo_path) {
+    const { data: signed } = await supabase.storage.from("kos-logo").createSignedUrl(data.logo_path, 60 * 60);
+    logoUrl = signed?.signedUrl ?? null;
+  }
+  return {
+    name: data?.property_name ?? "",
+    address: data?.property_address ?? "",
+    category: data?.business_category === "kontrakan" ? "kontrakan" : "kos",
+    types: (data?.kos_types ?? []) as string[],
+    opening: data?.opening_date ?? "",
+    coords: data?.latitude != null && data?.longitude != null ? { lat: Number(data.latitude), lng: Number(data.longitude) } : null,
+    logoUrl,
+  };
+}
