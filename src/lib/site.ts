@@ -53,8 +53,8 @@ export const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    price: 129000,
-    yearly: 1290000,
+    price: 89000,
+    yearly: 890000,
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
     featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Bantuan prioritas lewat WhatsApp", "Segera: beberapa kos dalam satu akun"],
