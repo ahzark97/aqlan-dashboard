@@ -9,8 +9,8 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
-import { CHART, depositsHeld, ledger, monthTotals, type MonthTotals } from "@/lib/finance";
-import { Downloads, LineList, MonthChart, MonthHero } from "./parts";
+import { CHART, depositsHeld, ledger, monthTotals, roomIncome, type MonthTotals } from "@/lib/finance";
+import { Downloads, LineList, MonthChart, MonthHero, RoomIncomeChart } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
@@ -35,12 +35,19 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   const lastMonth = year === thisYear ? today.slice(0, 7) : `${year}-12`;
   const month = typeof bulan === "string" && /^\d{4}-\d{2}$/.test(bulan) && bulan.startsWith(String(year)) && bulan <= lastMonth ? bulan : lastMonth;
 
-  const [totals, lines, held, { data: openRows }] = await Promise.all([
+  const [totals, lines, held, { data: openRows }, perRoom, { data: roomRows }] = await Promise.all([
     monthTotals(supabase, `${year}-01-01`, `${year}-12-01`),
     ledger(supabase, `${month}-01`, lastDay(month), lang),
     depositsHeld(supabase),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
+    roomIncome(supabase, `${year}-01-01`, lastDay(lastMonth)),
+    supabase.from("rooms").select("code, blocked_reason").order("code"),
   ]);
+  const roomTotals = (roomRows ?? []).map((r) => ({
+    code: r.code as string,
+    amount: perRoom.get(r.code as string) ?? 0,
+    offList: r.blocked_reason === "family_use" && !perRoom.get(r.code as string),
+  }));
 
   // All 12 months (up to now) so empty months still show.
   const months: MonthTotals[] = [];
@@ -125,6 +132,10 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         action={<Downloads year={year} month={month} monthLabel={shownMonth(month)} t={tr} />}
       >
         <MonthChart months={months} selected={month} lang={lang} />
+      </Panel>
+
+      <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar">
+        <RoomIncomeChart rows={roomTotals} lang={lang} />
       </Panel>
 
       <section aria-labelledby="detail" className="scroll-mt-6 space-y-6">

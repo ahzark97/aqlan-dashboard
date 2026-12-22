@@ -277,3 +277,50 @@ export function Downloads({
     </details>
   );
 }
+
+// This year's income per room, highest first: which rooms earn and which
+// sat empty. One series, so no legend; the amount sits beside each bar.
+export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; amount: number; offList: boolean }[]; lang?: Lang }) {
+  const t = makeT(lang);
+  const rented = rows.filter((r) => !r.offList);
+  const sorted = [...rented].sort((a, b) => b.amount - a.amount || a.code.localeCompare(b.code));
+  const max = Math.max(1, ...sorted.map((r) => r.amount));
+  const avg = rented.length ? Math.round(rented.reduce((s, r) => s + r.amount, 0) / rented.length) : 0;
+  const pct = (v: number) => `${Math.max(v > 0 ? 1.5 : 0, (v / max) * 100)}%`;
+  if (!sorted.some((r) => r.amount > 0)) {
+    return <EmptyRow>{t("Belum ada pemasukan tahun ini.", "No income this year yet.")}</EmptyRow>;
+  }
+  return (
+    <div>
+      <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
+        {t(`Rata-rata ${rupiah(avg)} per kamar. Garis tipis = rata-rata.`, `Average ${rupiah(avg)} per room. Thin line = average.`)}
+      </p>
+      <ul>
+        {sorted.map((r) => (
+          <li key={r.code}>
+            <Link
+              href={`/kamar/${r.code}`}
+              className="grid grid-cols-[3rem_1fr_7.5rem] items-center gap-x-3 px-4 py-2 hover:bg-stone-50 sm:px-5"
+              title={`${t("Kamar", "Room")} ${r.code}: ${rupiah(r.amount)}`}
+            >
+              <span className="text-sm font-semibold text-stone-700">{r.code}</span>
+              <span className="relative block h-3" aria-hidden="true">
+                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: pct(r.amount), background: CHART.income }} />
+                <span className="absolute -inset-y-1 w-px bg-stone-400" style={{ left: `${(avg / max) * 100}%` }} />
+              </span>
+              <span className={"text-right text-sm tabular-nums " + (r.amount ? "text-stone-900" : "text-stone-500")}>
+                {r.amount ? rupiah(r.amount) : t("belum ada", "none yet")}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {rows.some((r) => r.offList) && (
+        <p className="px-4 pb-3 pt-1 text-xs text-stone-500 sm:px-5">
+          {t("Tidak dihitung (tidak disewakan): ", "Not counted (not for rent): ")}
+          {rows.filter((r) => r.offList).map((r) => r.code).join(", ")}
+        </p>
+      )}
+    </div>
+  );
+}

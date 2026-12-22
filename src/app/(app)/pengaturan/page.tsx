@@ -20,7 +20,19 @@ import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 export const generateMetadata = () => titled("Pengaturan", "Settings");
 
 // Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
-export default async function SettingsPage() {
+const TABS = ["harga", "kos", "tim", "email"] as const;
+type Tab = (typeof TABS)[number];
+// Settings sections (settings-form ids) shown on each tab.
+const SHOW: Record<Tab, string[]> = {
+  harga: ["s-rent", "s-fees", "s-bank"],
+  kos: [],
+  tim: ["s-commission", "s-ac"],
+  email: ["s-email"],
+};
+
+export default async function SettingsPage({ searchParams }: PageProps<"/pengaturan">) {
+  const raw = (await searchParams).tab;
+  const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "harga";
   if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
   const [user, { t, lang }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
@@ -67,11 +79,33 @@ export default async function SettingsPage() {
         title={t("Pengaturan", "Settings")}
         subtitle={
           canEdit
-            ? t("Harga, rekening transfer dan email peringatan.", "Prices, the transfer account and alert emails.")
+            ? t("Pilih bagian yang mau diubah.", "Pick the part you want to change.")
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       />
-      {canEdit && kos && (
+      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {(
+          [
+            ["harga", t("Harga & tagihan", "Prices & bills")],
+            ["kos", t("Kos & dokumen", "Kos & documents")],
+            ["tim", t("Penjaga & servis", "Caretaker & service")],
+            ["email", t("Email", "Email")],
+          ] as [Tab, string][]
+        ).map(([k, label]) => (
+          <Link
+            key={k}
+            href={k === "harga" ? "/pengaturan" : `/pengaturan?tab=${k}`}
+            aria-current={tab === k ? "page" : undefined}
+            className={
+              "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold ring-1 " +
+              (tab === k ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-200 hover:ring-stone-300")
+            }
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {tab === "kos" && canEdit && kos && (
         <section className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
           <KosCard data={kos} lang={lang} today={todayJakarta()} />
           <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
@@ -88,12 +122,13 @@ export default async function SettingsPage() {
           </div>
         </section>
       )}
-      {docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
-      {canEdit && <PrepayRulesForm rules={prepayRules} />}
-      {lateFee && <LateFeeForm rule={lateFee} />}
-      <SettingsForm
+      {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
+      {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
+      {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
+      {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
-        extra={canEdit ? <EmailStatus /> : null}
+        show={SHOW[tab]}
+        extra={canEdit && tab === "email" ? <EmailStatus /> : null}
         values={{
           propertyName: data?.property_name ?? "",
           acMonths: data?.ac_service_months ?? 6,
@@ -115,7 +150,7 @@ export default async function SettingsPage() {
           caretakerPay: payBill?.default_amount ?? null,
           caretakerPayDay: payBill?.due_day ?? null,
         }}
-      />
+      />}
     </div>
   );
 }

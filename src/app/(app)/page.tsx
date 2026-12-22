@@ -1,7 +1,7 @@
 import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
-import { BedDouble, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { BedDouble, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, BarChart3 } from "lucide-react";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
@@ -361,7 +361,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const chat: Shortcut | null = kos?.caretaker_phone
     ? { href: `https://wa.me/${kos.caretaker_phone}`, label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("WhatsApp penjaga kos", "Caretaker on WhatsApp"), icon: MessageCircle, external: true }
     : owner
-      ? { href: "/pengaturan#s-commission", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Isi nomor WhatsApp-nya dulu", "Add their WhatsApp number first"), icon: MessageCircle }
+      ? { href: "/pengaturan?tab=tim#s-commission", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Isi nomor WhatsApp-nya dulu", "Add their WhatsApp number first"), icon: MessageCircle }
       : null;
   const rent: Shortcut = { href: "/pembayaran", label: t("Tagih sewa", "Collect rent"), note: t("Tandai lunas, kirim pengingat", "Mark paid, send reminders"), icon: Wallet };
   const tenant: Shortcut = { href: "/kamar", label: t("Tambah penghuni", "Add a tenant"), note: t("Pilih kamar kosong", "Pick an empty room"), icon: UserPlus };
@@ -369,10 +369,12 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const repairs: Shortcut = { href: "/fasilitas#issues", label: t("Barang rusak", "Repairs"), note: t("Catat dan pantau perbaikan", "Log and track repairs"), icon: Wrench };
   const bills: Shortcut = { href: "/bill", label: t("Bayar bill gedung", "Pay building bills"), note: t("Listrik, internet, air", "Power, internet, water"), icon: ReceiptText };
   const rooms: Shortcut = { href: "/kamar", label: t("Lihat kamar", "See rooms"), note: t("Denah dan penghuni", "Map and tenants"), icon: BedDouble };
+  const report: Shortcut = { href: "/laporan#detail", label: t("Laporan bulan ini", "This month's report"), note: t("Salin ringkasan untuk grup", "Copy the summary for the group"), icon: BarChart3 };
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
-  // At most six, most used first. Owners: money and tenants lead; AC service
-  // (every few months) is reached through Fasilitas. Staff never see money.
-  const links = (owner ? [rent, tenant, token, chat, repairs, bills, ac] : [token, repairs, rooms, chat, ac, tenant])
+  // At most six, most used first. Owners: money leads; adding a tenant (a few
+  // times a year) is reached through Kamar, AC service through Fasilitas.
+  // Staff never see money.
+  const links = (owner ? [rent, report, token, chat, repairs, bills, ac] : [token, repairs, rooms, chat, ac, tenant])
     .filter((l): l is Shortcut => l != null)
     .slice(0, 6);
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";

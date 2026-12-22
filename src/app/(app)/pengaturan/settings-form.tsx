@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/lang-provider";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { rupiahText } from "@/lib/money-client";
@@ -31,12 +31,20 @@ export type SettingsValues = {
 
 const initialState: SettingsState = { ok: false, error: null };
 
-export function SettingsForm({ values, canEdit, extra }: { values: SettingsValues; canEdit: boolean; extra?: ReactNode }) {
+// Which sections this tab shows. The others stay in the form (hidden), so
+// saving one tab never blanks the fields of another.
+const ShowCtx = createContext<string[] | null>(null);
+
+export function SettingsForm({ values, canEdit, extra, show }: { values: SettingsValues; canEdit: boolean; extra?: ReactNode; show?: string[] }) {
   if (!canEdit) return <ReadOnly values={values} />;
-  return <EditForm values={values} extra={extra} />;
+  return (
+    <ShowCtx.Provider value={show ?? null}>
+      <EditForm values={values} extra={extra} show={show} />
+    </ShowCtx.Provider>
+  );
 }
 
-function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode }) {
+function EditForm({ values, extra, show }: { values: SettingsValues; extra?: ReactNode; show?: string[] }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
   const [changed, setChanged] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -97,7 +105,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
           ["s-bank", t("Rekening", "Bank"), "bank"],
           ["s-ac", t("Servis AC", "AC"), "ac"],
           ["s-email", "Email", "email"],
-        ].map(([href, label, icon]) => (
+        ].filter(([href]) => !show || show.includes(href)).map(([href, label, icon]) => (
           <a
             key={href}
             href={`#${href}`}
@@ -342,8 +350,9 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
 }
 
 function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?: IconName; title: string; hint?: string; wide?: boolean; children: ReactNode }) {
+  const show = useContext(ShowCtx);
   return (
-    <section id={id} className={"scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5" + (wide ? " lg:col-span-2" : "")}>
+    <section id={id} hidden={Boolean(show && id && !show.includes(id))} className={"scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5" + (wide ? " lg:col-span-2" : "")}>
       <div>
         <div className="flex items-center gap-2.5">
           {icon && (

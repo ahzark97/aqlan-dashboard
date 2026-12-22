@@ -60,7 +60,7 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
 }
 
 // Repair / replacement / purchase with cost.
-// Used only for the AC now: "service" = an AC service (recorded as a repair).
+// Every item, owner only. On an AC, "service" = an AC service (recorded as a repair).
 export function EventForm({ code, itemId, today, service = false }: { code: string; itemId: string; today: string; service?: boolean }) {
   const [state, action, pending] = useActionState(recordEvent.bind(null, code, itemId), initial);
   const [open, setOpen] = useState(false);

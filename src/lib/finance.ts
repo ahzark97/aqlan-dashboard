@@ -260,3 +260,23 @@ export async function depositMoves(supabase: SupabaseClient, from: string, to: s
   }
   return moves.sort((a, b) => a.date.localeCompare(b.date) || a.room.localeCompare(b.room));
 }
+
+// Money in per room between dates (inclusive): rent and other fees paid,
+// counted on the transfer date. Deposits are tenants' money and amounts
+// taken from a deposit were counted when it was paid, so both are left out.
+export async function roomIncome(supabase: SupabaseClient, from: string, to: string): Promise<Map<string, number>> {
+  const { data } = await supabase
+    .from("payments")
+    .select("amount, invoice:invoices!inner(kind, tenancy:tenancies!inner(room:rooms!inner(code)))")
+    .is("voided_at", null)
+    .neq("method", "deposit")
+    .neq("invoice.kind", "deposit")
+    .gte("paid_on", from)
+    .lte("paid_on", to);
+  const sums = new Map<string, number>();
+  for (const p of (data ?? []) as unknown as { amount: number; invoice: { tenancy: { room: { code: string } } } }[]) {
+    const code = p.invoice.tenancy.room.code;
+    sums.set(code, (sums.get(code) ?? 0) + p.amount);
+  }
+  return sums;
+}

@@ -339,8 +339,8 @@ export default async function RoomFacilitiesPage({
                       />
                     )}
                     <div className="mt-auto space-y-3">
-                      {i.type.name === AC_NAME && isOwner && (
-                        <EventForm code={code} itemId={i.id} today={today} service />
+                      {isOwner && (
+                        <EventForm code={code} itemId={i.id} today={today} service={i.type.name === AC_NAME} />
                       )}
                       {history.length > 0 && (
                         <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
