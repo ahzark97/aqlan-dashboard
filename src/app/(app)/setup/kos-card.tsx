@@ -36,8 +36,7 @@ function Icon({ children, className }: { children: ReactNode; className: string 
 }
 
 // The kos's profile as a little card, as designed in Figma ("Kartu kos").
-// It is a physical-looking card, so it keeps its light paper colours in both
-// light and dark mode.
+// It follows the theme: paper-white in light mode, dark in dark mode.
 export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; today: string }) {
   const t = useT();
   const hasName = data.name.trim().length > 0;
@@ -69,34 +68,34 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
 
   const row = (icon: ReactNode, main: string, sub: string | null, filled: boolean) => (
     <div className="flex items-start gap-3">
-      <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] " + (filled ? "bg-[#f3e6cc] text-[#b88a3a]" : "bg-[#f6f0e5] text-[#8a7f72]")}>
+      <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] " + (filled ? "bg-gold-50 text-gold-700" : "bg-stone-50 text-stone-500")}>
         <Icon className="h-[18px] w-[18px]">{icon}</Icon>
       </span>
       <div className="min-w-0 pt-1">
-        <p className={"text-sm leading-snug " + (filled ? "font-medium text-[#1c1917]" : "text-[#8a7f72]")}>{main}</p>
-        {sub && <p className="mt-0.5 text-xs text-[#6b6257]">{sub}</p>}
+        <p className={"text-sm leading-snug " + (filled ? "font-medium text-stone-900" : "text-stone-500")}>{main}</p>
+        {sub && <p className="mt-0.5 text-xs text-stone-600">{sub}</p>}
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-[18px] rounded-[28px] bg-[#fffdf8] p-5 text-[#1c1917] shadow-[0_12px_32px_-8px_rgba(11,62,66,0.18)] ring-1 ring-[#e8dfd0]">
+    <div className="space-y-[18px] rounded-[28px] bg-white p-5 text-stone-900 shadow-[0_12px_32px_-8px_rgba(11,62,66,0.18)] ring-1 ring-stone-200">
       <div className="flex items-center gap-3.5">
         {data.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- a signed or local preview URL
-          <img src={data.logoUrl} alt="" className="h-[60px] w-[60px] shrink-0 rounded-[18px] object-cover ring-1 ring-[#e8dfd0]" />
+          <img src={data.logoUrl} alt="" className="h-[60px] w-[60px] shrink-0 rounded-[18px] object-cover ring-1 ring-stone-200" />
         ) : hasName ? (
-          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#0e4b50] font-display text-[22px] font-extrabold text-[#f6f0e5]">
+          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] bg-brand font-display text-[22px] font-extrabold text-cream">
             {initials}
           </span>
         ) : (
-          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] border border-dashed border-[#b4aa9c] bg-[#f6f0e5] text-[#8a7f72]">
+          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] border border-dashed border-stone-300 bg-stone-50 text-stone-500">
             <Icon className="h-[26px] w-[26px]">{HOUSE}</Icon>
           </span>
         )}
         <div className="min-w-0">
-          <p className={"break-words font-display text-xl font-extrabold leading-tight " + (hasName ? "text-[#0e4b50]" : "text-[#8a7f72]")}>{name}</p>
-          <p className="mt-0.5 text-[13px] font-medium text-[#6b6257]">{meta}</p>
+          <p className={"break-words font-display text-xl font-extrabold leading-tight " + (hasName ? "text-cat-online-ink" : "text-stone-500")}>{name}</p>
+          <p className="mt-0.5 text-[13px] font-medium text-stone-600">{meta}</p>
         </div>
       </div>
 
@@ -109,20 +108,20 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
             </li>
           ))
         ) : (
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-[#f6f0e5] px-3 py-1.5 text-[13px] font-semibold text-[#8a7f72]">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-stone-50 px-3 py-1.5 text-[13px] font-semibold text-stone-500">
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
             {t("Pilih siapa yang boleh menyewa", "Pick who can rent")}
           </li>
         )}
       </ul>
 
-      <div className="h-px bg-[#e8dfd0]" />
+      <div className="h-px bg-stone-200" />
 
       {row(PIN, addr1?.trim() || t("Alamat muncul di sini", "The address shows here"), addrRest.join(",").trim() || null, Boolean(addr1?.trim()))}
       {row(CAL, since?.[0] ?? t("Tanggal buka (opsional)", "Opening date (optional)"), since?.[1] ?? null, Boolean(since))}
 
       {data.coords && bbox ? (
-        <div className="relative overflow-hidden rounded-[18px] ring-1 ring-[#e8dfd0]">
+        <div className="relative overflow-hidden rounded-[18px] ring-1 ring-stone-200">
           <iframe
             title={t("Peta lokasi kos", "Kos location map")}
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${data.coords.lat},${data.coords.lng}`}
@@ -139,7 +138,7 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           </a>
         </div>
       ) : (
-        <div className="flex h-[150px] items-center justify-center rounded-[18px] border border-dashed border-[#b4aa9c] bg-[#f6f0e5] text-[13px] font-medium text-[#8a7f72]">
+        <div className="flex h-[150px] items-center justify-center rounded-[18px] border border-dashed border-stone-300 bg-stone-50 text-[13px] font-medium text-stone-500">
           {t("Titik peta muncul di sini", "The map pin shows here")}
         </div>
       )}

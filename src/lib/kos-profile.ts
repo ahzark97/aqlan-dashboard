@@ -14,10 +14,10 @@ export type KosCardData = {
 // Tenant-type chips: soft background, strong text, a dot of the same colour.
 // Kept here (not in the client card) so server components can use it too.
 export const TYPE_STYLE: Record<string, string> = {
-  putri: "bg-[#fbe4ec] text-[#9d2b5a]",
-  putra: "bg-[#e3eef7] text-[#1f5b8c]",
-  campur: "bg-[#efe7fb] text-[#5b3a9c]",
-  pasutri: "bg-[#e4f3ea] text-[#1f6b45]",
+  putri: "bg-cat-pay text-cat-pay-ink",
+  putra: "bg-cat-water text-cat-water-ink",
+  campur: "bg-cat-net text-cat-net-ink",
+  pasutri: "bg-cat-online text-cat-online-ink",
 };
 
 export function typeLabel(type: string, t: (id: string, en: string) => string): string {
