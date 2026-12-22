@@ -535,6 +535,7 @@ async function TenantServicesBlock({ code, tenancyId, today, minDate, owner }: {
         unit: j.service.unit_label ?? "",
         amount: owner ? Number(j.amount) : null,
       }))}
+      owner={owner}
     />
   );
 }

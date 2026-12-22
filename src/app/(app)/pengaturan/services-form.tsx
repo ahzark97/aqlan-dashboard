@@ -1,17 +1,19 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Droplets, Wrench } from "lucide-react";
+import { Eye, EyeOff, Pencil, Plus, Wrench, HandPlatter } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { ServiceIcon } from "@/components/service-look";
 import { rupiahText } from "@/lib/money-client";
 import { TENANT_PRESETS, UPKEEP_PRESETS, type Service, type ServiceKind } from "@/lib/services";
-import { saveService, setServiceActive, type ServiceState } from "../services-actions";
+import { deleteService, saveService, setServiceActive, type ServiceState } from "../services-actions";
 
-const quiet = "min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100";
+const quiet = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100";
 
 // Pengaturan → Penjaga & servis: the owner's own list of services. Building
-// upkeep (vendor, repeat) and tenant services (price per unit).
+// upkeep (vendor, usual price) and tenant services (price per unit).
 export function ServicesForm({ services }: { services: Service[] }) {
   const t = useT();
   return (
@@ -19,13 +21,13 @@ export function ServicesForm({ services }: { services: Service[] }) {
       <Group
         kind="upkeep"
         title={t("Servis gedung", "Building upkeep")}
-        hint={t("Kuras toren, pest control, tukang listrik… Biayanya masuk ke pengeluaran.", "Tank cleaning, pest control, electricians… Costs go into expenses.")}
+        hint={t("Kuras toren, pest control, tukang listrik… Biayanya jadi pengeluaran, jadi mengurangi laba.", "Tank cleaning, pest control, electricians… Costs are expenses, so they lower profit.")}
         services={services.filter((s) => s.kind === "upkeep")}
       />
       <Group
         kind="tenant"
         title={t("Layanan untuk penghuni", "Services for tenants")}
-        hint={t("Galon, gas, laundry… Ditagihkan ke penghuni lewat Kozin.", "Gallons, gas, laundry… Billed to the tenant through Kozin.")}
+        hint={t("Galon, gas, laundry… Ditagihkan ke penghuni, jadi pemasukan saat dibayar.", "Gallons, gas, laundry… Billed to the tenant, so it's income once paid.")}
         services={services.filter((s) => s.kind === "tenant")}
       />
     </div>
@@ -36,40 +38,39 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
   const t = useT();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const Icon = kind === "upkeep" ? Wrench : Droplets;
+  const HeadIcon = kind === "upkeep" ? Wrench : HandPlatter;
   return (
-    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <span className={"inline-flex h-8 w-8 items-center justify-center rounded-lg " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
-            <Icon className="h-4 w-4" aria-hidden="true" />
-          </span>
+    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+      <div className="flex items-start gap-3">
+        <span className={"inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
+          <HeadIcon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
           <h2 className="text-base">{title}</h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-600">{hint}</p>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{hint}</p>
       </div>
 
-      {services.length === 0 && !adding && <p className="text-sm text-stone-600">{t("Belum ada.", "None yet.")}</p>}
+      {services.length === 0 && !adding && (
+        <p className="rounded-xl border border-dashed border-stone-300 px-4 py-5 text-center text-sm text-stone-600">
+          {t("Belum ada. Tambah yang pertama di bawah.", "None yet. Add the first one below.")}
+        </p>
+      )}
       <ul className="space-y-2">
-        {services.map((s) =>
-          editing === s.id ? (
-            <li key={s.id}>
-              <ServiceEditor kind={kind} service={s} onDone={() => setEditing(null)} />
-            </li>
-          ) : (
-            <li key={s.id}>
-              <Row service={s} onEdit={() => setEditing(s.id)} />
-            </li>
-          ),
-        )}
+        {services.map((s) => (
+          <li key={s.id}>
+            {editing === s.id ? <ServiceEditor kind={kind} service={s} onDone={() => setEditing(null)} /> : <Row service={s} onEdit={() => setEditing(s.id)} />}
+          </li>
+        ))}
       </ul>
 
       {adding ? (
         <ServiceEditor kind={kind} onDone={() => setAdding(false)} />
       ) : (
         <button type="button" onClick={() => setAdding(true)}
-          className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
-          + {kind === "upkeep" ? t("Tambah servis", "Add a service") : t("Tambah layanan", "Add a service")}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {kind === "upkeep" ? t("Tambah servis", "Add a service") : t("Tambah layanan", "Add a service")}
         </button>
       )}
     </section>
@@ -79,25 +80,33 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
 function Row({ service: s, onEdit }: { service: Service; onEdit: () => void }) {
   const t = useT();
   const [pending, start] = useTransition();
-  const detail =
+  const price =
     s.kind === "tenant"
       ? `${rupiahText(s.unit_price ?? 0)} / ${s.unit_label}`
-      : [s.repeat_months ? t(`tiap ${s.repeat_months} bulan`, `every ${s.repeat_months} months`) : t("kalau perlu", "when needed"), s.vendor_name]
-          .filter(Boolean)
-          .join(" · ");
+      : s.unit_price
+        ? t(`biasanya ${rupiahText(s.unit_price)}`, `usually ${rupiahText(s.unit_price)}`)
+        : null;
   return (
-    <div className={"flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 ring-1 ring-stone-200 " + (s.active ? "bg-stone-50" : "bg-white opacity-60")}>
-      <span className="min-w-0">
-        <span className="block text-sm font-semibold text-stone-900">
-          {s.name} {!s.active && <span className="font-normal text-stone-500">({t("disembunyikan", "hidden")})</span>}
+    <div className={"flex flex-wrap items-center gap-3 rounded-2xl p-2.5 ring-1 ring-stone-200 " + (s.active ? "bg-stone-50" : "bg-white opacity-60")}>
+      <ServiceIcon name={s.name} kind={s.kind} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-stone-900">
+          {s.name} {!s.active && <span className="text-xs font-normal text-stone-500">({t("disembunyikan", "hidden")})</span>}
         </span>
-        <span className="block text-xs text-stone-600">{detail}</span>
+        <span className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
+          {price && <span className="rounded-full bg-white px-2 py-0.5 font-semibold tabular-nums text-stone-800 ring-1 ring-stone-200">{price}</span>}
+          {s.vendor_name && <span className="rounded-full bg-white px-2 py-0.5 text-stone-600 ring-1 ring-stone-200">{s.vendor_name}</span>}
+        </span>
       </span>
-      <span className="flex gap-1">
-        <button type="button" onClick={onEdit} className={quiet}>{t("Ubah", "Edit")}</button>
-        <button type="button" disabled={pending} onClick={() => start(() => setServiceActive(s.id, !s.active))} className={quiet}>
-          {s.active ? t("Sembunyikan", "Hide") : t("Tampilkan", "Show")}
+      <span className="flex items-center">
+        <button type="button" onClick={onEdit} className={quiet} aria-label={t(`Ubah ${s.name}`, `Edit ${s.name}`)}>
+          <Pencil className="h-4 w-4" aria-hidden="true" />
         </button>
+        <button type="button" disabled={pending} onClick={() => start(() => setServiceActive(s.id, !s.active))} className={quiet}
+          aria-label={s.active ? t(`Sembunyikan ${s.name}`, `Hide ${s.name}`) : t(`Tampilkan ${s.name}`, `Show ${s.name}`)}>
+          {s.active ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <ConfirmDelete compact label={t(`Hapus ${s.name}`, `Delete ${s.name}`)} question={t("Hapus?", "Delete?")} onConfirm={() => deleteService(s.id)} />
       </span>
     </div>
   );
@@ -113,31 +122,42 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
   }, { error: null } as ServiceState);
   const presets = kind === "upkeep" ? UPKEEP_PRESETS : TENANT_PRESETS;
   const pick = (p: [string, string]) => (lang === "en" ? p[1] : p[0]);
-  // Picking a preset fills the name (and unit or repeat); "custom" leaves them empty.
+  // Tapping a preset fills the name (and unit); "Lainnya" leaves them empty.
   const [preset, setPreset] = useState(service ? "" : "0");
   const chosen = preset === "" || preset === "custom" ? null : presets[Number(preset)];
   const formKey = service?.id ?? `new-${preset}`;
+  const chip = (on: boolean) =>
+    "inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold ring-1 " +
+    (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-800 ring-stone-300 hover:ring-stone-400");
 
   return (
-    <form action={action} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <form action={action} className="space-y-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       <input type="hidden" name="kind" value={kind} />
       {service && <input type="hidden" name="id" value={service.id} />}
       {!service && (
-        <label className="block space-y-1.5">
-          <span className="block text-sm font-medium text-stone-700">{t("Pilih", "Choose")}</span>
-          <select value={preset} onChange={(e) => setPreset(e.target.value)} className={inputClass}>
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-stone-700">{t("Pilih", "Choose")}</legend>
+          <div className="flex flex-wrap gap-2">
             {presets.map((p, i) => (
-              <option key={i} value={String(i)}>{pick(p.name)}</option>
+              <button key={i} type="button" aria-pressed={preset === String(i)} onClick={() => setPreset(String(i))} className={chip(preset === String(i))}>
+                <ServiceIcon name={pick(p.name)} kind={kind} size="sm" />
+                {pick(p.name)}
+              </button>
             ))}
-            <option value="custom">{t("Lainnya (tulis sendiri)", "Other (type your own)")}</option>
-          </select>
-        </label>
+            <button type="button" aria-pressed={preset === "custom"} onClick={() => setPreset("custom")} className={chip(preset === "custom")}>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink" aria-hidden="true">
+                <Plus className="h-4 w-4" />
+              </span>
+              {t("Lainnya", "Other")}
+            </button>
+          </div>
+        </fieldset>
       )}
       <div key={formKey} className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5 sm:col-span-2">
           <span className="block text-sm font-medium text-stone-700">{t("Nama", "Name")}</span>
           <input id="svc_name" name="name" required maxLength={60} defaultValue={service?.name ?? (chosen ? pick(chosen.name) : "")}
-            className={inputClass} {...invalidProps(state, "svc_name")} />
+            placeholder={t("mis. Servis pompa air", "e.g. Water pump service")} className={inputClass} {...invalidProps(state, "svc_name")} />
         </label>
         {kind === "tenant" ? (
           <>
@@ -153,10 +173,9 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
           </>
         ) : (
           <label className="block space-y-1.5 sm:col-span-2">
-            <span className="block text-sm font-medium text-stone-700">{t("Ulang tiap (bulan, opsional)", "Repeat every (months, optional)")}</span>
-            <input id="svc_repeat" name="repeat_months" type="number" inputMode="numeric" min={1} max={60}
-              defaultValue={service?.repeat_months ?? chosen?.repeat ?? ""} placeholder={t("kosongkan kalau hanya saat perlu", "leave empty if only when needed")}
-              className={inputClass} {...invalidProps(state, "svc_repeat")} />
+            <span className="block text-sm font-medium text-stone-700">{t("Harga biasanya (opsional)", "Usual price (optional)")}</span>
+            <MoneyInput id="svc_price" name="unit_price" required={false} defaultValue={service?.unit_price ?? undefined}
+              placeholder={t("terisi otomatis saat dicatat", "fills in when you record it")} invalid={invalidProps(state, "svc_price")} />
           </label>
         )}
         <label className="block space-y-1.5">
@@ -171,10 +190,10 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
       </div>
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{errorFor(state, state.field ?? "") ?? state.error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+        <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
         </button>
-        <button type="button" onClick={onDone} className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+        <button type="button" onClick={onDone} className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
           {t("Batal", "Cancel")}
         </button>
       </div>

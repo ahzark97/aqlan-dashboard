@@ -39,7 +39,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     .eq("id", data.user.id)
     .maybeSingle();
   if (profile && profile.role !== chosen) {
-    await supabase.auth.signOut();
+    // Only this browser: other phones and computers stay signed in.
+    await supabase.auth.signOut({ scope: "local" });
     return {
       error:
         profile.role === "owner"
@@ -54,6 +55,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
 export async function logout() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Only this device. The default ("global") would sign the same account out
+  // on every phone and computer at once.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

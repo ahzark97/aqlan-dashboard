@@ -37,14 +37,16 @@ export async function saveService(_prev: ServiceState, formData: FormData): Prom
   const vendorPhone = phoneRaw ? normalizeWhatsapp(phoneRaw) : null;
   if (phoneRaw && !vendorPhone) return { error: t("Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", "Invalid WhatsApp number. Example: 0812 3456 7890."), field: "svc_phone" };
 
-  let repeat: number | null = null;
+  const repeat: number | null = null;
   let price: number | null = null;
   let unit: string | null = null;
   if (kind === "upkeep") {
-    const r = text(formData, "repeat_months", 3);
-    if (r) {
-      repeat = Number(r);
-      if (!Number.isInteger(repeat) || repeat < 1 || repeat > 60) return { error: t("Ulang tiap 1 sampai 60 bulan, atau kosongkan.", "Repeat every 1 to 60 months, or leave it empty."), field: "svc_repeat" };
+    // Usual price (optional): pre-fills the cost when the service is recorded.
+    const raw = text(formData, "unit_price", 20);
+    if (raw) {
+      price = parseRupiah(raw);
+      if (price == null || price < 0 || price > 100_000_000) return { error: t("Harga tidak valid.", "The price isn't valid."), field: "svc_price" };
+      if (price === 0) price = null;
     }
   } else {
     price = parseRupiah(text(formData, "unit_price", 20));
@@ -72,6 +74,30 @@ export async function setServiceActive(id: string, active: boolean): Promise<voi
   const supabase = await createClient();
   await supabase.from("services").update({ active }).eq("id", id);
   revalidatePath("/", "layout");
+}
+
+// Owner: delete a service. Its job list goes too; the bills and expenses
+// it made stay, so totals don't change.
+export async function deleteService(id: string): Promise<string | null> {
+  const { t } = await getT();
+  if (!UUID.test(id) || !(await ownerOnly())) return t("Hanya pemilik yang bisa menghapus.", "Only an owner can delete.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("services").delete().eq("id", id);
+  if (error) return t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.");
+  revalidatePath("/", "layout");
+  return null;
+}
+
+// Owner: undo a recorded job. Upkeep: its expense goes. Tenant service: its
+// bill is cancelled, unless it's already paid.
+export async function deleteServiceJob(id: string): Promise<string | null> {
+  const { t } = await getT();
+  if (!UUID.test(id) || !(await ownerOnly())) return t("Hanya pemilik yang bisa menghapus.", "Only an owner can delete.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_service_job", { p_job_id: id });
+  if (error) return friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again."));
+  revalidatePath("/", "layout");
+  return null;
 }
 
 // Owner: building upkeep was done (kuras toren, pest control, …). A cost

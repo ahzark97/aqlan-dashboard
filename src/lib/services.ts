@@ -1,5 +1,5 @@
 // Services (docs/SERVICES-SPEC.md). Presets only fill the dropdown and the
-// name; the owner always types prices, vendors and schedules themselves.
+// name; the owner always types prices, vendors and prices and vendors themselves.
 
 export type ServiceKind = "upkeep" | "tenant";
 
@@ -18,12 +18,12 @@ export type Service = {
 
 export const SERVICE_COLUMNS = "id, kind, name, vendor_name, vendor_phone, repeat_months, unit_price, unit_label, active, sort";
 
-type Preset = { name: [string, string]; unit?: [string, string]; repeat?: number };
+type Preset = { name: [string, string]; unit?: [string, string] };
 
-// Building upkeep: money out. A suggested repeat only pre-fills the form.
+// Building upkeep: money out. The owner types the usual price themselves.
 export const UPKEEP_PRESETS: Preset[] = [
-  { name: ["Kuras toren", "Water tank cleaning"], repeat: 6 },
-  { name: ["Pest control", "Pest control"], repeat: 3 },
+  { name: ["Kuras toren", "Water tank cleaning"] },
+  { name: ["Pest control", "Pest control"] },
   { name: ["Perbaikan listrik", "Electrical repairs"] },
   { name: ["Perbaikan pipa / ledeng", "Plumbing repairs"] },
   { name: ["Cat kamar", "Room painting"] },
@@ -36,19 +36,6 @@ export const TENANT_PRESETS: Preset[] = [
   { name: ["Laundry kiloan antar-jemput", "Laundry pick-up & drop-off"], unit: ["kg", "kg"] },
   { name: ["Deep cleaning kamar", "Room deep cleaning"], unit: ["kali", "time"] },
 ];
-
-// The next date a repeating upkeep service is due, from the last time it was
-// done (or null when it has never been done or doesn't repeat).
-export function nextDue(lastDone: string | null, repeatMonths: number | null): string | null {
-  if (!lastDone || !repeatMonths) return null;
-  const d = new Date(lastDone + "T00:00:00Z");
-  const day = d.getUTCDate();
-  d.setUTCDate(1);
-  d.setUTCMonth(d.getUTCMonth() + repeatMonths);
-  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-  d.setUTCDate(Math.min(day, last));
-  return d.toISOString().slice(0, 10);
-}
 
 // "4", "4,5": quantities in Indonesian style.
 export function qtyText(q: number): string {
