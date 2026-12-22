@@ -38,7 +38,7 @@ export function Features({ t }: { t: T }) {
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <h2 className="max-w-2xl font-display text-3xl font-extrabold sm:text-4xl">
-          {t("Dibuat untuk cara kos dikelola di Indonesia.", "Made for how a kos is run in Indonesia.")}
+          {t("Satu aplikasi untuk semua jenis kos.", "One app for every kind of kos.")}
         </h2>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(([icon, title, body], i) => (
