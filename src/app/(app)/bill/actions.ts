@@ -346,10 +346,6 @@ export async function saveRecurring(
   const cycle = readCycle(formData, `rec-${id}-month`, t);
   if ("error" in cycle) return cycle;
   const active = formData.get("is_active") === "on";
-  const nameEn =
-    String(formData.get("name_en") ?? "")
-      .trim()
-      .slice(0, 60) || null;
   const accountNumber =
     String(formData.get("account_number") ?? "")
       .trim()
@@ -368,7 +364,6 @@ export async function saveRecurring(
       frequency: cycle.frequency,
       due_month: cycle.dueMonth,
       is_active: active,
-      name_en: nameEn,
       account_number: accountNumber,
       account_name: accountName,
     })
@@ -461,10 +456,6 @@ export async function addRecurring(
   const supabase = await createClient();
   const { error } = await supabase.from("recurring_bills").insert({
     name,
-    name_en:
-      String(formData.get("name_en") ?? "")
-        .trim()
-        .slice(0, 60) || null,
     account_number:
       String(formData.get("account_number") ?? "")
         .trim()

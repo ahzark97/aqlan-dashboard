@@ -121,7 +121,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner }: { tiles: Upk
             <input name="note" maxLength={120} className={inputClass} />
           </label>
           <p className="text-xs text-stone-600">
-            {t("Biaya jadi pengeluaran di Laporan Keuangan, jadi mengurangi laba. Jangan dicatat lagi di Bill Bulanan.", "The cost becomes an expense in the Financial Report, so it lowers profit. Don't record it again in Monthly Bills.")}
+            {t("Biaya jadi pengeluaran di Laporan Keuangan, jadi mengurangi laba. Jangan dicatat lagi di Bill Gedung.", "The cost becomes an expense in the Financial Report, so it lowers profit. Don't record it again in Building Bills.")}
           </p>
           {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
           <div className="flex flex-wrap gap-2">

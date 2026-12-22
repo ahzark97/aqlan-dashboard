@@ -261,7 +261,7 @@ async function MoneyPanel() {
         <Panel
           title={t("Bill gedung", "Building bills")}
           id="bills"
-          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Bill Bulanan", "Open Monthly Bills")}</Link>}
+          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Bill Gedung", "Open Building Bills")}</Link>}
         >
           {due.length === 0 ? (
             <EmptyRow>{t("Tidak ada bill gedung yang jatuh tempo dalam 7 hari.", "No building bills due in the next 7 days.")}</EmptyRow>

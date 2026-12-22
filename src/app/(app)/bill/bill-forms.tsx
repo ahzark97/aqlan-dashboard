@@ -357,9 +357,6 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor={`${id}-accname`}>
           <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
         </Field>
-        <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor={`${id}-en`}>
-          <input id={`${id}-en`} name="name_en" maxLength={60} defaultValue={bill.nameEn} className={inputClass} />
-        </Field>
         <CycleFields id={id} frequency={bill.frequency} dueMonth={bill.dueMonth} state={state} />
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
@@ -437,9 +434,6 @@ export function AddRecurring() {
         </Field>
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor="rec-new-accname">
           <input id="rec-new-accname" name="account_name" maxLength={80} className={inputClass} />
-        </Field>
-        <Field label={t("Nama dalam bahasa Inggris (opsional)", "English name (optional)")} htmlFor="rec-new-en">
-          <input id="rec-new-en" name="name_en" maxLength={60} className={inputClass} />
         </Field>
         <Field label={t("Jenis", "Type")} htmlFor="rec-new-category">
           <select id="rec-new-category" name="category" defaultValue="lainnya" className={inputClass}>

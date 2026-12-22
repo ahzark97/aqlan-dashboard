@@ -125,7 +125,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     return { ok: false, error: t("Gagal menyimpan. Coba lagi, atau periksa akses akun Anda.", "Couldn't save. Try again, or check your account's access.") };
   }
 
-  // Caretaker's pay: the monthly "gaji penjaga" bill, so Bill Bulanan stays in step.
+  // Caretaker's pay: the monthly "gaji penjaga" bill, so Bill Gedung stays in step.
   if (caretakerPay != null) {
     const { data: bill } = await supabase
       .from("recurring_bills")

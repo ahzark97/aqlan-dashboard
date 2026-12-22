@@ -1,7 +1,7 @@
 import { rupiah } from "@/lib/format";
 import type { ReactNode } from "react";
 
-// The top of Bill Bulanan: how much of the month is paid (a ring that
+// The top of Bill Gedung: how much of the month is paid (a ring that
 // fills up), the two totals, and the month as a strip with each bill's due
 // day pinned on it, listed underneath in words.
 

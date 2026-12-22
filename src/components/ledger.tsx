@@ -2,7 +2,7 @@ import { word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-// Shared look for the money pages (Dashboard, Pembayaran, Bill Bulanan).
+// Shared look for the money pages (Dashboard, Pembayaran, Bill Gedung).
 // A quiet summary card with the key figures; everything else is rows
 // inside a single panel.
 

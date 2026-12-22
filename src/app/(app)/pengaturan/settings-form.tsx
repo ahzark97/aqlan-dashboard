@@ -167,7 +167,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
         </fieldset>
         <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Penjaga kos", "Caretaker")}</legend>
-          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Bill Bulanan.", "The pay is the same bill as Caretaker's pay in Building bills.")}</p>
+          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Bill Gedung.", "The pay is the same bill as Caretaker's pay in Building bills.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama", "Name")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
             <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Didi", "e.g. Pak Didi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
