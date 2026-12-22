@@ -301,6 +301,18 @@ export function DemoScreens() {
           <div className={"[grid-area:1/1] " + (tab === "dash" ? "" : "invisible")} aria-hidden={tab !== "dash"}>
             <div className="space-y-4">
               <p className="font-display text-xl font-extrabold">Dashboard</p>
+              {/* the slim kos card from the setup guide (sample kos) */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#fffdf8] px-3 py-2.5 ring-1 ring-[#dccdb2]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0e4b50] font-display text-sm font-extrabold text-[#f6f0e5]">KM</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-sm font-extrabold text-[#0e4b50]">Kost Melati</span>
+                  <span className="block text-xs text-[#6b6257]">{t("Kos · sewa per kamar", "Boarding house · by the room")}</span>
+                </span>
+                <span className="flex gap-1.5">
+                  <span className="rounded-full bg-[#fbe4ec] px-2.5 py-1 text-xs font-semibold text-[#9d2b5a]">{t("Putri", "Women")}</span>
+                  <span className="rounded-full bg-[#e4f3ea] px-2.5 py-1 text-xs font-semibold text-[#1f6b45]">{t("Pasutri", "Couples")}</span>
+                </span>
+              </div>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   [t("Kamar terisi", "Occupied"), "6/10"],
@@ -343,6 +355,28 @@ export function DemoScreens() {
                     <li>{t("Shower kamar 2-3 dicatat perlu perbaikan.", "Room 2-3 shower logged for repair.")}</li>
                   </ul>
                 </div>
+              </div>
+              <div>
+                <p className="mb-2 text-sm font-semibold">{t("Jalan pintas", "Shortcuts")}</p>
+                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {[
+                    [t("Tagih sewa", "Collect rent"), "bg-cat-pay text-cat-pay-ink", "M3 7h18v12H3zM3 11h18M7 15h3"],
+                    [t("Tambah penghuni", "Add a tenant"), "bg-cat-online text-cat-online-ink", "M9 8a3 3 0 1 0 0 .01M3 19a6 6 0 0 1 12 0M18 8v6M15 11h6"],
+                    [t("Isi token listrik", "Top up electricity"), "bg-cat-power text-cat-power-ink", "M13 2 4 14h7l-1 8 9-12h-7l1-8Z"],
+                    [t("Chat penjaga", "Chat caretaker"), "bg-cat-net text-cat-net-ink", "M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4Z"],
+                    [t("Barang rusak", "Repairs"), "bg-cat-water text-cat-water-ink", "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"],
+                    [t("Bayar bill gedung", "Pay building bills"), "bg-cat-other text-cat-other-ink", "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2ZM9 8h6M9 12h6"],
+                  ].map(([label, tone, d]) => (
+                    <li key={label} className="flex items-center gap-2 rounded-xl p-2 ring-1 ring-stone-100">
+                      <span className={"flex h-7 w-7 shrink-0 items-center justify-center rounded-lg " + tone}>
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d={d} />
+                        </svg>
+                      </span>
+                      <span className="truncate text-xs font-semibold">{label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
