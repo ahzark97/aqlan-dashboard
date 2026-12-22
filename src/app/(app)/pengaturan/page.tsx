@@ -27,7 +27,7 @@ export default async function SettingsPage() {
   const canEdit = user.profile?.role === "owner";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title={t("Pengaturan", "Settings")}
         subtitle={
@@ -39,12 +39,15 @@ export default async function SettingsPage() {
       {canEdit && (
         <Link
           href="/setup"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200 transition-colors hover:ring-stone-400"
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3 ring-1 ring-stone-200 transition-colors hover:ring-stone-400"
         >
-          <span>
-            <span className="block font-semibold text-stone-900">{t("Data kos", "Kos details")}</span>
-            <span className="block text-sm text-stone-600">
-              {t("Kategori usaha, jenis penghuni, alamat, titik peta, tanggal buka, dan logo.", "Business category, tenant types, address, map pin, opening date and logo.")}
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-stone-900">
+              {t("Data kos", "Kos details")}
+              {data?.property_name ? <span className="font-normal text-stone-600"> · {data.property_name}</span> : null}
+            </span>
+            <span className="block text-xs text-stone-600">
+              {t("Nama, jenis penghuni, alamat, titik peta, tanggal buka, logo", "Name, tenant types, address, map pin, opening date, logo")}
             </span>
           </span>
           <span aria-hidden="true" className="text-xl text-stone-400">›</span>
@@ -52,6 +55,7 @@ export default async function SettingsPage() {
       )}
       <SettingsForm
         canEdit={canEdit}
+        extra={canEdit ? <EmailStatus /> : null}
         values={{
           propertyName: data?.property_name ?? "",
           acMonths: data?.ac_service_months ?? 6,
@@ -70,7 +74,6 @@ export default async function SettingsPage() {
           agentName: data?.agent_name ?? "",
         }}
       />
-      {canEdit && <EmailStatus />}
     </div>
   );
 }
@@ -87,10 +90,10 @@ async function EmailStatus() {
     .maybeSingle();
   const missing = emailSetupMissing();
   return (
-    <section className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+    <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
       <div>
-        <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
-        <p className="mt-1 text-sm text-stone-600">
+        <h2 className="text-base">{t("Email harian", "Daily email")}</h2>
+        <p className="mt-1 text-xs text-stone-600">
           {t("Dikirim lewat Resend setiap pagi jam 07.00 WIB.", "Sent through Resend every morning at 07:00 WIB.")}
         </p>
       </div>

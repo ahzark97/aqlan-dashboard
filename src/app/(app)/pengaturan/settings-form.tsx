@@ -27,12 +27,12 @@ export type SettingsValues = {
 
 const initialState: SettingsState = { ok: false, error: null };
 
-export function SettingsForm({ values, canEdit }: { values: SettingsValues; canEdit: boolean }) {
+export function SettingsForm({ values, canEdit, extra }: { values: SettingsValues; canEdit: boolean; extra?: ReactNode }) {
   if (!canEdit) return <ReadOnly values={values} />;
-  return <EditForm values={values} />;
+  return <EditForm values={values} extra={extra} />;
 }
 
-function EditForm({ values }: { values: SettingsValues }) {
+function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
   const [changed, setChanged] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -87,9 +87,9 @@ function EditForm({ values }: { values: SettingsValues }) {
     >
       <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {[
-          ["s-kos", t("Nama kos", "Kos name"), "kos"],
           ["s-rent", t("Sewa", "Rent"), "rent"],
           ["s-fees", t("Biaya", "Fees"), "fees"],
+          ["s-commission", t("Komisi", "Commission"), "fees"],
           ["s-bank", t("Rekening", "Bank"), "bank"],
           ["s-ac", t("Servis AC", "AC"), "ac"],
           ["s-email", "Email", "email"],
@@ -97,7 +97,7 @@ function EditForm({ values }: { values: SettingsValues }) {
           <a
             key={href}
             href={`#${href}`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300 lg:hidden"
           >
             <span className={"inline-flex h-6 w-6 items-center justify-center rounded-full " + TONE[icon as IconName]}>
               <Icon name={icon as IconName} small />
@@ -107,29 +107,19 @@ function EditForm({ values }: { values: SettingsValues }) {
         ))}
       </nav>
 
-      <Section
-        id="s-kos"
-        icon="kos"
-        title={t("Nama kos", "Kos name")}
-        hint={t(
-          "Tampil di bawah logo Kozin dan di pesan pengingat WhatsApp.",
-          "Shown under the Kozin logo and in WhatsApp reminders.",
-        )}
-      >
-        <Field label={t("Nama kos", "Kos name")} htmlFor="property_name" error={errorFor(state, "property_name")}>
-          <input id="property_name" name="property_name" required maxLength={80} defaultValue={values.propertyName}
-            className={inputClass} {...invalidProps(state, "property_name")} />
-        </Field>
-      </Section>
+      {/* The kos name is edited in the setup guide (Data kos); sent along unchanged. */}
+      <input type="hidden" name="property_name" value={values.propertyName} />
 
-      <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Harga standar untuk penghuni baru. Penghuni yang sudah tinggal tetap dengan harga yang disepakati saat masuk.", "Standard prices for new tenants. Current tenants keep the price agreed when they moved in.")}>
+      <div className="grid gap-4 lg:grid-cols-2">
+
+      <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="rate_single" label={t("Putri (single)", "Single woman")} value={values.rateSingle} state={state} />
           <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
         </div>
       </Section>
 
-      <Section id="s-fees" icon="fees" title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP dihitung sebagai bagian sewa bulan pertama dan hangus jika penghuni batal. Deposit dikembalikan saat keluar.", "The down payment counts toward the first month's rent and is kept if the tenant cancels. The deposit is returned at move-out.")}>
+      <Section id="s-fees" icon="fees" title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP masuk ke sewa bulan pertama, hangus jika batal. Deposit kembali saat keluar.", "The down payment goes toward month one and is kept on cancelling. The deposit is returned at move-out.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="booking_dp_amount" label={t("DP booking", "Booking down payment")} value={values.bookingDp} state={state} />
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
@@ -137,7 +127,7 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section id="s-commission" icon="fees" title={t("Komisi agen", "Agent commission")} hint={t("Dicatat sebagai pengeluaran pada hari setiap penghuni baru check in (pindah kamar tidak dihitung lagi). Isi Rp0 untuk mematikan. Perubahan berlaku untuk penghuni berikutnya.", "Recorded as an expense on the day each new tenant checks in (a room move doesn't count again). Enter Rp0 to turn it off. Changes apply to the next tenants.")}>
+      <Section id="s-commission" icon="fees" title={t("Komisi agen", "Agent commission")} hint={t("Dicatat sebagai pengeluaran saat penghuni baru check in. Isi Rp0 untuk mematikan.", "Recorded as an expense when a new tenant checks in. Enter Rp0 to turn it off.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
           <Field label={t("Penerima komisi", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
@@ -146,34 +136,11 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Dicantumkan di pesan pengingat dan konfirmasi WhatsApp. Hanya akun pengelola yang bisa melihatnya.", "Shown in WhatsApp reminders and confirmations. Only staff accounts can see it.")}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
-            <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder={t("mis. BCA", "e.g. BCA")}
-              className={inputClass} {...invalidProps(state, "bank_name")} />
-          </Field>
-          <Field label={t("Nomor rekening", "Account number")} htmlFor="bank_account_number" error={errorFor(state, "bank_account_number")}>
-            <input id="bank_account_number" name="bank_account_number" inputMode="numeric" autoComplete="off"
-              defaultValue={values.bankAccountNumber} className={inputClass} {...invalidProps(state, "bank_account_number")} />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label={t("Atas nama", "Account holder")} htmlFor="bank_account_holder" error={errorFor(state, "bank_account_holder")}>
-              <input id="bank_account_holder" name="bank_account_holder" defaultValue={values.bankAccountHolder}
-                className={inputClass} {...invalidProps(state, "bank_account_holder")} />
-            </Field>
-          </div>
-        </div>
-        <WhatsAppPreview {...live} />
-      </Section>
-
       <Section
         id="s-ac"
         icon="ac"
         title={t("Servis AC", "AC service")}
-        hint={t(
-          "Dipakai di Fasilitas: kapan AC perlu diservis, dan tombol WhatsApp ke teknisi.",
-          "Used in Facilities: when each AC is due for service, and the WhatsApp button to the technician.",
-        )}
+        hint={t("Untuk jadwal servis dan tombol WhatsApp teknisi di Fasilitas.", "For service dates and the technician WhatsApp button in Facilities.")}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama teknisi", "Technician's name")} htmlFor="ac_technician_name" error={errorFor(state, "ac_technician_name")}>
@@ -191,13 +158,39 @@ function EditForm({ values }: { values: SettingsValues }) {
         </div>
       </Section>
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Setiap pagi jam 07.00, daftar sewa yang telat lebih dari 3 hari dan bill gedung yang lewat jatuh tempo dikirim ke alamat ini. Tidak ada email kalau tidak ada yang telat.", "Every morning at 07:00, rent more than 3 days late and overdue building bills are sent here. No email when nothing is late.")}>
+      <Section wide id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Tampil di pesan WhatsApp ke penghuni. Hanya pengelola yang bisa melihatnya.", "Shown in WhatsApp messages to tenants. Only staff can see it.")}>
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
+            <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder={t("mis. BCA", "e.g. BCA")}
+              className={inputClass} {...invalidProps(state, "bank_name")} />
+          </Field>
+          <Field label={t("Nomor rekening", "Account number")} htmlFor="bank_account_number" error={errorFor(state, "bank_account_number")}>
+            <input id="bank_account_number" name="bank_account_number" inputMode="numeric" autoComplete="off"
+              defaultValue={values.bankAccountNumber} className={inputClass} {...invalidProps(state, "bank_account_number")} />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label={t("Atas nama", "Account holder")} htmlFor="bank_account_holder" error={errorFor(state, "bank_account_holder")}>
+              <input id="bank_account_holder" name="bank_account_holder" defaultValue={values.bankAccountHolder}
+                className={inputClass} {...invalidProps(state, "bank_account_holder")} />
+            </Field>
+          </div>
+        </div>
+        <WhatsAppPreview {...live} />
+        </div>
+      </Section>
+
+
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Tiap pagi jam 07.00 jika ada sewa telat lebih dari 3 hari atau bill lewat jatuh tempo.", "Every morning at 07:00 when rent is over 3 days late or a bill is overdue.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
         </Field>
         <p className="text-xs text-stone-600">{t("Satu alamat per baris, atau pisahkan dengan koma.", "One address per line, or separate them with commas.")}</p>
       </Section>
+      {extra}
+
+      </div>
 
       {/* Save bar: stays in view while scrolling; above the phone's bottom menu. */}
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
@@ -320,17 +313,19 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
   );
 }
 
-function Section({ id, icon, title, hint, children }: { id?: string; icon?: IconName; title: string; hint?: string; children: ReactNode }) {
+function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?: IconName; title: string; hint?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className="grid scroll-mt-6 gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr] lg:gap-8">
+    <section id={id} className={"scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5" + (wide ? " lg:col-span-2" : "")}>
       <div>
-        {icon && (
-          <span className={"mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl " + TONE[icon]}>
-            <Icon name={icon} />
-          </span>
-        )}
-        <h2 className="text-lg">{title}</h2>
-        {hint && <p className="mt-1 text-sm text-stone-600">{hint}</p>}
+        <div className="flex items-center gap-2.5">
+          {icon && (
+            <span className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + TONE[icon]}>
+              <Icon name={icon} small />
+            </span>
+          )}
+          <h2 className="text-base">{title}</h2>
+        </div>
+        {hint && <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{hint}</p>}
       </div>
       <div className="space-y-3">{children}</div>
     </section>
