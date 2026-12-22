@@ -371,10 +371,9 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const rooms: Shortcut = { href: "/kamar", label: t("Lihat kamar", "See rooms"), note: t("Denah dan penghuni", "Map and tenants"), icon: BedDouble };
   const report: Shortcut = { href: "/laporan#detail", label: t("Laporan bulan ini", "This month's report"), note: t("Salin ringkasan untuk grup", "Copy the summary for the group"), icon: BarChart3 };
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
-  // At most six, most used first. Owners: money leads; adding a tenant (a few
-  // times a year) is reached through Kamar, AC service through Fasilitas.
-  // Staff never see money.
-  const links = (owner ? [rent, report, token, chat, repairs, bills, ac] : [token, repairs, rooms, chat, ac, tenant])
+  // At most six, most used first. Owners: money leads; electricity tokens and
+  // AC service are reached through Fasilitas. Staff never see money.
+  const links = (owner ? [rent, report, tenant, chat, repairs, bills, token, ac] : [token, repairs, rooms, chat, ac, tenant])
     .filter((l): l is Shortcut => l != null)
     .slice(0, 6);
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";

@@ -134,10 +134,6 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
 
-      <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar">
-        <RoomIncomeChart rows={roomTotals} lang={lang} />
-      </Panel>
-
       <section aria-labelledby="detail" className="scroll-mt-6 space-y-6">
         <MonthHero
           cur={cur}
@@ -158,6 +154,10 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           />
         </div>
       </section>
+
+      <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar">
+        <RoomIncomeChart rows={roomTotals} lang={lang} />
+      </Panel>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Panel
