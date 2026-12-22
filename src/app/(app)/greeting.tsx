@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
   const week = new Date(today + "T00:00:00Z");
   week.setUTCDate(week.getUTCDate() + 7);
 
-  const [late, bills, fixes] = await Promise.all([
+  const [late, bills, fixes, kos] = await Promise.all([
     owner
       ? supabase.from("invoice_overview").select("id", { count: "exact", head: true }).eq("status_label", "Terlambat")
       : Promise.resolve({ count: 0 }),
@@ -30,7 +31,15 @@ export async function Greeting({ owner }: { owner: boolean }) {
           .lte("due_date", week.toISOString().slice(0, 10))
       : Promise.resolve({ count: 0 }),
     supabase.from("facility_items").select("id", { count: "exact", head: true }).neq("condition", "tersedia"),
+    owner ? supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  // Owners: a quick WhatsApp to the caretaker (staff have it in their shortcuts).
+  const caretaker = kos.data?.caretaker_name?.trim() || t("penjaga kos", "the caretaker");
+  const chat = !owner
+    ? null
+    : kos.data?.caretaker_phone
+      ? { href: `https://wa.me/${kos.data.caretaker_phone}`, label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), external: true }
+      : { href: "/pengaturan?tab=tim#s-commission", label: t(`Isi WA ${caretaker}`, `Add ${caretaker}'s WhatsApp`), external: false };
 
   const part = hour < 11 ? "pagi" : hour < 15 ? "siang" : hour < 18 ? "sore" : "malam";
   const hello: Record<string, string> = {
@@ -95,6 +104,16 @@ export async function Greeting({ owner }: { owner: boolean }) {
             ))}
           </ul>
         </>
+      )}
+      {chat && (
+        <a
+          href={chat.href}
+          {...(chat.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="relative mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-cream/15 px-4 text-sm font-semibold text-cream ring-1 ring-cream/40 backdrop-blur-sm hover:bg-cream/25"
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          {chat.label}
+        </a>
       )}
     </section>
   );
