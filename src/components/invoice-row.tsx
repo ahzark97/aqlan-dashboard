@@ -37,6 +37,11 @@ export function InvoiceRowItem({
             </p>
             <StatusText label={inv.status_label} daysLate={inv.days_late} lang={lang} />
           </div>
+          {inv.discount_amount > 0 && inv.base_amount && (
+            <p className="text-xs text-emerald-800">
+              {inv.discount_label ?? t("Potongan", "Discount")} −{rupiah(inv.discount_amount)} {t("dari", "off")} {rupiah(inv.base_amount)}
+            </p>
+          )}
           {inv.paid_amount > 0 && <p className="text-xs text-stone-500">
               {t("Sudah dibayar", "Paid")} {rupiah(inv.paid_amount)} {t("dari", "of")} {rupiah(inv.amount)}
             </p>}

@@ -139,6 +139,11 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             { label: tr("Sisa", "Left"), value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
           ]}
         />
+        {inv.discount_amount > 0 && inv.base_amount && (
+          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 ring-1 ring-emerald-200">
+            {tr("Sewa", "Rent")} {rupiah(inv.base_amount)} · {inv.discount_label ?? tr("Potongan", "Discount")} −{rupiah(inv.discount_amount)}
+          </p>
+        )}
         {open && (
           <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
             <WhatsAppIcon />

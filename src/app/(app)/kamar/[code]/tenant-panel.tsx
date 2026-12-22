@@ -11,6 +11,7 @@ import { formatWhatsapp } from "@/lib/phone";
 import { listRooms, type RoomRow } from "@/lib/rooms";
 import { TenancyActions } from "./tenancy-panel-actions";
 import { DocumentManager } from "./document-manager";
+import { RentDiscounts } from "./rent-discounts";
 import {
   INVOICE_COLUMNS,
   STATUS_CHIP,
@@ -242,6 +243,8 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         <OpenBills rows={(openBills ?? []).map(toInvoice)} lang={lang} />
       )}
 
+      {owner && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
+
       {tenancy.status === "active" && (
         <GuestStays
           code={room.code}
@@ -282,6 +285,62 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
       />
     </Shell>
   );
+}
+
+// "2026-01-31" + 1 month = "2026-02-28", like Postgres date + interval.
+function addMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  first.setUTCDate(Math.min(d, last));
+  return first.toISOString().slice(0, 10);
+}
+
+// Owner only: rent discounts on this tenancy (migration 0028).
+async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenancy; lang: Lang }) {
+  const tr = makeT(lang);
+  const supabase = await createClient();
+  const [{ data: rows }, { data: bills }] = await Promise.all([
+    supabase
+      .from("rent_discounts")
+      .select("id, name, kind, value, from_period, to_period")
+      .eq("tenancy_id", tenancy.id)
+      .order("from_period"),
+    supabase
+      .from("invoice_overview")
+      .select("period_index, status, paid_amount")
+      .eq("tenancy_id", tenancy.id)
+      .eq("kind", "rent"),
+  ]);
+  const anchor = tenancy.billing_start ?? tenancy.start_date;
+  const due = (n: number) => formatDate(addMonths(anchor, n - 1), lang);
+  // Months already (partly) paid can't get a discount any more.
+  const paidUpTo = Math.max(
+    0,
+    ...(bills ?? [])
+      .filter((b) => b.status === "paid" || b.status === "partial" || Number(b.paid_amount) > 0)
+      .map((b) => Number(b.period_index)),
+  );
+  const periods = Array.from({ length: 13 }, (_, i) => paidUpTo + 1 + i).map((n) => ({
+    n,
+    label: tr(`Jatuh tempo ${due(n)}`, `Due ${due(n)}`),
+  }));
+  const items = (rows ?? []).map((d) => {
+    const v = Number(d.value);
+    const summary =
+      d.kind === "percent"
+        ? tr(`Diskon ${v}%`, `${v}% off`)
+        : d.kind === "amount"
+          ? tr(`Potongan ${rupiah(v)}/bulan`, `${rupiah(v)} off per month`)
+          : tr(`Harga promo ${rupiah(v)}/bulan`, `Promo price ${rupiah(v)} per month`);
+    const count = d.to_period - d.from_period + 1;
+    const months =
+      count === 1
+        ? tr(`tagihan ${due(d.from_period)}`, `bill due ${due(d.from_period)}`)
+        : tr(`${count} bulan, ${due(d.from_period)} – ${due(d.to_period)}`, `${count} months, ${due(d.from_period)} – ${due(d.to_period)}`);
+    return { id: d.id as string, name: d.name as string, summary, months };
+  });
+  return <RentDiscounts code={code} tenancyId={tenancy.id} items={items} periods={periods} />;
 }
 
 // Owner only: the ID documents, with short-lived links and add/replace.

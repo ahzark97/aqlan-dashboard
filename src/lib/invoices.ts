@@ -21,10 +21,14 @@ export type InvoiceRow = {
   room_code: string;
   tenant_name: string;
   whatsapp: string;
+  // Rent discount on this bill (migration 0028); 0 / null when none.
+  base_amount: number | null;
+  discount_amount: number;
+  discount_label: string | null;
 };
 
 export const INVOICE_COLUMNS =
-  "id, kind, period_index, period_start, period_end, description, amount, due_date, status, status_label, paid_amount, remaining, days_late, needs_alert, tenancy_id, room_code, tenant_name, whatsapp";
+  "id, kind, period_index, period_start, period_end, description, amount, due_date, status, status_label, paid_amount, remaining, days_late, needs_alert, tenancy_id, room_code, tenant_name, whatsapp, base_amount, discount_amount, discount_label";
 
 // Supabase returns bigint columns as strings; make the money fields numbers.
 export function toInvoice(row: Record<string, unknown>): InvoiceRow {
@@ -34,6 +38,9 @@ export function toInvoice(row: Record<string, unknown>): InvoiceRow {
     paid_amount: Number(row.paid_amount),
     remaining: Number(row.remaining),
     days_late: Number(row.days_late),
+    base_amount: row.base_amount == null ? null : Number(row.base_amount),
+    discount_amount: Number(row.discount_amount ?? 0),
+    discount_label: (row.discount_label as string | null) ?? null,
   };
 }
 
@@ -76,7 +83,10 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
     bank.name && bank.number
       ? ` Mohon transfer ke ${bank.name} ${bank.number}${bank.holder ? ` a.n. ${bank.holder}` : ""} dan kirim bukti transfernya ya.`
       : " Mohon kirim bukti transfernya ya.";
-  return `Halo Kak ${firstName}, ini pengingat ${what} di ${bank.kos || "kos"} sebesar ${rupiah(inv.remaining)}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
+  const promo = inv.discount_amount > 0 && inv.base_amount
+    ? ` (sewa ${rupiah(inv.base_amount)}, ${inv.discount_label ?? "potongan"} -${rupiah(inv.discount_amount)})`
+    : "";
+  return `Halo Kak ${firstName}, ini pengingat ${what} di ${bank.kos || "kos"} sebesar ${rupiah(inv.remaining)}${promo}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
 }
 
 // Confirmation for the family WhatsApp group (spec §5).
@@ -85,6 +95,9 @@ export function receiptText(inv: InvoiceRow, payment: { amount: number; paid_on:
     inv.remaining <= 0 ? "✅ Pembayaran diterima" : "✅ Pembayaran sebagian diterima",
     `Kamar ${inv.room_code} · ${inv.tenant_name}`,
     invoiceTitle(inv),
+    ...(inv.discount_amount > 0 && inv.base_amount
+      ? [`Sewa ${rupiah(inv.base_amount)} · ${inv.discount_label ?? "Potongan"} -${rupiah(inv.discount_amount)}`]
+      : []),
     `${rupiah(payment.amount)} via transfer, tgl ${formatDate(payment.paid_on)}`,
     inv.remaining <= 0
       ? `Status: LUNAS${nextDue ? ` · Jatuh tempo berikutnya: ${formatDate(nextDue)}` : ""}`

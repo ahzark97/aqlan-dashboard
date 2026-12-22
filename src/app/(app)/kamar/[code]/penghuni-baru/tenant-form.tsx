@@ -164,7 +164,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <Choice id="entry-new" name="entry" value="new" checked={entry === "new"} onChange={() => setEntry("new")} required
               label={t("Penghuni baru", "New tenant")}
               hint={t("Baru masuk atau baru memesan. Sewa bulan pertama dan deposit menjadi tagihan.", "Just moving in or booking. First month's rent and the deposit become bills.")} />
-            <Choice name="entry" value="existing" checked={entry === "existing"} onChange={() => setEntry("existing")} required
+            <Choice name="entry" value="existing" checked={entry === "existing"} onChange={() => { setEntry("existing"); setHasIntro(false); }} required
               label={t("Sudah tinggal sebelum aplikasi dipakai", "Living here before the app was used")}
               hint={t("Sewa yang sudah jatuh tempo dan deposit dicatat lunas. Tagihan mulai dari jatuh tempo berikutnya.", "Rent already due and the deposit are recorded as paid. Bills start from the next due date.")} />
           </div>
@@ -193,21 +193,32 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
               </Field>
             </div>
 
-            <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
-              <input type="checkbox" name="has_intro" checked={hasIntro} onChange={(e) => setHasIntro(e.target.checked)}
-                className="h-5 w-5 accent-emerald-700" />
-              {t("Ada harga promo di bulan-bulan pertama", "There is a promo rate for the first months")}
-            </label>
-            {hasIntro && (
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field label={t("Harga promo per bulan", "Promo rate per month")} htmlFor="intro_rate" error={errorFor(state, "intro_rate")}>
-                  <MoneyInput id="intro_rate" name="intro_rate" invalid={invalidProps(state, "intro_rate")} />
-                </Field>
-                <Field label={t("Berlaku berapa bulan pertama", "For how many first months")} htmlFor="intro_months" error={errorFor(state, "intro_months")}>
-                  <input id="intro_months" name="intro_months" type="number" min={1} max={12} defaultValue={3} required
-                    className={inputClass} {...invalidProps(state, "intro_months")} />
-                </Field>
-              </div>
+            {entry === "existing" ? (
+              <p className="text-sm text-stone-600">
+                {t(
+                  "Harga promo bulan pertama hanya untuk penghuni baru. Untuk penghuni lama, tambahkan potongan sewa (misalnya promo Ramadan) dari halaman kamar setelah disimpan.",
+                  "First-month promo rates are for new tenants only. For existing tenants, add a rent discount (e.g. a Ramadan promo) from the room page after saving.",
+                )}
+              </p>
+            ) : (
+              <>
+              <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
+                <input type="checkbox" name="has_intro" checked={hasIntro} onChange={(e) => setHasIntro(e.target.checked)}
+                  className="h-5 w-5 accent-emerald-700" />
+                {t("Ada harga promo di bulan-bulan pertama", "There is a promo rate for the first months")}
+              </label>
+              {hasIntro && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label={t("Harga promo per bulan", "Promo rate per month")} htmlFor="intro_rate" error={errorFor(state, "intro_rate")}>
+                    <MoneyInput id="intro_rate" name="intro_rate" invalid={invalidProps(state, "intro_rate")} />
+                  </Field>
+                  <Field label={t("Berlaku berapa bulan pertama", "For how many first months")} htmlFor="intro_months" error={errorFor(state, "intro_months")}>
+                    <input id="intro_months" name="intro_months" type="number" min={1} max={12} defaultValue={3} required
+                      className={inputClass} {...invalidProps(state, "intro_months")} />
+                  </Field>
+                </div>
+              )}
+              </>
             )}
           </>
         )}

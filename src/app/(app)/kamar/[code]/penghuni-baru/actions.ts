@@ -63,7 +63,8 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const existing = entry === "existing";
   const monthlyRate = parseRupiah(formData.get("monthly_rate"));
   const deposit = parseRupiah(formData.get("deposit")) ?? 0;
-  const hasIntro = formData.get("has_intro") === "on";
+  // The first-month promo is for new tenants only (spec §3).
+  const hasIntro = !existing && formData.get("has_intro") === "on";
   const introRate = hasIntro ? parseRupiah(formData.get("intro_rate")) : null;
   const introMonths = hasIntro ? Number(formData.get("intro_months")) : 0;
 
