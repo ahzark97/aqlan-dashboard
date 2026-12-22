@@ -48,7 +48,10 @@ export function DocumentManager({
   const label = (t: string) =>
     t === "ktp_tenant" && couple ? tr("KTP istri", "Wife's KTP") : DOC_LABEL[t] ? tr(DOC_LABEL[t][0], DOC_LABEL[t][1]) : t;
   const replacing = type !== null && type !== "other" && docs.some((d) => d.type === type);
-  const missing = types.filter((t) => t !== "other" && t !== "kk" && !docs.some((d) => d.type === t));
+  // A couple's proof of marriage may be the marriage book or the KK.
+  const missing = types.filter(
+    (t) => t !== "other" && t !== "kk" && !docs.some((d) => d.type === t) && !(t === "marriage_book" && docs.some((d) => d.type === "kk")),
+  );
 
   function open(t: string) {
     setType(t);

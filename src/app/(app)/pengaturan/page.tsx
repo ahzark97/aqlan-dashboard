@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
@@ -35,6 +36,20 @@ export default async function SettingsPage() {
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       />
+      {canEdit && (
+        <Link
+          href="/setup"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200 transition-colors hover:ring-stone-400"
+        >
+          <span>
+            <span className="block font-semibold text-stone-900">{t("Data kos", "Kos details")}</span>
+            <span className="block text-sm text-stone-600">
+              {t("Kategori usaha, jenis penghuni, alamat, titik peta, tanggal buka, dan logo.", "Business category, tenant types, address, map pin, opening date and logo.")}
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-xl text-stone-400">›</span>
+        </Link>
+      )}
       <SettingsForm
         canEdit={canEdit}
         values={{

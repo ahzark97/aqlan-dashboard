@@ -316,6 +316,18 @@
   --font-display: var(--font-rh-display), var(--font-rh-text), ui-sans-serif, sans-serif;
 }
 
+/* The setup guide's kos card pops in once it is saved. */
+@keyframes kos-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @layer base {
   h1,
   h2,

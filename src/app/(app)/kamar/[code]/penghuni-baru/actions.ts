@@ -19,7 +19,7 @@ const TYPES: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-type DocType = "ktp_tenant" | "ktp_husband" | "marriage_book";
+type DocType = "ktp_tenant" | "ktp_husband" | "marriage_book" | "kk";
 
 function text(formData: FormData, name: string, max = 120): string {
   return String(formData.get(name) ?? "").trim().slice(0, max);
@@ -83,8 +83,10 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     const ktpHusband = file(formData, "ktp_husband");
     const marriageBook = file(formData, "marriage_book");
     if (!ktpHusband) return { error: t("Unggah foto KTP suami.", "Upload a photo of the husband's KTP."), field: "ktp_husband" };
-    if (!marriageBook) return { error: t("Unggah foto buku nikah.", "Upload a photo of the marriage book."), field: "marriage_book" };
-    docs.push({ type: "ktp_husband", file: ktpHusband }, { type: "marriage_book", file: marriageBook });
+    if (!marriageBook) return { error: t("Unggah foto buku nikah atau KK.", "Upload a photo of the marriage book or KK."), field: "marriage_book" };
+    // Proof of marriage: the marriage book or the family card (KK).
+    const proofType: DocType = formData.get("marriage_proof_type") === "kk" ? "kk" : "marriage_book";
+    docs.push({ type: "ktp_husband", file: ktpHusband }, { type: proofType, file: marriageBook });
   }
   for (const d of docs) {
     if (!TYPES[d.file.type]) return { error: t("Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", "The document must be a photo (JPG, PNG, WebP) or a PDF."), field: d.type };
@@ -101,8 +103,9 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   if (room.status !== "kosong") return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
   if (couple) {
     // Only a kos of type 'pasutri' takes couples (the database checks this too).
-    const { data: kos } = await supabase.from("property_settings").select("kos_type").maybeSingle();
-    if ((kos?.kos_type ?? "pasutri") !== "pasutri") {
+    const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
+    const types = (kos?.kos_types ?? []) as string[];
+    if (types.length > 0 && !types.includes("pasutri")) {
       return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Panduan setup.", "This kos doesn't take married couples. Change the kos type in the setup guide.") };
     }
   }

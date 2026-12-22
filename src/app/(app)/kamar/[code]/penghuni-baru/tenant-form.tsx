@@ -8,7 +8,7 @@ import { focusField, keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { addTenant, type TenantFormState } from "./actions";
 
-type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; kosType: "putri" | "putra" | "campur" | "pasutri" };
+type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; couplesAllowed: boolean };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book"] as const;
 
@@ -77,7 +77,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
           </Field>
         </div>
 
-        {defaults.kosType !== "pasutri" ? (
+        {!defaults.couplesAllowed ? (
           <input type="hidden" name="occupant_type" value="single" />
         ) : (
         <fieldset className="space-y-2">
@@ -107,7 +107,22 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
         <div className="grid gap-4 sm:grid-cols-3">
           <FileField name="ktp_tenant" label={couple ? t("KTP istri", "Wife's KTP") : t("KTP penghuni", "Tenant's KTP")} error={errorFor(state, "ktp_tenant")} />
           {couple && <FileField name="ktp_husband" label={t("KTP suami", "Husband's KTP")} error={errorFor(state, "ktp_husband")} />}
-          {couple && <FileField name="marriage_book" label={t("Buku nikah", "Marriage book")} error={errorFor(state, "marriage_book")} />}
+          {couple && (
+            <div className="space-y-2">
+              <fieldset>
+                <legend className="text-sm font-medium text-stone-700">{t("Bukti nikah", "Proof of marriage")}</legend>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {([["marriage_book", t("Buku nikah", "Marriage book")], ["kk", t("Kartu Keluarga (KK)", "Family card (KK)")]] as const).map(([v, l]) => (
+                    <label key={v} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 ring-1 ring-stone-200 has-checked:bg-emerald-50 has-checked:ring-2 has-checked:ring-emerald-600">
+                      <input type="radio" name="marriage_proof_type" value={v} defaultChecked={v === "marriage_book"} className="h-5 w-5 accent-emerald-700" />
+                      <span className="text-sm font-medium">{l}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <FileField name="marriage_book" label={t("Foto buku nikah atau KK", "Photo of the marriage book or KK")} error={errorFor(state, "marriage_book")} />
+            </div>
+          )}
         </div>
         <label className="flex min-h-11 items-start gap-3 rounded-xl bg-gold-50 p-3 text-sm text-stone-800 ring-1 ring-gold-200">
           <input id="docs_checked" type="checkbox" name="docs_checked" required className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
