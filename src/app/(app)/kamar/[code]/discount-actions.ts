@@ -65,3 +65,43 @@ export async function removeDiscount(code: string, discountId: string): Promise<
   revalidatePath("/", "layout");
   return { error: null, ok: t("Potongan dihapus. Tagihan yang belum dibayar kembali ke harga normal.", "Discount removed. Unpaid bills are back to the normal price.") };
 }
+
+export type PrepayQuote = { firstDue: string; lastDue: string; normal: number; discount: number; total: number };
+export type PrepayState = { error: string | null; ok?: string; quote?: PrepayQuote; months?: number };
+
+// Owner only: preview N months ahead (nothing is saved).
+export async function quotePrepay(code: string, tenancyId: string, months: number): Promise<PrepayState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mencatat bayar di muka.", "Only an owner can record prepayments.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId) || !Number.isInteger(months) || months < 2 || months > 24) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("prepay_quote", { p_tenancy_id: tenancyId, p_months: months }).single();
+  if (error || !data) return { error: await friendlyError(error?.message ?? "", t("Gagal menghitung. Coba lagi.", "Couldn't calculate. Try again.")) };
+  const q = data as { first_due: string; last_due: string; normal: number; discount: number; total: number };
+  return {
+    error: null,
+    months,
+    quote: { firstDue: q.first_due, lastDue: q.last_due, normal: Number(q.normal), discount: Number(q.discount), total: Number(q.total) },
+  };
+}
+
+// Owner only: record N months paid ahead (bills made and marked paid).
+export async function recordPrepay(code: string, tenancyId: string, _prev: PrepayState, formData: FormData): Promise<PrepayState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mencatat bayar di muka.", "Only an owner can record prepayments.") };
+  const months = Number(formData.get("months"));
+  const paidOn = String(formData.get("paid_on") ?? "");
+  const reference = String(formData.get("reference") ?? "").trim().slice(0, 80);
+  if (!CODE.test(code) || !UUID.test(tenancyId) || !Number.isInteger(months) || months < 2 || months > 24) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) return { error: t("Isi tanggal transfer.", "Enter the transfer date.") };
+  if (formData.get("no_refund") !== "on") return { error: t("Centang bahwa uang bayar di muka tidak dikembalikan.", "Tick that prepaid money is not refunded.") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("record_prepayment", {
+    p_tenancy_id: tenancyId, p_months: months, p_paid_on: paidOn, p_reference: reference || null,
+  });
+  if (error) return { error: await friendlyError(error.message, t("Gagal mencatat. Coba lagi.", "Couldn't record it. Try again.")) };
+  revalidatePath("/", "layout");
+  const total = Number(data ?? 0);
+  const rp = new Intl.NumberFormat("id-ID").format(total);
+  return { error: null, ok: t(`Tercatat: ${months} bulan lunas, total Rp${rp}.`, `Recorded: ${months} months paid, total Rp${rp}.`) };
+}

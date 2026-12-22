@@ -211,3 +211,39 @@ export async function saveDocRules(_prev: DocRulesState, formData: FormData): Pr
   revalidatePath("/", "layout");
   return { ok: t("Aturan dokumen disimpan.", "Document rules saved."), error: null };
 }
+
+export type PrepayRulesState = { ok: string | null; error: string | null };
+
+// Owner only: discounts for paying several months at once (migration 0031).
+// The form has fixed rows for 3, 6 and 12 months; an empty value means none.
+export async function savePrepayRules(_prev: PrepayRulesState, formData: FormData): Promise<PrepayRulesState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
+
+  const rows: { months: number; kind: string; value: number }[] = [];
+  for (const months of [3, 6, 12]) {
+    const kind = String(formData.get(`kind_${months}`) ?? "percent");
+    const raw = String(formData.get(`value_${months}`) ?? "").trim();
+    if (!raw) continue;
+    const value = kind === "percent" ? Number(raw.replace(",", ".")) : parseRupiah(raw);
+    if (kind === "percent" && (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 90)) {
+      return { ok: null, error: t(`Potongan ${months} bulan: persen 1–90.`, `${months}-month discount: percent 1–90.`) };
+    }
+    if (kind === "amount" && (!value || value < 1000 || value > 50_000_000)) {
+      return { ok: null, error: t(`Potongan ${months} bulan: isi rupiah yang valid.`, `${months}-month discount: enter a valid amount.`) };
+    }
+    if (kind !== "percent" && kind !== "amount") return { ok: null, error: t("Jenis potongan tidak valid.", "Invalid discount type.") };
+    rows.push({ months, kind, value: value as number });
+  }
+
+  const supabase = await createClient();
+  const { error: delError } = await supabase.from("prepay_rules").delete().in("months", [3, 6, 12]);
+  if (delError) return { ok: null, error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  if (rows.length) {
+    const { error } = await supabase.from("prepay_rules").insert(rows);
+    if (error) return { ok: null, error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  }
+  revalidatePath("/", "layout");
+  return { ok: t("Potongan bayar di muka disimpan.", "Prepay discounts saved."), error: null };
+}

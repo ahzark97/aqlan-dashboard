@@ -12,11 +12,13 @@ import { listRooms, type RoomRow } from "@/lib/rooms";
 import { TenancyActions } from "./tenancy-panel-actions";
 import { DocumentManager } from "./document-manager";
 import { RentDiscounts } from "./rent-discounts";
+import { PrepayForm } from "./prepay-form";
 import {
   INVOICE_COLUMNS,
   STATUS_CHIP,
   invoiceTitle,
   toInvoice,
+  todayJakarta,
   type InvoiceRow,
 } from "@/lib/invoices";
 
@@ -300,7 +302,7 @@ function addMonths(iso: string, months: number): string {
 async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenancy; lang: Lang }) {
   const tr = makeT(lang);
   const supabase = await createClient();
-  const [{ data: rows }, { data: bills }] = await Promise.all([
+  const [{ data: rows }, { data: bills }, { data: rules }] = await Promise.all([
     supabase
       .from("rent_discounts")
       .select("id, name, kind, value, from_period, to_period")
@@ -311,7 +313,15 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
       .select("period_index, status, paid_amount")
       .eq("tenancy_id", tenancy.id)
       .eq("kind", "rent"),
+    supabase.from("prepay_rules").select("months, kind, value").order("months"),
   ]);
+  const rulesText = (rules ?? [])
+    .map((r) =>
+      r.kind === "percent"
+        ? tr(`${r.months} bulan −${r.value}%`, `${r.months} months −${r.value}%`)
+        : tr(`${r.months} bulan −${rupiah(Number(r.value))}/bulan`, `${r.months} months −${rupiah(Number(r.value))}/month`),
+    )
+    .join(" · ");
   const anchor = tenancy.billing_start ?? tenancy.start_date;
   const due = (n: number) => formatDate(addMonths(anchor, n - 1), lang);
   // Months already (partly) paid can't get a discount any more.
@@ -340,7 +350,21 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
         : tr(`${count} bulan, ${due(d.from_period)} – ${due(d.to_period)}`, `${count} months, ${due(d.from_period)} – ${due(d.to_period)}`);
     return { id: d.id as string, name: d.name as string, summary, months };
   });
-  return <RentDiscounts code={code} tenancyId={tenancy.id} items={items} periods={periods} />;
+  return (
+    <>
+      <RentDiscounts code={code} tenancyId={tenancy.id} items={items} periods={periods} />
+      {tenancy.status === "active" && (
+        <div className="mt-3">
+          <PrepayForm
+            code={code}
+            tenancyId={tenancy.id}
+            today={todayJakarta()}
+            rules={rulesText ? tr(`Potongan bayar di muka: ${rulesText}.`, `Prepay discounts: ${rulesText}.`) : tr("Belum ada potongan bayar di muka. Atur di Pengaturan.", "No prepay discounts yet. Set them in Settings.")}
+          />
+        </div>
+      )}
+    </>
+  );
 }
 
 // Owner only: the ID documents, with short-lived links and add/replace.

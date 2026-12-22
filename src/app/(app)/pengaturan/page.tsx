@@ -14,6 +14,7 @@ import { todayJakarta } from "@/lib/invoices";
 import { KosCard } from "../setup/kos-card";
 import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
+import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
 
@@ -40,6 +41,8 @@ export default async function SettingsPage() {
 
   const canEdit = user.profile?.role === "owner";
   const docRules = canEdit ? await loadDocRules(supabase) : null;
+  const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
+  const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
   const { data: kosTypes } = await supabase.from("property_settings").select("kos_types").maybeSingle();
   const types = (kosTypes?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
@@ -72,6 +75,7 @@ export default async function SettingsPage() {
         </section>
       )}
       {docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
+      {canEdit && <PrepayRulesForm rules={prepayRules} />}
       <SettingsForm
         canEdit={canEdit}
         extra={canEdit ? <EmailStatus /> : null}
