@@ -62,18 +62,18 @@ const basicTrial = PLANS.find((p) => p.id === "basic")?.trialDays ?? 0;
 
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
-    [t("Daftar dengan email", "Sign up with your email"), t(`Buat akun pemilik dalam satu menit. Mulai dari Free, atau coba Basic gratis ${basicTrial} hari.`, `Create an owner account in a minute. Start on Free, or try Basic free for ${basicTrial} days.`)],
-    [t("Ikuti panduan setup", "Follow the setup guide"), t("Kenalkan kos Anda dulu: putri, putra, Texas (campur) atau pasutri, alamat, titik peta dan logo. Lalu tambah kamar per lantai, atur harga sewa, isi rekening, dan undang staf (Basic ke atas).", "Introduce your kos first: women, men, mixed (Texas) or couples, the address, map pin and logo. Then add rooms floor by floor, set rents, enter the bank account and invite staff (Basic and up).")],
-    [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Masukkan penghuni yang sudah tinggal, lalu kirim pengingat WhatsApp dan tandai lunas.", "Enter the tenants who already live there, then send WhatsApp reminders and mark bills as paid.")],
+    [t("Daftar", "Sign up"), t(`Buat akun dengan email. Mulai Free, atau coba Basic ${basicTrial} hari.`, `Create an account with your email. Start on Free, or try Basic for ${basicTrial} days.`)],
+    [t("Isi data kos", "Add your kos"), t("Jenis kos, kamar, harga sewa, dan rekening. Panduan menuntun tiap langkah.", "Kos type, rooms, rents and bank account. The guide walks you through it.")],
+    [t("Mulai catat", "Start recording"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark bills paid.")],
   ];
   return (
     <section className="relative overflow-hidden bg-chrome px-4 py-20 text-cream sm:px-6">
       {/* the same evening kos street as the login page, so the two feel connected */}
       <AuthBackdrop />
       <div className="relative mx-auto max-w-6xl">
-        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siapkan sendiri dalam tiga langkah.", "Set it up yourself in three steps.")}</h2>
+        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}</h2>
         <p className="mt-3 max-w-2xl text-chrome-ink/85">
-          {t("Tidak perlu konsultasi atau menunggu dibantu. Panduan setup menuntun Anda dari kamar pertama.", "No consultation and no waiting for help. The setup guide walks you through from the first room.")}
+          {t("Tanpa konsultasi, tanpa menunggu dibantu.", "No consultation, no waiting for help.")}
         </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
@@ -116,13 +116,13 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
 // A sample kos card (made-up kos) under step 2, the way the setup guide shows it.
 function KosCardSample({ t }: { t: T }) {
   return (
-    <div aria-hidden="true" className="mt-4 flex items-center gap-3 rounded-xl bg-[#fffdf8] p-3 text-[#1c1917] shadow-[0_8px_20px_-10px_rgba(11,62,66,0.35)] ring-1 ring-[#e8dfd0]">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0e4b50] font-display text-sm font-extrabold text-[#f6f0e5]">KM</span>
+    <div aria-hidden="true" className="mt-4 flex items-center gap-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-sm font-extrabold text-cream">KM</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-sm font-extrabold text-[#0e4b50]">Kost Melati</span>
+        <span className="block truncate font-display text-sm font-extrabold text-stone-900">Kost Melati</span>
         <span className="mt-1 flex flex-wrap gap-1">
-          <span className="rounded-full bg-[#fbe4ec] px-2 py-0.5 text-[11px] font-semibold text-[#9d2b5a]">{t("Putri", "Women")}</span>
-          <span className="rounded-full bg-[#e4f3ea] px-2 py-0.5 text-[11px] font-semibold text-[#1f6b45]">{t("Pasutri", "Couples")}</span>
+          <span className="rounded-full bg-cat-pay px-2 py-0.5 text-[11px] font-semibold text-cat-pay-ink">{t("Putri", "Women")}</span>
+          <span className="rounded-full bg-cat-online px-2 py-0.5 text-[11px] font-semibold text-cat-online-ink">{t("Pasutri", "Couples")}</span>
         </span>
       </span>
     </div>

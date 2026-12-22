@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
@@ -32,6 +32,15 @@ const ROOMS: DemoRoom[] = [
   { code: "1-2", floor: 1, status: "kosong" },
   { code: "1-3", floor: 1, status: "keluarga" },
 ];
+
+// Money in the sample screens is blurred: visitors see the layout, not figures.
+function Blur({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className="select-none blur-[5px]">
+      {children}
+    </span>
+  );
+}
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
@@ -67,7 +76,7 @@ export function DemoHouse() {
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm">
-              <span className="font-semibold tabular-nums">{rp(r.rent!)}</span>
+              <span className="font-semibold tabular-nums"><Blur>{rp(r.rent!)}</Blur></span>
               <span className="text-stone-600">
                 {" · "}
                 {r.late
@@ -107,7 +116,7 @@ export function DemoHouse() {
             <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
               {[
                 r.couple ? t("Buku nikah + KTP suami", "Marriage book + husband's KTP") : t("KTP tersimpan", "KTP on file"),
-                t("Deposit Rp500.000", "Deposit Rp500,000"),
+                t("Deposit disimpan", "Deposit held"),
                 t("Kunci pintu + safe", "Door + safe keys"),
               ].map((x) => (
                 <li key={x} className="rounded-full bg-stone-100 px-2.5 py-1 text-stone-700">
@@ -127,10 +136,9 @@ export function DemoHouse() {
                   (done ? "" : "opacity-60")
                 }
               >
-                {t(
-                  `Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar ${rp(r.rent!)}, jatuh tempo ${r.due}. Terima kasih 🙏`,
-                  `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of ${rp(r.rent!)}, due ${r.due}. Thank you 🙏`,
-                )}
+                {t(`Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar `, `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of `)}
+                <Blur>{rp(r.rent!)}</Blur>
+                {t(`, jatuh tempo ${r.due}. Terima kasih 🙏`, `, due ${r.due}. Thank you 🙏`)}
                 <span className="mt-0.5 block text-right text-xs opacity-60">{done ? "✓✓" : "…"}</span>
               </p>
             </div>
@@ -161,7 +169,7 @@ export function DemoHouse() {
               <ul className="mt-3 space-y-2">
                 {[
                   [t("Shower bocor", "Leaking shower"), t("Dilaporkan petugas kebersihan, 20 Des", "Reported by the cleaner, 20 Dec"), "bg-red-50 text-red-700"],
-                  [t("Tukang dijadwalkan", "Plumber booked"), t("23 Des · perkiraan Rp150.000", "23 Dec · about Rp150,000"), "bg-gold-50 text-gold-700"],
+                  [t("Tukang dijadwalkan", "Plumber booked"), t("23 Des · biaya dicatat", "23 Dec · cost recorded"), "bg-gold-50 text-gold-700"],
                   [t("Biaya masuk laporan", "Cost goes to the report"), t("Tercatat di Fasilitas dan Laporan", "Logged in Facilities and the report"), "bg-stone-100 text-stone-700"],
                 ].map(([k, v, tone]) => (
                   <li key={k} className={"rounded-lg px-3 py-2 " + tone}>
@@ -302,15 +310,15 @@ export function DemoScreens() {
             <div className="space-y-4">
               <p className="font-display text-xl font-extrabold">Dashboard</p>
               {/* the slim kos card from the setup guide (sample kos) */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#fffdf8] px-3 py-2.5 ring-1 ring-[#dccdb2]">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0e4b50] font-display text-sm font-extrabold text-[#f6f0e5]">KM</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-stone-50 px-3 py-2.5 ring-1 ring-stone-200">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand font-display text-sm font-extrabold text-cream">KM</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-sm font-extrabold text-[#0e4b50]">Kost Melati</span>
-                  <span className="block text-xs text-[#6b6257]">{t("Kos · sewa per kamar", "Boarding house · by the room")}</span>
+                  <span className="block truncate font-display text-sm font-extrabold">Kost Melati</span>
+                  <span className="block text-xs text-stone-500">{t("Kos · sewa per kamar", "Boarding house · by the room")}</span>
                 </span>
                 <span className="flex gap-1.5">
-                  <span className="rounded-full bg-[#fbe4ec] px-2.5 py-1 text-xs font-semibold text-[#9d2b5a]">{t("Putri", "Women")}</span>
-                  <span className="rounded-full bg-[#e4f3ea] px-2.5 py-1 text-xs font-semibold text-[#1f6b45]">{t("Pasutri", "Couples")}</span>
+                  <span className="rounded-full bg-cat-pay px-2.5 py-1 text-xs font-semibold text-cat-pay-ink">{t("Putri", "Women")}</span>
+                  <span className="rounded-full bg-cat-online px-2.5 py-1 text-xs font-semibold text-cat-online-ink">{t("Pasutri", "Couples")}</span>
                 </span>
               </div>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -322,7 +330,7 @@ export function DemoScreens() {
                 ].map(([k, v], i) => (
                   <div key={k} className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-100">
                     <dt className="text-xs text-stone-500">{k}</dt>
-                    <dd className={"font-display text-lg font-bold tabular-nums " + (i === 3 ? "text-red-700" : "")}>{v}</dd>
+                    <dd className={"font-display text-lg font-bold tabular-nums " + (i === 3 ? "text-red-700" : "")}>{i === 0 ? v : <Blur>{v}</Blur>}</dd>
                   </div>
                 ))}
               </dl>
@@ -350,7 +358,7 @@ export function DemoScreens() {
                 <div className="rounded-xl p-3 ring-1 ring-stone-100">
                   <p className="text-sm font-semibold">{t("Kabar terbaru", "Latest")}</p>
                   <ul className="mt-2 space-y-2 text-sm text-stone-700">
-                    <li>{t("Nadia booking kamar 3-4, DP Rp600.000 diterima.", "Nadia booked room 3-4, Rp600,000 down payment received.")}</li>
+                    <li>{t("Nadia booking kamar 3-4, DP diterima.", "Nadia booked room 3-4, down payment received.")}</li>
                     <li>{t("Tamu Dewi (2-2), 2 malam, dibayar di muka.", "Dewi's guest (2-2), 2 nights, paid upfront.")}</li>
                     <li>{t("Shower kamar 2-3 dicatat perlu perbaikan.", "Room 2-3 shower logged for repair.")}</li>
                   </ul>
@@ -384,14 +392,26 @@ export function DemoScreens() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-display text-xl font-extrabold">{t("Pembayaran Desember", "December payments")}</p>
               <p className="text-sm text-stone-500">
-                {t("Diterima", "Received")} <span className="font-semibold text-emerald-700">Rp9,9 jt</span> · {t("belum", "open")}{" "}
-                <span className="font-semibold text-red-700">Rp2,5 jt</span>
+                {t("Diterima", "Received")} <span className="font-semibold text-emerald-700"><Blur>Rp9,9 jt</Blur></span> · {t("belum", "open")}{" "}
+                <span className="font-semibold text-red-700"><Blur>Rp2,5 jt</Blur></span>
               </p>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {[
+                [t("Lunas", "Paid"), "7", "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+                [t("Belum bayar", "Unpaid"), "2", "bg-red-50 text-red-700 ring-red-100"],
+                [t("Booking", "Booked"), "1", "bg-gold-50 text-gold-700 ring-gold-100"],
+              ].map(([k, v, tone]) => (
+                <div key={k} className={"rounded-xl p-2 ring-1 " + tone}>
+                  <p className="font-display text-lg font-extrabold tabular-nums">{v}</p>
+                  <p className="text-xs font-semibold">{k}</p>
+                </div>
+              ))}
             </div>
             <ul className="mt-2 divide-y divide-stone-100">
               {[
                 ["2-1", "Sari & Budi", "Rp2.200.000", t("Terlambat 2 hari · kirim pengingat WA", "2 days late · send WhatsApp reminder"), "text-red-700"],
-                ["2-4", "Ayu", "Rp1.800.000", t("Kurang Rp300.000", "Rp300,000 short"), "text-gold-700"],
+                ["2-4", "Ayu", "Rp1.800.000", t("Kurang bayar · sisa dicatat", "Paid short · balance recorded"), "text-gold-700"],
                 ["3-4", "Nadia", "Rp600.000", t("DP booking diterima · masuk 1 Feb", "Booking down payment received · moves in 1 Feb"), "text-emerald-700"],
                 ["2-2", "Dewi", "Rp100.000", t("Tamu 2 malam · dibayar sebelum menginap", "Guest, 2 nights · paid before the stay"), "text-emerald-700"],
                 ["1-1", "Putri", "Rp1.800.000", t("Lunas 2 Des", "Paid 2 Dec"), "text-emerald-700"],
@@ -403,16 +423,20 @@ export function DemoScreens() {
                     <p className="font-semibold">{name}</p>
                     <p className={"text-sm font-semibold " + tone}>{status}</p>
                   </div>
-                  <span className="font-display font-bold tabular-nums">{amount}</span>
+                  <span className="font-display font-bold tabular-nums"><Blur>{amount}</Blur></span>
                 </li>
               ))}
             </ul>
+            <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
+              <span>{t("2 penghuni belum bayar bulan ini", "2 tenants haven't paid this month")}</span>
+              <span className="shrink-0 rounded-lg bg-[#1f7a4d] px-3 py-1.5 font-semibold text-white">{t("Kirim pengingat WA", "Send WA reminder")}</span>
+            </div>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "bill" ? "" : "invisible")} aria-hidden={tab !== "bill"}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-display text-xl font-extrabold">{t("Bill Desember", "December bills")}</p>
               <p className="text-sm text-stone-500">
-                {t("Total", "Total")} <span className="font-semibold text-stone-800">Rp3.745.000</span>
+                {t("Total", "Total")} <span className="font-semibold text-stone-800"><Blur>Rp3.745.000</Blur></span>
               </p>
             </div>
             <ul className="mt-3 space-y-2">
@@ -430,18 +454,25 @@ export function DemoScreens() {
                   </span>
                   <p className="min-w-0 flex-1 font-semibold">{name}</p>
                   <div className="text-right">
-                    <p className="font-display font-bold tabular-nums">{amount}</p>
+                    <p className="font-display font-bold tabular-nums"><Blur>{amount}</Blur></p>
                     <p className="text-xs text-stone-500">{note}</p>
                   </div>
                 </li>
               ))}
             </ul>
+            <div className="mt-3 rounded-xl bg-gold-50 p-3 text-sm text-gold-700 ring-1 ring-gold-100">
+              {t("Internet jatuh tempo 3 hari lagi. Bill yang telat ikut masuk email pagi.", "Internet is due in 3 days. Overdue bills go into the morning email.")}
+            </div>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "fac" ? "" : "invisible")} aria-hidden={tab !== "fac"}>
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
                 <p className="text-sm text-stone-500">{t("6 dari 22 barang", "6 of 22 items")}</p>
+              </div>
+              <div className="mt-3 flex items-center gap-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
+                <span className="font-semibold">{t("Perlu tindakan", "Needs action")}</span>
+                <span className="min-w-0 flex-1 truncate">{t("Shower bocor · foto dari penjaga, menunggu tukang", "Leaking shower · photo from caretaker, waiting for a fixer")}</span>
               </div>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
@@ -466,7 +497,7 @@ export function DemoScreens() {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh.", "Sample views with sample data.")}</p>
+      <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh. Nominal uang disamarkan.", "Sample views with sample data. Amounts are blurred.")}</p>
     </div>
   );
 }
