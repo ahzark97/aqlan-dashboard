@@ -27,7 +27,7 @@ export function Features({ t }: { t: T }) {
     ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas di peta kos. Tagihan sewa dibuat tiap bulan, dan pengingat lengkap dengan nominal dan rekening tinggal kirim.", "Occupied, empty or booked rooms at a glance on the kos map. Rent bills are made every month, and reminders with the amount and bank account are ready to send.")],
     ["booking", t("Booking, DP, dan deposit", "Bookings, down payments and deposits"), t("Calon penghuni bisa booking dengan DP yang masuk ke bulan pertama. Deposit dicatat, lalu dikembalikan atau dipotong dengan alasan saat keluar.", "Book a room with a down payment that counts toward the first month. Deposits are recorded, then returned or partly kept with a reason at move-out.")],
     ["guest", t("Tamu menginap", "Overnight guests"), t("Biaya per malam dibayar sebelum tamu menginap. Pesan WhatsApp ke penghuni, lengkap dengan nominal dan rekening, sudah disiapkan.", "A per-night fee, paid before the guest stays. The WhatsApp message to the tenant, with the amount and bank account, is ready to send.")],
-    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri buku nikah serta KTP suami. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis 3 bulan setelah penghuni keluar.", "KTP, family card, and for couples the marriage book and husband's KTP. Only owners can open them, and ID photos are deleted automatically 3 months after a tenant moves out.")],
+    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri KTP suami dan istri plus buku nikah atau KK. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis 3 bulan setelah penghuni keluar.", "KTP, family card, and for couples both KTPs plus a marriage book or family card. Only owners can open them, and ID photos are deleted automatically 3 months after a tenant moves out.")],
     ["staff", t("Staf tanpa melihat uang", "Staff without the money"), t("Penjaga dan petugas kebersihan bisa membantu, sementara angka keuangan tetap tersembunyi.", "Caretakers and cleaners can help while the money figures stay hidden.")],
     ["chart", t("Bill gedung dan laporan keuangan", "Building bills and financial report"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan. Pemasukan dan pengeluaran tiap bulan bisa diunduh sebagai CSV.", "Power, water, internet, caretaker's pay and yearly bills. Monthly income and spending, downloadable as CSV.")],
   ];
@@ -60,7 +60,7 @@ const basicTrial = PLANS.find((p) => p.id === "basic")?.trialDays ?? 0;
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
     [t("Daftar dengan email", "Sign up with your email"), t(`Buat akun pemilik dalam satu menit. Mulai dari Free, atau coba Basic gratis ${basicTrial} hari.`, `Create an owner account in a minute. Start on Free, or try Basic free for ${basicTrial} days.`)],
-    [t("Ikuti panduan setup", "Follow the setup guide"), t("Tambah kamar per lantai, atur harga sewa, isi rekening transfer, lalu undang staf (Basic ke atas).", "Add rooms floor by floor, set rent prices, enter the transfer account, then invite staff (Basic and up).")],
+    [t("Ikuti panduan setup", "Follow the setup guide"), t("Kenalkan kos Anda dulu: putri, putra, Texas (campur) atau pasutri, alamat, titik peta dan logo. Lalu tambah kamar per lantai, atur harga sewa, isi rekening, dan undang staf (Basic ke atas).", "Introduce your kos first: women, men, mixed (Texas) or couples, the address, map pin and logo. Then add rooms floor by floor, set rents, enter the bank account and invite staff (Basic and up).")],
     [t("Mulai catat, dari HP atau laptop", "Start recording, on phone or laptop"), t("Masukkan penghuni yang sudah tinggal, lalu kirim pengingat WhatsApp dan tandai lunas.", "Enter the tenants who already live there, then send WhatsApp reminders and mark bills as paid.")],
   ];
   return (
@@ -76,6 +76,7 @@ export function Steps({ t }: { t: T }) {
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-extrabold text-on-gold">{i + 1}</span>
               <h3 className="mt-4 text-lg font-bold">{title}</h3>
               <p className="mt-2 text-stone-600">{body}</p>
+              {i === 1 && <KosCardSample t={t} />}
             </li>
           ))}
         </ol>
@@ -104,5 +105,21 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
         <PlanCards />
       </div>
     </section>
+  );
+}
+
+// A sample kos card (made-up kos) under step 2, the way the setup guide shows it.
+function KosCardSample({ t }: { t: T }) {
+  return (
+    <div aria-hidden="true" className="mt-4 flex items-center gap-3 rounded-xl bg-[#fffdf8] p-3 text-[#1c1917] shadow-[0_8px_20px_-10px_rgba(11,62,66,0.35)] ring-1 ring-[#e8dfd0]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0e4b50] font-display text-sm font-extrabold text-[#f6f0e5]">KM</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-display text-sm font-extrabold text-[#0e4b50]">Kost Melati</span>
+        <span className="mt-1 flex flex-wrap gap-1">
+          <span className="rounded-full bg-[#fbe4ec] px-2 py-0.5 text-[11px] font-semibold text-[#9d2b5a]">{t("Putri", "Women")}</span>
+          <span className="rounded-full bg-[#e4f3ea] px-2 py-0.5 text-[11px] font-semibold text-[#1f6b45]">{t("Pasutri", "Couples")}</span>
+        </span>
+      </span>
+    </div>
   );
 }

@@ -52,8 +52,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
       t(
-        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta buku nikah serta KTP suami sebelum masuk.",
-        "Yes. A couple's room records both people, and Kozin asks for the marriage book and the husband's KTP before move-in.",
+        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di panduan setup. Kamar pasutri mencatat dua penghuni, dan Kozin meminta KTP suami dan istri plus buku nikah atau KK sebelum masuk. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
+        "Yes. Pick your kos type (women, men, mixed or couples) in the setup guide. A couple's room records both people, and Kozin asks for both KTPs plus a marriage book or family card before move-in. A kos that doesn't take couples doesn't show that option.",
       ),
     ],
     [
