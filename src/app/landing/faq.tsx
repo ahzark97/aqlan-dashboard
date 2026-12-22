@@ -142,9 +142,9 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
           </div>
         </div>
         <div id="kontak" className="scroll-mt-24 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
-          <h3 className="text-lg font-bold">{t("Kirim email ke saya", "Send me an email")}</h3>
+          <h3 className="text-lg font-bold">{t("Masuk daftar tunggu", "Join the waitlist")}</h3>
           <p className="mb-4 mt-1 text-sm text-stone-600">
-            {t("Minta dikabari saat pendaftaran dibuka, tanya soal fitur, atau ajukan permintaan data.", "Ask to be told when sign-up opens, ask about features, or make a data request.")}
+            {t("Pendaftaran segera dibuka. Tinggalkan email, saya kabari begitu Kozin bisa dipakai.", "Sign-up opens soon. Leave your email and I'll tell you as soon as Kozin is ready.")}
           </p>
           <ContactForm />
         </div>

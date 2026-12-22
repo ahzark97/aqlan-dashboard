@@ -83,7 +83,7 @@ async function Landing() {
                   {t("Lihat isinya", "See inside")}
                 </a>
                 <a href="#kontak" className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
-                  {t("Kabari saya saat dibuka", "Tell me when it opens")}
+                  {t("Gabung daftar tunggu", "Join the waitlist")}
                 </a>
               </div>
               <p className="mt-4 text-sm text-chrome-ink/70">

@@ -150,7 +150,7 @@ export function Steps({ t }: { t: T }) {
         <p className="mt-8 inline-flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>
           <a href="#kontak" className="inline-flex min-h-11 items-center rounded-xl bg-gold-500 px-5 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
-            {t("Kabari saya saat dibuka", "Tell me when it opens")}
+            {t("Gabung daftar tunggu", "Join the waitlist")}
           </a>
         </p>
       </div>

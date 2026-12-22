@@ -10,7 +10,7 @@ export type ContactState = { ok?: boolean; error?: string; field?: string };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// The landing page's contact form: one email to the founder, with the
+// The landing page's waitlist form: one email to the founder, with the
 // visitor's address as reply-to. Public, so it validates everything and
 // drops bots that fill the hidden "website" field.
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
@@ -20,15 +20,16 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const email = String(formData.get("email") ?? "").trim().slice(0, 120);
   const kos = String(formData.get("kos") ?? "").trim().slice(0, 80);
   const message = String(formData.get("message") ?? "").trim().slice(0, 2000);
+  const band = String(formData.get("room_band") ?? "");
+  const bandLabel = BAND_LABEL[band] ?? "";
   if (!name) return { error: t("Isi nama Anda.", "Enter your name."), field: "c-name" };
   if (!EMAIL.test(email)) return { error: t("Email belum benar.", "That email doesn't look right."), field: "c-email" };
-  if (message.length < 5) return { error: t("Tulis pesan Anda.", "Write your message."), field: "c-message" };
 
-  const lines = [`Nama: ${name}`, `Email: ${email}`, kos && `Kos: ${kos}`, "", message].filter((l) => l !== "");
+  const lines = [`Nama: ${name}`, `Email: ${email}`, kos && `Kos: ${kos}`, bandLabel && `Jumlah kamar: ${bandLabel}`, "", message].filter((l) => l !== "");
   const failed = await sendEmail([SITE.email], {
-    subject: `Pesan dari landing Kozin: ${name}`,
+    subject: `Daftar tunggu Kozin: ${name}`,
     text: lines.join("\n"),
-    html: `<p><b>Nama:</b> ${esc(name)}<br><b>Email:</b> ${esc(email)}${kos ? `<br><b>Kos:</b> ${esc(kos)}` : ""}</p><p style="white-space:pre-wrap">${esc(message)}</p>`,
+    html: `<p><b>Nama:</b> ${esc(name)}<br><b>Email:</b> ${esc(email)}${kos ? `<br><b>Kos:</b> ${esc(kos)}` : ""}${bandLabel ? `<br><b>Jumlah kamar:</b> ${esc(bandLabel)}` : ""}</p>${message ? `<p style="white-space:pre-wrap">${esc(message)}</p>` : ""}`,
     replyTo: email,
   });
   if (failed) {
@@ -40,10 +41,13 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
       ),
     };
   }
+  // Anonymous count for the plan split: only the answer, no name or email.
+  if (bandLabel) await saveRoomBand(band);
   return { ok: true };
 }
 
-const BANDS = ["1-3", "4-15", "16-30", "30+", "multi"];
+const BAND_LABEL: Record<string, string> = { "1-3": "1–3", "4-15": "4–15", "16-30": "16–30", "30+": "Lebih dari 30", multi: "Lebih dari 1 lokasi" };
+const BANDS = Object.keys(BAND_LABEL);
 
 // The optional question on the thank-you screen. Stores only the answer.
 export async function saveRoomBand(band: string): Promise<{ ok: boolean }> {
