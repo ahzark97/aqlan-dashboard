@@ -32,20 +32,22 @@ export default async function RoomsPage() {
   const counts = countByStatus(rooms);
 
   // Each tenant's due day = the day of the month they moved in (or the room
-  // move date). Sorted by day, so the month reads top to bottom.
+  // move date), unless the owner changed it. Sorted by day, so the month reads top to bottom.
   const { data: stays } = await supabase
     .from("tenancies")
-    .select("start_date, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+    .select("start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
     .in("status", ["active", "booked"]);
   const today = todayJakarta();
   const dueList = ((stays ?? []) as unknown as {
     start_date: string;
+    billing_start: string | null;
     status: "active" | "booked";
     room: { code: string };
     tenant: { full_name: string };
   }[])
     .map((s) => {
-      const day = Number(s.start_date.slice(8, 10));
+      // A changed due date lives in billing_start.
+      const day = Number((s.billing_start ?? s.start_date).slice(8, 10));
       return {
         code: s.room.code,
         name: s.tenant.full_name,
