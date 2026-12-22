@@ -4,7 +4,7 @@ import { formatDate, rupiah } from "@/lib/format";
 // One row of public.invoice_overview.
 export type InvoiceRow = {
   id: string;
-  kind: "rent" | "deposit" | "guest_fee" | "other";
+  kind: "rent" | "deposit" | "guest_fee" | "other" | "late_fee";
   period_index: number | null;
   period_start: string | null;
   period_end: string | null;
@@ -57,6 +57,7 @@ const KIND_LABEL: Record<InvoiceRow["kind"], string> = {
   deposit: "Deposit",
   guest_fee: "Biaya tamu",
   other: "Lainnya",
+  late_fee: "Denda",
 };
 
 // "Sewa 5 Des 2026 – 4 Jan 2027" / "Deposit" / description for others.
@@ -69,6 +70,8 @@ export function invoiceTitle(
   if (inv.kind === "rent" && inv.period_start && inv.period_end) {
     return `${kind} ${formatDate(inv.period_start, lang)} – ${formatDate(inv.period_end, lang)}`;
   }
+  // Late fees carry their own full title ("Denda telat sewa …").
+  if (inv.kind === "late_fee" && inv.description) return lang === "en" ? inv.description.replace("Denda telat sewa", "Late fee, rent") : inv.description;
   return inv.description ? `${kind}: ${inv.description}` : kind;
 }
 

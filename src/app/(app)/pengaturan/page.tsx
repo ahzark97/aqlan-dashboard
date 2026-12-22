@@ -15,6 +15,7 @@ import { KosCard } from "../setup/kos-card";
 import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
+import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
 
@@ -43,6 +44,19 @@ export default async function SettingsPage() {
   const docRules = canEdit ? await loadDocRules(supabase) : null;
   const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
   const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
+  const { data: fee } = canEdit
+    ? await supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle()
+    : { data: null };
+  const lateFee: LateFeeRule | null = fee
+    ? {
+        kind: fee.late_fee_kind as LateFeeRule["kind"],
+        amount: Number(fee.late_fee_amount),
+        cap: fee.late_fee_cap == null ? null : Number(fee.late_fee_cap),
+        since: fee.late_fee_since,
+        grace: Number(fee.overdue_grace_days ?? 3),
+        warn: Number(fee.evict_warn_days ?? 7),
+      }
+    : null;
   const { data: kosTypes } = await supabase.from("property_settings").select("kos_types").maybeSingle();
   const types = (kosTypes?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
@@ -76,6 +90,7 @@ export default async function SettingsPage() {
       )}
       {docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
       {canEdit && <PrepayRulesForm rules={prepayRules} />}
+      {lateFee && <LateFeeForm rule={lateFee} />}
       <SettingsForm
         canEdit={canEdit}
         extra={canEdit ? <EmailStatus /> : null}

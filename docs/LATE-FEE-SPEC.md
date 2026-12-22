@@ -1,6 +1,6 @@
-# Denda telat dan keluar paksa — spec v0.1 (draft, 2026-12-22)
+# Denda telat dan keluar paksa — spec v0.2 (2026-12-22)
 
-Status: **draft, menunggu keputusan pemilik.** Belum ada kode.
+Status: **disetujui dan dibangun** (migrasi 0034–0036).
 
 ## Masalah
 
@@ -60,11 +60,14 @@ Usulan: aturan denda dan keluar paksa masuk **Basic** ke atas.
 - `force_move_out(tenancy_id, end_date, reason)`: seperti `move_out`, ditambah mencatat pembayaran dari deposit ke tagihan yang belum lunas (metode "Potong deposit"), lalu menandai `tenancies.ended_reason = 'forced'`.
 - RLS: tabel baru tidak ada; kolom baru ikut RLS tabelnya (pemilik saja).
 
-## Keputusan yang dibutuhkan
+## Keputusan pemilik (2026-12-22)
 
-1. Bentuk denda: sekali, atau per hari dengan batas? Berapa nominalnya?
-2. Masa tenggang: 3 hari?
-3. Denda dibuat setelah pemilik menekan tombol (usulan), atau otomatis tiap pagi?
-4. Tanda keluar paksa setelah berapa hari telat: 14?
-5. Deposit otomatis menutup utang saat keluar paksa: ya?
-6. Paket: Basic ke atas?
+1. Denda per hari: **Rp70.000/hari**.
+2. **3 hari pertama setelah jatuh tempo tanpa denda**; denda dihitung hari ke-4 sampai ke-7.
+3. Batas maksimal = denda × hari sampai tanda keluar paksa (otomatis: Rp70.000 × 4 = **Rp280.000**). Pemilik kos bisa mematikan "otomatis" dan mengisi batas sendiri.
+4. Denda dibuat setelah pemilik menekan **Tagih denda** di halaman Bayar.
+5. **Hari ke-7 masih belum bayar → tanda keluar paksa** di Dashboard, dengan pesan peringatan WhatsApp.
+6. Deposit otomatis menutup utang saat keluar paksa.
+7. Paket: **Basic ke atas**.
+
+Semua angka bisa diubah tiap pemilik kos di Pengaturan → Denda telat. Aturan baru berlaku untuk sewa yang jatuh tempo sejak aturan disimpan.

@@ -56,8 +56,8 @@ export const PLANS: Plan[] = [
     badgeEn: "Fits a small kos",
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
-    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Biaya operasional, termasuk tagihan tahunan", "Fasilitas, token listrik, dan perbaikan", "Laporan keuangan bulanan", "1 akun staf"],
-    featuresEn: ["Up to 15 rooms", "Everything in Free", "Running costs, yearly bills too", "Facilities, power tokens and repairs", "Monthly financial report", "1 staff account"],
+    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Biaya operasional, termasuk tagihan tahunan", "Fasilitas, token listrik, dan perbaikan", "Laporan keuangan bulanan", "Denda telat dan keluar paksa", "1 akun staf"],
+    featuresEn: ["Up to 15 rooms", "Everything in Free", "Running costs, yearly bills too", "Facilities, power tokens and repairs", "Monthly financial report", "Late fees and forced move-out", "1 staff account"],
   },
   {
     id: "pro",

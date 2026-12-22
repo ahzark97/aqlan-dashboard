@@ -2,11 +2,11 @@
 
 import { useLang, useT } from "@/components/lang-provider";
 import { locale, type Lang } from "@/lib/i18n-shared";
-import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { keepOnError } from "@/lib/submit";
 import { parseRupiahClient, rupiahText } from "@/lib/money-client";
 import { DateInput, Field, FormError, MoneyInput, inputClass } from "@/components/form-fields";
-import { cancelBooking, checkIn, correctDeposit, moveOut, moveRoom, type ActionState } from "./tenancy-actions";
+import { cancelBooking, checkIn, correctDeposit, forceMoveOut, moveOut, moveRoom, quoteForceMoveOut, type ActionState, type ForceQuote } from "./tenancy-actions";
 
 type Props = {
   code: string;
@@ -49,6 +49,7 @@ export function TenancyActions(p: Props) {
           <>
             <MoveRoom {...p} />
             <MoveOut {...p} />
+            <ForceMoveOut {...p} />
           </>
         )}
         {p.isOwner && p.depositState !== "none" && <CorrectDeposit {...p} />}
@@ -256,6 +257,93 @@ function MoveOut({ code, tenancyId, tenantName, today, depositPaid }: Props) {
         ) : (
           <button type="submit" disabled={pending} className={danger}>
             {pending ? t("Menyimpan…", "Saving…") : t("Catat keluar", "Record move-out")}
+          </button>
+        )}
+        <FormError state={serverState} />
+      </form>
+    </Section>
+  );
+}
+
+// Owner only: end a stay for not paying. The deposit covers unpaid bills,
+// oldest first; anything left over is refunded, anything short stays owed.
+function ForceMoveOut({ code, tenancyId, tenantName, today }: Props) {
+  const [serverState, action, pending] = useActionState(forceMoveOut.bind(null, code, tenancyId), initial);
+  const [date, setDate] = useState(today);
+  const [quote, setQuote] = useState<ForceQuote | null>(null);
+  const [loading, startQuote] = useTransition();
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const confirm = useConfirm(action);
+  const t = useT();
+  const lang = useLang();
+
+  useEffect(() => {
+    startQuote(async () => setQuote(await quoteForceMoveOut(tenancyId, date)));
+  }, [tenancyId, date]);
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    if (!String(data.get("force_reason") ?? "").trim()) return setReasonError(t("Tulis alasan keluar paksa.", "Write the reason for the forced move-out."));
+    setReasonError(null);
+    confirm.hold(data);
+  }
+
+  const q = quote && !("error" in quote) ? quote : null;
+  const row = (label: string, value: string, strong = false) => (
+    <div className="flex justify-between gap-3">
+      <dt className="text-stone-600">{label}</dt>
+      <dd className={"tabular-nums " + (strong ? "font-bold text-stone-900" : "text-stone-800")}>{value}</dd>
+    </div>
+  );
+
+  return (
+    <Section title={t("Keluar paksa (tidak bayar)", "Forced move-out (not paying)")}>
+      <form onSubmit={submit} className="space-y-3">
+        <Field label={t("Tanggal keluar", "Move-out date")} htmlFor="force_end_date">
+          <div onChange={(e) => setDate((e.target as HTMLInputElement).value)}>
+            <DateInput id="force_end_date" name="force_end_date" required max={today} defaultValue={today} />
+          </div>
+        </Field>
+        <dl aria-live="polite" className="space-y-1 rounded-xl bg-white p-3 text-sm ring-1 ring-stone-200">
+          {loading && !q ? (
+            <p className="text-stone-500">{t("Menghitung…", "Working it out…")}</p>
+          ) : q ? (
+            <>
+              {row(t("Utang sampai tanggal keluar", "Owed up to the move-out date"), rupiahText(q.debt))}
+              {row(t("Deposit dibayar", "Deposit paid"), rupiahText(q.deposit))}
+              {row(t("Dipotong dari deposit", "Taken from the deposit"), `−${rupiahText(q.covered)}`)}
+              {q.refund > 0 && row(t("Deposit dikembalikan", "Deposit refunded"), rupiahText(q.refund), true)}
+              {q.stillOwed > 0 && row(t("Masih utang", "Still owed"), rupiahText(q.stillOwed), true)}
+              {q.refund === 0 && q.stillOwed === 0 && row(t("Sisa", "Left"), rupiahText(0), true)}
+            </>
+          ) : (
+            <p className="text-red-700">{quote && "error" in quote ? quote.error : ""}</p>
+          )}
+        </dl>
+        <Field label={t("Alasan", "Reason")} htmlFor="force_reason" error={reasonError}>
+          <input id="force_reason" name="force_reason" maxLength={300} className={inputClass} placeholder={t("mis. sewa Desember tidak dibayar setelah 7 hari", "e.g. December rent unpaid after 7 days")} />
+        </Field>
+        <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
+          <input type="checkbox" name="force_keys_returned" defaultChecked className="h-5 w-5 accent-emerald-700" />
+          {t("Kunci kamar dan kunci lemari sudah dikembalikan", "Room and wardrobe keys have been returned")}
+        </label>
+        <p className="text-sm text-stone-600">
+          {t("Catat setelah kamar benar-benar dikosongkan. Aplikasi tidak mengunci kamar atau mengirim pesan sendiri.", "Record this once the room is actually empty. The app doesn't lock the room or send anything itself.")}
+        </p>
+        {confirm.held ? (
+          <Confirm
+            text={t(
+              `${tenantName} keluar paksa dari kamar ${code} pada ${longDate(String(confirm.held.get("force_end_date")), lang)}.${q ? ` ${rupiahText(q.covered)} dari deposit dipakai untuk utang${q.refund > 0 ? `, ${rupiahText(q.refund)} dikembalikan` : ""}${q.stillOwed > 0 ? `, masih utang ${rupiahText(q.stillOwed)}` : ""}.` : ""} Ini tidak bisa dibatalkan dari aplikasi.`,
+              `${tenantName} is moved out of room ${code} on ${longDate(String(confirm.held.get("force_end_date")), lang)}.${q ? ` ${rupiahText(q.covered)} of the deposit covers what's owed${q.refund > 0 ? `, ${rupiahText(q.refund)} refunded` : ""}${q.stillOwed > 0 ? `, ${rupiahText(q.stillOwed)} still owed` : ""}.` : ""} This can't be undone in the app.`,
+            )}
+            yes={t("Ya, keluar paksa", "Yes, force move-out")}
+            onYes={confirm.go}
+            onNo={confirm.cancel}
+          />
+        ) : (
+          <button type="submit" disabled={pending} className={danger}>
+            {pending ? t("Menyimpan…", "Saving…") : t("Catat keluar paksa", "Record forced move-out")}
           </button>
         )}
         <FormError state={serverState} />

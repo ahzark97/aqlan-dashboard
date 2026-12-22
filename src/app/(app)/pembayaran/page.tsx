@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
+import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
 
@@ -108,6 +109,8 @@ async function OpenInvoices() {
 
       <TenantStatuses openRows={rows} />
 
+      <LateFees />
+
       {rows.length === 0 ? (
         <Panel title={t("Tagihan", "Bills")}>
           <EmptyRow>
@@ -140,6 +143,47 @@ async function OpenInvoices() {
         </>
       )}
     </div>
+  );
+}
+
+// Rent bills that have earned a late fee and aren't charged yet (or whose
+// unpaid fee has grown). The owner charges each one by hand.
+async function LateFees() {
+  const supabase = await createClient();
+  const { t, lang } = await getT();
+  const { data } = await supabase.rpc("late_fee_status");
+  const todo = ((data ?? []) as { rent_invoice_id: string; suggested: number; fee_id: string | null; fee_amount: number | null; fee_status: string | null; waived: boolean }[])
+    .map((r) => ({ ...r, suggested: Number(r.suggested), fee_amount: r.fee_amount == null ? null : Number(r.fee_amount) }))
+    .filter((r) => r.suggested > 0 && !r.waived && (!r.fee_id || (r.fee_status === "unpaid" && r.suggested > (r.fee_amount ?? 0))));
+  if (!todo.length) return null;
+  const { data: rents } = await supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("id", todo.map((r) => r.rent_invoice_id));
+  const byId = new Map((rents ?? []).map((r) => [r.id as string, toInvoice(r)]));
+  return (
+    <Panel title={t("Denda telat", "Late fees")} id="denda">
+      <ul className="divide-y divide-stone-100">
+        {todo.map((r) => {
+          const inv = byId.get(r.rent_invoice_id);
+          if (!inv) return null;
+          return (
+            <li key={r.rent_invoice_id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <RoomBadge code={inv.room_code} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-stone-900">{inv.tenant_name}</p>
+                  <p className="text-sm text-stone-600">
+                    {invoiceTitle(inv, lang)} ·{" "}
+                    {inv.status === "paid"
+                      ? t("lunas terlambat", "paid late")
+                      : t(`telat ${inv.days_late} hari`, `${inv.days_late} day${inv.days_late === 1 ? "" : "s"} late`)}
+                  </p>
+                </div>
+              </div>
+              <ChargeFeeButton rentInvoiceId={r.rent_invoice_id} amount={r.suggested} refresh={Boolean(r.fee_id)} />
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
   );
 }
 

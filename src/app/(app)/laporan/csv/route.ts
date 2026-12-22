@@ -178,7 +178,7 @@ export async function GET(req: NextRequest) {
           cell(l.room),
           cell(l.tenant),
           cell(desc),
-          l.method === "cash" ? "Tunai" : l.method === "transfer" ? "Transfer" : "",
+          l.method === "cash" ? "Tunai" : l.method === "transfer" ? "Transfer" : l.method === "deposit" ? "Potong deposit" : "",
           l.side === "in" ? num(l.amount) : "",
           l.side === "out" ? num(l.amount) : "",
           num(balance),

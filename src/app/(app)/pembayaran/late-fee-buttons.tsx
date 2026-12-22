@@ -1,0 +1,58 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { useT } from "@/components/lang-provider";
+import { inputClass } from "@/components/form-fields";
+import { rupiah } from "@/lib/format";
+import { chargeLateFee, waiveLateFee, type FeeState } from "./late-fee-actions";
+
+export function ChargeFeeButton({ rentInvoiceId, amount, refresh }: { rentInvoiceId: string; amount: number; refresh: boolean }) {
+  const t = useT();
+  const [pending, start] = useTransition();
+  const [state, setState] = useState<FeeState>({ ok: null, error: null });
+  if (state.ok) return <p role="status" className="text-sm font-semibold text-emerald-800">{state.ok}</p>;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => start(async () => setState(await chargeLateFee(rentInvoiceId)))}
+        className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+      >
+        {pending ? t("Menyimpan…", "Saving…") : refresh ? t(`Perbarui jadi ${rupiah(amount)}`, `Update to ${rupiah(amount)}`) : t(`Tagih denda ${rupiah(amount)}`, `Charge fee ${rupiah(amount)}`)}
+      </button>
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+    </div>
+  );
+}
+
+export function WaiveFee({ feeId }: { feeId: string }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(waiveLateFee.bind(null, feeId), { ok: null, error: null } as FeeState);
+  if (state.ok) return <p role="status" className="text-sm font-semibold text-emerald-800">{state.ok}</p>;
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center text-sm font-semibold text-red-700 hover:underline">
+        {t("Hapus denda", "Remove fee")}
+      </button>
+    );
+  }
+  return (
+    <form action={action} className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+      <label className="block text-sm font-semibold text-stone-800">
+        {t("Alasan denda dihapus", "Why the fee is removed")}
+        <input name="reason" required maxLength={200} className={inputClass + " mt-1"} placeholder={t("mis. transfer sudah dikirim, bank telat", "e.g. transfer was sent, the bank was slow")} />
+      </label>
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white disabled:opacity-60">
+          {pending ? t("Menyimpan…", "Saving…") : t("Hapus denda", "Remove fee")}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-600">
+          {t("Batal", "Cancel")}
+        </button>
+      </div>
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+    </form>
+  );
+}

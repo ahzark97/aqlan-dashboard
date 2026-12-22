@@ -187,3 +187,37 @@ export async function changeDueDate(code: string, tenancyId: string, _prev: DueS
   const day = Number(due.slice(8, 10));
   return { error: null, ok: t(`Jatuh tempo sekarang setiap tanggal ${day}.`, `Now due on day ${day} of each month.`) };
 }
+
+export type ForceQuote = { deposit: number; debt: number; covered: number; refund: number; stillOwed: number } | { error: string };
+
+// What a forced move-out on this date would do, without saving anything.
+export async function quoteForceMoveOut(tenancyId: string, date: string): Promise<ForceQuote> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik.", "Owner only.") };
+  if (!UUID.test(tenancyId) || !DATE.test(date)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("force_move_out_quote", { p_tenancy_id: tenancyId, p_end_date: date });
+  const r = Array.isArray(data) ? data[0] : null;
+  if (error || !r) return { error: t("Rincian belum bisa dihitung.", "Couldn't work out the details.") };
+  return { deposit: Number(r.deposit), debt: Number(r.debt), covered: Number(r.covered), refund: Number(r.refund), stillOwed: Number(r.still_owed) };
+}
+
+// Owner ends a stay for not paying: the deposit covers unpaid bills first.
+export async function forceMoveOut(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mencatat keluar paksa.", "Only an owner can record a forced move-out.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const date = String(formData.get("force_end_date") ?? "");
+  const reason = String(formData.get("force_reason") ?? "").trim().slice(0, 300);
+  if (!DATE.test(date)) return { error: t("Isi tanggal keluar.", "Enter the move-out date.") };
+  if (!reason) return { error: t("Tulis alasan keluar paksa.", "Write the reason for the forced move-out.") };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("force_move_out", {
+    p_tenancy_id: tenancyId,
+    p_end_date: date,
+    p_reason: reason,
+    p_keys_returned: formData.get("force_keys_returned") === "on",
+  });
+  if (error) return { error: await friendlyError(error.message, t("Gagal mencatat keluar paksa. Coba lagi.", "Couldn't record the forced move-out. Try again.")) };
+  done(code);
+}

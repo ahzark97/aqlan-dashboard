@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
+import { todayJakarta } from "@/lib/invoices";
 
 export type SettingsState = { ok: boolean; error: string | null; field?: string };
 
@@ -246,4 +247,44 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
   }
   revalidatePath("/", "layout");
   return { ok: t("Potongan bayar di muka disimpan.", "Prepay discounts saved."), error: null };
+}
+
+export type LateFeeState = { ok: string | null; error: string | null };
+
+// Owner only: the late fee rule (docs/LATE-FEE-SPEC.md). Turning it on sets
+// late_fee_since to today, so it never charges bills that were due before.
+export async function saveLateFee(_prev: LateFeeState, formData: FormData): Promise<LateFeeState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
+
+  const kind = String(formData.get("late_fee_kind") ?? "none");
+  if (!["none", "once", "daily"].includes(kind)) return { ok: null, error: t("Pilih bentuk denda.", "Choose a fee type.") };
+  const amount = parseRupiah(formData.get("late_fee_amount")) ?? 0;
+  const cap = parseRupiah(formData.get("late_fee_cap"));
+  const grace = Number(formData.get("grace_days"));
+  const warn = Number(formData.get("evict_warn_days"));
+  if (!Number.isInteger(grace) || grace < 0 || grace > 30) return { ok: null, error: t("Hari tanpa denda: 0–30.", "Days with no fee: 0–30.") };
+  if (!Number.isInteger(warn) || warn < 3 || warn > 90) return { ok: null, error: t("Tanda keluar paksa: 3–90 hari.", "Forced move-out warning: 3–90 days.") };
+  if (kind !== "none" && (amount < 1000 || amount > 10_000_000)) return { ok: null, error: t("Isi nominal denda yang valid.", "Enter a valid fee amount.") };
+  if (kind === "daily" && cap != null && cap < amount) return { ok: null, error: t("Batas maksimal harus lebih besar dari denda per hari.", "The cap must be at least the daily fee.") };
+
+  const supabase = await createClient();
+  const { data: cur } = await supabase.from("property_settings").select("late_fee_kind, late_fee_since").eq("id", true).maybeSingle();
+  const today = todayJakarta();
+  const since = kind === "none" ? null : cur?.late_fee_kind !== "none" && cur?.late_fee_since ? cur.late_fee_since : today;
+  const { error } = await supabase
+    .from("property_settings")
+    .update({
+      late_fee_kind: kind,
+      late_fee_amount: kind === "none" ? 0 : amount,
+      late_fee_cap: kind === "daily" ? cap ?? null : null,
+      late_fee_since: since,
+      overdue_grace_days: grace,
+      evict_warn_days: warn,
+    })
+    .eq("id", true);
+  if (error) return { ok: null, error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  revalidatePath("/", "layout");
+  return { ok: kind === "none" ? t("Denda dimatikan.", "Late fees turned off.") : t("Aturan denda disimpan.", "Late fee rule saved."), error: null };
 }

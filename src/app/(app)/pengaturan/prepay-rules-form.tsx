@@ -30,7 +30,6 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
         <div className="grid grid-cols-3 gap-2">
           {[3, 6, 12].map((m) => {
             const rule = rules.find((r) => r.months === m);
-            const pct = kinds[m] === "percent";
             return (
               <div key={m} className="space-y-2 rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">
                 <p className="font-display text-lg font-extrabold text-stone-900">

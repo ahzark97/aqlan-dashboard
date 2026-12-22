@@ -38,6 +38,7 @@ const EN_WORDS: Record<string, string> = {
   Sewa: "Rent",
   Deposit: "Deposit",
   "Biaya tamu": "Guest fee",
+  Denda: "Late fee",
   Lainnya: "Other",
 };
 

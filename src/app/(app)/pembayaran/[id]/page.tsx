@@ -17,6 +17,7 @@ import {
   waLink,
 } from "@/lib/invoices";
 import { PaymentForm, VoidPayment } from "./payment-form";
+import { WaiveFee } from "../late-fee-buttons";
 import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
 
@@ -36,7 +37,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", id).maybeSingle(),
     supabase
       .from("payments")
-      .select("id, amount, paid_on, payer_name, proof_path, recorded_at, voided_at, void_reason")
+      .select("id, amount, paid_on, method, payer_name, proof_path, recorded_at, voided_at, void_reason")
       .eq("invoice_id", id)
       .order("recorded_at"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, booking_dp_amount").maybeSingle(),
@@ -144,6 +145,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             {tr("Sewa", "Rent")} {rupiah(inv.base_amount)} · {inv.discount_label ?? tr("Potongan", "Discount")} −{rupiah(inv.discount_amount)}
           </p>
         )}
+        {isOwner && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}
         {open && (
           <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
             <WhatsAppIcon />
@@ -182,7 +184,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                       {rupiah(Number(p.amount))}
                     </p>
                     <p className="text-sm text-stone-600">
-                      Transfer {formatDate(p.paid_on, lang)}
+                      {p.method === "cash" ? tr("Tunai", "Cash") : p.method === "deposit" ? tr("Potong deposit", "From deposit") : "Transfer"} {formatDate(p.paid_on, lang)}
                       {p.payer_name && tr(` · dari ${p.payer_name}`, ` · from ${p.payer_name}`)}
                     </p>
                     {p.voided_at && <p className="text-sm text-red-700">

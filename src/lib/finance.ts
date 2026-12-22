@@ -19,7 +19,7 @@ export type LedgerLine = {
   kind: string;
   // For the CSV export: who paid, and how.
   tenant?: string;
-  method?: "transfer" | "cash";
+  method?: "transfer" | "cash" | "deposit";
 };
 
 export type MonthTotals = {
@@ -58,7 +58,7 @@ export async function monthTotals(supabase: SupabaseClient, from: string, to: st
 type PaymentRow = {
   amount: number;
   paid_on: string;
-  method: "transfer" | "cash";
+  method: "transfer" | "cash" | "deposit";
   invoice: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & {
     tenancy: { room: { code: string }; tenant: { full_name: string } };
   };
@@ -76,6 +76,7 @@ const CATEGORY_EN: Record<string, string> = {
   Sewa: "Rent",
   "Biaya tamu": "Guest fee",
   "Biaya lain": "Other fee",
+  Denda: "Late fee",
   "Potongan deposit": "Deposit kept",
   "Listrik gedung": "Building electricity",
   Internet: "Internet",
@@ -101,6 +102,8 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
         "amount, paid_on, method, invoice:invoices!inner(kind, period_start, period_end, description, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))",
       )
       .is("voided_at", null)
+      // Rent covered by a kept deposit counts once, as "Potongan deposit".
+      .neq("method", "deposit")
       .neq("invoice.kind", "deposit")
       .gte("paid_on", from)
       .lte("paid_on", to),
@@ -125,7 +128,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
     lines.push({
       date: p.paid_on,
       side: "in",
-      category: w(p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : "Biaya lain"),
+      category: w(p.invoice.kind === "rent" ? "Sewa" : p.invoice.kind === "guest_fee" ? "Biaya tamu" : p.invoice.kind === "late_fee" ? "Denda" : "Biaya lain"),
       description: `${p.invoice.tenancy.tenant.full_name}, ${invoiceTitle(p.invoice, lang)}`,
       room: p.invoice.tenancy.room.code,
       amount: Number(p.amount),

@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { SetupChecklist } from "./setup-checklist";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, toInvoice, todayJakarta, type Bank } from "@/lib/invoices";
+import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta, waLink, type Bank } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { DesktopTitle } from "@/components/desktop-title";
@@ -133,10 +133,11 @@ async function MoneyPanel() {
       .from("payments")
       .select("amount, invoice:invoices!inner(kind)")
       .is("voided_at", null)
+      .neq("method", "deposit")
       .gte("paid_on", monthStart)
       .lte("paid_on", today),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
-    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, evict_warn_days").maybeSingle(),
     supabase.from("expenses").select("amount").gte("paid_on", monthStart).lte("paid_on", today),
     supabase
       .from("expenses")
@@ -166,6 +167,9 @@ async function MoneyPanel() {
   const late = rows.filter((r) => r.status_label === "Terlambat");
   const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
   const arrears = late.reduce((s, r) => s + r.remaining, 0);
+  // Rent unpaid for the owner's forced move-out days (Pengaturan → Denda).
+  const warnDays = Number(settings?.evict_warn_days ?? 7);
+  const evict = late.filter((r) => r.kind === "rent" && r.days_late >= warnDays);
   const bank: Bank = {
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
@@ -198,6 +202,34 @@ async function MoneyPanel() {
           },
         ]}
       />
+
+      {evict.length > 0 && (
+        <Panel title={t(`Telat ${warnDays} hari atau lebih: pertimbangkan keluar paksa`, `${warnDays}+ days late: consider a forced move-out`)} id="keluar-paksa">
+          <ul className="divide-y divide-stone-100">
+            {evict.map((r) => {
+              const warning = `Halo Kak ${r.tenant_name.split(" ")[0]}, ${invoiceTitle(r).toLowerCase()} kamar ${r.room_code} sebesar ${rupiah(r.remaining)} sudah telat ${r.days_late} hari. Mohon dilunasi paling lambat besok. Jika belum, kamar akan dikosongkan dan deposit dipakai untuk menutup tagihan, sesuai aturan kos. Terima kasih.`;
+              return (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-stone-900">{r.room_code} · {r.tenant_name}</p>
+                    <p className="text-sm text-red-700">
+                      {t(`${rupiah(r.remaining)}, telat ${r.days_late} hari`, `${rupiah(r.remaining)}, ${r.days_late} days late`)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a href={waLink(warning, r.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t("Kirim peringatan", "Send warning")}
+                    </a>
+                    <Link href={`/kamar/${r.room_code}`} className="inline-flex min-h-11 items-center rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover">
+                      {t("Buka kamar", "Open room")}
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
 
       {late.length > 0 && (
         <Panel title={t("Perlu ditagih", "To collect")} id="late">
