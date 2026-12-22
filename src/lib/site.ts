@@ -35,8 +35,8 @@ export const PLANS: Plan[] = [
     price: 0,
     forId: "Untuk mulai mencoba dengan kos kecil.",
     forEn: "For trying it out with a small kos.",
-    featuresId: ["Sampai 4 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp", "Booking, DP, dan deposit", "Tamu menginap"],
-    featuresEn: ["Up to 4 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders", "Bookings, down payments and deposits", "Overnight guests"],
+    featuresId: ["Sampai 4 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp", "Harga khusus dan promo per penghuni", "Booking, DP, deposit, dan tamu menginap"],
+    featuresEn: ["Up to 4 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders", "Custom and promo rates per tenant", "Bookings, down payments, deposits and guests"],
   },
   {
     id: "basic",
@@ -47,8 +47,8 @@ export const PLANS: Plan[] = [
     featured: true,
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
-    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Bill gedung, termasuk tagihan tahunan", "Fasilitas, token listrik, servis AC", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
-    featuresEn: ["Up to 15 rooms", "Everything in Free", "Building bills, yearly ones too", "Facilities, power tokens, AC service", "Financial report and CSV download", "1 staff account"],
+    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Biaya operasional, termasuk tagihan tahunan", "Fasilitas, token listrik, dan perbaikan", "Email peringatan setiap pagi", "Laporan keuangan dan unduhan CSV", "1 akun staf"],
+    featuresEn: ["Up to 15 rooms", "Everything in Free", "Running costs, yearly bills too", "Facilities, power tokens and repairs", "Alert email every morning", "Financial report and CSV download", "1 staff account"],
   },
   {
     id: "pro",
@@ -57,8 +57,8 @@ export const PLANS: Plan[] = [
     yearly: 1290000,
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
-    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Email peringatan setiap pagi", "Staf tanpa batas", "Segera: beberapa kos dalam satu akun"],
-    featuresEn: ["Unlimited rooms", "Everything in Basic", "Alert email every morning", "Unlimited staff", "Coming soon: several kos in one account"],
+    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Bantuan prioritas lewat WhatsApp", "Segera: beberapa kos dalam satu akun"],
+    featuresEn: ["Unlimited rooms", "Everything in Basic", "Unlimited staff", "Priority help on WhatsApp", "Coming soon: several kos in one account"],
   },
 ];
 

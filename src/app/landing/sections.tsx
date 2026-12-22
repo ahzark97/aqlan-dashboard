@@ -27,18 +27,18 @@ const TONES = [
 
 export function Features({ t }: { t: T }) {
   const items: [string, string, string][] = [
-    ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas di peta kos. Tagihan sewa dibuat tiap bulan, dan pengingat lengkap dengan nominal dan rekening tinggal kirim.", "Occupied, empty or booked rooms at a glance on the kos map. Rent bills are made every month, and reminders with the amount and bank account are ready to send.")],
-    ["booking", t("Booking, deposit, dan tamu menginap", "Bookings, deposits and overnight guests"), t("DP booking masuk ke bulan pertama, deposit dikembalikan atau dipotong dengan alasan saat keluar. Biaya tamu per malam ditagih sebelum tamu menginap.", "A booking down payment counts toward month one, and the deposit is returned or partly kept with a reason at move-out. Overnight guest fees are collected before the stay.")],
-    ["bill", t("Token listrik dan barang rusak", "Electricity tokens and repairs"), t("Nomor meter tiap kamar siap disalin saat isi token. Barang rusak dicatat per kamar, dengan foto barang dan biaya perbaikan, sampai beres.", "Each room's meter number, ready to copy when topping up. Broken items are logged per room, with a photo and the repair cost, until sorted.")],
-    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri KTP suami dan istri plus buku nikah atau KK. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis 3 bulan setelah penghuni keluar.", "KTP, family card, and for couples both KTPs plus a marriage book or family card. Only owners can open them, and ID photos are deleted automatically 3 months after a tenant moves out.")],
-    ["staff", t("Penjaga kos ikut membantu", "Your caretaker helps too"), t("Penjaga dan petugas kebersihan bisa isi token, catat barang rusak, dan lihat kamar, sementara angka keuangan tetap tersembunyi. Chat penjaga cukup satu ketukan dari Dashboard.", "Caretakers and cleaners can top up tokens, log repairs and see rooms while the money stays hidden. Chatting the caretaker is one tap from the Dashboard.")],
-    ["receipt", t("Bill gedung dan gaji penjaga", "Building bills and caretaker's pay"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan, dengan tanggal jatuh tempo masing-masing. Yang terlewat masuk email pagi.", "Power, water, internet, the caretaker's pay and yearly bills, each with its due date. Anything overdue goes into the morning email.")],
+    ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas. Tagihan sewa dibuat tiap bulan, dan pengingat lengkap dengan nominal dan rekening tinggal kirim.", "Occupied, empty or booked rooms at a glance. Rent bills are made every month, and reminders with the amount and bank account are ready to send.")],
+    ["booking", t("Harga, promo, dan booking", "Rates, promos and bookings"), t("Atur sewa per kamar atau per penghuni, harga promo untuk bulan-bulan pertama, DP booking, dan deposit. Biaya tamu menginap juga bisa ditagih.", "Set rent per room or per tenant, a promo rate for the first months, booking down payments and deposits. Overnight guests can be charged too.")],
+    ["bill", t("Fasilitas dan perbaikan", "Facilities and repairs"), t("Catat fasilitas tiap kamar, nomor meter listrik, dan barang rusak lengkap dengan foto dan biaya perbaikan, sampai beres.", "Record each room's facilities, power meter number, and broken items with a photo and repair cost, until sorted.")],
+    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("Simpan KTP dan dokumen lain sesuai aturan kos Anda. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis setelah penghuni keluar.", "Keep ID cards and other papers your kos asks for. Only owners can open them, and ID photos are deleted automatically after a tenant leaves.")],
+    ["staff", t("Staf ikut membantu", "Your staff can help"), t("Penjaga atau petugas kos bisa bantu mencatat token, kamar, dan barang rusak, sementara angka keuangan tetap tersembunyi.", "A caretaker or cleaner can log tokens, rooms and repairs while the money stays hidden.")],
+    ["receipt", t("Biaya operasional kos", "Running costs"), t("Listrik, air, internet, gaji staf, sampai tagihan tahunan, masing-masing dengan tanggal jatuh temponya.", "Power, water, internet, staff pay and yearly bills, each with its own due date.")],
   ];
   return (
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <h2 className="max-w-2xl font-display text-3xl font-extrabold sm:text-4xl">
-          {t("Satu aplikasi untuk semua jenis kos.", "One app for every kind of kos.")}
+          {t("Mengikuti cara Anda mengelola kos.", "Fits the way you run your kos.")}
         </h2>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(([icon, title, body], i) => (
