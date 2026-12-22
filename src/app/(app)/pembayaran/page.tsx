@@ -6,7 +6,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
-import { PromoForAll } from "./promo-all";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { formatDate, rupiah } from "@/lib/format";
@@ -34,7 +33,6 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
           {t("Riwayat", "History")}
         </Tab>
       </nav>
-      {!history && <PromoForAll today={todayJakarta()} />}
       {history ? <History /> : <OpenInvoices />}
     </div>
   );
