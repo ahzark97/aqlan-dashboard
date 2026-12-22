@@ -131,27 +131,37 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         </div>
       </Section>
 
-      <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")} hint={t("Komisi dicatat saat penghuni baru check in (Rp0 = mati). Gaji penjaga sama dengan tagihan di Bill Bulanan.", "The commission is recorded when a new tenant checks in (Rp0 = off). The caretaker's pay is the same bill as in Building bills.")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")}>
+        <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+          <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Komisi agen", "Agent commission")}</legend>
+          <p className="clear-both text-xs text-stone-600">{t("Dicatat sebagai pengeluaran saat penghuni baru check in. Isi Rp0 untuk mematikan.", "Recorded as an expense when a new tenant checks in. Enter Rp0 to turn it off.")}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
-          <Field label={t("Penerima komisi", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
+          <Field label={t("Penerima", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
             <input id="agent_name" name="agent_name" maxLength={60} defaultValue={values.agentName} placeholder={t("mis. Ahza", "e.g. Ahza")} className={inputClass} {...invalidProps(state, "agent_name")} />
           </Field>
-          <Field label={t("Penjaga kos", "Caretaker")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
+          </div>
+        </fieldset>
+        <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+          <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Penjaga kos", "Caretaker")}</legend>
+          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Bill Bulanan.", "The pay is the same bill as Caretaker's pay in Building bills.")}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("Nama", "Name")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
             <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Didi", "e.g. Pak Didi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
           </Field>
-          <Field label={t("WhatsApp penjaga", "Caretaker's WhatsApp")} htmlFor="caretaker_phone" error={errorFor(state, "caretaker_phone")}>
+          <Field label="WhatsApp" htmlFor="caretaker_phone" error={errorFor(state, "caretaker_phone")}>
             <input id="caretaker_phone" name="caretaker_phone" inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
               defaultValue={values.caretakerPhone} className={inputClass} {...invalidProps(state, "caretaker_phone")} />
           </Field>
-          <Field label={t("Gaji penjaga per bulan", "Caretaker's monthly pay")} htmlFor="caretaker_pay" error={errorFor(state, "caretaker_pay")}>
+          <Field label={t("Gaji per bulan", "Monthly pay")} htmlFor="caretaker_pay" error={errorFor(state, "caretaker_pay")}>
             <MoneyInput id="caretaker_pay" name="caretaker_pay" defaultValue={values.caretakerPay ?? undefined} invalid={invalidProps(state, "caretaker_pay")} />
           </Field>
           <Field label={t("Dibayar tiap tanggal", "Paid on day")} htmlFor="caretaker_pay_day" error={errorFor(state, "caretaker_pay_day")}>
             <input id="caretaker_pay_day" name="caretaker_pay_day" type="number" inputMode="numeric" min={1} max={28}
               defaultValue={values.caretakerPayDay ?? ""} className={inputClass} {...invalidProps(state, "caretaker_pay_day")} />
           </Field>
-        </div>
+          </div>
+        </fieldset>
       </Section>
 
       <Section
