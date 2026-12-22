@@ -11,6 +11,8 @@ const ICONS: Record<string, ReactNode> = {
   bill: <><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></>,
   chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
   booking: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="m9 15 2 2 4-4" /></>,
+  fix: <><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z" /></>,
+  receipt: <><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2Z" /><path d="M9 8h6M9 12h6" /></>,
   guest: <><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></>,
 };
 const TONES = [
@@ -25,11 +27,11 @@ const TONES = [
 export function Features({ t }: { t: T }) {
   const items: [string, string, string][] = [
     ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas di peta kos. Tagihan sewa dibuat tiap bulan, dan pengingat lengkap dengan nominal dan rekening tinggal kirim.", "Occupied, empty or booked rooms at a glance on the kos map. Rent bills are made every month, and reminders with the amount and bank account are ready to send.")],
-    ["booking", t("Booking, DP, dan deposit", "Bookings, down payments and deposits"), t("Calon penghuni bisa booking dengan DP yang masuk ke bulan pertama. Deposit dicatat, lalu dikembalikan atau dipotong dengan alasan saat keluar.", "Book a room with a down payment that counts toward the first month. Deposits are recorded, then returned or partly kept with a reason at move-out.")],
-    ["guest", t("Tamu menginap", "Overnight guests"), t("Biaya per malam dibayar sebelum tamu menginap. Pesan WhatsApp ke penghuni, lengkap dengan nominal dan rekening, sudah disiapkan.", "A per-night fee, paid before the guest stays. The WhatsApp message to the tenant, with the amount and bank account, is ready to send.")],
+    ["booking", t("Booking, deposit, dan tamu menginap", "Bookings, deposits and overnight guests"), t("DP booking masuk ke bulan pertama, deposit dikembalikan atau dipotong dengan alasan saat keluar. Biaya tamu per malam ditagih sebelum tamu menginap.", "A booking down payment counts toward month one, and the deposit is returned or partly kept with a reason at move-out. Overnight guest fees are collected before the stay.")],
+    ["bill", t("Token listrik dan barang rusak", "Electricity tokens and repairs"), t("Nomor meter tiap kamar siap disalin saat isi token. Barang rusak dicatat per kamar, dengan foto barang dan biaya perbaikan, sampai beres.", "Each room's meter number, ready to copy when topping up. Broken items are logged per room, with a photo and the repair cost, until sorted.")],
     ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("KTP, KK, dan untuk pasutri KTP suami dan istri plus buku nikah atau KK. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis 3 bulan setelah penghuni keluar.", "KTP, family card, and for couples both KTPs plus a marriage book or family card. Only owners can open them, and ID photos are deleted automatically 3 months after a tenant moves out.")],
-    ["staff", t("Staf tanpa melihat uang", "Staff without the money"), t("Penjaga dan petugas kebersihan bisa membantu, sementara angka keuangan tetap tersembunyi.", "Caretakers and cleaners can help while the money figures stay hidden.")],
-    ["chart", t("Bill gedung dan laporan keuangan", "Building bills and financial report"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan. Pemasukan dan pengeluaran tiap bulan bisa diunduh sebagai CSV.", "Power, water, internet, caretaker's pay and yearly bills. Monthly income and spending, downloadable as CSV.")],
+    ["staff", t("Penjaga kos ikut membantu", "Your caretaker helps too"), t("Penjaga dan petugas kebersihan bisa isi token, catat barang rusak, dan lihat kamar, sementara angka keuangan tetap tersembunyi. Chat penjaga cukup satu ketukan dari Dashboard.", "Caretakers and cleaners can top up tokens, log repairs and see rooms while the money stays hidden. Chatting the caretaker is one tap from the Dashboard.")],
+    ["receipt", t("Bill gedung dan gaji penjaga", "Building bills and caretaker's pay"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan, dengan tanggal jatuh tempo masing-masing. Yang terlewat masuk email pagi.", "Power, water, internet, the caretaker's pay and yearly bills, each with its due date. Anything overdue goes into the morning email.")],
   ];
   return (
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">

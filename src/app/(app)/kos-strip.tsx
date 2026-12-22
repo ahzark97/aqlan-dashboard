@@ -12,7 +12,7 @@ export async function KosStrip({ owner }: { owner: boolean }) {
   return (
     <section
       aria-label={t("Kartu kos", "Kos card")}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#fffdf8] px-4 py-3 text-[#1c1917] ring-1 ring-[#e8dfd0]"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#fffdf8] px-4 py-3 text-[#1c1917] shadow-[0_8px_20px_-12px_rgba(11,62,66,0.45)] ring-1 ring-[#dccdb2]"
     >
       {kos.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
