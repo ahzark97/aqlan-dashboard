@@ -52,15 +52,15 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
       t(
-        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di panduan setup. Kamar pasutri mencatat dua penghuni, dan Kozin meminta KTP suami dan istri plus buku nikah atau KK sebelum masuk. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
-        "Yes. Pick your kos type (women, men, mixed or couples) in the setup guide. A couple's room records both people, and Kozin asks for both KTPs plus a marriage book or family card before move-in. A kos that doesn't take couples doesn't show that option.",
+        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di panduan setup. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
+        "Yes. Pick your kos type (women, men, mixed or couples) in the setup guide. A couple's room records both people, and Kozin asks for the documents you choose before move-in, by default both KTPs plus a marriage book or family card. A kos that doesn't take couples doesn't show that option.",
       ),
     ],
     [
       t("Bisakah satu akun untuk beberapa kos?", "Can one account run several kos?"),
       t(
-        "Untuk saat ini satu akun untuk satu kos. Punya lebih dari satu kos? Buat akun terpisah untuk tiap kos.",
-        "For now, one account runs one kos. Have more than one? Create a separate account for each.",
+        "Untuk saat ini satu akun untuk satu kos. Paket Juragan untuk 2–5 kos dalam satu akun sedang disiapkan. Sementara itu, buat akun terpisah untuk tiap kos.",
+        "For now, one account runs one kos. The Juragan plan, for 2–5 kos in one account, is on its way. Until then, create a separate account for each.",
       ),
     ],
     [

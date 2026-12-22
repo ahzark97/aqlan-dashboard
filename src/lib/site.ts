@@ -13,7 +13,7 @@ export const SITE = {
 };
 
 export type Plan = {
-  id: "free" | "basic" | "pro";
+  id: "free" | "basic" | "pro" | "juragan";
   name: string;
   // Rupiah per month; 0 = free; null = not decided yet.
   price: number | null;
@@ -22,6 +22,8 @@ export type Plan = {
   // Free trial length in days; omit for no trial.
   trialDays?: number;
   featured?: boolean;
+  // Not usable yet: the card says "coming soon" instead of selling it.
+  soon?: boolean;
   forId: string;
   forEn: string;
   featuresId: string[];
@@ -35,8 +37,8 @@ export const PLANS: Plan[] = [
     price: 0,
     forId: "Untuk mulai mencoba dengan kos kecil.",
     forEn: "For trying it out with a small kos.",
-    featuresId: ["Sampai 4 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp", "Harga khusus dan promo per penghuni", "Booking, DP, deposit, dan tamu menginap"],
-    featuresEn: ["Up to 4 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders", "Custom and promo rates per tenant", "Bookings, down payments, deposits and guests"],
+    featuresId: ["Sampai 3 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp", "Harga khusus dan promo per penghuni", "Booking, DP, deposit, dan tamu menginap"],
+    featuresEn: ["Up to 3 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders", "Custom and promo rates per tenant", "Bookings, down payments, deposits and guests"],
   },
   {
     id: "basic",
@@ -57,8 +59,19 @@ export const PLANS: Plan[] = [
     yearly: 890000,
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
-    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Bantuan prioritas lewat WhatsApp", "Segera: beberapa kos dalam satu akun"],
-    featuresEn: ["Unlimited rooms", "Everything in Basic", "Unlimited staff", "Priority help on WhatsApp", "Coming soon: several kos in one account"],
+    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Bantuan prioritas lewat WhatsApp"],
+    featuresEn: ["Unlimited rooms", "Everything in Basic", "Unlimited staff", "Priority help on WhatsApp"],
+  },
+  {
+    id: "juragan",
+    name: "Juragan",
+    price: 299000,
+    yearly: 2990000,
+    soon: true,
+    forId: "Untuk pemilik 2–5 kos.",
+    forEn: "For owners of 2–5 kos.",
+    featuresId: ["2–5 kos dalam satu akun", "Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Staf bisa dibatasi per kos", "Bantuan setup langsung"],
+    featuresEn: ["2–5 kos in one account", "Everything in Pro for each kos", "All kos summed up on one screen", "Staff can be limited to one kos", "Hands-on setup help"],
   },
 ];
 

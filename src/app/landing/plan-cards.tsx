@@ -13,7 +13,7 @@ export function PlanCards() {
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
   return (
-    <ul className="mt-10 grid items-start gap-5 lg:grid-cols-3">
+    <ul className="mt-10 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((p) => {
         const on = p.id === picked;
         return (
@@ -25,13 +25,18 @@ export function PlanCards() {
             className={
               "relative cursor-pointer rounded-2xl p-6 transition-[background-color,box-shadow,margin] duration-200 " +
               (on
-                ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500 lg:-mt-4 lg:pb-10"
+                ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500 xl:-mt-4 xl:pb-10"
                 : "bg-stone-50 ring-1 ring-stone-200 hover:ring-stone-400")
             }
           >
             {p.featured && (
               <span className="absolute -top-3 right-6 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-on-gold">
                 {t("Paling pas untuk kos kecil", "Best fit for a small kos")}
+              </span>
+            )}
+            {p.soon && (
+              <span className="absolute -top-3 right-6 rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-700">
+                {t("Segera hadir", "Coming soon")}
               </span>
             )}
             <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>

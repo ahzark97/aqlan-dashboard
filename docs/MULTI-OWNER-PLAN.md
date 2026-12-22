@@ -31,7 +31,7 @@ Status: **on hold (owner decision 2026-12-21): sign-up for other owners comes af
 4. **Plans and trial**
    - A new kos starts on **Free**, or on a **7-day Basic trial** if the owner picks it. **Pro has no trial**: it starts paid. (Owner decision, 2026-12-21.)
    - The trial ends, or a paid plan's `paid_until` date passes → the kos becomes **read-only**. The owner and staff can still see everything, but nothing can be added or changed. A banner says how to pay, with a WhatsApp link to you.
-   - Whenever the kos is within Free limits (≤ 4 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
+   - Whenever the kos is within Free limits (≤ 3 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
    - You record a payment by setting `plan` and `paid_until` in SQL.
    - Limits are enforced in the database, not only in the screens:
 
@@ -158,7 +158,7 @@ Rollback: before step 8 the transaction simply aborts. After it, the old tables 
 
 ## 5. Decisions I need from you
 
-1. **When the trial ends unpaid: read-only, with "switch to Free" offered (my recommendation), or drop straight to Free?** Dropping to Free is awkward when the kos has more than 4 rooms.
+1. **When the trial ends unpaid: read-only, with "switch to Free" offered (my recommendation), or drop straight to Free?** Dropping to Free is awkward when the kos has more than 3 rooms.
 2. **May sign-up go live without email confirmation for now** (§0 risk 3)? The alternative is to wait until you buy a domain for email.
 3. **OK to keep room codes in the `floor-number` format** (`2-5`) for new kos? Free-form codes like "A1" would mean changing the room pages too.
 4. **Approve migrating the live database as described in §3?**
