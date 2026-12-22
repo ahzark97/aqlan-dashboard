@@ -1,6 +1,7 @@
 "use server";
 
 import { sendEmail } from "@/lib/alerts";
+import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
@@ -40,4 +41,15 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
     };
   }
   return { ok: true };
+}
+
+const BANDS = ["1-3", "4-15", "16-30", "30+", "multi"];
+
+// The optional question on the thank-you screen. Stores only the answer.
+export async function saveRoomBand(band: string): Promise<{ ok: boolean }> {
+  if (!BANDS.includes(band)) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.from("waitlist_survey").insert({ room_band: band });
+  if (error) console.error("waitlist survey insert failed:", error.message);
+  return { ok: !error };
 }

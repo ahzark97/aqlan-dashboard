@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
-import { sendContact, type ContactState } from "./actions";
+import { saveRoomBand, sendContact, type ContactState } from "./actions";
 
 export function ContactForm() {
   const t = useT();
@@ -15,6 +15,7 @@ export function ContactForm() {
       <div role="status" className="rounded-xl bg-emerald-50 p-5 text-emerald-900 ring-1 ring-emerald-200">
         <p className="font-semibold">{t("Pesan terkirim. Terima kasih!", "Message sent. Thank you!")}</p>
         <p className="mt-1 text-sm">{t("Balasan akan masuk ke email Anda.", "The reply will come to your email.")}</p>
+        <RoomSurvey />
       </div>
     );
   }
@@ -55,5 +56,37 @@ export function ContactForm() {
         {pending ? t("Mengirim…", "Sending…") : t("Kirim email", "Send email")}
       </button>
     </form>
+  );
+}
+
+// One optional question after sending: how many rooms the kos has.
+function RoomSurvey() {
+  const t = useT();
+  const [picked, setPicked] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const options: [string, string][] = [
+    ["1-3", t("1–3 kamar", "1–3 rooms")],
+    ["4-15", t("4–15 kamar", "4–15 rooms")],
+    ["16-30", t("16–30 kamar", "16–30 rooms")],
+    ["30+", t("Lebih dari 30", "More than 30")],
+    ["multi", t("Lebih dari 1 lokasi", "More than 1 location")],
+  ];
+  if (picked) return <p className="mt-4 text-sm font-semibold">{t("Terima kasih, jawaban tersimpan.", "Thanks, answer saved.")}</p>;
+  return (
+    <div className="mt-4 border-t border-emerald-200 pt-4">
+      <p className="text-sm font-semibold">
+        {t("Berapa jumlah kamar kos Anda saat ini?", "How many rooms does your kos have now?")}{" "}
+        <span className="font-normal">{t("(opsional)", "(optional)")}</span>
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map(([v, label]) => (
+          <button key={v} type="button" disabled={pending}
+            onClick={() => start(async () => { await saveRoomBand(v); setPicked(v); })}
+            className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-emerald-300 hover:ring-emerald-600 disabled:opacity-60">
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

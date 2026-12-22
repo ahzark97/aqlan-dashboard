@@ -45,8 +45,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah staf bisa memakainya tanpa melihat uang?", "Can my staff use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas untuk bekerja, tetapi angka keuangan disembunyikan dan halaman tagihan hanya untuk pemilik.",
-        "Yes. Staff accounts see rooms, tenants and facilities to do their work, but money figures are hidden and the billing pages are owner-only.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas untuk bekerja, tetapi angka keuangan disembunyikan dan halaman tagihan hanya untuk pemilik. Basic termasuk 1 akun staf, Pro staf tanpa batas.",
+        "Yes. Staff accounts see rooms, tenants and facilities to do their work, but money figures are hidden and the billing pages are owner-only. Basic includes 1 staff account, Pro has unlimited staff.",
       ),
     ],
     [
@@ -59,15 +59,15 @@ export function Faq({ t }: { t: T }) {
     [
       t("Bisakah satu akun untuk beberapa kos?", "Can one account run several kos?"),
       t(
-        "Untuk saat ini satu akun untuk satu kos. Paket Juragan untuk 2–5 kos dalam satu akun sedang disiapkan. Sementara itu, buat akun terpisah untuk tiap kos.",
-        "For now, one account runs one kos. The Juragan plan, for 2–5 kos in one account, is on its way. Until then, create a separate account for each.",
+        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, dengan ringkasan semua kos di satu layar. Sampai paket itu dibuka, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
+        "Soon, with the Juragan plan: 2–5 kos in one account, all summed up on one screen. Until it opens, one account runs one kos, so create a separate account for each.",
       ),
     ],
     [
       t("Apakah ada masa coba gratis?", "Is there a free trial?"),
       t(
-        `Ada, untuk paket ${trial.map((p) => `${p.name} selama ${p.trialDays} hari`).join(" dan ")}, tanpa kartu kredit. Paket lain langsung berbayar. Paket Free bisa dipakai seterusnya.`,
-        `Yes, for ${trial.map((p) => `${p.name} for ${p.trialDays} days`).join(" and ")}, with no credit card. Other plans are paid from the start. The Free plan has no time limit.`,
+        `Ada. ${trial.map((p) => p.name).join(" dan ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Paket Free bisa dipakai seterusnya, dan Juragan dibuka setelah siap.`,
+        `Yes. ${trial.map((p) => p.name).join(" and ")} can be tried free for ${trial[0]?.trialDays ?? 7} days, with no credit card. Free has no time limit, and Juragan opens once it's ready.`,
       ),
     ],
     [
@@ -80,8 +80,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah data saya bisa diekspor atau dihapus?", "Can I export or delete my data?"),
       t(
-        "Laporan keuangan bisa diunduh sebagai CSV kapan saja. Untuk salinan semua data atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "The financial report downloads as CSV any time. For a copy of all your data or to delete your account, send a message with the form below.",
+        "Di paket Pro, laporan keuangan bisa diunduh sebagai CSV kapan saja, dan backup semua data dalam satu file ZIP segera menyusul. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "On Pro, the financial report downloads as CSV any time, and a one-file ZIP backup of all your data is coming. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
       ),
     ],
   ];

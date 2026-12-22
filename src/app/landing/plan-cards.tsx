@@ -97,10 +97,7 @@ export function PlanCards() {
             {p.trialDays ? (
               <p
                 className={
-                  "mt-3 inline-flex rounded-full px-2.5 py-1 text-xs font-bold " +
-                  (on
-                    ? "bg-white/10 text-cream"
-                    : "bg-emerald-100 text-emerald-800")
+                  "mt-3 inline-flex self-start rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200"
                 }
               >
                 {t(

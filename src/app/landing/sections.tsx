@@ -118,11 +118,13 @@ function Highlights({ t }: { t: T }) {
   );
 }
 
-const basicTrial = PLANS.find((p) => p.id === "basic")?.trialDays ?? 0;
+const trialPlans = PLANS.filter((p) => p.trialDays);
+const trialDays = trialPlans[0]?.trialDays ?? 0;
+const trialNames = trialPlans.map((p) => p.name);
 
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
-    [t("Daftar", "Sign up"), t(`Buat akun dengan email. Mulai Free, atau coba Basic ${basicTrial} hari.`, `Create an account with your email. Start on Free, or try Basic for ${basicTrial} days.`)],
+    [t("Daftar", "Sign up"), t(`Buat akun dengan email. Mulai Free, atau coba ${trialNames.join(" atau ")} ${trialDays} hari.`, `Create an account with your email. Start on Free, or try ${trialNames.join(" or ")} for ${trialDays} days.`)],
     [t("Isi data kos", "Add your kos"), t("Jenis kos, kamar, harga sewa, dan rekening. Panduan menuntun tiap langkah.", "Kos type, rooms, rents and bank account. The guide walks you through it.")],
     [t("Mulai catat", "Start recording"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark bills paid.")],
   ];
@@ -163,8 +165,8 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}</h2>
         <p className="mt-3 max-w-2xl text-stone-600">
           {t(
-            PLANS.filter((p) => p.trialDays).map((p) => `${p.name} bisa dicoba gratis ${p.trialDays} hari`).join(", ") + ". Tanpa kartu kredit.",
-            PLANS.filter((p) => p.trialDays).map((p) => `${p.name} can be tried free for ${p.trialDays} days`).join(", ") + ". No credit card.",
+            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari. Tanpa kartu kredit.`,
+            `${trialNames.join(" and ")} can be tried free for ${trialDays} days. No credit card.`,
           )}
         </p>
         <PlanCards />
