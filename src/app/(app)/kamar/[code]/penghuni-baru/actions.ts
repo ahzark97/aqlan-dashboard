@@ -8,6 +8,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
+import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
 
 export type TenantFormState = { error: string | null; field?: string };
 
@@ -19,7 +20,7 @@ const TYPES: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-type DocType = "ktp_tenant" | "ktp_husband" | "marriage_book" | "kk";
+type DocType = "ktp_tenant" | "ktp_husband" | "marriage_book" | "kk" | "other";
 
 function text(formData: FormData, name: string, max = 120): string {
   return String(formData.get(name) ?? "").trim().slice(0, max);
@@ -74,29 +75,37 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
       return { error: t("Lama promo harus 1–12 bulan.", "The promo must last 1–12 months."), field: "intro_months" };
   }
 
-  // ---- Documents ----
-  const docs: { type: DocType; file: File }[] = [];
-  const ktp = file(formData, "ktp_tenant");
-  if (!ktp) return { error: t("Unggah foto KTP penghuni.", "Upload a photo of the tenant's KTP."), field: "ktp_tenant" };
-  docs.push({ type: "ktp_tenant", file: ktp });
-  if (couple) {
-    const ktpHusband = file(formData, "ktp_husband");
-    const marriageBook = file(formData, "marriage_book");
-    if (!ktpHusband) return { error: t("Unggah foto KTP suami.", "Upload a photo of the husband's KTP."), field: "ktp_husband" };
-    if (!marriageBook) return { error: t("Unggah foto buku nikah atau KK.", "Upload a photo of the marriage book or KK."), field: "marriage_book" };
+  // ---- Documents: what the owner asks for in Pengaturan (the database checks the required ones too) ----
+  const supabase = await createClient();
+  const rules = await loadDocRules(supabase);
+  const otherLabel = rules.otherLabel ?? t("dokumen lain", "the other document");
+  const lv: Record<"ktp" | "husband" | "proof" | "other", DocLevel> = couple
+    ? { ktp: rules.couple.ktp_tenant, husband: rules.couple.ktp_husband, proof: rules.couple.marriage_proof, other: rules.couple.other }
+    : { ktp: rules.single.ktp_tenant, husband: "off", proof: "off", other: rules.single.other };
+  const docs: { type: DocType; file: File; field: string }[] = [];
+  const wanted: [keyof typeof lv, string, DocType, [string, string]][] = [
+    ["ktp", "ktp_tenant", "ktp_tenant", ["Unggah foto KTP penghuni.", "Upload a photo of the tenant's KTP."]],
+    ["husband", "ktp_husband", "ktp_husband", ["Unggah foto KTP suami.", "Upload a photo of the husband's KTP."]],
     // Proof of marriage: the marriage book or the family card (KK).
-    const proofType: DocType = formData.get("marriage_proof_type") === "kk" ? "kk" : "marriage_book";
-    docs.push({ type: "ktp_husband", file: ktpHusband }, { type: proofType, file: marriageBook });
+    ["proof", "marriage_book", formData.get("marriage_proof_type") === "kk" ? "kk" : "marriage_book", ["Unggah foto buku nikah atau KK.", "Upload a photo of the marriage book or KK."]],
+    ["other", "other_doc", "other", [`Unggah ${otherLabel}.`, `Upload ${otherLabel}.`]],
+  ];
+  for (const [key, field, type, missing] of wanted) {
+    if (lv[key] === "off") continue;
+    const f = file(formData, field);
+    if (!f) {
+      if (lv[key] === "required") return { error: t(missing[0], missing[1]), field };
+      continue;
+    }
+    docs.push({ type, file: f, field });
   }
   for (const d of docs) {
-    if (!TYPES[d.file.type]) return { error: t("Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", "The document must be a photo (JPG, PNG, WebP) or a PDF."), field: d.type };
-    if (d.file.size > MAX_FILE) return { error: t("Ukuran dokumen maksimal 5 MB.", "The document can be at most 5 MB."), field: d.type };
+    if (!TYPES[d.file.type]) return { error: t("Dokumen harus berupa foto (JPG, PNG, WebP) atau PDF.", "The document must be a photo (JPG, PNG, WebP) or a PDF."), field: d.field };
+    if (d.file.size > MAX_FILE) return { error: t("Ukuran dokumen maksimal 5 MB.", "The document can be at most 5 MB."), field: d.field };
   }
-  if (formData.get("docs_checked") !== "on") {
+  if (docs.length > 0 && formData.get("docs_checked") !== "on") {
     return { error: t("Centang bahwa dokumen sudah dicocokkan dengan aslinya.", "Tick to confirm you checked the documents against the originals."), field: "docs_checked" };
   }
-
-  const supabase = await createClient();
 
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", code).maybeSingle();
   if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
@@ -144,7 +153,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     uploaded.push(path);
   }
   const now = new Date().toISOString();
-  const { error: docError } = await supabase.from("tenant_documents").insert(
+  const { error: docError } = docs.length === 0 ? { error: null } : await supabase.from("tenant_documents").insert(
     docs.map((d, i) => ({
       tenant_id: tenant.id,
       doc_type: d.type,

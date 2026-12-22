@@ -12,6 +12,8 @@ import { formatDate } from "@/lib/format";
 import { loadKosCard } from "@/lib/kos-profile";
 import { todayJakarta } from "@/lib/invoices";
 import { KosCard } from "../setup/kos-card";
+import { loadDocRules } from "@/lib/doc-rules";
+import { DocRulesForm } from "./doc-rules-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
 
@@ -37,6 +39,10 @@ export default async function SettingsPage() {
     .maybeSingle();
 
   const canEdit = user.profile?.role === "owner";
+  const docRules = canEdit ? await loadDocRules(supabase) : null;
+  const { data: kosTypes } = await supabase.from("property_settings").select("kos_types").maybeSingle();
+  const types = (kosTypes?.kos_types ?? []) as string[];
+  const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
   return (
     <div className="space-y-5">
@@ -55,8 +61,8 @@ export default async function SettingsPage() {
             <h2 className="text-base">{t("Data kos", "Kos details")}</h2>
             <p className="text-sm text-stone-600">
               {t(
-                "Nama, kategori, siapa yang boleh menyewa, alamat, titik peta, tanggal buka dan logo. Jenis kos juga menentukan aturan dokumen: pasutri wajib KTP suami, KTP istri, dan buku nikah atau KK.",
-                "Name, category, who can rent, address, map pin, opening date and logo. The kos type also sets the document rule: couples need both KTPs and a marriage book or KK.",
+                "Nama, kategori, siapa yang boleh menyewa, alamat, titik peta, tanggal buka dan logo.",
+                "Name, category, who can rent, address, map pin, opening date and logo.",
               )}
             </p>
             <Link href="/setup" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover">
@@ -65,6 +71,7 @@ export default async function SettingsPage() {
           </div>
         </section>
       )}
+      {docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
       <SettingsForm
         canEdit={canEdit}
         extra={canEdit ? <EmailStatus /> : null}

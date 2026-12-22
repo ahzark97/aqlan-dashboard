@@ -154,8 +154,8 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
           {types.includes("pasutri") && (
             <p className="mt-3 rounded-xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-100">
               {t(
-                "Aturan pasutri aktif: penghuni pasutri wajib KTP suami, KTP istri, dan buku nikah atau KK sebelum bisa disimpan.",
-                "Couple rule on: a married couple needs the husband's KTP, the wife's KTP, and the marriage book or family card (KK) before they can be saved.",
+                "Pasutri diterima. Dokumen yang wajib untuk pasutri (awalnya KTP suami, KTP istri, dan buku nikah atau KK) bisa diubah di Pengaturan, bagian Dokumen penghuni.",
+                "Couples accepted. The documents couples must bring (by default both KTPs and the marriage book or KK) can be changed in Settings, under Tenant documents.",
               )}
             </p>
           )}

@@ -7,10 +7,11 @@ import { normalizeWhatsapp } from "@/lib/phone";
 import { focusField, keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { addTenant, type TenantFormState } from "./actions";
+import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
-type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; couplesAllowed: boolean };
+type Defaults = { rateSingle: number; rateCouple: number; deposit: number; today: string; couplesAllowed: boolean; docRules: DocRules };
 
-const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book"] as const;
+const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book", "other_doc"] as const;
 
 export function TenantForm({ code, defaults }: { code: string; defaults: Defaults }) {
   const [serverState, formAction, pending] = useActionState(addTenant.bind(null, code), { error: null } as TenantFormState);
@@ -22,6 +23,16 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const [preparing, setPreparing] = useState(false);
   const busy = pending || preparing;
   const t = useT();
+  const rules = defaults.docRules;
+  const otherLabel = rules.otherLabel ?? t("Dokumen lain", "Other document");
+  const lv = {
+    ktp: couple ? rules.couple.ktp_tenant : rules.single.ktp_tenant,
+    husband: couple ? rules.couple.ktp_husband : ("off" as DocLevel),
+    proof: couple ? rules.couple.marriage_proof : ("off" as DocLevel),
+    other: couple ? rules.couple.other : rules.single.other,
+  };
+  const anyDoc = Object.values(lv).some((l) => l !== "off");
+  const opt = (l: DocLevel, label: string) => (l === "optional" ? `${label} (${t("opsional", "optional")})` : label);
 
   // After a failed save, jump to the field the message is about.
   useEffect(() => focusField(serverState.field), [serverState]);
@@ -84,9 +95,9 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
           <legend className="mb-1 text-sm font-medium text-stone-700">{t("Tipe penghuni", "Tenant type")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             <Choice name="occupant_type" value="single" checked={!couple} onChange={() => setCouple(false)}
-              label={t("Putri (single)", "Single woman")} hint={t("Wajib KTP penghuni.", "Tenant's KTP required.")} />
+              label={t("Putri (single)", "Single woman")} hint={t(...requiredSummary(rules, false, otherLabel))} />
             <Choice name="occupant_type" value="married_couple" checked={couple} onChange={() => setCouple(true)}
-              label={t("Pasutri", "Married couple")} hint={t("Wajib KTP istri, KTP suami dan buku nikah.", "Wife's KTP, husband's KTP and marriage book required.")} />
+              label={t("Pasutri", "Married couple")} hint={t(...requiredSummary(rules, true, otherLabel))} />
           </div>
         </fieldset>
         )}
@@ -97,6 +108,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
         )}
       </Panel>
 
+      {anyDoc && (
       <Panel title={t("Dokumen", "Documents")}>
         <p className="text-sm text-stone-600">
           {t(
@@ -105,12 +117,18 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
           )}
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <FileField name="ktp_tenant" label={couple ? t("KTP istri", "Wife's KTP") : t("KTP penghuni", "Tenant's KTP")} error={errorFor(state, "ktp_tenant")} />
-          {couple && <FileField name="ktp_husband" label={t("KTP suami", "Husband's KTP")} error={errorFor(state, "ktp_husband")} />}
-          {couple && (
+          {lv.ktp !== "off" && (
+            <FileField name="ktp_tenant" required={lv.ktp === "required"}
+              label={opt(lv.ktp, couple ? t("KTP istri", "Wife's KTP") : t("KTP penghuni", "Tenant's KTP"))} error={errorFor(state, "ktp_tenant")} />
+          )}
+          {lv.husband !== "off" && (
+            <FileField name="ktp_husband" required={lv.husband === "required"}
+              label={opt(lv.husband, t("KTP suami", "Husband's KTP"))} error={errorFor(state, "ktp_husband")} />
+          )}
+          {lv.proof !== "off" && (
             <div className="space-y-2">
               <fieldset>
-                <legend className="text-sm font-medium text-stone-700">{t("Bukti nikah", "Proof of marriage")}</legend>
+                <legend className="text-sm font-medium text-stone-700">{opt(lv.proof, t("Bukti nikah", "Proof of marriage"))}</legend>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {([["marriage_book", t("Buku nikah", "Marriage book")], ["kk", t("Kartu Keluarga (KK)", "Family card (KK)")]] as const).map(([v, l]) => (
                     <label key={v} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 ring-1 ring-stone-200 has-checked:bg-emerald-50 has-checked:ring-2 has-checked:ring-emerald-600">
@@ -120,18 +138,24 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
                   ))}
                 </div>
               </fieldset>
-              <FileField name="marriage_book" label={t("Foto buku nikah atau KK", "Photo of the marriage book or KK")} error={errorFor(state, "marriage_book")} />
+              <FileField name="marriage_book" required={lv.proof === "required"}
+                label={t("Foto buku nikah atau KK", "Photo of the marriage book or KK")} error={errorFor(state, "marriage_book")} />
             </div>
+          )}
+          {lv.other !== "off" && (
+            <FileField name="other_doc" required={lv.other === "required"}
+              label={opt(lv.other, otherLabel)} error={errorFor(state, "other_doc")} />
           )}
         </div>
         <label className="flex min-h-11 items-start gap-3 rounded-xl bg-gold-50 p-3 text-sm text-stone-800 ring-1 ring-gold-200">
-          <input id="docs_checked" type="checkbox" name="docs_checked" required className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
+          <input id="docs_checked" type="checkbox" name="docs_checked" required={Object.values(lv).includes("required")} className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
           {t(
             "Saya sudah mencocokkan foto dengan dokumen aslinya (nama dan wajah sesuai).",
             "I have checked the photos against the original documents (name and face match).",
           )}
         </label>
       </Panel>
+      )}
 
       <Panel title={t("Sewa", "Rent")}>
         <fieldset className="space-y-2">
@@ -235,7 +259,7 @@ function Choice(props: {
 
 // Upload box that shows the picked photo, so a wrong or blurry photo is
 // caught before "sudah dicocokkan" is ticked.
-function FileField({ name, label, error }: { name: string; label: string; error?: string | null }) {
+function FileField({ name, label, error, required = true }: { name: string; label: string; error?: string | null; required?: boolean }) {
   const [picked, setPicked] = useState<{ name: string; url: string | null } | null>(null);
   const t = useT();
 
@@ -263,7 +287,7 @@ function FileField({ name, label, error }: { name: string; label: string; error?
           id={name}
           type="file"
           name={name}
-          required
+          required={required}
           accept="image/jpeg,image/png,image/webp,application/pdf"
           className="sr-only"
           onChange={(e) => {

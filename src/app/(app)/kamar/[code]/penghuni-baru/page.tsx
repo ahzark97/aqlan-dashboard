@@ -6,6 +6,7 @@ import { getRoom } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { TenantForm } from "./tenant-form";
+import { loadDocRules } from "@/lib/doc-rules";
 
 export const generateMetadata = () => titled("Tambah penghuni", "Add tenant");
 
@@ -39,6 +40,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   // An empty list means the setup guide isn't filled in yet: no limit.
   const types = (s?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
+  const docRules = await loadDocRules(supabase);
 
   // Today's date in Jakarta, for the date picker limits.
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -70,6 +72,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           deposit: s?.security_deposit_amount ?? 500000,
           today,
           couplesAllowed,
+          docRules,
         }}
       />
     </div>

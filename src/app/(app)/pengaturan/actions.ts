@@ -171,3 +171,43 @@ export async function sendTestAlert(): Promise<TestEmailState> {
     error: null,
   };
 }
+
+export type DocRulesState = { ok: string | null; error: string | null };
+
+// Owner only: which tenant documents are required, optional or not asked for.
+export async function saveDocRules(_prev: DocRulesState, formData: FormData): Promise<DocRulesState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah aturan dokumen.", "Only an owner may change the document rules.") };
+
+  const LEVELS = ["required", "optional", "off"];
+  const KEYS: [string, string][] = [
+    ["single", "ktp_tenant"], ["single", "other"],
+    ["married_couple", "ktp_tenant"], ["married_couple", "ktp_husband"],
+    ["married_couple", "marriage_proof"], ["married_couple", "other"],
+  ];
+  const rows = KEYS.map(([occupant_type, doc_key]) => ({
+    occupant_type,
+    doc_key,
+    level: String(formData.get(`${occupant_type}.${doc_key}`) ?? ""),
+  }));
+  if (rows.some((r) => !LEVELS.includes(r.level))) return { ok: null, error: t("Pilihan dokumen tidak valid.", "Invalid document choice.") };
+
+  const label = String(formData.get("other_doc_label") ?? "").trim().replace(/\s+/g, " ");
+  const otherUsed = rows.some((r) => r.doc_key === "other" && r.level !== "off");
+  if (otherUsed && (label.length < 2 || label.length > 40)) {
+    return { ok: null, error: t("Beri nama dokumen lain (2–40 huruf), misalnya Surat keterangan kerja.", "Name the other document (2–40 characters), e.g. Employment letter.") };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("document_requirements").upsert(rows, { onConflict: "occupant_type,doc_key" });
+  if (error) return { ok: null, error: t("Gagal menyimpan aturan dokumen. Coba lagi.", "Couldn't save the document rules. Try again.") };
+  const { error: labelError } = await supabase
+    .from("property_settings")
+    .update({ other_doc_label: label || null })
+    .eq("id", true);
+  if (labelError) return { ok: null, error: t("Gagal menyimpan nama dokumen lain.", "Couldn't save the other document's name.") };
+
+  revalidatePath("/", "layout");
+  return { ok: t("Aturan dokumen disimpan.", "Document rules saved."), error: null };
+}
