@@ -179,7 +179,7 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
           </label>
         )}
         <label className="block space-y-1.5">
-          <span className="block text-sm font-medium text-stone-700">{kind === "upkeep" ? t("Nama tukang / vendor (opsional)", "Vendor (optional)") : t("Dikerjakan oleh (opsional)", "Done by (optional)")}</span>
+          <span className="block text-sm font-medium text-stone-700">{kind === "upkeep" ? t("Nama tukang (opsional)", "Handyman's name (optional)") : t("Dikerjakan oleh (opsional)", "Done by (optional)")}</span>
           <input name="vendor_name" maxLength={80} defaultValue={service?.vendor_name ?? ""} placeholder={kind === "tenant" ? t("mis. penjaga kos", "e.g. the caretaker") : ""} className={inputClass} />
         </label>
         <label className="block space-y-1.5">

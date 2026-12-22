@@ -33,7 +33,7 @@ export const MENU = [
 // their menu. On phones the first three sit in the bottom bar; the rest open
 // from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
-const OWNER_ONLY = new Set<string>(["/pembayaran", "/laporan", "/pengaturan"]);
+const OWNER_ONLY = new Set<string>(["/pembayaran", "/bill", "/laporan", "/pengaturan"]);
 
 function useMenu() {
   const owner = useIsOwner();
