@@ -1,12 +1,25 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { IdCard } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import type { DocLevel, DocRules } from "@/lib/doc-rules";
 import { saveDocRules, type DocRulesState } from "./actions";
 
-type Row = { name: string; label: [string, string]; value: DocLevel };
+// One row per document; a column per tenant type. "—" = doesn't apply.
+const ROWS: { key: string; label: [string, string]; single: boolean }[] = [
+  { key: "ktp_tenant", label: ["KTP penghuni / istri", "Tenant's / wife's KTP"], single: true },
+  { key: "ktp_husband", label: ["KTP suami", "Husband's KTP"], single: false },
+  { key: "marriage_proof", label: ["Buku nikah atau KK", "Marriage book or KK"], single: false },
+  { key: "other", label: ["Dokumen lain", "Other document"], single: true },
+];
+
+const LEVEL_STYLE: Record<DocLevel, string> = {
+  required: "bg-brand text-cream",
+  optional: "bg-gold-500 text-on-gold",
+  off: "bg-stone-100 text-stone-500 ring-1 ring-stone-200",
+};
 
 // Owner only: which documents the tenant form asks for. Shown in Pengaturan.
 export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; couplesAllowed: boolean }) {
@@ -22,100 +35,82 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
   });
   const otherUsed = levels["single.other"] !== "off" || levels["married_couple.other"] !== "off";
   const noneRequired = Object.values(levels).every((l) => l !== "required");
+  const short: Record<DocLevel, string> = { required: t("Wajib", "Must"), optional: t("Boleh", "Maybe"), off: t("Tidak", "No") };
 
-  const single: Row[] = [
-    { name: "single.ktp_tenant", label: ["KTP penghuni", "Tenant's KTP"], value: levels["single.ktp_tenant"] },
-    { name: "single.other", label: ["Dokumen lain", "Other document"], value: levels["single.other"] },
-  ];
-  const couple: Row[] = [
-    { name: "married_couple.ktp_tenant", label: ["KTP istri", "Wife's KTP"], value: levels["married_couple.ktp_tenant"] },
-    { name: "married_couple.ktp_husband", label: ["KTP suami", "Husband's KTP"], value: levels["married_couple.ktp_husband"] },
-    { name: "married_couple.marriage_proof", label: ["Buku nikah atau KK", "Marriage book or KK"], value: levels["married_couple.marriage_proof"] },
-    { name: "married_couple.other", label: ["Dokumen lain", "Other document"], value: levels["married_couple.other"] },
-  ];
-
-  const groups: [string, Row[]][] = [[t("Penghuni single", "Single tenants"), single]];
-  if (couplesAllowed) groups.push([t("Pasutri", "Married couples"), couple]);
+  const NEXT: Record<DocLevel, DocLevel> = { required: "optional", optional: "off", off: "required" };
+  // One chip per cell; tapping it moves to the next level.
+  const pill = (name: string, label: string) => {
+    const lv = levels[name];
+    return (
+      <>
+        <input type="hidden" name={name} value={lv} />
+        <button
+          type="button"
+          onClick={() => setLevels((s) => ({ ...s, [name]: NEXT[s[name]] }))}
+          aria-label={t(`${label}: ${short[lv]}. Ketuk untuk ganti.`, `${label}: ${short[lv]}. Tap to change.`)}
+          className={"inline-flex min-h-10 min-w-20 items-center justify-center rounded-full px-3 text-xs font-bold transition-colors " + LEVEL_STYLE[lv]}
+        >
+          {short[lv]}
+        </button>
+      </>
+    );
+  };
 
   return (
-    <section id="dokumen" className="scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-      <div>
-        <h2 className="text-base">{t("Dokumen penghuni", "Tenant documents")}</h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-          {t(
-            "Pilih dokumen yang wajib, opsional, atau tidak diminta saat menambah penghuni. Penghuni tidak bisa disimpan tanpa dokumen wajib.",
-            "Choose which documents are required, optional or not asked for when adding a tenant. A tenant can't be saved without the required ones.",
-          )}
-        </p>
-      </div>
-      <form action={action} className="space-y-4">
-        <div className={"grid gap-4" + (couplesAllowed ? " md:grid-cols-2" : "")}>
-          {groups.map(([title, rows]) => (
-            <fieldset key={title} className="space-y-2">
-              <legend className="mb-1 text-sm font-medium text-stone-700">{title}</legend>
-              {rows.map((r) => (
-                <div key={r.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 ring-1 ring-stone-200">
-                  <span className="text-sm text-stone-800">
-                    {r.name.endsWith(".other") && otherUsed ? (rules.otherLabel ?? t(r.label[0], r.label[1])) : t(r.label[0], r.label[1])}
-                  </span>
-                  <div className="flex gap-1" role="radiogroup" aria-label={t(r.label[0], r.label[1])}>
-                    {(["required", "optional", "off"] as const).map((lv) => (
-                      <label
-                        key={lv}
-                        className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2.5 text-xs font-medium text-stone-600 ring-1 ring-stone-200 has-checked:bg-brand has-checked:text-cream has-checked:ring-brand"
-                      >
-                        <input
-                          type="radio"
-                          name={r.name}
-                          value={lv}
-                          checked={r.value === lv}
-                          onChange={() => setLevels((s) => ({ ...s, [r.name]: lv }))}
-                          className="sr-only"
-                        />
-                        {lv === "required" ? t("Wajib", "Required") : lv === "optional" ? t("Opsional", "Optional") : t("Tidak", "No")}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </fieldset>
-          ))}
+    <section id="dokumen" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-online text-cat-online-ink">
+          <IdCard className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 className="text-base">{t("Dokumen penghuni", "Tenant documents")}</h2>
+          <p className="text-xs text-stone-600">{t("Ketuk untuk ganti: Wajib, Boleh (opsional), Tidak.", "Tap to change: Must, Maybe (optional), No.")}</p>
         </div>
-        {!couplesAllowed && (
-          <>
-            {couple.map((r) => (
-              <input key={r.name} type="hidden" name={r.name} value={r.value} />
-            ))}
-          </>
+      </div>
+      <form action={action} className="space-y-3">
+        <div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-stone-500">
+                <th className="py-1 pr-2 font-medium">{t("Dokumen", "Document")}</th>
+                <th className="py-1 pr-2 font-medium">{t("Single", "Single")}</th>
+                {couplesAllowed && <th className="py-1 font-medium">{t("Pasutri", "Couple")}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((r) => {
+                const label = r.key === "other" && rules.otherLabel ? rules.otherLabel : t(r.label[0], r.label[1]);
+                return (
+                  <tr key={r.key} className="border-t border-stone-100">
+                    <td className="py-1.5 pr-2 text-stone-800">{label}</td>
+                    <td className="py-1.5 pr-2">
+                      {r.single ? pill(`single.${r.key}`, `${label} · single`) : <span className="text-stone-400">—</span>}
+                    </td>
+                    {couplesAllowed && <td className="py-1.5">{pill(`married_couple.${r.key}`, `${label} · pasutri`)}</td>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!couplesAllowed &&
+          ["ktp_tenant", "ktp_husband", "marriage_proof", "other"].map((k) => (
+            <input key={k} type="hidden" name={`married_couple.${k}`} value={levels[`married_couple.${k}`]} />
+          ))}
+        {otherUsed ? (
+          <input name="other_doc_label" defaultValue={rules.otherLabel ?? ""} maxLength={40} aria-label={t("Nama dokumen lain", "Other document's name")}
+            placeholder={t("Nama dokumen lain, mis. Surat keterangan kerja", "Other document's name, e.g. Employment letter")} className={inputClass} />
+        ) : (
+          <input type="hidden" name="other_doc_label" value={rules.otherLabel ?? ""} />
         )}
-        {otherUsed && (
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-stone-700">{t("Nama dokumen lain", "Other document's name")}</span>
-            <input
-              name="other_doc_label"
-              defaultValue={rules.otherLabel ?? ""}
-              maxLength={40}
-              placeholder={t("Contoh: Surat keterangan kerja", "Example: Employment letter")}
-              className={inputClass}
-            />
-          </label>
-        )}
-        {!otherUsed && <input type="hidden" name="other_doc_label" value={rules.otherLabel ?? ""} />}
         {noneRequired && (
           <p className="rounded-xl bg-gold-50 px-3 py-2 text-sm text-stone-800 ring-1 ring-gold-200">
-            {t(
-              "Tidak ada dokumen wajib. Penghuni bisa disimpan tanpa identitas apa pun.",
-              "No document is required. Tenants can be saved without any ID.",
-            )}
+            {t("Tidak ada dokumen wajib. Penghuni bisa disimpan tanpa identitas.", "Nothing is required. Tenants can be saved without any ID.")}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60"
-          >
-            {pending ? t("Menyimpan…", "Saving…") : t("Simpan aturan dokumen", "Save document rules")}
+          <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
           </button>
           {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}

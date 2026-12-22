@@ -333,7 +333,7 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
   );
   const periods = Array.from({ length: 13 }, (_, i) => paidUpTo + 1 + i).map((n) => ({
     n,
-    label: tr(`Jatuh tempo ${due(n)}`, `Due ${due(n)}`),
+    label: tr(`Mulai ${due(n)}`, `From ${due(n)}`),
   }));
   const items = (rows ?? []).map((d) => {
     const v = Number(d.value);
