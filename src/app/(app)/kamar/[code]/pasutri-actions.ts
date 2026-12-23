@@ -55,7 +55,7 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
   const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
   const types = (kos?.kos_types ?? []) as string[];
   if (types.length > 0 && !types.includes("pasutri")) {
-    return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Kos Saya.", "This kos doesn't take married couples. Change the kos type in My kos.") };
+    return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Koz Saya.", "This kos doesn't take married couples. Change the kos type in My Koz.") };
   }
 
   // Documents the owner's rules ask for from a couple.

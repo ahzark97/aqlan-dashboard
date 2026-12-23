@@ -123,10 +123,10 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     if (!allowed.includes(who)) {
       return {
         error: couple
-          ? t("Kos ini tidak menerima pasutri. Ubah jenis kos di Kos Saya.", "This kos doesn't take married couples. Change the kos type in My kos.")
+          ? t("Kos ini tidak menerima pasutri. Ubah jenis kos di Koz Saya.", "This kos doesn't take married couples. Change the kos type in My Koz.")
           : who === "putra"
-            ? t("Kos ini tidak menerima putra. Ubah jenis kos di Kos Saya.", "This kos doesn't take men. Change the kos type in My kos.")
-            : t("Kos ini tidak menerima putri. Ubah jenis kos di Kos Saya.", "This kos doesn't take women. Change the kos type in My kos."),
+            ? t("Kos ini tidak menerima putra. Ubah jenis kos di Koz Saya.", "This kos doesn't take men. Change the kos type in My Koz.")
+            : t("Kos ini tidak menerima putri. Ubah jenis kos di Koz Saya.", "This kos doesn't take women. Change the kos type in My Koz."),
       };
     }
   }

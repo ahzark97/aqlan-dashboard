@@ -27,9 +27,9 @@ export const MENU = [
   { href: "/bill", label: ["Bill", "Building costs"], short: ["Bill", "Costs"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
-  // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
+  // "Koz Saya" (the setup guide at /setup) isn't one-off: adding floors and
   // rooms, renaming rooms and per-room prices live there. Owners only.
-  { href: "/setup", label: ["Kos Saya", "My Kos"], short: ["Kos Saya", "My Kos"], icon: House },
+  { href: "/setup", label: ["Koz Saya", "My Koz"], short: ["Koz Saya", "My Koz"], icon: House },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
@@ -68,7 +68,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
       <ul className="flex flex-col gap-1">
         {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
-          // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
+          // Daily pages first; "Koz Saya" and Pengaturan (how the kos is set
           // up) sit apart under a small "Atur kos" label.
           const groupStart = item.href === "/setup";
           return (
