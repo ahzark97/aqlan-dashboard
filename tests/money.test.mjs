@@ -1,0 +1,184 @@
+// Money rules, checked against the real migrations. Run: npm test
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { openDb, as, OWNER, STAFF } from "./db.mjs";
+
+let db;
+before(async () => {
+  db = await openDb();
+});
+after(() => db.close());
+
+const TODAY = "(now() at time zone 'Asia/Jakarta')::date";
+
+// A made-up tenant with a checked KTP, moved in `start` (a SQL date).
+async function tenant(t, { room = "1-1", start = TODAY, rent = 1000000, deposit = 500000, docs = ["ktp_tenant"], type = "single", existing = false, intro = null } = {}) {
+  await t.be(OWNER);
+  const id = await t.one("insert into public.tenants (full_name, whatsapp) values ('Penghuni Uji', '6281200000000') returning id");
+  for (const d of docs) {
+    await t.q("insert into public.tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, $2, gen_random_uuid()::text, $3, now())", [id, d, OWNER]);
+  }
+  const sql = `select public.start_tenancy($1, (select id from public.rooms where code = $2), $3, $4, ${start}, $5, $6, $7, $8, $9)`;
+  const args = [id, room, type, type === "single" ? null : "Suami Uji", rent, intro, intro ? 1 : 0, deposit, existing];
+  return { id, sql, args, start: async () => t.one(sql, args) };
+}
+const bill = (t, tenancy, kind = "rent", n = 1) =>
+  t.q("select * from public.invoices where tenancy_id = $1 and kind = $2 and coalesce(period_index, 1) = $3", [tenancy, kind, n]).then((r) => r[0]);
+const pay = (t, id, amount, on = TODAY) => t.one(`select public.record_payment($1, $2, ${on})`, [id, amount]);
+const owner = (name, fn) => test(name, () => as(db, OWNER, fn));
+
+owner("pindah masuk membuat satu tagihan sewa dan satu tagihan deposit", async (t) => {
+  const ten = await (await tenant(t)).start();
+  assert.equal((await bill(t, ten)).amount, 1000000);
+  assert.equal((await bill(t, ten, "deposit")).amount, 500000);
+  assert.equal(await t.one("select count(*)::int from public.invoices where tenancy_id = $1", [ten]), 2);
+});
+
+owner("tanpa KTP yang diverifikasi, tidak bisa masuk", async (t) => {
+  const x = await tenant(t, { docs: [] });
+  await t.refused(x.sql, x.args, /KTP penyewa/);
+});
+
+owner("pasutri butuh KTP suami dan buku nikah atau KK", async (t) => {
+  const a = await tenant(t, { type: "married_couple", docs: ["ktp_tenant"] });
+  await t.refused(a.sql, a.args, /KTP suami/);
+  const b = await tenant(t, { type: "married_couple", docs: ["ktp_tenant", "ktp_husband"] });
+  await t.refused(b.sql, b.args, /Buku nikah atau KK/);
+  const c = await tenant(t, { type: "married_couple", docs: ["ktp_tenant", "ktp_husband", "kk"] });
+  assert.ok(await c.start());
+});
+
+owner("satu kamar tidak bisa ditempati dua penghuni aktif", async (t) => {
+  await (await tenant(t)).start();
+  const b = await tenant(t);
+  await t.refused(b.sql, b.args);
+});
+
+owner("satu bulan tidak pernah ditagih dua kali", async (t) => {
+  const ten = await (await tenant(t, { start: `(${TODAY} - interval '65 days')::date` })).start();
+  await t.q("select public.generate_due_invoices(7)");
+  const count = () => t.one("select count(*)::int from public.invoices where tenancy_id = $1 and kind = 'rent'", [ten]);
+  const first = await count();
+  assert.ok(first >= 3);
+  assert.equal(await t.one("select public.generate_due_invoices(7)"), 0);
+  assert.equal(await count(), first);
+});
+
+owner("masuk tanggal 31: jatuh tempo Februari tanggal 28, Maret kembali 31", async (t) => {
+  const ten = await (await tenant(t)).start();
+  await t.be("admin");
+  await t.q("update public.tenancies set start_date = '2027-01-31', billing_start = null where id = $1", [ten]);
+  const due = await t.q("select public.period_start(x, n)::text as d from public.tenancies x, generate_series(1, 3) n where x.id = $1 order by n", [ten]);
+  assert.deepEqual(due.map((r) => r.d), ["2027-01-31", "2027-02-28", "2027-03-31"]);
+});
+
+owner("bayar sebagian lalu lunas; kelebihan bayar dan bayar lagi ditolak", async (t) => {
+  const b = await bill(t, await (await tenant(t)).start());
+  const status = () => t.one("select status from public.invoices where id = $1", [b.id]);
+  await pay(t, b.id, 400000);
+  assert.equal(await status(), "partial");
+  const sql = `select public.record_payment($1, $2, ${TODAY})`;
+  await t.refused(sql, [b.id, 600001], /melebihi sisa/);
+  await t.refused(sql, [b.id, 0], /lebih dari 0/);
+  await pay(t, b.id, 600000);
+  assert.equal(await status(), "paid");
+  await t.refused(sql, [b.id, 1], /sudah lunas/);
+});
+
+owner("tanggal bayar di masa depan ditolak", async (t) => {
+  const b = await bill(t, await (await tenant(t)).start());
+  await t.refused(`select public.record_payment($1, 1000, ${TODAY} + 1)`, [b.id], /masa depan/);
+});
+
+owner("membatalkan pembayaran mengembalikan tagihan; pembayaran tidak bisa diedit atau dihapus", async (t) => {
+  const b = await bill(t, await (await tenant(t)).start());
+  const p = await pay(t, b.id, 1000000);
+  await t.refused("update public.payments set amount = 1 where id = $1", [p], /tidak bisa diedit/);
+  await t.refused("delete from public.payments where id = $1", [p], /permission denied/);
+  await t.refused("select public.void_payment($1, '')", [p], /alasan/);
+  await t.q("select public.void_payment($1, 'salah catat')", [p]);
+  assert.equal(await t.one("select status from public.invoices where id = $1", [b.id]), "unpaid");
+});
+
+owner("denda harian: mulai setelah masa tenggang, berhenti di batas, tidak dobel", async (t) => {
+  await t.q(`update public.property_settings set late_fee_kind = 'daily', late_fee_amount = 10000, late_fee_cap = 50000, overdue_grace_days = 3, late_fee_since = ${TODAY} - 60`);
+  const b = await bill(t, await (await tenant(t)).start());
+  const fee = async (daysLate) => {
+    await t.q(`update public.invoices set due_date = ${TODAY} - $2::int where id = $1`, [b.id, daysLate]);
+    return t.one("select public.late_fee_amount($1)", [b.id]);
+  };
+  assert.equal(await fee(3), 0);
+  assert.equal(await fee(4), 10000);
+  assert.equal(await fee(8), 50000);
+  assert.equal(await fee(30), 50000);
+  const f1 = await t.one("select public.charge_late_fee($1)", [b.id]);
+  assert.equal(await t.one("select public.charge_late_fee($1)", [b.id]), f1);
+  await t.q("select public.waive_late_fee($1, 'bank telat')", [f1]);
+  assert.equal(await t.one("select status from public.invoices where id = $1", [f1]), "void");
+});
+
+owner("denda tidak berlaku mundur dan berhenti saat sewa lunas", async (t) => {
+  await t.q(`update public.property_settings set late_fee_kind = 'daily', late_fee_amount = 10000, late_fee_cap = null, overdue_grace_days = 3, late_fee_since = ${TODAY} - 5`);
+  const b = await bill(t, await (await tenant(t)).start());
+  await t.q(`update public.invoices set due_date = ${TODAY} - 10 where id = $1`, [b.id]);
+  assert.equal(await t.one("select public.late_fee_amount($1)", [b.id]), 0);
+  await t.q(`update public.property_settings set late_fee_since = ${TODAY} - 60`);
+  assert.equal(await t.one("select public.late_fee_amount($1)", [b.id]), 70000);
+  await pay(t, b.id, 1000000, `${TODAY} - 5`); // 5 hari telat, 3 hari tenggang
+  assert.equal(await t.one("select public.late_fee_amount($1)", [b.id]), 20000);
+});
+
+owner("keluar kos: deposit kembali tidak bisa lebih dari yang dibayar, potongan butuh alasan", async (t) => {
+  const ten = await (await tenant(t, { start: `${TODAY} - 20` })).start();
+  await pay(t, (await bill(t, ten, "deposit")).id, 500000);
+  const sql = `select public.move_out($1, ${TODAY}, $2, $3)`;
+  await t.refused(sql, [ten, 500001, null], /antara 0 dan/);
+  await t.refused(sql, [ten, 400000, null], /alasan potongan/);
+  await t.q(sql, [ten, 400000, "kunci hilang"]);
+  const row = (await t.q("select status, deposit_returned_amount from public.tenancies where id = $1", [ten]))[0];
+  assert.deepEqual(row, { status: "ended", deposit_returned_amount: 400000 });
+});
+
+owner("keluar paksa: deposit menutup utang sekali saja di laporan", async (t) => {
+  const ten = await (await tenant(t, { start: `${TODAY} - 20` })).start();
+  await pay(t, (await bill(t, ten, "deposit")).id, 500000);
+  await t.q(`select public.force_move_out($1, ${TODAY}, 'tidak bayar')`, [ten]);
+  assert.equal((await bill(t, ten)).status, "partial");
+  const m = await t.q("select income_rent_and_fees::int as rent, income_deposit_kept::int as kept from public.monthly_finance where month = date_trunc('month', " + TODAY + ")::date");
+  assert.deepEqual(m, [{ rent: 0, kept: 500000 }]);
+});
+
+owner("deposit yang diterima bukan pemasukan", async (t) => {
+  const ten = await (await tenant(t)).start();
+  await pay(t, (await bill(t, ten, "deposit")).id, 500000);
+  await pay(t, (await bill(t, ten)).id, 1000000);
+  assert.equal(await t.one("select sum(income_rent_and_fees)::int from public.monthly_finance"), 1000000);
+});
+
+owner("bayar 6 bulan di muka memakai potongan dan melunasi 6 tagihan", async (t) => {
+  await t.q("insert into public.prepay_rules (months, kind, value) values (6, 'percent', 5)");
+  const ten = await (await tenant(t)).start();
+  const quote = (await t.q("select total::int, normal::int from public.prepay_quote($1, 6)", [ten]))[0];
+  assert.deepEqual(quote, { total: 5700000, normal: 6000000 });
+  assert.equal(Number(await t.one(`select public.record_prepayment($1, 6, ${TODAY})`, [ten])), 5700000);
+  assert.equal(await t.one("select count(*)::int from public.invoices where tenancy_id = $1 and kind = 'rent' and status = 'paid'", [ten]), 6);
+});
+
+owner("biaya bulanan masuk ke tagihan sewa berikutnya", async (t) => {
+  await t.q(`insert into public.monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, true, ${TODAY} - 1)`);
+  const b = await bill(t, await (await tenant(t)).start());
+  assert.equal(b.amount, 1050000);
+  assert.equal(b.fees_amount, 50000);
+});
+
+test("staf tidak bisa membatalkan pembayaran, menagih denda, atau mengeluarkan penghuni", () =>
+  as(db, OWNER, async (t) => {
+    const ten = await (await tenant(t)).start();
+    const b = await bill(t, ten);
+    const p = await pay(t, b.id, 1000000);
+    await t.be(STAFF);
+    await t.refused("select public.void_payment($1, 'coba')", [p], /pemilik/);
+    await t.refused("select public.charge_late_fee($1)", [b.id], /pemilik/);
+    await t.refused(`select public.move_out($1, ${TODAY}, 0)`, [ten], /pemilik/);
+    await t.refused(`select public.force_move_out($1, ${TODAY}, 'coba')`, [ten], /pemilik/);
+  }));
