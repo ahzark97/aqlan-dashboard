@@ -13,10 +13,10 @@ import { ThemeSwitch } from "@/components/theme-switch";
 // the computer sidebar, and at the bottom of the phone's "Lainnya" menu.
 function LogoutRow({ label }: { label: string }) {
   return (
-    <form action={logout}>
+    <form action={logout} className="flex-1">
       <button
         type="submit"
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 hover:bg-snow/10 hover:text-snow"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4" />
@@ -49,13 +49,14 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
         <ThemeSwitch />
         <LangSwitch />
       </div>
-      <div className="border-t border-snow/10 pt-2">
+      <div className="flex gap-2 border-t border-snow/10 pt-3">
         <Link
           href="/login/atur-sandi"
-          className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 hover:bg-snow/10 hover:text-snow"
+          title={t("Ganti kata sandi", "Change password")}
+          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
         >
           <KeyRound className="h-4 w-4" aria-hidden="true" />
-          {t("Ganti kata sandi", "Change password")}
+          {t("Sandi", "Password")}
         </Link>
         <LogoutRow label={t("Keluar", "Log out")} />
       </div>

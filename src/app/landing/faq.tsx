@@ -36,6 +36,13 @@ export function Faq({ t }: { t: T }) {
       ),
     ],
     [
+      t("Kamar saya pakai nama sendiri, bukan 1-1 atau 2-1. Bisa?", "My rooms have their own names, not 1-1 or 2-1. Is that OK?"),
+      t(
+        "Bisa. Kode kamar otomatis lantai-nomor, tapi bisa diganti, misalnya A1 atau VIP-2 (maks. 12 huruf), juga untuk kamar yang sudah ada. Kamar yang lebih besar atau punya kamar mandi dalam bisa diberi harga sendiri, lengkap dengan catatan alasannya.",
+        "Yes. Room codes start as floor-number, but you can change them, for example A1 or VIP-2 (up to 12 characters), even for rooms you already have. A bigger room or one with its own bathroom can have its own price, with a note saying why.",
+      ),
+    ],
+    [
       t("Bisakah saya memasukkan penghuni yang sudah tinggal?", "Can I add tenants who already live there?"),
       t(
         "Bisa. Tambahkan sebagai penghuni lama beserta tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ.",

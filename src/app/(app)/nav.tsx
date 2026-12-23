@@ -11,6 +11,7 @@ import {
   ChartColumn,
   LayoutDashboard,
   KeyRound, LogOut,
+  ListChecks,
   Menu,
   ReceiptText,
   Settings,
@@ -26,6 +27,9 @@ export const MENU = [
   { href: "/bill", label: ["Bill Gedung", "Building Bills"], short: ["Bill", "Bills"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
+  // Setup is no longer one-off: adding floors and rooms, renaming rooms and
+  // per-room prices live there, so it gets its own spot (owners only).
+  { href: "/setup", label: ["Panduan setup", "Setup guide"], short: ["Setup", "Setup"], icon: ListChecks },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
@@ -33,7 +37,7 @@ export const MENU = [
 // their menu. On phones the first three sit in the bottom bar; the rest open
 // from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
-const OWNER_ONLY = new Set<string>(["/pembayaran", "/bill", "/laporan", "/pengaturan"]);
+const OWNER_ONLY = new Set<string>(["/pembayaran", "/bill", "/laporan", "/setup", "/pengaturan"]);
 
 function useMenu() {
   const owner = useIsOwner();
@@ -143,22 +147,24 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               <span className="text-sm text-stone-600">{t("Tampilan", "Appearance")}</span>
               <ThemeSwitch tone="card" />
             </div>
-            <Link
-              href="/login/atur-sandi"
-              className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border-t border-stone-200 px-4 pt-2 text-base font-medium text-stone-800 hover:bg-stone-50"
-            >
-              <KeyRound className="h-5 w-5 text-stone-500" aria-hidden="true" />
-              {t("Ganti kata sandi", "Change password")}
-            </Link>
-            <form action={logout} className="border-t border-stone-200 pt-2">
-              <button
-                type="submit"
-                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-base font-medium text-stone-800 hover:bg-stone-50"
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-200 pt-2">
+              <Link
+                href="/login/atur-sandi"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
               >
-                <LogOut className="h-5 w-5 text-stone-500" aria-hidden="true" />
-                {t("Keluar", "Log out")}
-              </button>
-            </form>
+                <KeyRound className="h-4 w-4 text-stone-500" aria-hidden="true" />
+                {t("Ganti sandi", "Password")}
+              </Link>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
+                >
+                  <LogOut className="h-4 w-4 text-stone-500" aria-hidden="true" />
+                  {t("Keluar", "Log out")}
+                </button>
+              </form>
+            </div>
           </div>
         )}
         <ul className="grid grid-cols-4 border-t border-snow/10 bg-chrome pb-[env(safe-area-inset-bottom)]">
