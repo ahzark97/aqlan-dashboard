@@ -167,22 +167,22 @@ export function Steps({ t }: { t: T }) {
     [
       t("Atur kos Anda", "Set up your kos"),
       t(
-        "Di menu Kos Saya: isi nama kos, tambah lantai dan kamar, lalu harga sewa dan rekening bank. Kode kamar boleh pakai nama Anda sendiri.",
-        "In My Kos: name your kos, add floors and rooms, then rent prices and your bank account. Room codes can be your own names.",
+        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening bank. Sekitar 10 menit.",
+        "Add your kos name, floors and rooms, rent prices and bank account. About 10 minutes.",
       ),
     ],
     [
       t("Masukkan penghuni", "Add your tenants"),
       t(
-        "Ketuk kamar kosong, isi data dan foto KTP, tanggal masuk, dan deposit. Penghuni yang sudah lama tinggal juga bisa, lengkap dengan bulan yang sudah dibayar.",
-        "Tap an empty room, add their details, KTP photo, move-in date and deposit. Tenants who already live there can be added too, with the months they've paid.",
+        "Ketuk kamar, isi nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa dimasukkan.",
+        "Tap a room, add their name, KTP photo, move-in date and deposit. Current tenants can be added too.",
       ),
     ],
     [
       t("Tagih tiap bulan", "Bill every month"),
       t(
-        "Tagihan sewa muncul sendiri sesuai tanggal masuk tiap penghuni. Kirim pengingat lewat WhatsApp, lalu tandai lunas saat uang masuk.",
-        "Rent bills appear on each tenant's own due date. Send a WhatsApp reminder, then mark it paid when the money arrives.",
+        "Tagihan dibuat otomatis tiap bulan. Kirim lewat WhatsApp, tandai lunas saat uang masuk.",
+        "Bills are made for you every month. Send them by WhatsApp, mark them paid when the money comes in.",
       ),
     ],
   ];
