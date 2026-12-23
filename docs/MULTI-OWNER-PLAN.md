@@ -31,16 +31,20 @@ Status: **on hold (owner decision 2026-12-21): sign-up for other owners comes af
 4. **Plans and trial**
    - A new kos starts on **Free**, or on a **7-day Basic trial** if the owner picks it. **Pro has no trial**: it starts paid. (Owner decision, 2026-12-21.)
    - The trial ends, or a paid plan's `paid_until` date passes → the kos becomes **read-only**. The owner and staff can still see everything, but nothing can be added or changed. A banner says how to pay, with a WhatsApp link to you.
-   - Whenever the kos is within Free limits (≤ 3 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
+   - Whenever the kos is within Free limits (≤ 20 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
    - You record a payment by setting `plan` and `paid_until` in SQL.
    - Limits are enforced in the database, not only in the screens:
 
-     | | Free | Basic | Pro |
+     | | Free | Basic (Rp49k) | Pro (Rp79k) |
      |---|---|---|---|
-     | Rooms | 4 | 15 | No limit |
+     | Rooms | 20 | 50 | No limit |
      | Staff | 0 | 1 | No limit |
-     | Bills and reports | No | Yes | Yes |
-     | Facilities and morning email | No | No | Yes |
+     | Building costs, reports, CSV | No | Yes | Yes |
+     | Facilities, repairs, late fees | No | Yes | Yes |
+     | Morning alert email | No | No | Yes |
+
+     Set 2026-12-23 after comparing KosBos, KelolaPro and Kamaru, which are all
+     free for 20+ rooms. Juragan (2–5 kos) is Rp199k and opens later.
 
      The feature lines (the last two rows) are gated in the app only for v1.
 5. **The existing kos (Aqlan)** becomes kos #1. Its plan is `pro` with no end date. You and your dad are owners, the cleaner is staff. Nothing changes for any of you.

@@ -87,8 +87,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah data saya bisa diekspor atau dihapus?", "Can I export or delete my data?"),
       t(
-        "Di paket Pro, laporan keuangan bisa diunduh sebagai CSV kapan saja, dan backup semua data dalam satu file ZIP segera menyusul. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "On Pro, the financial report downloads as CSV any time, and a one-file ZIP backup of all your data is coming. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
+        "Mulai paket Basic, laporan keuangan bisa diunduh sebagai CSV kapan saja, dan backup semua data dalam satu file ZIP segera menyusul. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "From Basic up, the financial report downloads as CSV any time, and a one-file ZIP backup of all your data is coming. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
       ),
     ],
   ];

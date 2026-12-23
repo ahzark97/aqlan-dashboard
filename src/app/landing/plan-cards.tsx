@@ -8,7 +8,8 @@ import { PLANS } from "@/lib/site";
 // bottom instead of the checklist.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
-// The price cards. Tapping (or tabbing into) a card highlights it; Basic, the
+// The price cards. Tapping (or tabbing into) a card highlights it; the featured
+// plan (Basic), the
 // usual fit, starts highlighted and keeps its badge.
 export function PlanCards() {
   const t = useT();
