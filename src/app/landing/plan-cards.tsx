@@ -143,11 +143,12 @@ export function PlanCards() {
             <div className="flex-1" />
             {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
               <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-chrome-ink/70" : "text-stone-500")}>
+                {t("Direncanakan, belum ada tanggal: ", "Planned, no date yet: ")}
                 {(lang === "en" ? p.featuresEn : p.featuresId)
                   .filter(isSoon)
                   .map((f) => f.replace(/^(Segera|Coming soon): /, ""))
                   .join(" · ")}
-                {" "}({t("segera", "coming soon")})
+                {t(". Belum termasuk di harga ini.", ". Not part of this price yet.")}
               </p>
             )}
             <a

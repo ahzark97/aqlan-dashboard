@@ -31,8 +31,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Bagaimana penghuni membayar? Apakah Kozin memotong biaya?", "How do tenants pay? Does Kozin take a cut?"),
       t(
-        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
-        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
+        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran. Nanti, jika pembayaran online lewat Kozin (QRIS atau virtual account yang otomatis lunas) dibuka, akan ada biaya kecil per transaksi online, diumumkan sebelum berlaku. Transfer langsung ke rekening Anda tetap gratis.",
+        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment. Later, if online payments through Kozin open (QRIS or virtual accounts that mark bills paid by themselves), there will be a small fee per online payment, announced before it starts. Direct transfers to your account stay free.",
       ),
     ],
     [
