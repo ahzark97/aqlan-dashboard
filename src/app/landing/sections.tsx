@@ -3,6 +3,7 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { AuthBackdrop } from "@/components/auth-backdrop";
+import { BillSample, TenantSample } from "@/components/step-art";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -200,6 +201,8 @@ export function Steps({ t }: { t: T }) {
               <h3 className="mt-4 text-lg font-bold text-stone-900">{title}</h3>
               <p className="mt-2 text-stone-600">{body}</p>
               {i === 0 && <BuildingSample t={t} />}
+              {i === 1 && <TenantSample t={t} />}
+              {i === 2 && <BillSample t={t} />}
             </li>
           ))}
         </ol>
@@ -216,8 +219,8 @@ export function Steps({ t }: { t: T }) {
 
 export function Pricing({ t, lang }: { t: T; lang: Lang }) {
   return (
-    <section id="harga" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+    <section id="harga" className="scroll-mt-20 bg-white px-4 py-24 sm:px-6">
+      <div className="mx-auto max-w-7xl">
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}</h2>
         <p className="mt-3 max-w-2xl text-stone-600">
           {t(

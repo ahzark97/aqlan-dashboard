@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useLang, useT } from "@/components/lang-provider";
 import { PLANS } from "@/lib/site";
 
+// Features marked "Segera:" / "Coming soon:" go in a quiet line at the
+// bottom instead of the checklist.
+const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
+
 // The price cards. Tapping (or tabbing into) a card highlights it; Basic, the
 // usual fit, starts highlighted and keeps its badge.
 export function PlanCards() {
@@ -13,7 +17,7 @@ export function PlanCards() {
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
   return (
-    <ul className="mt-10 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="mt-12 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
       {PLANS.map((p) => {
         const on = p.id === picked;
         return (
@@ -23,7 +27,7 @@ export function PlanCards() {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
+              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 sm:p-7 transition-[background-color,box-shadow] duration-200 " +
               (on
                 ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500"
                 : "bg-stone-50 ring-1 ring-stone-200 hover:ring-stone-400")
@@ -106,9 +110,9 @@ export function PlanCards() {
                 )}
               </p>
             ) : null}
-            <ul className="mt-5 flex-1 space-y-2.5">
-              {(lang === "en" ? p.featuresEn : p.featuresId).map((f) => (
-                <li key={f} className="flex gap-2.5">
+            <ul className={"mt-6 space-y-3 border-t pt-5 text-[0.95rem] " + (on ? "border-white/10" : "border-stone-200")}>
+              {(lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f)).map((f) => (
+                <li key={f} className="flex gap-2.5 leading-snug">
                   <svg
                     viewBox="0 0 24 24"
                     className={
@@ -128,6 +132,16 @@ export function PlanCards() {
                 </li>
               ))}
             </ul>
+            <div className="flex-1" />
+            {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
+              <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-chrome-ink/70" : "text-stone-500")}>
+                {(lang === "en" ? p.featuresEn : p.featuresId)
+                  .filter(isSoon)
+                  .map((f) => f.replace(/^(Segera|Coming soon): /, ""))
+                  .join(" · ")}
+                {" "}({t("segera", "coming soon")})
+              </p>
+            )}
             <a
               href="#kontak"
               className={

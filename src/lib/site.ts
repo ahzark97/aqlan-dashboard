@@ -43,8 +43,8 @@ export const PLANS: Plan[] = [
     price: 0,
     forId: "Untuk mulai mencoba dengan kos kecil.",
     forEn: "For trying it out with a small kos.",
-    featuresId: ["Sampai 3 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan tandai lunas", "Pengingat lewat WhatsApp", "Harga khusus dan promo per penghuni", "Booking, DP, deposit, dan tamu menginap"],
-    featuresEn: ["Up to 3 rooms", "Room map and tenant records", "Rent bills and mark as paid", "WhatsApp reminders", "Custom and promo rates per tenant", "Bookings, down payments, deposits and guests"],
+    featuresId: ["Sampai 3 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan pengingat WhatsApp", "Booking, DP, deposit, dan tamu", "Harga khusus dan promo"],
+    featuresEn: ["Up to 3 rooms", "Room map and tenant records", "Rent bills and WhatsApp reminders", "Bookings, down payments, deposits, guests", "Special prices and promos"],
   },
   {
     id: "basic",
@@ -56,8 +56,8 @@ export const PLANS: Plan[] = [
     badgeEn: "Fits a small kos",
     forId: "Untuk kos yang dikelola sendiri.",
     forEn: "For a kos you run yourself.",
-    featuresId: ["Sampai 15 kamar", "Semua fitur Free", "Biaya operasional, termasuk tagihan tahunan", "Fasilitas, token listrik, dan perbaikan", "Laporan keuangan bulanan", "Denda telat dan keluar paksa", "1 akun staf"],
-    featuresEn: ["Up to 15 rooms", "Everything in Free", "Running costs, yearly bills too", "Facilities, power tokens and repairs", "Monthly financial report", "Late fees and forced move-out", "1 staff account"],
+    featuresId: ["Semua fitur Free", "Sampai 15 kamar", "Biaya gedung dan laporan bulanan", "Fasilitas dan perbaikan", "Denda telat", "1 akun staf"],
+    featuresEn: ["Everything in Free", "Up to 15 rooms", "Building costs and monthly report", "Facilities and repairs", "Late fees", "1 staff account"],
   },
   {
     id: "pro",
@@ -72,8 +72,8 @@ export const PLANS: Plan[] = [
     hookEn: "Just Rp50,000 more than Basic: unlimited rooms and staff, plus automation.",
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
-    featuresId: ["Kamar tanpa batas", "Semua fitur Basic", "Staf tanpa batas", "Email peringatan setiap pagi", "Ekspor laporan CSV", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP", "Bantuan prioritas lewat WhatsApp"],
-    featuresEn: ["Unlimited rooms", "Everything in Basic", "Unlimited staff", "Alert email every morning", "CSV report export", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup", "Priority help on WhatsApp"],
+    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email peringatan tiap pagi", "Ekspor laporan CSV", "Bantuan prioritas lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Unlimited rooms and staff", "Alert email every morning", "CSV report export", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
@@ -85,8 +85,8 @@ export const PLANS: Plan[] = [
     hookEn: "About Rp60,000 per kos when you run 5.",
     forId: "Untuk pemilik 2–5 kos.",
     forEn: "For owners of 2–5 kos.",
-    featuresId: ["2–5 kos dalam satu akun", "Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Staf bisa dibatasi per kos", "Bantuan setup langsung"],
-    featuresEn: ["2–5 kos in one account", "Everything in Pro for each kos", "All kos summed up on one screen", "Staff can be limited to one kos", "Hands-on setup help"],
+    featuresId: ["Semua fitur Pro di tiap kos", "2–5 kos dalam satu akun", "Ringkasan semua kos di satu layar", "Staf dibatasi per kos", "Bantuan setup langsung"],
+    featuresEn: ["Everything in Pro, for each kos", "2–5 kos in one account", "All kos on one screen", "Staff limited per kos", "Hands-on setup help"],
   },
 ];
 
