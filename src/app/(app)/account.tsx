@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { KeyRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
@@ -48,6 +50,13 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
         <LangSwitch />
       </div>
       <div className="border-t border-snow/10 pt-2">
+        <Link
+          href="/login/atur-sandi"
+          className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 hover:bg-snow/10 hover:text-snow"
+        >
+          <KeyRound className="h-4 w-4" aria-hidden="true" />
+          {t("Ganti kata sandi", "Change password")}
+        </Link>
         <LogoutRow label={t("Keluar", "Log out")} />
       </div>
     </div>

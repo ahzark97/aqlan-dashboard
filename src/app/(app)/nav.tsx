@@ -10,7 +10,7 @@ import {
   BedDouble,
   ChartColumn,
   LayoutDashboard,
-  LogOut,
+  KeyRound, LogOut,
   Menu,
   ReceiptText,
   Settings,
@@ -143,7 +143,14 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               <span className="text-sm text-stone-600">{t("Tampilan", "Appearance")}</span>
               <ThemeSwitch tone="card" />
             </div>
-            <form action={logout} className="mt-2 border-t border-stone-200 pt-2">
+            <Link
+              href="/login/atur-sandi"
+              className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border-t border-stone-200 px-4 pt-2 text-base font-medium text-stone-800 hover:bg-stone-50"
+            >
+              <KeyRound className="h-5 w-5 text-stone-500" aria-hidden="true" />
+              {t("Ganti kata sandi", "Change password")}
+            </Link>
+            <form action={logout} className="border-t border-stone-200 pt-2">
               <button
                 type="submit"
                 className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-base font-medium text-stone-800 hover:bg-stone-50"
