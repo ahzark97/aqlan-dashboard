@@ -23,7 +23,8 @@ import { TemplatesForm } from "./templates-form";
 import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
 import { listPayouts } from "@/lib/payout";
-import { gatewayReady } from "@/lib/gateway";
+import { NeedsPlan } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
@@ -137,7 +138,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             {label}
           </Link>
         ))}
-        {canEdit && gatewayReady() && (
+        {canEdit && (
           <Link href="/langganan" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300">
             {t("Langganan", "Subscription")}
           </Link>
@@ -201,7 +202,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         />
       )}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
-      {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
+      {tab === "harga" && lateFee && (planHas(user.plan, "basic") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {SHOW[tab].length > 0 && canEdit && (
         <div id={SAVE_SLOT} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
@@ -212,6 +213,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
 
 // Owner only: is the daily email set up, and when did it last go out.
 async function EmailStatus() {
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlan what={["Email harian", "Daily emails"]} plan="Pro" />;
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const { data: last } = await supabase
     .from("alert_log")

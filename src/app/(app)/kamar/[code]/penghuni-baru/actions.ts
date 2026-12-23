@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n";
 import { dbMessage } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
@@ -154,7 +154,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
 
   // 2. documents into the private bucket, marked as checked by this owner
   for (const d of docs) {
-    const path = `${tenant.id}/${d.type}-${crypto.randomUUID()}.${TYPES[d.file.type]}`;
+    const path = await kosFile(`${tenant.id}/${d.type}-${crypto.randomUUID()}.${TYPES[d.file.type]}`);
     const { error } = await supabase.storage
       .from("tenant-docs")
       .upload(path, d.file, { contentType: d.file.type, upsert: false });

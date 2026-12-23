@@ -1,6 +1,34 @@
-# Kozin multi-owner plan: sign-up, setup wizard, plans (draft v1, 2026-12-21)
+# Kozin for many kos: sign-up, plans, staff
 
-Status: **on hold (owner decision 2026-12-21): sign-up for other owners comes after the app's features are finished. No database change has been made.**
+Status (2026-12-24): **built and tested on this computer; not on the live database and not deployed.** Migration `0058_many_kos.sql`. The first section is what was built; the draft of 2026-12-21 below it is kept for the reasons behind the decisions. Where they differ, this section counts.
+
+## What was built
+
+- One login belongs to one kos: `profiles.property_id` (no separate members table). `properties` holds the kos; Kost Aqlan is the `founding` one, Pro and free of charge.
+- Every kos table has `property_id` and one extra **restrictive** policy (`own_kos_only`). The older owner/staff policies are unchanged. A trigger (`zz_same_kos`) refuses rows that point at another kos; it is used instead of composite foreign keys, which would have made the app's nested reads ambiguous.
+- A trial or paid period that ends makes the kos read-only (`can_write()`), except deleting ID photos and stopping a staff member's access. The owner can move to Free if the kos fits.
+- Limits in the database: rooms and staff. Costs, reports, CSV, facilities and late fees are locked in the pages only.
+- Pages: `/daftar`, `/mulai` (name, kos name, trial or Free), then Kos Saya; `/setup/staf` and `/gabung` for staff invites (one use, 7 days, only the hash is stored).
+- Files go in a folder per kos. The founding kos's older files stay where they are; nothing has to be moved.
+- Daily email: one per kos, Pro only.
+- Tests: `npm test` (two kos attack each other on every table, file bucket and function) and `npm run test:daftar`.
+
+## Going live, in this order
+
+1. Take a fresh backup of the live database.
+2. Apply `0058` to the live database, right before the deploy. Between the two, one thing in the old app fails: saving the document rules in Pengaturan.
+3. Check: rooms, tenants, invoices, payments and file counts unchanged; both owners and the staff member can sign in.
+4. Deploy. Sign-up stays closed until step 7.
+5. Supabase → Authentication → Emails: a custom sender (SMTP). The built-in sender only allows a few emails per hour.
+6. Supabase → Authentication → URL Configuration: `https://kozin.id/**` in the redirect list. Sign In / Providers: allow new sign-ups, keep "Confirm email" on, minimum password length 10.
+7. Netlify: `SIGNUP_OPEN=1`, then redeploy. This also changes the buttons on the landing page.
+8. Sign up once with a second email of your own and check that you see an empty kos.
+
+Before step 7: the legal name and address in `src/lib/site.ts`, a lawyer's check of the terms and privacy policy, and a way to pay (Midtrans).
+
+---
+
+# Draft of 2026-12-21
 
 ## 0. Risks first
 

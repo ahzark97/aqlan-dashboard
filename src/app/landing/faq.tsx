@@ -121,7 +121,7 @@ export function Faq({ t }: { t: T }) {
   );
 }
 
-export function About({ t, lang }: { t: T; lang: Lang }) {
+export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
     t(
@@ -156,11 +156,13 @@ export function About({ t, lang }: { t: T; lang: Lang }) {
           </div>
         </div>
         <div id="kontak" className="scroll-mt-24 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
-          <h3 className="text-lg font-bold">{t("Masuk daftar tunggu", "Join the waitlist")}</h3>
+          <h3 className="text-lg font-bold">{open ? t("Masih ragu? Tanya dulu", "Not sure yet? Ask first") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
           <p className="mb-4 mt-1 text-sm text-stone-600">
-            {t("Pendaftaran segera dibuka. Tinggalkan email, saya kabari begitu Kozin bisa dipakai.", "Sign-up opens soon. Leave your email and I'll tell you as soon as Kozin is ready.")}
+            {open
+              ? t("Tulis pertanyaan Anda, saya balas lewat email.", "Write your question and I'll reply by email.")
+              : t("Pendaftaran segera dibuka. Tinggalkan email, saya kabari begitu Kozin bisa dipakai.", "Sign-up opens soon. Leave your email and I'll tell you as soon as Kozin is ready.")}
           </p>
-          <ContactForm />
+          <ContactForm open={open} />
         </div>
       </div>
     </section>

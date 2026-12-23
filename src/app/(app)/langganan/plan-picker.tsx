@@ -36,7 +36,7 @@ function loadSnap({ src, clientKey }: SnapConfig): Promise<Snap> {
 
 // Month or year, then one button per paid plan. Plans marked "soon" in
 // site.ts show without a button.
-export function PlanPicker({ current, canPay, snap }: { current: string | null; canPay: boolean; snap: SnapConfig }) {
+export function PlanPicker({ current, canPay, snap }: { current: string | null; canPay: boolean; snap: SnapConfig | null }) {
   const t = useT();
   const lang = useLang();
   const [yearly, setYearly] = useState(false);
@@ -50,7 +50,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
   // never leaves Kozin. Whatever happens in it, the page then asks the server
   // for the real status.
   useEffect(() => {
-    if (!state.token || opened.current === state) return;
+    if (!snap || !state.token || opened.current === state) return;
     opened.current = state;
     const token = state.token;
     const done = () => router.refresh();

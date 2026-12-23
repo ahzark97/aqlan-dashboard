@@ -10,7 +10,7 @@ const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
 // featured plan (Basic) starts highlighted and keeps its badge.
-export function PlanCards() {
+export function PlanCards({ open }: { open: boolean }) {
   const t = useT();
   const lang = useLang();
   const [picked, setPicked] = useState(
@@ -152,7 +152,7 @@ export function PlanCards() {
               </p>
             )}
             <a
-              href="#kontak"
+              href={open && !p.soon ? "/daftar" : "#kontak"}
               className={
                 "mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
                 (on
@@ -160,7 +160,13 @@ export function PlanCards() {
                   : "bg-white text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400")
               }
             >
-              {t("Segera hadir · kabari saya", "Coming soon · notify me")}
+              {!open || p.soon
+                ? t("Segera hadir · kabari saya", "Coming soon · notify me")
+                : p.trialDays
+                  ? t(`Coba ${p.trialDays} hari`, `Try ${p.trialDays} days`)
+                  : p.price
+                    ? t(`Daftar untuk ${p.name}`, `Sign up for ${p.name}`)
+                    : t("Daftar gratis", "Sign up free")}
             </a>
           </li>
         );

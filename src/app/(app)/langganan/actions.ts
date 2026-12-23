@@ -1,9 +1,12 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { isOwner } from "@/lib/auth";
 import { gatewayReady, priceOf, startPayment } from "@/lib/gateway";
+import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site-url";
 
 // token: opens Midtrans' payment window on this page.
@@ -27,4 +30,14 @@ export async function subscribe(_: PayState, form: FormData): Promise<PayState> 
     console.error("start payment failed:", e instanceof Error ? e.message : "unknown");
     return { error: t("Pembayaran belum bisa dibuka. Coba lagi sebentar lagi.", "The payment can't be opened right now. Try again in a moment.") };
   }
+}
+
+// Goes on with Free. The database refuses when the kos doesn't fit.
+export async function chooseFree(): Promise<{ error: string | null }> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("choose_free_plan");
+  if (error) return { error: await friendlyError(error.message, t("Belum bisa pindah paket. Coba lagi.", "Couldn't switch plans. Try again.")) };
+  refresh();
+  return { error: null };
 }

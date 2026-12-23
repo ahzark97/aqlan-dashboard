@@ -2,7 +2,7 @@
 // Supabase (the real migrations, in memory) and Midtrans. Used by flow.mjs.
 import http from "node:http";
 import { createHash } from "node:crypto";
-import { openDb, OWNER } from "./db.mjs";
+import { openDb, OWNER, STRANGER } from "./db.mjs";
 
 export const KEY = "SB-kunci-palsu";
 export const SECRET = "rahasia-uji";
@@ -17,11 +17,15 @@ export async function supabase(port) {
     await tx.exec(`set local role ${id ? "authenticated" : "anon"}`);
     return fn(tx);
   });
+  const signups = [];
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
-    const user = (req.headers.authorization ?? "").includes("owner") ? OWNER : null;
+    // The made-up sessions in flow.mjs end in these signatures.
+    const auth = req.headers.authorization ?? "";
+    const user = auth.endsWith(".ownerownerow") ? OWNER : auth.endsWith(".newnewnewnew") ? STRANGER : null;
     try {
-      if (url.pathname === "/auth/v1/user") return user ? send(res, 200, { id: OWNER, aud: "authenticated", role: "authenticated", email: "owner@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" }) : send(res, 401, {});
+      if (url.pathname === "/auth/v1/user") return user ? send(res, 200, { id: user, aud: "authenticated", role: "authenticated", email: user === OWNER ? "owner@example.test" : "x@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" }) : send(res, 401, {});
+      if (url.pathname === "/auth/v1/signup") { signups.push({ ...(await read(req)), redirect: url.searchParams.get("redirect_to") }); return send(res, 200, { id: STRANGER, aud: "authenticated", email: "x@example.test", identities: [], app_metadata: {}, user_metadata: {}, created_at: "2026-01-01", confirmation_sent_at: "2026-01-01" }); }
       const fn = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1];
       if (fn) {
         const args = req.method === "POST" ? await read(req) : {};
@@ -42,6 +46,9 @@ export async function supabase(port) {
           else if (v.startsWith("in.(")) where.push(`${k}::text = any($${vals.push(v.slice(4, -1).split(",").map((x) => x.replace(/"/g, "")))})`);
         }
         const sort = url.searchParams.get("order")?.split(",").map((o) => o.replace(/\.(asc|desc).*/, " $1")).join(", ");
+        // Plain column lists are kept, so column permissions count here too.
+        const list = url.searchParams.get("select") ?? "*";
+        const cols = /^[\w,]+$/.test(list) ? list : "*";
         const w = where.length ? " where " + where.join(" and ") : "";
         let rows;
         if (req.method === "PATCH") {
@@ -49,8 +56,8 @@ export async function supabase(port) {
           await asUser(user, (tx) => tx.query(`update public.${table} set ${ks.map((k) => `${k} = $${vals.push(b[k])}`).join(", ")}${w}`, vals));
           return send(res, 204, "");
         }
-        rows = (await asUser(user, (tx) => tx.query(`select * from public.${table}${w}${sort ? ` order by ${sort}` : ""}`, vals))).rows;
-        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Date && /(_on|_date|_start|_end|starts_on|_until)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
+        rows = (await asUser(user, (tx) => tx.query(`select ${cols} from public.${table}${w}${sort ? ` order by ${sort}` : ""}`, vals))).rows;
+        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^\{.*\}$/.test(v) ? v.slice(1, -1).split(",").filter(Boolean) : v instanceof Date && /(_on|_date|_start|_end|starts_on|_until)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
         rows = rows.map(iso);
         if ((req.headers.accept ?? "").includes("pgrst.object")) return rows.length ? send(res, 200, rows[0]) : send(res, 406, { code: "PGRST116", details: "0 rows", message: "none" });
         return send(res, 200, rows);
@@ -61,7 +68,7 @@ export async function supabase(port) {
     }
   });
   await new Promise((r) => server.listen(port, "127.0.0.1", r));
-  return { db, close: () => { server.close(); server.closeAllConnections(); return db.close(); } };
+  return { db, signups, close: () => { server.close(); server.closeAllConnections(); return db.close(); } };
 }
 
 // Midtrans' payment window, faked: a box over the page with a close button.

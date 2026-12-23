@@ -12,7 +12,7 @@ const secret = () => process.env.GATEWAY_SECRET ?? "";
 export const gatewayReady = () => Boolean(secret() && process.env.MIDTRANS_SERVER_KEY && process.env.MIDTRANS_CLIENT_KEY);
 
 export type Months = 1 | 12;
-export type Subscription = { plan: Plan["id"]; paid_until: string | null; comped: boolean };
+export type Subscription = { plan: Plan["id"]; paid_until: string | null; trial_until: string | null; comped: boolean };
 export type Order = {
   order_id: string;
   plan: Plan["id"];
@@ -36,7 +36,7 @@ export function priceOf(planId: string, months: Months): { plan: Plan; amount: n
 export async function loadSubscription(): Promise<{ sub: Subscription; orders: Order[] } | null> {
   const db = await createClient();
   const [{ data: sub }, { data: orders }] = await Promise.all([
-    db.from("subscriptions").select("plan, paid_until, comped").maybeSingle(),
+    db.from("subscriptions").select("*").maybeSingle(),
     db
       .from("subscription_orders")
       .select("order_id, plan, months, amount, status, sandbox, method_label, paid_at, covers_until, review_reason")

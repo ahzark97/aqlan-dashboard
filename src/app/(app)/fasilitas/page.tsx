@@ -8,7 +8,9 @@ import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
-import { isOwner } from "@/lib/auth";
+import { getCurrentUser, isOwner } from "@/lib/auth";
+import { NeedsPlanPage } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
 import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
 import { MeterNumber } from "./[code]/item-forms";
@@ -31,6 +33,7 @@ type Row = {
 const YEAR = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" });
 
 export default async function FacilitiesPage() {
+  if (!planHas((await getCurrentUser()).plan, "basic")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;

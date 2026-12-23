@@ -1,0 +1,138 @@
+// A new kos owner and an invited staff member, start to finish, through the
+// built app (build it as described in flow.mjs):
+//   npm run test:daftar     (add "-- --stay" to keep it open for a look)
+// Nothing here reaches the internet, Supabase or real data.
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { supabase } from "./fakes.mjs";
+import { OWNER, STRANGER as NEW } from "./db.mjs";
+
+const PORT = "4104", APP = `http://localhost:${PORT}`;
+const sb = await supabase(4999);
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", SIGNUP_OPEN: "1", GATEWAY_SECRET: "", MIDTRANS_SERVER_KEY: "", MIDTRANS_CLIENT_KEY: "", SENTRY_DSN: "", CRON_SECRET: "cron-uji", ALERT_SECRET: "alarm-uji", RESEND_API_KEY: "" };
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", PORT], { env, stdio: ["ignore", "pipe", "pipe"] });
+let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
+const stop = async (code) => { app.kill(); await sb.close(); process.exit(code); };
+
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const exp = Math.floor(Date.now() / 1000) + 3600;
+const session = (id, sig) => "sb-localhost-auth-token=base64-" + b64({ access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: id, exp, role: "authenticated", aud: "authenticated" })}.${sig}`, refresh_token: "x", expires_at: exp, expires_in: 3600, token_type: "bearer", user: { id } });
+const fresh = session(NEW, "newnewnewnew"), founder = session(OWNER, "ownerownerow");
+
+const get = (path, cookie = "") => fetch(APP + path, { headers: { cookie }, redirect: "manual" });
+const raw = async (path, cookie) => (await get(path, cookie)).text();
+const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const page = async (path, cookie) => text(await raw(path, cookie));
+// Submits the form that holds a button, as a browser without JavaScript would.
+const press = async (path, cookie, label, fields = {}) => {
+  const html = (await raw(path, cookie)).replace(/<!--.*?-->/g, "").match(/<form[\s\S]*?<\/form>/g)?.find((f) => f.includes(label));
+  assert.ok(html, `tombol "${label}" tidak ada di ${path}`);
+  const form = new FormData();
+  for (const m of html.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?/g)) form.append(m[1], (m[2] ?? "").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+  for (const [k, v] of Object.entries(fields)) form.set(k, v);
+  const res = await fetch(APP + path, { method: "POST", body: form, redirect: "manual", headers: { origin: APP, cookie } });
+  return { status: res.status, to: res.headers.get("location"), body: text(await res.text()) };
+};
+const q = async (s, a) => (await sb.db.query(s, a)).rows;
+const step = (s) => console.log("✔", s);
+const kosOf = async (id) => (await q("select property_id, role, active from profiles where id = $1", [id]))[0];
+
+try {
+  for (let i = 0; ; i++) { try { await fetch(`${APP}/robots.txt`); break; } catch { if (i > 60) throw new Error("app didn't start"); await new Promise((r) => setTimeout(r, 250)); } }
+
+  const home = await raw("/");
+  assert.match(home, /href="\/daftar"/);
+  assert.match(text(home), /Pendaftaran pemilik kos sudah dibuka/);
+  assert.match(await page("/daftar"), /Buat akun Kozin/);
+  step("pendaftaran terbuka di halaman depan");
+
+  const good = { email: "Baru@Example.test ", password: "Rahasia12345", setuju: "on" };
+  for (const [bad, why] of [[{ email: "x" }, /alamat email yang benar/], [{ password: "pendek" }, /minimal 10 karakter/], [{ password: "tanpaangkabesar" }, /1 huruf besar/], [{ setuju: "" }, /Centang persetujuan/]])
+    assert.match((await press("/daftar", "", "Buat akun", { ...good, ...bad })).body, why);
+  assert.equal(sb.signups.length, 0);
+  assert.match((await press("/daftar", "", "Buat akun", good)).body, /Buka email Anda.*baru@example\.test/);
+  assert.equal(sb.signups[0].email, "baru@example.test");
+  assert.equal(sb.signups[0].redirect, `${APP}/login/konfirmasi?next=%2Fmulai`);
+  step("isian salah ditolak; akun dibuat dan email konfirmasi menuju langkah berikutnya");
+
+  assert.equal((await get("/login/konfirmasi?next=/mulai")).headers.get("location"), `${APP}/login?email=terkonfirmasi`);
+  assert.match(await page("/login?email=terkonfirmasi"), /Tautannya sudah dibuka/);
+  assert.match((await get("/login/konfirmasi?next=//jahat.test")).headers.get("location"), /\/login\/lupa/);
+  assert.equal((await get("/mulai")).headers.get("location"), "/login");
+  step("tautan yang dibuka di perangkat lain diarahkan masuk, tidak pernah ke situs lain");
+
+  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Basic 7 hari.*30 kamar.*Mulai dengan Free.*10 kamar/);
+  assert.match((await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
+  const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "basic" });
+  assert.match(made.to ?? "", /\/setup$/, JSON.stringify(made).slice(0, 300));
+  const me = await kosOf(NEW), first = await kosOf(OWNER);
+  assert.equal(me.role, "owner");
+  assert.notEqual(me.property_id, first.property_id);
+  step("pemilik baru membuat kosnya sendiri dengan masa coba Basic");
+
+  const setup = await page("/setup", fresh);
+  assert.match(setup, /Masa coba: sisa 7 hari/);
+  assert.match(setup, /Kos Mawar/);
+  assert.doesNotMatch(setup, /Aqlan|Didi|Ahza/);
+  assert.match(await page("/setup?step=2", fresh), /Berapa kamar di tiap lantai/);
+  assert.match(await page("/setup", founder), /Kost Aqlan Kemayoran/);
+  assert.doesNotMatch(await page("/setup", founder), /Kos Mawar|Masa coba/);
+  step("masing-masing hanya melihat kosnya sendiri");
+
+  assert.match(await page("/langganan", fresh), /Paket sekarang Basic masa coba Aktif sampai.*Pakai paket Free/);
+  const inv = await press("/setup/staf", fresh, "Buat undangan", { nama: "Sari" });
+  const link = inv.body.match(/\/gabung\?kode=[0-9a-f]{64}/)?.[0];
+  assert.ok(link, inv.body.slice(0, 400));
+  assert.match((await press("/setup/staf", fresh, "Buat undangan", { nama: "Tono" })).body, /paling banyak 1 staf/);
+  assert.match(await page("/setup/staf", fresh), /Sari Menunggu bergabung/);
+  assert.doesNotMatch(await page("/setup/staf", founder), /Sari/);
+  assert.match(await page(link), /Gabung ke Kos Mawar.*Buat akun dulu/);
+  assert.match(await page(link, fresh), /sudah terhubung ke sebuah kos/);
+  assert.match(await page("/gabung?kode=salah"), /Undangan tidak berlaku/);
+  step("undangan staf: sesuai paket, hanya terlihat di kosnya");
+
+  // Trial over: everything visible, nothing changes, Free opens it again.
+  await q("update subscriptions set trial_until = current_date - 2 where property_id = $1", [me.property_id]);
+  assert.match(await page("/setup", fresh), /Masa coba sudah habis\. Semua data tetap bisa dilihat/);
+  assert.match((await press("/setup/staf", fresh, "Buat undangan", { nama: "Tono" })).to ?? "", /\/langganan$/);
+  assert.match(await page("/langganan", fresh), /Berakhir .* Data tetap bisa dilihat/);
+  await press("/langganan", fresh, "Pakai paket Free");
+  assert.equal((await q("select plan from subscriptions where property_id = $1", [me.property_id]))[0].plan, "free");
+  assert.doesNotMatch(await page("/setup", fresh), /sudah habis/);
+  step("masa coba habis: hanya-baca, lalu lanjut dengan Free");
+
+  for (const p of ["/bill", "/laporan", "/fasilitas"]) assert.match(await page(p, fresh), /ada di paket Basic ke atas/, p);
+  assert.match((await get("/laporan/csv", fresh)).headers.get("location"), /\/langganan$/);
+  assert.match(await page("/setup/staf", fresh), /Akun staf ada di paket Basic ke atas/);
+  step("fitur Basic terkunci di Free dengan penjelasan");
+
+  // Two kos with an overdue bill in the same hour; sending fails (no email key).
+  await q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('alarm-uji', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
+  await q("update subscriptions set plan = 'pro', paid_until = current_date + 30 where property_id = $1", [me.property_id]);
+  await q("update property_settings set alert_hour = extract(hour from now() at time zone 'Asia/Jakarta')::int, alert_emails = '{uji@example.test}'");
+  const cron = async (auth) => { const r = await fetch(`${APP}/api/alerts/daily`, { headers: { authorization: auth } }); return [r.status, r.status === 401 ? null : await r.json()]; };
+  assert.equal((await cron("Bearer salah"))[0], 401);
+  for (const k of [me.property_id, first.property_id]) await q("insert into expenses (property_id, category, category_id, description, period_month, amount, due_date) select $1, 'lainnya', c.id, 'Uji', date_trunc('month', current_date)::date, 1000, current_date - 10 from expense_categories c where c.property_id = $1 and builtin = 'lainnya'", [k]);
+  assert.deepEqual(await cron("Bearer cron-uji"), [502, { sent: 0, quiet: 0, failed: 2 }]);
+  assert.equal((await q("select 1 from alert_log")).length, 0); // may be tried again
+  log = log.replace(/daily alert: send failed.*/g, "");
+  await q("update expenses set due_date = current_date + 5");
+  assert.deepEqual(await cron("Bearer cron-uji"), [200, { sent: 0, quiet: 2, failed: 0 }]);
+  assert.deepEqual(await cron("Bearer cron-uji"), [200, { sent: 0, quiet: 0, failed: 0 }]);
+  step("email harian: tiap kos sekali, dan yang gagal tidak menahan kos lain");
+
+  await q("update profiles set role = 'staff', active = false where id = $1", [NEW]);
+  assert.match(await page("/setup", fresh), /Akses Anda dihentikan/);
+  step("staf yang dihentikan tidak bisa membuka apa pun");
+
+  assert.doesNotMatch(log, /Error|failed/i, log);
+  console.log("\nSemua langkah lolos.");
+  if (!process.argv.includes("--stay")) await stop(0);
+  await q("update profiles set role = 'owner', active = true where id = $1", [NEW]);
+  await q("update subscriptions set plan = 'basic', trial_until = current_date + 5 where property_id = $1", [me.property_id]);
+  console.log("STAY", APP, "\nCOOKIE", fresh);
+  setTimeout(() => stop(0), 480_000);
+} catch (e) {
+  console.error("✖", e.message.slice(0, 1500), "\n", log.slice(-2500));
+  await stop(1);
+}

@@ -5,6 +5,20 @@ import type { Lang } from "@/lib/i18n-shared";
 // Messages our own database functions raise (supabase/migrations), in
 // Indonesian. English versions here; a part matched by (.+) is carried over.
 const EN: [RegExp, string][] = [
+  [/^Paket Anda memuat paling banyak (.+) kamar\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 rooms. Upgrade under Subscription."],
+  [/^Paket Anda memuat paling banyak (.+) staf\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 staff. Upgrade under Subscription."],
+  [/^Masa paket sudah habis\. Perpanjang di menu Langganan\.$/, "Your plan has ended. Renew it under Subscription."],
+  [/^Paket Anda masih aktif sampai (.+)\.$/, "Your plan is still active until $1."],
+  [/^Kos Anda punya (.+) kamar\. Paket Free paling banyak 10 kamar\.$/, "Your kos has $1 rooms. Free holds at most 10."],
+  [/^Paket Free tidak memuat akun staf\. Hentikan dulu aksesnya di Kos Saya\.$/, "Free doesn't include staff accounts. Stop their access first."],
+  [/^Isi nama kos \(2 sampai 60 huruf\)\.$/, "Enter the kos name (2 to 60 letters)."],
+  [/^Isi nama Anda \(2 sampai 60 huruf\)\.$/, "Enter your name (2 to 60 letters)."],
+  [/^Isi nama staf \(2 sampai 60 huruf\)\.$/, "Enter the staff member's name (2 to 60 letters)."],
+  [/^Akun ini sudah punya kos\.$/, "This account already has a kos."],
+  [/^Undangan ini sudah dipakai atau kedaluwarsa\. Minta tautan baru ke pemilik kos\.$/, "This invite was already used or has expired. Ask the kos owner for a new link."],
+  [/^Akun ini sudah terhubung ke sebuah kos\. Pakai email lain\.$/, "This account already belongs to a kos. Use another email."],
+  [/^Staf tidak ditemukan\.$/, "Staff member not found."],
+  [/^Data tidak ditemukan di kos ini\.$/, "Not found in this kos."],
   [/^Buku nikah belum diunggah atau belum diverifikasi\.$/, "The marriage book hasn't been uploaded or checked yet."],
   [/^Bulan dan jenis tagihan tidak bisa diubah\.$/, "A bill's month and type can't be changed."],
   [/^Catat keluar pada hari penghuni benar-benar keluar \(tanggal tidak boleh di masa depan\)\.$/, "Record the move-out on the day the tenant actually leaves (the date can't be in the future)."],

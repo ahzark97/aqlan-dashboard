@@ -7,15 +7,16 @@ import { inputClass } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
 import { sendContact, type ContactState } from "./actions";
 
-export function ContactForm() {
+// open: sign-up is open, so this is a question form, not a waitlist.
+export function ContactForm({ open }: { open: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState(sendContact, {} as ContactState);
 
   if (state.ok) {
     return (
       <div role="status" className="rounded-xl bg-emerald-50 p-5 text-emerald-900 ring-1 ring-emerald-200">
-        <p className="font-semibold">{t("Anda sudah masuk daftar tunggu. Terima kasih!", "You're on the waitlist. Thank you!")}</p>
-        <p className="mt-1 text-sm">{t("Kabar pendaftaran akan masuk ke email Anda.", "News about sign-up will come to your email.")}</p>
+        <p className="font-semibold">{open ? t("Pesan terkirim. Terima kasih!", "Message sent. Thank you!") : t("Anda sudah masuk daftar tunggu. Terima kasih!", "You're on the waitlist. Thank you!")}</p>
+        <p className="mt-1 text-sm">{open ? t("Balasan akan masuk ke email Anda.", "The reply will come to your email.") : t("Kabar pendaftaran akan masuk ke email Anda.", "News about sign-up will come to your email.")}</p>
       </div>
     );
   }
@@ -80,7 +81,7 @@ export function ContactForm() {
         </Link>
       </p>
       <button type="submit" disabled={pending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
-        {pending ? t("Mengirim…", "Sending…") : t("Gabung daftar tunggu", "Join the waitlist")}
+        {pending ? t("Mengirim…", "Sending…") : open ? t("Kirim pertanyaan", "Send question") : t("Gabung daftar tunggu", "Join the waitlist")}
       </button>
     </form>
   );

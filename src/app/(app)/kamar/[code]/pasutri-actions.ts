@@ -2,7 +2,7 @@
 
 import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { loadDocRules } from "@/lib/doc-rules";
@@ -94,7 +94,7 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
     }
   };
   for (const d of docs) {
-    const path = `${tenancy.tenant_id}/${d.type}-${crypto.randomUUID()}.${TYPES[d.file.type]}`;
+    const path = await kosFile(`${tenancy.tenant_id}/${d.type}-${crypto.randomUUID()}.${TYPES[d.file.type]}`);
     const { error } = await supabase.storage.from("tenant-docs").upload(path, d.file, { contentType: d.file.type, upsert: false });
     if (error) {
       await undo();

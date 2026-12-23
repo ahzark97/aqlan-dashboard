@@ -3,7 +3,7 @@
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 
@@ -149,7 +149,7 @@ export async function payBill(
   const supabase = await createClient();
   let proofPath: string | null = null;
   if (proof) {
-    proofPath = `bills/${id}/${crypto.randomUUID()}.${TYPES[proof.type]}`;
+    proofPath = await kosFile(`bills/${id}/${crypto.randomUUID()}.${TYPES[proof.type]}`);
     const { error: upErr } = await supabase.storage
       .from("payment-proofs")
       .upload(proofPath, proof, { contentType: proof.type });

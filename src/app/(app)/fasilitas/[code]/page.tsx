@@ -3,6 +3,8 @@ import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { NeedsPlanPage } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { formatDate, rupiah } from "@/lib/format";
@@ -75,6 +77,7 @@ export default async function RoomFacilitiesPage({
   const shared = code === SHARED_CODE;
   if (!shared && !isRoomCode(code)) notFound();
 
+  if (!planHas((await getCurrentUser()).plan, "basic")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
   const supabase = await createClient();
   const { t: tr, lang } = await getT();
   let roomId: string | null = null;

@@ -5,6 +5,7 @@ import { formatDate, rupiah } from "@/lib/format";
 // The email is in Indonesian: it goes to the owners, like the WhatsApp texts.
 
 export type Digest = {
+  property?: string;
   kos: string;
   emails: string[];
   grace: number;

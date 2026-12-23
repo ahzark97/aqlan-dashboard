@@ -3,7 +3,7 @@
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
@@ -149,7 +149,7 @@ export async function savePhoto(code: string, itemId: string, _prev: FacilitySta
   const { data: item } = await supabase.from("facility_items").select("photo_path").eq("id", itemId).maybeSingle();
   if (!item) return { error: t("Barang tidak ditemukan.", "Item not found.") };
 
-  const path = `${itemId}/${crypto.randomUUID()}.${PHOTO_TYPES[file.type]}`;
+  const path = await kosFile(`${itemId}/${crypto.randomUUID()}.${PHOTO_TYPES[file.type]}`);
   const { error: upErr } = await supabase.storage.from("facility-photos").upload(path, file, { contentType: file.type });
   if (upErr) return { error: t("Foto gagal diunggah. Coba lagi.", "The photo couldn't upload. Try again.") };
 

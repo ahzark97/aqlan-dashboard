@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
+import { planHas } from "@/lib/plan";
 import { depositMoves, depositsHeld, ledger, monthTotals } from "@/lib/finance";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
 import { methodName } from "@/lib/pay-methods";
@@ -42,6 +43,7 @@ export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user.profile) return new NextResponse("Tidak diizinkan", { status: 401 });
   if (user.profile.role !== "owner") return new NextResponse("Tidak ada akses", { status: 403 });
+  if (!planHas(user.plan, "basic")) return NextResponse.redirect(new URL("/langganan", req.nextUrl));
   const supabase = await createClient();
 
   const params = req.nextUrl.searchParams;

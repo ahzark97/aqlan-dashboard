@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { KeyRound, LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { signupOpen } from "@/lib/signup";
+import { PlanNotice } from "./plan-notice";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
 
@@ -55,6 +58,15 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
 export async function AccountGate({ children }: { children: ReactNode }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   if (!user.profile) {
+    if (user.removed) {
+      return (
+        <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
+          <h1 className="text-lg font-semibold">{t("Akses Anda dihentikan", "Your access has been stopped")}</h1>
+          <p className="mt-2 text-sm">{t("Pemilik kos menghentikan akses akun ini. Hubungi pemilik kos kalau ini keliru.", "The kos owner stopped this account's access. Contact them if this is a mistake.")}</p>
+        </div>
+      );
+    }
+    if (signupOpen()) redirect("/mulai"); // signed up, no kos yet
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
         <h1 className="text-lg font-semibold">{t("Akun belum diaktifkan", "Account not activated yet")}</h1>
@@ -68,7 +80,12 @@ export async function AccountGate({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <>{children}</>;
+  return (
+    <>
+      <PlanNotice user={user} />
+      {children}
+    </>
+  );
 }
 
 // The kos name under the Kozin logo, set by the owner in Pengaturan.

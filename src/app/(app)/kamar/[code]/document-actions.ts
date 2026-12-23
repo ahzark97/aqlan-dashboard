@@ -2,7 +2,7 @@
 
 import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isRoomCode } from "@/lib/rooms";
 
@@ -32,7 +32,7 @@ export async function saveDocument(code: string, tenantId: string, tenancyId: st
   if (formData.get("checked") !== "on") return { error: t("Centang bahwa foto sudah dicocokkan dengan dokumen aslinya.", "Tick to confirm you checked the photo against the original document.") };
 
   const supabase = await createClient();
-  const path = `${tenantId}/${type}-${crypto.randomUUID()}.${TYPES[file.type]}`;
+  const path = await kosFile(`${tenantId}/${type}-${crypto.randomUUID()}.${TYPES[file.type]}`);
   const { error: upErr } = await supabase.storage.from("tenant-docs").upload(path, file, { contentType: file.type });
   if (upErr) return { error: t("Gagal mengunggah dokumen. Coba lagi.", "Couldn't upload the document. Try again.") };
 

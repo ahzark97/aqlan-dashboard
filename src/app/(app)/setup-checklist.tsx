@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
+import { planHas } from "@/lib/plan";
 
 type Item = { done: boolean; label: string; hint: string; href: string; later?: boolean };
 
@@ -9,6 +11,7 @@ type Item = { done: boolean; label: string; hint: string; href: string; later?: 
 // softer reminder: the owner will know them after the first month.
 export async function SetupChecklist() {
   const supabase = await createClient();
+  const { plan } = await getCurrentUser();
   const { t } = await getT();
   const [{ data: settings, error }, { count: billsMissingDueDay }] = await Promise.all([
     supabase
@@ -34,7 +37,7 @@ export async function SetupChecklist() {
     );
   }
 
-  const items: Item[] = [
+  const all: (Item | false)[] = [
     {
       done: Boolean(settings.property_address && (settings.kos_types ?? []).length > 0),
       label: t("Isi data kos", "Fill in the kos details"),
@@ -47,22 +50,22 @@ export async function SetupChecklist() {
       hint: t("Dipakai di pesan pengingat dan konfirmasi WhatsApp.", "Used in WhatsApp reminders and confirmations."),
       href: "/setup?step=4",
     },
-    {
+    planHas(plan, "pro") && {
       done: (settings.alert_emails ?? []).length > 0,
       label: t("Isi email untuk peringatan harian", "Enter emails for daily alerts"),
-      hint: t("Email Anda dan Ayah, untuk daftar penghuni yang telat bayar.", "Your and your dad's email, for the list of late payers."),
+      hint: t("Siapa saja yang menerima daftar penghuni yang telat bayar.", "Who gets the list of tenants who are late."),
       href: "/pengaturan",
     },
     {
       done: (billsMissingDueDay ?? 0) === 0,
       label: t("Isi nominal & jatuh tempo bill bulanan", "Enter monthly bill amounts and due days"),
-      hint: t("Setelah satu bulan berjalan: listrik, IndiHome, PAM, gaji penjaga.", "After the first month: electricity, IndiHome, water, caretaker's pay."),
+      hint: t("Setelah satu bulan berjalan: listrik, internet, air, gaji penjaga.", "After the first month: electricity, internet, water, caretaker's pay."),
       href: "/bill",
       later: true,
     },
   ];
 
-  const open = items.filter((i) => !i.done);
+  const open = all.filter((i): i is Item => i !== false && !i.done);
   if (open.length === 0) return null;
   const urgent = open.some((i) => !i.later);
 

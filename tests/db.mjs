@@ -41,8 +41,9 @@ export async function openDb() {
   await db.exec(`
     insert into auth.users (id, email) values
       ('${OWNER}', 'owner@example.test'), ('${STAFF}', 'staff@example.test'), ('${STRANGER}', 'x@example.test');
-    insert into public.profiles (id, full_name, role) values
-      ('${OWNER}', 'Pemilik Uji', 'owner'), ('${STAFF}', 'Staf Uji', 'staff');
+    insert into public.profiles (id, full_name, role, property_id)
+      select v.id::uuid, v.n, v.r::public.app_role, p.id from public.properties p,
+        (values ('${OWNER}', 'Pemilik Uji', 'owner'), ('${STAFF}', 'Staf Uji', 'staff')) v(id, n, r) where p.founding;
   `);
   return db;
 }

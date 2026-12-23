@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
+import { passwordProblem } from "@/lib/signup";
 import { cameFromResetLink, oldPasswordIsRight } from "@/lib/password-check";
 
 export type ResetRequestState = { error: string | null; sent: boolean; email: string };
@@ -55,15 +56,8 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   const password = String(formData.get("password") ?? "");
   const again = String(formData.get("again") ?? "");
   const { t } = await getT();
-  if (password.length < 10) return { error: t("Kata sandi minimal 10 karakter.", "Use at least 10 characters.") };
-  if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-    return {
-      error: t(
-        "Kata sandi harus punya minimal 1 huruf besar dan 1 angka.",
-        "The password needs at least 1 capital letter and 1 number.",
-      ),
-    };
-  }
+  const weak = passwordProblem(password, t);
+  if (weak) return { error: weak };
   if (password !== again) return { error: t("Kedua kata sandi tidak sama.", "The two passwords don't match.") };
 
   const supabase = await createClient();

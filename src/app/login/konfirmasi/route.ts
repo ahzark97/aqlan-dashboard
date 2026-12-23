@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const code = url.searchParams.get("code");
   const rawNext = url.searchParams.get("next") ?? "/login/atur-sandi";
   // Only same-site paths, never another host.
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/login/atur-sandi";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\") ? rawNext : "/login/atur-sandi";
 
   const supabase = await createClient();
   let ok = false;
@@ -27,7 +27,12 @@ export async function GET(req: NextRequest) {
   const to = url.clone();
   to.search = "";
   if (ok) {
-    to.pathname = next;
+    const target = new URL(next, url.origin);
+    to.pathname = target.pathname;
+    to.search = target.search;
+  } else if (/^\/(mulai|gabung)\b/.test(next)) {
+    to.pathname = "/login";
+    to.searchParams.set("email", "terkonfirmasi");
   } else {
     to.pathname = "/login/lupa";
     to.searchParams.set("tautan", "kedaluwarsa");

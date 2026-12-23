@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
+import { signupOpen } from "@/lib/signup";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -13,16 +14,18 @@ export const generateMetadata = () => titled("Masuk", "Sign in");
 
 // The saved language is a cookie (request-time), so the page body streams
 // in behind <Suspense>; the teal background shows meanwhile.
-export default function LoginPage() {
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export default function LoginPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<main className="flex-1 bg-chrome" />}>
-      <LoginBody />
+      <LoginBody searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function LoginBody() {
-  const lang = await getLang();
+async function LoginBody({ searchParams }: { searchParams: Search }) {
+  const [lang, { email }] = await Promise.all([getLang(), searchParams]);
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
@@ -37,11 +40,16 @@ async function LoginBody() {
             </p>
           </div>
           <div className="rounded-2xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
+            {email === "terkonfirmasi" && (
+              <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">
+                {t("Tautannya sudah dibuka. Masuk dengan email dan kata sandi yang Anda buat. Diundang sebagai staf? Setelah masuk, buka lagi tautan undangannya.", "The link has been opened. Sign in with the email and password you chose. Invited as staff? Open the invite link again after signing in.")}
+              </p>
+            )}
             <LoginForm />
           </div>
           <p className="mt-6 text-center text-xs">
-            <Link href="/" className="font-semibold text-brass-light hover:underline">
-              {t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
+            <Link href={signupOpen() ? "/daftar" : "/"} className="font-semibold text-brass-light hover:underline">
+              {signupOpen() ? t("Belum punya akun? Daftar", "No account yet? Sign up") : t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
             </Link>
           </p>
           <div className="mt-4 flex justify-center gap-2">

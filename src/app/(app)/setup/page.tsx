@@ -2,7 +2,9 @@ import Link from "next/link";
 import { NoAccessPage } from "@/components/no-access";
 import { PageHeader } from "@/components/page-header";
 import { getT, titled } from "@/lib/i18n";
-import { isOwner } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
+import { NeedsPlan } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
 import { KosForm, type KosDefaults } from "./kos-form";
@@ -22,7 +24,8 @@ export const generateMetadata = () => titled("Kos Saya", "My Kos");
 type Step = 1 | 2 | 3 | 4 | "selesai";
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string; kos?: string }> }) {
-  if (!(await isOwner())) return <NoAccessPage title={["Kos Saya", "My Kos"]} />;
+  const { profile, plan } = await getCurrentUser();
+  if (profile?.role !== "owner") return <NoAccessPage title={["Kos Saya", "My Kos"]} />;
   const [{ t, lang }, { saved, step: stepParam, kos: kosParam }] = await Promise.all([getT(), searchParams]);
   const step: Step = stepParam === "selesai" ? "selesai" : (["2", "3", "4"].includes(stepParam ?? "") ? (Number(stepParam) as 2 | 3 | 4) : 1);
   const supabase = await createClient();
@@ -90,12 +93,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   };
 
   const bankDone = Boolean(data?.bank_name && data?.bank_account_number && data?.bank_account_holder);
-  const steps = [
+  const steps: { label: string; done: boolean; href?: string }[] = [
     { label: t("Data kos", "Kos details"), done: Boolean(data?.property_address && (data?.kos_types ?? []).length > 0) },
     { label: t("Kamar per lantai", "Rooms by floor"), done: roomCount > 0 },
     { label: t("Harga sewa dan deposit", "Rent and deposit"), done: data?.rate_single != null || data?.rate_couple != null },
     { label: t("Rekening transfer", "Transfer account"), done: bankDone },
-    { label: t("Undang staf", "Invite staff"), done: false, soon: true },
+    { label: t("Staf (opsional)", "Staff (optional)"), done: false, href: "/setup/staf" },
   ];
   const current = step === "selesai" ? 5 : step;
   const subtitles: Record<string, [string, string]> = {
@@ -122,9 +125,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               <span className={"block h-2 rounded-full " + bar} />
               <span className={"mt-1.5 block text-xs font-semibold " + (here ? "text-stone-900" : "text-stone-500")}>
                 {n}. {s.label}
-                {s.soon ? (
-                  <span className="block font-normal">{t("segera", "soon")}</span>
-                ) : s.done && !here ? (
+                {s.done && !here ? (
                   <span className="block font-normal text-emerald-700">{t("sudah diisi", "filled in")}</span>
                 ) : null}
               </span>
@@ -132,13 +133,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           );
           return (
             <li key={s.label} aria-current={here ? "step" : undefined}>
-              {s.soon ? (
-                <div className="py-1">{inner}</div>
-              ) : (
-                <Link href={`/setup?step=${n}`} className="block min-h-11 rounded-lg py-1 hover:bg-stone-100/60">
-                  {inner}
-                </Link>
-              )}
+              <Link href={s.href ?? `/setup?step=${n}`} className="block min-h-11 rounded-lg py-1 hover:bg-stone-100/60">
+                {inner}
+              </Link>
             </li>
           );
         })}
@@ -184,7 +181,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               extras={
                 <>
                   <PrepayRulesForm rules={prepayRules} />
-                  {lateFee && <LateFeeForm rule={lateFee} />}
+                  {lateFee && (planHas(plan, "basic") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
                 </>
               }
             />

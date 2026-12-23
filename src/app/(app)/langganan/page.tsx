@@ -1,13 +1,15 @@
 import { NoAccessPage } from "@/components/no-access";
 import { EmptyRow, Panel } from "@/components/ledger";
 import { PageHeader } from "@/components/page-header";
-import { isOwner } from "@/lib/auth";
+import { getCurrentUser, isOwner } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
 import { gatewayReady, loadSubscription, syncOrder } from "@/lib/gateway";
 import { getT, titled } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
 import { isSandbox, snapConfig } from "@/lib/midtrans";
-import { PLANS } from "@/lib/site";
+import { trialDaysLeft } from "@/lib/plan";
+import { PLANS, SITE } from "@/lib/site";
+import { GoFree } from "./go-free";
 import { PlanPicker } from "./plan-picker";
 
 export const generateMetadata = () => titled("Langganan", "Subscription");
@@ -20,9 +22,9 @@ export default async function SubscriptionPage() {
   if (!(await isOwner())) return <NoAccessPage title={["Langganan", "Subscription"]} />;
   const { t, lang } = await getT();
   const ready = gatewayReady();
-  let data = ready ? await loadSubscription() : null;
+  let data = await loadSubscription();
   // Back from Midtrans, or a message got lost: ask before showing.
-  const open = data?.orders.filter((o) => o.sandbox === isSandbox() && (o.status === "new" || o.status === "pending")).slice(0, 3) ?? [];
+  const open = !ready ? [] : data?.orders.filter((o) => o.sandbox === isSandbox() && (o.status === "new" || o.status === "pending")).slice(0, 3) ?? [];
   if (open.length) {
     const results = await Promise.all(open.map((o) => syncOrder(o.order_id).catch(() => "unknown")));
     if (results.some((r) => r !== "unknown")) data = await loadSubscription();
@@ -40,16 +42,22 @@ export default async function SubscriptionPage() {
 
   const { sub } = data;
   const orders = data.orders.filter((o) => o.sandbox === isSandbox());
-  const over = Boolean(sub.paid_until && sub.paid_until < todayJakarta());
+  const { plan } = await getCurrentUser();
+  const today = todayJakarta();
+  const trial = trialDaysLeft(plan, today) !== null;
+  const over = Boolean(plan && !plan.can_write);
+  const until = trial ? sub.trial_until : (sub.paid_until ?? sub.trial_until);
+  // Free is offered whenever nothing paid would be lost.
+  const canGoFree = !sub.comped && sub.plan !== "free" && !(sub.paid_until && sub.paid_until >= today);
   const waiting = orders.find((o) => o.status === "pending");
   const checking = orders.find((o) => o.review_reason && o.status === "settlement");
   const paid = orders.filter((o) => o.status === "settlement" || o.status === "refund");
-  const canPay = isSandbox() || !sub.comped;
+  const canPay = ready && (isSandbox() || !sub.comped);
 
   return (
     <div className="space-y-8">
       {header}
-      {isSandbox() && (
+      {ready && isSandbox() && (
         <p role="note" className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
           {t("Mode uji coba: tidak ada uang sungguhan, dan paket Anda tidak berubah.", "Test mode: no real money, and your plan won't change.")}
         </p>
@@ -67,23 +75,27 @@ export default async function SubscriptionPage() {
 
       <section aria-labelledby="paket" className="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
         <h2 id="paket" className="text-sm text-stone-600">{t("Paket sekarang", "Current plan")}</h2>
-        <p className="mt-1 font-display text-2xl font-semibold text-stone-900">{planName(sub.plan)}</p>
+        <p className="mt-1 font-display text-2xl font-semibold text-stone-900">
+          {planName(sub.plan)}
+          {trial && <span className="ml-2 align-middle text-sm font-medium text-stone-600">{t("masa coba", "trial")}</span>}
+        </p>
         <p className={"mt-1 text-sm " + (over && !sub.comped ? "text-red-700" : "text-stone-600")}>
           {sub.comped
             ? t("Gratis untuk kos ini, tanpa batas waktu.", "Free of charge for this kos, with no end date.")
-            : sub.paid_until
+            : until
               ? over
-                ? t(`Berakhir ${formatDate(sub.paid_until, lang)}`, `Ended ${formatDate(sub.paid_until, lang)}`)
-                : t(`Aktif sampai ${formatDate(sub.paid_until, lang)}`, `Active until ${formatDate(sub.paid_until, lang)}`)
+                ? t(`Berakhir ${formatDate(until, lang)}. Data tetap bisa dilihat, tetapi belum bisa diubah.`, `Ended ${formatDate(until, lang)}. You can still see your data, but can't change it.`)
+                : t(`Aktif sampai ${formatDate(until, lang)}`, `Active until ${formatDate(until, lang)}`)
               : t("Tanpa batas waktu.", "No end date.")}
         </p>
+        {canGoFree && <GoFree />}
       </section>
 
       <section aria-labelledby="pilih" className="space-y-3">
         <h2 id="pilih" className="text-lg font-medium">{t("Pilih paket", "Choose a plan")}</h2>
-        <PlanPicker current={sub.plan} canPay={canPay} snap={snapConfig()} />
+        <PlanPicker current={sub.plan} canPay={canPay} snap={ready ? snapConfig() : null} />
         <p className="text-sm text-stone-600">
-          {t(
+          {!ready && !sub.comped ? t("Pembayaran di sini segera dibuka. Mau naik paket sekarang? Tulis ke " + SITE.email + ".", "Paying here opens soon. Want to upgrade now? Write to " + SITE.email + ".") : t(
             "Semua harga dalam Rupiah. Jendela pembayaran Midtrans terbuka di halaman ini: QRIS atau GoPay, atau virtual account bank untuk jumlah besar. Tidak ada tagihan otomatis: Anda memperpanjang sendiri. Sisa hari paket sekarang tidak hilang; kalau ganti paket, dihitung sesuai harganya.",
             "All prices are in Rupiah. Midtrans' payment window opens on this page: QRIS or GoPay, or a bank virtual account for larger amounts. Nothing is charged automatically: you renew yourself. Days left on your plan aren't lost; if you switch plans, they are converted by price.",
           )}

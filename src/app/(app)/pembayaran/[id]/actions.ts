@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 
@@ -38,7 +38,7 @@ export async function recordPayment(invoiceId: string, _prev: PayState, formData
   const supabase = await createClient();
   let proofPath: string | null = null;
   if (proof) {
-    proofPath = `${invoiceId}/${crypto.randomUUID()}.${TYPES[proof.type]}`;
+    proofPath = await kosFile(`${invoiceId}/${crypto.randomUUID()}.${TYPES[proof.type]}`);
     const { error: upErr } = await supabase.storage.from("payment-proofs").upload(proofPath, proof, { contentType: proof.type });
     if (upErr) return { error: t("Bukti transfer gagal diunggah. Coba lagi, atau simpan tanpa bukti.", "The proof couldn't upload. Try again, or save without proof."), field: "proof" };
   }

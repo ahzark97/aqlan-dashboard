@@ -167,7 +167,7 @@ const trialPlans = PLANS.filter((p) => p.trialDays);
 const trialDays = trialPlans[0]?.trialDays ?? 0;
 const trialNames = trialPlans.map((p) => p.name);
 
-export function Steps({ t }: { t: T }) {
+export function Steps({ t, open }: { t: T; open: boolean }) {
   const steps: [string, string][] = [
     [
       t("Atur kos Anda", "Set up your kos"),
@@ -217,9 +217,9 @@ export function Steps({ t }: { t: T }) {
           ))}
         </ol>
         <p className="mt-8 inline-flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>
-          <a href="#kontak" className="inline-flex min-h-11 items-center rounded-xl bg-gold-500 px-5 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
-            {t("Gabung daftar tunggu", "Join the waitlist")}
+          {!open && <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>}
+          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-11 items-center rounded-xl bg-gold-500 px-5 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
+            {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
           </a>
         </p>
       </div>
@@ -227,7 +227,7 @@ export function Steps({ t }: { t: T }) {
   );
 }
 
-export function Pricing({ t, lang }: { t: T; lang: Lang }) {
+export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
     <section id="harga" className="scroll-mt-20 bg-white px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
@@ -238,7 +238,7 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
             `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free.`,
           )}
         </p>
-        <PlanCards />
+        <PlanCards open={open} />
         <p className="mt-6 text-sm text-stone-600">
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>

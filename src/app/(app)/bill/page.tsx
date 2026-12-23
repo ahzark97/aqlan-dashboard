@@ -1,5 +1,7 @@
 import { CopyButton } from "@/components/copy-button";
 import { NoAccessPage } from "@/components/no-access";
+import { NeedsPlanPage } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
@@ -34,6 +36,7 @@ function shiftMonth(month: string, by: number): string {
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   if (!(await viewerIsOwner()))
     return <NoAccessPage title={["Bill", "Building costs"]} />;
+  if (!planHas((await getCurrentUser()).plan, "basic")) return <NeedsPlanPage title={["Bill", "Building costs"]} />;
   const { bulan } = await searchParams;
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.

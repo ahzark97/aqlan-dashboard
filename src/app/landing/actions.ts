@@ -3,6 +3,7 @@
 import { sendEmail } from "@/lib/alerts";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
+import { signupOpen } from "@/lib/signup";
 import { SITE } from "@/lib/site";
 
 export type ContactState = { ok?: boolean; error?: string; field?: string };
@@ -27,7 +28,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
 
   const lines = [`Nama: ${name}`, `Email: ${email}`, kos && `Kos: ${kos}`, bandLabel && `Jumlah kamar: ${bandLabel}`, "", message].filter((l) => l !== "");
   const failed = await sendEmail([SITE.email], {
-    subject: `Daftar tunggu Kozin: ${name}`,
+    subject: `${signupOpen() ? "Pertanyaan" : "Daftar tunggu"} Kozin: ${name}`,
     text: lines.join("\n"),
     html: `<p><b>Nama:</b> ${esc(name)}<br><b>Email:</b> ${esc(email)}${kos ? `<br><b>Kos:</b> ${esc(kos)}` : ""}${bandLabel ? `<br><b>Jumlah kamar:</b> ${esc(bandLabel)}` : ""}</p>${message ? `<p style="white-space:pre-wrap">${esc(message)}</p>` : ""}`,
     replyTo: email,

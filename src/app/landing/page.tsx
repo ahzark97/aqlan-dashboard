@@ -9,6 +9,7 @@ import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
+import { signupOpen } from "@/lib/signup";
 
 import { DemoHouse, DemoScreens } from "./demo";
 import { Features, Pricing, Steps } from "./sections";
@@ -45,6 +46,7 @@ export default function LandingPage() {
 async function Landing() {
   const lang = await getLang();
   const t = makeT(lang);
+  const open = signupOpen();
   const nav = [
     ["#fitur", t("Fitur", "Features")],
     ["#harga", t("Harga", "Pricing")],
@@ -81,7 +83,7 @@ async function Landing() {
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-semibold text-brass-light ring-1 ring-cream/15">
                 <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
-                {t("Pendaftaran pemilik kos segera dibuka", "Sign-up for kos owners opens soon")}
+                {open ? t("Pendaftaran pemilik kos sudah dibuka", "Sign-up for kos owners is open") : t("Pendaftaran pemilik kos segera dibuka", "Sign-up for kos owners opens soon")}
               </p>
               <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-6xl">
                 {t("Kos Anda, rapi dalam satu layar.", "Your kos, tidy on one screen.")}
@@ -96,12 +98,14 @@ async function Landing() {
                 <a href="#lihat" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg hover:bg-gold-400">
                   {t("Lihat isinya", "See inside")}
                 </a>
-                <a href="#kontak" className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
-                  {t("Gabung daftar tunggu", "Join the waitlist")}
+                <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
+                  {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
                 </a>
               </div>
               <p className="mt-4 text-sm text-chrome-ink/70">
-                {t("Setelah pendaftaran dibuka, Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "Once sign-up opens, you set it up yourself in My Kos, step by step. No credit card.")}
+                {open
+                  ? t("Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "You set it up yourself in My Kos, step by step. No credit card.")
+                  : t("Setelah pendaftaran dibuka, Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "Once sign-up opens, you set it up yourself in My Kos, step by step. No credit card.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">
@@ -125,10 +129,10 @@ async function Landing() {
         </section>
 
         <Features t={t} />
-        <Steps t={t} />
-        <Pricing t={t} lang={lang} />
+        <Steps t={t} open={open} />
+        <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} />
-        <About t={t} lang={lang} />
+        <About t={t} lang={lang} open={open} />
       </main>
 
       <footer className="bg-chrome px-4 py-8 text-sm text-chrome-ink/80 sm:px-6">

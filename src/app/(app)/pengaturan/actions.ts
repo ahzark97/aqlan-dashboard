@@ -212,7 +212,7 @@ export async function saveDocRules(_prev: DocRulesState, formData: FormData): Pr
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("document_requirements").upsert(rows, { onConflict: "occupant_type,doc_key" });
+  const { error } = await supabase.from("document_requirements").upsert(rows);
   if (error) return { ok: null, error: t("Gagal menyimpan aturan dokumen. Coba lagi.", "Couldn't save the document rules. Try again.") };
   const { error: labelError } = await supabase
     .from("property_settings")

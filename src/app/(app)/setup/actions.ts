@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n";
 import { parseCoords } from "@/lib/coords";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type KosState = { error: string | null; field?: string };
@@ -51,7 +51,7 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
   if (logo instanceof File && logo.size > 0) {
     if (!LOGO_TYPES[logo.type]) return { error: t("Logo harus berupa gambar JPG, PNG, atau WebP.", "The logo must be a JPG, PNG or WebP image."), field: "logo" };
     if (logo.size > MAX_LOGO) return { error: t("Ukuran logo maksimal 1 MB.", "The logo can be at most 1 MB."), field: "logo" };
-    const path = `logo-${crypto.randomUUID()}.${LOGO_TYPES[logo.type]}`;
+    const path = await kosFile(`logo-${crypto.randomUUID()}.${LOGO_TYPES[logo.type]}`);
     const { error: upErr } = await supabase.storage.from("kos-logo").upload(path, logo, { contentType: logo.type });
     if (upErr) return { error: t("Gagal mengunggah logo. Coba lagi.", "Couldn't upload the logo. Try again."), field: "logo" };
     logoPath = path;

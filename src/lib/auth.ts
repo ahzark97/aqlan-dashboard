@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import type { KosPlan } from "@/lib/plan";
 
 export type Role = "owner" | "staff";
 
@@ -11,6 +12,9 @@ export type CurrentUser = {
   // null = logged in, but the owner hasn't activated this account yet
   // (no row in public.profiles). Such a user can read nothing.
   profile: { fullName: string; role: Role } | null;
+  // Worked at a kos before; the owner has stopped this person's access.
+  removed: boolean;
+  plan: KosPlan | null;
 };
 
 // The one place that decides who is logged in. Verifies the session token
@@ -23,25 +27,36 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const claims = data?.claims;
   if (!claims?.sub) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, role")
-    .eq("id", claims.sub)
-    .maybeSingle();
+  const [{ data: row }, { data: plan }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", claims.sub).maybeSingle(),
+    supabase.rpc("my_plan"),
+  ]);
+  const profile = row?.active === false ? null : row;
 
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     profile: profile ? { fullName: profile.full_name, role: profile.role as Role } : null,
+    removed: row?.active === false,
+    plan: (plan as KosPlan | null) ?? null,
   };
 });
 
 // For Server Actions: re-check the session and role inside every action
-// instead of trusting the page that called it.
+// instead of trusting the page that called it. After a trial or paid period
+// nothing can be saved (the database refuses too): explain that instead.
 export async function requireActiveUser(): Promise<CurrentUser & { profile: NonNullable<CurrentUser["profile"]> }> {
   const user = await getCurrentUser();
   if (!user.profile) redirect("/");
+  if (user.plan && !user.plan.can_write) redirect("/langganan");
   return user as CurrentUser & { profile: NonNullable<CurrentUser["profile"]> };
+}
+
+// Where a file goes in storage: each kos has its own folder, and the
+// database refuses any other (migration 0058).
+export async function kosFile(path: string): Promise<string> {
+  const { plan } = await getCurrentUser();
+  return plan ? `${plan.property}/${path}` : path;
 }
 
 // Money (rent, bills, payments, reports, prices) is for owners only.
