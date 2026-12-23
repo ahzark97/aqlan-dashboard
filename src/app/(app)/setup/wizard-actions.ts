@@ -15,58 +15,70 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type StepState = { ok: boolean; error: string | null; field?: string; added?: string; savedAt?: number };
 
-// ---- Step 2: rooms. Only adds rooms; never renumbers or deletes them.
-// The form sends `rooms` as JSON: [{ floor, code }]. Codes are free-form
-// (ROOM_CODE), the suggested default is floor-number.
-export async function saveNewRooms(_prev: StepState, formData: FormData): Promise<StepState> {
+// ---- Step 2: rooms. Adds new rooms and renames existing ones (never
+// deletes). The form sends JSON: `rooms` = [{ floor, code }] for new rooms,
+// `renames` = [{ id, code }] for existing rooms whose code changed.
+// Both run in one transaction (save_rooms), so a swap 3-1 <-> 3-2 works.
+export async function saveRooms(_prev: StepState, formData: FormData): Promise<StepState> {
   const { t } = await getT();
-  if (!(await isOwner())) return { ok: false, error: t("Hanya pemilik yang bisa menambah kamar.", "Only an owner can add rooms.") };
-  let list: unknown;
-  try {
-    list = JSON.parse(String(formData.get("rooms") ?? "[]"));
-  } catch {
-    list = null;
-  }
-  if (!Array.isArray(list) || list.length === 0) return { ok: false, error: t("Belum ada kamar baru untuk disimpan.", "No new rooms to save yet.") };
-  if (list.length > 200) return { ok: false, error: t("Maksimal 200 kamar sekali simpan.", "At most 200 rooms per save.") };
-  const rows: { floor: number; code: string }[] = [];
-  const seen = new Set<string>();
-  for (const item of list) {
+  if (!(await isOwner())) return { ok: false, error: t("Hanya pemilik yang bisa mengubah kamar.", "Only an owner can change rooms.") };
+  const parse = (k: string): unknown[] | null => {
+    try {
+      const v = JSON.parse(String(formData.get(k) ?? "[]"));
+      return Array.isArray(v) ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const newList = parse("rooms");
+  const renameList = parse("renames");
+  if (!newList || !renameList) return { ok: false, error: t("Data kamar tidak valid.", "Invalid room data.") };
+  if (newList.length + renameList.length === 0) return { ok: false, error: t("Belum ada perubahan untuk disimpan.", "Nothing to save yet.") };
+  if (newList.length > 200 || renameList.length > 200) return { ok: false, error: t("Maksimal 200 kamar sekali simpan.", "At most 200 rooms per save.") };
+
+  const badCode = (code: string): StepState => ({
+    ok: false,
+    error: t(`Kode "${code || "kosong"}" belum pas. Pakai huruf, angka, atau strip (maks. 12).`, `Code "${code || "empty"}" isn't valid. Use letters, digits or dashes (max 12).`),
+  });
+  const rooms: { floor: number; code: string }[] = [];
+  for (const item of newList) {
     const floor = Number((item as { floor?: unknown })?.floor);
     const code = String((item as { code?: unknown })?.code ?? "").trim();
     if (!Number.isInteger(floor) || floor < 0 || floor > 30) return { ok: false, error: t("Lantai harus 0–30.", "Floors must be 0–30.") };
-    if (!isRoomCode(code)) {
-      return {
-        ok: false,
-        error: t(
-          `Kode "${code || "kosong"}" belum pas. Pakai huruf, angka, atau tanda strip (maks. 12).`,
-          `Code "${code || "empty"}" isn't valid. Use letters, digits or dashes (max 12).`,
-        ),
-        field: `code:${code}`,
-      };
-    }
-    const key = code.toLowerCase();
-    if (seen.has(key)) return { ok: false, error: t(`Kode ${code} dipakai dua kali.`, `Code ${code} is used twice.`), field: `code:${code}` };
-    seen.add(key);
-    rows.push({ floor, code });
+    if (!isRoomCode(code)) return badCode(code);
+    rooms.push({ floor, code });
   }
-  const supabase = await createClient();
-  const { data: existing } = await supabase.from("rooms").select("code");
-  const taken = (existing ?? []).find((r) => seen.has(String(r.code).toLowerCase()));
-  if (taken) return { ok: false, error: t(`Kode ${taken.code} sudah dipakai kamar lain.`, `Code ${taken.code} is already used by another room.`), field: `code:${taken.code}` };
+  const renames: { id: string; code: string }[] = [];
+  for (const item of renameList) {
+    const id = String((item as { id?: unknown })?.id ?? "");
+    const code = String((item as { code?: unknown })?.code ?? "").trim();
+    if (!UUID.test(id)) return { ok: false, error: t("Kamar tidak dikenal.", "Unknown room.") };
+    if (!isRoomCode(code)) return badCode(code);
+    renames.push({ id, code });
+  }
 
-  const { error } = await supabase.from("rooms").insert(rows);
+  // Final codes must be unique (case-insensitive), counting rooms not touched.
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("rooms").select("id, code");
+  const renamed = new Map(renames.map((r) => [r.id, r.code]));
+  const finalCodes = [...(existing ?? []).map((r) => renamed.get(r.id) ?? String(r.code)), ...rooms.map((r) => r.code)];
+  const seen = new Set<string>();
+  for (const c of finalCodes) {
+    const k = c.toLowerCase();
+    if (seen.has(k)) return { ok: false, error: t(`Kode ${c} dipakai dua kali.`, `Code ${c} is used twice.`) };
+    seen.add(k);
+  }
+
+  const { error } = await supabase.rpc("save_rooms", { p_renames: renames, p_new: rooms });
   if (error) {
-    console.error("insert rooms", error.code, error.message);
+    console.error("save_rooms", error.code, error.message);
     return { ok: false, error: t("Kamar belum tersimpan. Coba lagi.", "The rooms weren't saved. Try again.") };
   }
   revalidatePath("/", "layout");
-  return {
-    ok: true,
-    error: null,
-    savedAt: Date.now(),
-    added: t(`${rows.length} kamar baru tersimpan!`, `${rows.length} new room${rows.length === 1 ? "" : "s"} saved!`),
-  };
+  const parts: string[] = [];
+  if (rooms.length) parts.push(t(`${rooms.length} kamar baru`, `${rooms.length} new room${rooms.length === 1 ? "" : "s"}`));
+  if (renames.length) parts.push(t(`${renames.length} kode diganti`, `${renames.length} code${renames.length === 1 ? "" : "s"} changed`));
+  return { ok: true, error: null, savedAt: Date.now(), added: parts.join(t(" dan ", " and ")) + t(" tersimpan!", " saved!") };
 }
 
 // ---- Step 3: rent and deposit.
@@ -121,10 +133,10 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
   // Per-room prices. `room_ids` lists every room shown; a room with its
   // "different price" switch on sends room:<id>:<column> values. Blank = kos price.
   const ids = formData.getAll("room_ids").map(String).filter((id) => UUID.test(id));
-  const upserts: { room_id: string; rate_single: number | null; rate_putra: number | null; rate_couple: number | null; updated_at: string }[] = [];
+  const upserts: { room_id: string; rate_single: number | null; rate_putra: number | null; rate_couple: number | null; reason: string | null; updated_at: string }[] = [];
   const clear: string[] = [];
   for (const id of ids) {
-    const row = { room_id: id, rate_single: null as number | null, rate_putra: null as number | null, rate_couple: null as number | null, updated_at: new Date().toISOString() };
+    const row = { room_id: id, rate_single: null as number | null, rate_putra: null as number | null, rate_couple: null as number | null, reason: null as string | null, updated_at: new Date().toISOString() };
     if (formData.get(`room:${id}:custom`) === "on") {
       for (const col of ["rate_single", "rate_putra", "rate_couple"] as const) {
         const raw = String(formData.get(`room:${id}:${col}`) ?? "").trim();
@@ -137,6 +149,8 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
         row[col] = v;
       }
     }
+    const reason = formData.get(`room:${id}:custom`) === "on" ? String(formData.get(`room:${id}:reason`) ?? "").trim().replace(/\s+/g, " ").slice(0, 80) : "";
+    row.reason = reason || null;
     if (row.rate_single == null && row.rate_putra == null && row.rate_couple == null) clear.push(id);
     else upserts.push(row);
   }

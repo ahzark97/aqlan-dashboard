@@ -27,10 +27,10 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
     .select("rate_single, rate_couple, room_size")
     .maybeSingle();
   // Owner-only table (RLS): a room's own price, if it has one.
-  const { data: rr } = owner ? await supabase.from("room_rates").select("rate_single, rate_couple").eq("room_id", room.id).maybeSingle() : { data: null };
+  const { data: rr } = owner ? await supabase.from("room_rates").select("rate_single, rate_couple, reason").eq("room_id", room.id).maybeSingle() : { data: null };
   const single = rr?.rate_single ?? settings?.rate_single;
   const couple = rr?.rate_couple ?? settings?.rate_couple;
-  const special = t(" (harga kamar ini)", " (this room's price)");
+  const special = rr?.reason ? ` (${rr.reason})` : t(" (harga kamar ini)", " (this room's price)");
 
   return (
     <div className="space-y-6">

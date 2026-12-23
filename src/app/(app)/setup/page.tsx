@@ -36,10 +36,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     supabase.from("rooms").select("id, code, floor"),
   ]);
 
-  const byFloor = new Map<number, string[]>();
-  for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), r.code]);
+  const byFloor = new Map<number, { id: string; code: string }[]>();
+  for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), { id: r.id, code: r.code }]);
   const floors: FloorRooms[] = [...byFloor.entries()]
-    .map(([floor, codes]) => ({ floor, codes: codes.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) }))
+    .map(([floor, rooms]) => ({ floor, rooms: rooms.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })) }))
     .sort((a, b) => a.floor - b.floor);
   const roomCount = roomRows?.length ?? 0;
 
@@ -49,7 +49,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   let lateFee: LateFeeRule | null = null;
   if (step === 3) {
     const [{ data: rates }, { data: prepayRows }, { data: fee }] = await Promise.all([
-      supabase.from("room_rates").select("room_id, rate_single, rate_putra, rate_couple"),
+      supabase.from("room_rates").select("room_id, rate_single, rate_putra, rate_couple, reason"),
       supabase.from("prepay_rules").select("months, kind, value"),
       supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle(),
     ]);
@@ -58,7 +58,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       .sort((a, b) => a.floor - b.floor || a.code.localeCompare(b.code, undefined, { numeric: true }))
       .map((r) => {
         const x = byRoom.get(r.id);
-        return { id: r.id, code: r.code, floor: r.floor, single: x?.rate_single ?? null, putra: x?.rate_putra ?? null, couple: x?.rate_couple ?? null };
+        return { id: r.id, code: r.code, floor: r.floor, single: x?.rate_single ?? null, putra: x?.rate_putra ?? null, couple: x?.rate_couple ?? null, reason: x?.reason ?? null };
       });
     prepayRules = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
     lateFee = fee
