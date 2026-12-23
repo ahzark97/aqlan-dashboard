@@ -2,7 +2,7 @@ import { locale, makeT, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { EmptyRow, Panel } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
-import { CHART, type LedgerLine, type MonthTotals } from "@/lib/finance";
+import { CHART, OCCUPANCY, shade, type LedgerLine, type MonthTotals } from "@/lib/finance";
 
 
 // Paired bars per month (income, expenses), one shared scale. The numbers
@@ -288,7 +288,7 @@ export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; f
   return (
     <div>
       <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
-        {t(`Rata-rata ${rupiah(avg)} per kamar. Garis tipis = rata-rata.`, `Average ${rupiah(avg)} per room. Thin line = average.`)}
+        {t(`Rata-rata ${rupiah(avg)} per kamar. Warna makin pekat, makin besar. Garis tipis = rata-rata.`, `Average ${rupiah(avg)} per room. Stronger color earns more. Thin line = average.`)}
       </p>
       <ul>
         {sorted.map((r) => (
@@ -300,7 +300,7 @@ export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; f
             >
               <span className="text-sm font-semibold text-stone-700">{r.code}</span>
               <span className="relative block h-3" aria-hidden="true">
-                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: pct(r.amount), background: CHART.income }} />
+                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: pct(r.amount), background: shade(CHART.income, r.amount / max) }} />
                 <span className="absolute -inset-y-1 w-px bg-stone-400" style={{ left: `${(avg / max) * 100}%` }} />
               </span>
               <span className={"text-right text-sm tabular-nums " + (r.amount ? "text-stone-900" : "text-stone-500")}>
@@ -330,7 +330,7 @@ export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month:
   return (
     <div>
       <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">
-        {t(`Dari ${rentable} kamar yang disewakan. Kamar dihitung terisi kalau ada penghuni di bulan itu.`, `Out of ${rentable} rooms for rent. A room counts if someone lived there that month.`)}
+        {t(`Dari ${rentable} kamar yang disewakan. Kamar dihitung terisi kalau ada penghuni di bulan itu. Warna makin pekat, makin penuh.`, `Out of ${rentable} rooms for rent. A room counts if someone lived there that month. Stronger color is fuller.`)}
       </p>
       <ul>
         {[...rows].reverse().map((r) => {
@@ -339,7 +339,7 @@ export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month:
             <li key={r.month} className="grid grid-cols-[3.75rem_1fr_7.5rem] items-center gap-x-3 px-4 py-2.5 sm:px-5" title={`${r.occupied}/${rentable}`}>
               <span className="text-sm font-semibold text-stone-700">{SHORT.format(new Date(r.month + "T00:00:00Z"))}</span>
               <span className="relative block h-3 rounded-r bg-stone-100" aria-hidden="true">
-                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: `${Math.max(r.occupied ? 1.5 : 0, pct)}%`, background: CHART.income }} />
+                <span className="absolute inset-y-0 left-0 rounded-r" style={{ width: `${Math.max(r.occupied ? 1.5 : 0, pct)}%`, background: shade(OCCUPANCY, pct / 100) }} />
               </span>
               <span className="text-right text-sm tabular-nums text-stone-900">
                 {r.occupied}/{rentable} <span className="text-stone-500">· {pct}%</span>

@@ -43,7 +43,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </div>
-        <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4 md:pb-4">
+        <div className="hidden md:block no-scrollbar md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4 md:pb-4">
           <Suspense fallback={<MenuList pathname={null} />}>
             <WithLang>
               <Nav />

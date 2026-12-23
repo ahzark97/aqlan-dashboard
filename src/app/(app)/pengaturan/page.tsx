@@ -90,7 +90,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       />
       <SectionHighlight />
       {canEdit && <SettingsSearch />}
-      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {(
           [
             ["harga", t("Harga & tagihan", "Prices & bills")],

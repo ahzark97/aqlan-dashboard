@@ -100,7 +100,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       })}
       className="space-y-5"
     >
-      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
+      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
         {[
           ["s-rent", t("Sewa", "Rent"), "rent"],
           ["s-fees", t("Biaya", "Fees"), "fees"],

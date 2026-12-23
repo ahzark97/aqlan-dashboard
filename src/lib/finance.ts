@@ -35,6 +35,15 @@ export type MonthTotals = {
 // orange is money out. Theme variables, so dark mode gets its own steps.
 export const CHART = { income: "var(--color-chart-1)", expense: "var(--color-chart-2)" };
 
+// Sequential shades of one hue for "how much" charts: share 0..1 runs from a
+// pale step (35% of the hue over the surface) to the full hue.
+export function shade(hue: string, share: number) {
+  const pct = Math.round(35 + 65 * Math.max(0, Math.min(1, share)));
+  return `color-mix(in oklab, ${hue} ${pct}%, var(--color-stone-100))`;
+}
+// Rooms filled use their own hue (violet), so they never read as money.
+export const OCCUPANCY = "var(--color-chart-3)";
+
 const BILL_LABEL: Record<string, string> = {
   listrik_gedung: "Listrik gedung",
   internet: "Internet",

@@ -426,3 +426,12 @@
     scroll-behavior: smooth;
   }
 }
+
+/* Scrolls by swipe, wheel or keyboard, but shows no scroll bar: the chip rows
+   and the sidebar menu. The page itself keeps its normal scroll bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
