@@ -45,7 +45,7 @@ export async function SetupChecklist() {
       done: Boolean(settings.bank_name && settings.bank_account_number && settings.bank_account_holder),
       label: t("Isi rekening bank", "Enter the bank account"),
       hint: t("Dipakai di pesan pengingat dan konfirmasi WhatsApp.", "Used in WhatsApp reminders and confirmations."),
-      href: "/pengaturan",
+      href: "/setup?step=4",
     },
     {
       done: (settings.alert_emails ?? []).length > 0,

@@ -7,20 +7,38 @@ import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
 import { KosForm, type KosDefaults } from "./kos-form";
 import { KosCard } from "./kos-card";
+import { allowedOccupants } from "@/lib/kos-profile";
+import { BankStep, PricesStep, RoomsStep, type FloorRooms } from "./wizard-steps";
 
 export const generateMetadata = () => titled("Panduan setup", "Setup guide");
 
-// The setup guide. Only step 1 (the kos profile) exists so far; the later
-// steps are listed so the owner sees what is coming. Everything here lives in
-// the single property_settings row and can be changed again from this page.
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+// The setup guide: 1 kos details, 2 rooms by floor, 3 rent and deposit,
+// 4 transfer account. Step 5 (staff invites) waits for multi-owner sign-up.
+// Every step can be skipped, revisited from the step bar, or changed later
+// in Pengaturan. ?step=1..4 picks the step; ?step=selesai is the finish screen.
+type Step = 1 | 2 | 3 | 4 | "selesai";
+
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string }> }) {
   if (!(await isOwner())) return <NoAccessPage title={["Panduan setup", "Setup guide"]} />;
-  const [{ t, lang }, { saved }] = await Promise.all([getT(), searchParams]);
+  const [{ t, lang }, { saved, step: stepParam }] = await Promise.all([getT(), searchParams]);
+  const step: Step = stepParam === "selesai" ? "selesai" : (["2", "3", "4"].includes(stepParam ?? "") ? (Number(stepParam) as 2 | 3 | 4) : 1);
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("property_settings")
-    .select("property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path")
-    .maybeSingle();
+  const [{ data }, { data: roomRows }] = await Promise.all([
+    supabase
+      .from("property_settings")
+      .select(
+        "property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder",
+      )
+      .maybeSingle(),
+    supabase.from("rooms").select("code, floor"),
+  ]);
+
+  const byFloor = new Map<number, string[]>();
+  for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), r.code]);
+  const floors: FloorRooms[] = [...byFloor.entries()]
+    .map(([floor, codes]) => ({ floor, codes: codes.sort((a, b) => Number(a.split("-")[1]) - Number(b.split("-")[1])) }))
+    .sort((a, b) => a.floor - b.floor);
+  const roomCount = roomRows?.length ?? 0;
 
   let logoUrl: string | null = null;
   if (data?.logo_path) {
@@ -38,45 +56,142 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     logoUrl,
   };
 
+  const bankDone = Boolean(data?.bank_name && data?.bank_account_number && data?.bank_account_holder);
   const steps = [
-    t("Data kos", "Kos details"),
-    t("Kamar per lantai", "Rooms by floor"),
-    t("Harga sewa dan deposit", "Rent and deposit"),
-    t("Rekening transfer", "Transfer account"),
-    t("Undang staf", "Invite staff"),
+    { label: t("Data kos", "Kos details"), done: Boolean(data?.property_address && (data?.kos_types ?? []).length > 0) },
+    { label: t("Kamar per lantai", "Rooms by floor"), done: roomCount > 0 },
+    { label: t("Harga sewa dan deposit", "Rent and deposit"), done: data?.rate_single != null || data?.rate_couple != null },
+    { label: t("Rekening transfer", "Transfer account"), done: bankDone },
+    { label: t("Undang staf", "Invite staff"), done: false, soon: true },
   ];
+  const current = step === "selesai" ? 5 : step;
+  const subtitles: Record<string, [string, string]> = {
+    1: ["Langkah 1 dari 4 · kenalan dulu dengan kos Anda", "Step 1 of 4 · let's meet your kos"],
+    2: ["Langkah 2 dari 4 · kamar per lantai", "Step 2 of 4 · rooms by floor"],
+    3: ["Langkah 3 dari 4 · harga sewa dan deposit", "Step 3 of 4 · rent and deposit"],
+    4: ["Langkah 4 dari 4 · rekening transfer", "Step 4 of 4 · transfer account"],
+    selesai: ["Selesai", "Done"],
+  };
+  const sub = subtitles[String(step)];
+  const card = "rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-7";
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader title={t("Panduan setup", "Setup guide")} subtitle={t("Langkah 1 dari 5 · kenalan dulu dengan kos Anda", "Step 1 of 5 · let's meet your kos")} />
+      <PageHeader title={t("Panduan setup", "Setup guide")} subtitle={t(sub[0], sub[1])} />
 
       <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
-        {steps.map((s, i) => (
-          <li key={s} aria-current={i === 0 ? "step" : undefined}>
-            <span className={"block h-2 rounded-full " + (i === 0 ? (saved ? "bg-emerald-600" : "bg-gold-500") : "bg-stone-200")} />
-            <span className={"mt-1.5 block text-xs font-semibold " + (i === 0 ? "text-stone-900" : "text-stone-500")}>
-              {i + 1}. {s}
-              {i > 0 && <span className="block font-normal">{t("segera", "soon")}</span>}
-            </span>
-          </li>
-        ))}
+        {steps.map((s, i) => {
+          const n = i + 1;
+          const here = n === current;
+          const bar = here ? "bg-gold-500" : s.done ? "bg-emerald-600" : "bg-stone-200";
+          const inner = (
+            <>
+              <span className={"block h-2 rounded-full " + bar} />
+              <span className={"mt-1.5 block text-xs font-semibold " + (here ? "text-stone-900" : "text-stone-500")}>
+                {n}. {s.label}
+                {s.soon ? (
+                  <span className="block font-normal">{t("segera", "soon")}</span>
+                ) : s.done && !here ? (
+                  <span className="block font-normal text-emerald-700">{t("sudah diisi", "filled in")}</span>
+                ) : null}
+              </span>
+            </>
+          );
+          return (
+            <li key={s.label} aria-current={here ? "step" : undefined}>
+              {s.soon ? (
+                <div className="py-1">{inner}</div>
+              ) : (
+                <Link href={`/setup?step=${n}`} className="block min-h-11 rounded-lg py-1 hover:bg-stone-100/60">
+                  {inner}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ol>
 
-      {saved ? (
+      {step === 2 ? (
+        <section className={card}>
+          <h2 className="text-xl">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            {t(
+              "Kode kamar dibuat otomatis: lantai-nomor, misalnya 2-5. Kamar bisa ditutup sementara dari halaman kamarnya.",
+              "Room codes are made for you: floor-number, e.g. 2-5. A room can be closed for a while from its page.",
+            )}
+          </p>
+          <div className="mt-6">
+            <RoomsStep floors={floors} />
+          </div>
+        </section>
+      ) : step === 3 ? (
+        <section className={card}>
+          <h2 className="text-xl">{t("Harga sewa dan deposit", "Rent and deposit")}</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            {t("Dipakai saat penghuni baru masuk dan di tagihan bulanan.", "Used when a new tenant moves in and on monthly bills.")}
+          </p>
+          <div className="mt-6">
+            <PricesStep
+              values={{
+                occupants: allowedOccupants(data?.kos_types ?? []),
+                rateSingle: data?.rate_single ?? null,
+                ratePutra: data?.rate_putra ?? null,
+                rateCouple: data?.rate_couple ?? null,
+                bookingDp: data?.booking_dp_amount ?? null,
+                deposit: data?.security_deposit_amount ?? null,
+                guestFee: data?.guest_fee_per_night ?? null,
+              }}
+            />
+          </div>
+        </section>
+      ) : step === 4 ? (
+        <section className={card}>
+          <h2 className="text-xl">{t("Ke rekening mana penghuni transfer?", "Which account do tenants transfer to?")}</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            {t("Muncul di pesan tagihan dan pengingat WhatsApp.", "Shown in WhatsApp bills and reminders.")}
+          </p>
+          <div className="mt-6">
+            <BankStep
+              kosName={defaults.name}
+              values={{ bank: data?.bank_name ?? "", number: data?.bank_account_number ?? "", holder: data?.bank_account_holder ?? "" }}
+            />
+          </div>
+        </section>
+      ) : step === "selesai" ? (
+        <section className={card + " space-y-4"}>
+          <h2 className="font-display text-2xl text-emerald-800 sm:text-3xl">{t("Setup selesai!", "Setup done!")}</h2>
+          <ul className="space-y-1.5 text-stone-700">
+            <li>✓ {t(`${roomCount} kamar di ${floors.length} lantai`, `${roomCount} rooms on ${floors.length} floor${floors.length === 1 ? "" : "s"}`)}</li>
+            <li>✓ {t("Harga sewa dan deposit tersimpan", "Rent and deposit saved")}</li>
+            <li>✓ {bankDone ? `${data?.bank_name} ${data?.bank_account_number} a.n. ${data?.bank_account_holder}` : t("Rekening belum diisi", "No account yet")}</li>
+          </ul>
+          <p className="text-sm text-stone-600">
+            {t("Semua bisa diubah lagi dari Panduan setup atau Pengaturan.", "Everything can be changed again from the setup guide or Settings.")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/kamar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+              {t("Lihat kamar", "See rooms")}
+            </Link>
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400">
+              {t("Ke Dashboard", "Go to Dashboard")}
+            </Link>
+          </div>
+        </section>
+      ) : saved ? (
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
           <div className="space-y-4">
             <h2 className="font-display text-2xl text-emerald-800 sm:text-3xl">{t("Kartu kos jadi!", "Your kos card is ready!")}</h2>
             <p className="text-stone-700">
               {t(
-                "Semua data ini bisa diubah kapan saja dari Panduan setup, juga lewat Pengaturan. Langkah berikutnya, kamar per lantai, sedang disiapkan.",
-                "You can change all of this any time from the setup guide, also via Settings. The next step, rooms by floor, is being built.",
+                "Semua data ini bisa diubah kapan saja dari Panduan setup, juga lewat Pengaturan.",
+                "You can change all of this any time from the setup guide, also via Settings.",
               )}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
-                {t("Ke Dashboard", "Go to Dashboard")}
+              <Link href="/setup?step=2" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+                {t("Lanjut: kamar per lantai", "Next: rooms by floor")}
               </Link>
-              <Link href="/setup" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400">
+              <Link href="/setup?step=1" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400">
                 {t("Ubah data kos", "Edit kos details")}
               </Link>
             </div>
@@ -98,7 +213,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           </div>
         </section>
       ) : (
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-7">
+        <section className={card}>
           <h2 className="text-xl">{t("Halo! Ceritakan sedikit tentang kos Anda", "Hi! Tell us a little about your kos")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
