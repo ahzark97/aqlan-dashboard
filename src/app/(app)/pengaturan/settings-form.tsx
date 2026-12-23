@@ -16,20 +16,20 @@ export type SettingsValues = {
   bankAccountNumber: string;
   bankAccountHolder: string;
   alertEmails: string[];
-  rateSingle: number;
-  rateCouple: number;
+  rateSingle: number | null;
+  rateCouple: number | null;
   ratePutra: number | null;
   // Who the kos takes (from the kos types): decides which rent prices show.
   occupants: ("putri" | "putra" | "pasutri")[];
-  bookingDp: number;
-  commission: number;
+  bookingDp: number | null;
+  commission: number | null;
   agentName: string;
   caretakerName: string;
   caretakerPhone: string;
   caretakerPay: number | null;
   caretakerPayDay: number | null;
-  deposit: number;
-  guestFee: number;
+  deposit: number | null;
+  guestFee: number | null;
 };
 
 const initialState: SettingsState = { ok: false, error: null };
@@ -55,7 +55,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
   // What the WhatsApp reminder will say, updated as the owner types.
   const [live, setLive] = useState({
     kos: values.propertyName,
-    rent: values.rateSingle,
+    rent: values.rateSingle ?? 0,
     bank: values.bankName,
     number: values.bankAccountNumber,
     holder: values.bankAccountHolder,
@@ -133,7 +133,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           {values.occupants.includes("putri") ? (
             <Money name="rate_single" label={t("Putri", "Women")} value={values.rateSingle} state={state} />
           ) : (
-            <input type="hidden" name="rate_single" value={values.rateSingle} />
+            <input type="hidden" name="rate_single" value={values.rateSingle ?? ""} />
           )}
           {values.occupants.includes("putra") && (
             <Money name="rate_putra" label={t("Putra", "Men")} value={values.ratePutra ?? values.rateSingle} state={state} />
@@ -141,7 +141,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           {values.occupants.includes("pasutri") ? (
             <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
           ) : (
-            <input type="hidden" name="rate_couple" value={values.rateCouple} />
+            <input type="hidden" name="rate_couple" value={values.rateCouple ?? ""} />
           )}
         </div>
       </Section>
@@ -294,13 +294,13 @@ function ReadOnly({ values }: { values: SettingsValues }) {
       </Section>
       <Section title={t("Harga", "Prices")}>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-          {values.occupants.includes("putri") && <Item label={t("Sewa putri", "Women's rent")} value={rupiahText(values.rateSingle)} />}
-          {values.occupants.includes("putra") && <Item label={t("Sewa putra", "Men's rent")} value={rupiahText(values.ratePutra ?? values.rateSingle)} />}
-          {values.occupants.includes("pasutri") && <Item label={t("Sewa pasutri", "Couple rent")} value={rupiahText(values.rateCouple)} />}
-          <Item label={t("DP booking", "Booking down payment")} value={rupiahText(values.bookingDp)} />
-          <Item label="Deposit" value={rupiahText(values.deposit)} />
-          <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={rupiahText(values.guestFee)} />
-          <Item label={t("Komisi agen per penghuni", "Agent commission per tenant")} value={rupiahText(values.commission)} />
+          {values.occupants.includes("putri") && <Item label={t("Sewa putri", "Women's rent")} value={money(values.rateSingle)} />}
+          {values.occupants.includes("putra") && <Item label={t("Sewa putra", "Men's rent")} value={money(values.ratePutra ?? values.rateSingle)} />}
+          {values.occupants.includes("pasutri") && <Item label={t("Sewa pasutri", "Couple rent")} value={money(values.rateCouple)} />}
+          <Item label={t("DP booking", "Booking down payment")} value={money(values.bookingDp)} />
+          <Item label="Deposit" value={money(values.deposit)} />
+          <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={money(values.guestFee)} />
+          <Item label={t("Komisi agen per penghuni", "Agent commission per tenant")} value={money(values.commission)} />
         </dl>
       </Section>
       <Section title={t("Rekening untuk transfer", "Account for transfers")}>
@@ -385,13 +385,15 @@ function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?
   );
 }
 
-function Money({ name, label, value, state }: { name: string; label: string; value: number; state: SettingsState }) {
+function Money({ name, label, value, state }: { name: string; label: string; value: number | null; state: SettingsState }) {
   return (
     <Field label={label} htmlFor={name} error={errorFor(state, name)}>
-      <MoneyInput id={name} name={name} defaultValue={value} invalid={invalidProps(state, name)} />
+      <MoneyInput id={name} name={name} defaultValue={value} placeholder="0" invalid={invalidProps(state, name)} />
     </Field>
   );
 }
+
+const money = (v: number | null) => (v == null ? "–" : rupiahText(v));
 
 function Item({ label, value }: { label: string; value: string }) {
   return (

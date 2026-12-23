@@ -160,7 +160,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
         : "";
     const text =
       `Halo Kak ${first}, untuk tamu menginap ${nights} malam mulai ${formatDate(start)} di kamar ${code}, ` +
-      `biayanya ${rupiah(inv.amount)} (${rupiah(Number(s?.guest_fee_per_night ?? 50000))} per malam). ` +
+      `biayanya ${rupiah(inv.amount)} (${rupiah(Math.round(inv.amount / nights))} per malam). ` +
       `Mohon dibayar sebelum tamu menginap ya, transfer${transfer} lalu kirim bukti transfernya. Terima kasih 🙏`;
     wa = waLink(text, inv.whatsapp);
   }

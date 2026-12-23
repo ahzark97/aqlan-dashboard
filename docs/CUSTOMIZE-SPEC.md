@@ -76,7 +76,7 @@ rupiah. Every new table gets RLS on day one.
   {rekening}, {kos}. A live preview with sample data, a "kembalikan ke
   bawaan" button, and a check that blocks unknown fill-ins.
 - Text only, max 600 characters. No per-tenant templates.
-- Morning email hour: owner picks 05:00–10:00 WIB. The scheduled function
+- Daily email time: owner picks any hour, 00:00–23:00 WIB (default 07:00). The scheduled function
   runs every hour and sends only at the chosen hour (24 runs a day, within
   Netlify's free allowance; medium confidence, check usage after a week).
 

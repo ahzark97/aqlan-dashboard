@@ -10,7 +10,7 @@ import { addTenant, type TenantFormState } from "./actions";
 import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
 type Who = "putri" | "putra" | "pasutri";
-type Defaults = { rateSingle: number; ratePutra: number; rateCouple: number; deposit: number; today: string; occupants: Who[]; docRules: DocRules };
+type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; docRules: DocRules };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book", "other_doc"] as const;
 
@@ -189,10 +189,10 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
               </Field>
               <Field label={t("Sewa per bulan", "Rent per month")} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
                 <MoneyInput key={who} id="monthly_rate" name="monthly_rate"
-                  defaultValue={who === "pasutri" ? defaults.rateCouple : who === "putra" ? defaults.ratePutra : defaults.rateSingle} invalid={invalidProps(state, "monthly_rate")} />
+                  defaultValue={who === "pasutri" ? defaults.rateCouple : who === "putra" ? defaults.ratePutra : defaults.rateSingle} placeholder={t("contoh 1.500.000", "e.g. 1.500.000")} invalid={invalidProps(state, "monthly_rate")} />
               </Field>
               <Field label="Deposit" htmlFor="deposit" error={errorFor(state, "deposit")}>
-                <MoneyInput id="deposit" name="deposit" defaultValue={defaults.deposit} invalid={invalidProps(state, "deposit")} />
+                <MoneyInput id="deposit" name="deposit" defaultValue={defaults.deposit} placeholder={t("contoh 500.000, atau 0", "e.g. 500.000, or 0")} invalid={invalidProps(state, "deposit")} />
               </Field>
             </div>
 

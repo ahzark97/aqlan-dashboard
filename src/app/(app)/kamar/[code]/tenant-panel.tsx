@@ -263,7 +263,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           tenancyId={tenancy.id}
           today={today}
           minDate={tenancy.start_date}
-          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 50000) : null}
+          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 0) : null}
           stays={(guestStays ?? []).map((g) => ({ ...g, rate: owner ? Number(g.rate) : 0 }))}
         />
       )}

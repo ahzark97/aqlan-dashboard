@@ -51,7 +51,7 @@ export function GuestStays({
           {t("Tamu menginap", "Overnight guests")}
         </h3>
         <span className="flex items-center gap-1 text-sm text-stone-600">
-          {rate !== null ? `${rupiahText(rate)} ${t("per malam", "per night")}` : <BlurredAmount sample="Rp00.000" />}
+          {rate === null ? <BlurredAmount sample="Rp00.000" /> : rate > 0 ? `${rupiahText(rate)} ${t("per malam", "per night")}` : t("Biaya per malam belum diisi", "Nightly fee not set yet")}
           {rate !== null && <EditSettingLink href="/pengaturan?tab=harga#s-fees" what={t("biaya tamu", "the guest fee")} />}
         </span>
       </div>
@@ -127,7 +127,7 @@ export function GuestStays({
           <Field label={t("Catatan (opsional)", "Note (optional)")} htmlFor={`guest-note-${tenancyId}`}>
             <input id={`guest-note-${tenancyId}`} name="note" maxLength={60} placeholder={t("mis. ibu dari Bandung", "e.g. mother from Bandung")} className={inputClass} />
           </Field>
-          {rate !== null && Number.isInteger(n) && n >= 1 && n <= 31 && (
+          {rate !== null && rate > 0 && Number.isInteger(n) && n >= 1 && n <= 31 && (
             <p className="text-sm text-stone-700">
               {t("Dibayar sebelum menginap:", "Paid before the stay:")}{" "}
               <strong className="font-display text-base tabular-nums">{rupiahText(rate * n)}</strong>{" "}

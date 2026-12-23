@@ -71,10 +71,10 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
       <TenantForm
         code={room.code}
         defaults={{
-          rateSingle: rr?.rate_single ?? s?.rate_single ?? 2100000,
-          rateCouple: rr?.rate_couple ?? s?.rate_couple ?? 2400000,
-          ratePutra: rr?.rate_putra ?? rr?.rate_single ?? s?.rate_putra ?? s?.rate_single ?? 2100000,
-          deposit: s?.security_deposit_amount ?? 500000,
+          rateSingle: rr?.rate_single ?? s?.rate_single ?? null,
+          rateCouple: rr?.rate_couple ?? s?.rate_couple ?? null,
+          ratePutra: rr?.rate_putra ?? rr?.rate_single ?? s?.rate_putra ?? s?.rate_single ?? null,
+          deposit: s?.security_deposit_amount ?? null,
           today,
           occupants,
           docRules,
