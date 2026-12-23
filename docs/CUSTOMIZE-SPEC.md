@@ -41,6 +41,10 @@ rupiah. Every new table gets RLS on day one.
   upload to protect). Owners write "QRIS tersedia, minta di penjaga" or similar.
 - The current single bank fields move into the first row and are kept in
   sync for one release, then dropped.
+- **As built (0049):** simpler. The bank fields in Pengaturan stay the main
+  account; `payout_accounts` holds up to 2 extra ways to pay (no default
+  flag, nothing to sync). WhatsApp messages list the main account first,
+  then the extras.
 
 ### 4. Promo months, bill repeat, guest fee
 - Promo months 1–12 at move-in: keep. Longer promos are rare; a discount

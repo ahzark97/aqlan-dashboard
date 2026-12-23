@@ -19,6 +19,7 @@ import { Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
+import { listPayouts, payoutLine } from "@/lib/payout";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
@@ -175,6 +176,7 @@ async function MoneyPanel() {
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
+    extra: (await listPayouts(supabase)).map(payoutLine),
   };
 
   const net = income - expenses;

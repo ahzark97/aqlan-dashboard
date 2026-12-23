@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
 import { named, type Lang } from "@/lib/i18n-shared";
+import type { PayMethod } from "@/lib/pay-methods";
 
 // Cash basis: money counts on the day it came in or went out.
 // Deposits received are not income (they're owed back); only the part kept
@@ -19,7 +20,7 @@ export type LedgerLine = {
   kind: string;
   // For the CSV export: who paid, and how.
   tenant?: string;
-  method?: "transfer" | "cash" | "deposit";
+  method?: PayMethod;
 };
 
 export type MonthTotals = {
@@ -82,7 +83,7 @@ export async function monthTotals(supabase: SupabaseClient, from: string, to: st
 type PaymentRow = {
   amount: number;
   paid_on: string;
-  method: "transfer" | "cash" | "deposit";
+  method: PayMethod;
   invoice: Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & {
     tenancy: { room: { code: string }; tenant: { full_name: string } };
   };

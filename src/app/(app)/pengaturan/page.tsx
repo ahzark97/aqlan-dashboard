@@ -19,6 +19,8 @@ import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
 import { CategoriesForm } from "./categories-form";
+import { PayoutForm } from "./payout-form";
+import { listPayouts } from "@/lib/payout";
 import { AUTO_CATEGORIES, listCategories } from "@/lib/expense-categories";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
@@ -63,6 +65,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   const docRules = canEdit ? await loadDocRules(supabase) : null;
   const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
   const categories = canEdit && tab === "harga" ? await listCategories(supabase) : [];
+  const payouts = canEdit && tab === "harga" ? await listPayouts(supabase) : [];
   const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
   const { data: fee } = canEdit
     ? await supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle()
@@ -170,6 +173,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           caretakerPayDay: payBill?.due_day ?? null,
         }}
       />}
+      {tab === "harga" && canEdit && (
+        <PayoutForm
+          payouts={payouts}
+          mainLine={data?.bank_name && data?.bank_account_number ? `${data.bank_name} ${data.bank_account_number}${data.bank_account_holder ? ` a.n. ${data.bank_account_holder}` : ""}` : null}
+        />
+      )}
     </div>
   );
 }

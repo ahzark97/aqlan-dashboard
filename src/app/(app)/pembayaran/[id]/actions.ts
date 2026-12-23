@@ -22,10 +22,13 @@ export async function recordPayment(invoiceId: string, _prev: PayState, formData
   if (!UUID.test(invoiceId)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
 
   const amount = parseRupiah(formData.get("amount"));
-  if (!amount || amount <= 0) return { error: t("Isi jumlah yang ditransfer.", "Enter the amount transferred."), field: "amount" };
+  if (!amount || amount <= 0) return { error: t("Isi jumlah yang dibayar.", "Enter the amount paid."), field: "amount" };
   const paidOn = String(formData.get("paid_on") ?? "");
-  if (!DATE.test(paidOn)) return { error: t("Isi tanggal transfer.", "Enter the transfer date."), field: "paid_on" };
+  if (!DATE.test(paidOn)) return { error: t("Isi tanggal bayar.", "Enter the date paid."), field: "paid_on" };
   const payer = String(formData.get("payer_name") ?? "").trim().slice(0, 80);
+  const method = String(formData.get("method") ?? "transfer");
+  if (!["transfer", "cash", "qris", "ewallet"].includes(method)) return { error: t("Pilih cara bayar.", "Choose how it was paid.") };
+  const methodLabel = method === "ewallet" ? String(formData.get("method_label") ?? "").trim().slice(0, 30) : "";
 
   const file = formData.get("proof");
   const proof = file instanceof File && file.size > 0 ? file : null;
@@ -46,6 +49,8 @@ export async function recordPayment(invoiceId: string, _prev: PayState, formData
     p_paid_on: paidOn,
     p_payer_name: payer || null,
     p_proof_path: proofPath,
+    p_method: method,
+    p_method_label: methodLabel || null,
   });
   if (error) {
     if (proofPath) await supabase.storage.from("payment-proofs").remove([proofPath]);

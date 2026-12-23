@@ -7,9 +7,10 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
-import { INVOICE_COLUMNS, toInvoice, waLink } from "@/lib/invoices";
+import { INVOICE_COLUMNS, payTo, toInvoice, waLink } from "@/lib/invoices";
 import { qtyText } from "@/lib/services";
 import { ROOM_CODE } from "@/lib/rooms";
+import { loadBank } from "@/lib/payout";
 
 export type ServiceState = { error: string | null; field?: string; ok?: string; wa?: string };
 
@@ -163,21 +164,18 @@ export async function recordTenantService(code: string, tenancyId: string, _prev
   revalidatePath("/", "layout");
 
   if (user.profile.role !== "owner") return { error: null, ok: t("Layanan tercatat dan ditagihkan ke penghuni.", "Service recorded and billed to the tenant.") };
-  const [{ data: bill }, { data: s }] = await Promise.all([
+  const [{ data: bill }, s] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", String(invoiceId)).maybeSingle(),
-    supabase.from("property_settings").select("bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    loadBank(supabase),
   ]);
   let wa: string | undefined;
   if (bill) {
     const inv = toInvoice(bill);
     const first = inv.tenant_name.split(" ")[0];
-    const transfer =
-      s?.bank_name && s?.bank_account_number
-        ? ` ke ${s.bank_name} ${s.bank_account_number}${s.bank_account_holder ? ` a.n. ${s.bank_account_holder}` : ""}`
-        : "";
+    const to = payTo(s);
     wa = waLink(
       `Halo Kak ${first}, tagihan layanan kamar ${code}: ${inv.description ?? ""} (${formatDate(date)}), totalnya ${rupiah(inv.amount)}. ` +
-        `Mohon ditransfer${transfer} lalu kirim bukti transfernya ya. Terima kasih 🙏`,
+        `Mohon dibayar${to ? ` lewat ${to},` : ""} lalu kirim buktinya ya. Terima kasih 🙏`,
       inv.whatsapp,
     );
   }

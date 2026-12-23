@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { depositMoves, depositsHeld, ledger, monthTotals } from "@/lib/finance";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
+import { methodName } from "@/lib/pay-methods";
 
 // Spreadsheet exports for the owner (open in Excel or Google Sheets).
 //   ?jenis=rincian    every money line, with a running balance (default)
@@ -178,7 +179,7 @@ export async function GET(req: NextRequest) {
           cell(l.room),
           cell(l.tenant),
           cell(desc),
-          l.method === "cash" ? "Tunai" : l.method === "transfer" ? "Transfer" : l.method === "deposit" ? "Potong deposit" : "",
+          l.method ? methodName(l.method, null, (id) => id) : "",
           l.side === "in" ? num(l.amount) : "",
           l.side === "out" ? num(l.amount) : "",
           num(balance),

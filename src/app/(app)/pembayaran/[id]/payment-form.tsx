@@ -7,6 +7,7 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { parseRupiahClient, rupiahText } from "@/lib/money-client";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { recordPayment, voidPayment, type PayState, type VoidState } from "./actions";
+import { EWALLETS, FORM_METHODS, methodName } from "@/lib/pay-methods";
 
 export function PaymentForm({
   invoiceId,
@@ -24,6 +25,7 @@ export function PaymentForm({
   const state = local ?? serverState;
   const [preparing, setPreparing] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [method, setMethod] = useState<(typeof FORM_METHODS)[number]>("transfer");
   const amountRef = useRef<HTMLDivElement>(null);
   useEffect(() => focusField(serverState.field), [serverState]);
   const t = useT();
@@ -41,7 +43,7 @@ export function PaymentForm({
       focusField(field);
       return null;
     };
-    if (!amount) return fail("Isi jumlah yang ditransfer.", "amount");
+    if (!amount) return fail(t("Isi jumlah yang dibayar.", "Enter the amount paid."), "amount");
     if (amount > remaining) return fail(t(`Paling banyak ${rupiahText(remaining)} (sisa tagihan).`, `At most ${rupiahText(remaining)} (what is left on the bill).`), "amount");
     const proof = data.get("proof");
     if (proof instanceof File && proof.size > 0) {
@@ -57,9 +59,30 @@ export function PaymentForm({
 
   return (
     <form onSubmit={keepOnError(action, prepare)} className="space-y-4">
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-semibold text-stone-800">{t("Cara bayar", "Paid by")}</legend>
+        <input type="hidden" name="method" value={method} />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {FORM_METHODS.map((m) => (
+            <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)}
+              className={"min-h-11 rounded-lg px-3 text-sm font-semibold ring-1 transition-colors " +
+                (method === m ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>
+              {methodName(m, null, t)}
+            </button>
+          ))}
+        </div>
+        {method === "ewallet" && (
+          <div className="mt-3 max-w-xs">
+            <Field label={t("E-wallet apa? (opsional)", "Which e-wallet? (optional)")} htmlFor="method_label">
+              <input id="method_label" name="method_label" list="ewallet-names" maxLength={30} autoComplete="off" placeholder="GoPay" className={inputClass} />
+            </Field>
+            <datalist id="ewallet-names">{EWALLETS.map((e) => <option key={e} value={e} />)}</datalist>
+          </div>
+        )}
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <div ref={amountRef}>
-          <Field label={t("Jumlah yang ditransfer", "Amount transferred")} htmlFor="amount" error={errorFor(state, "amount")}>
+          <Field label={t("Jumlah dibayar", "Amount paid")} htmlFor="amount" error={errorFor(state, "amount")}>
             <MoneyInput id="amount" name="amount" defaultValue={remaining} invalid={invalidProps(state, "amount")} />
           </Field>
           {dpAmount && dpAmount < remaining && (
@@ -75,13 +98,13 @@ export function PaymentForm({
             </div>
           )}
         </div>
-        <Field label={t("Tanggal transfer", "Transfer date")} htmlFor="paid_on" error={errorFor(state, "paid_on")}>
+        <Field label={t("Tanggal bayar", "Date paid")} htmlFor="paid_on" error={errorFor(state, "paid_on")}>
           <DateInput id="paid_on" name="paid_on" required max={today} defaultValue={today} invalid={invalidProps(state, "paid_on")} />
         </Field>
-        <Field label={t("Nama pengirim di rekening (opsional)", "Sender's name on the account (optional)")} htmlFor="payer_name">
+        <Field label={t("Nama pengirim (opsional)", "Sender's name (optional)")} htmlFor="payer_name">
           <input id="payer_name" name="payer_name" autoComplete="off" className={inputClass} />
         </Field>
-        <Field label={t("Bukti transfer (opsional)", "Transfer proof (optional)")} htmlFor="proof" error={errorFor(state, "proof")}>
+        <Field label={t("Bukti bayar (opsional)", "Payment proof (optional)")} htmlFor="proof" error={errorFor(state, "proof")}>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-stone-300 px-3.5 py-2.5 text-sm text-stone-700 hover:border-emerald-400 has-[input:focus-visible]:border-gold-500">
             <span className="truncate">{fileName ?? t("Pilih foto atau PDF", "Choose a photo or PDF")}</span>
             <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only"

@@ -77,16 +77,30 @@ export function invoiceTitle(
 }
 
 // Bank details for transfer messages, plus the kos name shown in them.
-export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null };
+// extra: other ways to pay (e-wallet, QRIS, another bank), already written out.
+export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null; extra?: string[] };
+
+// Where to pay, for a message: "BCA 123 a.n. Rina atau DANA 0812 a.n. Rina".
+// Null when nothing is set.
+export function payTo(bank: Bank): string | null {
+  const main = bank.name && bank.number ? `${bank.name} ${bank.number}${bank.holder ? ` a.n. ${bank.holder}` : ""}` : null;
+  const all = [main, ...(bank.extra ?? [])].filter((x): x is string => Boolean(x));
+  return all.length ? all.join(" atau ") : null;
+}
+
+// The "please pay" sentence. With only a bank account it keeps the old wording.
+export function payAsk(bank: Bank): string {
+  const to = payTo(bank);
+  if (!to) return " Mohon kirim bukti transfernya ya.";
+  if (!bank.extra?.length) return ` Mohon transfer ke ${to} dan kirim bukti transfernya ya.`;
+  return ` Mohon dibayar lewat ${to}, lalu kirim buktinya ya.`;
+}
 
 // Reminder to the tenant (spec §5).
 export function reminderText(inv: InvoiceRow, bank: Bank): string {
   const firstName = inv.tenant_name.split(" ")[0];
   const what = inv.kind === "rent" ? `sewa kamar ${inv.room_code} periode ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}` : `${invoiceTitle(inv).toLowerCase()} kamar ${inv.room_code}`;
-  const transfer =
-    bank.name && bank.number
-      ? ` Mohon transfer ke ${bank.name} ${bank.number}${bank.holder ? ` a.n. ${bank.holder}` : ""} dan kirim bukti transfernya ya.`
-      : " Mohon kirim bukti transfernya ya.";
+  const transfer = payAsk(bank);
   const promo = inv.discount_amount > 0 && inv.base_amount
     ? ` (sewa ${rupiah(inv.base_amount)}, ${inv.discount_label ?? "potongan"} -${rupiah(inv.discount_amount)})`
     : "";

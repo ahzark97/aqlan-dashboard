@@ -7,8 +7,9 @@ import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, toInvoice, waLink } from "@/lib/invoices";
+import { INVOICE_COLUMNS, payTo, toInvoice, waLink } from "@/lib/invoices";
 import { ROOM_CODE } from "@/lib/rooms";
+import { loadBank } from "@/lib/payout";
 
 export type ActionState = { error: string | null };
 
@@ -146,22 +147,19 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   revalidatePath("/", "layout");
 
   // A ready WhatsApp message for the tenant: amount, pay before the stay.
-  const [{ data: bill }, { data: s }] = await Promise.all([
+  const [{ data: bill }, s] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", String(invoiceId)).maybeSingle(),
-    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, guest_fee_per_night").maybeSingle(),
+    loadBank(supabase),
   ]);
   let wa: string | undefined;
   if (bill) {
     const inv = toInvoice(bill);
     const first = inv.tenant_name.split(" ")[0];
-    const transfer =
-      s?.bank_name && s?.bank_account_number
-        ? ` ke ${s.bank_name} ${s.bank_account_number}${s.bank_account_holder ? ` a.n. ${s.bank_account_holder}` : ""}`
-        : "";
+    const to = payTo(s);
     const text =
       `Halo Kak ${first}, untuk tamu menginap ${nights} malam mulai ${formatDate(start)} di kamar ${code}, ` +
       `biayanya ${rupiah(inv.amount)} (${rupiah(Math.round(inv.amount / nights))} per malam). ` +
-      `Mohon dibayar sebelum tamu menginap ya, transfer${transfer} lalu kirim bukti transfernya. Terima kasih 🙏`;
+      `Mohon dibayar sebelum tamu menginap ya${to ? `, lewat ${to},` : ""} lalu kirim buktinya. Terima kasih 🙏`;
     wa = waLink(text, inv.whatsapp);
   }
   return {
