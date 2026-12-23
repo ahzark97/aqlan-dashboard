@@ -12,10 +12,10 @@ export const SITE = {
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",
-  // Privacy policy (/privasi) and terms (/ketentuan). name and address: your
-  // full legal name or company. final: true only after a lawyer's check; until
+  // Privacy policy (/privasi) and terms (/ketentuan): who runs Kozin and
+  // where, shown on every public page. final: true only after a lawyer's check; until
   // then both pages say "draft" and stay out of Google.
-  legal: { name: "", address: "", updated: "2026-12-24", final: false },
+  legal: { name: "Ahza Rafie Khalis", address: "Jl. Intan IV No. 156, RT 07/RW 02, Sumur Batu, Kemayoran, Jakarta Pusat", updated: "2026-12-24", final: false },
   // Refund policy (/pengembalian-dana). days: full refund after a first
   // payment; replyDays and payoutDays are working days.
   refund: { days: 7, replyDays: 3, payoutDays: 14 },

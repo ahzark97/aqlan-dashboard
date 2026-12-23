@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { openDb, OWNER, STRANGER } from "./db.mjs";
 
 export const KEY = "SB-kunci-palsu";
+export const SIGN_KEY = "kunci-tanda-tangan-palsu"; // Midtrans' separate Signature Secret Key
 export const SECRET = "rahasia-uji";
 const read = async (req) => { let b = ""; for await (const c of req) b += c; return b ? JSON.parse(b) : {}; };
 const send = (res, code, body, type = "application/json") => { res.writeHead(code, { "content-type": type }); res.end(typeof body === "string" ? body : JSON.stringify(body)); };
@@ -109,7 +110,7 @@ export async function midtrans(port) {
     set(id, status, paid) {
       const o = Object.assign(orders.get(id), { status, paid, trx: `trx-${id}` });
       const a = answer(id, o);
-      return { ...a, signature_key: createHash("sha512").update(a.order_id + a.status_code + a.gross_amount + KEY).digest("hex") };
+      return { ...a, signature_key: createHash("sha512").update(a.order_id + a.status_code + a.gross_amount + SIGN_KEY).digest("hex") };
     },
     close: () => { server.close(); server.closeAllConnections(); },
   };

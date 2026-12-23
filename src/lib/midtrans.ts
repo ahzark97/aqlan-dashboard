@@ -131,9 +131,12 @@ function methodLabel(b: Record<string, unknown>): string {
 }
 
 // Every message from Midtrans is signed:
-// SHA512(order_id + status_code + gross_amount + server key).
+// SHA512(order_id + status_code + gross_amount + Signature Secret Key).
+// Since 28 October 2026 that is its own key; accounts from before then have
+// one that equals the server key, so that is the fallback.
 export function signatureOk(b: Record<string, unknown>): boolean {
   const given = typeof b.signature_key === "string" ? b.signature_key : "";
-  const want = createHash("sha512").update(`${b.order_id}${b.status_code}${b.gross_amount}${serverKey()}`).digest("hex");
+  const key = process.env.MIDTRANS_SIGNATURE_KEY || serverKey();
+  const want = createHash("sha512").update(`${b.order_id}${b.status_code}${b.gross_amount}${key}`).digest("hex");
   return given.length === want.length && timingSafeEqual(Buffer.from(given), Buffer.from(want));
 }

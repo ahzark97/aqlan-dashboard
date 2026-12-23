@@ -72,12 +72,20 @@ Database: `supabase/migrations/0057_subscriptions.sql` (`subscriptions`, `subscr
 
 | Step | Who |
 |---|---|
-| Free Midtrans account; put the **Sandbox** Server Key and Client Key in `.env.local` | You |
+| Free Midtrans account; put the three **Sandbox** keys in `.env.local` (below) | You |
 | Try a sandbox payment from the Langganan page | You and Claude |
-| Legal name and address, decide the refund rules, lawyer check, then `final: true` | You |
+| Decide the refund rules, lawyer check, then `final: true` (legal name and address are in since 2026-12-24) | You |
 | Register Kozin at Midtrans | You |
-| Sign-up, limits, trial, read-only, renewal reminders | Claude, when you say so |
+| Renewal reminders (sign-up, limits, trial and read-only are built; see MULTI-OWNER-PLAN.md) | Claude, when you say so |
 | Deploy; set the notification address to `https://kozin.id/api/midtrans/notification` | You |
-| Production keys, `GATEWAY_SECRET` and `MIDTRANS_PRODUCTION=true` in Netlify, then one small real payment | You |
+| Production keys (three), `GATEWAY_SECRET` and `MIDTRANS_PRODUCTION=true` in Netlify, then one small real payment | You |
 
-Tests: `npm test` (rules) and `npm run test:bayar` (whole flow; see tests/flow.mjs).
+**The three keys.** dashboard.midtrans.com, switch to **Sandbox**, then Settings → Access Keys → Payment:
+
+- `MIDTRANS_SERVER_KEY`: "Generate server key". Permissions: Snap Checkout **Write**, Core API **Read**, Expire transaction **Write**, the rest None. Shown only once.
+- `MIDTRANS_CLIENT_KEY`: eye icon next to Client Key.
+- `MIDTRANS_SIGNATURE_KEY`: eye icon next to Signature Secret Key. Separate since 28 October 2026; without it, payment messages are refused and payments only show up through the hourly check.
+
+If starting or checking a payment gives "Midtrans 403", the server key lacks a permission.
+
+Tests: `npm run test:all` or /autotest.

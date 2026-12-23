@@ -5,12 +5,13 @@
 // Nothing here reaches the internet, Supabase or real data.
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
-import { supabase, midtrans, KEY, SECRET } from "./fakes.mjs";
+import { createHash } from "node:crypto";
+import { supabase, midtrans, KEY, SIGN_KEY, SECRET } from "./fakes.mjs";
 import { OWNER } from "./db.mjs";
 
 const APP = "http://localhost:4103", PAGE = `${APP}/langganan`;
 const sb = await supabase(4999), mt = await midtrans(4998);
-const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGN_KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "4103"], { env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
 const stop = async (code) => { app.kill(); mt.close(); await sb.close(); process.exit(code); };
@@ -46,7 +47,7 @@ try {
   // What Midtrans checks on the public site, without logging in.
   const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
   const home = await pub("/");
-  for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
+  for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Jl\. Intan IV No\. 156/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
   assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*Kontak/);
   assert.match(await pub("/pengembalian-dana"), /dalam 7 hari sejak membayar/);
   step("tanpa login: harga Rupiah, kontak, ketentuan, dan pengembalian dana tampil");
@@ -71,7 +72,7 @@ try {
   const after = go.body;
   assert.match(after, new RegExp(`tok-${o.order_id}`));
   assert.match(after, /SB-klien-palsu/);
-  assert.ok(!after.includes(KEY) && !after.includes(SECRET), "kunci rahasia bocor ke browser");
+  assert.ok(!after.includes(KEY) && !after.includes(SIGN_KEY) && !after.includes(SECRET), "kunci rahasia bocor ke browser");
   assert.equal(mt.seen[0].transaction_details.gross_amount, 49000);
   assert.deepEqual(mt.seen[0].enabled_payments, ["other_qris", "gopay"]);
   assert.equal(mt.seen[0].item_details[0].name, "Kozin Basic, 1 bulan");
@@ -87,6 +88,8 @@ try {
   step("ganti ke Pro setahun: pembayaran Basic ditutup");
 
   const paid = mt.set(pro.order_id, "settlement");
+  const wrongKey = createHash("sha512").update(paid.order_id + paid.status_code + paid.gross_amount + KEY).digest("hex");
+  assert.equal((await hook({ ...paid, signature_key: wrongKey })).status, 403);
   assert.equal((await hook({ ...paid, signature_key: "0".repeat(128) })).status, 403);
   assert.equal((await hook({ ...paid, gross_amount: "1.00" })).status, 403);
   assert.equal((await fetch(`${APP}/api/midtrans/notification`, { method: "POST", body: "bukan json" })).status, 400);

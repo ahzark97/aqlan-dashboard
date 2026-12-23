@@ -19,12 +19,12 @@ Status (2026-12-24): **built and tested on this computer; not on the live databa
 2. Apply `0058` to the live database, right before the deploy. Between the two, one thing in the old app fails: saving the document rules in Pengaturan.
 3. Check: rooms, tenants, invoices, payments and file counts unchanged; both owners and the staff member can sign in.
 4. Deploy. Sign-up stays closed until step 7.
-5. Supabase → Authentication → Emails: a custom sender (SMTP). The built-in sender only allows a few emails per hour.
+5. Supabase → Authentication → Emails → SMTP: check that the Resend sender is on (kozin.id is verified in Resend, and its key "supabase-auth" was used on 2026-12-23). Limits: 30 emails per hour in Supabase unless raised, 100 per day on Resend's free plan.
 6. Supabase → Authentication → URL Configuration: `https://kozin.id/**` in the redirect list. Sign In / Providers: allow new sign-ups, keep "Confirm email" on, minimum password length 10.
 7. Netlify: `SIGNUP_OPEN=1`, then redeploy. This also changes the buttons on the landing page.
 8. Sign up once with a second email of your own and check that you see an empty kos.
 
-Before step 7: the legal name and address in `src/lib/site.ts`, a lawyer's check of the terms and privacy policy, and a way to pay (Midtrans).
+Before step 7: a lawyer's check of the terms and privacy policy, and a way to pay (Midtrans).
 
 ---
 
