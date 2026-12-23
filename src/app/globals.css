@@ -82,6 +82,11 @@
   --color-cat-online-ink: #0e6b62;
   --color-cat-other: #efece6;
   --color-cat-other-ink: #5e5a52;
+  --color-chart-1: #008f88;
+  --color-chart-2: #d97a1f;
+  --color-chart-3: #6a4ce2;
+  --color-chart-4: #d6457a;
+  --color-chart-5: #2f80c4;
   /* WhatsApp chat preview (Pengaturan, landing page). */
   --color-wa-wall: #e9dfd3;
   --color-wa-bubble: #d9fdd3;
@@ -183,6 +188,11 @@
     --color-cat-online-ink: #7fd6c9;
     --color-cat-other: #23292a;
     --color-cat-other-ink: #b5bcbb;
+    --color-chart-1: #1fa99f;
+    --color-chart-2: #c97a28;
+    --color-chart-3: #8f78f0;
+    --color-chart-4: #e0608f;
+    --color-chart-5: #4a9ae0;
     --color-wa-wall: #0b1412;
     --color-wa-bubble: #005c4b;
     --color-wa-ink: #e9edef;
@@ -278,6 +288,11 @@
       --color-cat-online-ink: #7fd6c9;
       --color-cat-other: #23292a;
       --color-cat-other-ink: #b5bcbb;
+      --color-chart-1: #1fa99f;
+      --color-chart-2: #c97a28;
+      --color-chart-3: #8f78f0;
+      --color-chart-4: #e0608f;
+      --color-chart-5: #4a9ae0;
       --color-wa-wall: #0b1412;
       --color-wa-bubble: #005c4b;
       --color-wa-ink: #e9edef;

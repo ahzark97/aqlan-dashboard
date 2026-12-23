@@ -31,7 +31,9 @@ export type MonthTotals = {
   net: number;
 };
 
-export const CHART = { income: "#008f88", expense: "#b97f2c" };
+// One meaning per color across every money chart: teal is money in,
+// orange is money out. Theme variables, so dark mode gets its own steps.
+export const CHART = { income: "var(--color-chart-1)", expense: "var(--color-chart-2)" };
 
 const BILL_LABEL: Record<string, string> = {
   listrik_gedung: "Listrik gedung",

@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
-import { CHART, depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, type MonthTotals } from "@/lib/finance";
+import { depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, type MonthTotals } from "@/lib/finance";
 import { Downloads, LineList, MonthChart, MonthHero, OccupancyChart, RoomIncomeChart } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
@@ -41,10 +41,11 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
     depositsHeld(supabase),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     roomIncome(supabase, `${year}-01-01`, lastDay(lastMonth)),
-    supabase.from("rooms").select("code, blocked_reason").order("code"),
+    supabase.from("rooms").select("code, floor, blocked_reason").order("code"),
   ]);
   const roomTotals = (roomRows ?? []).map((r) => ({
     code: r.code as string,
+    floor: Number(r.floor),
     amount: perRoom.get(r.code as string) ?? 0,
     offList: r.blocked_reason === "family_use" && !perRoom.get(r.code as string),
   }));

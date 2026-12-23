@@ -102,24 +102,18 @@ export function LineList({ title, lines, empty, lang = "id" }: { title: string; 
   );
 }
 
-// Colours per kind of money, from the bill-type palette.
-const KIND_DOT: Record<string, string> = {
-  rent: "bg-emerald-600",
-  guest_fee: "bg-gold-500",
-  other: "bg-cat-net-ink",
-  deposit_kept: "bg-cat-water-ink",
-  listrik_gedung: "bg-cat-power-ink",
-  internet: "bg-cat-net-ink",
-  air_pam: "bg-cat-water-ink",
-  gaji_penjaga: "bg-cat-pay-ink",
-  layanan_online: "bg-cat-online-ink",
-  lainnya: "bg-cat-other-ink",
-  komisi: "bg-gold-500",
-  perawatan: "bg-cat-water-ink",
-  perbaikan: "bg-red-500",
-  penggantian: "bg-stone-500",
-  pembelian: "bg-stone-400",
+// Colours per kind of money. Each kind keeps its colour on both sides;
+// rent is the income teal. Smaller kinds share a quiet gray, as "other".
+const KIND_COLOR: Record<string, string> = {
+  rent: "var(--color-chart-1)",
+  guest_fee: "var(--color-chart-3)",
+  deposit_kept: "var(--color-chart-5)",
+  komisi: "var(--color-chart-4)",
+  listrik_gedung: "var(--color-chart-2)",
+  gaji_penjaga: "var(--color-chart-3)",
+  internet: "var(--color-chart-5)",
 };
+const kindColor = (kind: string) => KIND_COLOR[kind] ?? "var(--color-stone-400)";
 
 // One bar split by kind (biggest first) with a legend of amounts.
 function Breakdown({ title, lines, lang }: { title: string; lines: LedgerLine[]; lang: Lang }) {
@@ -141,13 +135,13 @@ function Breakdown({ title, lines, lang }: { title: string; lines: LedgerLine[];
         <>
           <div className="mt-2 flex h-3 gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
             {list.map((g) => (
-              <span key={g.label} className={KIND_DOT[g.kind] ?? "bg-stone-400"} style={{ width: `${(g.amount / total) * 100}%` }} title={`${g.label} ${rupiah(g.amount)}`} />
+              <span key={g.label} style={{ width: `${(g.amount / total) * 100}%`, background: kindColor(g.kind) }} title={`${g.label} ${rupiah(g.amount)}`} />
             ))}
           </div>
           <ul className="mt-3 space-y-1.5">
             {list.map((g) => (
               <li key={g.label} className="flex items-center gap-2 text-sm">
-                <span aria-hidden="true" className={"h-2.5 w-2.5 shrink-0 rounded-full " + (KIND_DOT[g.kind] ?? "bg-stone-400")} />
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: kindColor(g.kind) }} />
                 <span className="min-w-0 flex-1 truncate text-stone-700">{g.label}</span>
                 <span className="tabular-nums text-stone-500">{Math.round((g.amount / total) * 100)}%</span>
                 <span className="w-28 text-right font-semibold tabular-nums text-stone-900">{rupiah(g.amount)}</span>
@@ -281,7 +275,7 @@ export function Downloads({
 
 // This year's income per room, highest first: which rooms earn and which
 // sat empty. One series, so no legend; the amount sits beside each bar.
-export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; amount: number; offList: boolean }[]; lang?: Lang }) {
+export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; floor: number; amount: number; offList: boolean }[]; lang?: Lang }) {
   const t = makeT(lang);
   const rented = rows.filter((r) => !r.offList);
   const sorted = [...rented].sort((a, b) => b.amount - a.amount || a.code.localeCompare(b.code));
