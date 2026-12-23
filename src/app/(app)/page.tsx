@@ -21,6 +21,8 @@ import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
+import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
+import { ShortcutsEditor } from "./shortcuts-editor";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
@@ -365,7 +367,11 @@ async function MoneyBlurred() {
 // units are due, from the same rule as the Fasilitas page.
 async function Shortcuts({ owner }: { owner: boolean }) {
   const supabase = await createClient();
-  const [{ t }, { data: kos }] = await Promise.all([getT(), supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle()]);
+  const [{ t }, { data: kos }, { data: prefs }] = await Promise.all([
+    getT(),
+    supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle(),
+    supabase.from("user_preferences").select("dashboard_shortcuts").maybeSingle(),
+  ]);
   const caretaker = kos?.caretaker_name?.trim() || t("penjaga kos", "the caretaker");
   const tint = ["bg-cat-power text-cat-power-ink", "bg-cat-water text-cat-water-ink", "bg-cat-online text-cat-online-ink", "bg-cat-net text-cat-net-ink", "bg-cat-pay text-cat-pay-ink"];
   type Shortcut = { href: string; label: string; note: string; icon: LucideIcon; external?: boolean };
@@ -383,18 +389,21 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const report: Shortcut = { href: "/laporan#detail", label: t("Laporan bulan ini", "This month's report"), note: t("Salin ringkasan untuk grup", "Copy the summary for the group"), icon: BarChart3 };
   const upkeep: Shortcut = { href: "/fasilitas#servis", label: t("Catat servis gedung", "Record building upkeep"), note: t("Kuras toren, pest control…", "Tank cleaning, pest control…"), icon: Hammer };
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
-  // At most six, most used first. Owners: money leads; electricity tokens and
-  // AC service are reached through Fasilitas. Staff never see money.
-  // Owners reach the caretaker's chat from the greeting card instead.
-  const links = (owner ? [rent, report, tenant, upkeep, repairs, bills, token, ac] : [token, repairs, rooms, chat, ac, tenant])
-    .filter((l): l is Shortcut => l != null)
-    .slice(0, 6);
+  // Each user's own picks (Atur), or the built-in set: owners lead with
+  // money, staff with daily jobs. Staff never get money pages.
+  const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };
+  const all: Record<ShortcutKey, Shortcut> = { rent, report, tenant, upkeep, repairs, bills, token, ac, rooms, chat: chatTile };
+  const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner);
+  const links = picked.map((k) => all[k]);
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";
   return (
     <section aria-labelledby="pintas">
-      <h2 id="pintas" className="mb-2 px-1 text-lg">
-        {t("Jalan pintas", "Shortcuts")}
-      </h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 px-1">
+        <h2 id="pintas" className="text-lg">
+          {t("Jalan pintas", "Shortcuts")}
+        </h2>
+        <ShortcutsEditor items={allowedShortcuts(owner).map((k) => ({ key: k, label: all[k].label }))} current={picked} />
+      </div>
       <ul className={"grid grid-cols-2 gap-2 " + cols}>
         {links.map((l, i) => (
           <li key={l.href + l.label}>
