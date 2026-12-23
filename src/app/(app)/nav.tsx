@@ -65,7 +65,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
   const { all } = useMenu();
   return (
     <nav aria-label={t("Menu utama", "Main menu")}>
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1">
         {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
           // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
@@ -74,13 +74,13 @@ export function MenuList({ pathname }: { pathname: string | null }) {
           return (
             <li key={item.href}>
               {groupStart && (
-                <p className="mt-4 border-t border-snow/10 px-3 pb-1 pt-3 text-xs font-semibold text-chrome-ink/55">{t("Atur kos", "Set up")}</p>
+                <p className="mt-5 px-3 pb-1.5 text-xs font-semibold tracking-wide text-chrome-ink/50">{t("Atur kos", "Set up")}</p>
               )}
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors " +
+                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.9rem] font-medium transition-colors " +
                   (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >

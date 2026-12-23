@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { KeyRound } from "lucide-react";
+import { KeyRound, LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
@@ -11,54 +11,40 @@ import { ThemeSwitch } from "@/components/theme-switch";
 // Log out sits away from the everyday controls (it used to be next to the
 // language switch in the phone header, an easy mis-tap): at the bottom of
 // the computer sidebar, and at the bottom of the phone's "Lainnya" menu.
-function LogoutRow({ label }: { label: string }) {
-  return (
-    <form action={logout} className="flex-1">
-      <button
-        type="submit"
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4" />
-        </svg>
-        {label}
-      </button>
-    </form>
-  );
-}
-
-// "phone": only the language switch in the slim top bar (theme and Log out
-// are in the "Lainnya" menu). "sidebar": name, switches, then Log out.
-// Reads the session, so it sits behind <Suspense>.
+// The account card at the bottom of the computer sidebar: who is signed in,
+// with change-password and log-out as icon buttons on the same row, and the
+// theme and language switches underneath. Log out is still away from the
+// everyday controls (it used to sit next to the language switch on phones).
+// "phone": only the language switch in the slim top bar (theme, password and
+// Log out are in the "Lainnya" menu). Reads the session, so it sits behind <Suspense>.
 export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   if (place === "phone") return <LangSwitch />;
   const name = user.profile?.fullName ?? user.email ?? t("Pengguna", "User");
+  const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t("Staf", "Staff");
+  const iconBtn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-chrome-ink/70 hover:bg-snow/10 hover:text-snow";
   return (
-    <div className="space-y-3">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold"
-        >
+    <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold">
           {name.trim().charAt(0).toUpperCase()}
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-cream">{name}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-cream">{name}</span>
+          <span className="block text-xs text-chrome-ink/60">{role}</span>
+        </span>
+        <Link href="/login/atur-sandi" title={t("Ganti kata sandi", "Change password")} aria-label={t("Ganti kata sandi", "Change password")} className={iconBtn}>
+          <KeyRound className="h-[18px] w-[18px]" aria-hidden="true" />
+        </Link>
+        <form action={logout}>
+          <button type="submit" title={t("Keluar", "Log out")} aria-label={t("Keluar", "Log out")} className={iconBtn}>
+            <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+        </form>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-snow/10 pt-3">
         <ThemeSwitch />
         <LangSwitch />
-      </div>
-      <div className="flex gap-2 border-t border-snow/10 pt-3">
-        <Link
-          href="/login/atur-sandi"
-          title={t("Ganti kata sandi", "Change password")}
-          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-chrome-ink/80 ring-1 ring-snow/15 hover:bg-snow/10 hover:text-snow"
-        >
-          <KeyRound className="h-4 w-4" aria-hidden="true" />
-          {t("Sandi", "Password")}
-        </Link>
-        <LogoutRow label={t("Keluar", "Log out")} />
       </div>
     </div>
   );

@@ -23,8 +23,8 @@ function PageSkeleton() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
-      <aside className="sticky top-0 z-20 bg-chrome md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
-        <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-5 md:pb-8 md:pt-7">
+      <aside className="sticky top-0 z-20 bg-chrome md:flex md:h-screen md:w-72 md:shrink-0 md:flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6 md:pb-6 md:pt-7">
           <Link href="/" aria-label="Kozin, Dashboard" className="rounded-xl">
             <Logo
               tone="light"
@@ -43,14 +43,14 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </div>
-        <div className="hidden md:block md:flex-1 md:px-3">
+        <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4 md:pb-4">
           <Suspense fallback={<MenuList pathname={null} />}>
             <WithLang>
               <Nav />
             </WithLang>
           </Suspense>
         </div>
-        <div className="hidden border-t border-snow/10 px-4 py-4 md:block">
+        <div className="hidden p-4 md:block">
           <Suspense fallback={<div className="h-8" />}>
             <WithLang>
               <UserBadge place="sidebar" />
