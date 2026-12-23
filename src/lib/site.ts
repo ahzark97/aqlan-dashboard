@@ -11,6 +11,10 @@ export const SITE = {
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",
+  // Privacy policy (/privasi) and terms (/ketentuan). name and address: your
+  // full legal name or company. final: true only after a lawyer's check; until
+  // then both pages say "draft" and stay out of Google.
+  legal: { name: "", address: "", updated: "2026-12-23", final: false },
 };
 
 export type Plan = {

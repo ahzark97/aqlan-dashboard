@@ -1,0 +1,171 @@
+import { Suspense } from "react";
+import { LegalPage, type LegalSection } from "@/components/legal-page";
+import { getT, titled } from "@/lib/i18n";
+import type { T } from "@/lib/i18n-shared";
+import { SITE } from "@/lib/site";
+import { SITE_URL } from "@/lib/site-url";
+
+export const generateMetadata = async () => ({
+  ...(await titled("Kebijakan privasi", "Privacy policy")),
+  robots: { index: SITE.legal.final, follow: true },
+  alternates: { canonical: `${SITE_URL}/privasi` },
+});
+
+export default function PrivacyPage() {
+  return (
+    <Suspense fallback={<main className="flex-1" />}>
+      <Body />
+    </Suspense>
+  );
+}
+
+async function Body() {
+  const { t, lang } = await getT();
+  return (
+    <LegalPage
+      lang={lang}
+      t={t}
+      title={t("Kebijakan privasi", "Privacy policy")}
+      intro={t(
+        "Kozin menyimpan data pemilik kos dan penghuninya, termasuk foto KTP. Halaman ini menjelaskan data apa yang disimpan, untuk apa, siapa yang bisa melihatnya, dan kapan dihapus. Acuannya UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).",
+        "Kozin stores data about kos owners and their tenants, including KTP photos. This page explains what is stored, why, who can see it and when it is deleted. It follows Indonesia's Personal Data Protection Law, No. 27 of 2022 (PDP Law).",
+      )}
+      sections={sections(t)}
+    />
+  );
+}
+
+// Every statement here must match what the app does. Change the app's data
+// handling (storage, services, retention) and this page together.
+function sections(t: T): LegalSection[] {
+  const who = SITE.legal.name || SITE.founder;
+  return [
+    {
+      title: t("Siapa yang bertanggung jawab", "Who is responsible"),
+      body: [
+        t(
+          `Kozin dikelola oleh ${who}${SITE.legal.address ? `, ${SITE.legal.address}` : ""}. Kontak: ${SITE.email}.`,
+          `Kozin is run by ${who}${SITE.legal.address ? `, ${SITE.legal.address}` : ""}. Contact: ${SITE.email}.`,
+        ),
+        [
+          t(
+            "Data penghuni: pemilik kos adalah pengendali data. Pemilik kos menentukan data apa yang diminta dan untuk apa. Kozin memprosesnya atas perintah pemilik kos.",
+            "Tenant data: the kos owner is the data controller and decides what is asked for and why. Kozin processes it on the owner's instructions.",
+          ),
+          t(
+            "Data akun pemilik kos, staf, dan daftar tunggu: Kozin adalah pengendali data.",
+            "Account data of owners and staff, and the waitlist: Kozin is the data controller.",
+          ),
+        ],
+      ],
+    },
+    {
+      title: t("Data yang disimpan", "What is stored"),
+      body: [
+        [
+          t("Pemilik kos dan staf: nama, email, kata sandi (disimpan dalam bentuk teracak, tidak bisa kami baca), dan peran.", "Owners and staff: name, email, password (stored scrambled; we can't read it) and role."),
+          t("Kos: nama, alamat, lokasi, harga kamar, rekening untuk pembayaran sewa, serta nama dan nomor penjaga.", "The kos: name, address, location, room prices, the account for rent payments, and the caretaker's name and number."),
+          t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar.", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, and move-in and move-out dates."),
+          t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),
+          t("Uang: tagihan, pembayaran, bukti transfer, deposit, dan biaya gedung.", "Money: bills, payments, transfer receipts, deposits and building costs."),
+          t("Daftar tunggu: nama, email, nama kos, jumlah kamar, dan pertanyaan yang Anda tulis.", "Waitlist: name, email, kos name, number of rooms, and any question you write."),
+        ],
+      ],
+    },
+    {
+      title: t("Untuk apa dan atas dasar apa", "Why, and on what basis"),
+      body: [
+        [
+          t("Menjalankan sewa: mencatat penghuni, membuat tagihan, mengingatkan pembayaran, dan mengurus deposit (pelaksanaan perjanjian).", "Running the tenancy: recording tenants, making bills, sending reminders and handling deposits (performance of a contract)."),
+          t("Memeriksa identitas penghuni sebelum masuk (persetujuan penghuni, yang diminta oleh pemilik kos).", "Checking a tenant's identity before move-in (the tenant's consent, collected by the kos owner)."),
+          t("Menjaga aplikasi tetap aman dan memperbaiki gangguan (kepentingan yang sah).", "Keeping the app secure and fixing faults (legitimate interest)."),
+          t("Memberi kabar pendaftaran kepada daftar tunggu (persetujuan Anda).", "Telling the waitlist when sign-up opens (your consent)."),
+        ],
+        t("Data tidak dijual dan tidak dipakai untuk iklan.", "Data is not sold and not used for advertising."),
+      ],
+    },
+    {
+      title: t("Siapa yang bisa melihat", "Who can see it"),
+      body: [
+        [
+          t("Pemilik kos melihat semua data kosnya.", "Kos owners see all the data of their kos."),
+          t("Staf melihat kamar dan penghuni, tetapi tidak bisa membuka tagihan, pembayaran, atau dokumen KTP.", "Staff see rooms and tenants, but can't open bills, payments or KTP documents."),
+          t("Pengelola Kozin punya akses teknis ke database dan hanya memakainya untuk memperbaiki gangguan, membuat cadangan, atau memenuhi permintaan Anda.", "Kozin's operator has technical access to the database and uses it only to fix faults, make backups or carry out your request."),
+          t("Pihak berwenang, kalau diwajibkan oleh hukum.", "Authorities, where the law requires it."),
+        ],
+      ],
+    },
+    {
+      title: t("Layanan yang kami pakai, dan data di luar negeri", "Services we use, and data abroad"),
+      body: [
+        t("Sebagian data diproses di luar Indonesia oleh penyedia berikut:", "Some data is processed outside Indonesia by these providers:"),
+        [
+          t("Supabase (Singapura): database, login, dan penyimpanan dokumen.", "Supabase (Singapore): database, sign-in and document storage."),
+          t("Netlify (Amerika Serikat): menjalankan aplikasi.", "Netlify (United States): runs the app."),
+          t("Resend: mengirim email, misalnya peringatan harian dan atur ulang kata sandi.", "Resend: sends email, such as the daily alert and password resets."),
+          t("ImprovMX dan Gmail: menerima email yang dikirim ke alamat kozin.id.", "ImprovMX and Gmail: receive email sent to kozin.id addresses."),
+          t("Sentry (Jerman): laporan kesalahan, tanpa rekaman layar, isi formulir, atau identitas pengguna.", "Sentry (Germany): error reports, without screen recordings, form contents or user identity."),
+          t("GitHub: cadangan data yang sudah dienkripsi.", "GitHub: encrypted data backups."),
+          t("Cloudflare: jumlah pengunjung halaman depan, tanpa cookie.", "Cloudflare: visitor counts for the public home page, without cookies."),
+        ],
+        t("Pesan WhatsApp dikirim dari WhatsApp Anda sendiri. Kebijakan WhatsApp berlaku untuk pesan itu.", "WhatsApp messages are sent from your own WhatsApp. WhatsApp's policy applies to them."),
+      ],
+    },
+    {
+      title: t("Berapa lama disimpan", "How long it is kept"),
+      body: [
+        [
+          t("Foto KTP, KK, dan buku nikah: dijadwalkan terhapus 3 bulan setelah penghuni keluar. Penghapusan berjalan saat pemilik kos membuka Dashboard sesudah tanggal itu.", "KTP, family card and marriage book photos: scheduled for deletion 3 months after the tenant moves out. Deletion runs when the kos owner next opens the Dashboard after that date."),
+          t("Data sewa dan pembayaran: selama akun kos aktif, untuk pembukuan.", "Tenancy and payment records: while the kos account is active, for bookkeeping."),
+          t("Cadangan terenkripsi: bisa masih memuat data yang sudah dihapus dari aplikasi, sampai cadangan itu ikut dihapus.", "Encrypted backups: may still hold data already deleted from the app, until the backup itself is deleted."),
+          t("Daftar tunggu: sampai Anda minta dihapus.", "Waitlist: until you ask us to delete it."),
+        ],
+      ],
+    },
+    {
+      title: t("Cara kami melindunginya", "How it is protected"),
+      body: [
+        [
+          t("Semua koneksi memakai HTTPS.", "All connections use HTTPS."),
+          t("Database memeriksa hak akses pada setiap tabel, bukan hanya di tampilan aplikasi.", "The database checks access rights on every table, not only in the app's screens."),
+          t("Dokumen identitas ada di penyimpanan privat dan tidak punya alamat publik.", "Identity documents are in private storage and have no public address."),
+          t("Cadangan data dienkripsi sebelum disimpan.", "Backups are encrypted before they are stored."),
+        ],
+        t("Tidak ada sistem yang sepenuhnya bebas risiko.", "No system is completely free of risk."),
+      ],
+    },
+    {
+      title: t("Kalau terjadi kebocoran data", "If there is a data breach"),
+      body: [
+        t(
+          "Kami memberi tahu pemilik kos yang terdampak secepatnya, dan memberi pemberitahuan tertulis kepada orang yang datanya terdampak serta lembaga yang berwenang paling lambat 3 × 24 jam, sesuai UU PDP. Untuk data penghuni, kami membantu pemilik kos melakukannya.",
+          "We tell affected kos owners as soon as possible, and give written notice to the people affected and the competent authority within 72 hours, as the PDP Law requires. For tenant data, we help the kos owner do this.",
+        ),
+      ],
+    },
+    {
+      title: t("Hak Anda", "Your rights"),
+      body: [
+        t("Anda bisa meminta untuk:", "You can ask to:"),
+        [
+          t("melihat dan mendapat salinan data Anda;", "see and get a copy of your data;"),
+          t("memperbaiki data yang salah;", "correct data that is wrong;"),
+          t("menghapus data atau menghentikan pemrosesannya;", "delete your data or stop its processing;"),
+          t("menarik persetujuan yang pernah Anda berikan.", "withdraw consent you have given."),
+        ],
+        t(
+          `Penghuni kos: hubungi pemilik kos Anda dulu, atau tulis ke ${SITE.email} dan kami teruskan. Pemilik kos, staf, dan daftar tunggu: tulis ke ${SITE.email}. Sebagian catatan bisa tetap disimpan kalau hukum mewajibkannya.`,
+          `Tenants: contact your kos owner first, or write to ${SITE.email} and we'll pass it on. Owners, staff and waitlist: write to ${SITE.email}. Some records may be kept where the law requires it.`,
+        ),
+      ],
+    },
+    {
+      title: t("Cookie", "Cookies"),
+      body: [t("Kozin hanya memakai cookie yang diperlukan agar Anda tetap masuk dan pilihan bahasa serta tampilan tersimpan.", "Kozin only uses the cookies needed to keep you signed in and remember your language and theme.")],
+    },
+    {
+      title: t("Perubahan", "Changes"),
+      body: [t("Kalau kebijakan ini berubah, tanggal versi di atas ikut berubah. Perubahan penting kami kabarkan lewat email kepada pemilik kos.", "If this policy changes, the version date above changes too. We email kos owners about important changes.")],
+    },
+  ];
+}

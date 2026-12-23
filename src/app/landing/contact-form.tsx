@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
@@ -72,6 +73,12 @@ export function ContactForm() {
           {state.error}
         </p>
       )}
+      <p className="text-sm text-stone-600">
+        {t("Data ini hanya dipakai untuk menghubungi Anda soal Kozin.", "We only use this to contact you about Kozin.")}{" "}
+        <Link href="/privasi" className="font-semibold underline">
+          {t("Kebijakan privasi", "Privacy policy")}
+        </Link>
+      </p>
       <button type="submit" disabled={pending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
         {pending ? t("Mengirim…", "Sending…") : t("Gabung daftar tunggu", "Join the waitlist")}
       </button>

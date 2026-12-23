@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
 // /api/alerts is called by the scheduler and checks its own secret.
-// /landing is the public intro page; robots.txt and sitemap.xml are for Google.
-const PUBLIC_PATHS = ["/login", "/landing", "/api/alerts", "/robots.txt", "/sitemap.xml"];
+// /landing is the public intro page, /privasi and /ketentuan the privacy
+// policy and terms; robots.txt and sitemap.xml are for Google.
+const PUBLIC_PATHS = ["/login", "/landing", "/privasi", "/ketentuan", "/api/alerts", "/robots.txt", "/sitemap.xml"];
 
 // Runs before every page: refreshes the login session cookie and sends
 // logged-out visitors to /login. Follows Supabase's Next.js SSR guide.
