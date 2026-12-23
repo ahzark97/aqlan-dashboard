@@ -45,7 +45,7 @@ Status: **on hold (owner decision 2026-12-21): sign-up for other owners comes af
 
      Set 2026-12-23 after comparing KosBos, KelolaPro and Kamaru, which are all
      free for 20+ rooms. Free is kept at 10 on purpose (owner decision): a kos
-     with 11+ rooms is a business that pays. Juragan (2–5 kos) is Rp199k and
+     with 11+ rooms is a business that pays. Juragan (2–5 kos) is Rp149k, so 2 kos on Juragan costs less than 2× Pro (Rp158k), and
      opens later.
 
      The feature lines (the last two rows) are gated in the app only for v1.
