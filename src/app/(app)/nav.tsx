@@ -11,7 +11,7 @@ import {
   ChartColumn,
   LayoutDashboard,
   KeyRound, LogOut,
-  ListChecks,
+  House,
   Menu,
   ReceiptText,
   Settings,
@@ -24,12 +24,12 @@ export const MENU = [
   { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"], icon: LayoutDashboard },
   { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"], icon: BedDouble },
   { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
-  { href: "/bill", label: ["Bill Gedung", "Building Bills"], short: ["Bill", "Bills"], icon: ReceiptText },
+  { href: "/bill", label: ["Bill", "Bills"], short: ["Bill", "Bills"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
-  // Setup is no longer one-off: adding floors and rooms, renaming rooms and
-  // per-room prices live there, so it gets its own spot (owners only).
-  { href: "/setup", label: ["Panduan setup", "Setup guide"], short: ["Setup", "Setup"], icon: ListChecks },
+  // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
+  // rooms, renaming rooms and per-room prices live there. Owners only.
+  { href: "/setup", label: ["Kos Saya", "My kos"], short: ["Kos Saya", "My kos"], icon: House },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
