@@ -5,7 +5,8 @@
 
 export const SITE = {
   whatsapp: "6289524807894", // international format, no + or spaces
-  email: "ahzarafiekhalis@gmail.com",
+  // Public address; ImprovMX forwards info@kozin.id to the founder's inbox.
+  email: "info@kozin.id",
   founder: "Ahza",
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
