@@ -47,14 +47,14 @@ export function PlanCards() {
             <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>
             <p
               className={
-                "mt-1 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")
+                "mt-1 min-h-10 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")
               }
             >
               {lang === "en" ? p.forEn : p.forId}
             </p>
             <p className="mt-5 font-display text-3xl font-extrabold tabular-nums">
               {p.price === 0
-                ? t("Gratis", "Free")
+                ? "Rp0"
                 : p.price
                   ? `Rp${p.price.toLocaleString("id-ID")}`
                   : t("Tanya harga", "Ask for price")}
@@ -68,7 +68,7 @@ export function PlanCards() {
             {p.price && p.yearly ? (
               <p
                 className={
-                  "mt-1 text-sm " +
+                  "mt-1 min-h-12 text-sm " +
                   (on ? "text-chrome-ink/80" : "text-stone-600")
                 }
               >
@@ -93,7 +93,13 @@ export function PlanCards() {
                   </span>
                 )}
               </p>
-            ) : null}
+            ) : (
+              // Keeps the limits line at the same height as on the paid cards.
+              <p aria-hidden="true" className="mt-1 min-h-12" />
+            )}
+            <p className={"mt-4 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-white text-stone-800 ring-1 ring-stone-200")}>
+              {lang === "en" ? p.limitsEn : p.limitsId}
+            </p>
             {p.hookId && (
               <p className={"mt-3 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
                 {lang === "en" ? p.hookEn : p.hookId}

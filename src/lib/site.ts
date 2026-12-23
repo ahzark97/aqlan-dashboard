@@ -32,6 +32,9 @@ export type Plan = {
   hookEn?: string;
   forId: string;
   forEn: string;
+  // One line under the price, same spot on every card: rooms · kos · staff.
+  limitsId: string;
+  limitsEn: string;
   featuresId: string[];
   featuresEn: string[];
 };
@@ -48,8 +51,10 @@ export const PLANS: Plan[] = [
     price: 0,
     forId: "Untuk kos kecil, gratis selamanya.",
     forEn: "For a small kos, free for good.",
-    featuresId: ["Sampai 10 kamar", "Kamar kosong, terisi, dipesan: sekali lihat", "Tagihan sewa jadi sendiri tiap bulan", "Tagih lewat WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi", "Harga khusus dan promo"],
-    featuresEn: ["Up to 10 rooms", "Empty, occupied, booked: at a glance", "Rent bills made for you every month", "Remind on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Special prices and promos"],
+    limitsId: "10 kamar · 1 kos · tanpa staf",
+    limitsEn: "10 rooms · 1 kos · no staff",
+    featuresId: ["Kamar kosong, terisi, dipesan: sekali lihat", "Tagihan sewa jadi sendiri tiap bulan", "Tagih lewat WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi", "Harga khusus dan promo"],
+    featuresEn: ["Empty, occupied, booked: at a glance", "Rent bills made for you every month", "Remind on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Special prices and promos"],
   },
   {
     id: "basic",
@@ -62,8 +67,10 @@ export const PLANS: Plan[] = [
     badgeEn: "Fits most kos",
     forId: "Untuk kos yang ingin tahu untung-ruginya.",
     forEn: "For a kos that wants to know its profit.",
-    featuresId: ["Semua fitur Free", "Sampai 30 kamar", "Tahu untung bersih tiap bulan", "Listrik, air, gaji penjaga tercatat", "Laporan ke Excel sekali klik", "Kerusakan dipantau sampai beres", "Denda telat ditagih otomatis", "1 staf, tanpa lihat uang"],
-    featuresEn: ["Everything in Free", "Up to 30 rooms", "Know your net profit every month", "Power, water, caretaker pay tracked", "Report to Excel in one click", "Repairs followed until fixed", "Late fees billed automatically", "1 staff account, no money shown"],
+    limitsId: "30 kamar · 1 kos · 1 staf",
+    limitsEn: "30 rooms · 1 kos · 1 staff",
+    featuresId: ["Semua fitur Free", "Tahu untung bersih tiap bulan", "Listrik, air, gaji penjaga tercatat", "Laporan ke Excel sekali klik", "Kerusakan dipantau sampai beres", "Denda telat ditagih otomatis", "Staf tidak melihat uang"],
+    featuresEn: ["Everything in Free", "Know your net profit every month", "Power, water, caretaker pay tracked", "Report to Excel in one click", "Repairs followed until fixed", "Late fees billed automatically", "Staff never see the money"],
   },
   {
     id: "pro",
@@ -74,8 +81,10 @@ export const PLANS: Plan[] = [
     hookEn: "Just Rp30,000 more than Basic: unlimited rooms and staff.",
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
-    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email tiap pagi: siapa yang telat bayar", "Dibantu langsung lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Unlimited rooms and staff", "Morning email: who's late paying", "Direct help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
+    limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
+    limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
+    featuresId: ["Semua fitur Basic", "Email tiap pagi: siapa yang telat bayar", "Dibantu langsung lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Morning email: who's late paying", "Direct help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
@@ -87,8 +96,10 @@ export const PLANS: Plan[] = [
     hookEn: "About Rp40,000 per kos when you run 5.",
     forId: "Untuk pemilik 2–5 kos.",
     forEn: "For owners of 2–5 kos.",
-    featuresId: ["Semua fitur Pro di tiap kos", "2–5 kos dalam satu akun", "Ringkasan semua kos di satu layar", "Staf dibatasi per kos", "Bantuan setup langsung"],
-    featuresEn: ["Everything in Pro, for each kos", "2–5 kos in one account", "All kos on one screen", "Staff limited per kos", "Hands-on setup help"],
+    limitsId: "2–5 kos · kamar dan staf tanpa batas",
+    limitsEn: "2–5 kos · unlimited rooms and staff",
+    featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Staf bisa dibatasi per kos", "Bantuan setup langsung"],
+    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Staff limited per kos", "Hands-on setup help"],
   },
 ];
 
