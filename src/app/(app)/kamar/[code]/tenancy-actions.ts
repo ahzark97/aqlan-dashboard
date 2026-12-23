@@ -8,10 +8,11 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, toInvoice, waLink } from "@/lib/invoices";
+import { ROOM_CODE } from "@/lib/rooms";
 
 export type ActionState = { error: string | null };
 
-const CODE = /^[0-9]-[0-9]+$/;
+const CODE = ROOM_CODE;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 

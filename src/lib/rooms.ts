@@ -1,5 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { isRoomCode } from "@/lib/room-code";
+export { ROOM_CODE, isRoomCode } from "@/lib/room-code";
 
 // One row of the room_overview view (see 0001_init.sql). Status is worked out
 // in the database: family use / maintenance first, then active tenant, then booking.
@@ -45,8 +47,9 @@ export async function listRooms(): Promise<{ rooms: RoomRow[]; error: boolean }>
   return { rooms: (data ?? []) as RoomRow[], error: Boolean(error) };
 }
 
+
 export async function getRoom(code: string): Promise<RoomRow | null> {
-  if (!/^[0-9]-[0-9]+$/.test(code)) return null;
+  if (!isRoomCode(code)) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("room_overview").select(COLUMNS).eq("code", code).maybeSingle();
   return (data as RoomRow | null) ?? null;

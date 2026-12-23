@@ -31,6 +31,7 @@ import {
 } from "./item-forms";
 import { BlurredAmount } from "@/components/money-blur";
 import { waLink } from "@/lib/invoices";
+import { isRoomCode } from "@/lib/rooms";
 
 export const generateMetadata = () => titled("Fasilitas kamar", "Room facilities");
 
@@ -71,7 +72,7 @@ export default async function RoomFacilitiesPage({
 }: PageProps<"/fasilitas/[code]">) {
   const { code } = await params;
   const shared = code === SHARED_CODE;
-  if (!shared && !/^[0-9]-[0-9]+$/.test(code)) notFound();
+  if (!shared && !isRoomCode(code)) notFound();
 
   const supabase = await createClient();
   const { t: tr, lang } = await getT();

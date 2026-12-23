@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isRoomCode } from "@/lib/rooms";
 
 export type DocState = { error: string | null; ok?: string };
 
@@ -20,7 +21,7 @@ export async function saveDocument(code: string, tenantId: string, tenancyId: st
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah dokumen.", "Only an owner can change documents.") };
-  if (!/^[0-9]-[0-9]+$/.test(code) || !UUID.test(tenantId) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  if (!isRoomCode(code) || !UUID.test(tenantId) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
 
   const type = String(formData.get("doc_type") ?? "") as (typeof DOC_TYPES)[number];
   if (!DOC_TYPES.includes(type)) return { error: t("Pilih jenis dokumen.", "Choose the document type.") };

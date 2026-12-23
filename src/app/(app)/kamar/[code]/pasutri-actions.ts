@@ -6,6 +6,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { loadDocRules } from "@/lib/doc-rules";
+import { isRoomCode } from "@/lib/rooms";
 
 export type PasutriState = { error: string | null; field?: string; ok?: string };
 
@@ -29,7 +30,7 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah jenis penghuni.", "Only an owner can change the tenant type.") };
-  if (!/^[0-9]-[0-9]+$/.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  if (!isRoomCode(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
 
   const husbandName = String(formData.get("husband_name") ?? "").trim().slice(0, 100);
   const date = String(formData.get("couple_from") ?? "");

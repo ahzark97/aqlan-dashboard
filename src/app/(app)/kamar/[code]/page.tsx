@@ -26,6 +26,11 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
     .from("property_settings")
     .select("rate_single, rate_couple, room_size")
     .maybeSingle();
+  // Owner-only table (RLS): a room's own price, if it has one.
+  const { data: rr } = owner ? await supabase.from("room_rates").select("rate_single, rate_couple").eq("room_id", room.id).maybeSingle() : { data: null };
+  const single = rr?.rate_single ?? settings?.rate_single;
+  const couple = rr?.rate_couple ?? settings?.rate_couple;
+  const special = t(" (harga kamar ini)", " (this room's price)");
 
   return (
     <div className="space-y-6">
@@ -48,8 +53,8 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
-        <Info label={t("Sewa single", "Single rent")} value={owner ? rupiah(settings?.rate_single) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
-        <Info label={t("Sewa pasutri", "Couple rent")} value={owner ? rupiah(settings?.rate_couple) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
+        <Info label={t("Sewa single", "Single rent") + (rr?.rate_single != null ? special : "")} value={owner ? rupiah(single) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
+        <Info label={t("Sewa pasutri", "Couple rent") + (rr?.rate_couple != null ? special : "")} value={owner ? rupiah(couple) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
       </dl>
 
       {/* Straight to this room's meter number, AC and item list. */}

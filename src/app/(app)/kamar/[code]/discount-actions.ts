@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
+import { ROOM_CODE } from "@/lib/rooms";
 
 export type DiscountState = { error: string | null; ok?: string; field?: string };
 
-const CODE = /^[0-9]-[0-9]+$/;
+const CODE = ROOM_CODE;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 async function ownerOnly() {

@@ -7,6 +7,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
+import { isRoomCode } from "@/lib/rooms";
 
 export type EditTenantState = { error: string | null; field?: string };
 
@@ -25,7 +26,7 @@ export async function updateTenant(
   // Only owners touch money: staff edits leave the rent as it is.
   const user = await requireActiveUser();
   const owner = user.profile.role === "owner";
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
+  if (!isRoomCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   const fullName = text(formData, "full_name", 100);
   const whatsapp = normalizeWhatsapp(text(formData, "whatsapp", 30));

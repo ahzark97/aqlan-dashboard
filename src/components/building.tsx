@@ -77,7 +77,7 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
       >
         <ol>
           {floors.map((floor, i) => {
-            const onFloor = rooms.filter((r) => r.floor === floor);
+            const onFloor = rooms.filter((r) => r.floor === floor).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
             const spare = cols - onFloor.length;
             const isGround = floor === ground;
             return (

@@ -36,6 +36,8 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
     .from("property_settings")
     .select("rate_single, rate_couple, rate_putra, security_deposit_amount, kos_types")
     .maybeSingle();
+  // A room can have its own price (bigger room, own bathroom); blank = kos price.
+  const { data: rr } = await supabase.from("room_rates").select("rate_single, rate_putra, rate_couple").eq("room_id", room.id).maybeSingle();
 
   // Only a kos of type 'pasutri' takes couples (set in the setup guide).
   // An empty list means the setup guide isn't filled in yet: no limit.
@@ -69,9 +71,9 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
       <TenantForm
         code={room.code}
         defaults={{
-          rateSingle: s?.rate_single ?? 2100000,
-          rateCouple: s?.rate_couple ?? 2400000,
-          ratePutra: s?.rate_putra ?? s?.rate_single ?? 2100000,
+          rateSingle: rr?.rate_single ?? s?.rate_single ?? 2100000,
+          rateCouple: rr?.rate_couple ?? s?.rate_couple ?? 2400000,
+          ratePutra: rr?.rate_putra ?? rr?.rate_single ?? s?.rate_putra ?? s?.rate_single ?? 2100000,
           deposit: s?.security_deposit_amount ?? 500000,
           today,
           occupants,

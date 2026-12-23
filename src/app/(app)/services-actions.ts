@@ -9,12 +9,13 @@ import { formatDate, parseRupiah, rupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { INVOICE_COLUMNS, toInvoice, waLink } from "@/lib/invoices";
 import { qtyText } from "@/lib/services";
+import { ROOM_CODE } from "@/lib/rooms";
 
 export type ServiceState = { error: string | null; field?: string; ok?: string; wa?: string };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const CODE = /^[0-9]-[0-9]+$/;
+const CODE = ROOM_CODE;
 
 const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
 

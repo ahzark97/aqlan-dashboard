@@ -7,12 +7,13 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
+import { ROOM_CODE, isRoomCode } from "@/lib/rooms";
 
 export type FacilityState = { error: string | null; field?: string; ok?: string };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const CODE = /^[0-9]-[0-9]+$/;
+const CODE = ROOM_CODE;
 const EVENTS = ["pembelian", "perbaikan", "penggantian"] as const;
 
 function validCode(code: string) {
@@ -148,7 +149,7 @@ export async function saveMeterNumber(code: string, _prev: FacilityState, formDa
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
+  if (!isRoomCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   const raw = String(formData.get("meter") ?? "").replace(/[\s.-]/g, "");
   if (raw && !/^[0-9]{6,20}$/.test(raw)) {
     return { error: t("Nomor meter hanya angka (6–20 digit).", "The meter number must be 6–20 digits."), field: "meter" };

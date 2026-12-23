@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isRoomCode } from "@/lib/rooms";
 
 export type RoomFormState = { ok: boolean; error: string | null };
 
@@ -13,7 +14,7 @@ export async function updateRoom(code: string, _prev: RoomFormState, formData: F
   // Both owners may edit rooms (RLS: staff can update rooms). Re-check the session here.
   await requireActiveUser();
   const { t } = await getT();
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { ok: false, error: t("Kamar tidak dikenal.", "Unknown room.") };
+  if (!isRoomCode(code)) return { ok: false, error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   const availabilityKey = String(formData.get("availability") ?? "rentable");
   if (!(availabilityKey in AVAILABILITY)) return { ok: false, error: t("Status kamar tidak valid.", "Invalid room status.") };

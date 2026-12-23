@@ -8,7 +8,10 @@ import { todayJakarta } from "@/lib/invoices";
 import { KosForm, type KosDefaults } from "./kos-form";
 import { KosCard } from "./kos-card";
 import { allowedOccupants } from "@/lib/kos-profile";
-import { BankStep, PricesStep, RoomsStep, type FloorRooms } from "./wizard-steps";
+import { BankStep, PricesStep, RoomsStep, type FloorRooms, type RoomPrice } from "./wizard-steps";
+import { PrepayRulesForm, type PrepayRule } from "../pengaturan/prepay-rules-form";
+import { LateFeeForm, type LateFeeRule } from "../pengaturan/late-fee-form";
+import { CheckCircle2 } from "lucide-react";
 
 export const generateMetadata = () => titled("Panduan setup", "Setup guide");
 
@@ -18,9 +21,9 @@ export const generateMetadata = () => titled("Panduan setup", "Setup guide");
 // in Pengaturan. ?step=1..4 picks the step; ?step=selesai is the finish screen.
 type Step = 1 | 2 | 3 | 4 | "selesai";
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string; kos?: string }> }) {
   if (!(await isOwner())) return <NoAccessPage title={["Panduan setup", "Setup guide"]} />;
-  const [{ t, lang }, { saved, step: stepParam }] = await Promise.all([getT(), searchParams]);
+  const [{ t, lang }, { saved, step: stepParam, kos: kosParam }] = await Promise.all([getT(), searchParams]);
   const step: Step = stepParam === "selesai" ? "selesai" : (["2", "3", "4"].includes(stepParam ?? "") ? (Number(stepParam) as 2 | 3 | 4) : 1);
   const supabase = await createClient();
   const [{ data }, { data: roomRows }] = await Promise.all([
@@ -30,15 +33,45 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         "property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder",
       )
       .maybeSingle(),
-    supabase.from("rooms").select("code, floor"),
+    supabase.from("rooms").select("id, code, floor"),
   ]);
 
   const byFloor = new Map<number, string[]>();
   for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), r.code]);
   const floors: FloorRooms[] = [...byFloor.entries()]
-    .map(([floor, codes]) => ({ floor, codes: codes.sort((a, b) => Number(a.split("-")[1]) - Number(b.split("-")[1])) }))
+    .map(([floor, codes]) => ({ floor, codes: codes.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) }))
     .sort((a, b) => a.floor - b.floor);
   const roomCount = roomRows?.length ?? 0;
+
+  // Step 3 only: per-room prices and the optional pay-ahead / late-fee rules.
+  let roomPrices: RoomPrice[] = [];
+  let prepayRules: PrepayRule[] = [];
+  let lateFee: LateFeeRule | null = null;
+  if (step === 3) {
+    const [{ data: rates }, { data: prepayRows }, { data: fee }] = await Promise.all([
+      supabase.from("room_rates").select("room_id, rate_single, rate_putra, rate_couple"),
+      supabase.from("prepay_rules").select("months, kind, value"),
+      supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle(),
+    ]);
+    const byRoom = new Map((rates ?? []).map((r) => [r.room_id as string, r]));
+    roomPrices = [...(roomRows ?? [])]
+      .sort((a, b) => a.floor - b.floor || a.code.localeCompare(b.code, undefined, { numeric: true }))
+      .map((r) => {
+        const x = byRoom.get(r.id);
+        return { id: r.id, code: r.code, floor: r.floor, single: x?.rate_single ?? null, putra: x?.rate_putra ?? null, couple: x?.rate_couple ?? null };
+      });
+    prepayRules = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
+    lateFee = fee
+      ? {
+          kind: fee.late_fee_kind as LateFeeRule["kind"],
+          amount: Number(fee.late_fee_amount),
+          cap: fee.late_fee_cap == null ? null : Number(fee.late_fee_cap),
+          since: fee.late_fee_since,
+          grace: Number(fee.overdue_grace_days ?? 3),
+          warn: Number(fee.evict_warn_days ?? 7),
+        }
+      : null;
+  }
 
   let logoUrl: string | null = null;
   if (data?.logo_path) {
@@ -113,15 +146,21 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
       {step === 2 ? (
         <section className={card}>
+          {kosParam === "saved" && (
+            <p role="status" className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 motion-safe:animate-[kos-pop_400ms_cubic-bezier(.2,1.4,.4,1)_both]">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              {t(`Data ${defaults.name || "kos"} tersimpan! Sekarang, kamarnya.`, `${defaults.name || "Kos"} details saved! Now, the rooms.`)}
+            </p>
+          )}
           <h2 className="text-xl">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
-              "Kode kamar dibuat otomatis: lantai-nomor, misalnya 2-5. Kamar bisa ditutup sementara dari halaman kamarnya.",
-              "Room codes are made for you: floor-number, e.g. 2-5. A room can be closed for a while from its page.",
+              "Tambah lantai, lalu kamar di tiap lantai. Kodenya otomatis lantai-nomor (misalnya 2-5), tapi bisa diganti.",
+              "Add floors, then rooms on each floor. Codes default to floor-number (e.g. 2-5), but you can change them.",
             )}
           </p>
           <div className="mt-6">
-            <RoomsStep floors={floors} />
+            <RoomsStep floors={floors} kosName={defaults.name} />
           </div>
         </section>
       ) : step === 3 ? (
@@ -141,6 +180,13 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 deposit: data?.security_deposit_amount ?? null,
                 guestFee: data?.guest_fee_per_night ?? null,
               }}
+              rooms={roomPrices}
+              extras={
+                <>
+                  <PrepayRulesForm rules={prepayRules} />
+                  {lateFee && <LateFeeForm rule={lateFee} />}
+                </>
+              }
             />
           </div>
         </section>

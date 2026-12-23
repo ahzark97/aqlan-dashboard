@@ -10,6 +10,7 @@ import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
 import { allowedOccupants } from "@/lib/kos-profile";
+import { isRoomCode } from "@/lib/rooms";
 
 export type TenantFormState = { error: string | null; field?: string };
 
@@ -37,7 +38,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   // ID documents are owner-only (RLS on tenant_documents and the private bucket).
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh menambah penghuni.", "Only an owner may add tenants.") };
-  if (!/^[0-9]-[0-9]+$/.test(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
+  if (!isRoomCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   // ---- Tenant ----
   const fullName = text(formData, "full_name", 100);
