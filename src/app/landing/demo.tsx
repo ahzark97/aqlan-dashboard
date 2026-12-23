@@ -557,7 +557,7 @@ function DemoReport() {
             {months.map(([m, n]) => (
               <div key={m} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-[11px] font-semibold tabular-nums text-stone-600">{n}</span>
-                <span className="w-full rounded-t-md" style={{ height: `${(n / 9) * 120}px`, background: `color-mix(in oklab, var(--color-chart-3) ${Math.round(35 + 65 * (n / 9))}%, var(--color-stone-100))` }} />
+                <span className="w-full rounded-t-md" style={{ height: `${(n / 9) * 120}px`, background: `color-mix(in oklab, var(--color-chart-5) ${Math.round(35 + 65 * (n / 9))}%, var(--color-stone-100))` }} />
               </div>
             ))}
           </div>
