@@ -13,6 +13,7 @@ import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { listPayouts, payoutLine } from "@/lib/payout";
+import { Celebrate } from "@/components/celebrate";
 import { loadTemplates } from "@/lib/templates";
 
 export const generateMetadata = () => titled("Pembayaran", "Payments");
@@ -128,10 +129,12 @@ async function OpenInvoices() {
 
       {rows.length === 0 ? (
         <Panel title={t("Tagihan", "Bills")}>
+          <Celebrate onceKey="all-paid" />
           <EmptyRow>
+            <span className="block font-semibold text-emerald-800">{t("Semua tagihan lunas. Mantap! 🎉", "Every bill is paid. Nice! 🎉")}</span>
             {t(
-              "Tidak ada tagihan terbuka. Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
-              "No open bills. The next rent bill shows up here 7 days before it's due.",
+              "Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
+              "The next rent bill shows up here 7 days before it's due.",
             )}
           </EmptyRow>
         </Panel>

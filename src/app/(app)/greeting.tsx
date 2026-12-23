@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { Lightbulb, MessageCircle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -51,6 +51,26 @@ export async function Greeting({ owner }: { owner: boolean }) {
   const first = user.profile?.fullName.split(" ")[0] ?? "";
   // Dark outside from 18:00 to 05:00: the night picture, otherwise the morning one.
   const night = hour >= 18 || hour < 5;
+
+  // A small tip that changes each day, about things people often miss.
+  const tips: [string, string][] = owner
+    ? [
+        ["Ketuk \"Atur\" di Jalan pintas untuk menyusun tombol favorit Anda.", "Tap \"Customize\" on Shortcuts to arrange your favourite buttons."],
+        ["Air, parkir, atau wifi ditagih tiap bulan? Tambahkan di Pengaturan → Biaya bulanan.", "Water, parking or wifi every month? Add it under Settings → Monthly fees."],
+        ["Penghuni mau bayar di muka? Atur diskon 2–12 bulan di Pengaturan.", "Tenants paying ahead? Set 2–12 month discounts in Settings."],
+        ["Kata-kata pesan WhatsApp bisa diubah sesuai gaya kos Anda, di Pengaturan → Pesan.", "WhatsApp wording can match your kos's style: Settings → Messages."],
+        ["Bayar lewat DANA atau QRIS? Pilih cara bayar saat menandai lunas.", "Paid by DANA or QRIS? Pick how when you mark a bill paid."],
+        ["Email harian bisa dikirim di jam yang Anda pilih.", "The daily email can go out at the hour you choose."],
+        ["Barang kamar hilang? Tandai kondisinya \"Hilang\" di Fasilitas.", "Something missing from a room? Mark it \"Missing\" in Facilities."],
+      ]
+    : [
+        ["Ketuk \"Atur\" di Jalan pintas untuk menyusun tombol favorit Anda.", "Tap \"Customize\" on Shortcuts to arrange your favourite buttons."],
+        ["Nomor meter token listrik ada di Fasilitas, tinggal salin.", "Electricity meter numbers are in Facilities, ready to copy."],
+        ["Barang kamar hilang? Tandai kondisinya \"Hilang\" di Fasilitas.", "Something missing from a room? Mark it \"Missing\" in Facilities."],
+        ["Galon, laundry, atau air meteran dicatat dari halaman kamar.", "Water gallons, laundry or metered water are recorded from the room page."],
+      ];
+  const dayNo = Math.floor(Date.parse(today + "T00:00:00Z") / 86_400_000);
+  const tip = tips[dayNo % tips.length];
 
   const chips = [
     (late.count ?? 0) > 0 && {
@@ -105,6 +125,10 @@ export async function Greeting({ owner }: { owner: boolean }) {
           </ul>
         </>
       )}
+      <p className="relative mt-4 flex max-w-md items-start gap-2 text-xs leading-relaxed text-chrome-ink/75">
+        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden="true" />
+        <span>{t(...tip)}</span>
+      </p>
       {chat && (
         <a
           href={chat.href}

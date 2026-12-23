@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Tags } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
 import { saveCategories, type CategoriesState } from "./categories-actions";
 
@@ -72,9 +73,7 @@ export function CategoriesForm({ categories }: { categories: CategoryRow[] }) {
           <input name="new_name" maxLength={40} placeholder={t("+ Jenis baru, mis. PBB atau Sampah", "+ New category, e.g. Property tax")} aria-label={t("Jenis baru", "New category")} className={inputClass + " min-w-0 flex-1"} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
-            {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
-          </button>
+          <SaveButton pending={pending} state={state} />
           {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         </div>

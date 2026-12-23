@@ -23,6 +23,7 @@ import { CopyButton } from "@/components/copy-button";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { loadTemplates } from "@/lib/templates";
 import { methodName } from "@/lib/pay-methods";
+import { Celebrate } from "@/components/celebrate";
 
 export const generateMetadata = () => titled("Tagihan", "Bill");
 
@@ -91,6 +92,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </div>
       </div>
 
+      {justSaved && inv.status === "paid" && <Celebrate onceKey={`paid-${justSaved.id}`} />}
       {justSaved && (
         <div role="status" className="space-y-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
           <p className="font-semibold text-emerald-900">

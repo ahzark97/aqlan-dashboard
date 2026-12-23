@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { MessageCircle, RotateCcw } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
 import {
   TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, bodyOf, fillInfo, fillTemplate, samples, unknownFills,
@@ -107,9 +108,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
           );
         })}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
-            {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
-          </button>
+          <SaveButton pending={pending} state={state} />
           {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         </div>
