@@ -31,8 +31,15 @@ export function Faq({ t }: { t: T }) {
     [
       t("Bagaimana penghuni membayar? Apakah Kozin memotong biaya?", "How do tenants pay? Does Kozin take a cut?"),
       t(
-        "Penghuni transfer langsung ke rekening Anda, lalu Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
-        "Tenants transfer straight to your bank account, and you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
+        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
+        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
+      ),
+    ],
+    [
+      t("Bisa ubah kata-kata pesan WhatsApp?", "Can I change the WhatsApp wording?"),
+      t(
+        "Bisa. Ada 7 pesan yang bisa Anda tulis ulang: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama penghuni, kamar, dan jumlah terisi sendiri, dan Anda bisa melihat contohnya sebelum menyimpan.",
+        "Yes. There are 7 messages you can rewrite: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The tenant's name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
     [

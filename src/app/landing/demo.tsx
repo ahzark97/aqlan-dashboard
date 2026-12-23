@@ -463,7 +463,7 @@ export function DemoScreens() {
               ))}
             </ul>
             <div className="mt-3 rounded-xl bg-gold-50 p-3 text-sm text-gold-700 ring-1 ring-gold-100">
-              {t("Internet jatuh tempo 3 hari lagi. Bill yang telat ikut masuk email pagi.", "Internet is due in 3 days. Overdue bills go into the morning email.")}
+              {t("Internet jatuh tempo 3 hari lagi. Bill yang telat ikut masuk email harian.", "Internet is due in 3 days. Overdue bills go into the daily email.")}
             </div>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "fac" ? "" : "invisible")} aria-hidden={tab !== "fac"}>

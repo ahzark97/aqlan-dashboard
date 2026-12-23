@@ -4,7 +4,7 @@ import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { AuthBackdrop } from "@/components/auth-backdrop";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
-import { BadgePercent, CalendarDays, Hash, HeartHandshake, PiggyBank, ShieldCheck } from "lucide-react";
+import { BadgePercent, CalendarDays, Hash, HeartHandshake, LayoutGrid, MessageSquareText, PiggyBank, ShieldCheck } from "lucide-react";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -40,6 +40,8 @@ export function Features({ t }: { t: T }) {
       t("Jatuh tempo sesuai tanggal masuk", "Due on each tenant's move-in day"),
       t("Pengingat WA sekali ketuk", "One-tap WhatsApp reminder"),
       t("Denda telat bila Anda mau", "Late fees, if you want them"),
+      t("Air, parkir, wifi ikut tagihan sewa", "Water, parking, wifi added to the rent bill"),
+      t("Kata-kata pesan WhatsApp bisa Anda ubah", "WhatsApp wording you can change"),
     ]],
     ["booking", t("Harga yang fleksibel", "Flexible prices"), t("Satu kos, harga bisa berbeda sesuai kamar dan penghuni.", "One kos, prices that differ by room and tenant."), [
       t("Harga putri, putra, dan pasutri", "Prices for women, men and couples"),
@@ -50,11 +52,13 @@ export function Features({ t }: { t: T }) {
       t("Listrik, air, internet, gaji penjaga", "Power, water, internet, caretaker pay"),
       t("Pemasukan per kamar", "Income per room"),
       t("Unduh laporan ke Excel (CSV)", "Download the report for Excel (CSV)"),
+      t("Bill bulanan, 3 bulanan, atau tahunan", "Costs billed monthly, every 3 months or yearly"),
     ]],
     ["fix", t("Fasilitas dan layanan", "Facilities and services"), t("Isi tiap kamar tercatat, kerusakan diurus sampai beres.", "Every room's items recorded, repairs followed until fixed."), [
       t("Barang per kamar, dengan foto", "Items per room, with photos"),
       t("Catatan perbaikan dan biayanya", "Repair log with costs"),
       t("Galon, laundry, tamu menginap ditagih", "Water refills, laundry, guests billed"),
+      t("Tambah barang sendiri, tandai yang hilang", "Add your own items, mark what's missing"),
     ]],
     ["lock", t("Aman, dan staf bisa bantu", "Safe, and staff can help"), t("Dokumen penghuni terkunci, uang hanya dilihat pemilik.", "Tenant papers locked away, money seen by owners only."), [
       t("KTP di penyimpanan privat", "ID cards in private storage"),
@@ -119,8 +123,8 @@ function Highlights({ t }: { t: T }) {
         <h3 className="mt-4 font-display text-2xl font-extrabold">{t("Tiap penghuni punya tanggalnya sendiri.", "Every tenant keeps their own date.")}</h3>
         <p className="mt-2 text-chrome-ink/85">
           {t(
-            "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser, dan penghuni bisa bayar 3, 6, atau 12 bulan sekaligus dengan potongan dari Anda.",
-            "Moved in on the 17th? Billed every 17th. Dates can be moved, and tenants can pay 3, 6 or 12 months at once with a discount you set.",
+            "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser, dan penghuni bisa bayar 2 sampai 12 bulan sekaligus dengan potongan dari Anda.",
+            "Moved in on the 17th? Billed every 17th. Dates can be moved, and tenants can pay 2 to 12 months at once with a discount you set.",
           )}
         </p>
         <ul className="mt-5 space-y-2">
@@ -244,11 +248,13 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
 function EveryPlan({ t }: { t: T }) {
   const items: [ReactNode, string][] = [
     [<CalendarDays key="d" />, t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    [<BadgePercent key="p" />, t("Penghuni bayar 3–12 bulan di muka, Anda beri potongan", "Tenants pay 3–12 months ahead, for a discount you set")],
+    [<BadgePercent key="p" />, t("Penghuni bayar 2–12 bulan di muka, Anda beri potongan", "Tenants pay 2–12 months ahead, for a discount you set")],
     [<PiggyBank key="k" />, t("Deposit tidak tercampur uang sewa", "Deposits never mixed with rent money")],
     [<ShieldCheck key="s" />, t("Foto KTP terhapus sendiri 3 bulan setelah keluar", "ID photos delete themselves 3 months after move-out")],
     [<HeartHandshake key="c" />, t("Pasutri wajib lengkap dokumen sebelum masuk", "Couples can't move in without their papers")],
     [<Hash key="h" />, t("Kamar VIP? Beri kode dan harga sendiri", "A VIP room? Give it its own code and price")],
+    [<MessageSquareText key="m" />, t("Pesan WhatsApp pakai kata-kata Anda", "WhatsApp messages in your own words")],
+    [<LayoutGrid key="g" />, t("Pilih 6 jalan pintas di Dashboard", "Pick your 6 Dashboard shortcuts")],
   ];
   return (
     <div className="mt-8 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 sm:p-7">

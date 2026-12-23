@@ -54,8 +54,8 @@ export const PLANS: Plan[] = [
     forEn: "For a small kos, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong, terisi, dipesan: sekali lihat", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim tagihan ke WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu menginap: tercatat rapi", "Harga khusus dan promo"],
-    featuresEn: ["Empty, occupied, booked: at a glance", "Rent bills created for you every month", "Send bills to WhatsApp in one tap", "Bookings, DPs, deposits, overnight guests: all tracked", "Special prices and promos"],
+    featuresId: ["Kamar kosong, terisi, dipesan: sekali lihat", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim tagihan ke WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu menginap: tercatat rapi", "Harga khusus dan promo", "Biaya air, parkir, wifi ikut tagihan sewa"],
+    featuresEn: ["Empty, occupied, booked: at a glance", "Rent bills created for you every month", "Send bills to WhatsApp in one tap", "Bookings, DPs, deposits, overnight guests: all tracked", "Special prices and promos", "Water, parking, wifi added to the rent bill"],
   },
   {
     id: "basic",
@@ -84,8 +84,8 @@ export const PLANS: Plan[] = [
     forEn: "For bigger kos with staff.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Email tiap pagi: siapa yang telat bayar dan bill yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Morning email: who's late paying and which bills are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Basic", "Email harian pada jam pilihan Anda: siapa yang telat bayar dan bill yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Daily email at the hour you choose: who's late paying and which bills are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
