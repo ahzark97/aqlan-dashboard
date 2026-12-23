@@ -192,23 +192,35 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
       </div>
 
       <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        <Row
-          label={
-            tenancy.status === "booked"
-              ? tr("Mulai masuk", "Moves in")
-              : tr("Masuk sejak", "Living here since")
-          }
-          value={formatDate(tenancy.start_date, lang)}
-        />
-        <Row
-          label={tr("Jatuh tempo", "Due day")}
-          value={
-            <>
-              {tr(`Setiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
-              {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
-            </>
-          }
-        />
+        {/* Rent falls on the move-in day, so one row says both; a second row
+            only appears after the owner moved the due date. */}
+        {Number(tenancy.start_date.slice(8, 10)) === Number(dueDay) ? (
+          <Row
+            label={tenancy.status === "booked" ? tr("Masuk & jatuh tempo", "Moves in & due") : tr("Masuk & jatuh tempo", "Moved in & due")}
+            value={
+              <>
+                {tr(`${formatDate(tenancy.start_date, lang)} · tagihan tiap tanggal ${dueDay}`, `${formatDate(tenancy.start_date, lang)} · billed on day ${dueDay} each month`)}
+                {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
+              </>
+            }
+          />
+        ) : (
+          <>
+            <Row
+              label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
+              value={formatDate(tenancy.start_date, lang)}
+            />
+            <Row
+              label={tr("Jatuh tempo (sudah digeser)", "Due day (moved)")}
+              value={
+                <>
+                  {tr(`Setiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
+                  {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
+                </>
+              }
+            />
+          </>
+        )}
         {!owner && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
         {!owner && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
         {owner && (

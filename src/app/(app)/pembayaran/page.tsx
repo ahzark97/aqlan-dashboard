@@ -356,7 +356,9 @@ async function TenantStatuses({ openRows }: { openRows: InvoiceRow[] }) {
     if (s.status === "booked" && !firstPaid) {
       state = "Check in";
       const due = open[0]?.due_date ?? s.start_date;
-      note = t(`Masuk ${formatDate(s.start_date, lang)}, sewa pertama belum dibayar (jatuh tempo ${formatDate(due, lang)})`, `Moves in ${formatDate(s.start_date, lang)}, first month not paid yet (due ${formatDate(due, lang)})`);
+      note = due === s.start_date
+        ? t(`Masuk & jatuh tempo ${formatDate(due, lang)}, sewa pertama belum dibayar`, `Moves in & due ${formatDate(due, lang)}, first month not paid yet`)
+        : t(`Masuk ${formatDate(s.start_date, lang)}, sewa pertama belum dibayar (jatuh tempo ${formatDate(due, lang)})`, `Moves in ${formatDate(s.start_date, lang)}, first month not paid yet (due ${formatDate(due, lang)})`);
       href = open[0] ? `/pembayaran/${open[0].id}` : `/kamar/${s.room.code}`;
     } else if (open.length) {
       state = "Belum bayar";
