@@ -3,7 +3,7 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { AuthBackdrop } from "@/components/auth-backdrop";
-import { BillSample, TenantSample } from "@/components/step-art";
+import { BillSample, FRAME, TenantSample } from "@/components/step-art";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -196,13 +196,17 @@ export function Steps({ t }: { t: T }) {
         </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
-            <li key={title} className="relative rounded-2xl bg-white p-6 shadow-xl shadow-black/20 ring-1 ring-stone-200">
+            <li key={title} className="relative flex flex-col rounded-2xl bg-white p-6 shadow-xl shadow-black/20 ring-1 ring-stone-200">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-extrabold text-on-gold">{i + 1}</span>
               <h3 className="mt-4 text-lg font-bold text-stone-900">{title}</h3>
-              <p className="mt-2 text-stone-600">{body}</p>
-              {i === 0 && <BuildingSample t={t} />}
-              {i === 1 && <TenantSample t={t} />}
-              {i === 2 && <BillSample t={t} />}
+              <p className="mb-6 mt-2 text-stone-600">{body}</p>
+              {/* Pictures share one frame and one height, pinned to the bottom, so
+                  the three line up whatever the length of the text above. */}
+              <div className={"mt-auto flex min-h-52 flex-col justify-center " + FRAME}>
+                {i === 0 && <BuildingSample t={t} />}
+                {i === 1 && <TenantSample t={t} className="" bare />}
+                {i === 2 && <BillSample t={t} className="" bare />}
+              </div>
             </li>
           ))}
         </ol>
@@ -241,9 +245,9 @@ function BuildingSample({ t }: { t: T }) {
     [1, [["1-1", false], ["1-2", false], ["1-3", false]]],
   ];
   return (
-    <div aria-hidden="true" className="mt-4">
+    <div aria-hidden="true">
       <div className="mx-auto h-8 w-[94%] bg-brand [clip-path:polygon(4%_100%,50%_0,96%_100%)]" />
-      <div className="space-y-1.5 rounded-md bg-stone-50 p-2 ring-1 ring-stone-200">
+      <div className="space-y-1.5 rounded-md bg-white p-2 ring-1 ring-stone-200">
         {floors.map(([n, rooms]) => (
           <div key={n} className="flex items-center gap-1.5">
             <span className="w-7 shrink-0 rounded bg-brand py-0.5 text-center text-[10px] font-bold text-cream">L{n}</span>

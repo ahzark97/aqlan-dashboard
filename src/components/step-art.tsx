@@ -4,10 +4,13 @@ import type { T } from "@/lib/i18n-shared";
 // "Kozin – landing illustrations". Sample people and amounts only. Used under
 // the landing page's steps; any page can reuse them (e.g. an empty state).
 
+// The stone card the pictures sit in; pass `bare` when the caller frames it.
+export const FRAME = "rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200";
+
 // An empty room becomes occupied, with the new tenant's card under it.
-export function TenantSample({ t, className = "mt-4" }: { t: T; className?: string }) {
+export function TenantSample({ t, className = "mt-4", bare = false }: { t: T; className?: string; bare?: boolean }) {
   return (
-    <div aria-hidden="true" className={"space-y-2.5 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 " + className}>
+    <div aria-hidden="true" className={"space-y-2.5 " + (bare ? "" : FRAME + " ") + className}>
       <div className="flex items-center gap-2">
         <span className="flex h-14 w-16 flex-col items-center justify-center rounded-lg border-[1.5px] border-dashed border-stone-400 bg-white text-stone-500">
           <span className="font-display text-sm font-bold">1-2</span>
@@ -38,9 +41,9 @@ export function TenantSample({ t, className = "mt-4" }: { t: T; className?: stri
 }
 
 // A rent bill on the tenant's own day, marked paid, after a WhatsApp reminder.
-export function BillSample({ t, className = "mt-4" }: { t: T; className?: string }) {
+export function BillSample({ t, className = "mt-4", bare = false }: { t: T; className?: string; bare?: boolean }) {
   return (
-    <div aria-hidden="true" className={"space-y-2.5 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 " + className}>
+    <div aria-hidden="true" className={"space-y-2.5 " + (bare ? "" : FRAME + " ") + className}>
       <div className="flex items-center gap-2.5 rounded-xl bg-white p-2.5 ring-1 ring-stone-200">
         <span className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-brand text-cream">
           <span className="text-[9px] font-bold leading-none">{t("tgl", "day")}</span>
