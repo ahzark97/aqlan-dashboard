@@ -243,12 +243,12 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
 // What makes Kozin different, in every plan, so the cards can stay short.
 function EveryPlan({ t }: { t: T }) {
   const items: [ReactNode, string][] = [
-    [<CalendarDays key="d" />, t("Jatuh tempo per penghuni, bisa digeser", "A due date per tenant, movable")],
-    [<BadgePercent key="p" />, t("Bayar 3, 6, 12 bulan dengan potongan", "Pay 3, 6 or 12 months with a discount")],
-    [<PiggyBank key="k" />, t("Deposit terpisah, potongan wajib ada alasan", "Deposits kept apart, deductions explained")],
-    [<ShieldCheck key="s" />, t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out")],
-    [<HeartHandshake key="c" />, t("Dokumen pasutri dicek sebelum masuk", "Couples' papers checked before move-in")],
-    [<Hash key="h" />, t("Kode dan harga kamar Anda sendiri", "Your own room codes and room prices")],
+    [<CalendarDays key="d" />, t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
+    [<BadgePercent key="p" />, t("Penghuni bayar 3–12 bulan di muka, Anda beri potongan", "Tenants pay 3–12 months ahead, for a discount you set")],
+    [<PiggyBank key="k" />, t("Deposit tidak tercampur uang sewa", "Deposits never mixed with rent money")],
+    [<ShieldCheck key="s" />, t("Foto KTP terhapus sendiri 3 bulan setelah keluar", "ID photos delete themselves 3 months after move-out")],
+    [<HeartHandshake key="c" />, t("Pasutri wajib lengkap dokumen sebelum masuk", "Couples can't move in without their papers")],
+    [<Hash key="h" />, t("Kamar VIP? Beri kode dan harga sendiri", "A VIP room? Give it its own code and price")],
   ];
   return (
     <div className="mt-8 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 sm:p-7">

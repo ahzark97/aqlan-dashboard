@@ -38,6 +38,7 @@ export type Plan = {
 
 // Plans, set 2026-12-23 against KosBos, KelolaPro and Kamaru (all free for
 // 20+ rooms; their paid plans around Rp99k include automatic WhatsApp).
+// Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
 // Billing isn't built yet: these are what the landing page promises, and
 // docs/MULTI-OWNER-PLAN.md holds the limits the database will enforce.
 export const PLANS: Plan[] = [
@@ -45,10 +46,10 @@ export const PLANS: Plan[] = [
     id: "free",
     name: "Free",
     price: 0,
-    forId: "Untuk kos yang dikelola sendiri, selamanya gratis.",
-    forEn: "For a kos you run yourself, free for good.",
-    featuresId: ["Sampai 20 kamar", "Peta kamar dan data penghuni", "Tagihan sewa dan pengingat WhatsApp", "Booking, DP, deposit, dan tamu", "Harga khusus dan promo", "KTP di penyimpanan privat"],
-    featuresEn: ["Up to 20 rooms", "Room map and tenant records", "Rent bills and WhatsApp reminders", "Bookings, down payments, deposits, guests", "Special prices and promos", "ID cards in private storage"],
+    forId: "Untuk kos kecil, gratis selamanya.",
+    forEn: "For a small kos, free for good.",
+    featuresId: ["Sampai 10 kamar", "Kamar kosong, terisi, dipesan: sekali lihat", "Tagihan sewa jadi sendiri tiap bulan", "Tagih lewat WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi", "Harga khusus dan promo"],
+    featuresEn: ["Up to 10 rooms", "Empty, occupied, booked: at a glance", "Rent bills made for you every month", "Remind on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Special prices and promos"],
   },
   {
     id: "basic",
@@ -61,8 +62,8 @@ export const PLANS: Plan[] = [
     badgeEn: "Fits most kos",
     forId: "Untuk kos yang ingin tahu untung-ruginya.",
     forEn: "For a kos that wants to know its profit.",
-    featuresId: ["Semua fitur Free", "Sampai 50 kamar", "Biaya gedung dan laporan keuangan", "Unduh laporan ke Excel (CSV)", "Fasilitas dan perbaikan", "Denda telat", "1 akun staf"],
-    featuresEn: ["Everything in Free", "Up to 50 rooms", "Building costs and money reports", "Download reports for Excel (CSV)", "Facilities and repairs", "Late fees", "1 staff account"],
+    featuresId: ["Semua fitur Free", "Sampai 30 kamar", "Tahu untung bersih tiap bulan", "Listrik, air, gaji penjaga tercatat", "Laporan ke Excel sekali klik", "Kerusakan dipantau sampai beres", "Denda telat ditagih otomatis", "1 staf, tanpa lihat uang"],
+    featuresEn: ["Everything in Free", "Up to 30 rooms", "Know your net profit every month", "Power, water, caretaker pay tracked", "Report to Excel in one click", "Repairs followed until fixed", "Late fees billed automatically", "1 staff account, no money shown"],
   },
   {
     id: "pro",
@@ -73,8 +74,8 @@ export const PLANS: Plan[] = [
     hookEn: "Just Rp30,000 more than Basic: unlimited rooms and staff.",
     forId: "Untuk kos besar dengan staf.",
     forEn: "For bigger kos with staff.",
-    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email peringatan tiap pagi", "Bantuan prioritas lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Unlimited rooms and staff", "Alert email every morning", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email tiap pagi: siapa yang telat bayar", "Dibantu langsung lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Unlimited rooms and staff", "Morning email: who's late paying", "Direct help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
