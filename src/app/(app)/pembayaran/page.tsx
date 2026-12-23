@@ -64,9 +64,11 @@ async function OpenInvoices() {
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
-  const [{ data, error }, { data: settings }] = await Promise.all([
+  const [{ data, error }, { data: settings }, payouts, templates] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    listPayouts(supabase),
+    loadTemplates(supabase),
   ]);
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Tagihan gagal dimuat. Muat ulang halaman.", "Bills couldn't load. Reload the page.")}</p>;
@@ -76,8 +78,8 @@ async function OpenInvoices() {
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
-    extra: (await listPayouts(supabase)).map(payoutLine),
-    templates: await loadTemplates(supabase),
+    extra: payouts.map(payoutLine),
+    templates,
   };
   const rows = (data ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");
@@ -277,7 +279,7 @@ async function History() {
                 <h2 className="text-lg">{monthShown.format(new Date(key + "-01T00:00:00Z"))}</h2>
                 <p className="text-sm text-stone-600">
                   {t("Masuk", "In")}{" "}
-                  <span className="font-display font-extrabold tabular-nums text-emerald-800">{rupiah(total)}</span>,{" "}
+                  <span className="font-display font-medium tabular-nums text-emerald-800">{rupiah(total)}</span>,{" "}
                   {t(`${kept.length} pembayaran`, `${kept.length} payment${kept.length === 1 ? "" : "s"}`)}
                 </p>
               </div>
@@ -297,7 +299,7 @@ async function History() {
                         {p.voided_at && t(" (dibatalkan)", " (voided)")}
                       </span>
                     </span>
-                    <span className={"shrink-0 font-display font-extrabold tabular-nums " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
+                    <span className={"shrink-0 font-display font-medium tabular-nums " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
                       {rupiah(Number(p.amount))}
                     </span>
                   </Link>

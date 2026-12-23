@@ -17,8 +17,8 @@ import { About, Faq } from "./faq";
 // "/" here); the app itself stays behind /login.
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
-  ...(await titled("Aplikasi pengelolaan kos", "Kos management app")),
-  description: "Kozin: aplikasi pengelolaan kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp, dari HP maupun komputer.",
+  ...(await titled("Aplikasi Manajemen Kos", "Kos Management App")),
+  description: "Kozin: aplikasi manajemen kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp, dari HP maupun komputer.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },

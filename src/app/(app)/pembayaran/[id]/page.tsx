@@ -37,7 +37,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
 
   const supabase = await createClient();
   const { t: tr, lang } = await getT();
-  const [{ data: row }, { data: payments }, { data: settings }, user] = await Promise.all([
+  const [{ data: row }, { data: payments }, { data: settings }, user, payouts, templates] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", id).maybeSingle(),
     supabase
       .from("payments")
@@ -46,6 +46,8 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       .order("recorded_at"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, booking_dp_amount").maybeSingle(),
     getCurrentUser(),
+    listPayouts(supabase),
+    loadTemplates(supabase),
   ]);
   if (!row) notFound();
   const inv = toInvoice(row);
@@ -53,17 +55,15 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   const open = inv.status === "unpaid" || inv.status === "partial";
 
   // DP shortcut on a booking's first-month bill that has no payment yet.
-  let dpAmount: number | null = null;
-  if (open && inv.kind === "rent" && inv.period_index === 1 && inv.paid_amount === 0) {
-    const { data: t } = await supabase.from("tenancies").select("status").eq("id", inv.tenancy_id).maybeSingle();
-    if (t?.status === "booked" && settings?.booking_dp_amount) dpAmount = Number(settings.booking_dp_amount);
-  }
-
-  // Short-lived links to the private proof files.
+  const mayTakeDp = open && inv.kind === "rent" && inv.period_index === 1 && inv.paid_amount === 0;
   const proofPaths = (payments ?? []).map((p) => p.proof_path).filter((p): p is string => Boolean(p));
-  const signed = proofPaths.length
-    ? (await supabase.storage.from("payment-proofs").createSignedUrls(proofPaths, 300)).data ?? []
-    : [];
+  const [{ data: stay }, { data: links }] = await Promise.all([
+    mayTakeDp ? supabase.from("tenancies").select("status").eq("id", inv.tenancy_id).maybeSingle() : { data: null },
+    // Short-lived links to the private proof files.
+    proofPaths.length ? supabase.storage.from("payment-proofs").createSignedUrls(proofPaths, 300) : { data: null },
+  ]);
+  const dpAmount = stay?.status === "booked" && settings?.booking_dp_amount ? Number(settings.booking_dp_amount) : null;
+  const signed = links ?? [];
   const proofUrl = (path: string | null) => (path ? signed.find((s) => s.path === path)?.signedUrl : undefined);
 
   const justSaved = typeof dicatat === "string" ? payments?.find((p) => p.id === dicatat && !p.voided_at) : undefined;
@@ -73,8 +73,8 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
-    extra: (await listPayouts(supabase)).map(payoutLine),
-    templates: await loadTemplates(supabase),
+    extra: payouts.map(payoutLine),
+    templates,
   };
 
   return (

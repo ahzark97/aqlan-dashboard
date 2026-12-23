@@ -103,9 +103,12 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const couple = tenancy.occupant_type === "married_couple";
 
   // For the action forms: who is acting, today's date, empty rooms, deposit paid.
-  const [user, { rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }] =
+  const user = await getCurrentUser();
+  // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
+  const owner = user.profile?.role === "owner";
+  const mayMarry = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
+  const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules] =
     await Promise.all([
-      getCurrentUser(),
       listRooms(),
       supabase
         .from("invoice_overview")
@@ -127,6 +130,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         .order("start_date", { ascending: false })
         .limit(6),
       supabase.from("property_settings").select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
+      mayMarry ? loadDocRules(supabase) : null,
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -136,13 +140,9 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
   const depositPaid = depositRow
     ? Number(depositRow.paid_amount)
     : tenancy.deposit_amount;
-  // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
-  const owner = user.profile?.role === "owner";
   // A single tenant who marries can become a couple here, if the kos takes couples.
   const kosTypes = (guestRate?.kos_types ?? []) as string[];
-  const coupleRules = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active" && (kosTypes.length === 0 || kosTypes.includes("pasutri"))
-    ? (await loadDocRules(supabase)).couple
-    : null;
+  const coupleRules = docRules && (kosTypes.length === 0 || kosTypes.includes("pasutri")) ? docRules.couple : null;
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
   // Next rent due: the first open rent bill, else the next date on the schedule.
   const anchor = tenancy.billing_start ?? tenancy.start_date;

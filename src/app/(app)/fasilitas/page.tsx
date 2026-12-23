@@ -34,7 +34,7 @@ export default async function FacilitiesPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
-  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }] = await Promise.all([
+  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates] = await Promise.all([
     supabase
       .from("facility_items")
       .select("id, condition, last_checked_on, location_note, notes, photo_path, type:facility_types!inner(name, name_en), room:rooms(code)"),
@@ -47,8 +47,9 @@ export default async function FacilitiesPage() {
       .eq("type.name", AC_NAME),
     supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
     supabase.from("building_meters").select("id, label, meter_no").order("sort_order"),
+    loadTemplates(supabase),
   ]);
-  const techBody = bodyOf("teknisi", await loadTemplates(supabase));
+  const techBody = bodyOf("teknisi", templates);
   const today = todayJakarta();
   const months = settings?.ac_service_months ?? 6;
   const acs = ((acRaw ?? []) as unknown as {

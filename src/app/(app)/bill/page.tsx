@@ -307,7 +307,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                         </div>
                         <span
                           className={
-                            "font-display text-lg font-extrabold tabular-nums " +
+                            "font-display text-lg font-medium tabular-nums " +
                             (b.amount == null ? "text-gold-700" : b.paidOn ? "text-emerald-700" : "text-stone-900")
                           }
                         >

@@ -44,36 +44,42 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
   const [user, { t, lang }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
-  const { data: serviceRows } = tab === "tim" ? await supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : { data: [] };
-  const services = (serviceRows ?? []) as Service[];
-  const kos = user.profile?.role === "owner" ? await loadKosCard(supabase) : null;
-  const { data } = await supabase
-    .from("property_settings")
-    .select(
-      "property_name, alert_hour, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
-    )
-    .maybeSingle();
-  // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
-  const { data: payBill } = await supabase
-    .from("recurring_bills")
-    .select("default_amount, due_day")
-    .eq("category", "gaji_penjaga")
-    .eq("is_active", true)
-    .limit(1)
-    .maybeSingle();
-
   const canEdit = user.profile?.role === "owner";
-  const docRules = canEdit ? await loadDocRules(supabase) : null;
-  const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
-  const payouts = canEdit && tab === "harga" ? await listPayouts(supabase) : [];
-  const savedTemplates = canEdit && tab === "email" ? await loadTemplates(supabase) : {};
-  const [{ data: feeRows }, { data: feeRoomRows }, { data: roomRows }] = canEdit && tab === "harga"
-    ? await Promise.all([
-        supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at"),
-        supabase.from("monthly_fee_rooms").select("fee_id, room_id"),
-        supabase.from("rooms").select("id, code").order("code"),
-      ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+  const prices = canEdit && tab === "harga";
+  const skip = { data: null };
+  // Everything at once: each extra wait is a trip to the database and back.
+  const [
+    { data: serviceRows },
+    kos,
+    { data },
+    { data: payBill },
+    docRules,
+    { data: prepayRows },
+    payouts,
+    savedTemplates,
+    { data: feeRows },
+    { data: feeRoomRows },
+    { data: roomRows },
+  ] = await Promise.all([
+    tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
+    canEdit ? loadKosCard(supabase) : null,
+    supabase
+      .from("property_settings")
+      .select(
+        "property_name, alert_hour, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone, kos_types, late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days",
+      )
+      .maybeSingle(),
+    // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
+    supabase.from("recurring_bills").select("default_amount, due_day").eq("category", "gaji_penjaga").eq("is_active", true).limit(1).maybeSingle(),
+    canEdit ? loadDocRules(supabase) : null,
+    canEdit ? supabase.from("prepay_rules").select("months, kind, value") : skip,
+    prices ? listPayouts(supabase) : [],
+    canEdit && tab === "email" ? loadTemplates(supabase) : {},
+    prices ? supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at") : skip,
+    prices ? supabase.from("monthly_fee_rooms").select("fee_id, room_id") : skip,
+    prices ? supabase.from("rooms").select("id, code").order("code") : skip,
+  ]);
+  const services = (serviceRows ?? []) as Service[];
   const monthlyFees = (feeRows ?? []).map((f) => ({
     id: f.id as string,
     name: f.name as string,
@@ -83,9 +89,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     rooms: (feeRoomRows ?? []).filter((x) => x.fee_id === f.id).map((x) => x.room_id as string),
   }));
   const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
-  const { data: fee } = canEdit
-    ? await supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle()
-    : { data: null };
+  const fee = canEdit ? data : null;
   const lateFee: LateFeeRule | null = fee
     ? {
         kind: fee.late_fee_kind as LateFeeRule["kind"],
@@ -96,8 +100,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         warn: Number(fee.evict_warn_days ?? 7),
       }
     : null;
-  const { data: kosTypes } = await supabase.from("property_settings").select("kos_types").maybeSingle();
-  const types = (kosTypes?.kos_types ?? []) as string[];
+  const types = (data?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
   return (

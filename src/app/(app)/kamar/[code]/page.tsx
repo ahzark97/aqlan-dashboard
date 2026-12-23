@@ -16,18 +16,16 @@ export const generateMetadata = () => titled("Detail kamar", "Room details");
 
 export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   const { code } = await params;
-  const room = await getRoom(code);
-  if (!room) notFound();
-
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
+  const [room, { data: settings }, { data: rr }] = await Promise.all([
+    getRoom(code),
+    supabase.from("property_settings").select("rate_single, rate_couple, room_size").maybeSingle(),
+    // Owner-only table (RLS): a room's own price, if it has one.
+    owner ? supabase.from("room_rates").select("rate_single, rate_couple, reason, room:rooms!inner(code)").eq("room.code", code).maybeSingle() : { data: null },
+  ]);
+  if (!room) notFound();
   const noAccess = <BlurredAmount />;
-  const { data: settings } = await supabase
-    .from("property_settings")
-    .select("rate_single, rate_couple, room_size")
-    .maybeSingle();
-  // Owner-only table (RLS): a room's own price, if it has one.
-  const { data: rr } = owner ? await supabase.from("room_rates").select("rate_single, rate_couple, reason").eq("room_id", room.id).maybeSingle() : { data: null };
   const single = rr?.rate_single ?? settings?.rate_single;
   const couple = rr?.rate_couple ?? settings?.rate_couple;
   const special = rr?.reason ? ` (${rr.reason})` : t(" (harga kamar ini)", " (this room's price)");

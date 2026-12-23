@@ -35,13 +35,16 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   const lastMonth = year === thisYear ? today.slice(0, 7) : `${year}-12`;
   const month = typeof bulan === "string" && /^\d{4}-\d{2}$/.test(bulan) && bulan.startsWith(String(year)) && bulan <= lastMonth ? bulan : lastMonth;
 
-  const [totals, lines, held, { data: openRows }, perRoom, { data: roomRows }] = await Promise.all([
+  const monthKeys = Array.from({ length: Number(lastMonth.slice(5, 7)) }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}-01`);
+
+  const [totals, lines, held, { data: openRows }, perRoom, { data: roomRows }, lived] = await Promise.all([
     monthTotals(supabase, `${year}-01-01`, `${year}-12-01`),
     ledger(supabase, `${month}-01`, lastDay(month), lang),
     depositsHeld(supabase),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     roomIncome(supabase, `${year}-01-01`, lastDay(lastMonth)),
     supabase.from("rooms").select("code, floor, blocked_reason").order("code"),
+    occupancyByMonth(supabase, monthKeys),
   ]);
   const roomTotals = (roomRows ?? []).map((r) => ({
     code: r.code as string,
@@ -51,16 +54,14 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   }));
 
   // All 12 months (up to now) so empty months still show.
-  const months: MonthTotals[] = [];
-  for (let m = 1; m <= Number(lastMonth.slice(5, 7)); m++) {
-    const key = `${year}-${String(m).padStart(2, "0")}-01`;
-    months.push(totals.find((t) => t.month === key) ?? { month: key, income: 0, depositKept: 0, bills: 0, repairs: 0, net: 0 });
-  }
+  const months: MonthTotals[] = monthKeys.map(
+    (key) => totals.find((t) => t.month === key) ?? { month: key, income: 0, depositKept: 0, bills: 0, repairs: 0, net: 0 },
+  );
   // Skip empty months before the first recorded money (the app started
   // mid-year), but always keep the selected month.
   const firstUsed = months.findIndex((m) => m.income || m.depositKept || m.bills || m.repairs || m.month.startsWith(month));
   if (firstUsed > 0) months.splice(0, firstUsed);
-  const occupancy = await occupancyByMonth(supabase, months.map((m) => m.month));
+  const occupancy = lived.filter((o) => months.some((m) => m.month === o.month));
   const rentable = (roomRows ?? []).filter((r) => r.blocked_reason !== "family_use").length;
   const yIncome = months.reduce((s, m) => s + m.income + m.depositKept, 0);
   const yOut = months.reduce((s, m) => s + m.bills + m.repairs, 0);
@@ -170,7 +171,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         <Panel
           title={tr("Tunggakan saat ini", "Current arrears")}
           id="arrears"
-          action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(arrears)}</span>}
+          action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(arrears)}</span>}
         >
           {late.length === 0 ? (
             <EmptyRow>{tr("Tidak ada tagihan yang terlambat.", "No late bills.")}</EmptyRow>
@@ -185,7 +186,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
                       <span className="block truncate text-sm text-stone-600">{invoiceTitle(r, lang)}</span>
                     </span>
                     <span className="text-right">
-                      <span className="block font-display font-extrabold tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
+                      <span className="block font-display font-medium tabular-nums text-stone-900">{rupiah(r.remaining)}</span>
                       <StatusText label="Terlambat" daysLate={r.days_late} lang={lang} />
                     </span>
                   </Link>
@@ -198,7 +199,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         <Panel
           title={tr("Deposit dipegang", "Deposits held")}
           id="deposits"
-          action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(heldTotal)}</span>}
+          action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(heldTotal)}</span>}
         >
           {held.length === 0 ? (
             <EmptyRow>{tr("Belum ada deposit yang dibayar.", "No deposits paid yet.")}</EmptyRow>
@@ -213,7 +214,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
                       {tr("Sejak", "Since")} {formatDate(d.since, lang)}
                     </span>
                   </span>
-                  <span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(d.amount)}</span>
+                  <span className="font-display font-medium tabular-nums text-stone-900">{rupiah(d.amount)}</span>
                 </li>
               ))}
             </ul>

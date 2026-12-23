@@ -26,10 +26,10 @@ export function InvoiceRowItem({
         <RoomBadge code={inv.room_code} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <Link href={`/pembayaran/${inv.id}`} className="truncate font-semibold text-stone-900 hover:underline">
+            <Link href={`/pembayaran/${inv.id}`} className="truncate font-medium text-stone-900 hover:underline">
               {inv.tenant_name}
             </Link>
-            <span className="font-display text-lg font-extrabold tabular-nums text-stone-900">{rupiah(inv.remaining)}</span>
+            <span className="font-display text-lg font-medium tabular-nums text-stone-900">{rupiah(inv.remaining)}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="text-sm text-stone-600">

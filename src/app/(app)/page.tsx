@@ -31,7 +31,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Computers get the full name in the tab; phones keep "Kozin | Dashboard". */}
-      <DesktopTitle title={t("Kozin | Dashboard Pengelolaan Kos", "Kozin | Kos Management Dashboard")} />
+      <DesktopTitle title={t("Kozin | Aplikasi Manajemen Kos", "Kozin | Kos Management App")} />
       <PageHeader
         title="Dashboard"
         subtitle={
@@ -132,7 +132,8 @@ async function MoneyPanel() {
   const monthStart = today.slice(0, 8) + "01";
   const weekAhead = new Date(today + "T00:00:00Z");
   weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
-  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }] = await Promise.all([
+  // Everything at once: each extra wait is a trip to the database and back.
+  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates] = await Promise.all([
     supabase
       .from("payments")
       .select("amount, invoice:invoices!inner(kind)")
@@ -150,6 +151,8 @@ async function MoneyPanel() {
       .not("due_date", "is", null)
       .lte("due_date", weekAhead.toISOString().slice(0, 10))
       .order("due_date"),
+    listPayouts(supabase),
+    loadTemplates(supabase),
   ]);
   const expenses = (spent ?? []).reduce((s, e) => s + Number(e.amount ?? 0), 0);
   if (paidErr || openErr) {
@@ -179,8 +182,8 @@ async function MoneyPanel() {
     number: settings?.bank_account_number ?? null,
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
-    extra: (await listPayouts(supabase)).map(payoutLine),
-    templates: await loadTemplates(supabase),
+    extra: payouts.map(payoutLine),
+    templates,
   };
 
   const net = income - expenses;
@@ -287,13 +290,13 @@ async function MoneyPanel() {
                     <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
                       <BillIcon category={b.category} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-stone-900">
+                        <span className="block truncate font-medium text-stone-900">
                           {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}
                         </span>
                         <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
                       </span>
                       <span className="text-right">
-                        <span className={"block font-display font-extrabold tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
+                        <span className={"block font-display text-lg font-medium tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
                           {b.amount == null ? t("Isi nominal", "Enter amount") : rupiah(Number(b.amount))}
                         </span>
                         <StatusText label={isLate ? "Terlambat" : "Belum bayar"} lang={lang} />

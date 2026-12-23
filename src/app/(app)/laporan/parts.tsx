@@ -78,7 +78,7 @@ export function MonthChart({ months, selected, lang = "id" }: { months: MonthTot
 export function LineList({ title, lines, empty, lang = "id" }: { title: string; lines: LedgerLine[]; empty: string; lang?: Lang }) {
   const total = lines.reduce((s, l) => s + l.amount, 0);
   return (
-    <Panel title={title} action={<span className="font-display font-extrabold tabular-nums text-stone-900">{rupiah(total)}</span>}>
+    <Panel title={title} action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(total)}</span>}>
       {lines.length === 0 ? (
         <EmptyRow>{empty}</EmptyRow>
       ) : (
@@ -93,7 +93,7 @@ export function LineList({ title, lines, empty, lang = "id" }: { title: string; 
                   {l.description}
                 </span>
               </span>
-              <span className="shrink-0 font-display font-extrabold tabular-nums text-stone-900">{rupiah(l.amount)}</span>
+              <span className="shrink-0 font-display font-medium tabular-nums text-stone-900">{rupiah(l.amount)}</span>
             </li>
           ))}
         </ul>
@@ -189,7 +189,7 @@ export function MonthHero({
       <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-4 pt-5 sm:px-6">
         <div>
           <h2 id="detail" className="text-lg">{title}</h2>
-          <p className={"mt-1 font-display text-4xl font-extrabold tabular-nums sm:text-5xl " + (cur.net < 0 ? "text-red-700" : "text-stone-900")}>
+          <p className={"mt-1 font-display text-4xl font-semibold tabular-nums sm:text-5xl " + (cur.net < 0 ? "text-red-700" : "text-stone-900")}>
             {rupiah(cur.net)}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">

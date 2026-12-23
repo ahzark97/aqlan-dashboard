@@ -17,9 +17,13 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 export default async function RoomsPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
-  const [{ rooms, error }, { data: rates }] = await Promise.all([
+  const [{ rooms, error }, { data: rates }, { data: stays }] = await Promise.all([
     listRooms(),
     supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
+    supabase
+      .from("tenancies")
+      .select("start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .in("status", ["active", "booked"]),
   ]);
 
   if (error) {
@@ -34,10 +38,6 @@ export default async function RoomsPage() {
 
   // Each tenant's due day = the day of the month they moved in (or the room
   // move date), unless the owner changed it. Sorted by day, so the month reads top to bottom.
-  const { data: stays } = await supabase
-    .from("tenancies")
-    .select("start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
-    .in("status", ["active", "booked"]);
   const today = todayJakarta();
   const dueList = ((stays ?? []) as unknown as {
     start_date: string;

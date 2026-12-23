@@ -30,7 +30,7 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
               <dt className="text-sm text-stone-600">{f.label}</dt>
               <dd
                 className={
-                  "mt-0.5 font-display text-xl font-semibold tabular-nums leading-tight sm:text-2xl " +
+                  "mt-0.5 font-display text-xl font-medium tabular-nums leading-tight sm:text-2xl " +
                   (f.tone === "alert" ? "text-red-700" : f.tone === "good" ? "text-emerald-700" : "text-stone-900")
                 }
               >
@@ -59,7 +59,7 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
 // The room number as a small tile, like in the building grid.
 export function RoomBadge({ code }: { code: string }) {
   return (
-    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-[15px] font-extrabold text-emerald-800">
+    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-[15px] font-semibold text-emerald-800">
       {code}
     </span>
   );
@@ -80,7 +80,7 @@ export function Panel({
   return (
     <section id={id ? `${id}-section` : undefined} aria-labelledby={id} className="jump-target scroll-mt-6 space-y-2">
       <div className="flex flex-wrap items-end justify-between gap-2 px-1">
-        <h2 id={id} className="text-lg">
+        <h2 id={id} className="text-lg font-medium">
           {title}
         </h2>
         {action}
@@ -101,7 +101,7 @@ export function StatusText({ label, daysLate, lang = "id" }: { label: string; da
   return (
     <span
       className={
-        "inline-flex items-center gap-1.5 text-sm font-semibold " +
+        "inline-flex items-center gap-1.5 text-sm font-medium " +
         (late ? "text-red-700" : paid ? "text-emerald-700" : label === "Kurang bayar" ? "text-gold-700" : "text-stone-600")
       }
     >
