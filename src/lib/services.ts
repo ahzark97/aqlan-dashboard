@@ -35,6 +35,9 @@ export const TENANT_PRESETS: Preset[] = [
   { name: ["Isi gas", "Gas refill"], unit: ["tabung", "cylinder"] },
   { name: ["Laundry kiloan antar-jemput", "Laundry pick-up & drop-off"], unit: ["kg", "kg"] },
   { name: ["Deep cleaning kamar", "Room deep cleaning"], unit: ["kali", "time"] },
+  // Metered water or power the tenant pays: record the reading each month.
+  { name: ["Air (meteran)", "Water (metered)"], unit: ["m³", "m³"] },
+  { name: ["Listrik (meteran)", "Electricity (metered)"], unit: ["kWh", "kWh"] },
 ];
 
 // "4", "4,5": quantities in Indonesian style.
