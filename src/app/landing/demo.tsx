@@ -274,7 +274,7 @@ export function DemoScreens() {
     { id: "bill", label: t("Bill", "Building costs") },
     { id: "fac", label: t("Fasilitas", "Facilities") },
     { id: "report", label: t("Laporan", "Reports") },
-    { id: "kos", label: t("Koz Saya", "My Koz") },
+    { id: "kos", label: t("Kos Saya", "My Kos") },
   ] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("dash");
 
@@ -589,7 +589,7 @@ function DemoReport() {
   );
 }
 
-// Koz Saya: kos card, the building builder, prices, special room price, bank.
+// Kos Saya: kos card, the building builder, prices, special room price, bank.
 function DemoKos() {
   const t = useT();
   const floors: [number, [string, "old" | "new" | "renamed"][]][] = [
