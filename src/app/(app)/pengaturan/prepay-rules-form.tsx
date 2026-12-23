@@ -1,19 +1,31 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Plus, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { savePrepayRules, type PrepayRulesState } from "./actions";
 
 export type PrepayRule = { months: number; kind: "percent" | "amount"; value: number };
 
-// Owner only: "bayar N bulan sekaligus" discounts, three small cards.
+// Owner only: "bayar N bulan sekaligus" discounts. One row per month count
+// (2–12); add or remove rows. An empty value means no discount.
+const START = [3, 6, 12];
+let key = 0;
+
 export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
   const t = useT();
   const [state, action, pending] = useActionState(savePrepayRules, { ok: null, error: null } as PrepayRulesState);
-  const [kinds, setKinds] = useState<Record<number, string>>(
-    Object.fromEntries([3, 6, 12].map((m) => [m, rules.find((r) => r.months === m)?.kind ?? "percent"])),
+  const [rows, setRows] = useState(() =>
+    (rules.length ? [...rules].sort((a, b) => a.months - b.months) : START.map((m) => ({ months: m, kind: "percent" as const, value: 0 }))).map((r) => ({
+      id: ++key,
+      months: r.months,
+      kind: r.kind as string,
+      value: r.value ? String(r.value) : "",
+    })),
   );
+  const used = new Set(rows.map((r) => r.months));
+  const free = Array.from({ length: 11 }, (_, i) => i + 2).filter((m) => !used.has(m));
+  const set = (id: number, patch: Partial<(typeof rows)[number]>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
   return (
     <section id="bayar-di-muka" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
@@ -23,41 +35,70 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
         </span>
         <div>
           <h2 className="text-base">{t("Potongan bayar di muka", "Prepay discounts")}</h2>
-          <p className="text-xs text-stone-600">{t("Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "Leave empty for none. Prepaid money isn't refunded.")}</p>
+          <p className="text-xs text-stone-600">{t("Untuk 2 sampai 12 bulan. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For 2 to 12 months. Leave empty for none. Prepaid money isn't refunded.")}</p>
         </div>
       </div>
       <form action={action} className="space-y-3">
-        <div className="grid grid-cols-3 gap-2">
-          {[3, 6, 12].map((m) => {
-            const rule = rules.find((r) => r.months === m);
-            return (
-              <div key={m} className="space-y-2 rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">
-                <p className="font-display text-lg font-extrabold text-stone-900">
-                  {m} <span className="text-xs font-semibold text-stone-500">{t("bln", "mo")}</span>
-                </p>
-                <div className="flex items-center rounded-lg bg-white ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-emerald-600">
-                  <span className="pl-2 text-sm text-stone-500">−</span>
-                  <input
-                    name={`value_${m}`}
-                    inputMode="numeric"
-                    defaultValue={rule ? String(rule.value) : ""}
-                    placeholder={t("tidak ada", "none")}
-                    aria-label={t(`Potongan ${m} bulan`, `${m}-month discount`)}
-                    className="min-h-10 w-full min-w-0 bg-transparent px-1 text-sm font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-stone-400"
-                  />
-                </div>
-                <div role="radiogroup" aria-label={t("Satuan", "Unit")} className="flex rounded-md bg-white p-0.5 ring-1 ring-stone-200">
-                  {(["percent", "amount"] as const).map((k) => (
-                    <label key={k} className="flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded text-xs font-semibold text-stone-500 has-checked:bg-brand has-checked:text-cream">
-                      <input type="radio" name={`kind_${m}`} value={k} checked={kinds[m] === k} onChange={() => setKinds((s) => ({ ...s, [m]: k }))} className="sr-only" />
-                      {k === "percent" ? "%" : t("Rp/bln", "Rp/mo")}
-                    </label>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((r) => (
+            <li key={r.id} className="space-y-2 rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">
+              <div className="flex items-center gap-2">
+                <select
+                  name="months"
+                  value={r.months}
+                  onChange={(e) => set(r.id, { months: Number(e.target.value) })}
+                  aria-label={t("Jumlah bulan", "Number of months")}
+                  className="min-h-10 flex-1 rounded-lg bg-white px-2 font-display text-base font-extrabold text-stone-900 ring-1 ring-stone-200"
+                >
+                  {[r.months, ...free].sort((a, b) => a - b).map((m) => (
+                    <option key={m} value={m}>{t(`${m} bulan`, `${m} months`)}</option>
                   ))}
-                </div>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
+                  aria-label={t(`Hapus ${r.months} bulan`, `Remove ${r.months} months`)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-            );
-          })}
-        </div>
+              <div className="flex items-center rounded-lg bg-white ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-emerald-600">
+                <span className="pl-2 text-sm text-stone-500">−</span>
+                <input
+                  name="value"
+                  inputMode="numeric"
+                  value={r.value}
+                  onChange={(e) => set(r.id, { value: e.target.value })}
+                  placeholder={t("tidak ada", "none")}
+                  aria-label={t(`Potongan ${r.months} bulan`, `${r.months}-month discount`)}
+                  className="min-h-10 w-full min-w-0 bg-transparent px-1 text-sm font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-stone-400"
+                />
+              </div>
+              <input type="hidden" name="kind" value={r.kind} />
+              <div role="radiogroup" aria-label={t("Satuan", "Unit")} className="flex rounded-md bg-white p-0.5 ring-1 ring-stone-200">
+                {(["percent", "amount"] as const).map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={r.kind === k} onClick={() => set(r.id, { kind: k })}
+                    className={"flex min-h-9 flex-1 items-center justify-center rounded text-xs font-semibold " + (r.kind === k ? "bg-brand text-cream" : "text-stone-500")}>
+                    {k === "percent" ? "%" : t("Rp/bln", "Rp/mo")}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+          {free.length > 0 && (
+            <li>
+              <button
+                type="button"
+                onClick={() => setRows((rs) => [...rs, { id: ++key, months: free[0], kind: "percent", value: "" }])}
+                className="flex h-full min-h-32 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 text-sm font-semibold text-stone-600 hover:border-emerald-600 hover:text-emerald-800"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {t("Tambah jumlah bulan", "Add a month count")}
+              </button>
+            </li>
+          )}
+        </ul>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
             {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}

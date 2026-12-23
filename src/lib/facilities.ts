@@ -1,13 +1,15 @@
-export type Condition = "tersedia" | "rusak" | "perlu_perbaikan" | "perlu_penggantian";
+export type Condition = "tersedia" | "rusak" | "perlu_perbaikan" | "perlu_penggantian" | "hilang";
 export type EventType = "pembelian" | "pemeriksaan" | "perbaikan" | "penggantian";
 
 // "Rusak" was dropped (owner request, migration 0014); the database refuses it.
-export const CONDITIONS: Condition[] = ["tersedia", "perlu_perbaikan", "perlu_penggantian"];
+// "Hilang" (missing) added in 0047.
+export const CONDITIONS: Condition[] = ["tersedia", "perlu_perbaikan", "perlu_penggantian", "hilang"];
 
 export const CONDITION_LABEL: Record<Condition, string> = {
   tersedia: "Baik",
   perlu_perbaikan: "Perbaikan",
   perlu_penggantian: "Diganti",
+  hilang: "Hilang",
   rusak: "Rusak",
 };
 
@@ -16,6 +18,7 @@ export const CONDITION_TONE: Record<Condition, { text: string; dot: string; chip
   tersedia: { text: "text-emerald-700", dot: "bg-emerald-600", chip: "bg-brand text-cream" },
   perlu_perbaikan: { text: "text-gold-700", dot: "bg-gold-500", chip: "bg-gold-500 text-on-gold" },
   perlu_penggantian: { text: "text-gold-700", dot: "bg-gold-600", chip: "bg-brass-deep text-snow" },
+  hilang: { text: "text-red-700", dot: "bg-red-600", chip: "bg-danger text-snow" },
   rusak: { text: "text-red-700", dot: "bg-red-600", chip: "bg-danger text-snow" },
 };
 
@@ -32,6 +35,7 @@ const CONDITION_EN: Record<Condition, string> = {
   tersedia: "Good",
   perlu_perbaikan: "Repair",
   perlu_penggantian: "Replace",
+  hilang: "Missing",
   rusak: "Broken",
 };
 const EVENT_EN: Record<EventType, string> = {

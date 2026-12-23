@@ -1,5 +1,6 @@
 "use client";
 
+import { everyLabel } from "@/lib/bill-cycle";
 import { useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useState } from "react";
 import { keepOnError } from "@/lib/submit";
@@ -258,21 +259,23 @@ export function AddBill({ month, today }: { month: string; today: string }) {
   );
 }
 
-// Monthly or yearly; a yearly bill also needs the month it falls due.
+// Every 1, 2, 3, 4, 6 or 12 months; anything but monthly also needs one
+// month it falls due.
+const INTERVALS = [1, 2, 3, 4, 6, 12];
 function CycleFields({
   id,
-  frequency,
+  interval,
   dueMonth,
   state,
 }: {
   id: string;
-  frequency: "monthly" | "yearly";
+  interval: number;
   dueMonth: number | null;
   state: BillState;
 }) {
   const t = useT();
   const lang = t("id", "en");
-  const [cycle, setCycle] = useState(frequency);
+  const [cycle, setCycle] = useState(interval);
   const months = Array.from({ length: 12 }, (_, i) =>
     new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { month: "long", timeZone: "UTC" }).format(
       new Date(Date.UTC(2026, i, 1)),
@@ -283,17 +286,18 @@ function CycleFields({
       <Field label={t("Dibayar", "Paid")} htmlFor={`${id}-freq`}>
         <select
           id={`${id}-freq`}
-          name="frequency"
+          name="interval"
           value={cycle}
-          onChange={(e) => setCycle(e.target.value === "yearly" ? "yearly" : "monthly")}
+          onChange={(e) => setCycle(Number(e.target.value))}
           className={inputClass}
         >
-          <option value="monthly">{t("Tiap bulan", "Every month")}</option>
-          <option value="yearly">{t("Tiap tahun", "Every year")}</option>
+          {[...new Set([...INTERVALS, interval])].sort((a, b) => a - b).map((n) => (
+            <option key={n} value={n}>{everyLabel(n, t)}</option>
+          ))}
         </select>
       </Field>
-      {cycle === "yearly" && (
-        <Field label={t("Bulan jatuh tempo", "Due month")} htmlFor={`${id}-month`} error={errorFor(state, `${id}-month`)}>
+      {cycle > 1 && (
+        <Field label={cycle === 12 ? t("Bulan jatuh tempo", "Due month") : t("Salah satu bulan jatuh tempo", "One of its due months")} htmlFor={`${id}-month`} error={errorFor(state, `${id}-month`)}>
           <select
             id={`${id}-month`}
             name="due_month"
@@ -322,7 +326,7 @@ export type RecurringItem = {
   accountName: string;
   amount: number | null;
   dueDay: number | null;
-  frequency: "monthly" | "yearly";
+  interval: number;
   dueMonth: number | null;
   active: boolean;
 };
@@ -357,7 +361,7 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor={`${id}-accname`}>
           <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
         </Field>
-        <CycleFields id={id} frequency={bill.frequency} dueMonth={bill.dueMonth} state={state} />
+        <CycleFields id={id} interval={bill.interval} dueMonth={bill.dueMonth} state={state} />
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
         </Field>
@@ -445,7 +449,7 @@ export function AddRecurring() {
             <option value="lainnya">{t("Lainnya", "Other")}</option>
           </select>
         </Field>
-        <CycleFields id="rec-new" frequency="monthly" dueMonth={null} state={state} />
+        <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
         <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
         </Field>

@@ -149,6 +149,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
   const t = useT();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
+  const [custom, setCustom] = useState(false);
   const closed = Boolean(state.ok) && state !== opened;
   if (!open || closed) {
     return (
@@ -164,7 +165,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Jenis barang", "Item type")} htmlFor="add-type" error={errorFor(state, "add-type")}>
-          <select id="add-type" name="type_id" required defaultValue="" className={inputClass}>
+          <select id="add-type" name="type_id" required defaultValue="" onChange={(e) => setCustom(e.target.value === "new")} className={inputClass}>
             <option value="" disabled>
               {t("Pilih…", "Choose…")}
             </option>
@@ -173,8 +174,14 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
                 {ty.name}
               </option>
             ))}
+            <option value="new">{t("Lainnya… (tulis sendiri)", "Other… (type your own)")}</option>
           </select>
         </Field>
+        {custom && (
+          <Field label={t("Nama barang", "Item name")} htmlFor="add-name" error={errorFor(state, "add-name")}>
+            <input id="add-name" name="type_name" required minLength={2} maxLength={60} placeholder={t("contoh: Rak sepatu (foto bisa nanti)", "e.g. Shoe rack (photo later)")} className={inputClass} {...invalidProps(state, "add-name")} />
+          </Field>
+        )}
         {shared && (
           <Field label={t("Lokasi", "Location")} htmlFor="add-location" error={errorFor(state, "add-location")}>
             <input id="add-location" name="location" required maxLength={80} className={inputClass} {...invalidProps(state, "add-location")} />

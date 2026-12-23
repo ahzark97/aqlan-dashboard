@@ -19,6 +19,7 @@ import {
   type BillItem,
   type RecurringItem,
 } from "./bill-forms";
+import { everyLabel } from "@/lib/bill-cycle";
 import { BillHero } from "./bill-hero";
 
 export const generateMetadata = () => titled("Bill", "Building costs");
@@ -57,7 +58,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("expenses")
       .select(
-        "id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name, frequency)",
+        "id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name, frequency, interval_months)",
       )
       .eq("period_month", month)
       .order("due_date", { nullsFirst: false })
@@ -65,7 +66,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("recurring_bills")
       .select(
-        "id, name, name_en, category, account_number, account_name, default_amount, due_day, frequency, due_month, is_active",
+        "id, name, name_en, category, account_number, account_name, default_amount, due_day, frequency, interval_months, due_month, is_active",
       )
       .order("frequency")
       .order("name"),
@@ -114,12 +115,13 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     account_number: string | null;
     account_name: string | null;
     frequency: string;
+    interval_months: number | null;
   } | null;
   const bills: (BillItem & {
     late: boolean;
     category: string;
     recurringId: string | null;
-    yearly: boolean;
+    every: number;
     account: { number: string; name: string | null } | null;
     logo: BrandLogo | null;
   })[] = (rows ?? []).map((r) => ({
@@ -140,7 +142,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       ? (signed.find((s) => s.path === r.proof_path)?.signedUrl ?? null)
       : null,
     late: !r.paid_on && Boolean(r.due_date) && r.due_date! < today,
-    yearly: (r.recurring as unknown as Rec)?.frequency === "yearly",
+    every: Number((r.recurring as unknown as Rec)?.interval_months ?? 1),
     account: (r.recurring as unknown as Rec)?.account_number
       ? {
           number: (r.recurring as unknown as Rec)!.account_number!,
@@ -169,7 +171,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         accountName: r.account_name ?? "",
         amount: r.default_amount == null ? null : Number(r.default_amount),
         dueDay: r.due_day,
-        frequency: r.frequency === "yearly" ? "yearly" : "monthly",
+        interval: Number(r.interval_months ?? 1),
         dueMonth: r.due_month,
         active: r.is_active,
       },
@@ -185,14 +187,11 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const cycleNote = (r: RecurringItem) =>
     !r.active
       ? t("Nonaktif", "Switched off")
-      : r.frequency === "yearly"
+      : r.interval > 1
         ? r.dueMonth
-          ? t(
-              `Tiap tahun · ${MONTH_ONLY.format(new Date(Date.UTC(2026, r.dueMonth - 1, 1)))}`,
-              `Every year · ${MONTH_ONLY.format(new Date(Date.UTC(2026, r.dueMonth - 1, 1)))}`,
-            )
-          : t("Tiap tahun · bulan belum diatur", "Every year · month not set")
-        : t("Tiap bulan", "Every month");
+          ? `${everyLabel(r.interval, t)} · ${MONTH_ONLY.format(new Date(Date.UTC(2026, r.dueMonth - 1, 1)))}`
+          : `${everyLabel(r.interval, t)} · ${t("bulan belum diatur", "month not set")}`
+        : everyLabel(1, t);
 
   const daysLeft = (due: string) =>
     Math.round((Date.parse(due + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86400000);
@@ -283,9 +282,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                         <div className="min-w-0">
                           <p className="font-semibold text-stone-900">
                             {b.description}
-                            {b.yearly && (
+                            {b.every > 1 && (
                               <span className="ml-2 rounded-full bg-gold-50 px-2 py-0.5 align-middle text-xs font-semibold text-gold-700 ring-1 ring-gold-100">
-                                {t("Tahunan", "Yearly")}
+                                {b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)}
                               </span>
                             )}
                           </p>

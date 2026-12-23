@@ -224,16 +224,24 @@ export async function saveDocRules(_prev: DocRulesState, formData: FormData): Pr
 export type PrepayRulesState = { ok: string | null; error: string | null };
 
 // Owner only: discounts for paying several months at once (migration 0031).
-// The form has fixed rows for 3, 6 and 12 months; an empty value means none.
+// One row per month count, 2–12; an empty value means none.
 export async function savePrepayRules(_prev: PrepayRulesState, formData: FormData): Promise<PrepayRulesState> {
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
 
+  const monthsList = formData.getAll("months").map((v) => Number(v));
+  const values = formData.getAll("value").map((v) => String(v).trim());
+  const kinds = formData.getAll("kind").map((v) => String(v));
   const rows: { months: number; kind: string; value: number }[] = [];
-  for (const months of [3, 6, 12]) {
-    const kind = String(formData.get(`kind_${months}`) ?? "percent");
-    const raw = String(formData.get(`value_${months}`) ?? "").trim();
+  const seen = new Set<number>();
+  for (let i = 0; i < monthsList.length; i++) {
+    const months = monthsList[i];
+    const kind = kinds[i] ?? "percent";
+    const raw = values[i] ?? "";
+    if (!Number.isInteger(months) || months < 2 || months > 12) return { ok: null, error: t("Bayar di muka hanya untuk 2–12 bulan.", "Prepay is only for 2–12 months.") };
+    if (seen.has(months)) return { ok: null, error: t(`${months} bulan muncul dua kali.`, `${months} months appears twice.`) };
+    seen.add(months);
     if (!raw) continue;
     const value = kind === "percent" ? Number(raw.replace(",", ".")) : parseRupiah(raw);
     if (kind === "percent" && (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 90)) {
@@ -247,7 +255,7 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
   }
 
   const supabase = await createClient();
-  const { error: delError } = await supabase.from("prepay_rules").delete().in("months", [3, 6, 12]);
+  const { error: delError } = await supabase.from("prepay_rules").delete().gte("months", 1);
   if (delError) return { ok: null, error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
   if (rows.length) {
     const { error } = await supabase.from("prepay_rules").insert(rows);

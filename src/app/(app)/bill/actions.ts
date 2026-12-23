@@ -27,18 +27,23 @@ const CATEGORIES = [
   "lainnya",
 ] as const;
 
-// Monthly or yearly, and the month a yearly bill falls due (1–12, or null
-// until the owner sets it). A yearly bill is only created in that month.
+// Every 1–12 months, and one month the bill falls due (1–12, or null until
+// the owner sets it). A bill that isn't monthly is only created in its months.
+// Is a bill that repeats every `interval` months, due in `dueMonth`, due in month m?
+function dueIn(interval: number, dueMonth: number | null, m: number) {
+  return interval === 1 || (dueMonth != null && (m - dueMonth + 12) % interval === 0);
+}
+
 function readCycle(
   formData: FormData,
   field: string,
   t: (id: string, en: string) => string,
 ):
-  | { frequency: "monthly" | "yearly"; dueMonth: number | null }
+  | { interval: number; dueMonth: number | null }
   | BillState {
-  const frequency =
-    formData.get("frequency") === "yearly" ? "yearly" : "monthly";
-  if (frequency === "monthly") return { frequency, dueMonth: null };
+  const n = Number(formData.get("interval"));
+  const interval = Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
+  if (interval === 1) return { interval, dueMonth: null };
   const raw = String(formData.get("due_month") ?? "").trim();
   const dueMonth = raw ? Number(raw) : null;
   if (dueMonth !== null && (!Number.isInteger(dueMonth) || dueMonth < 1 || dueMonth > 12))
@@ -46,7 +51,7 @@ function readCycle(
       error: t("Pilih bulan jatuh tempo.", "Choose the due month."),
       field,
     };
-  return { frequency, dueMonth };
+  return { interval, dueMonth };
 }
 
 function done(ok: string): BillState {
@@ -361,7 +366,7 @@ export async function saveRecurring(
     .update({
       default_amount: amount,
       due_day: day,
-      frequency: cycle.frequency,
+      interval_months: cycle.interval,
       due_month: cycle.dueMonth,
       is_active: active,
       account_number: accountNumber,
@@ -387,7 +392,7 @@ export async function saveRecurring(
   // A bill that is now yearly and due in another month shouldn't sit in
   // this month's list: drop this month's row while it is still unpaid and
   // has no receipt.
-  if (cycle.frequency === "yearly" && cycle.dueMonth !== Number(month.slice(5, 7))) {
+  if (cycle.interval > 1 && !dueIn(cycle.interval, cycle.dueMonth, Number(month.slice(5, 7)))) {
     await supabase
       .from("expenses")
       .delete()
@@ -467,7 +472,7 @@ export async function addRecurring(
     category,
     default_amount: amount,
     due_day: day,
-    frequency: cycle.frequency,
+    interval_months: cycle.interval,
     due_month: cycle.dueMonth,
   });
   if (error) {

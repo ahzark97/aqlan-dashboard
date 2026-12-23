@@ -93,8 +93,11 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
   if (!validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
-  const typeId = String(formData.get("type_id") ?? "");
-  if (!UUID.test(typeId)) return { error: t("Pilih jenis barang.", "Choose the item type."), field: "add-type" };
+  let typeId = String(formData.get("type_id") ?? "");
+  const newName = String(formData.get("type_name") ?? "").trim().replace(/\s+/g, " ");
+  if (typeId === "new") {
+    if (newName.length < 2 || newName.length > 60) return { error: t("Isi nama barang (2–60 huruf).", "Enter the item name (2–60 characters)."), field: "add-name" };
+  } else if (!UUID.test(typeId)) return { error: t("Pilih jenis barang.", "Choose the item type."), field: "add-type" };
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
   const location = String(formData.get("location") ?? "").trim().slice(0, 80);
 
@@ -106,6 +109,21 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
     roomId = room.id;
   } else if (!location) {
     return { error: t("Isi lokasinya (mis. dapur, lantai 2).", "Enter the location (e.g. kitchen, floor 2)."), field: "add-location" };
+  }
+  if (typeId === "new") {
+    // Reuse a type with the same name; otherwise make one. It has no drawing,
+    // so it shows a plain box until a photo is added.
+    const { data: found } = await supabase.from("facility_types").select("id").ilike("name", newName.replace(/[%_\\]/g, "\\$&")).maybeSingle();
+    if (found) typeId = found.id;
+    else {
+      const { data: made, error: typeError } = await supabase
+        .from("facility_types")
+        .insert({ name: newName, per_room: code !== SHARED_CODE, sort_order: 900 })
+        .select("id")
+        .single();
+      if (typeError || !made) return { error: await friendlyError(typeError?.message ?? "", t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
+      typeId = made.id;
+    }
   }
   const { error } = await supabase
     .from("facility_items")
