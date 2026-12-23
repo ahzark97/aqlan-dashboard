@@ -1,9 +1,9 @@
 import type { Config, Context } from "@netlify/functions";
 
-// Slice 9 on Netlify: every day at 07:00 WIB (00:00 UTC; Jakarta has no
-// daylight saving) call the app's /api/alerts/daily route, which builds and
-// sends the late-rent email. The route checks CRON_SECRET, claims the day so
-// it never sends twice, and does nothing when nothing is late.
+// Slice 9 on Netlify: every hour, call the app's /api/alerts/daily route.
+// The database sends only at the owner's chosen hour (Pengaturan → Email,
+// default 07:00 WIB) and claims the day so it never sends twice; the other
+// 23 calls return "not now" without building anything.
 // Scheduled functions only run on the published (production) deploy; use
 // "Run now" in Netlify → Functions to try it by hand.
 export default async (req: Request, context: Context) => {
@@ -21,5 +21,5 @@ export default async (req: Request, context: Context) => {
 };
 
 export const config: Config = {
-  schedule: "0 0 * * *", // 07:00 WIB = 00:00 UTC
+  schedule: "0 * * * *", // every hour; the owner's hour is checked in the database
 };

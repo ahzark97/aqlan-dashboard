@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, payTo, toInvoice, waLink } from "@/lib/invoices";
+import { INVOICE_COLUMNS, payAsk, toInvoice, waLink } from "@/lib/invoices";
+import { bodyOf, fillTemplate } from "@/lib/templates";
 import { ROOM_CODE } from "@/lib/rooms";
 import { loadBank } from "@/lib/payout";
 
@@ -155,11 +156,16 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   if (bill) {
     const inv = toInvoice(bill);
     const first = inv.tenant_name.split(" ")[0];
-    const to = payTo(s);
-    const text =
-      `Halo Kak ${first}, untuk tamu menginap ${nights} malam mulai ${formatDate(start)} di kamar ${code}, ` +
-      `biayanya ${rupiah(inv.amount)} (${rupiah(Math.round(inv.amount / nights))} per malam). ` +
-      `Mohon dibayar sebelum tamu menginap ya${to ? `, lewat ${to},` : ""} lalu kirim buktinya. Terima kasih 🙏`;
+    const text = fillTemplate(bodyOf("tamu", s.templates), {
+      nama: first,
+      malam: String(nights),
+      mulai: formatDate(start),
+      kamar: code,
+      kos: s.kos || "kos",
+      jumlah: rupiah(inv.amount),
+      per_malam: rupiah(Math.round(inv.amount / nights)),
+      bayar: payAsk(s).trim(),
+    });
     wa = waLink(text, inv.whatsapp);
   }
   return {

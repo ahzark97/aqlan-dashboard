@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Bank } from "@/lib/invoices";
+import { loadTemplates } from "@/lib/templates";
 
 // Extra ways to pay next to the main bank account (migration 0049), up to 2.
 export type PayoutKind = "bank" | "ewallet" | "qris";
@@ -18,12 +19,13 @@ export async function listPayouts(supabase: SupabaseClient): Promise<Payout[]> {
 
 // The main account from Pengaturan plus the extra ways to pay, for messages.
 export async function loadBank(supabase: SupabaseClient): Promise<Bank & { guestRate: number | null; dp: number | null; warnDays: number | null }> {
-  const [{ data: s }, extra] = await Promise.all([
+  const [{ data: s }, extra, templates] = await Promise.all([
     supabase
       .from("property_settings")
       .select("property_name, bank_name, bank_account_number, bank_account_holder, guest_fee_per_night, booking_dp_amount, evict_warn_days")
       .maybeSingle(),
     listPayouts(supabase),
+    loadTemplates(supabase),
   ]);
   return {
     name: s?.bank_name ?? null,
@@ -31,6 +33,7 @@ export async function loadBank(supabase: SupabaseClient): Promise<Bank & { guest
     holder: s?.bank_account_holder ?? null,
     kos: s?.property_name ?? null,
     extra: extra.map(payoutLine),
+    templates,
     guestRate: s?.guest_fee_per_night == null ? null : Number(s.guest_fee_per_night),
     dp: s?.booking_dp_amount == null ? null : Number(s.booking_dp_amount),
     warnDays: s?.evict_warn_days == null ? null : Number(s.evict_warn_days),

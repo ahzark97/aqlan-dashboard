@@ -1,0 +1,119 @@
+"use client";
+
+import { useActionState, useRef, useState } from "react";
+import { MessageCircle, RotateCcw } from "lucide-react";
+import { useT } from "@/components/lang-provider";
+import { inputClass } from "@/components/form-fields";
+import {
+  TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, bodyOf, fillInfo, fillTemplate, samples, unknownFills,
+  type TemplateKey, type Templates,
+} from "@/lib/templates";
+import { saveTemplates, type TemplatesState } from "./templates-actions";
+
+// Owner only: the wording of the four WhatsApp messages to tenants, with
+// fill-in buttons, a live preview with sample data and a reset per message.
+export function TemplatesForm({ saved }: { saved: Templates }) {
+  const t = useT();
+  const [state, action, pending] = useActionState(saveTemplates, { ok: null, error: null } as TemplatesState);
+  const [bodies, setBodies] = useState<Record<TemplateKey, string>>(
+    () => Object.fromEntries(TEMPLATE_KEYS.map((k) => [k, bodyOf(k, saved)])) as Record<TemplateKey, string>,
+  );
+  const [open, setOpen] = useState<TemplateKey>("pengingat");
+  const boxes = useRef<Partial<Record<TemplateKey, HTMLTextAreaElement | null>>>({});
+
+  function insert(key: TemplateKey, name: string) {
+    const box = boxes.current[key];
+    const text = `{${name}}`;
+    const body = bodies[key];
+    const at = box ? box.selectionStart : body.length;
+    const end = box ? box.selectionEnd : body.length;
+    const next = body.slice(0, at) + text + body.slice(end);
+    setBodies((b) => ({ ...b, [key]: next }));
+    requestAnimationFrame(() => {
+      box?.focus();
+      box?.setSelectionRange(at + text.length, at + text.length);
+    });
+  }
+
+  return (
+    <section id="s-templates" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 className="text-base">{t("Kata-kata pesan WhatsApp", "WhatsApp message wording")}</h2>
+          <p className="text-xs text-stone-600">
+            {t("Ubah sesuai gaya kos Anda. Isian dalam {kurung} diganti otomatis.", "Write them your way. Fill-ins in {braces} are replaced automatically.")}
+          </p>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label={t("Pesan", "Messages")} className="flex flex-wrap gap-1.5">
+        {TEMPLATE_KEYS.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={open === k} onClick={() => setOpen(k)}
+            className={"min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 " +
+              (open === k ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>
+            {t(...TEMPLATES[k].title)}
+            {bodies[k] !== TEMPLATES[k].body && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
+          </button>
+        ))}
+      </div>
+
+      <form action={action} className="space-y-3">
+        {TEMPLATE_KEYS.map((k) => {
+          const body = bodies[k];
+          const bad = unknownFills(k, body);
+          return (
+            <div key={k} role="tabpanel" hidden={open !== k} className="space-y-3">
+              <p className="text-xs text-stone-600">{t(...TEMPLATES[k].hint)}</p>
+              <textarea
+                ref={(el) => { boxes.current[k] = el; }}
+                name={k}
+                value={body}
+                onChange={(e) => setBodies((b) => ({ ...b, [k]: e.target.value }))}
+                rows={5}
+                maxLength={TEMPLATE_MAX}
+                aria-label={t(...TEMPLATES[k].title)}
+                aria-invalid={bad.length > 0 || undefined}
+                className={inputClass + " leading-relaxed"}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className={bad.length ? "font-semibold text-red-700" : "text-stone-500"}>
+                  {bad.length
+                    ? t(`Isian tidak dikenal: {${bad.join("}, {")}}`, `Unknown fill-in: {${bad.join("}, {")}}`)
+                    : `${body.length}/${TEMPLATE_MAX}`}
+                </span>
+                {body !== TEMPLATES[k].body && (
+                  <button type="button" onClick={() => setBodies((b) => ({ ...b, [k]: TEMPLATES[k].body }))}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold text-stone-700 hover:bg-stone-100">
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {t("Kembalikan ke bawaan", "Back to the original")}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5" aria-label={t("Tambah isian", "Add a fill-in")} role="group">
+                {TEMPLATES[k].fills.map((name) => (
+                  <button key={name} type="button" onClick={() => insert(k, name)} title={t(fillInfo(name).id, fillInfo(name).en)}
+                    className="min-h-9 rounded-full bg-stone-100 px-3 font-mono text-xs text-stone-700 hover:bg-stone-200">
+                    {`{${name}}`}
+                  </button>
+                ))}
+              </div>
+              <div className="rounded-xl bg-[#e7f3ea] p-3 dark:bg-emerald-950/40">
+                <p className="mb-1 text-xs font-semibold text-emerald-900 dark:text-emerald-200">{t("Contoh yang terkirim", "What gets sent (example)")}</p>
+                <p className="whitespace-pre-line text-sm text-stone-800">{fillTemplate(body, samples(k))}</p>
+              </div>
+            </div>
+          );
+        })}
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
+          </button>
+          {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+          {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+        </div>
+      </form>
+    </section>
+  );
+}

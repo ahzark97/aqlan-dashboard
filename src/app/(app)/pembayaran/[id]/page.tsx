@@ -21,6 +21,7 @@ import { WaiveFee } from "../late-fee-buttons";
 import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
 import { listPayouts, payoutLine } from "@/lib/payout";
+import { loadTemplates } from "@/lib/templates";
 import { methodName } from "@/lib/pay-methods";
 
 export const generateMetadata = () => titled("Tagihan", "Bill");
@@ -72,6 +73,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
     extra: (await listPayouts(supabase)).map(payoutLine),
+    templates: await loadTemplates(supabase),
   };
 
   return (

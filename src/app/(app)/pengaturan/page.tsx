@@ -20,6 +20,8 @@ import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
 import { CategoriesForm } from "./categories-form";
 import { PayoutForm } from "./payout-form";
+import { TemplatesForm } from "./templates-form";
+import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
 import { listPayouts } from "@/lib/payout";
 import { AUTO_CATEGORIES, listCategories } from "@/lib/expense-categories";
@@ -50,7 +52,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   const { data } = await supabase
     .from("property_settings")
     .select(
-      "property_name, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
+      "property_name, alert_hour, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone",
     )
     .maybeSingle();
   // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
@@ -67,6 +69,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
   const categories = canEdit && tab === "harga" ? await listCategories(supabase) : [];
   const payouts = canEdit && tab === "harga" ? await listPayouts(supabase) : [];
+  const savedTemplates = canEdit && tab === "email" ? await loadTemplates(supabase) : {};
   const [{ data: feeRows }, { data: feeRoomRows }, { data: roomRows }] = canEdit && tab === "harga"
     ? await Promise.all([
         supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at"),
@@ -118,7 +121,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             ["harga", t("Harga & tagihan", "Prices & bills")],
             ["kos", t("Kos & dokumen", "Kos & documents")],
             ["tim", t("Penjaga & servis", "Caretaker & service")],
-            ["email", t("Email", "Email")],
+            ["email", t("Pesan & email", "Messages & email")],
           ] as [Tab, string][]
         ).map(([k, label]) => (
           <Link
@@ -174,6 +177,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           bankAccountNumber: data?.bank_account_number ?? "",
           bankAccountHolder: data?.bank_account_holder ?? "",
           alertEmails: data?.alert_emails ?? [],
+          alertHour: Number(data?.alert_hour ?? 7),
           rateSingle: data?.rate_single ?? null,
           rateCouple: data?.rate_couple ?? null,
           ratePutra: data?.rate_putra ?? null,
@@ -189,6 +193,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           caretakerPayDay: payBill?.due_day ?? null,
         }}
       />}
+      {tab === "email" && canEdit && <TemplatesForm saved={savedTemplates} />}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {tab === "harga" && canEdit && (
         <PayoutForm
@@ -216,7 +221,7 @@ async function EmailStatus() {
       <div>
         <h2 className="text-base">{t("Email harian", "Daily email")}</h2>
         <p className="mt-1 text-xs text-stone-600">
-          {t("Dikirim lewat Resend setiap pagi jam 07.00 WIB.", "Sent through Resend every morning at 07:00 WIB.")}
+          {t("Dikirim lewat Resend sekali sehari, di jam yang Anda pilih.", "Sent through Resend once a day, at the hour you pick.")}
         </p>
       </div>
       <div className="space-y-3 text-sm">

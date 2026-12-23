@@ -16,6 +16,7 @@ export type SettingsValues = {
   bankAccountNumber: string;
   bankAccountHolder: string;
   alertEmails: string[];
+  alertHour: number;
   rateSingle: number | null;
   rateCouple: number | null;
   ratePutra: number | null;
@@ -232,12 +233,19 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       </Section>
 
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Tiap pagi jam 07.00 jika ada sewa telat lebih dari 3 hari atau bill lewat jatuh tempo.", "Every morning at 07:00 when rent is over 3 days late or a bill is overdue.")}>
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau bill lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
         </Field>
         <p className="text-xs text-stone-600">{t("Satu alamat per baris, atau pisahkan dengan koma.", "One address per line, or separate them with commas.")}</p>
+        <Field label={t("Kirim jam (WIB)", "Send at (WIB)")} htmlFor="alert_hour">
+          <select id="alert_hour" name="alert_hour" defaultValue={values.alertHour} className={inputClass + " max-w-40 tabular-nums"}>
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>{String(h).padStart(2, "0")}.00</option>
+            ))}
+          </select>
+        </Field>
       </Section>
       {extra}
 

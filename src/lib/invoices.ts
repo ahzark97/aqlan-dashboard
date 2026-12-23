@@ -1,5 +1,6 @@
 import { word, type Lang } from "./i18n-shared";
 import { formatDate, rupiah } from "@/lib/format";
+import { bodyOf, fillTemplate, type Templates } from "@/lib/templates";
 
 // One row of public.invoice_overview.
 export type InvoiceRow = {
@@ -83,7 +84,7 @@ export function invoiceTitle(
 
 // Bank details for transfer messages, plus the kos name shown in them.
 // extra: other ways to pay (e-wallet, QRIS, another bank), already written out.
-export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null; extra?: string[] };
+export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null; extra?: string[]; templates?: Templates };
 
 // Where to pay, for a message: "BCA 123 a.n. Rina atau DANA 0812 a.n. Rina".
 // Null when nothing is set.
@@ -105,11 +106,18 @@ export function payAsk(bank: Bank): string {
 export function reminderText(inv: InvoiceRow, bank: Bank): string {
   const firstName = inv.tenant_name.split(" ")[0];
   const what = inv.kind === "rent" ? `sewa kamar ${inv.room_code} periode ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}` : `${invoiceTitle(inv).toLowerCase()} kamar ${inv.room_code}`;
-  const transfer = payAsk(bank);
   const promo = inv.discount_amount > 0 && inv.base_amount
     ? ` (sewa ${rupiah(inv.base_amount)}, ${inv.discount_label ?? "potongan"} -${rupiah(inv.discount_amount)})`
     : "";
-  return `Halo Kak ${firstName}, ini pengingat ${what} di ${bank.kos || "kos"} sebesar ${rupiah(inv.remaining)}${promo}, jatuh tempo ${formatDate(inv.due_date)}.${transfer} Terima kasih 🙏`;
+  return fillTemplate(bodyOf("pengingat", bank.templates), {
+    nama: firstName,
+    tagihan: what,
+    kamar: inv.room_code,
+    kos: bank.kos || "kos",
+    jumlah: `${rupiah(inv.remaining)}${promo}`,
+    jatuh_tempo: formatDate(inv.due_date),
+    bayar: payAsk(bank).trim(),
+  });
 }
 
 // Confirmation for the family WhatsApp group (spec §5).

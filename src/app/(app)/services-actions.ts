@@ -7,7 +7,8 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
-import { INVOICE_COLUMNS, payTo, toInvoice, waLink } from "@/lib/invoices";
+import { INVOICE_COLUMNS, payAsk, toInvoice, waLink } from "@/lib/invoices";
+import { bodyOf, fillTemplate } from "@/lib/templates";
 import { qtyText } from "@/lib/services";
 import { ROOM_CODE } from "@/lib/rooms";
 import { loadBank } from "@/lib/payout";
@@ -172,10 +173,16 @@ export async function recordTenantService(code: string, tenancyId: string, _prev
   if (bill) {
     const inv = toInvoice(bill);
     const first = inv.tenant_name.split(" ")[0];
-    const to = payTo(s);
     wa = waLink(
-      `Halo Kak ${first}, tagihan layanan kamar ${code}: ${inv.description ?? ""} (${formatDate(date)}), totalnya ${rupiah(inv.amount)}. ` +
-        `Mohon dibayar${to ? ` lewat ${to},` : ""} lalu kirim buktinya ya. Terima kasih 🙏`,
+      fillTemplate(bodyOf("layanan", s.templates), {
+        nama: first,
+        kamar: code,
+        kos: s.kos || "kos",
+        layanan: inv.description ?? "",
+        tanggal: formatDate(date),
+        jumlah: rupiah(inv.amount),
+        bayar: payAsk(s).trim(),
+      }),
       inv.whatsapp,
     );
   }

@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
 
-// Slice 9: called once a day by the Netlify scheduled function
-// netlify/functions/daily-alert.mts (07:00 WIB), which sends
+// Slice 9: called every hour by the Netlify scheduled function
+// netlify/functions/daily-alert.mts (sends at the owner's hour), which sends
 // "Authorization: Bearer <CRON_SECRET>". The data comes from
 // daily_alert_claim(), which checks ALERT_SECRET and claims the day so the
 // email never goes out twice. ?dry=1 shows what would be sent, sends nothing.
@@ -23,6 +23,8 @@ export async function GET(request: Request) {
     console.error("daily alert: claim failed", error?.message);
     return Response.json({ error: "Gagal membaca data." }, { status: 500 });
   }
+  // Not the owner's chosen hour yet (the job runs every hour).
+  if ((data as { not_now?: boolean }).not_now) return Response.json({ skipped: "not this hour" });
   const digest = data as Digest & { claimed: boolean };
   const mail = renderAlert(digest, { appUrl: process.env.APP_URL });
 

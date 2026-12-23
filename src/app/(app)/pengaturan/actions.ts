@@ -75,6 +75,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (accountNumber && !/^\d{5,30}$/.test(accountNumber))
     return { ok: false, error: t("Nomor rekening hanya boleh berisi angka (5–30 digit).", "The account number may only contain digits (5–30)."), field: "bank_account_number" };
   if (accountHolder.length > 80) return { ok: false, error: t("Nama pemilik rekening terlalu panjang.", "The account holder's name is too long."), field: "bank_account_holder" };
+  const alertHour = Number(formData.get("alert_hour") ?? 7);
+  if (!Number.isInteger(alertHour) || alertHour < 0 || alertHour > 23) return { ok: false, error: t("Pilih jam 00–23.", "Pick an hour from 00 to 23."), field: "alert_hour" };
   if (emails.length > 5) return { ok: false, error: t("Maksimal 5 alamat email.", "At most 5 email addresses."), field: "alert_emails" };
   const badEmail = emails.find((e) => !EMAIL.test(e));
   if (badEmail) return { ok: false, error: t(`Alamat email tidak valid: ${badEmail}`, `Invalid email address: ${badEmail}`), field: "alert_emails" };
@@ -111,6 +113,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_number: accountNumber || null,
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
+      alert_hour: alertHour,
       agent_name: agentName,
       caretaker_name: caretakerName || null,
       caretaker_phone: caretakerPhone,

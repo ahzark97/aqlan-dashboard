@@ -13,6 +13,7 @@ import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { listPayouts, payoutLine } from "@/lib/payout";
+import { loadTemplates } from "@/lib/templates";
 
 export const generateMetadata = () => titled("Pembayaran", "Payments");
 
@@ -75,6 +76,7 @@ async function OpenInvoices() {
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
     extra: (await listPayouts(supabase)).map(payoutLine),
+    templates: await loadTemplates(supabase),
   };
   const rows = (data ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");

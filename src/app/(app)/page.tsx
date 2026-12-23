@@ -20,6 +20,7 @@ import { KosStrip } from "./kos-strip";
 import { getT, titled } from "@/lib/i18n";
 import { locale, named } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
+import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
@@ -177,6 +178,7 @@ async function MoneyPanel() {
     holder: settings?.bank_account_holder ?? null,
     kos: settings?.property_name ?? null,
     extra: (await listPayouts(supabase)).map(payoutLine),
+    templates: await loadTemplates(supabase),
   };
 
   const net = income - expenses;
@@ -209,7 +211,14 @@ async function MoneyPanel() {
         <Panel title={t(`Telat ${warnDays} hari atau lebih: pertimbangkan keluar paksa`, `${warnDays}+ days late: consider a forced move-out`)} id="keluar-paksa">
           <ul className="divide-y divide-stone-100">
             {evict.map((r) => {
-              const warning = `Halo Kak ${r.tenant_name.split(" ")[0]}, ${invoiceTitle(r).toLowerCase()} kamar ${r.room_code} sebesar ${rupiah(r.remaining)} sudah telat ${r.days_late} hari. Mohon dilunasi paling lambat besok. Jika belum, kamar akan dikosongkan dan deposit dipakai untuk menutup tagihan, sesuai aturan kos. Terima kasih.`;
+              const warning = fillTemplate(bodyOf("peringatan", bank.templates), {
+                nama: r.tenant_name.split(" ")[0],
+                tagihan: invoiceTitle(r).toLowerCase(),
+                kamar: r.room_code,
+                kos: bank.kos || "kos",
+                jumlah: rupiah(r.remaining),
+                telat: String(r.days_late),
+              });
               return (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
