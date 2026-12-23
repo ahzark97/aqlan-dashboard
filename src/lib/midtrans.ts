@@ -32,6 +32,19 @@ function serverKey(): string {
   return key;
 }
 
+// What the browser needs to open Midtrans' payment window on our own page.
+// The client key is public by design, unlike the server key.
+export type SnapConfig = { src: string; clientKey: string };
+export const snapConfig = (): SnapConfig => ({ src: `${hosts().snap}/snap/snap.js`, clientKey: process.env.MIDTRANS_CLIENT_KEY ?? "" });
+
+// The window is opened with a token, which is also the end of the address
+// Midtrans gives us.
+export function snapToken(url: string): string {
+  const token = url.split(/[?#]/)[0].split("/").pop() ?? "";
+  if (!/^[\w-]{8,100}$/.test(token)) throw new Error("Midtrans: token pembayaran tidak terbaca");
+  return token;
+}
+
 function call(url: string, init?: RequestInit) {
   return fetch(url, {
     ...init,
@@ -51,7 +64,7 @@ function call(url: string, init?: RequestInit) {
 const BANKS = ["bca_va", "bni_va", "bri_va", "echannel", "permata_va", "cimb_va"];
 const QRIS_UP_TO = 600_000;
 
-// Opens a payment page at Midtrans, valid for 24 hours. Only the order, the
+// Prepares a payment at Midtrans, valid for 24 hours. Only the order, the
 // amount and the plan's name are sent: no name, phone or email of the owner.
 export async function createPayment(o: { order_id: string; amount: number; item: string; finish: string }): Promise<string> {
   const res = await call(`${hosts().snap}/snap/v1/transactions`, {

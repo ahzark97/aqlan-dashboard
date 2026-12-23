@@ -64,20 +64,30 @@ export async function supabase(port) {
   return { db, close: () => { server.close(); server.closeAllConnections(); return db.close(); } };
 }
 
+// Midtrans' payment window, faked: a box over the page with a close button.
+const SNAP = `window.snap = { pay(token, on) {
+  const d = document.createElement("div");
+  d.id = "snap-palsu"; d.dataset.token = token; d.dataset.key = document.querySelector("script[data-client-key]")?.dataset.clientKey;
+  d.style = "position:fixed;inset:0;z-index:99;display:grid;place-content:center;background:#0009;color:#fff";
+  d.innerHTML = "<p>Jendela Midtrans palsu</p><button>Tutup</button>";
+  d.querySelector("button").onclick = () => { d.remove(); on.onClose(); };
+  document.body.append(d);
+} };`;
+
 export async function midtrans(port) {
   const orders = new Map();
   const seen = [];
   const auth = "Basic " + Buffer.from(KEY + ":").toString("base64");
   const now = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19).replace("T", " ");
   const server = http.createServer(async (req, res) => {
-    const id = req.url.match(/^\/(?:v2|pay)\/([^/]+)/)?.[1];
-    if (req.url.startsWith("/pay/")) return send(res, 200, "<h1>Halaman Midtrans palsu</h1>", "text/html");
+    const id = req.url.match(/^\/v2\/([^/]+)/)?.[1];
+    if (req.url === "/snap/snap.js") return send(res, 200, SNAP, "text/javascript");
     if (req.headers.authorization !== auth) return send(res, 401, { status_code: "401" });
     if (req.url === "/snap/v1/transactions") {
       const b = await read(req);
       seen.push(b);
       orders.set(b.transaction_details.order_id, { amount: b.transaction_details.gross_amount, status: null });
-      return send(res, 201, { token: "t", redirect_url: `http://localhost:${port}/pay/${b.transaction_details.order_id}` });
+      return send(res, 201, { token: "tok-" + b.transaction_details.order_id, redirect_url: `http://localhost:${port}/snap/v4/redirection/tok-${b.transaction_details.order_id}` });
     }
     const o = orders.get(id);
     if (req.url.endsWith("/expire")) { if (o) o.status = "expire"; return send(res, 200, { status_code: o ? "407" : "404" }); }

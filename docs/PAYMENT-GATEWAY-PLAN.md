@@ -2,7 +2,7 @@
 
 Midtrans is for **kos owners paying Kozin** for Basic, Pro or Juragan. Tenants keep paying rent straight to their kos owner. (v1 of this document planned tenant payments; the owner corrected that on 2026-12-23. That version is in commit 668f214.)
 
-Status: **built and tested against a stand-in Midtrans on this computer. Not applied to the live database, not tried in the real sandbox, not deployed.**
+Status: **built and tested against a stand-in Midtrans on this computer. Migration 0057 and the server password are on the live database since 2026-12-24. Not tried in the real sandbox, not deployed.**
 
 ## 0. Bad news first
 
@@ -10,7 +10,7 @@ Status: **built and tested against a stand-in Midtrans on this computer. Not app
 |---|-------|------------|------------|
 | 1 | **Nobody can subscribe yet.** Sign-up for other owners is on hold, and the database holds one kos (yours, free of charge). | Build docs/MULTI-OWNER-PLAN.md before opening payments. | High |
 | 2 | **Paying doesn't unlock or lock anything yet.** Room and staff limits, read-only after expiry and the 7-day trial are part of the multi-owner work. | Same. | High |
-| 3 | **Midtrans will look at kozin.id.** It needs prices, contact details, terms and a refund rule. The terms and privacy pages are drafts without your legal name and address. | Finish them before registering. | Medium |
+| 3 | **Midtrans will look at kozin.id** (checklist in section 1). The terms, refund and privacy pages are written but still say "draft", without your legal name and address, and none of it is deployed. | Finish and deploy before registering. | High |
 | 4 | **It doesn't renew by itself.** QRIS and virtual accounts can't be charged automatically, so owners pay again every month or year. | Reminders before the end date: not built. Yearly plans need fewer. | High |
 
 ## 1. Registering at Midtrans
@@ -19,6 +19,19 @@ Register **Kozin, a software subscription**, not your kos.
 - KTP, NPWP, and a bank account in the same name. You enter these yourself, never in chat.
 - Business email `info@kozin.id`, a WhatsApp number, and the link `https://kozin.id`.
 - Ask first: is a monthly software subscription accepted for an individual? Are QRIS and BCA virtual account available, and how long does each take?
+
+What Midtrans checks on the website:
+
+| Requirement | Where | Status |
+|---|---|---|
+| Reachable, describes the product | Home page: features, plans, FAQ | Done |
+| **Buyers can order** | Langganan page, after login | **Not met: nobody else can sign up yet** |
+| Terms, and refund and return policy | `/ketentuan`, `/pengembalian-dana` | Written, still a draft |
+| Business contact | Bottom of every public page | Done; legal name and address missing |
+| Prices in Rupiah | Home page, Langganan, terms | Done |
+| Payment page not on another website | Midtrans' window opens on top of the Langganan page (snap.js) | Done; not tried with the real Midtrans |
+
+The terms follow Midtrans' "Digital Goods" template (2017). Left out on purpose: changing terms or prices without notice, closing accounts at will, and unlimited indemnity, because Indonesian consumer law (UU 8/1999, article 18) restricts one-sided clauses. That template has no refund clause, so the refund policy is Kozin's own; its numbers are `SITE.refund` in src/lib/site.ts. A lawyer should check both.
 
 ## 2. What it costs
 
@@ -38,7 +51,7 @@ So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above th
 ## 3. How it works
 
 1. The owner opens Settings → Langganan, picks month or year and a plan. The button appears only once the keys are set.
-2. They pay on Midtrans' page. Kozin sends the order number, amount and plan name, no personal data.
+2. Midtrans' payment window opens on top of the page; the owner never leaves kozin.id. Kozin sends the order number, amount and plan name, no personal data.
 3. Midtrans tells Kozin, and the plan is active until the new end date.
 - Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Basic = 12 days of Pro).
 - Juragan is ready but not for sale while `soon: true` in src/lib/site.ts.
@@ -59,12 +72,12 @@ Database: `supabase/migrations/0057_subscriptions.sql` (`subscriptions`, `subscr
 
 | Step | Who |
 |---|---|
-| Approve migration 0057 on the live database | You |
-| Free Midtrans account; put the **Sandbox** server key in `.env.local` | You |
+| Free Midtrans account; put the **Sandbox** Server Key and Client Key in `.env.local` | You |
 | Try a sandbox payment from the Langganan page | You and Claude |
-| Finish terms and privacy, register Kozin at Midtrans | You |
+| Legal name and address, decide the refund rules, lawyer check, then `final: true` | You |
+| Register Kozin at Midtrans | You |
 | Sign-up, limits, trial, read-only, renewal reminders | Claude, when you say so |
 | Deploy; set the notification address to `https://kozin.id/api/midtrans/notification` | You |
-| Production key and `MIDTRANS_PRODUCTION=true`, then one small real payment | You |
+| Production keys, `GATEWAY_SECRET` and `MIDTRANS_PRODUCTION=true` in Netlify, then one small real payment | You |
 
 Tests: `npm test` (rules) and `npm run test:bayar` (whole flow; see tests/flow.mjs).

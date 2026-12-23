@@ -6,7 +6,7 @@ import { formatDate, rupiah } from "@/lib/format";
 import { gatewayReady, loadSubscription, syncOrder } from "@/lib/gateway";
 import { getT, titled } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
-import { isSandbox } from "@/lib/midtrans";
+import { isSandbox, snapConfig } from "@/lib/midtrans";
 import { PLANS } from "@/lib/site";
 import { PlanPicker } from "./plan-picker";
 
@@ -81,11 +81,11 @@ export default async function SubscriptionPage() {
 
       <section aria-labelledby="pilih" className="space-y-3">
         <h2 id="pilih" className="text-lg font-medium">{t("Pilih paket", "Choose a plan")}</h2>
-        <PlanPicker current={sub.plan} canPay={canPay} />
+        <PlanPicker current={sub.plan} canPay={canPay} snap={snapConfig()} />
         <p className="text-sm text-stone-600">
           {t(
-            "Bayar lewat Midtrans dengan QRIS, atau virtual account bank untuk jumlah besar. Tidak ada tagihan otomatis: Anda memperpanjang sendiri. Sisa hari paket sekarang tidak hilang; kalau ganti paket, dihitung sesuai harganya.",
-            "Pay through Midtrans with QRIS, or a bank virtual account for larger amounts. Nothing is charged automatically: you renew yourself. Days left on your plan aren't lost; if you switch plans, they are converted by price.",
+            "Semua harga dalam Rupiah. Jendela pembayaran Midtrans terbuka di halaman ini: QRIS atau GoPay, atau virtual account bank untuk jumlah besar. Tidak ada tagihan otomatis: Anda memperpanjang sendiri. Sisa hari paket sekarang tidak hilang; kalau ganti paket, dihitung sesuai harganya.",
+            "All prices are in Rupiah. Midtrans' payment window opens on this page: QRIS or GoPay, or a bank virtual account for larger amounts. Nothing is charged automatically: you renew yourself. Days left on your plan aren't lost; if you switch plans, they are converted by price.",
           )}
         </p>
       </section>

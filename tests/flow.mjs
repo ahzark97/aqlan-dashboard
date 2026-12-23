@@ -10,7 +10,7 @@ import { OWNER } from "./db.mjs";
 
 const APP = "http://localhost:4103", PAGE = `${APP}/langganan`;
 const sb = await supabase(4999), mt = await midtrans(4998);
-const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "4103"], { env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
 const stop = async (code) => { app.kill(); mt.close(); await sb.close(); process.exit(code); };
@@ -30,7 +30,9 @@ const press = async (label, extra = {}) => {
   const form = new FormData();
   for (const m of html.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?/g)) form.append(m[1], (m[2] ?? "").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
   for (const [k, v] of Object.entries(extra)) form.set(k, v);
-  return fetch(PAGE, { method: "POST", body: form, redirect: "manual", headers: { origin: APP, cookie } });
+  const res = await fetch(PAGE, { method: "POST", body: form, redirect: "manual", headers: { origin: APP, cookie } });
+  // Read to the end: the page may still be asking Midtrans while it streams.
+  return { status: res.status, headers: res.headers, body: await res.text() };
 };
 const hook = (body) => fetch(`${APP}/api/midtrans/notification`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const step = (s) => console.log("✔", s);
@@ -40,6 +42,14 @@ try {
   const q = async (s, a) => (await sb.db.query(s, a)).rows;
   const orders = () => q("select * from subscription_orders order by created_at");
   await q("update subscriptions set plan = 'free', comped = false");
+
+  // What Midtrans checks on the public site, without logging in.
+  const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
+  const home = await pub("/");
+  for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
+  assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*Kontak/);
+  assert.match(await pub("/pengembalian-dana"), /dalam 7 hari sejak membayar/);
+  step("tanpa login: harga Rupiah, kontak, ketentuan, dan pengembalian dana tampil");
 
   assert.equal((await fetch(PAGE, { redirect: "manual" })).headers.get("location"), "/login");
   step("halaman langganan butuh login");
@@ -56,13 +66,18 @@ try {
   const go = await press("Pilih Basic", { amount: "1" });
   const [o] = await orders();
   assert.ok(o, `tombol tidak membuat pembayaran (HTTP ${go.status})`);
-  assert.equal(go.headers.get("location"), `http://localhost:4998/pay/${o.order_id}`);
+  assert.equal(go.status, 200); // stays on kozin.id; the window opens with this token
+  assert.equal(go.headers.get("location"), null);
+  const after = go.body;
+  assert.match(after, new RegExp(`tok-${o.order_id}`));
+  assert.match(after, /SB-klien-palsu/);
+  assert.ok(!after.includes(KEY) && !after.includes(SECRET), "kunci rahasia bocor ke browser");
   assert.equal(mt.seen[0].transaction_details.gross_amount, 49000);
   assert.deepEqual(mt.seen[0].enabled_payments, ["other_qris", "gopay"]);
   assert.equal(mt.seen[0].item_details[0].name, "Kozin Basic, 1 bulan");
   assert.equal(mt.seen[0].callbacks.finish, PAGE);
   assert.doesNotMatch(JSON.stringify(mt.seen), /owner|example\.test|Aqlan/i);
-  step("Basic membuka Midtrans dengan harga benar, tanpa data pemilik");
+  step("Basic membuka jendela Midtrans di halaman yang sama, harga benar, tanpa data pemilik");
 
   await press("Pilih Pro", { months: "12" });
   const pro = (await orders()).at(-1);

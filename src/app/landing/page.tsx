@@ -2,7 +2,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site-url";
 import { Suspense } from "react";
-import { LegalLinks } from "@/components/legal-page";
+import { BusinessContact, LegalLinks } from "@/components/legal-page";
 import { Logo } from "@/components/logo";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
@@ -133,6 +133,7 @@ async function Landing() {
 
       <footer className="bg-chrome px-4 py-8 text-sm text-chrome-ink/80 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+          <BusinessContact t={t} />
           <p>© 2026 Kozin</p>
           <LegalLinks t={t} />
           <div className="flex gap-2">

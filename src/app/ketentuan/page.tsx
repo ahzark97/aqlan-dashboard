@@ -27,8 +27,8 @@ async function Body() {
       t={t}
       title={t("Ketentuan layanan", "Terms of service")}
       intro={t(
-        "Ketentuan ini berlaku antara Anda, pemilik kos yang memakai Kozin, dan pengelola Kozin. Dengan membuat akun, Anda menyetujuinya.",
-        "These terms apply between you, a kos owner using Kozin, and Kozin's operator. By creating an account you agree to them.",
+        "Ketentuan ini berlaku antara Anda, pemilik kos yang memakai Kozin, dan pengelola Kozin. Dengan membuat akun atau membayar, Anda menyetujuinya.",
+        "These terms apply between you, a kos owner using Kozin, and Kozin's operator. By creating an account or paying, you agree to them.",
       )}
       sections={sections(t)}
     />
@@ -42,10 +42,24 @@ function sections(t: T): LegalSection[] {
       title: t("Layanan", "The service"),
       body: [
         t(
-          `Kozin adalah aplikasi untuk mencatat kamar, penghuni, tagihan, dan biaya kos, dikelola oleh ${who}. Kozin bukan pihak dalam perjanjian sewa antara Anda dan penghuni.`,
-          `Kozin is an app for recording a kos's rooms, tenants, bills and costs, run by ${who}. Kozin is not a party to the rental agreement between you and your tenants.`,
+          `Kozin adalah aplikasi berbasis web untuk mencatat kamar, penghuni, tagihan, dan biaya kos, dikelola oleh ${who}. Kozin bukan pihak dalam perjanjian sewa antara Anda dan penghuni.`,
+          `Kozin is a web app for recording a kos's rooms, tenants, bills and costs, run by ${who}. Kozin is not a party to the rental agreement between you and your tenants.`,
         ),
         t("Fitur yang ditandai \u201cSegera\u201d belum tersedia dan bukan bagian dari layanan sampai dibuka.", "Features marked \u201cComing soon\u201d aren't available yet and aren't part of the service until they open."),
+      ],
+    },
+    {
+      title: t("Hak pakai", "Your right to use Kozin"),
+      body: [
+        t(
+          "Selama akun Anda aktif, Anda boleh memakai Kozin untuk mengelola kos Anda sendiri. Hak ini tidak eksklusif dan tidak bisa dipindahkan. Anda tidak boleh:",
+          "While your account is active you may use Kozin to run your own kos. This right is non-exclusive and can't be transferred. You may not:",
+        ),
+        [
+          t("menyalin, mengubah, atau membongkar perangkat lunaknya, atau membuat produk turunan darinya;", "copy, change or reverse engineer the software, or build products from it;"),
+          t("menjual atau menyewakan akses kepada orang lain.", "sell or rent out access to others."),
+        ],
+        t("Perangkat lunak, nama, logo, dan tampilan Kozin adalah milik pengelola Kozin. Data yang Anda masukkan tetap milik Anda.", "The software, name, logo and design belong to Kozin's operator. The data you enter stays yours."),
       ],
     },
     {
@@ -93,12 +107,34 @@ function sections(t: T): LegalSection[] {
       title: t("Harga dan langganan", "Prices and subscription"),
       body: [
         [
-          t("Harga tiap paket ada di halaman depan Kozin, dalam rupiah.", "Plan prices are on Kozin's home page, in rupiah."),
+          t("Isi dan harga tiap paket ada di halaman depan Kozin. Semua harga dan pembayaran memakai Rupiah (IDR).", "What each plan includes and costs is on Kozin's home page. All prices and payments are in Indonesian Rupiah (IDR)."),
+          t("Anda membayar di muka untuk 1 bulan atau 1 tahun, lewat jendela pembayaran Midtrans di situs Kozin. Kozin tidak menyimpan data kartu atau rekening yang Anda pakai untuk membayar.", "You pay ahead for 1 month or 1 year, in Midtrans' payment window on Kozin's site. Kozin doesn't store the card or account details you pay with."),
+          t("Paket aktif setelah Midtrans memastikan pembayaran berhasil. Tidak ada barang yang dikirim.", "Your plan starts once Midtrans confirms the payment. Nothing is shipped."),
+          t("Langganan tidak diperpanjang otomatis. Anda memilih sendiri kapan membayar lagi.", "Subscriptions don't renew by themselves. You choose when to pay again."),
+          t("Kalau ada salah harga yang jelas, kami bisa membatalkan pesanan dan mengembalikan seluruh uangnya.", "If a price is clearly a mistake, we may cancel the order and return all of the money."),
           t("Masa coba tidak membutuhkan kartu kredit dan tidak berubah menjadi langganan berbayar tanpa persetujuan Anda.", "Trials need no credit card and never turn into a paid subscription without your agreement."),
           t("Kalau langganan berakhir, akun menjadi hanya-baca. Data tetap bisa dilihat.", "When a subscription ends, the account becomes read-only. You can still see your data."),
           t("Perubahan harga kami kabarkan minimal 30 hari sebelumnya dan berlaku mulai periode berikutnya.", "We announce price changes at least 30 days ahead, and they apply from your next period."),
-          t("Kalau layanan tidak bisa dipakai karena kesalahan kami dan tidak kami perbaiki, kami mengembalikan biaya untuk sisa masa yang sudah dibayar.", "If the service can't be used because of our fault and we don't fix it, we refund the remaining paid period."),
+          t("Pembatalan dan pengembalian uang mengikuti Kebijakan pengembalian dana, yang merupakan bagian dari ketentuan ini.", "Cancellations and refunds follow the Refund policy, which is part of these terms."),
         ],
+      ],
+    },
+    {
+      title: t("Bantuan", "Support"),
+      body: [
+        t(
+          `Kami membantu lewat email ${SITE.email} dan WhatsApp ${SITE.whatsappText}. Kami tidak akan pernah meminta kata sandi Anda.`,
+          `We help by email at ${SITE.email} and on WhatsApp at ${SITE.whatsappText}. We will never ask for your password.`,
+        ),
+      ],
+    },
+    {
+      title: t("Keamanan", "Security"),
+      body: [
+        t(
+          "Kami mengambil langkah yang wajar untuk melindungi data dan mencegah akses tanpa izin. Cara kami menyimpan dan memakai data ada di Kebijakan privasi. Beri tahu kami segera kalau Anda menduga akun Anda dipakai orang lain.",
+          "We take reasonable steps to protect data and prevent unauthorised access. The Privacy policy explains how we store and use data. Tell us right away if you think someone else is using your account.",
+        ),
       ],
     },
     {
@@ -116,6 +152,15 @@ function sections(t: T): LegalSection[] {
         t(
           "Sejauh diizinkan hukum, tanggung jawab Kozin atas kerugian dibatasi sebesar biaya yang Anda bayar kepada Kozin dalam 12 bulan terakhir. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau kewajiban yang menurut hukum tidak bisa dibatasi, termasuk kewajiban dalam UU PDP.",
           "As far as the law allows, Kozin's liability for loss is limited to the fees you paid Kozin in the last 12 months. The limit doesn't apply to intent, gross negligence, or duties the law doesn't allow to be limited, including those in the PDP Law.",
+        ),
+      ],
+    },
+    {
+      title: t("Tuntutan karena pelanggaran Anda", "Claims caused by your breach"),
+      body: [
+        t(
+          "Kalau pihak lain menuntut Kozin karena Anda melanggar ketentuan ini atau mengunggah data tanpa hak, Anda menanggung kerugian yang terbukti timbul dari pelanggaran itu.",
+          "If someone makes a claim against Kozin because you broke these terms or uploaded data without the right to, you cover the proven loss caused by that breach.",
         ),
       ],
     },
@@ -139,6 +184,17 @@ function sections(t: T): LegalSection[] {
           `Ketentuan ini mengikuti hukum Indonesia. Kalau ada masalah, tulis dulu ke ${SITE.email} supaya diselesaikan secara musyawarah. Kalau tidak tercapai, diselesaikan lewat jalur hukum yang berlaku di Indonesia. Kalau terjemahan berbeda, versi bahasa Indonesia yang berlaku.`,
           `Indonesian law applies. If there's a problem, write to ${SITE.email} first so we can settle it together. If that fails, it goes through the legal channels available in Indonesia. If translations differ, the Indonesian version prevails.`,
         ),
+      ],
+    },
+    {
+      title: t("Kontak", "Contact"),
+      body: [
+        [
+          t(`Pengelola: ${who}`, `Operator: ${who}`),
+          ...(SITE.legal.address ? [t(`Alamat: ${SITE.legal.address}`, `Address: ${SITE.legal.address}`)] : []),
+          `Email: ${SITE.email}`,
+          `WhatsApp: ${SITE.whatsappText}`,
+        ],
       ],
     },
   ];

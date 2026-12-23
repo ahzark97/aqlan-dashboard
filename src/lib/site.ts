@@ -5,6 +5,7 @@
 
 export const SITE = {
   whatsapp: "6289524807894", // international format, no + or spaces
+  whatsappText: "+62 895-2480-7894", // the same number, as people read it
   // Public address; ImprovMX forwards info@kozin.id to the founder's inbox.
   email: "info@kozin.id",
   founder: "Ahza",
@@ -14,7 +15,10 @@ export const SITE = {
   // Privacy policy (/privasi) and terms (/ketentuan). name and address: your
   // full legal name or company. final: true only after a lawyer's check; until
   // then both pages say "draft" and stay out of Google.
-  legal: { name: "", address: "", updated: "2026-12-23", final: false },
+  legal: { name: "", address: "", updated: "2026-12-24", final: false },
+  // Refund policy (/pengembalian-dana). days: full refund after a first
+  // payment; replyDays and payoutDays are working days.
+  refund: { days: 7, replyDays: 3, payoutDays: 14 },
 };
 
 export type Plan = {

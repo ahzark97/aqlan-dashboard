@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
@@ -238,6 +239,12 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
           )}
         </p>
         <PlanCards />
+        <p className="mt-6 text-sm text-stone-600">
+          {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
+          <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
+          {t(" dan ", " and the ")}
+          <Link href="/pengembalian-dana" className="font-semibold text-emerald-800 underline">{t("Kebijakan pengembalian dana", "Refund policy")}</Link>.
+        </p>
         <EveryPlan t={t} />
       </div>
     </section>

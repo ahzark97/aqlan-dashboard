@@ -4,7 +4,7 @@ import { LangSwitch } from "@/components/lang-switch";
 import { Logo } from "@/components/logo";
 import { ThemeSwitch } from "@/components/theme-switch";
 import type { Lang, T } from "@/lib/i18n-shared";
-import { SITE } from "@/lib/site";
+import { SITE, waLink } from "@/lib/site";
 
 // One heading with paragraphs (strings) and bullet lists (string arrays).
 export type LegalSection = { title: string; body: (string | string[])[] };
@@ -61,6 +61,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
       </main>
       <footer className="bg-chrome px-4 py-6 text-sm text-chrome-ink/80 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4">
+          <BusinessContact t={t} />
           <LegalLinks t={t} />
           <ThemeSwitch />
         </div>
@@ -79,6 +80,31 @@ export function LegalLinks({ t }: { t: T }) {
       <Link href="/ketentuan" className={link}>
         {t("Ketentuan layanan", "Terms of service")}
       </Link>
+      <Link href="/pengembalian-dana" className={link}>
+        {t("Pengembalian dana", "Refund policy")}
+      </Link>
     </nav>
+  );
+}
+
+// Who runs Kozin and how to reach them, at the bottom of every public page.
+export function BusinessContact({ t }: { t: T }) {
+  const link = "inline-flex min-h-11 items-center font-semibold hover:underline";
+  return (
+    <address className="w-full not-italic">
+      <p>
+        {t("Kozin, aplikasi manajemen kos. Dikelola oleh ", "Kozin, a kos management app. Run by ")}
+        {SITE.legal.name || SITE.founder}.
+      </p>
+      {SITE.legal.address && <p className="mt-1">{SITE.legal.address}</p>}
+      <p className="flex flex-wrap gap-x-5">
+        <a href={`mailto:${SITE.email}`} className={link}>
+          {SITE.email}
+        </a>
+        <a href={waLink(t("Halo, saya mau tanya soal Kozin.", "Hi, I have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className={link}>
+          WhatsApp {SITE.whatsappText}
+        </a>
+      </p>
+    </address>
   );
 }

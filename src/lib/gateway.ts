@@ -2,14 +2,14 @@ import "server-only";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { closePayment, createPayment, getStatus, isSandbox } from "@/lib/midtrans";
+import { closePayment, createPayment, getStatus, isSandbox, snapToken } from "@/lib/midtrans";
 import { PLANS, type Plan } from "@/lib/site";
 
 // Kozin subscriptions: kos owners paying for a plan (migration 0057).
 // Prices come from PLANS in site.ts, the same list the landing page shows.
 
 const secret = () => process.env.GATEWAY_SECRET ?? "";
-export const gatewayReady = () => Boolean(secret() && process.env.MIDTRANS_SERVER_KEY);
+export const gatewayReady = () => Boolean(secret() && process.env.MIDTRANS_SERVER_KEY && process.env.MIDTRANS_CLIENT_KEY);
 
 export type Months = 1 | 12;
 export type Subscription = { plan: Plan["id"]; paid_until: string | null; comped: boolean };
@@ -55,7 +55,8 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
-// Returns Midtrans' page for this choice, reusing one that is still open.
+// Returns the token that opens Midtrans' window for this choice, reusing a
+// payment that is still open.
 export async function startPayment(plan: Plan, months: Months, amount: number, finish: string): Promise<string> {
   const db = await createClient(); // as the owner: the database checks who asks
   const { data, error } = await db.rpc("subscription_start", {
@@ -68,15 +69,16 @@ export async function startPayment(plan: Plan, months: Months, amount: number, f
   if (error) throw new Error(`subscription_start: ${error.message}`);
   const o = data as { order_id: string; redirect_url: string | null; stale: string[] };
   await Promise.all(o.stale.map(closePayment));
-  if (o.redirect_url) return o.redirect_url;
+  if (o.redirect_url) return snapToken(o.redirect_url);
   const url = await createPayment({
     order_id: o.order_id,
     amount,
     item: `Kozin ${plan.name}, ${months === 12 ? "1 tahun" : "1 bulan"}`,
     finish,
   });
+  const token = snapToken(url);
   await rpc("subscription_opened", { p_order_id: o.order_id, p_redirect_url: url });
-  return url;
+  return token;
 }
 
 // Asks Midtrans about one payment and books the answer. Returns what
