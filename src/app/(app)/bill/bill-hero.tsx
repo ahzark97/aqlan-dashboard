@@ -56,6 +56,20 @@ export function BillHero({
   // Position of a day along the strip, 0–100%.
   const at = (day: number) => (daysInMonth > 1 ? ((day - 1) / (daysInMonth - 1)) * 100 : 0);
   const ticks = [1, 8, 15, 22, daysInMonth];
+  // Pins a few days apart would sit on top of each other on a phone, so
+  // push them apart to at least GAP% (the list below gives exact dates).
+  const GAP = 11;
+  const pinAt = new Map<number, number>();
+  {
+    const keys = [...days.keys()];
+    const pos = keys.map(at);
+    for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + GAP);
+    if (pos.length && pos[pos.length - 1] > 100) {
+      pos[pos.length - 1] = 100;
+      for (let i = pos.length - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - GAP);
+    }
+    keys.forEach((k, i) => pinAt.set(k, Math.max(0, pos[i])));
+  }
   const status = (b: StripBill) => {
     if (b.paid) return t("Lunas", "Paid");
     if (b.late) return t("Terlambat", "Late");
@@ -69,7 +83,7 @@ export function BillHero({
     <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
       <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-5 py-2 sm:px-6">{nav}</div>
 
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-5 px-5 py-5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-5 px-5 py-6 sm:px-7">
         <div className="relative h-24 w-24 shrink-0" role="img" aria-label={t(`${pct}% tagihan sudah dibayar`, `${pct}% of bills paid`)}>
           <svg viewBox="0 0 80 80" className="h-24 w-24 -rotate-90" aria-hidden="true">
             <circle cx="40" cy="40" r={R} fill="none" strokeWidth="9" className="stroke-stone-100" />
@@ -125,7 +139,7 @@ export function BillHero({
       </div>
 
       {dated.length > 0 && (
-        <div className="border-t border-stone-100 px-5 pb-5 pt-4 sm:px-6">
+        <div className="border-t border-stone-100 px-5 pb-6 pt-5 sm:px-7">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h3 className="text-sm font-semibold text-stone-700">{t("Jatuh tempo bulan ini", "Due dates this month")}</h3>
             <p className="flex flex-wrap gap-x-3 text-xs text-stone-600" aria-hidden="true">
@@ -137,11 +151,11 @@ export function BillHero({
 
           {/* The month as a line: days gone by are filled in, today is the
               gold marker, each due day has a numbered pin. */}
-          <div className="relative mx-3 mb-10 mt-10" aria-hidden="true">
+          <div className="relative mx-4 mb-10 mt-14" aria-hidden="true">
             <div className="h-2 rounded-full bg-stone-100" />
             {todayDay !== null && <div className="absolute left-0 top-0 h-2 rounded-full bg-stone-300" style={{ width: `${at(todayDay)}%` }} />}
             {todayDay !== null && (
-              <div className="absolute -top-9 bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${at(todayDay)}%` }}>
+              <div className="absolute -top-12 bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${at(todayDay)}%` }}>
                 <span className="whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-on-gold">{t(`Hari ini · ${todayDay}`, `Today · ${todayDay}`)}</span>
                 <span className="w-0.5 flex-1 bg-gold-500" />
               </div>
@@ -153,10 +167,10 @@ export function BillHero({
                   key={day}
                   title={list.map((b) => `${b.name}: ${status(b)}`).join("\n")}
                   className={
-                    "absolute top-1 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
+                    "absolute top-1 z-10 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
                     (worst === "paid" ? "bg-emerald-600 text-snow ring-white" : worst === "late" ? "bg-red-600 text-snow ring-white" : "bg-white text-stone-900 ring-stone-400")
                   }
-                  style={{ left: `${at(day)}%` }}
+                  style={{ left: `${pinAt.get(day) ?? at(day)}%` }}
                 >
                   {day}
                 </span>
@@ -170,9 +184,9 @@ export function BillHero({
           </div>
 
           {/* The same bills in words, so nothing depends on reading the dots. */}
-          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
             {dated.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 text-sm">
+              <li key={b.id} className="flex min-w-0 items-center gap-3 text-sm">
                 <span
                   className={
                     "flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums " +

@@ -229,8 +229,8 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}</h2>
         <p className="mt-3 max-w-2xl text-stone-600">
           {t(
-            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari. Tanpa kartu kredit.`,
-            `${trialNames.join(" and ")} can be tried free for ${trialDays} days. No credit card.`,
+            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free.`,
+            `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free.`,
           )}
         </p>
         <PlanCards />

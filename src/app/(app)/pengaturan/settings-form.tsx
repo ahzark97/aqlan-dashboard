@@ -125,7 +125,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       {/* The kos name is edited in the setup guide (Data kos); sent along unchanged. */}
       <input type="hidden" name="property_name" value={values.propertyName} />
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-2">
 
       <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -210,7 +210,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       </Section>
 
       <Section wide id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Tampil di pesan WhatsApp ke penghuni. Hanya pengelola yang bisa melihatnya.", "Shown in WhatsApp messages to tenants. Only staff can see it.")}>
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>
             <input id="bank_name" name="bank_name" defaultValue={values.bankName} placeholder={t("mis. BCA", "e.g. BCA")}

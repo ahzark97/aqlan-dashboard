@@ -8,9 +8,8 @@ import { PLANS } from "@/lib/site";
 // bottom instead of the checklist.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
-// The price cards. Tapping (or tabbing into) a card highlights it; the featured
-// plan (Basic), the
-// usual fit, starts highlighted and keeps its badge.
+// The price cards. Tapping (or tabbing into) a card highlights it; the
+// featured plan (Basic) starts highlighted and keeps its badge.
 export function PlanCards() {
   const t = useT();
   const lang = useLang();
@@ -94,10 +93,12 @@ export function PlanCards() {
                 )}
               </p>
             ) : (
-              // Keeps the limits line at the same height as on the paid cards.
-              <p aria-hidden="true" className="mt-1 min-h-12" />
+              // Fills the yearly-price slot so the limits line lines up.
+              <p className={"mt-1 min-h-12 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")}>
+                {t("Tanpa batas waktu. Tanpa kartu kredit.", "No time limit. No credit card.")}
+              </p>
             )}
-            <p className={"mt-4 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-white text-stone-800 ring-1 ring-stone-200")}>
+            <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-white text-stone-800 ring-1 ring-stone-200")}>
               {lang === "en" ? p.limitsEn : p.limitsId}
             </p>
             {p.hookId && (
