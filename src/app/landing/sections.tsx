@@ -167,8 +167,8 @@ export function Steps({ t }: { t: T }) {
     [
       t("Atur kos Anda", "Set up your kos"),
       t(
-        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening bank. Sekitar 10 menit.",
-        "Add your kos name, floors and rooms, rent prices and bank account. About 10 minutes.",
+        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening bank. Bisa diubah kapan saja.",
+        "Add your kos name, floors and rooms, rent prices and bank account. Change it any time.",
       ),
     ],
     [

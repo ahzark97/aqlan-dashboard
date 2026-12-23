@@ -87,8 +87,8 @@ async function Landing() {
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-chrome-ink/90">
                 {t(
-                  "Kamar, penghuni, sewa, dan biaya gedung kos Anda tercatat di satu tempat. Tagihan sewa terkirim lewat WhatsApp sekali ketuk. Cukup dari HP, tanpa buku catatan.",
-                  "Your rooms, tenants, rent and building costs, all in one place. Send rent bills by WhatsApp in one tap. Just your phone, no notebook.",
+                  "Kamar, penghuni, sewa, dan biaya gedung kos Anda tercatat di satu tempat. Tagihan sewa terkirim lewat WhatsApp sekali ketuk. Dari HP atau komputer, tanpa buku catatan.",
+                  "Your rooms, tenants, rent and building costs, all in one place. Send rent bills by WhatsApp in one tap. From your phone or computer, no notebook.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
