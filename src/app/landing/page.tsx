@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site-url";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { LangProvider } from "@/components/lang-provider";
@@ -18,6 +19,8 @@ export const generateMetadata = async () => ({
   ...(await titled("Aplikasi pengelolaan kos", "Kos management app")),
   description: "Kozin: aplikasi pengelolaan kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp, dari HP maupun komputer.",
   robots: { index: true, follow: true },
+  // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
+  alternates: { canonical: `${SITE_URL}/` },
 });
 
 export default function LandingPage() {
