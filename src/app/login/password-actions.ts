@@ -55,7 +55,7 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   const password = String(formData.get("password") ?? "");
   const again = String(formData.get("again") ?? "");
   const { t } = await getT();
-  if (password.length < 8) return { error: t("Kata sandi minimal 8 karakter.", "Use at least 8 characters.") };
+  if (password.length < 10) return { error: t("Kata sandi minimal 10 karakter.", "Use at least 10 characters.") };
   if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
     return {
       error: t(
