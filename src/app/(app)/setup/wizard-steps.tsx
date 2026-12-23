@@ -120,7 +120,7 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
             maxLength={12}
             aria-label={label}
             aria-invalid={err ? true : undefined}
-            className="h-10 w-28 rounded-lg bg-cream px-2 font-display text-base font-bold tabular-nums text-stone-900 outline-none focus:ring-2 focus:ring-gold-300"
+            className="h-10 w-28 rounded-lg bg-stone-100 px-2 font-display text-base font-bold tabular-nums text-stone-900 outline-none focus:ring-2 focus:ring-gold-300"
           />
           <button type="button" onClick={onDone} aria-label={t("Selesai", "Done")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-cream hover:bg-brand-hover">
             <Check className="h-4 w-4" aria-hidden="true" />
