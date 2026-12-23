@@ -4,6 +4,7 @@ import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { createClient } from "@/lib/supabase/server";
 import { AuthShell } from "../shell";
+import { cameFromResetLink } from "@/lib/password-check";
 import { NewPasswordForm } from "./form";
 
 export const generateMetadata = () => titled("Kata sandi baru", "New password");
@@ -24,13 +25,14 @@ async function Body() {
   if (!data?.claims) redirect("/login/lupa?tautan=kedaluwarsa");
   const t = makeT(lang);
   const email = typeof data.claims.email === "string" ? data.claims.email : "";
+  const askCurrent = !cameFromResetLink(data.claims);
   return (
     <AuthShell
       lang={lang}
-      title={t("Buat kata sandi baru", "Set a new password")}
+      title={askCurrent ? t("Ganti kata sandi", "Change password") : t("Buat kata sandi baru", "Set a new password")}
       intro={email ? t(`Untuk akun ${email}.`, `For the account ${email}.`) : t("Untuk akun Anda.", "For your account.")}
     >
-      <NewPasswordForm email={email} />
+      <NewPasswordForm email={email} askCurrent={askCurrent} />
     </AuthShell>
   );
 }

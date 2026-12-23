@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
+import { cameFromResetLink, oldPasswordIsRight } from "@/lib/password-check";
 
 export type ResetRequestState = { error: string | null; sent: boolean; email: string };
 
@@ -34,8 +35,10 @@ export async function requestReset(_prev: ResetRequestState, formData: FormData)
 
 export type NewPasswordState = { error: string | null };
 
-// Step 3: the person arrived from the email link with a fresh session and
-// chooses a new password. Other devices are signed out afterwards.
+// Step 3: choose a new password. Arriving from the reset email (a fresh
+// recovery session) needs no old password; changing it from the menu while
+// signed in does, so an unlocked phone alone can't take over the account.
+// Other devices are signed out afterwards.
 export async function setNewPassword(_prev: NewPasswordState, formData: FormData): Promise<NewPasswordState> {
   const password = String(formData.get("password") ?? "");
   const again = String(formData.get("again") ?? "");
@@ -47,6 +50,17 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) {
     return { error: t("Tautan sudah tidak berlaku. Minta tautan baru.", "This link has expired. Ask for a new one.") };
+  }
+  if (!cameFromResetLink(data.claims)) {
+    const email = typeof data.claims.email === "string" ? data.claims.email : "";
+    const current = String(formData.get("current") ?? "");
+    if (!current) return { error: t("Isi kata sandi lama dulu.", "Enter your current password first.") };
+    if (!(await oldPasswordIsRight(email, current))) {
+      return { error: t("Kata sandi lama salah.", "The current password is wrong.") };
+    }
+    if (current === password) {
+      return { error: t("Kata sandi baru harus berbeda dari yang lama.", "The new password must differ from the old one.") };
+    }
   }
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {

@@ -9,7 +9,7 @@ const initial: NewPasswordState = { error: null };
 const INPUT =
   "block w-full rounded-xl border border-stone-300 bg-white py-3 pl-11 pr-12 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
 
-export function NewPasswordForm({ email }: { email: string }) {
+export function NewPasswordForm({ email, askCurrent }: { email: string; askCurrent: boolean }) {
   const [state, action, pending] = useActionState(setNewPassword, initial);
   const [show, setShow] = useState(false);
   const t = useT();
@@ -19,6 +19,9 @@ export function NewPasswordForm({ email }: { email: string }) {
       {/* Lets password managers save the new password under the right account. */}
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
       {[
+        ...(askCurrent
+          ? [{ id: "current", label: t("Kata sandi lama", "Current password"), hint: t("Lupa? Keluar dulu, lalu pakai \u201cLupa kata sandi\u201d di halaman masuk.", "Forgot it? Log out, then use \u201cForgot password\u201d on the sign-in page.") }]
+          : []),
         { id: "password", label: t("Kata sandi baru", "New password"), hint: t("Minimal 8 karakter.", "At least 8 characters.") },
         { id: "again", label: t("Ulangi kata sandi baru", "Repeat the new password"), hint: null },
       ].map((f) => (
@@ -32,8 +35,8 @@ export function NewPasswordForm({ email }: { email: string }) {
               id={`np-${f.id}`}
               name={f.id}
               type={show ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={8}
+              autoComplete={f.id === "current" ? "current-password" : "new-password"}
+              minLength={f.id === "current" ? undefined : 8}
               required
               aria-invalid={state.error ? true : undefined}
               aria-describedby={state.error ? "np-error" : f.hint ? `np-${f.id}-hint` : undefined}
