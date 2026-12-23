@@ -13,7 +13,7 @@ import { PrepayRulesForm, type PrepayRule } from "../pengaturan/prepay-rules-for
 import { LateFeeForm, type LateFeeRule } from "../pengaturan/late-fee-form";
 import { CheckCircle2 } from "lucide-react";
 
-export const generateMetadata = () => titled("Kos Saya", "My kos");
+export const generateMetadata = () => titled("Kos Saya", "My Kos");
 
 // The setup guide: 1 kos details, 2 rooms by floor, 3 rent and deposit,
 // 4 transfer account. Step 5 (staff invites) waits for multi-owner sign-up.
@@ -22,7 +22,7 @@ export const generateMetadata = () => titled("Kos Saya", "My kos");
 type Step = 1 | 2 | 3 | 4 | "selesai";
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string; kos?: string }> }) {
-  if (!(await isOwner())) return <NoAccessPage title={["Kos Saya", "My kos"]} />;
+  if (!(await isOwner())) return <NoAccessPage title={["Kos Saya", "My Kos"]} />;
   const [{ t, lang }, { saved, step: stepParam, kos: kosParam }] = await Promise.all([getT(), searchParams]);
   const step: Step = stepParam === "selesai" ? "selesai" : (["2", "3", "4"].includes(stepParam ?? "") ? (Number(stepParam) as 2 | 3 | 4) : 1);
   const supabase = await createClient();
@@ -110,7 +110,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader title={t("Kos Saya", "My kos")} subtitle={t(sub[0], sub[1])} />
+      <PageHeader title={t("Kos Saya", "My Kos")} subtitle={t(sub[0], sub[1])} />
 
       <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
         {steps.map((s, i) => {
@@ -212,7 +212,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <li>✓ {bankDone ? `${data?.bank_name} ${data?.bank_account_number} a.n. ${data?.bank_account_holder}` : t("Rekening belum diisi", "No account yet")}</li>
           </ul>
           <p className="text-sm text-stone-600">
-            {t("Semua bisa diubah lagi dari Kos Saya kapan saja.", "Everything can be changed again from My kos any time.")}
+            {t("Semua bisa diubah lagi dari Kos Saya kapan saja.", "Everything can be changed again from My Kos any time.")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href="/kamar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
@@ -230,7 +230,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <p className="text-stone-700">
               {t(
                 "Semua data ini bisa diubah kapan saja dari Kos Saya.",
-                "You can change all of this any time from My kos.",
+                "You can change all of this any time from My Kos.",
               )}
             </p>
             <div className="flex flex-wrap gap-2">

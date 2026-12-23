@@ -26,14 +26,41 @@ const TONES = [
 ];
 
 export function Features({ t }: { t: T }) {
-  const items: [string, string, string][] = [
-    ["wa", t("Peta kamar, tagihan, dan pengingat WhatsApp", "Room map, bills and WhatsApp reminders"), t("Kamar terisi, kosong, atau dipesan terlihat sekilas. Tagihan sewa dibuat tiap bulan, pengingat tinggal kirim, dan denda telat bisa dihitung otomatis.", "Occupied, empty or booked rooms at a glance. Rent bills are made every month, reminders are ready to send, and late fees can be added automatically.")],
-    ["booking", t("Harga per kamar, promo, dan booking", "Per-room prices, promos and bookings"), t("Harga putri, putra, dan pasutri, plus harga khusus untuk kamar yang lebih besar atau punya kamar mandi dalam. Promo, diskon bayar di muka, dan DP booking juga ada.", "Prices for women, men and couples, plus a special price for a bigger room or one with its own bathroom. Promos, pay-ahead discounts and booking deposits too.")],
-    ["guest", t("Layanan untuk penghuni", "Services for tenants"), t("Galon, gas, laundry, atau bersih kamar ditagih lewat Kozin. Tamu menginap juga bisa ditagih per malam.", "Water refills, gas, laundry or room cleaning are billed through Kozin. Overnight guests can be charged per night too.")],
-    ["staff", t("Fasilitas, perbaikan, dan staf", "Facilities, repairs and staff"), t("Catat fasilitas tiap kamar, meter listrik, dan barang rusak sampai beres. Penjaga kos bisa ikut mencatat tanpa melihat angka keuangan.", "Record each room's facilities, power meter and broken items until fixed. Your caretaker can help log them without seeing the money.")],
-    ["lock", t("Dokumen penghuni aman", "Tenant documents kept safe"), t("Simpan KTP dan dokumen lain sesuai aturan kos Anda. Hanya pemilik yang bisa membukanya, dan foto KTP dihapus otomatis setelah penghuni keluar.", "Keep ID cards and other papers your kos asks for. Only owners can open them, and ID photos are deleted automatically after a tenant leaves.")],
-    ["receipt", t("Bill gedung dan perawatan", "Building bills and upkeep"), t("Listrik, air, internet, gaji penjaga, sampai tagihan tahunan. Perawatan rutin seperti kuras toren juga diingatkan.", "Power, water, internet, caretaker pay and yearly bills. Regular upkeep like cleaning the water tank gets a reminder too.")],
+  // The app's main jobs, each as a plain promise plus three things it does.
+  const items: [string, string, string, string[]][] = [
+    ["map", t("Kamar dan penghuni", "Rooms and tenants"), t("Lihat kamar kosong, terisi, atau dipesan dalam satu peta.", "See empty, occupied and booked rooms on one map."), [
+      t("Peta kamar per lantai", "Room map by floor"),
+      t("Data dan dokumen tiap penghuni", "Each tenant's details and papers"),
+      t("Masuk, pindah kamar, dan keluar", "Move in, change rooms, move out"),
+    ]],
+    ["wa", t("Tagihan dan pengingat WhatsApp", "Bills and WhatsApp reminders"), t("Tagihan sewa dibuat otomatis tiap bulan.", "Rent bills are made for you every month.")
+    , [
+      t("Jatuh tempo sesuai tanggal masuk", "Due on each tenant's move-in day"),
+      t("Pengingat WA sekali ketuk", "One-tap WhatsApp reminder"),
+      t("Denda telat bila Anda mau", "Late fees, if you want them"),
+    ]],
+    ["booking", t("Harga yang fleksibel", "Flexible prices"), t("Satu kos, harga bisa berbeda sesuai kamar dan penghuni.", "One kos, prices that differ by room and tenant."), [
+      t("Harga putri, putra, dan pasutri", "Prices for women, men and couples"),
+      t("Harga khusus kamar besar atau KM dalam", "Special price for big or en-suite rooms"),
+      t("Promo dan diskon bayar di muka", "Promos and pay-ahead discounts"),
+    ]],
+    ["chart", t("Bill dan laporan keuangan", "Costs and money reports"), t("Tahu pemasukan, pengeluaran, dan laba tiap bulan.", "Know your income, costs and profit every month."), [
+      t("Listrik, air, internet, gaji penjaga", "Power, water, internet, caretaker pay"),
+      t("Pemasukan per kamar", "Income per room"),
+      t("Unduh laporan ke Excel (CSV)", "Download the report for Excel (CSV)"),
+    ]],
+    ["fix", t("Fasilitas dan layanan", "Facilities and services"), t("Isi tiap kamar tercatat, kerusakan diurus sampai beres.", "Every room's items recorded, repairs followed until fixed."), [
+      t("Barang per kamar, dengan foto", "Items per room, with photos"),
+      t("Catatan perbaikan dan biayanya", "Repair log with costs"),
+      t("Galon, laundry, tamu menginap ditagih", "Water refills, laundry, guests billed"),
+    ]],
+    ["lock", t("Aman, dan staf bisa bantu", "Safe, and staff can help"), t("Dokumen penghuni terkunci, uang hanya dilihat pemilik.", "Tenant papers locked away, money seen by owners only."), [
+      t("KTP di penyimpanan privat", "ID cards in private storage"),
+      t("Foto KTP dihapus otomatis setelah keluar", "ID photos deleted after move-out"),
+      t("Akun staf tanpa angka keuangan", "Staff accounts without the money"),
+    ]],
   ];
+
 
   return (
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
@@ -43,7 +70,7 @@ export function Features({ t }: { t: T }) {
         </h2>
         <Highlights t={t} />
         <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(([icon, title, body], i) => (
+          {items.map(([icon, title, body, points], i) => (
             <li key={title} className="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 transition-transform hover:-translate-y-1">
               <span className={"inline-flex h-12 w-12 items-center justify-center rounded-xl " + TONES[i]}>
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,7 +78,17 @@ export function Features({ t }: { t: T }) {
                 </svg>
               </span>
               <h3 className="mt-4 text-lg font-bold">{title}</h3>
-              <p className="mt-2 text-stone-600">{body}</p>
+              <p className="mt-1.5 text-stone-600">{body}</p>
+              <ul className="mt-4 space-y-2">
+                {points.map((point) => (
+                  <li key={point} className="flex gap-2 text-sm text-stone-800">
+                    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>

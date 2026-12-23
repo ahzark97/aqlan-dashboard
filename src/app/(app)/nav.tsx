@@ -24,12 +24,12 @@ export const MENU = [
   { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"], icon: LayoutDashboard },
   { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"], icon: BedDouble },
   { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
-  { href: "/bill", label: ["Bill", "Bills"], short: ["Bill", "Bills"], icon: ReceiptText },
+  { href: "/bill", label: ["Bill", "Building costs"], short: ["Bill", "Costs"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
   // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
   // rooms, renaming rooms and per-room prices live there. Owners only.
-  { href: "/setup", label: ["Kos Saya", "My kos"], short: ["Kos Saya", "My kos"], icon: House },
+  { href: "/setup", label: ["Kos Saya", "My Kos"], short: ["Kos Saya", "My Kos"], icon: House },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
@@ -68,8 +68,14 @@ export function MenuList({ pathname }: { pathname: string | null }) {
       <ul className="flex flex-col gap-0.5">
         {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
+          // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
+          // up) sit apart under a small "Atur kos" label.
+          const groupStart = item.href === "/setup";
           return (
             <li key={item.href}>
+              {groupStart && (
+                <p className="mt-4 border-t border-snow/10 px-3 pb-1 pt-3 text-xs font-semibold text-chrome-ink/55">{t("Atur kos", "Set up")}</p>
+              )}
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}

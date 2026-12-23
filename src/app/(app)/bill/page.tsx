@@ -21,7 +21,7 @@ import {
 } from "./bill-forms";
 import { BillHero } from "./bill-hero";
 
-export const generateMetadata = () => titled("Bill", "Bills");
+export const generateMetadata = () => titled("Bill", "Building costs");
 
 function shiftMonth(month: string, by: number): string {
   const d = new Date(month + "T00:00:00Z");
@@ -31,7 +31,7 @@ function shiftMonth(month: string, by: number): string {
 
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   if (!(await viewerIsOwner()))
-    return <NoAccessPage title={["Bill", "Bills"]} />;
+    return <NoAccessPage title={["Bill", "Building costs"]} />;
   const { bulan } = await searchParams;
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.
@@ -74,7 +74,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const isOwner = user.profile?.role === "owner";
   const header = (
     <PageHeader
-      title={t("Bill", "Bills")}
+      title={t("Bill", "Building costs")}
       subtitle={t(
         "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran gedung lain.",
         "Electricity, internet, water, caretaker's pay, yearly bills and other building costs.",

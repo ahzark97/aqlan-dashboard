@@ -271,8 +271,10 @@ export function DemoScreens() {
   const tabs = [
     { id: "dash", label: "Dashboard" },
     { id: "pay", label: t("Pembayaran", "Payments") },
-    { id: "bill", label: t("Bill gedung", "Building bills") },
+    { id: "bill", label: t("Bill", "Building costs") },
     { id: "fac", label: t("Fasilitas", "Facilities") },
+    { id: "report", label: t("Laporan", "Reports") },
+    { id: "kos", label: t("Kos Saya", "My Kos") },
   ] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("dash");
 
@@ -495,9 +497,181 @@ export function DemoScreens() {
               </ul>
             </div>
           </div>
+          <div className={"[grid-area:1/1] " + (tab === "report" ? "" : "invisible")} aria-hidden={tab !== "report"}>
+            <DemoReport />
+          </div>
+          <div className={"[grid-area:1/1] " + (tab === "kos" ? "" : "invisible")} aria-hidden={tab !== "kos"}>
+            <DemoKos />
+          </div>
         </div>
       </div>
       <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh. Nominal uang disamarkan.", "Sample views with sample data. Amounts are blurred.")}</p>
+    </div>
+  );
+}
+
+// Laporan: month picker, the month in three numbers, rent per room,
+// rooms occupied per month, and the CSV downloads.
+function DemoReport() {
+  const t = useT();
+  const rented = ROOMS.filter((r) => r.rent);
+  const max = Math.max(...rented.map((r) => r.rent ?? 0));
+  const months: [string, number][] = [["Jul", 6], ["Agu", 7], ["Sep", 7], ["Okt", 8], ["Nov", 8], ["Des", 7]];
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-display text-xl font-extrabold">{t("Laporan Keuangan", "Financial Report")}</p>
+        <span className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-1 py-1 text-xs font-semibold text-stone-700 ring-1 ring-stone-200">
+          <span className="px-1.5 text-stone-400">‹</span>2026<span className="px-1.5 text-stone-400">›</span>
+        </span>
+      </div>
+      <dl className="mt-3 grid grid-cols-3 gap-2">
+        {[
+          [t("Pemasukan", "Income"), "Rp168.400.000", "bg-cat-pay text-cat-pay-ink"],
+          [t("Pengeluaran", "Expenses"), "Rp44.900.000", "bg-cat-other text-cat-other-ink"],
+          [t("Bersih", "Net"), "Rp123.500.000", "bg-cat-online text-cat-online-ink"],
+        ].map(([label, value, tone]) => (
+          <div key={label} className={"rounded-xl p-3 " + tone}>
+            <dt className="text-xs font-semibold">{label}</dt>
+            <dd className="mt-1 font-display text-base font-extrabold tabular-nums sm:text-lg"><Blur>{value}</Blur></dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-sm font-semibold">{t("Pemasukan per kamar 2026", "Income per room 2026")}</p>
+          <ul className="mt-2 space-y-1.5">
+            {rented.map((r) => (
+              <li key={r.code} className="flex items-center gap-2 text-sm">
+                <span className="w-8 shrink-0 font-display font-bold tabular-nums">{r.code}</span>
+                <span className="h-2.5 flex-1 rounded-full bg-stone-100">
+                  <span className="block h-2.5 rounded-full bg-[#008f88]" style={{ width: `${((r.rent ?? 0) / max) * 100}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold">{t("Kamar terisi per bulan", "Rooms occupied per month")}</p>
+          <div className="mt-2 flex h-40 items-end gap-2 border-b border-stone-200 pb-1">
+            {months.map(([m, n]) => (
+              <div key={m} className="flex flex-1 flex-col items-center gap-1">
+                <span className="text-[11px] font-semibold tabular-nums text-stone-600">{n}</span>
+                <span className="w-full rounded-t-md bg-[#008f88]" style={{ height: `${(n / 9) * 120}px` }} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-1 flex gap-2">
+            {months.map(([m]) => (
+              <span key={m} className="flex-1 text-center text-[11px] text-stone-500">{m}</span>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-stone-500">{t("dari 9 kamar sewaan", "of 9 rentable rooms")}</p>
+        </div>
+      </div>
+      <p className="mt-4 text-sm font-semibold">{t("Unduh untuk Excel", "Download for Excel")}</p>
+      <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+        {[
+          [t("Rincian 2026", "All lines, 2026"), t("Tiap uang masuk dan keluar", "Every money line")],
+          [t("Rincian Desember", "All lines, December"), t("Bulan ini saja", "This month only")],
+          [t("Ringkasan per bulan 2026", "Monthly summary, 2026"), t("Masuk, keluar, bersih", "In, out, net")],
+        ].map(([label, note]) => (
+          <li key={label} className="rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">
+            <p className="text-sm font-semibold">{label} <span className="text-xs font-normal text-stone-500">CSV</span></p>
+            <p className="text-xs text-stone-500">{note}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
+        {t("Deposit dipegang dicatat terpisah, tidak masuk pemasukan.", "Deposits held are listed apart, not counted as income.")}
+      </div>
+    </div>
+  );
+}
+
+// Kos Saya: kos card, the building builder, prices, special room price, bank.
+function DemoKos() {
+  const t = useT();
+  const floors: [number, [string, "old" | "new" | "renamed"][]][] = [
+    [3, [["3-1", "old"], ["3-2", "old"], ["3-3", "old"], ["3-4", "new"]]],
+    [2, [["2-1", "old"], ["2-2", "old"], ["2-3", "old"], ["2-4", "old"]]],
+    [1, [["VIP-A", "renamed"], ["1-2", "old"], ["1-3", "old"]]],
+  ];
+  const tone = { old: "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200", new: "bg-gold-50 text-stone-900 ring-2 ring-gold-300", renamed: "bg-gold-50 text-stone-900 ring-2 ring-gold-400" };
+  const price = (label: string, value: string) => (
+    <li className="flex justify-between gap-2"><span className="text-stone-600">{label}</span><Blur>{value}</Blur></li>
+  );
+  return (
+    <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
+      <ol className="grid grid-cols-4 gap-1.5 sm:col-span-2">
+        {[t("Data kos", "Kos details"), t("Kamar per lantai", "Rooms by floor"), t("Harga sewa", "Rent"), t("Rekening", "Account")].map((label, i) => (
+          <li key={label}>
+            <span className={"block h-1.5 rounded-full " + (i === 1 ? "bg-gold-500" : "bg-emerald-600")} />
+            <span className={"mt-1 block text-[11px] font-semibold " + (i === 1 ? "text-stone-900" : "text-stone-500")}>{i + 1}. {label}</span>
+          </li>
+        ))}
+      </ol>
+      <div>
+        <div className="flex items-center gap-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-sm font-extrabold text-cream">KM</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-display text-sm font-extrabold">Kost Melati</span>
+            <span className="block truncate text-xs text-stone-500">{t("Jl. Contoh No. 7 · 7 tahun beroperasi", "Jl. Contoh No. 7 · 7 years running")}</span>
+          </span>
+          <span className="flex gap-1">
+            <span className="rounded-full bg-cat-pay px-2 py-0.5 text-[11px] font-semibold text-cat-pay-ink">{t("Putri", "Women")}</span>
+            <span className="rounded-full bg-cat-online px-2 py-0.5 text-[11px] font-semibold text-cat-online-ink">{t("Pasutri", "Couples")}</span>
+          </span>
+        </div>
+        <p className="mt-4 font-display text-lg font-extrabold">{t("Kamar per lantai", "Rooms by floor")}</p>
+        <div className="mx-auto mt-2 h-9 w-[96%] bg-brand [clip-path:polygon(3%_100%,50%_0,97%_100%)]" />
+        <div className="space-y-1.5 rounded-md bg-gold-50/60 p-2 ring-1 ring-stone-200">
+          <p className="rounded-lg border-2 border-dashed border-gold-300 py-1 text-center text-xs font-bold text-stone-700">+ {t("Tambah lantai", "Add a floor")}</p>
+          {floors.map(([n, rooms]) => (
+            <div key={n} className="flex items-center gap-1.5 rounded-xl bg-white p-1.5 ring-1 ring-stone-200">
+              <span className="w-8 shrink-0 rounded-md bg-brand py-0.5 text-center text-[11px] font-bold text-cream">L{n}</span>
+              {rooms.map(([code, kind]) => (
+                <span key={code} className={"flex h-14 flex-1 flex-col items-center justify-center rounded-lg text-center " + tone[kind]}>
+                  <span className="font-display text-xs font-bold">{code}</span>
+                  {kind !== "old" && <span className="text-[9px] font-semibold leading-tight text-gold-700">{kind === "new" ? t("baru", "new") : t("dulu 1-1", "was 1-1")}</span>}
+                </span>
+              ))}
+              {rooms.length < 4 && <span className="flex-1" />}
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto h-2 rounded-full bg-emerald-700/70" />
+        <p className="mt-2 text-xs text-stone-500">{t("Ketuk kamar untuk ganti kodenya.", "Tap a room to change its code.")}</p>
+      </div>
+      <div className="space-y-3">
+        <div className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+          <p className="text-sm font-semibold">{t("Sewa per bulan", "Rent per month")}</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {price(t("Putri", "Women"), "Rp1.800.000")}
+            {price(t("Pasutri", "Couples"), "Rp2.200.000")}
+          </ul>
+        </div>
+        <div className="rounded-xl bg-gold-50 p-3 ring-1 ring-gold-200">
+          <p className="text-sm font-semibold">{t("Harga khusus · VIP-A", "Special price · VIP-A")}</p>
+          <p className="mt-1.5 flex flex-wrap gap-1">
+            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-cream">{t("Kamar mandi dalam", "Own bathroom")}</span>
+            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-cream">{t("Lebih besar", "Bigger")}</span>
+          </p>
+          <p className="mt-2 text-sm"><Blur>Rp2.400.000</Blur></p>
+        </div>
+        <div className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+          <p className="text-sm font-semibold">{t("Biaya masuk dan tamu", "Move-in and guest fees")}</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {price(t("DP booking", "Booking deposit"), "Rp500.000")}
+            {price("Deposit", "Rp1.000.000")}
+            {price(t("Tamu menginap / malam", "Overnight guest / night"), "Rp50.000")}
+          </ul>
+        </div>
+        <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-100">
+          <p className="font-semibold">{t("Rekening di pesan WhatsApp", "Account in WhatsApp messages")}</p>
+          <p className="mt-1 tabular-nums">BCA <Blur>1234567890</Blur> a.n. Kost Melati</p>
+        </div>
+      </div>
     </div>
   );
 }
