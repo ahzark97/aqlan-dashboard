@@ -1,5 +1,6 @@
 import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
+import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 
@@ -31,8 +32,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Bagaimana penghuni membayar? Apakah Kozin memotong biaya?", "How do tenants pay? Does Kozin take a cut?"),
       t(
-        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran. Nanti, jika pembayaran online lewat Kozin (QRIS atau virtual account yang otomatis lunas) dibuka, akan ada biaya kecil per transaksi online, diumumkan sebelum berlaku. Transfer langsung ke rekening Anda tetap gratis.",
-        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment. Later, if online payments through Kozin open (QRIS or virtual accounts that mark bills paid by themselves), there will be a small fee per online payment, announced before it starts. Direct transfers to your account stay free.",
+        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
+        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
       ),
     ],
     [
@@ -84,6 +85,18 @@ export function Faq({ t }: { t: T }) {
         `Yes. ${trial.map((p) => p.name).join(" and ")} can be tried free for ${trial[0]?.trialDays ?? 7} days, with no credit card. Free has no time limit, and Juragan opens once it's ready.`,
       ),
     ],
+    // Only once owners can really pay.
+    ...(gatewayReady()
+      ? ([
+          [
+            t("Bagaimana saya membayar langganan Kozin?", "How do I pay for my Kozin plan?"),
+            t(
+              "Dari menu Langganan, lewat Midtrans: QRIS atau GoPay, atau virtual account bank untuk jumlah besar. Bayar per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri.",
+              "From the Subscription menu, through Midtrans: QRIS or GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically; you renew yourself.",
+            ),
+          ],
+        ] satisfies [string, string][])
+      : []),
     [
       t("Apa yang terjadi kalau saya berhenti berlangganan?", "What happens if I stop paying?"),
       t(

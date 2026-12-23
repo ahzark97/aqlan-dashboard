@@ -48,6 +48,8 @@ try {
   const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
   const home = await pub("/");
   for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Jl\. Intan IV No\. 156/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
+  assert.match(home, /Bagaimana saya membayar langganan Kozin/);
+  assert.doesNotMatch(home, /pembayaran online lewat Kozin/); // tenants pay their kos owner, never Kozin
   assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*Kontak/);
   assert.match(await pub("/pengembalian-dana"), /dalam 7 hari sejak membayar/);
   step("tanpa login: harga Rupiah, kontak, ketentuan, dan pengembalian dana tampil");
