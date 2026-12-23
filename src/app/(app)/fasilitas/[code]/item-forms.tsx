@@ -45,6 +45,8 @@ export function ConditionPicker({ code, itemId, current, name }: { code: string;
               disabled={pending}
               onClick={() => (on ? undefined : pick(c))}
               className={
+                // Good on its own row; the three problem states share the row below.
+                (c === "tersedia" ? "col-span-3 " : "") +
                 "min-h-11 rounded-xl px-2 text-sm font-semibold leading-tight transition-colors disabled:opacity-70 " +
                 (on ? CONDITION_TONE[c].chip : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50")
               }

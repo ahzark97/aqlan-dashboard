@@ -10,7 +10,7 @@ import { quotePrepay, recordPrepay, type PrepayState } from "./discount-actions"
 
 const initial: PrepayState = { error: null };
 
-// Owner only: tenant pays several months at once. Tap a length, see the
+// Owner only: tenant pays several months at once. Pick 2–12 months, see the
 // total as a receipt, then record it.
 export function PrepayForm({ code, tenancyId, today, rules }: { code: string; tenancyId: string; today: string; rules: string }) {
   const t = useT();
@@ -28,10 +28,6 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
     setQuote(null);
     startCheck(async () => setQuote(await quotePrepay(code, tenancyId, n)));
   }
-
-  const chip = (n: number) =>
-    "min-h-11 rounded-full px-4 text-sm font-semibold ring-1 " +
-    (months === n ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-200 hover:ring-emerald-600");
 
   if (!open || saved) {
     return (
@@ -59,20 +55,15 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
   return (
     <div className="space-y-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-stone-900">{t("Bayar di muka:", "Pay ahead:")}</span>
-        {[3, 6, 12].map((n) => (
-          <button key={n} type="button" onClick={() => pick(n)} className={chip(n)} aria-pressed={months === n}>
-            {t(`${n} bln`, `${n} mo`)}
-          </button>
-        ))}
+        <label htmlFor="prepay-months" className="text-sm font-semibold text-stone-900">{t("Bayar di muka:", "Pay ahead:")}</label>
         <select
-          aria-label={t("Lainnya", "Other")}
-          value={months && ![3, 6, 12].includes(months) ? months : ""}
+          id="prepay-months"
+          value={months ?? ""}
           onChange={(e) => e.target.value && pick(Number(e.target.value))}
           className={inputClass + " w-auto"}
         >
-          <option value="">{t("Lainnya…", "Other…")}</option>
-          {[2, 4, 5, 7, 8, 9, 10, 11].map((n) => <option key={n} value={n}>{t(`${n} bulan`, `${n} months`)}</option>)}
+          <option value="">{t("Pilih jumlah bulan…", "Choose months…")}</option>
+          {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{t(`${n} bulan`, `${n} months`)}</option>)}
         </select>
       </div>
       <p className="text-xs text-stone-600">{rules}</p>
