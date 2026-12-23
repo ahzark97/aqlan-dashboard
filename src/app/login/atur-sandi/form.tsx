@@ -22,7 +22,7 @@ export function NewPasswordForm({ email, askCurrent }: { email: string; askCurre
         ...(askCurrent
           ? [{ id: "current", label: t("Kata sandi lama", "Current password"), hint: t("Lupa? Keluar dulu, lalu pakai \u201cLupa kata sandi\u201d di halaman masuk.", "Forgot it? Log out, then use \u201cForgot password\u201d on the sign-in page.") }]
           : []),
-        { id: "password", label: t("Kata sandi baru", "New password"), hint: t("Minimal 8 karakter.", "At least 8 characters.") },
+        { id: "password", label: t("Kata sandi baru", "New password"), hint: t("Minimal 8 karakter, dengan 1 huruf besar dan 1 angka.", "At least 8 characters, with 1 capital letter and 1 number.") },
         { id: "again", label: t("Ulangi kata sandi baru", "Repeat the new password"), hint: null },
       ].map((f) => (
         <div key={f.id} className="space-y-1.5">

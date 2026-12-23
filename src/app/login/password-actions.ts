@@ -44,6 +44,14 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   const again = String(formData.get("again") ?? "");
   const { t } = await getT();
   if (password.length < 8) return { error: t("Kata sandi minimal 8 karakter.", "Use at least 8 characters.") };
+  if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return {
+      error: t(
+        "Kata sandi harus punya minimal 1 huruf besar dan 1 angka.",
+        "The password needs at least 1 capital letter and 1 number.",
+      ),
+    };
+  }
   if (password !== again) return { error: t("Kedua kata sandi tidak sama.", "The two passwords don't match.") };
 
   const supabase = await createClient();
