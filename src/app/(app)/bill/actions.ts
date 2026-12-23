@@ -18,14 +18,13 @@ const TYPES: Record<string, string> = {
   "application/pdf": "pdf",
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const CATEGORIES = [
-  "listrik_gedung",
-  "internet",
-  "air_pam",
-  "gaji_penjaga",
-  "layanan_online",
-  "lainnya",
-] as const;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// The category picked in the form (an expense_categories id), or null for
+// "Lainnya". The database checks it exists and keeps the old enum in step.
+function readCategory(formData: FormData): string | null {
+  const v = String(formData.get("category_id") ?? "");
+  return UUID_RE.test(v) ? v : null;
+}
 
 // Every 1–12 months, and one month the bill falls due (1–12, or null until
 // the owner sets it). A bill that isn't monthly is only created in its months.
@@ -252,8 +251,10 @@ export async function addBill(
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
   }).format(new Date());
+  const categoryId = readCategory(formData);
   const { error } = await supabase.from("expenses").insert({
     category: "lainnya",
+    ...(categoryId ? { category_id: categoryId } : {}),
     description,
     period_month: month,
     amount,
@@ -436,11 +437,7 @@ export async function addRecurring(
       error: t("Isi nama tagihan.", "Enter the bill name."),
       field: "rec-new-name",
     };
-  const category = String(
-    formData.get("category") ?? "lainnya",
-  ) as (typeof CATEGORIES)[number];
-  if (!CATEGORIES.includes(category))
-    return { error: t("Pilih jenis tagihan.", "Choose the bill type.") };
+  const categoryId = readCategory(formData);
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
   const amount = rawAmount ? parseRupiah(rawAmount) : null;
   if (rawAmount && (!amount || amount <= 0))
@@ -469,7 +466,8 @@ export async function addRecurring(
       String(formData.get("account_name") ?? "")
         .trim()
         .slice(0, 80) || null,
-    category,
+    category: "lainnya",
+    ...(categoryId ? { category_id: categoryId } : {}),
     default_amount: amount,
     due_day: day,
     interval_months: cycle.interval,

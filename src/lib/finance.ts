@@ -44,6 +44,18 @@ export function shade(hue: string, share: number) {
 // Rooms filled use their own hue (violet), so they never read as money.
 export const OCCUPANCY = "var(--color-chart-3)";
 
+// The seeded names of the built-in categories (0048), to spot a rename.
+const DEFAULT_CAT: Record<string, string> = {
+  listrik_gedung: "Listrik gedung",
+  air_pam: "Air PAM",
+  internet: "Internet",
+  gaji_penjaga: "Gaji penjaga",
+  layanan_online: "Layanan online",
+  komisi: "Komisi agen",
+  perawatan: "Perawatan gedung",
+  lainnya: "Lainnya",
+};
+
 const BILL_LABEL: Record<string, string> = {
   listrik_gedung: "Listrik gedung",
   internet: "Internet",
@@ -125,7 +137,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       .not("deposit_returned_on", "is", null)
       .gte("deposit_returned_on", from)
       .lte("deposit_returned_on", to),
-    supabase.from("expenses").select("description, category, amount, paid_on, recurring:recurring_bills(name_en)").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
+    supabase.from("expenses").select("description, category, amount, paid_on, recurring:recurring_bills(name_en), cat:expense_categories(name, builtin)").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
     supabase
       .from("facility_events")
       .select("event_date, event_type, cost, notes, item:facility_items!inner(location_note, type:facility_types!inner(name, name_en), room:rooms(code))")
@@ -174,7 +186,13 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
     lines.push({
       date: b.paid_on!,
       side: "out",
-      category: w(BILL_LABEL[b.category] ?? "Bill"),
+      // The owner's own category name; built-ins keep their usual label
+      // until renamed.
+      category: (() => {
+        const c = b.cat as unknown as { name: string; builtin: string | null } | null;
+        if (c && (!c.builtin || c.name !== DEFAULT_CAT[c.builtin])) return c.name;
+        return w(BILL_LABEL[b.category] ?? "Bill");
+      })(),
       description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
       room: null,
       amount: Number(b.amount ?? 0),

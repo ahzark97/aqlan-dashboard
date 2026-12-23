@@ -18,6 +18,8 @@ import { KosCard } from "../setup/kos-card";
 import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
+import { CategoriesForm } from "./categories-form";
+import { AUTO_CATEGORIES, listCategories } from "@/lib/expense-categories";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
@@ -60,6 +62,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   const canEdit = user.profile?.role === "owner";
   const docRules = canEdit ? await loadDocRules(supabase) : null;
   const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
+  const categories = canEdit && tab === "harga" ? await listCategories(supabase) : [];
   const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
   const { data: fee } = canEdit
     ? await supabase.from("property_settings").select("late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days").maybeSingle()
@@ -133,6 +136,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
       {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
+      {tab === "harga" && canEdit && (
+        <CategoriesForm
+          key={categories.map((c) => `${c.id}${c.name}${c.hidden}`).join("|")}
+          categories={categories.map((c) => ({ id: c.id, name: c.name, builtin: Boolean(c.builtin), auto: Boolean(c.builtin && AUTO_CATEGORIES.has(c.builtin)), hidden: c.hidden }))}
+        />
+      )}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
         show={SHOW[tab]}

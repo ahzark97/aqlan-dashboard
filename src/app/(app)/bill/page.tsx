@@ -20,6 +20,7 @@ import {
   type RecurringItem,
 } from "./bill-forms";
 import { everyLabel } from "@/lib/bill-cycle";
+import { listCategories, pickable } from "@/lib/expense-categories";
 import { BillHero } from "./bill-hero";
 
 export const generateMetadata = () => titled("Bill", "Building costs");
@@ -54,7 +55,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Create this month's rows for the standing bills (idempotent).
   if (month === thisMonth) await supabase.rpc("generate_monthly_bills");
 
-  const [{ data: rows, error }, { data: recurring }, user] = await Promise.all([
+  const [{ data: rows, error }, { data: recurring }, user, categories] = await Promise.all([
     supabase
       .from("expenses")
       .select(
@@ -71,6 +72,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       .order("frequency")
       .order("name"),
     getCurrentUser(),
+    listCategories(supabase),
   ]);
   const isOwner = user.profile?.role === "owner";
   const header = (
@@ -374,8 +376,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       )}
 
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <AddBill month={month} today={today} />
-        {isOwner && <AddRecurring />}
+        <AddBill month={month} today={today} categories={pickable(categories, lang)} />
+        {isOwner && <AddRecurring categories={pickable(categories, lang)} />}
       </div>
     </div>
   );

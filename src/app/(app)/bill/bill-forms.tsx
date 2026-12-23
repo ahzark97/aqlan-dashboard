@@ -210,7 +210,23 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
   );
 }
 
-export function AddBill({ month, today }: { month: string; today: string }) {
+export type CategoryOption = { id: string; label: string; builtin: string | null };
+
+// Category picker shared by the two add forms.
+function CategorySelect({ id, options, defaultBuiltin }: { id: string; options: CategoryOption[]; defaultBuiltin: string }) {
+  const t = useT();
+  return (
+    <Field label={t("Jenis", "Type")} htmlFor={id}>
+      <select id={id} name="category_id" defaultValue={options.find((o) => o.builtin === defaultBuiltin)?.id ?? options[0]?.id} className={inputClass}>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>{o.label}</option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+export function AddBill({ month, today, categories }: { month: string; today: string; categories: CategoryOption[] }) {
   const [state, action, pending] = useActionState(addBill.bind(null, month), initial);
   const ui = useOpen(state);
   const t = useT();
@@ -243,6 +259,7 @@ export function AddBill({ month, today }: { month: string; today: string }) {
         <Field label={t("Tanggal (jatuh tempo atau bayar)", "Date (due or paid)")} htmlFor="new-due" error={errorFor(state, "new-due")}>
           <DateInput id="new-due" name="due_date" defaultValue={today} />
         </Field>
+        <CategorySelect id="new-category" options={categories} defaultBuiltin="lainnya" />
       </div>
       <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
         <input type="checkbox" name="paid_now" className="h-5 w-5 accent-emerald-700" />
@@ -412,7 +429,7 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
   );
 }
 
-export function AddRecurring() {
+export function AddRecurring({ categories }: { categories: CategoryOption[] }) {
   const [state, action, pending] = useActionState(addRecurring, initial);
   const ui = useOpen(state);
   const t = useT();
@@ -439,16 +456,7 @@ export function AddRecurring() {
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor="rec-new-accname">
           <input id="rec-new-accname" name="account_name" maxLength={80} className={inputClass} />
         </Field>
-        <Field label={t("Jenis", "Type")} htmlFor="rec-new-category">
-          <select id="rec-new-category" name="category" defaultValue="lainnya" className={inputClass}>
-            <option value="listrik_gedung">{t("Listrik", "Electricity")}</option>
-            <option value="internet">Internet</option>
-            <option value="air_pam">{t("Air", "Water")}</option>
-            <option value="gaji_penjaga">{t("Gaji", "Pay")}</option>
-            <option value="layanan_online">{t("Layanan online (domain, aplikasi)", "Online service (domain, apps)")}</option>
-            <option value="lainnya">{t("Lainnya", "Other")}</option>
-          </select>
-        </Field>
+        <CategorySelect id="rec-new-category" options={categories} defaultBuiltin="lainnya" />
         <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
         <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
