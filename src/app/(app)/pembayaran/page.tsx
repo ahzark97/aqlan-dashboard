@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
+import { GatewayReviews } from "@/components/gateway-reviews";
 import { InvoiceRowItem } from "@/components/invoice-row";
+import { withPayUrl } from "@/lib/gateway";
 import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
@@ -81,7 +83,7 @@ async function OpenInvoices() {
     extra: payouts.map(payoutLine),
     templates,
   };
-  const rows = (data ?? []).map(toInvoice);
+  const rows = (data ?? []).map((r) => withPayUrl(toInvoice(r)));
   const late = rows.filter((r) => r.status_label === "Terlambat");
   const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
   const sum = (list: InvoiceRow[]) => list.reduce((s, r) => s + r.remaining, 0);
@@ -124,6 +126,8 @@ async function OpenInvoices() {
           </Link>
         </p>
       )}
+
+      <GatewayReviews />
 
       <TenantStatuses openRows={rows} />
 

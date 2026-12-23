@@ -54,7 +54,7 @@ for (const [who, id] of [["pengunjung tanpa login", null], ["akun tanpa peran", 
 test("staf tidak melihat uang maupun dokumen KTP, pemilik melihatnya", () =>
   as(db, OWNER, async (t) => {
     await fill(t);
-    const secret = ["public.invoices", "public.payments", "public.expenses", "public.rent_discounts", "public.tenant_documents", "public.invoice_overview", "public.monthly_finance", "storage.objects"];
+    const secret = ["public.invoices", "public.payments", "public.gateway_orders", "public.expenses", "public.rent_discounts", "public.tenant_documents", "public.invoice_overview", "public.monthly_finance", "storage.objects"];
     await t.be(STAFF);
     const leaks = [];
     for (const s of secret) if ((await seen(t, s)) > 0) leaks.push(s);

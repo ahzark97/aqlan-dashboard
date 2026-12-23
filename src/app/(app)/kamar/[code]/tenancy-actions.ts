@@ -1,5 +1,6 @@
 "use server";
 
+import { withPayUrl } from "@/lib/gateway";
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
@@ -154,7 +155,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   ]);
   let wa: string | undefined;
   if (bill) {
-    const inv = toInvoice(bill);
+    const inv = withPayUrl(toInvoice(bill));
     const first = inv.tenant_name.split(" ")[0];
     const text = fillTemplate(bodyOf("tamu", s.templates), {
       nama: first,
@@ -164,7 +165,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
       kos: s.kos || "kos",
       jumlah: rupiah(inv.amount),
       per_malam: rupiah(Math.round(inv.amount / nights)),
-      bayar: payAsk(s).trim(),
+      bayar: payAsk(s, inv.pay_url).trim(),
     });
     wa = waLink(text, inv.whatsapp);
   }

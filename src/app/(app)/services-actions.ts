@@ -1,5 +1,6 @@
 "use server";
 
+import { withPayUrl } from "@/lib/gateway";
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
@@ -171,7 +172,7 @@ export async function recordTenantService(code: string, tenancyId: string, _prev
   ]);
   let wa: string | undefined;
   if (bill) {
-    const inv = toInvoice(bill);
+    const inv = withPayUrl(toInvoice(bill));
     const first = inv.tenant_name.split(" ")[0];
     wa = waLink(
       fillTemplate(bodyOf("layanan", s.templates), {
@@ -181,7 +182,7 @@ export async function recordTenantService(code: string, tenancyId: string, _prev
         layanan: inv.description ?? "",
         tanggal: formatDate(date),
         jumlah: rupiah(inv.amount),
-        bayar: payAsk(s).trim(),
+        bayar: payAsk(s, inv.pay_url).trim(),
       }),
       inv.whatsapp,
     );

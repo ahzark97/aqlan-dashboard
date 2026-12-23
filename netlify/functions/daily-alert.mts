@@ -18,6 +18,11 @@ export default async (req: Request, context: Context) => {
   });
   // The route answers with counts only (no names), so this is safe to log.
   console.log("daily-alert:", res.status, await res.text());
+  // Also catch online payments whose message from Midtrans got lost.
+  const sync = await fetch(new URL("/api/midtrans/sync", base), {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  console.log("midtrans-sync:", sync.status, await sync.text());
 };
 
 export const config: Config = {

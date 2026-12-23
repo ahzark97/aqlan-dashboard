@@ -1,6 +1,15 @@
 # Automatic payments: plan (draft v1, 2026-12-23)
 
-Status: **plan only. Nothing is built and no database change has been made.**
+Status: **steps B–D are built and tested against a stand-in Midtrans on this computer. Not applied to the live database, not tried in the real sandbox, not deployed.**
+
+Different from the plan below:
+- No `payment_links` table. The link is the bill's id plus a signature made with `GATEWAY_SECRET`, so nothing extra is stored. Changing that secret makes every old link stop working.
+- The payment function is `gateway_settle`; "Perlu dicek" is `gateway_orders.review_reason`.
+- Sandbox payments never change a real bill.
+- QRIS is offered up to Rp600.000.
+- **Not built yet:** Midtrans fees in the report, and automatic payments in the daily email.
+
+Tests: `npm test` (rules) and, after a build that points at the stand-in, `npm run test:bayar` (whole flow; see tests/flow.mjs).
 Goal: a tenant taps a link, pays, and the bill turns "Lunas" by itself. No checking transfers, no marking paid by hand.
 
 ## 0. Bad news first
