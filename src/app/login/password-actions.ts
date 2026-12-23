@@ -30,6 +30,18 @@ export async function requestReset(_prev: ResetRequestState, formData: FormData)
     };
   }
   if (error) console.error("resetPasswordForEmail", error.status, error.message);
+  // A server/email failure (not "no such account") is safe to show: it says
+  // nothing about whether the email has an account, and avoids a false "sent".
+  if (error && (error.status ?? 0) >= 500) {
+    return {
+      error: t(
+        "Email belum bisa dikirim karena ada gangguan. Coba lagi beberapa menit lagi, atau hubungi pemilik kos.",
+        "The email couldn't be sent because of a problem on our side. Try again in a few minutes, or contact the kos owner.",
+      ),
+      sent: false,
+      email,
+    };
+  }
   return { error: null, sent: true, email };
 }
 
