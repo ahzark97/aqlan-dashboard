@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { SITE_URL } from "@/lib/site-url";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
@@ -25,9 +26,18 @@ export const generateMetadata = async () => ({
 
 export default function LandingPage() {
   return (
-    <Suspense fallback={<main className="flex-1 bg-chrome" />}>
-      <Landing />
-    </Suspense>
+    <>
+      <Suspense fallback={<main className="flex-1 bg-chrome" />}>
+        <Landing />
+      </Suspense>
+      {/* Cloudflare Web Analytics: visitor counts for this public page only,
+          no cookies. Never added to the app pages behind the login. */}
+      <Script
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "9f774d09ba8a48ab9302364de4e33b75"}'
+        strategy="afterInteractive"
+      />
+    </>
   );
 }
 
