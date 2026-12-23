@@ -100,7 +100,7 @@ async function Landing() {
                 </a>
               </div>
               <p className="mt-4 text-sm text-chrome-ink/70">
-                {t("Daftar sendiri, lalu ikuti panduan setup langkah demi langkah. Tanpa kartu kredit.", "Sign up yourself, then follow a step-by-step setup guide. No credit card.")}
+                {t("Setelah pendaftaran dibuka, Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "Once sign-up opens, you set it up yourself in My Kos, step by step. No credit card.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">

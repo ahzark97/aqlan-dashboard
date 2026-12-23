@@ -56,7 +56,7 @@ export function Features({ t }: { t: T }) {
     ]],
     ["lock", t("Aman, dan staf bisa bantu", "Safe, and staff can help"), t("Dokumen penghuni terkunci, uang hanya dilihat pemilik.", "Tenant papers locked away, money seen by owners only."), [
       t("KTP di penyimpanan privat", "ID cards in private storage"),
-      t("Foto KTP dihapus otomatis setelah keluar", "ID photos deleted after move-out"),
+      t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out"),
       t("Akun staf tanpa angka keuangan", "Staff accounts without the money"),
     ]],
   ];
@@ -162,9 +162,27 @@ const trialNames = trialPlans.map((p) => p.name);
 
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
-    [t("Daftar", "Sign up"), t(`Buat akun dengan email. Mulai Free, atau coba ${trialNames.join(" atau ")} ${trialDays} hari.`, `Create an account with your email. Start on Free, or try ${trialNames.join(" or ")} for ${trialDays} days.`)],
-    [t("Bangun kos Anda", "Build your kos"), t("Tambah lantai dan kamar, pakai kode kamar Anda sendiri, lalu isi harga dan rekening. Panduan menuntun tiap langkah.", "Add floors and rooms with your own room codes, then prices and bank account. The guide walks you through it.")],
-    [t("Mulai catat", "Start recording"), t("Tambah penghuni, kirim pengingat WhatsApp, tandai lunas.", "Add tenants, send WhatsApp reminders, mark bills paid.")],
+    [
+      t("Atur kos Anda", "Set up your kos"),
+      t(
+        "Di menu Kos Saya: isi nama kos, tambah lantai dan kamar, lalu harga sewa dan rekening bank. Kode kamar boleh pakai nama Anda sendiri.",
+        "In My Kos: name your kos, add floors and rooms, then rent prices and your bank account. Room codes can be your own names.",
+      ),
+    ],
+    [
+      t("Masukkan penghuni", "Add your tenants"),
+      t(
+        "Ketuk kamar kosong, isi data dan foto KTP, tanggal masuk, dan deposit. Penghuni yang sudah lama tinggal juga bisa, lengkap dengan bulan yang sudah dibayar.",
+        "Tap an empty room, add their details, KTP photo, move-in date and deposit. Tenants who already live there can be added too, with the months they've paid.",
+      ),
+    ],
+    [
+      t("Tagih tiap bulan", "Bill every month"),
+      t(
+        "Tagihan sewa muncul sendiri sesuai tanggal masuk tiap penghuni. Kirim pengingat lewat WhatsApp, lalu tandai lunas saat uang masuk.",
+        "Rent bills appear on each tenant's own due date. Send a WhatsApp reminder, then mark it paid when the money arrives.",
+      ),
+    ],
   ];
   return (
     <section className="relative overflow-hidden bg-chrome px-4 py-20 text-cream sm:px-6">
@@ -173,7 +191,7 @@ export function Steps({ t }: { t: T }) {
       <div className="relative mx-auto max-w-6xl">
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}</h2>
         <p className="mt-3 max-w-2xl text-chrome-ink/85">
-          {t("Tanpa konsultasi, tanpa menunggu dibantu.", "No consultation, no waiting for help.")}
+          {t("Anda atur sendiri, tanpa menunggu dibantu. Semua bisa diubah lagi nanti.", "You do it yourself, no waiting for help. Everything can be changed later.")}
         </p>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
@@ -181,7 +199,7 @@ export function Steps({ t }: { t: T }) {
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-extrabold text-on-gold">{i + 1}</span>
               <h3 className="mt-4 text-lg font-bold text-stone-900">{title}</h3>
               <p className="mt-2 text-stone-600">{body}</p>
-              {i === 1 && <BuildingSample t={t} />}
+              {i === 0 && <BuildingSample t={t} />}
             </li>
           ))}
         </ol>
@@ -213,7 +231,7 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
   );
 }
 
-// A tiny building under step 2, like the setup guide's rooms step (made-up kos).
+// A tiny building under step 1, like the setup guide's rooms step (made-up kos).
 function BuildingSample({ t }: { t: T }) {
   const floors: [number, [string, boolean][]][] = [
     [2, [["2-1", false], ["2-2", false], ["VIP-A", true]]],

@@ -10,8 +10,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah data penghuni aman, dan siapa yang bisa melihat foto KTP?", "Is my tenants' data safe, and who can see the KTP photos?"),
       t(
-        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Data kos Anda tidak tercampur dengan kos lain.",
-        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. Your kos's data is never mixed with another kos.",
+        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Foto KTP penghuni yang sudah keluar dihapus setelah 3 bulan. Data kos Anda tidak tercampur dengan kos lain.",
+        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. ID photos of tenants who moved out are deleted after 3 months. Your kos's data is never mixed with another kos.",
       ),
     ],
     [
@@ -59,8 +59,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
       t(
-        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di panduan setup. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
-        "Yes. Pick your kos type (women, men, mixed or couples) in the setup guide. A couple's room records both people, and Kozin asks for the documents you choose before move-in, by default both KTPs plus a marriage book or family card. A kos that doesn't take couples doesn't show that option.",
+        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di menu Kos Saya. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
+        "Yes. Pick your kos type (women, men, mixed or couples) in My Kos. A couple's room records both people, and Kozin asks for the documents you choose before move-in, by default both KTPs plus a marriage book or family card. A kos that doesn't take couples doesn't show that option.",
       ),
     ],
     [
