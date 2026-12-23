@@ -79,9 +79,31 @@ function sections(t: T): LegalSection[] {
         [
           t("memberi tahu penghuni bahwa datanya disimpan di Kozin dan meminta persetujuan sebelum mengunggah KTP, KK, atau buku nikah;", "tell tenants their data is stored in Kozin and get consent before uploading a KTP, family card or marriage book;"),
           t("hanya meminta data yang memang diperlukan;", "only ask for data you actually need;"),
+          t("meminta persetujuan orang tua atau wali kalau penghuni masih anak menurut hukum;", "get a parent's or guardian's consent if a tenant is legally a child;"),
           t("tidak memakai data itu untuk hal lain, dan memenuhi permintaan penghuni atas datanya.", "don't use it for anything else, and answer tenants' requests about their data."),
         ],
         t("Kozin memproses data itu hanya untuk menjalankan layanan, seperti dijelaskan di Kebijakan privasi.", "Kozin processes that data only to run the service, as the Privacy policy explains."),
+      ],
+    },
+    // PP 33/2026 article 14 lists what this agreement must cover. Each line
+    // has to stay true for the app.
+    {
+      title: t("Perjanjian pemrosesan data", "Data processing agreement"),
+      body: [
+        t(
+          "Bagian ini adalah perjanjian antara Anda sebagai pengendali dan Kozin sebagai prosesor data penghuni, sesuai UU PDP dan PP No. 33 Tahun 2026.",
+          "This section is the agreement between you as controller and Kozin as processor of your tenants' data, under the PDP Law and Government Regulation 33 of 2026.",
+        ),
+        [
+          t("Cakupan dan tujuan: menyimpan, menampilkan, menghitung, mencadangkan, dan menghapus data untuk pengelolaan kos Anda, secara elektronik.", "Scope and purpose: storing, showing, calculating, backing up and deleting data electronically so you can manage your kos."),
+          t("Data dan orangnya: data penghuni, kontak darurat, dan penjaga, sesuai daftar di Kebijakan privasi.", "Data and people: tenants, emergency contacts and caretakers, as listed in the Privacy policy."),
+          t("Jangka waktu: selama akun kos aktif. Setelah Anda berhenti, data dihapus atau disalin untuk Anda atas permintaan Anda.", "Period: while the kos account is active. After you stop, we delete the data or give you a copy, at your request."),
+          t("Perintah: Kozin hanya memproses data sesuai pemakaian Anda di aplikasi dan permintaan tertulis Anda, dan menjaga kerahasiaannya.", "Instructions: Kozin only processes data as you use the app and as you ask in writing, and keeps it confidential."),
+          t("Prosesor lain: Anda menyetujui penyedia yang tercantum di Kebijakan privasi. Penyedia baru yang menangani data penghuni kami kabarkan lewat email minimal 14 hari sebelumnya. Kalau tidak setuju, Anda bisa berhenti sebelum tanggal itu.", "Other processors: you agree to the providers named in the Privacy policy. We email you at least 14 days before a new provider handles tenant data. If you don't agree, you can stop before then."),
+          t("Kebocoran: kami melaporkannya kepada Anda pada kesempatan pertama, dengan data yang terungkap, waktu dan caranya, serta penanganannya, supaya Anda bisa memberi tahu penghuni dan lembaga berwenang dalam 3 × 24 jam.", "Breaches: we report them to you at the first opportunity, with what was exposed, when and how, and what is being done, so you can tell tenants and the authority within 3 × 24 hours."),
+          t("Pengawasan: Anda bisa meminta penjelasan tertulis tentang cara kami melindungi dan memproses data Anda.", "Oversight: you can ask for a written explanation of how we protect and process your data."),
+          t(`Narahubung kami: ${who}, ${SITE.email}. Narahubung Anda: pemilik akun kos. Sengketa diselesaikan seperti di bagian Hukum dan penyelesaian masalah.`, `Our contact: ${who}, ${SITE.email}. Yours: the owner of the kos account. Disputes are settled as described under Law and disputes.`),
+        ],
       ],
     },
     {
@@ -120,12 +142,17 @@ function sections(t: T): LegalSection[] {
       ],
     },
     {
-      title: t("Bantuan", "Support"),
+      title: t("Bantuan dan pengaduan", "Support and complaints"),
       body: [
         t(
           `Kami membantu lewat email ${SITE.email} dan WhatsApp ${SITE.whatsappText}. Kami tidak akan pernah meminta kata sandi Anda.`,
           `We help by email at ${SITE.email} and on WhatsApp at ${SITE.whatsappText}. We will never ask for your password.`,
         ),
+        [
+          t("Cara mengadu: tulis apa yang terjadi, kapan, dan nomor pembayaran kalau ada. Pengaduan ditangani langsung oleh pengelola Kozin.", "To complain: write what happened, when, and the payment number if there is one. Kozin's operator handles complaints personally."),
+          t(`Kami menjawab dalam ${SITE.complaint.replyDays} hari kerja dan memberi solusi atau keputusan dalam ${SITE.complaint.solveDays} hari kerja.`, `We answer within ${SITE.complaint.replyDays} working days and give a solution or decision within ${SITE.complaint.solveDays} working days.`),
+          t(`Kalau belum puas, Anda bisa menghubungi Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga, Kementerian Perdagangan RI: WhatsApp ${SITE.consumerDesk.whatsappText}, ${SITE.consumerDesk.email}.`, `If you're still not satisfied, contact the Directorate General of Consumer Protection and Trade Compliance at the Ministry of Trade: WhatsApp ${SITE.consumerDesk.whatsappText}, ${SITE.consumerDesk.email}.`),
+        ],
       ],
     },
     {

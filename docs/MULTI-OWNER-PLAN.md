@@ -24,7 +24,9 @@ Status (2026-12-24): **built and tested on this computer; not on the live databa
 7. Netlify: `SIGNUP_OPEN=1`, then redeploy. This also changes the buttons on the landing page.
 8. Sign up once with a second email of your own and check that you see an empty kos.
 
-Before step 7: a lawyer's check of the terms and privacy policy, and a way to pay (Midtrans).
+Before step 7: the open points in LEGAL-REVIEW.md and a way to pay (Midtrans).
+
+Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Each kos owner then connects their own payment account, so rent goes straight to them and bills mark themselves paid. Rent never passes through Kozin.
 
 ---
 

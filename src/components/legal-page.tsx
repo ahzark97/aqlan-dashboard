@@ -97,12 +97,29 @@ export function BusinessContact({ t }: { t: T }) {
         {SITE.legal.name || SITE.founder}.
       </p>
       {SITE.legal.address && <p className="mt-1">{SITE.legal.address}</p>}
+      {(SITE.legal.nib || SITE.legal.pse) && (
+        <p className="mt-1">{[SITE.legal.nib && `NIB ${SITE.legal.nib}`, SITE.legal.pse && `PSE ${SITE.legal.pse}`].filter(Boolean).join(", ")}</p>
+      )}
       <p className="flex flex-wrap gap-x-5">
         <a href={`mailto:${SITE.email}`} className={link}>
           {SITE.email}
         </a>
         <a href={waLink(t("Halo, saya mau tanya soal Kozin.", "Hi, I have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className={link}>
           WhatsApp {SITE.whatsappText}
+        </a>
+      </p>
+      <p className="mt-3">
+        {t(
+          "Pengaduan konsumen: Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga, Kementerian Perdagangan RI",
+          "Consumer complaints: Directorate General of Consumer Protection and Trade Compliance, Indonesian Ministry of Trade",
+        )}
+      </p>
+      <p className="flex flex-wrap gap-x-5">
+        <a href={`https://wa.me/${SITE.consumerDesk.whatsapp}`} target="_blank" rel="noopener noreferrer" className={link}>
+          WhatsApp {SITE.consumerDesk.whatsappText}
+        </a>
+        <a href={`mailto:${SITE.consumerDesk.email}`} className={link + " break-all"}>
+          {SITE.consumerDesk.email}
         </a>
       </p>
     </address>

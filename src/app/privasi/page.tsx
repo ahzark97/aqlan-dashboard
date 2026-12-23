@@ -27,8 +27,8 @@ async function Body() {
       t={t}
       title={t("Kebijakan privasi", "Privacy policy")}
       intro={t(
-        "Kozin menyimpan data pemilik kos dan penghuninya, termasuk foto KTP. Halaman ini menjelaskan data apa yang disimpan, untuk apa, siapa yang bisa melihatnya, dan kapan dihapus. Acuannya UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).",
-        "Kozin stores data about kos owners and their tenants, including KTP photos. This page explains what is stored, why, who can see it and when it is deleted. It follows Indonesia's Personal Data Protection Law, No. 27 of 2022 (PDP Law).",
+        "Kozin menyimpan data pemilik kos dan penghuninya, termasuk foto KTP. Halaman ini menjelaskan data apa yang disimpan, untuk apa, siapa yang bisa melihatnya, dan kapan dihapus. Acuannya UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) dan peraturan pelaksananya, PP No. 33 Tahun 2026.",
+        "Kozin stores data about kos owners and their tenants, including KTP photos. This page explains what is stored, why, who can see it and when it is deleted. It follows Indonesia's Personal Data Protection Law, No. 27 of 2022 (PDP Law), and its implementing Government Regulation 33 of 2026.",
       )}
       sections={sections(t)}
     />
@@ -119,6 +119,7 @@ function sections(t: T): LegalSection[] {
           t("Foto KTP, KK, dan buku nikah: dijadwalkan terhapus 3 bulan setelah penghuni keluar. Penghapusan berjalan saat pemilik kos membuka Dashboard sesudah tanggal itu.", "KTP, family card and marriage book photos: scheduled for deletion 3 months after the tenant moves out. Deletion runs when the kos owner next opens the Dashboard after that date."),
           t("Data sewa dan pembayaran: selama akun kos aktif, untuk pembukuan.", "Tenancy and payment records: while the kos account is active, for bookkeeping."),
           t("Cadangan terenkripsi: bisa masih memuat data yang sudah dihapus dari aplikasi, sampai cadangan itu ikut dihapus.", "Encrypted backups: may still hold data already deleted from the app, until the backup itself is deleted."),
+          t("Akun pemilik kos dan staf: selama akun aktif, lalu sampai Anda minta dihapus. Catatan pembayaran langganan bisa disimpan lebih lama untuk pembukuan dan pajak.", "Owner and staff accounts: while the account is active, then until you ask us to delete them. Subscription payment records may be kept longer for bookkeeping and tax."),
           t("Daftar tunggu: sampai Anda minta dihapus.", "Waitlist: until you ask us to delete it."),
         ],
       ],
@@ -166,7 +167,7 @@ function sections(t: T): LegalSection[] {
     },
     {
       title: t("Perubahan", "Changes"),
-      body: [t("Kalau kebijakan ini berubah, tanggal versi di atas ikut berubah. Perubahan penting kami kabarkan lewat email kepada pemilik kos.", "If this policy changes, the version date above changes too. We email kos owners about important changes.")],
+      body: [t("Kalau kebijakan ini berubah, tanggal versi di atas ikut berubah. Perubahan penting kami kabarkan lewat email kepada pemilik kos sebelum berlaku.", "If this policy changes, the version date above changes too. We email kos owners about important changes before they apply.")],
     },
   ];
 }

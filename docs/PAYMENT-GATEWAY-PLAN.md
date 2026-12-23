@@ -2,7 +2,7 @@
 
 Midtrans is for **kos owners paying Kozin** for Basic, Pro or Juragan. Tenants keep paying rent straight to their kos owner. (v1 of this document planned tenant payments; the owner corrected that on 2026-12-23. That version is in commit 668f214.)
 
-Status: **built and tested against a stand-in Midtrans on this computer. Migration 0057 and the server password are on the live database since 2026-12-24. Not tried in the real sandbox, not deployed.**
+Status: **built and tested against a stand-in Midtrans on this computer. Migration 0057 and the server password are on the live database since 2026-12-24. The three sandbox keys work (2026-12-24): a real sandbox QRIS payment was started, paid, checked and its signature verified. Not yet tried through the Langganan page itself, not deployed.**
 
 ## 0. Bad news first
 
@@ -72,9 +72,9 @@ Database: `supabase/migrations/0057_subscriptions.sql` (`subscriptions`, `subscr
 
 | Step | Who |
 |---|---|
-| Free Midtrans account; put the three **Sandbox** keys in `.env.local` (below) | You |
+| Free Midtrans account and the three **Sandbox** keys in `.env.local` (below) | Done 2026-12-24 |
 | Try a sandbox payment from the Langganan page | You and Claude |
-| Decide the refund rules, lawyer check, then `final: true` (legal name and address are in since 2026-12-24) | You |
+| NIB, PSE registration and a lawyer check, then `final: true`; see LEGAL-REVIEW.md (refund rules approved 2026-12-24) | You |
 | Register Kozin at Midtrans | You |
 | Renewal reminders (sign-up, limits, trial and read-only are built; see MULTI-OWNER-PLAN.md) | Claude, when you say so |
 | Deploy; set the notification address to `https://kozin.id/api/midtrans/notification` | You |
