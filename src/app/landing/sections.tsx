@@ -4,6 +4,7 @@ import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { AuthBackdrop } from "@/components/auth-backdrop";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
+import { BadgePercent, CalendarDays, Hash, HeartHandshake, PiggyBank, ShieldCheck } from "lucide-react";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -233,8 +234,36 @@ export function Pricing({ t, lang }: { t: T; lang: Lang }) {
           )}
         </p>
         <PlanCards />
+        <EveryPlan t={t} />
       </div>
     </section>
+  );
+}
+
+// What makes Kozin different, in every plan, so the cards can stay short.
+function EveryPlan({ t }: { t: T }) {
+  const items: [ReactNode, string][] = [
+    [<CalendarDays key="d" />, t("Jatuh tempo per penghuni, bisa digeser", "A due date per tenant, movable")],
+    [<BadgePercent key="p" />, t("Bayar 3, 6, 12 bulan dengan potongan", "Pay 3, 6 or 12 months with a discount")],
+    [<PiggyBank key="k" />, t("Deposit terpisah, potongan wajib ada alasan", "Deposits kept apart, deductions explained")],
+    [<ShieldCheck key="s" />, t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out")],
+    [<HeartHandshake key="c" />, t("Dokumen pasutri dicek sebelum masuk", "Couples' papers checked before move-in")],
+    [<Hash key="h" />, t("Kode dan harga kamar Anda sendiri", "Your own room codes and room prices")],
+  ];
+  return (
+    <div className="mt-8 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 sm:p-7">
+      <h3 className="font-display text-lg font-extrabold">{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
+      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(([icon, label]) => (
+          <li key={label} className="flex items-center gap-3 text-[0.95rem] leading-snug text-stone-800">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-stone-200 [&>svg]:h-5 [&>svg]:w-5">
+              {icon}
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
