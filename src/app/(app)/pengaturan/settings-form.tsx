@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/components/lang-provider";
-import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { rupiahText } from "@/lib/money-client";
@@ -38,6 +39,10 @@ const initialState: SettingsState = { ok: false, error: null };
 // Which sections this tab shows. The others stay in the form (hidden), so
 // saving one tab never blanks the fields of another.
 const ShowCtx = createContext<string[] | null>(null);
+
+// Where the page puts the save bar: last, and sticky above the phone menu.
+export const SAVE_SLOT = "settings-save-slot";
+const noop = () => () => {};
 
 export function SettingsForm({ values, canEdit, extra, show }: { values: SettingsValues; canEdit: boolean; extra?: ReactNode; show?: string[] }) {
   if (!canEdit) return <ReadOnly values={values} />;
@@ -88,8 +93,13 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           ? t("Pengaturan tersimpan.", "Settings saved.")
           : t("Belum ada perubahan.", "No changes yet.");
 
+  // The save bar lives in a slot at the very end of the page (after every
+  // other card), linked back to this form by id.
+  const slot = useSyncExternalStore(noop, () => document.getElementById(SAVE_SLOT), () => null);
+
   return (
     <form
+      id="settings-form"
       ref={form}
       onInput={() => {
         setChanged(true);
@@ -251,8 +261,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
 
       </div>
 
-      {/* Save bar: stays in view while scrolling; above the phone's bottom menu. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
+      {slot && createPortal(
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-stone-200 backdrop-blur sm:px-4">
           <p
             role={state.error && !changed && !pending ? "alert" : "status"}
@@ -278,13 +287,15 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           )}
           <button
             type="submit"
+            form="settings-form"
             disabled={!canSave}
             className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:bg-stone-300 disabled:text-stone-600 disabled:shadow-none"
           >
             {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
           </button>
-        </div>
-      </div>
+        </div>,
+        slot,
+      )}
     </form>
   );
 }

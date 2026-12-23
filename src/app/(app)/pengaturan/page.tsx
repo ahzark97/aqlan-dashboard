@@ -8,7 +8,7 @@ import { getT, titled } from "@/lib/i18n";
 import { getCurrentUser, isOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
-import { SettingsForm } from "./settings-form";
+import { SAVE_SLOT, SettingsForm } from "./settings-form";
 import { TestEmailButton } from "./test-email";
 import { emailSetupMissing } from "@/lib/alerts";
 import { formatDate } from "@/lib/format";
@@ -18,13 +18,11 @@ import { KosCard } from "../setup/kos-card";
 import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
-import { CategoriesForm } from "./categories-form";
 import { PayoutForm } from "./payout-form";
 import { TemplatesForm } from "./templates-form";
 import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
 import { listPayouts } from "@/lib/payout";
-import { AUTO_CATEGORIES, listCategories } from "@/lib/expense-categories";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
@@ -67,7 +65,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   const canEdit = user.profile?.role === "owner";
   const docRules = canEdit ? await loadDocRules(supabase) : null;
   const { data: prepayRows } = canEdit ? await supabase.from("prepay_rules").select("months, kind, value") : { data: null };
-  const categories = canEdit && tab === "harga" ? await listCategories(supabase) : [];
   const payouts = canEdit && tab === "harga" ? await listPayouts(supabase) : [];
   const savedTemplates = canEdit && tab === "email" ? await loadTemplates(supabase) : {};
   const [{ data: feeRows }, { data: feeRoomRows }, { data: roomRows }] = canEdit && tab === "harga"
@@ -156,14 +153,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
-      {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
-      {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
-      {tab === "harga" && canEdit && (
-        <CategoriesForm
-          key={categories.map((c) => `${c.id}${c.name}${c.hidden}`).join("|")}
-          categories={categories.map((c) => ({ id: c.id, name: c.name, builtin: Boolean(c.builtin), auto: Boolean(c.builtin && AUTO_CATEGORIES.has(c.builtin)), hidden: c.hidden }))}
-        />
-      )}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
         show={SHOW[tab]}
@@ -194,12 +183,19 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         }}
       />}
       {tab === "email" && canEdit && <TemplatesForm saved={savedTemplates} />}
-      {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
+      {/* Prices & bills, in the order money happens: rent, fees and bank
+          (above), other ways to pay, then discounts, late fees and monthly fees. */}
       {tab === "harga" && canEdit && (
         <PayoutForm
           payouts={payouts}
           mainLine={data?.bank_name && data?.bank_account_number ? `${data.bank_name} ${data.bank_account_number}${data.bank_account_holder ? ` a.n. ${data.bank_account_holder}` : ""}` : null}
         />
+      )}
+      {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
+      {tab === "harga" && lateFee && <LateFeeForm rule={lateFee} />}
+      {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
+      {SHOW[tab].length > 0 && canEdit && (
+        <div id={SAVE_SLOT} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
       )}
     </div>
   );
