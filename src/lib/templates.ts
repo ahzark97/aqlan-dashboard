@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // WhatsApp wording the owner can change (migration 0052). A message without a
 // saved row uses the built-in wording below. Fill-ins look like {nama}.
-export type TemplateKey = "pengingat" | "tamu" | "layanan" | "peringatan";
+export type TemplateKey = "pengingat" | "tamu" | "layanan" | "peringatan" | "kwitansi" | "teknisi" | "vendor";
 export type Templates = Partial<Record<TemplateKey, string>>;
-export const TEMPLATE_KEYS: TemplateKey[] = ["pengingat", "tamu", "layanan", "peringatan"];
+export const TEMPLATE_KEYS: TemplateKey[] = ["pengingat", "tamu", "layanan", "peringatan", "kwitansi", "teknisi", "vendor"];
 export const TEMPLATE_MAX = 600;
 
 type Fill = { id: string; en: string; sample: string };
@@ -22,6 +22,11 @@ const F = {
   layanan: { id: "nama layanan", en: "service name", sample: "Laundry kiloan, 4 kg" },
   tanggal: { id: "tanggal layanan", en: "service date", sample: "23 Des 2026" },
   telat: { id: "hari telat", en: "days late", sample: "9" },
+  penghuni: { id: "nama lengkap penghuni", en: "tenant's full name", sample: "Rina Sari" },
+  status: { id: "status (lunas / sisa)", en: "status (paid / left to pay)", sample: "LUNAS · Jatuh tempo berikutnya: 5 Feb 2027" },
+  tempat: { id: "kamar atau area AC", en: "rooms or areas with the AC", sample: "kamar 2-3, area bersama" },
+  vendor: { id: "nama tukang / vendor", en: "vendor name", sample: "Pak Budi" },
+  pekerjaan: { id: "nama pekerjaan", en: "the job", sample: "kuras toren" },
 } satisfies Record<string, Fill>;
 export type FillName = keyof typeof F;
 
@@ -49,6 +54,24 @@ export const TEMPLATES: Record<TemplateKey, { title: [string, string]; hint: [st
     hint: ["Di Dashboard, untuk sewa yang sudah lama telat.", "On the Dashboard, for rent that is long overdue."],
     fills: ["nama", "tagihan", "kamar", "kos", "jumlah", "telat"],
     body: "Halo Kak {nama}, {tagihan} kamar {kamar} sebesar {jumlah} sudah telat {telat} hari. Mohon dilunasi paling lambat besok. Jika belum, kamar akan dikosongkan dan deposit dipakai untuk menutup tagihan, sesuai aturan kos. Terima kasih.",
+  },
+  kwitansi: {
+    title: ["Bukti pembayaran", "Payment receipt"],
+    hint: ["Muncul setelah mencatat pembayaran, untuk penghuni atau grup keluarga.", "Shown after you record a payment, for the tenant or the family group."],
+    fills: ["penghuni", "nama", "kamar", "kos", "tagihan", "jumlah", "tanggal", "status"],
+    body: "✅ Pembayaran diterima\nKamar {kamar} · {penghuni}\n{tagihan}\n{jumlah}, tgl {tanggal}\nStatus: {status}",
+  },
+  teknisi: {
+    title: ["Panggil teknisi AC", "Call the AC technician"],
+    hint: ["Tombol WhatsApp ke teknisi saat AC waktunya diservis (Fasilitas).", "The WhatsApp button to the technician when an AC is due for service (Facilities)."],
+    fills: ["kos", "tempat"],
+    body: "Halo, saya dari {kos}. AC di {tempat} sudah waktunya diservis. Kapan bisa datang? Terima kasih 🙏",
+  },
+  vendor: {
+    title: ["Jadwalkan perawatan", "Book building upkeep"],
+    hint: ["Tombol WhatsApp ke vendor perawatan gedung (kuras toren, pest control…).", "The WhatsApp button to an upkeep vendor (tank cleaning, pest control…)."],
+    fills: ["vendor", "pekerjaan", "kos"],
+    body: "Halo {vendor}, kami dari {kos} mau jadwalkan {pekerjaan}. Kapan bisa? Terima kasih 🙏",
   },
 };
 

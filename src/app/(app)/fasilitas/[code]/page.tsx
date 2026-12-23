@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { bodyOf, loadTemplates } from "@/lib/templates";
 import { formatDate, rupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import {
@@ -93,6 +94,7 @@ export default async function RoomFacilitiesPage({
     .select("property_name, ac_service_months, ac_technician_name, ac_technician_phone")
     .maybeSingle();
   const serviceMonths = settings?.ac_service_months ?? 6;
+  const techBody = bodyOf("teknisi", await loadTemplates(supabase));
 
   let query = supabase
     .from("facility_items")
@@ -331,7 +333,7 @@ export default async function RoomFacilitiesPage({
                             ? {
                                 name: settings.ac_technician_name,
                                 link: waLink(
-                                  technicianText(settings.property_name ?? "kos", [shared ? "area bersama" : `kamar ${code}`]),
+                                  technicianText(settings.property_name ?? "kos", [shared ? "area bersama" : `kamar ${code}`], techBody),
                                   settings.ac_technician_phone,
                                 ),
                               }

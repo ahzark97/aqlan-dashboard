@@ -31,7 +31,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
         <div>
           <h2 className="text-base">{t("Biaya bulanan penghuni", "Monthly fees for tenants")}</h2>
           <p className="text-xs text-stone-600">
-            {t("Di luar sewa, mis. air, parkir motor, wifi. Ditagih tiap bulan bersama sewa, sebagai baris sendiri. Air atau listrik per meteran: catat di Layanan.", "On top of rent, e.g. water, parking, wifi. Billed every month with rent, as its own line. Metered water or power: record it under Services.")}
+            {t("Mis. air, parkir motor, wifi. Ditambahkan ke tagihan sewa tiap bulan, tertulis di pesan WhatsApp. Air atau listrik per meteran: catat di Layanan.", "E.g. water, parking, wifi. Added to each month's rent bill and named in the WhatsApp message. Metered water or power: record it under Services.")}
           </p>
         </div>
       </div>
@@ -60,10 +60,15 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
               <button type="button" aria-pressed={!r.allRooms} onClick={() => set(r.key, { allRooms: false })} className={chip(!r.allRooms)}>
                 {t("Pilih kamar", "Choose rooms")}
               </button>
-              <label className="ml-auto flex min-h-11 items-center gap-2 text-sm text-stone-700">
-                <input type="checkbox" name={`active_${r.key}`} checked={r.active} onChange={(e) => set(r.key, { active: e.target.checked })} className="h-5 w-5 accent-emerald-700" />
-                {t("Aktif", "On")}
-              </label>
+              {/* Billed or paused: a paused fee stays saved but isn't added to new rent bills. */}
+              {r.active && <input type="hidden" name={`active_${r.key}`} value="on" />}
+              <button type="button" role="switch" aria-checked={r.active} onClick={() => set(r.key, { active: !r.active })}
+                className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">
+                <span className={"relative h-6 w-11 rounded-full transition-colors " + (r.active ? "bg-emerald-600" : "bg-stone-300")}>
+                  <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] " + (r.active ? "left-[1.375rem]" : "left-0.5")} />
+                </span>
+                {r.active ? t("Ditagih", "Billed") : t("Dijeda", "Paused")}
+              </button>
             </div>
             {!r.allRooms && (
               <div role="group" aria-label={t("Kamar", "Rooms")} className="flex flex-wrap gap-1.5">

@@ -21,7 +21,7 @@ import { WaiveFee } from "../late-fee-buttons";
 import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
 import { listPayouts, payoutLine } from "@/lib/payout";
-import { loadTemplates } from "@/lib/templates";
+import { bodyOf, loadTemplates } from "@/lib/templates";
 import { methodName } from "@/lib/pay-methods";
 import { Celebrate } from "@/components/celebrate";
 
@@ -104,11 +104,11 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
           <div className="flex flex-wrap gap-2">
             <CopyButton
               label={tr("Salin pesan untuk grup", "Copy message for the group")}
-              text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue)}
+              text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos")}
               className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover"
             />
             <a
-              href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue))}
+              href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos"))}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
@@ -150,6 +150,11 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         {inv.discount_amount > 0 && inv.base_amount && (
           <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 ring-1 ring-emerald-200">
             {tr("Sewa", "Rent")} {rupiah(inv.base_amount)} · {inv.discount_label ?? tr("Potongan", "Discount")} −{rupiah(inv.discount_amount)}
+          </p>
+        )}
+        {inv.fees_amount > 0 && (
+          <p className="rounded-xl bg-cat-water px-3 py-2 text-sm text-cat-water-ink ring-1 ring-stone-200">
+            {tr("Sewa", "Rent")} {rupiah(inv.amount - inv.fees_amount)} + {inv.fees_label ?? tr("biaya bulanan", "monthly fees")}
           </p>
         )}
         {isOwner && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}

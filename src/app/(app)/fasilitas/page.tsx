@@ -2,6 +2,7 @@ import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { bodyOf, loadTemplates } from "@/lib/templates";
 import { PageHeader } from "@/components/page-header";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
@@ -47,6 +48,7 @@ export default async function FacilitiesPage() {
     supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
     supabase.from("building_meters").select("id, label, meter_no").order("sort_order"),
   ]);
+  const techBody = bodyOf("teknisi", await loadTemplates(supabase));
   const today = todayJakarta();
   const months = settings?.ac_service_months ?? 6;
   const acs = ((acRaw ?? []) as unknown as {
@@ -68,6 +70,7 @@ export default async function FacilitiesPage() {
           technicianText(
             settings.property_name ?? "kos",
             dueAcs.map((a) => (a.place === SHARED_CODE ? "area bersama" : `kamar ${a.place}`)),
+            techBody,
           ),
           settings.ac_technician_phone,
         )

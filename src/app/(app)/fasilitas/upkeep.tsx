@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { bodyOf, loadTemplates } from "@/lib/templates";
 import { Panel } from "@/components/ledger";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import { UpkeepBoard, type UpkeepJob, type UpkeepTile } from "./upkeep-form";
@@ -9,7 +10,7 @@ import { UpkeepBoard, type UpkeepJob, type UpkeepTile } from "./upkeep-form";
 // pest control, …): when each was last done, and a short history.
 export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; today: string; rooms: string[] }) {
   const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
-  const [{ data: svcRows }, { data: jobs }] = await Promise.all([
+  const [{ data: svcRows }, { data: jobs }, templates, { data: kos }] = await Promise.all([
     supabase.from("services").select(SERVICE_COLUMNS).eq("kind", "upkeep").eq("active", true).order("sort").order("created_at"),
     supabase
       .from("service_jobs")
@@ -18,6 +19,8 @@ export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; tod
       .order("done_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(60),
+    loadTemplates(supabase),
+    supabase.from("property_settings").select("property_name").maybeSingle(),
   ]);
   const services = (svcRows ?? []) as Service[];
   const history = (jobs ?? []) as unknown as {
@@ -58,7 +61,7 @@ export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; tod
           )}
         </p>
       ) : (
-        <UpkeepBoard tiles={tiles} recent={recent} rooms={rooms} today={today} owner={owner} />
+        <UpkeepBoard tiles={tiles} recent={recent} rooms={rooms} today={today} owner={owner} vendorBody={bodyOf("vendor", templates)} kos={kos?.property_name ?? "kos"} />
       )}
     </Panel>
   );

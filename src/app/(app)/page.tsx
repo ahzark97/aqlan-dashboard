@@ -1,7 +1,7 @@
 import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
-import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
@@ -389,10 +389,13 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const report: Shortcut = { href: "/laporan#detail", label: t("Laporan bulan ini", "This month's report"), note: t("Salin ringkasan untuk grup", "Copy the summary for the group"), icon: BarChart3 };
   const upkeep: Shortcut = { href: "/fasilitas#servis", label: t("Catat servis gedung", "Record building upkeep"), note: t("Kuras toren, pest control…", "Tank cleaning, pest control…"), icon: Hammer };
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
+  const late: Shortcut = { href: "/pembayaran#late", label: t("Sewa telat", "Overdue rent"), note: t("Siapa yang belum bayar", "Who hasn't paid yet"), icon: AlarmClock };
+  const tenants: Shortcut = { href: "/kamar#penghuni", label: t("Daftar penghuni", "Tenant list"), note: t("Kontak dan masa sewa", "Contacts and lease dates"), icon: Users };
+  const messages: Shortcut = { href: "/pengaturan?tab=email", label: t("Ubah pesan WhatsApp", "Edit WhatsApp messages"), note: t("Pengingat, kwitansi, teknisi", "Reminders, receipts, technician"), icon: MessageSquareText };
   // Each user's own picks (Atur), or the built-in set: owners lead with
   // money, staff with daily jobs. Staff never get money pages.
   const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };
-  const all: Record<ShortcutKey, Shortcut> = { rent, report, tenant, upkeep, repairs, bills, token, ac, rooms, chat: chatTile };
+  const all: Record<ShortcutKey, Shortcut> = { rent, late, report, tenant, tenants, upkeep, repairs, bills, token, ac, rooms, chat: chatTile, messages };
   const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner);
   const links = picked.map((k) => all[k]);
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";

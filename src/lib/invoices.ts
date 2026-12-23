@@ -1,6 +1,6 @@
 import { word, type Lang } from "./i18n-shared";
 import { formatDate, rupiah } from "@/lib/format";
-import { bodyOf, fillTemplate, type Templates } from "@/lib/templates";
+import { TEMPLATES, bodyOf, fillTemplate, type Templates } from "@/lib/templates";
 
 // One row of public.invoice_overview.
 export type InvoiceRow = {
@@ -26,10 +26,13 @@ export type InvoiceRow = {
   base_amount: number | null;
   discount_amount: number;
   discount_label: string | null;
+  // Monthly fees on a rent bill (0054): their total, and "Air Rp50.000, …".
+  fees_amount: number;
+  fees_label: string | null;
 };
 
 export const INVOICE_COLUMNS =
-  "id, kind, period_index, period_start, period_end, description, amount, due_date, status, status_label, paid_amount, remaining, days_late, needs_alert, tenancy_id, room_code, tenant_name, whatsapp, base_amount, discount_amount, discount_label";
+  "id, kind, period_index, period_start, period_end, description, amount, due_date, status, status_label, paid_amount, remaining, days_late, needs_alert, tenancy_id, room_code, tenant_name, whatsapp, base_amount, discount_amount, discount_label, fees_amount, fees_label";
 
 // Supabase returns bigint columns as strings; make the money fields numbers.
 export function toInvoice(row: Record<string, unknown>): InvoiceRow {
@@ -42,6 +45,8 @@ export function toInvoice(row: Record<string, unknown>): InvoiceRow {
     base_amount: row.base_amount == null ? null : Number(row.base_amount),
     discount_amount: Number(row.discount_amount ?? 0),
     discount_label: (row.discount_label as string | null) ?? null,
+    fees_amount: Number(row.fees_amount ?? 0),
+    fees_label: (row.fees_label as string | null) ?? null,
   };
 }
 
@@ -106,9 +111,12 @@ export function payAsk(bank: Bank): string {
 export function reminderText(inv: InvoiceRow, bank: Bank): string {
   const firstName = inv.tenant_name.split(" ")[0];
   const what = inv.kind === "rent" ? `sewa kamar ${inv.room_code} periode ${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}` : `${invoiceTitle(inv).toLowerCase()} kamar ${inv.room_code}`;
-  const promo = inv.discount_amount > 0 && inv.base_amount
-    ? ` (sewa ${rupiah(inv.base_amount)}, ${inv.discount_label ?? "potongan"} -${rupiah(inv.discount_amount)})`
-    : "";
+  // "(sewa Rp2.000.000, Air Rp50.000)" when the bill has a discount or fees.
+  const parts = [
+    inv.discount_amount > 0 && inv.base_amount ? `sewa ${rupiah(inv.base_amount)}, ${inv.discount_label ?? "potongan"} -${rupiah(inv.discount_amount)}` : null,
+    inv.fees_amount > 0 ? `${inv.discount_amount > 0 ? "" : `sewa ${rupiah(inv.amount - inv.fees_amount)}, `}${inv.fees_label ?? `biaya bulanan ${rupiah(inv.fees_amount)}`}` : null,
+  ].filter(Boolean);
+  const promo = parts.length ? ` (${parts.join(", ")})` : "";
   return fillTemplate(bodyOf("pengingat", bank.templates), {
     nama: firstName,
     tagihan: what,
@@ -121,20 +129,29 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
 }
 
 // Confirmation for the family WhatsApp group (spec §5).
-export function receiptText(inv: InvoiceRow, payment: { amount: number; paid_on: string }, nextDue: string | null): string {
-  const lines = [
-    inv.remaining <= 0 ? "✅ Pembayaran diterima" : "✅ Pembayaran sebagian diterima",
-    `Kamar ${inv.room_code} · ${inv.tenant_name}`,
-    invoiceTitle(inv),
-    ...(inv.discount_amount > 0 && inv.base_amount
-      ? [`Sewa ${rupiah(inv.base_amount)} · ${inv.discount_label ?? "Potongan"} -${rupiah(inv.discount_amount)}`]
-      : []),
-    `${rupiah(payment.amount)} via transfer, tgl ${formatDate(payment.paid_on)}`,
-    inv.remaining <= 0
-      ? `Status: LUNAS${nextDue ? ` · Jatuh tempo berikutnya: ${formatDate(nextDue)}` : ""}`
-      : `Status: KURANG BAYAR · Sisa ${rupiah(inv.remaining)}`,
-  ];
-  return lines.join("\n");
+export function receiptText(
+  inv: InvoiceRow,
+  payment: { amount: number; paid_on: string },
+  nextDue: string | null,
+  body: string = TEMPLATES.kwitansi.body,
+  kos = "kos",
+): string {
+  const detail = [
+    inv.discount_amount > 0 && inv.base_amount ? `Sewa ${rupiah(inv.base_amount)} · ${inv.discount_label ?? "Potongan"} -${rupiah(inv.discount_amount)}` : null,
+    inv.fees_amount > 0 ? `+ ${inv.fees_label ?? `biaya bulanan ${rupiah(inv.fees_amount)}`}` : null,
+  ].filter(Boolean);
+  return fillTemplate(body, {
+    penghuni: inv.tenant_name,
+    nama: inv.tenant_name.split(" ")[0],
+    kamar: inv.room_code,
+    kos,
+    tagihan: [invoiceTitle(inv), ...detail].join("\n"),
+    jumlah: rupiah(payment.amount),
+    tanggal: formatDate(payment.paid_on),
+    status: inv.remaining <= 0
+      ? `LUNAS${nextDue ? ` · Jatuh tempo berikutnya: ${formatDate(nextDue)}` : ""}`
+      : `KURANG BAYAR · Sisa ${rupiah(inv.remaining)}`,
+  });
 }
 
 // Monthly recap for the family group: every payment received that month.

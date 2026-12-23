@@ -42,6 +42,9 @@ export function InvoiceRowItem({
               {inv.discount_label ?? t("Potongan", "Discount")} −{rupiah(inv.discount_amount)} {t("dari", "off")} {rupiah(inv.base_amount)}
             </p>
           )}
+          {inv.fees_amount > 0 && (
+            <p className="text-xs text-cat-water-ink">+ {inv.fees_label ?? t("biaya bulanan", "monthly fees")}</p>
+          )}
           {inv.paid_amount > 0 && <p className="text-xs text-stone-500">
               {t("Sudah dibayar", "Paid")} {rupiah(inv.paid_amount)} {t("dari", "of")} {rupiah(inv.amount)}
             </p>}

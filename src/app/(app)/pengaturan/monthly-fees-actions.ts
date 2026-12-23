@@ -10,9 +10,9 @@ export type FeesState = { ok: string | null; error: string | null };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Owner only: save the fixed monthly fees (migration 0051). Rows keep their
-// id so bills already made stay linked; removed rows are deleted (their past
-// bills stay, just unlinked). Changes apply from the next rent bill.
+// Owner only: save the fixed monthly fees (0051, 0054). They are added to
+// each new rent bill; bills already made keep what they had. Changes apply
+// from the next rent bill.
 export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Promise<FeesState> {
   const { t } = await getT();
   const user = await requireActiveUser();

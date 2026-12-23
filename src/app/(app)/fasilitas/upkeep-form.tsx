@@ -1,5 +1,6 @@
 "use client";
 
+import { fillTemplate } from "@/lib/templates";
 import { useActionState, useState } from "react";
 import { MessageCircle, PartyPopper, Plus } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
@@ -23,7 +24,7 @@ export type UpkeepJob = { id: string; name: string; done_on: string; room: strin
 
 // Building upkeep as friendly tiles: tap "Catat" on one to record it (the
 // usual price fills the cost), and a short history the owner can undo.
-export function UpkeepBoard({ tiles, recent, rooms, today, owner }: { tiles: UpkeepTile[]; recent: UpkeepJob[]; rooms: string[]; today: string; owner: boolean }) {
+export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, kos }: { tiles: UpkeepTile[]; recent: UpkeepJob[]; rooms: string[]; today: string; owner: boolean; vendorBody: string; kos: string }) {
   const t = useT();
   const lang = useLang();
   const [picked, setPicked] = useState<string | null>(null);
@@ -78,7 +79,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner }: { tiles: Upk
                 </button>
               )}
               {s.phone && (
-                <a href={`https://wa.me/${s.phone}?text=${encodeURIComponent(`Halo ${s.vendor ?? ""}, kami mau jadwalkan ${s.name.toLowerCase()} di kos. Kapan bisa?`)}`}
+                <a href={`https://wa.me/${s.phone}?text=${encodeURIComponent(fillTemplate(vendorBody, { vendor: s.vendor ?? "", pekerjaan: s.name.toLowerCase(), kos }))}`}
                   target="_blank" rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />

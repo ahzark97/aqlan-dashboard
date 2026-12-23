@@ -1,3 +1,4 @@
+import { TEMPLATES, fillTemplate } from "@/lib/templates";
 export type Condition = "tersedia" | "rusak" | "perlu_perbaikan" | "perlu_penggantian" | "hilang";
 export type EventType = "pembelian" | "pemeriksaan" | "perbaikan" | "penggantian";
 
@@ -82,6 +83,6 @@ export function addMonths(iso: string, months: number): string {
 }
 
 // WhatsApp message to the AC technician (Indonesian, like all WA texts).
-export function technicianText(kos: string, places: string[]): string {
-  return `Halo, saya dari ${kos}. AC di ${places.join(", ")} sudah waktunya diservis. Kapan bisa datang? Terima kasih 🙏`;
+export function technicianText(kos: string, places: string[], body: string = TEMPLATES.teknisi.body): string {
+  return fillTemplate(body, { kos, tempat: places.join(", ") });
 }
