@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Tags } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Tags } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
@@ -9,12 +9,14 @@ import { saveCategories, type CategoriesState } from "./categories-actions";
 
 export type CategoryRow = { id: string; name: string; builtin: boolean; auto: boolean; hidden: boolean };
 
-// Owner only: the expense categories used on Bill and in Laporan. Rename,
-// hide, move up/down, add one. Built-ins can't be deleted, only hidden.
+// Owner only: the expense categories used on Bill and in Laporan. Shown as a
+// short row of chips; "Ubah" opens the editor (rename, hide, move up/down,
+// add one). Built-ins can't be deleted, only hidden.
 export function CategoriesForm({ categories }: { categories: CategoryRow[] }) {
   const t = useT();
   const [state, action, pending] = useActionState(saveCategories, { ok: null, error: null } as CategoriesState);
   const [rows, setRows] = useState(categories);
+  const [editing, setEditing] = useState(false);
   const move = (i: number, d: -1 | 1) =>
     setRows((rs) => {
       const j = i + d;
@@ -29,18 +31,35 @@ export function CategoriesForm({ categories }: { categories: CategoryRow[] }) {
   return (
     <section id="s-categories" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink">
           <Tags className="h-4 w-4" aria-hidden="true" />
         </span>
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 className="text-base">{t("Jenis pengeluaran", "Expense categories")}</h2>
-          <p className="text-xs text-stone-600">
-            {t("Dipakai di Bill dan Laporan. Ganti nama, urutkan, atau sembunyikan yang tidak dipakai.", "Used on Bill and in Reports. Rename, reorder, or hide the ones you don't use.")}
-          </p>
+          <p className="text-xs text-stone-600">{t("Dipakai di Bill dan Laporan.", "Used on Bill and in Reports.")}</p>
         </div>
+        {!editing && (
+          <button type="button" onClick={() => setEditing(true)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+            <Pencil className="h-4 w-4" aria-hidden="true" /> {t("Ubah", "Edit")}
+          </button>
+        )}
       </div>
-      <form action={action} className="space-y-3">
-        <ul className="space-y-2">
+      {!editing && (
+        <>
+          <ul className="flex flex-wrap gap-1.5">
+            {categories.map((c) => (
+              <li key={c.id} className={"rounded-full px-3 py-1 text-sm ring-1 " + (c.hidden ? "text-stone-400 line-through ring-stone-200" : "bg-stone-50 text-stone-800 ring-stone-200")}>
+                {c.name}
+              </li>
+            ))}
+          </ul>
+          {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+        </>
+      )}
+      <form action={action} hidden={!editing} className="space-y-3">
+        <p className="text-xs text-stone-600">{t("Ganti nama, urutkan dengan panah, atau sembunyikan yang tidak dipakai.", "Rename, reorder with the arrows, or hide the ones you don't use.")}</p>
+        <ul className="grid gap-2 lg:grid-cols-2">
           {rows.map((r, i) => (
             <li key={r.id} className={"flex items-center gap-1.5 rounded-xl p-1.5 ring-1 " + (r.hidden ? "bg-stone-50 ring-stone-200 opacity-60" : "bg-white ring-stone-200")}>
               <input type="hidden" name="id" value={r.id} />
@@ -74,6 +93,10 @@ export function CategoriesForm({ categories }: { categories: CategoryRow[] }) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SaveButton pending={pending} state={state} />
+          <button type="button" onClick={() => { setRows(categories); setEditing(false); }}
+            className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+            {t("Batal", "Cancel")}
+          </button>
           {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         </div>
