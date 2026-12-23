@@ -41,15 +41,16 @@ export async function supabase(port) {
           else if (v.startsWith("eq.")) where.push(`${k}::text = $${vals.push(v.slice(3))}`);
           else if (v.startsWith("in.(")) where.push(`${k}::text = any($${vals.push(v.slice(4, -1).split(",").map((x) => x.replace(/"/g, "")))})`);
         }
+        const sort = url.searchParams.get("order")?.split(",").map((o) => o.replace(/\.(asc|desc).*/, " $1")).join(", ");
         const w = where.length ? " where " + where.join(" and ") : "";
         let rows;
         if (req.method === "PATCH") {
           const b = await read(req), ks = Object.keys(b);
-          rows = await asUser(user, (tx) => tx.query(`update public.${table} set ${ks.map((k) => `${k} = $${vals.push(b[k])}`).join(", ")}${w}`, vals));
+          await asUser(user, (tx) => tx.query(`update public.${table} set ${ks.map((k) => `${k} = $${vals.push(b[k])}`).join(", ")}${w}`, vals));
           return send(res, 204, "");
         }
-        rows = (await asUser(user, (tx) => tx.query(`select * from public.${table}${w}`, vals))).rows;
-        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Date && /(_on|_date|_start|_end|starts_on)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
+        rows = (await asUser(user, (tx) => tx.query(`select * from public.${table}${w}${sort ? ` order by ${sort}` : ""}`, vals))).rows;
+        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Date && /(_on|_date|_start|_end|starts_on|_until)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
         rows = rows.map(iso);
         if ((req.headers.accept ?? "").includes("pgrst.object")) return rows.length ? send(res, 200, rows[0]) : send(res, 406, { code: "PGRST116", details: "0 rows", message: "none" });
         return send(res, 200, rows);

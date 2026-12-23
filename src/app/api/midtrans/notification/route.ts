@@ -3,7 +3,7 @@ import { signatureOk } from "@/lib/midtrans";
 
 // Midtrans calls this after every change to a payment. The message is only a
 // nudge: once its signature is right, the real status is asked from Midtrans
-// itself and booked at most once (gateway_settle). Set this address in
+// itself and booked at most once (subscription_settle). Set this address in
 // Midtrans → Settings → Configuration → Payment Notification URL.
 export async function POST(request: Request) {
   if (!gatewayReady()) return Response.json({ error: "not set up" }, { status: 503 });

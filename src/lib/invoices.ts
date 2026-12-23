@@ -29,8 +29,6 @@ export type InvoiceRow = {
   // Monthly fees on a rent bill (0054): their total, and "Air Rp50.000, …".
   fees_amount: number;
   fees_label: string | null;
-  // The tenant's online payment page; only set when online payment is live.
-  pay_url?: string;
 };
 
 export const INVOICE_COLUMNS =
@@ -102,9 +100,8 @@ export function payTo(bank: Bank): string | null {
 }
 
 // The "please pay" sentence. With only a bank account it keeps the old wording.
-export function payAsk(bank: Bank, payUrl?: string): string {
+export function payAsk(bank: Bank): string {
   const to = payTo(bank);
-  if (payUrl) return ` Bayar di sini, otomatis lunas: ${payUrl}${to ? ` Atau transfer ke ${to} dan kirim buktinya ya.` : ""}`;
   if (!to) return " Mohon kirim bukti transfernya ya.";
   if (!bank.extra?.length) return ` Mohon transfer ke ${to} dan kirim bukti transfernya ya.`;
   return ` Mohon dibayar lewat ${to}, lalu kirim buktinya ya.`;
@@ -127,7 +124,7 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
     kos: bank.kos || "kos",
     jumlah: `${rupiah(inv.remaining)}${promo}`,
     jatuh_tempo: formatDate(inv.due_date),
-    bayar: payAsk(bank, inv.pay_url).trim(),
+    bayar: payAsk(bank).trim(),
   });
 }
 

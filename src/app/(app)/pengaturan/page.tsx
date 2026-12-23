@@ -23,6 +23,7 @@ import { TemplatesForm } from "./templates-form";
 import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
 import { listPayouts } from "@/lib/payout";
+import { gatewayReady } from "@/lib/gateway";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 export const generateMetadata = () => titled("Pengaturan", "Settings");
@@ -136,6 +137,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             {label}
           </Link>
         ))}
+        {canEdit && gatewayReady() && (
+          <Link href="/langganan" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300">
+            {t("Langganan", "Subscription")}
+          </Link>
+        )}
       </nav>
       {tab === "kos" && canEdit && kos && (
         <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">

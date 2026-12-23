@@ -11,9 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta, waLink, type Bank } from "@/lib/invoices";
 import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
-import { GatewayReviews } from "@/components/gateway-reviews";
 import { InvoiceRowItem } from "@/components/invoice-row";
-import { withPayUrl } from "@/lib/gateway";
 import { DesktopTitle } from "@/components/desktop-title";
 import { purgeDueDocuments } from "@/lib/doc-purge";
 import { ShieldCheck } from "lucide-react";
@@ -172,7 +170,7 @@ async function MoneyPanel() {
     if (p.invoice.kind === "deposit") deposits += Number(p.amount);
     else income += Number(p.amount);
   }
-  const rows = (open ?? []).map((r) => withPayUrl(toInvoice(r)));
+  const rows = (open ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");
   const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
   const arrears = late.reduce((s, r) => s + r.remaining, 0);
@@ -213,10 +211,6 @@ async function MoneyPanel() {
           },
         ]}
       />
-
-      <Suspense fallback={null}>
-        <GatewayReviews />
-      </Suspense>
 
       {evict.length > 0 && (
         <Panel title={t(`Telat ${warnDays} hari atau lebih: pertimbangkan keluar paksa`, `${warnDays}+ days late: consider a forced move-out`)} id="keluar-paksa">

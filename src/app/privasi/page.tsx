@@ -104,7 +104,7 @@ function sections(t: T): LegalSection[] {
           t("Netlify (Amerika Serikat): menjalankan aplikasi.", "Netlify (United States): runs the app."),
           t("Resend: mengirim email, misalnya peringatan harian dan atur ulang kata sandi.", "Resend: sends email, such as the daily alert and password resets."),
           t("ImprovMX dan Gmail: menerima email yang dikirim ke alamat kozin.id.", "ImprovMX and Gmail: receive email sent to kozin.id addresses."),
-          t("Midtrans (Indonesia): memproses pembayaran online, kalau pemilik kos mengaktifkannya. Kami tidak mengirim nama atau nomor penghuni ke Midtrans.", "Midtrans (Indonesia): processes online payments, where the kos owner has turned them on. We don't send the tenant's name or number to Midtrans."),
+          t("Midtrans (Indonesia): memproses pembayaran langganan Kozin oleh pemilik kos. Data penghuni tidak dikirim ke Midtrans.", "Midtrans (Indonesia): processes kos owners' payments for Kozin plans. No tenant data is sent to Midtrans."),
           t("Sentry (Jerman): laporan kesalahan, tanpa rekaman layar, isi formulir, atau identitas pengguna.", "Sentry (Germany): error reports, without screen recordings, form contents or user identity."),
           t("GitHub: cadangan data yang sudah dienkripsi.", "GitHub: encrypted data backups."),
           t("Cloudflare: jumlah pengunjung halaman depan, tanpa cookie.", "Cloudflare: visitor counts for the public home page, without cookies."),

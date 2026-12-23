@@ -1,71 +1,81 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
-import { SITE_URL } from "@/lib/site-url";
-import type { InvoiceRow } from "@/lib/invoices";
+import { createClient } from "@/lib/supabase/server";
 import { closePayment, createPayment, getStatus, isSandbox } from "@/lib/midtrans";
+import { PLANS, type Plan } from "@/lib/site";
 
-// Automatic payments: private links, and the database side (migration 0058).
+// Kozin subscriptions: kos owners paying for a plan (migration 0057).
+// Prices come from PLANS in site.ts, the same list the landing page shows.
 
 const secret = () => process.env.GATEWAY_SECRET ?? "";
-// Set up at all (test or live)?
 export const gatewayReady = () => Boolean(secret() && process.env.MIDTRANS_SERVER_KEY);
-// Live, so tenants may get the link. In test mode only the owner sees it.
-export const gatewayLive = () => gatewayReady() && !isSandbox();
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const sign = (id: Buffer) => createHmac("sha256", secret()).update("bayar:").update(id).digest().subarray(0, 9);
-
-// kozin.id/bayar/<code>: the bill's id plus a signature, so codes can't be
-// made up. Changing GATEWAY_SECRET makes every old link stop working.
-export function payCode(invoiceId: string): string {
-  const id = Buffer.from(invoiceId.replace(/-/g, ""), "hex");
-  return Buffer.concat([id, sign(id)]).toString("base64url");
-}
-export function invoiceFromCode(code: string): string | null {
-  if (!gatewayReady() || !/^[\w-]{34}$/.test(code)) return null;
-  const raw = Buffer.from(code, "base64url");
-  if (raw.length !== 25 || !timingSafeEqual(raw.subarray(16), sign(raw.subarray(0, 16)))) return null;
-  const id = raw.subarray(0, 16).toString("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
-  return UUID.test(id) ? id : null;
-}
-// Adds the link used in WhatsApp messages (only when payments are live).
-export function withPayUrl(inv: InvoiceRow): InvoiceRow {
-  return gatewayLive() ? { ...inv, pay_url: `${SITE_URL}/bayar/${payCode(inv.id)}` } : inv;
-}
-
-export type PayBill = Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description" | "due_date" | "status"> & {
-  id: string;
+export type Months = 1 | 12;
+export type Subscription = { plan: Plan["id"]; paid_until: string | null; comped: boolean };
+export type Order = {
+  order_id: string;
+  plan: Plan["id"];
+  months: number;
   amount: number;
-  remaining: number;
-  room: string;
-  kos: string;
-  tenant: string;
-  order: { order_id: string; status: string; sandbox: boolean; amount: number; method: string | null; paid_at: string | null; booked: boolean; checking: boolean } | null;
+  status: string;
+  sandbox: boolean;
+  method_label: string | null;
+  paid_at: string | null;
+  covers_until: string | null;
+  review_reason: string | null;
 };
 
-// No signed-in user here: the publishable key plus the server's password.
+export function priceOf(planId: string, months: Months): { plan: Plan; amount: number } | null {
+  const plan = PLANS.find((p) => p.id === planId);
+  const amount = months === 12 ? plan?.yearly : plan?.price;
+  return plan && !plan.soon && amount ? { plan, amount } : null;
+}
+
+// The signed-in owner's own subscription and latest payments (RLS).
+export async function loadSubscription(): Promise<{ sub: Subscription; orders: Order[] } | null> {
+  const db = await createClient();
+  const [{ data: sub }, { data: orders }] = await Promise.all([
+    db.from("subscriptions").select("plan, paid_until, comped").maybeSingle(),
+    db
+      .from("subscription_orders")
+      .select("order_id, plan, months, amount, status, sandbox, method_label, paid_at, covers_until, review_reason")
+      .order("created_at", { ascending: false })
+      .limit(24),
+  ]);
+  return sub ? { sub: sub as Subscription, orders: (orders ?? []) as Order[] } : null;
+}
+
+// Midtrans' messages arrive without a signed-in user: the publishable key
+// plus the server's password.
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const db = createClient(supabaseUrl(), supabaseKey(), { auth: { persistSession: false } });
+  const db = createAnonClient(supabaseUrl(), supabaseKey(), { auth: { persistSession: false } });
   const { data, error } = await db.rpc(fn, { p_secret: secret(), ...args });
   if (error) throw new Error(`${fn}: ${error.message}`);
   return data as T;
 }
 
-export const loadBill = (invoiceId: string) => rpc<PayBill | null>("gateway_bill", { p_invoice_id: invoiceId, p_sandbox: isSandbox() });
-
-// Returns Midtrans' page for this bill, reusing one that is still open.
-export async function startPayment(bill: PayBill, item: string, finish: string): Promise<string> {
-  const sandbox = isSandbox();
-  const o = await rpc<{ order_id: string; amount: number; redirect_url: string | null; stale: string[] }>("gateway_start", {
-    p_invoice_id: bill.id,
-    p_sandbox: sandbox,
+// Returns Midtrans' page for this choice, reusing one that is still open.
+export async function startPayment(plan: Plan, months: Months, amount: number, finish: string): Promise<string> {
+  const db = await createClient(); // as the owner: the database checks who asks
+  const { data, error } = await db.rpc("subscription_start", {
+    p_secret: secret(),
+    p_plan: plan.id,
+    p_months: months,
+    p_amount: amount,
+    p_sandbox: isSandbox(),
   });
+  if (error) throw new Error(`subscription_start: ${error.message}`);
+  const o = data as { order_id: string; redirect_url: string | null; stale: string[] };
   await Promise.all(o.stale.map(closePayment));
   if (o.redirect_url) return o.redirect_url;
-  const url = await createPayment({ order_id: o.order_id, amount: Number(o.amount), item, finish });
-  await rpc("gateway_opened", { p_order_id: o.order_id, p_redirect_url: url });
+  const url = await createPayment({
+    order_id: o.order_id,
+    amount,
+    item: `Kozin ${plan.name}, ${months === 12 ? "1 tahun" : "1 bulan"}`,
+    finish,
+  });
+  await rpc("subscription_opened", { p_order_id: o.order_id, p_redirect_url: url });
   return url;
 }
 
@@ -74,7 +84,7 @@ export async function startPayment(bill: PayBill, item: string, finish: string):
 export async function syncOrder(orderId: string): Promise<string> {
   const s = await getStatus(orderId);
   if (!s) return "unknown";
-  return rpc<string>("gateway_settle", {
+  const result = await rpc<string>("subscription_settle", {
     p_order_id: s.order_id,
     p_status: s.status,
     p_transaction_id: s.transaction_id,
@@ -83,6 +93,12 @@ export async function syncOrder(orderId: string): Promise<string> {
     p_paid_at: s.paid_at,
     p_sandbox: isSandbox(),
   });
+  // Money that needs a person: shows up in Sentry, order number only.
+  if (result === "review" || result === "refund") {
+    const { captureMessage } = await import("@sentry/nextjs");
+    captureMessage(`Subscription payment needs a look (${result}): ${s.order_id}`, "warning");
+  }
+  return result;
 }
 
-export const openOrders = () => rpc<string[]>("gateway_open_orders", { p_sandbox: isSandbox() });
+export const openOrders = () => rpc<string[]>("subscription_open_orders", { p_sandbox: isSandbox() });

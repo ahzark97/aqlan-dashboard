@@ -45,20 +45,21 @@ function call(url: string, init?: RequestInit) {
   });
 }
 
-// A virtual account costs a flat fee and QRIS a percentage, so QRIS is only
-// the cheaper one for small bills (midtrans.com/id/biaya, 2026-12-23).
+// A virtual account costs a flat Rp4,000 + VAT, QRIS 0.7% and GoPay 2%
+// (midtrans.com/id/biaya, 2026-12-23). On a Rp49,000 plan a virtual account
+// would take 9%, so small amounts get QRIS and GoPay only.
 const BANKS = ["bca_va", "bni_va", "bri_va", "echannel", "permata_va", "cimb_va"];
 const QRIS_UP_TO = 600_000;
 
 // Opens a payment page at Midtrans, valid for 24 hours. Only the order, the
-// amount and what it's for are sent: no name, phone or email of the tenant.
+// amount and the plan's name are sent: no name, phone or email of the owner.
 export async function createPayment(o: { order_id: string; amount: number; item: string; finish: string }): Promise<string> {
   const res = await call(`${hosts().snap}/snap/v1/transactions`, {
     method: "POST",
     body: JSON.stringify({
       transaction_details: { order_id: o.order_id, gross_amount: o.amount },
-      item_details: [{ id: "tagihan", price: o.amount, quantity: 1, name: o.item.slice(0, 50) }],
-      enabled_payments: o.amount <= QRIS_UP_TO ? ["other_qris", ...BANKS] : BANKS,
+      item_details: [{ id: "paket", price: o.amount, quantity: 1, name: o.item.slice(0, 50) }],
+      enabled_payments: o.amount <= QRIS_UP_TO ? ["other_qris", "gopay"] : BANKS,
       expiry: { unit: "hours", duration: 24 },
       page_expiry: { unit: "hours", duration: 24 },
       callbacks: { finish: o.finish },
@@ -69,7 +70,7 @@ export async function createPayment(o: { order_id: string; amount: number; item:
   return body.redirect_url;
 }
 
-// Midtrans' own answer about one payment. Null = the tenant opened the page
+// Midtrans' own answer about one payment. Null = the owner opened the page
 // but hasn't chosen how to pay yet (Midtrans answers 404 then).
 export async function getStatus(orderId: string): Promise<MidtransStatus | null> {
   const res = await call(`${hosts().api}/v2/${encodeURIComponent(orderId)}/status`);
@@ -91,8 +92,8 @@ export async function getStatus(orderId: string): Promise<MidtransStatus | null>
   };
 }
 
-// Closes a payment that is no longer right (the bill's amount changed).
-// Failing is fine: money paid into it anyway lands in "needs review".
+// Closes a payment that is no longer right (another plan was
+// chosen). Failing is fine: if it's paid anyway, it still counts.
 export async function closePayment(orderId: string): Promise<void> {
   await call(`${hosts().api}/v2/${encodeURIComponent(orderId)}/expire`, { method: "POST" }).catch(() => {});
 }
@@ -112,6 +113,7 @@ function methodLabel(b: Record<string, unknown>): string {
   }
   if (type === "echannel") return "Mandiri";
   if (type === "qris") return "QRIS";
+  if (type === "gopay") return "GoPay";
   return type || "Online";
 }
 

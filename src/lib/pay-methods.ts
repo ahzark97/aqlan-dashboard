@@ -1,7 +1,6 @@
 // How a tenant paid (payments.method, migration 0049). "deposit" is set only
-// at move-out and "gateway" by an online payment (0058), so neither is
-// offered in the form.
-export type PayMethod = "transfer" | "cash" | "qris" | "ewallet" | "deposit" | "gateway";
+// at move-out, so it is not offered in the form.
+export type PayMethod = "transfer" | "cash" | "qris" | "ewallet" | "deposit";
 export const FORM_METHODS = ["transfer", "cash", "qris", "ewallet"] as const;
 export const EWALLETS = ["GoPay", "DANA", "OVO", "ShopeePay", "LinkAja"];
 
@@ -12,7 +11,6 @@ export function methodName(method: string, label: string | null | undefined, t: 
     : method === "deposit" ? t("Potong deposit", "From deposit")
     : method === "qris" ? "QRIS"
     : method === "ewallet" ? "E-wallet"
-    : method === "gateway" ? t("Online otomatis", "Online, automatic")
     : "Transfer";
   return label ? `${base} (${label})` : base;
 }

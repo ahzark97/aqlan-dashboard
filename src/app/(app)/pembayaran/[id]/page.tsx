@@ -23,7 +23,6 @@ import { CopyButton } from "@/components/copy-button";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { methodName } from "@/lib/pay-methods";
-import { gatewayReady, payCode, withPayUrl } from "@/lib/gateway";
 import { Celebrate } from "@/components/celebrate";
 
 export const generateMetadata = () => titled("Tagihan", "Bill");
@@ -51,7 +50,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     loadTemplates(supabase),
   ]);
   if (!row) notFound();
-  const inv = withPayUrl(toInvoice(row));
+  const inv = toInvoice(row);
   const isOwner = user.profile?.role === "owner";
   const open = inv.status === "unpaid" || inv.status === "partial";
 
@@ -163,11 +162,6 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
           <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
             <WhatsAppIcon />
             {tr("Ingatkan via WA", "Remind on WhatsApp")} ({formatWhatsapp(inv.whatsapp)})
-          </a>
-        )}
-        {open && gatewayReady() && (
-          <a href={`/bayar/${payCode(inv.id)}`} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
-            {inv.pay_url ? tr("Lihat halaman bayar", "See the payment page") : tr("Coba halaman bayar (uji coba)", "Try the payment page (test)")}
           </a>
         )}
       </div>

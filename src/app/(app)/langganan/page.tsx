@@ -1,0 +1,127 @@
+import { NoAccessPage } from "@/components/no-access";
+import { EmptyRow, Panel } from "@/components/ledger";
+import { PageHeader } from "@/components/page-header";
+import { isOwner } from "@/lib/auth";
+import { formatDate, rupiah } from "@/lib/format";
+import { gatewayReady, loadSubscription, syncOrder } from "@/lib/gateway";
+import { getT, titled } from "@/lib/i18n";
+import { todayJakarta } from "@/lib/invoices";
+import { isSandbox } from "@/lib/midtrans";
+import { PLANS } from "@/lib/site";
+import { PlanPicker } from "./plan-picker";
+
+export const generateMetadata = () => titled("Langganan", "Subscription");
+
+const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
+const jakartaDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(iso));
+
+// What the kos owner pays Kozin. Runs inside the layout's AccountGate.
+export default async function SubscriptionPage() {
+  if (!(await isOwner())) return <NoAccessPage title={["Langganan", "Subscription"]} />;
+  const { t, lang } = await getT();
+  const ready = gatewayReady();
+  let data = ready ? await loadSubscription() : null;
+  // Back from Midtrans, or a message got lost: ask before showing.
+  const open = data?.orders.filter((o) => o.sandbox === isSandbox() && (o.status === "new" || o.status === "pending")).slice(0, 3) ?? [];
+  if (open.length) {
+    const results = await Promise.all(open.map((o) => syncOrder(o.order_id).catch(() => "unknown")));
+    if (results.some((r) => r !== "unknown")) data = await loadSubscription();
+  }
+
+  const header = <PageHeader title={t("Langganan", "Subscription")} subtitle={t("Paket Kozin untuk kos Anda dan pembayarannya.", "Your kos's Kozin plan and its payments.")} />;
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <p className="rounded-2xl bg-white p-5 text-sm text-stone-700 ring-1 ring-stone-200">{t("Pembayaran langganan belum dibuka.", "Subscription payments aren't open yet.")}</p>
+      </div>
+    );
+  }
+
+  const { sub } = data;
+  const orders = data.orders.filter((o) => o.sandbox === isSandbox());
+  const over = Boolean(sub.paid_until && sub.paid_until < todayJakarta());
+  const waiting = orders.find((o) => o.status === "pending");
+  const checking = orders.find((o) => o.review_reason && o.status === "settlement");
+  const paid = orders.filter((o) => o.status === "settlement" || o.status === "refund");
+  const canPay = isSandbox() || !sub.comped;
+
+  return (
+    <div className="space-y-8">
+      {header}
+      {isSandbox() && (
+        <p role="note" className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
+          {t("Mode uji coba: tidak ada uang sungguhan, dan paket Anda tidak berubah.", "Test mode: no real money, and your plan won't change.")}
+        </p>
+      )}
+      {checking && (
+        <p role="status" className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
+          {t(`Pembayaran Anda diterima dan sedang kami cek. Jangan bayar lagi. Nomor: ${checking.order_id}`, `We received your payment and are checking it. Please don't pay again. Reference: ${checking.order_id}`)}
+        </p>
+      )}
+      {waiting && (
+        <p role="status" className="rounded-2xl bg-white px-4 py-3 text-sm text-stone-700 ring-1 ring-stone-200">
+          {t(`Menunggu pembayaran ${planName(waiting.plan)}. Sudah bayar? Muat ulang halaman ini.`, `Waiting for your ${planName(waiting.plan)} payment. Already paid? Reload this page.`)}
+        </p>
+      )}
+
+      <section aria-labelledby="paket" className="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+        <h2 id="paket" className="text-sm text-stone-600">{t("Paket sekarang", "Current plan")}</h2>
+        <p className="mt-1 font-display text-2xl font-semibold text-stone-900">{planName(sub.plan)}</p>
+        <p className={"mt-1 text-sm " + (over && !sub.comped ? "text-red-700" : "text-stone-600")}>
+          {sub.comped
+            ? t("Gratis untuk kos ini, tanpa batas waktu.", "Free of charge for this kos, with no end date.")
+            : sub.paid_until
+              ? over
+                ? t(`Berakhir ${formatDate(sub.paid_until, lang)}`, `Ended ${formatDate(sub.paid_until, lang)}`)
+                : t(`Aktif sampai ${formatDate(sub.paid_until, lang)}`, `Active until ${formatDate(sub.paid_until, lang)}`)
+              : t("Tanpa batas waktu.", "No end date.")}
+        </p>
+      </section>
+
+      <section aria-labelledby="pilih" className="space-y-3">
+        <h2 id="pilih" className="text-lg font-medium">{t("Pilih paket", "Choose a plan")}</h2>
+        <PlanPicker current={sub.plan} canPay={canPay} />
+        <p className="text-sm text-stone-600">
+          {t(
+            "Bayar lewat Midtrans dengan QRIS, atau virtual account bank untuk jumlah besar. Tidak ada tagihan otomatis: Anda memperpanjang sendiri. Sisa hari paket sekarang tidak hilang; kalau ganti paket, dihitung sesuai harganya.",
+            "Pay through Midtrans with QRIS, or a bank virtual account for larger amounts. Nothing is charged automatically: you renew yourself. Days left on your plan aren't lost; if you switch plans, they are converted by price.",
+          )}
+        </p>
+      </section>
+
+      <Panel title={t("Riwayat pembayaran", "Payment history")} id="riwayat">
+        {paid.length === 0 ? (
+          <EmptyRow>{t("Belum ada pembayaran.", "No payments yet.")}</EmptyRow>
+        ) : (
+          <ul className="divide-y divide-stone-100">
+            {paid.map((o) => (
+              <li key={o.order_id} className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                <div className="min-w-0">
+                  <p className="font-medium text-stone-900">
+                    {planName(o.plan)}, {o.months === 12 ? t("1 tahun", "1 year") : t("1 bulan", "1 month")}
+                  </p>
+                  <p className="break-all text-sm text-stone-600">
+                    {[o.paid_at && formatDate(jakartaDay(o.paid_at), lang), o.method_label, o.order_id].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="font-display text-lg font-medium tabular-nums text-stone-900">{rupiah(Number(o.amount))}</p>
+                  <p className="text-sm text-stone-600">
+                    {o.status === "refund"
+                      ? t("Dikembalikan", "Refunded")
+                      : o.sandbox
+                        ? t("Uji coba", "Test")
+                        : o.covers_until
+                          ? t(`Sampai ${formatDate(o.covers_until, lang)}`, `Until ${formatDate(o.covers_until, lang)}`)
+                          : t("Sedang dicek", "Being checked")}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}

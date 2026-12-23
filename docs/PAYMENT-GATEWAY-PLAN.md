@@ -1,121 +1,70 @@
-# Automatic payments: plan (draft v1, 2026-12-23)
+# Kozin subscriptions through Midtrans (v2, 2026-12-23)
 
-Status: **steps B–D are built and tested against a stand-in Midtrans on this computer. Not applied to the live database, not tried in the real sandbox, not deployed.**
+Midtrans is for **kos owners paying Kozin** for Basic, Pro or Juragan. Tenants keep paying rent straight to their kos owner. (v1 of this document planned tenant payments; the owner corrected that on 2026-12-23. That version is in commit 668f214.)
 
-Different from the plan below:
-- No `payment_links` table. The link is the bill's id plus a signature made with `GATEWAY_SECRET`, so nothing extra is stored. Changing that secret makes every old link stop working.
-- The payment function is `gateway_settle`; "Perlu dicek" is `gateway_orders.review_reason`.
-- Sandbox payments never change a real bill.
-- QRIS is offered up to Rp600.000.
-- **Not built yet:** Midtrans fees in the report, and automatic payments in the daily email.
-
-Tests: `npm test` (rules) and, after a build that points at the stand-in, `npm run test:bayar` (whole flow; see tests/flow.mjs).
-Goal: a tenant taps a link, pays, and the bill turns "Lunas" by itself. No checking transfers, no marking paid by hand.
+Status: **built and tested against a stand-in Midtrans on this computer. Not applied to the live database, not tried in the real sandbox, not deployed.**
 
 ## 0. Bad news first
 
-| # | Issue | What the plan does | Confidence |
-|---|-------|--------------------|------------|
-| 1 | **Your money arrives later.** A direct transfer is in your account the same day. Midtrans lets you withdraw about 3 business days after a payment. | Turn on automatic withdrawal. Keep direct transfer as an option. | High (Midtrans docs) |
-| 2 | **It costs money per payment**, and you may not add the QRIS fee to the tenant's bill: Bank Indonesia forbids it. | Offer virtual account (VA) for rent, where the fee is flat. See §2. | High (Bank Indonesia) |
-| 3 | **Other owners' rent must not pass through your Midtrans account.** Collecting money for others is likely a licensed activity. | When Kozin is sold, every owner connects their own Midtrans account. | Medium; ask Midtrans or a lawyer |
-| 4 | **A bug here marks unpaid rent as paid**, or misses a payment. | Verify every message from Midtrans twice, never count one twice, and test in the sandbox first. See §4. | High |
-| 5 | The link and webhook need a live address, so this needs a `/deploy`. | Build and test locally now; go live after the deploy. | High |
+| # | Issue | What to do | Confidence |
+|---|-------|------------|------------|
+| 1 | **Nobody can subscribe yet.** Sign-up for other owners is on hold, and the database holds one kos (yours, free of charge). | Build docs/MULTI-OWNER-PLAN.md before opening payments. | High |
+| 2 | **Paying doesn't unlock or lock anything yet.** Room and staff limits, read-only after expiry and the 7-day trial are part of the multi-owner work. | Same. | High |
+| 3 | **Midtrans will look at kozin.id.** It needs prices, contact details, terms and a refund rule. The terms and privacy pages are drafts without your legal name and address. | Finish them before registering. | Medium |
+| 4 | **It doesn't renew by itself.** QRIS and virtual accounts can't be charged automatically, so owners pay again every month or year. | Reminders before the end date: not built. Yearly plans need fewer. | High |
 
-## 1. What to prepare for Midtrans
+## 1. Registering at Midtrans
 
-Register for **your own kos first**, not for Kozin subscriptions. The two are different businesses: rent is a kos; subscriptions are software.
-
-**Documents (individual)**
-- KTP, clear photo, not expired or cut off.
-- NPWP. Midtrans' document page lists it for individuals; its sign-up page asks for it only for card payments. Have it ready.
-- A bank account in the same name as the KTP (matching names is my advice; I found no written rule).
-
-**Business details**
-- Business name: Kost Aqlan Kemayoran, address, category (kos / property rental).
-- Business email: `info@kozin.id` works. You need to be able to receive mail there.
-- A phone number with WhatsApp: Midtrans follows up by email and WhatsApp within 3 business days if something is missing.
-- A link that shows the business, with **room prices in rupiah, what is included, and contact details**. Midtrans accepts a website, Instagram or marketplace page, or a product catalogue.
-  - Don't submit kozin.id for this: it sells software, and the page must match the business you register.
-  - If you only submit a catalogue, you get VA from Permata, BNI, BRI and Mandiri plus QRIS and GoPay. **No BCA.** If your tenants use BCA, submit an Instagram page or website instead.
-
-**Ask Midtrans before you sign up**
-1. Is a kos (monthly room rental) an accepted category for an individual?
-2. Are BCA VA and QRIS both available to an individual, and how long does each take?
-3. For the future: can each kos owner connect their own account to one app (Kozin)?
-
-You enter the KTP, NPWP and bank details yourself, in Midtrans' dashboard. Never put them in chat.
+Register **Kozin, a software subscription**, not your kos.
+- KTP, NPWP, and a bank account in the same name. You enter these yourself, never in chat.
+- Business email `info@kozin.id`, a WhatsApp number, and the link `https://kozin.id`.
+- Ask first: is a monthly software subscription accepted for an individual? Are QRIS and BCA virtual account available, and how long does each take?
 
 ## 2. What it costs
 
-From midtrans.com/id/biaya, 2026-12-23. Transfer fees exclude VAT (PPN); 11% is assumed here.
+From midtrans.com/id/biaya, 2026-12-23; 11% VAT on the transfer fee is assumed.
 
-| Method | Fee | On Rp2.100.000 rent |
+| Plan | QRIS (0,7%) | Virtual account (Rp4.000 + VAT) |
 |---|---|---|
-| **Virtual account** | Rp4.000 + PPN | **about Rp4.440** |
-| QRIS | 0,7% | Rp14.700 |
-| DANA / OVO | 1,5% | Rp31.500 |
-| GoPay / ShopeePay | 2% | Rp42.000 |
-| Card | 2,9% + Rp2.000 | Rp62.900 or more |
+| Basic, 1 month, Rp49.000 | **Rp343** | Rp4.440 (9%) |
+| Pro, 1 month, Rp79.000 | **Rp553** | Rp4.440 |
+| Juragan, 1 month, Rp149.000 | **Rp1.043** | Rp4.440 |
+| Basic, 1 year, Rp490.000 | **Rp3.430** | Rp4.440 |
+| Pro, 1 year, Rp790.000 | Rp5.530 | **Rp4.440** |
+| Juragan, 1 year, Rp1.490.000 | Rp10.430 | **Rp4.440** |
 
-- QRIS is cheaper only below about Rp630.000. So: **VA for rent and deposits, QRIS for small bills** (guest nights, late fees). Leave the rest off.
-- 13 rooms × 1 VA payment a month = about **Rp58.000 a month**.
-- No setup fee, and withdrawing to your bank is free (minimum Rp10.000; automatic from Rp50.000).
+So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above that, bank virtual accounts. Kozin carries the fee; Bank Indonesia forbids adding the QRIS fee to the price.
 
-## 3. How it works for the tenant
+## 3. How it works
 
-1. The bill's WhatsApp message carries a private link, `kozin.id/bayar/<random code>`.
-2. The page shows the kos, room, period and the amount left. It shows no KTP, phone number or other bills, and only a shortened name.
-3. The tenant picks a bank or QRIS and pays on Midtrans' own page. Kozin never sees card or bank details.
-4. Midtrans tells Kozin. The bill becomes "Lunas", and the page shows a receipt.
-5. You see "Dibayar lewat BCA VA, 14.02" on the bill. The daily email lists yesterday's automatic payments.
-
-Direct transfer and cash still work as today, marked by hand.
+1. The owner opens Settings → Langganan, picks month or year and a plan. The button appears only once the keys are set.
+2. They pay on Midtrans' page. Kozin sends the order number, amount and plan name, no personal data.
+3. Midtrans tells Kozin, and the plan is active until the new end date.
+- Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Basic = 12 days of Pro).
+- Juragan is ready but not for sale while `soon: true` in src/lib/site.ts.
+- Prices come from src/lib/site.ts, the same list the landing page shows.
 
 ## 4. How it stays correct
 
-- **Signature:** Midtrans signs each message with SHA512(order_id + status_code + gross_amount + server key). A wrong signature is refused.
-- **Second check:** Kozin then asks Midtrans directly for that payment's status and trusts only that answer.
-- **Never twice:** each Midtrans payment can be saved once (unique in the database). Midtrans can repeat a message; the repeat changes nothing.
-- **Only `settlement` counts as paid.** `pending`, `expire`, `deny` and `cancel` don't.
-- **Paid twice, or the amount changed meanwhile** (you marked cash while the tenant paid online): nothing is thrown away. It goes to a "Perlu dicek" list on the Dashboard.
-- **A missed message:** the hourly job asks Midtrans about links that are still open.
-- **Link amounts are locked when the tenant starts paying.** A new link replaces an old one if a late fee is added.
-- The server key lives only in Netlify's environment variables, never in the browser or the code.
+- Each message's signature is checked, then Midtrans itself is asked for the status. Only `settlement` counts.
+- One payment counts once. A repeated message changes nothing.
+- A wrong amount or a refund is flagged in `subscription_orders.review_reason` and sent to Sentry. A refund does not shorten the plan by itself.
+- Missed messages are found by the hourly job, or when the owner opens the page.
+- Test payments never change a plan.
+- Starting a payment needs a signed-in owner and the server's password, so nobody can set their own price.
 
-## 5. Database (needs your OK before I apply it)
+Database: `supabase/migrations/0057_subscriptions.sql` (`subscriptions`, `subscription_orders`, five functions). Owners can read their own rows; nobody writes directly. When other owners join, `current_subscription_id()` is what changes.
 
-```sql
-payment_links  (id, invoice_id, token_sha256 unique, created_at, revoked_at)
-gateway_orders (order_id pk, invoice_id, amount bigint, status, method, transaction_id unique,
-                fee bigint, paid_at, payment_id, needs_review boolean, created_at)
-```
-- `payments.method` gains `gateway`; `payments.recorded_by` may be empty for automatic payments.
-- One function, `record_gateway_payment(...)`, is the only way in. It uses the existing payment rules (no overpaying, no paying a void bill).
-- Row level security on both tables: owners read, nobody writes directly.
-- Midtrans fees show in the report as a cost, "Biaya pembayaran online".
+## 5. Steps left
 
-## 6. Steps
+| Step | Who |
+|---|---|
+| Approve migration 0057 on the live database | You |
+| Free Midtrans account; put the **Sandbox** server key in `.env.local` | You |
+| Try a sandbox payment from the Langganan page | You and Claude |
+| Finish terms and privacy, register Kozin at Midtrans | You |
+| Sign-up, limits, trial, read-only, renewal reminders | Claude, when you say so |
+| Deploy; set the notification address to `https://kozin.id/api/midtrans/notification` | You |
+| Production key and `MIDTRANS_PRODUCTION=true`, then one small real payment | You |
 
-| Step | Who | Needs |
-|---|---|---|
-| A. Ask Midtrans the 3 questions, register, upload documents | You | KTP, NPWP, a business link |
-| B. Database tables and payment function, with tests | Claude | Your OK on §5 |
-| C. Payment page, link in WhatsApp messages, webhook | Claude | Free sandbox keys, no approval needed |
-| D. Sandbox test: paid, expired, repeated message, wrong signature, paid twice | Claude, then you click through | Step C |
-| E. `/deploy`, then set the webhook address in Midtrans | You | The other pending work checked |
-| F. Go live with **one real bill of a small amount**, then one tenant, then everyone | You | Midtrans approval |
-
-B to D don't depend on Midtrans' approval, so they can start now. The approval is the part nobody can speed up.
-
-## 7. Later, not in this plan
-- Charging owners for Kozin Basic/Pro: a second Midtrans registration as a software business. The terms and privacy policy must be final first.
-- **The Pro card's "small fee per online payment": don't add it to QRIS payments made by tenants** (see §0, row 2). Charge the kos owner instead.
-- Automatic WhatsApp reminders (paid WhatsApp API).
-
-## 8. Decisions for you
-1. VA + QRIS only, as in §2? (Recommended.)
-2. Who carries the Rp4.440: you? (Recommended: simplest, and about Rp58.000 a month in total.)
-3. May a tenant pay part of a bill online? (Recommended: no, full amount only. Partial payments stay manual.)
-
-Sources: midtrans.com/id/biaya · midtrans.com/passport · docs.midtrans.com (legal documents, website criteria, withdrawal, HTTP notifications) · bi.go.id (MDR QRIS). Read 2026-12-23.
+Tests: `npm test` (rules) and `npm run test:bayar` (whole flow; see tests/flow.mjs).
