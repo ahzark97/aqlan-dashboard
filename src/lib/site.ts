@@ -63,6 +63,8 @@ export type Plan = {
 // Plans, set 2026-12-23 against KosBos, KelolaPro and Kamaru (all free for
 // 20+ rooms; their paid plans around Rp99k include automatic WhatsApp).
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
+// 2026-12-25 (owner): Pro will cover 2 kos and Juragan 3-5. One account still
+// runs one kos, so Pro's limits line says 1 kos until that is built.
 // These are what the landing page promises; migration 0058 enforces the room
 // and staff limits (docs/MULTI-OWNER-PLAN.md).
 export const PLANS: Plan[] = [
@@ -109,8 +111,8 @@ export const PLANS: Plan[] = [
     forEn: "For bigger kos with staff.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: peran staf dan riwayat perubahan", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: staff roles and change history", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: 2 kos dalam satu akun", "Segera: pengingat WhatsApp otomatis", "Segera: peran staf dan riwayat perubahan", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: 2 kos in one account", "Coming soon: automatic WhatsApp reminders", "Coming soon: staff roles and change history", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
@@ -118,12 +120,12 @@ export const PLANS: Plan[] = [
     price: 149000,
     yearly: 1490000,
     soon: true,
-    hookId: "Satu harga untuk 2 sampai 5 kos: sekitar Rp30.000 per kos kalau punya 5.",
-    hookEn: "One price for 2 to 5 kos: about Rp30,000 per kos when you run 5.",
-    forId: "Untuk pemilik 2–5 kos.",
-    forEn: "For owners of 2–5 kos.",
-    limitsId: "2–5 kos · kamar dan staf tanpa batas",
-    limitsEn: "2–5 kos · unlimited rooms and staff",
+    hookId: "Satu harga untuk 3 sampai 5 kos: sekitar Rp30.000 per kos kalau punya 5.",
+    hookEn: "One price for 3 to 5 kos: about Rp30,000 per kos when you run 5.",
+    forId: "Untuk pemilik 3–5 kos.",
+    forEn: "For owners of 3–5 kos.",
+    limitsId: "3–5 kos · kamar dan staf tanpa batas",
+    limitsEn: "3–5 kos · unlimited rooms and staff",
     featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Akses staf diatur per kos", "Bantuan setup langsung"],
     featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Staff access set per kos", "Hands-on setup help"],
   },

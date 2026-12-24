@@ -62,8 +62,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     [
       t("Satu akun bisa untuk beberapa kos?", "Can one account run several kos?"),
       t(
-        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, diringkas di satu layar. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
-        "Soon, with the Juragan plan: 2–5 kos in one account, summed up on one screen. For now, one account runs one kos, so create a separate account for each.",
+        "Segera: Pro untuk 2 kos, Juragan untuk 3–5 kos dengan ringkasan semuanya di satu layar. Belum ada tanggal. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
+        "Soon: Pro for 2 kos, and Juragan for 3–5 kos with all of them on one screen. There's no date yet. For now, one account runs one kos, so create a separate account for each.",
       ),
     ],
     [
