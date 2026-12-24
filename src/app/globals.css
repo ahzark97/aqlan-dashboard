@@ -635,28 +635,35 @@
 .lamp-tab[aria-selected="true"] img { background: rgb(255 250 238 / 0.62); animation: lamp-icon 0.5s ease-out; }
 .lamp-stage { transition: --lamp-x 0.55s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .lamp-light, .lamp-light::before { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; }
-/* The opening screen's dusk: lamp light behind the house, teal from the
-   corners, a warm horizon. The horizon has the same colour on both sides of
-   the edge, so .dusk-tail carries it on down the page with no seam. Theme
-   colours, so day and night follow. The house sits lower on narrow screens. */
-.dusk-wash, .dusk-tail { --seam: color-mix(in oklab, var(--color-gold-500) 18%, transparent); position: absolute; pointer-events: none; }
+/* The dusk at the top of the landing page: lamp light behind the house, teal
+   from the corners, a warm horizon, then fainter colour further down. It is one
+   layer behind both the opening screen and what follows, so there is no edge
+   between them. Theme colours, so day and night follow. On narrow screens the
+   house sits lower and the opening screen is taller. */
 .dusk-wash {
-  --house: 50% 54%;
-  inset: 0;
+  --house: 50% 50rem; --horizon: 82rem;
+  position: absolute; inset: 0 0 auto; height: 150rem; z-index: -10; pointer-events: none;
   background:
     radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--color-gold-500) 44%, transparent), transparent 70%),
     radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--color-sky-glow) 62%, transparent), transparent 70%),
-    radial-gradient(44rem 30rem at 100% 8%, color-mix(in oklab, var(--color-sky-glow) 40%, transparent), transparent 70%),
-    linear-gradient(to top, var(--seam), transparent 24rem);
+    radial-gradient(44rem 30rem at 100% 8rem, color-mix(in oklab, var(--color-sky-glow) 40%, transparent), transparent 70%),
+    radial-gradient(80rem 34rem at 35% var(--horizon), color-mix(in oklab, var(--color-gold-500) 24%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 0% calc(var(--horizon) + 24rem), color-mix(in oklab, var(--color-sky-glow) 34%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 100% calc(var(--horizon) + 44rem), color-mix(in oklab, var(--color-gold-500) 22%, transparent), transparent 70%),
+    linear-gradient(var(--color-sky-top), transparent 62rem);
 }
-@media (width >= 64rem) { .dusk-wash { --house: 76% 46%; } }
-.dusk-tail {
-  inset: 0 0 auto; height: 90rem; z-index: -10;
-  background:
-    linear-gradient(var(--seam), transparent 28rem),
-    radial-gradient(52rem 34rem at 0% 34rem, color-mix(in oklab, var(--color-sky-glow) 34%, transparent), transparent 70%),
-    radial-gradient(52rem 34rem at 100% 58rem, color-mix(in oklab, var(--color-gold-500) 24%, transparent), transparent 70%);
+@media (width >= 64rem) { .dusk-wash { --house: 76% 29rem; --horizon: 60rem; } }
+
+/* Strings of paper lanterns across the top of the landing page. */
+@keyframes sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+.lantern { position: absolute; width: 0.8rem; margin-left: -0.4rem; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate; }
+.lantern::before { content: ""; display: block; width: 1px; height: 0.4rem; margin: 0 auto; background: color-mix(in oklab, var(--color-air-ink) 45%, transparent); }
+.lantern::after {
+  content: ""; display: block; height: 1rem; border-radius: 45%; border-block: 2px solid color-mix(in oklab, var(--color-gold-500) 55%, #000);
+  background: radial-gradient(circle at 50% 45%, #fff1c9, var(--color-gold-500) 75%);
+  box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-gold-500) 55%, transparent);
 }
+.lantern.cool::after { border-block-color: var(--color-sky-glow); background: radial-gradient(circle at 50% 45%, #eafffb, var(--color-sky-glow) 75%); box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-sky-glow) 50%, transparent); }
 .lamp-light { background: radial-gradient(20rem 12rem at var(--lamp-x) -2rem, rgb(240 196 118 / 0.13), rgb(240 196 118 / 0.04) 55%, transparent); }
 .lamp-light::before {
   content: ""; padding: 1.5px;

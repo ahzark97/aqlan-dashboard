@@ -13,7 +13,7 @@ import { signupOpen } from "@/lib/signup";
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead } from "./section-head";
-import { FloatingNotes, Glow } from "./decor";
+import { FloatingNotes, Glow, LanternStrings } from "./decor";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
@@ -77,10 +77,11 @@ async function Landing() {
         </div>
       </header>
 
-      <main className="flex-1">
-        <section className="relative overflow-clip bg-linear-to-b from-sky-top to-page px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
-          <div aria-hidden="true" className="dusk-wash" />
+      <main className="relative isolate flex-1">
+        <div aria-hidden="true" className="dusk-wash" />
+        <section className="relative overflow-clip px-4 pb-16 pt-36 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
+          <LanternStrings />
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-air-ink/10 px-3 py-1.5 text-sm font-semibold text-air-gold ring-1 ring-air-ink/15">
@@ -117,8 +118,7 @@ async function Landing() {
         </section>
 
         {/* One surface for everything in between, slowly turning to dusk. */}
-        <div className="relative isolate bg-linear-to-b from-page to-dusk">
-        <div aria-hidden="true" className="dusk-tail" />
+        <div className="relative isolate bg-linear-to-b from-transparent to-dusk">
         <WindingRoad />
         <ShootingStars />
         <section id="lihat" className={SECTION}>
