@@ -54,6 +54,7 @@ async function Landing() {
   const t = makeT(lang);
   const open = signupOpen();
   const nav = [
+    ["#lihat", "Demo"],
     ["#fitur", t("Fitur", "Features")],
     ["#harga", t("Harga", "Pricing")],
     ["#faq", "FAQ"],
@@ -69,7 +70,7 @@ async function Landing() {
             <Logo tone="auto" />
           </Link>
           <SectionNav label={t("Bagian halaman", "Page sections")} items={nav} />
-          <Link href="/login" className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold md:ml-2">
+          <Link href="/login" className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold lg:ml-2">
             {t("Masuk", "Sign in")}
           </Link>
           <a href={open ? "/daftar" : "#kontak"} className="key key-gold key-small hidden min-h-11 items-center rounded-xl px-4 text-sm font-semibold sm:inline-flex">

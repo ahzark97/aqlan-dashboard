@@ -18,7 +18,7 @@ export function SectionNav({ items, label }: { items: string[][]; label: string 
     return () => seen.disconnect();
   }, [ids]);
   return (
-    <nav aria-label={label} className="ml-auto hidden gap-1 md:flex">
+    <nav aria-label={label} className="ml-auto hidden gap-1 lg:flex">
       {items.map(([href, name]) => (
         <a
           key={href}
