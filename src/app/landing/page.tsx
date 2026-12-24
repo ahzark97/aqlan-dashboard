@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MovingStreet } from "@/components/moving-street";
 import { SiteFooter } from "@/components/site-footer";
 import { Logo } from "@/components/logo";
+import { Pic } from "@/components/pic";
 import { LangProvider } from "@/components/lang-provider";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
@@ -14,6 +15,7 @@ import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead } from "./section-head";
 import { FloatingNotes, Glow } from "./decor";
+import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
@@ -70,12 +72,12 @@ async function Landing() {
             <Logo tone="auto" />
           </Link>
           <SectionNav label={t("Bagian halaman", "Page sections")} items={nav} />
-          <Link href="/login" className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold lg:ml-2">
-            {t("Masuk", "Sign in")}
-          </Link>
-          <a href={open ? "/daftar" : "#kontak"} className="key key-gold key-small hidden min-h-11 items-center rounded-xl px-4 text-sm font-semibold sm:inline-flex">
-            {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
-          </a>
+          <HeaderActions
+            href={open ? "/daftar" : "#kontak"}
+            signIn={t("Masuk", "Sign in")}
+            join={open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
+            short={open ? t("Daftar gratis", "Sign up free") : t("Daftar tunggu", "Join waitlist")}
+          />
         </div>
       </header>
 
@@ -102,7 +104,7 @@ async function Landing() {
                 <a href="#lihat" className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
                   {t("Lihat demonya", "See the demo")}
                 </a>
-                <a href={open ? "/daftar" : "#kontak"} className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
+                <a id="gabung" href={open ? "/daftar" : "#kontak"} className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
                   {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
                 </a>
               </div>
@@ -110,6 +112,10 @@ async function Landing() {
                 {open
                   ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
                   : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
+              </p>
+              <p className="mt-6 flex items-center gap-3 font-semibold">
+                <Pic name="home" className="h-11 w-11 shrink-0" />
+                {t("Dipakai di kos pendirinya: 13 kamar di Kemayoran, Jakarta.", "Used at its founder's own kos: 13 rooms in Kemayoran, Jakarta.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">

@@ -17,6 +17,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
       [`${home}#fitur`, t("Fitur", "Features")],
       [`${home}#harga`, t("Harga", "Pricing")],
       [`${home}#faq`, "FAQ"],
+      ["/login", t("Masuk", "Sign in")],
     ]],
     [t("Aturan", "Policies"), [
       ["/privasi", t("Privasi", "Privacy")],
