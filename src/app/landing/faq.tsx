@@ -169,7 +169,9 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
     (open
       ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
       : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
-  const row = "flex min-h-16 items-center gap-4 rounded-xl bg-air-ink/8 px-4 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12";
+  const box = "rounded-xl bg-air-ink/8 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12 ";
+  const row = box + "flex min-h-16 items-center gap-4 px-4";
+  const half = box + "flex flex-col gap-2 px-3 sm:flex-row sm:items-center sm:gap-3 lg:max-xl:flex-col lg:max-xl:items-start"; // two on one line
   return (
     <section id="tentang" className={SECTION}>
       <div className="mx-auto max-w-6xl">
@@ -196,25 +198,27 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             </div>
             <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
             <div className="mt-6 space-y-3">
-              <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={row}>
-                <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WhatsAppLogo className="h-5 w-5" /></span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">WhatsApp</span>
-                  <span className="block text-sm text-air-soft">{SITE.whatsappText}</span>
-                </span>
-              </a>
+              <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]">
+                <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={half}>
+                  <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WhatsAppLogo className="h-5 w-5" /></span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">WhatsApp</span>
+                    <span className="block whitespace-nowrap text-xs text-air-soft sm:text-sm">{SITE.whatsappText}</span>
+                  </span>
+                </a>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={half}>
+                  <span aria-hidden="true" className="key key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl" style={LINKEDIN}><LinkedInLogo className="h-5 w-5" /></span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">LinkedIn</span>
+                    <span className="block text-xs text-air-soft sm:text-sm">{SITE.linkedin.split(".com/")[1]}</span>
+                  </span>
+                </a>
+              </div>
               <a href={`mailto:${SITE.email}`} className={row}>
                 <Pic name="mail" className="h-11 w-11 shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-semibold">Email</span>
                   <span className="block text-sm text-air-soft">{SITE.email}</span>
-                </span>
-              </a>
-              <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={row}>
-                <span aria-hidden="true" className="key key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl" style={LINKEDIN}><LinkedInLogo className="h-5 w-5" /></span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">LinkedIn</span>
-                  <span className="block truncate text-sm text-air-soft">{SITE.linkedin.replace(/^https:\/\/(www\.)?/, "")}</span>
                 </span>
               </a>
               {SITE.deck && (
