@@ -10,13 +10,13 @@ import css from "./story.module.css";
 
 // Leans the card toward the mouse. Fingers are left alone, so scrolling on a
 // phone never wobbles it.
-function lean(e: PointerEvent<HTMLDivElement>) {
+function lean(e: PointerEvent<HTMLElement>) {
   if (e.pointerType !== "mouse") return;
   const box = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--ry", `${((e.clientX - box.left) / box.width - 0.5) * 9}deg`);
   e.currentTarget.style.setProperty("--rx", `${(0.5 - (e.clientY - box.top) / box.height) * 9}deg`);
 }
-function settle(e: PointerEvent<HTMLDivElement>) {
+function settle(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.removeProperty("--rx");
   e.currentTarget.style.removeProperty("--ry");
 }
