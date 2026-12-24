@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { ChartColumn, House, LayoutDashboard, ReceiptText, Wallet, Wrench } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
 import { Kos3D } from "./kos-3d";
+import { Pic } from "./pic";
 import type { RoomStatus } from "@/lib/rooms";
 
 // Everything here is made-up sample data: no real kos, no real tenants.
@@ -64,7 +64,7 @@ export function DemoHouse() {
   // hidden (reminder sent) in the same grid cell, so the card always has the
   // tallest room's height and never jumps when another room is tapped.
   const card = (r: DemoRoom, done: boolean) => (
-    <div className="h-full rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
+    <div className="slab h-full rounded-2xl bg-white p-4 text-stone-900">
       <div className="flex items-center justify-between gap-3">
         <p className="font-display text-lg font-bold">
           {t("Kamar", "Room")} {r.code}
@@ -93,7 +93,7 @@ export function DemoHouse() {
               <button
                 type="button"
                 onClick={() => setSent(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#19653f]"
+                className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
               >
                 {t("Kirim pengingat", "Send reminder")}
               </button>
@@ -221,48 +221,31 @@ export function DemoHouse() {
 export function DemoScreens() {
   const t = useT();
   const tabs = [
-    { id: "dash", label: "Dashboard", icon: LayoutDashboard },
-    { id: "pay", label: t("Pembayaran", "Payments"), icon: Wallet },
-    { id: "bill", label: t("Bill", "Building costs"), icon: ReceiptText },
-    { id: "fac", label: t("Fasilitas", "Facilities"), icon: Wrench },
-    { id: "report", label: t("Laporan", "Reports"), icon: ChartColumn },
-    { id: "kos", label: t("Kos Saya", "My Kos"), icon: House },
+    { id: "dash", label: "Dashboard", pic: "panel" },
+    { id: "pay", label: t("Pembayaran", "Payments"), pic: "wallet" },
+    { id: "bill", label: t("Bill", "Building costs"), pic: "receipt" },
+    { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs" },
+    { id: "report", label: t("Laporan", "Reports"), pic: "profit" },
+    { id: "kos", label: t("Kos Saya", "My Kos"), pic: "home" },
   ] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("dash");
   const list = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  // The lamp slides to the chosen tab, and its light falls on the screen below.
+  // The light of the chosen tab falls on the screen below, right under the tab.
   // Measured after every render, as the labels change width with the language.
   useEffect(() => {
     const el = list.current!;
     const place = () => {
-      const on = el.querySelector<HTMLElement>('[aria-selected="true"]')!;
-      el.style.setProperty("--x", on.offsetLeft + "px");
-      el.style.setProperty("--y", on.offsetTop + "px");
-      el.style.setProperty("--w", on.offsetWidth + "px");
-      el.style.setProperty("--h", on.offsetHeight + "px");
-      const a = on.getBoundingClientRect();
+      const a = el.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
       const b = stage.current!.getBoundingClientRect();
-      const mid = a.left + a.width / 2 - b.left;
-      stage.current!.style.setProperty("--x", Math.max(40, Math.min(b.width - 40, mid)) + "px");
-      requestAnimationFrame(() => el.setAttribute("data-lit", ""));
+      stage.current!.style.setProperty("--lamp-x", Math.round(a.left + a.width / 2 - b.left) + "px");
     };
     place();
     const sized = new ResizeObserver(place);
     sized.observe(el);
     return () => sized.disconnect();
   });
-
-  // The mouse is a small torch: it lights the edges of the tabs near it.
-  const torch = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    for (const b of e.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")) {
-      const r = b.getBoundingClientRect();
-      b.style.setProperty("--mx", e.clientX - r.left + "px");
-      b.style.setProperty("--my", e.clientY - r.top + "px");
-    }
-  };
 
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = tabs.findIndex((x) => x.id === tab);
@@ -280,13 +263,9 @@ export function DemoScreens() {
         ref={list}
         role="tablist"
         aria-label={t("Tampilan aplikasi", "App views")}
-        onPointerMove={torch}
         onKeyDown={arrows}
-        className="lamp-tabs relative isolate mx-auto grid max-w-4xl grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:justify-center"
+        className="mx-auto grid max-w-4xl grid-cols-3 gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:justify-center"
       >
-        <span className="lamp" aria-hidden="true">
-          <span key={tab} className="lamp-light" />
-        </span>
         {tabs.map((x) => (
           <button
             key={x.id}
@@ -295,21 +274,17 @@ export function DemoScreens() {
             aria-selected={tab === x.id}
             tabIndex={tab === x.id ? 0 : -1}
             onClick={() => setTab(x.id)}
-            className={
-              "lamp-tab flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs font-semibold sm:min-h-11 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:px-3.5 sm:text-sm " +
-              (tab === x.id ? "text-cream" : "text-stone-700")
-            }
+            className="lamp-tab key key-plain flex min-h-[4.75rem] flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs font-semibold sm:min-h-12 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-xl sm:px-3 sm:text-sm"
           >
-            <x.icon className="lamp-icon h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+            <Pic name={x.pic} className="h-9 w-9 shrink-0 sm:h-7 sm:w-7" />
             {x.label}
           </button>
         ))}
       </div>
 
-      <div ref={stage} className="lamp-stage relative isolate mx-auto mt-6 max-w-3xl">
-      <span className="lamp-pool" aria-hidden="true" />
+      <div ref={stage} className="lamp-stage relative isolate mx-auto mt-7 max-w-3xl">
       <div role="tabpanel" className="relative overflow-hidden rounded-[1.75rem] bg-stone-100 p-2 shadow-2xl ring-1 ring-stone-200 sm:p-3">
-        <span className="lamp-edge" aria-hidden="true" />
+        <span className="lamp-light" aria-hidden="true" />
         <div className="flex items-center gap-1.5 px-2 pb-2" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-gold-400" />

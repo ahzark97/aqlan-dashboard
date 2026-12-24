@@ -27,10 +27,10 @@ export function PlanCards({ open }: { open: boolean }) {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
+              "slab slab-lift relative flex h-full cursor-pointer flex-col rounded-2xl p-6 " +
               (on
-                ? "bg-air-pick text-air-ink shadow-xl ring-2 ring-gold-500"
-                : "bg-white ring-1 ring-stone-200 hover:ring-stone-400")
+                ? "slab-on bg-air-pick text-air-ink"
+                : "bg-white")
             }
           >
             {p.badgeId && !p.soon && (
@@ -142,10 +142,8 @@ export function PlanCards({ open }: { open: boolean }) {
             <a
               href={open && !p.soon ? "/daftar" : "#kontak"}
               className={
-                "mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
-                (on
-                  ? "bg-gold-500 text-on-gold hover:bg-gold-400"
-                  : "bg-white text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400")
+                "key mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
+                (on ? "key-gold" : "key-plain")
               }
             >
               {!open || p.soon

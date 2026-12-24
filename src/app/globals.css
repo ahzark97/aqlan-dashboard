@@ -76,6 +76,11 @@
   --color-lane: rgb(255 255 255 / 0.5);
   --color-lane-edge: rgb(14 75 80 / 0.09);
   --color-lane-dash: rgb(200 146 58 / 0.4);
+  /* The plain keys on the landing page: face and side. */
+  --color-key: #fcfdfb;
+  --color-key-side: #a9bab4;
+  --color-slab-side: #dbe4df;
+  --color-slab-lit: #ffffff;
   /* The founder's half of the contact card. */
   --color-brand-panel: #dff0ec;
   /* Moving street on the landing page. */
@@ -213,6 +218,10 @@
     --color-lane: rgb(0 0 0 / 0.16);
     --color-lane-edge: rgb(169 207 203 / 0.08);
     --color-lane-dash: rgb(200 160 90 / 0.2);
+    --color-key: #2a3c3a;
+    --color-key-side: #17302d;
+    --color-slab-side: #101a19;
+    --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
     --color-street-near: #1d3b39;
     --color-street-far: #162c2a;
@@ -335,6 +344,10 @@
     --color-lane: rgb(0 0 0 / 0.16);
     --color-lane-edge: rgb(169 207 203 / 0.08);
     --color-lane-dash: rgb(200 160 90 / 0.2);
+    --color-key: #2a3c3a;
+    --color-key-side: #17302d;
+    --color-slab-side: #101a19;
+    --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
     --color-street-near: #1d3b39;
     --color-street-far: #162c2a;
@@ -551,47 +564,62 @@
   .street-shift { transform: none; }
 }
 
-/* Landing page: the tabs above the sample screens. A lamp slides to the chosen
-   tab and switches on; its light falls on the screen below. */
-.lamp-tabs, .lamp-stage { --lamp: #ffcf70; --lamp-move: 0.5s cubic-bezier(0.3, 1.35, 0.5, 1); }
-.lamp-tab { position: relative; transition: color 0.25s, transform 0.2s, background-color 0.25s; }
-.lamp-tab[aria-selected="false"] { background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-stone-200); }
-.lamp-tabs:not([data-lit]) .lamp-tab[aria-selected="true"] { background: var(--color-brand); }
-.lamp-tab:active { transform: scale(0.95); }
-.lamp-tab::before, .lamp-tab::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+/* Landing page: buttons with real depth, like the keys of a keyboard. They have
+   a lit top edge and a side; pressing one pushes it down onto its side. */
+.key {
+  --lip: 4px;
+  position: relative;
+  color: var(--key-ink);
+  background: linear-gradient(color-mix(in oklab, var(--key) 88%, white), var(--key) 60%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--key) 60%, white), 0 0 0 1px color-mix(in srgb, var(--key-side) 70%, transparent), 0 var(--lip) 0 1px var(--key-side), 0 calc(var(--lip) + 5px) 12px -2px rgb(0 0 0 / 0.24);
+  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
 }
-.lamp-tab::before { background: radial-gradient(5rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--lamp) 26%, transparent), transparent); }
-.lamp-tab::after {
-  padding: 1.5px;
-  background: radial-gradient(7rem circle at var(--mx, 50%) var(--my, 50%), var(--lamp), transparent);
+.key-gold { --key: var(--color-gold-500); --key-side: color-mix(in oklab, var(--color-gold-500) 66%, black); --key-ink: var(--color-on-gold); }
+.key-teal { --key: var(--color-brand); --key-side: color-mix(in oklab, var(--color-brand) 62%, black); --key-ink: var(--color-cream); }
+.key-green { --key: #1f7a4d; --key-side: #11482d; --key-ink: var(--color-snow); }
+.key-plain { --key: var(--color-key); --key-side: var(--color-key-side); --key-ink: var(--color-stone-900); }
+.key-small { --lip: 3px; }
+@media (hover: hover) { .key:hover:not(:active, :disabled, [aria-selected="true"]) { --lip: 6px; transform: translateY(-2px); } }
+.key:active, .key:has(:checked), summary:active .key, .key[aria-selected="true"] { --lip: 0px; transform: translateY(3px); }
+/* the room counts in the form: the chosen one stays down */
+.key:has(:checked) { --key: var(--color-brand); --key-ink: var(--color-cream); }
+
+/* Cards on the landing page: thick tiles, much quieter than the keys. A lit top
+   edge, a soft side, a wide shadow. "slab-lift" rises under the mouse. */
+.slab {
+  --edge: var(--color-stone-200);
+  --side: var(--color-slab-side);
+  box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 5px 0 0 var(--side), 0 5px 0 1px var(--edge), 0 20px 26px -18px rgb(0 0 0 / 0.3);
+}
+.slab-on { --edge: var(--color-gold-500); --side: color-mix(in oklab, var(--color-gold-500) 66%, black); }
+.slab-open { --edge: var(--color-emerald-400); }
+.slab-lift { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
+@media (hover: hover) { .slab-lift:hover { transform: translateY(-3px); } .slab-lift:hover:not(.slab-on, .slab-open) { --edge: var(--color-stone-300); } }
+
+/* The tabs above the sample screens. The chosen key stays down and is lit from
+   inside; its light falls on the screen below, and only there: both layers
+   follow the screen's own round corners. */
+@property --lamp-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.lamp-tab[aria-selected="true"] {
+  --key-ink: var(--color-on-gold);
+  background: radial-gradient(90% 130% at 50% 45%, #ffe6b0, #f2bd5c 70%, #dca043);
+  box-shadow: inset 0 2px 3px rgb(110 62 0 / 0.4), inset 0 -1px 0 rgb(255 255 255 / 0.5), 0 0 0 1px rgb(190 128 38 / 0.55), 0 0 24px 1px rgb(255 200 100 / 0.42);
+  animation: lamp-on 0.45s ease-out;
+}
+.lamp-tab img { border-radius: 0.5rem; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28)); }
+.lamp-tab[aria-selected="true"] img { background: rgb(255 250 238 / 0.62); animation: lamp-icon 0.5s ease-out; }
+.lamp-stage { transition: --lamp-x 0.55s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.lamp-light, .lamp-light::before { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; }
+.lamp-light { background: radial-gradient(20rem 12rem at var(--lamp-x) -2rem, rgb(255 205 110 / 0.3), rgb(255 205 110 / 0.1) 55%, transparent); }
+.lamp-light::before {
+  content: ""; padding: 1.5px;
+  background: radial-gradient(13rem 6rem at var(--lamp-x) 0, #ffcf70, transparent);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.lamp { position: absolute; left: 0; top: 0; z-index: -1; width: var(--w); height: var(--h); opacity: 0; transform: translate(var(--x), var(--y)); }
-.lamp-tabs[data-lit] .lamp { opacity: 1; transition: transform var(--lamp-move), width var(--lamp-move), height var(--lamp-move); }
-.lamp-light {
-  position: absolute; inset: 0; border-radius: 1rem;
-  background: radial-gradient(75% 90% at 50% 110%, color-mix(in srgb, var(--lamp) 60%, transparent), transparent), var(--color-brand);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) 45%, transparent), 0 4px 22px -2px color-mix(in srgb, var(--lamp) 55%, transparent);
-  animation: lamp-on 0.6s ease-out;
-}
-.lamp-pool, .lamp-edge { position: absolute; left: -9rem; width: 18rem; pointer-events: none; transform: translateX(var(--x, 50%)); transition: transform var(--lamp-move); }
-.lamp-pool { top: -2rem; z-index: -1; height: 6rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--lamp) 50%, transparent), transparent); }
-.lamp-edge { top: 0; z-index: 1; height: 2px; background: linear-gradient(to right, transparent, var(--lamp), transparent); }
-.lamp-tab[aria-selected="true"] .lamp-icon { animation: lamp-icon 0.5s ease-out; }
-@keyframes lamp-on {
-  0% { filter: brightness(0.75); } 25% { filter: brightness(1.3); } 40% { filter: brightness(0.85); } 60% { filter: brightness(1.2); } 100% { filter: none; }
-}
-@keyframes lamp-icon {
-  0% { transform: none; } 35% { transform: translateY(-3px) rotate(-12deg) scale(1.2); } 70% { transform: rotate(7deg); } 100% { transform: none; }
-}
-@media (min-width: 40rem) { .lamp-light { border-radius: 999px; } }
-@media (hover: hover) {
-  .lamp-tabs:hover .lamp-tab::after, .lamp-tab:hover::before { opacity: 1; }
-  .lamp-tab[aria-selected="false"]:hover { transform: translateY(-2px); }
-  .lamp-tab[aria-selected="false"]:hover:active { transform: scale(0.95); }
-}
-[data-still] :is(.lamp-tab, .lamp, .lamp-light, .lamp-pool, .lamp-edge, .lamp-icon) { animation: none !important; transition: none !important; }
+@keyframes lamp-on { 0% { filter: brightness(0.7); } 35% { filter: brightness(1.12); } 55% { filter: brightness(0.92); } 100% { filter: none; } }
+@keyframes lamp-icon { 35% { transform: translateY(-4px) rotate(-10deg) scale(1.18); } 70% { transform: rotate(6deg); } }
+[data-still] :is(.lamp-tab, .lamp-tab img, .lamp-stage) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .lamp-tab, .lamp, .lamp-light, .lamp-pool, .lamp-edge, .lamp-icon { animation: none !important; transition: none !important; }
+  .key, .lamp-stage, .slab-lift { transition: none; }
+  .lamp-tab, .lamp-tab img { animation: none !important; }
 }

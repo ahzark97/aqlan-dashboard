@@ -73,7 +73,7 @@ async function Landing() {
           </nav>
           <Link
             href="/login"
-            className="ml-auto inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-air-ink ring-1 ring-air-ink/30 hover:bg-air-ink/10 md:ml-2"
+            className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold md:ml-2"
           >
             {t("Masuk", "Sign in")}
           </Link>
@@ -98,11 +98,11 @@ async function Landing() {
                   "See who hasn't paid, which rooms are empty and what you made this month. The bills are ready for you to send on WhatsApp.",
                 )}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#lihat" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg sm:w-auto hover:bg-gold-400">
+              <div className="mt-8 flex flex-wrap gap-x-3 gap-y-4">
+                <a href="#lihat" className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
                   {t("Lihat demonya", "See the demo")}
                 </a>
-                <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold text-air-ink ring-1 sm:w-auto ring-air-ink/30 hover:bg-air-ink/10">
+                <a href={open ? "/daftar" : "#kontak"} className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
                   {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
                 </a>
               </div>

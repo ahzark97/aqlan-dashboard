@@ -1,10 +1,12 @@
 // Shrinks what Blender made (scripts/3d/build.py) into public/landing:
 //
-//   node scripts/3d/finish.mjs kos <folder>     kos.bin, light-*.webp, poster-*.webp
-//   node scripts/3d/finish.mjs icons <folder>   3d/*.webp
+//   node scripts/3d/finish.mjs kos <folder>     (or home, or cat)
+//   node scripts/3d/finish.mjs icons <folder>
 //
-// kos.bin holds the shapes: 14-bit numbers, stored as differences and split
-// into high and low bytes, then gzipped. src/app/landing/kos-gl.ts reads it.
+// A model becomes <name>.bin, <name>-light-*.webp, <name>-poster-*.webp and
+// src/app/landing/3d/<name>.json. The .bin holds the shapes: 14-bit numbers,
+// stored as differences and split into high and low bytes, then gzipped.
+// src/app/landing/3d/gl.ts reads it.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -54,9 +56,14 @@ function pack(values, step) {
   return out;
 }
 
-if (job === "kos") {
-  const parts = readGlb(join(from, "kos.glb"));
-  const info = JSON.parse(readFileSync(join(from, "kos.json"), "utf8"));
+if (job !== "icons") {
+  const parts = readGlb(join(from, "model.glb"));
+  const { parents, away, ...info } = JSON.parse(readFileSync(join(from, "model.json"), "utf8"));
+  // Blender's up is Z, the viewer's is Y
+  const turned = ([x, y, z]) => [x, z, -y];
+  // a part comes after the one it hangs on
+  const depth = (n) => (parents[n] ? 1 + depth(parents[n]) : 0);
+  parts.sort((a, b) => depth(a.name) - depth(b.name));
   let reach = 0;
   for (const p of parts) for (const v of p.pos) reach = Math.max(reach, Math.abs(v));
   const scale = reach / 8191; // about 1 mm
@@ -68,18 +75,17 @@ if (job === "kos") {
     p.pos.forEach((x, i) => (pos[v * 3 + i] = Math.round(x / scale)));
     p.uv.forEach((x, i) => (uv[v * 2 + i] = Math.round(Math.min(1, Math.max(0, x)) * 16383)));
     p.index.forEach((x, i) => (index[k + i] = x + v));
-    const made = { name: p.name, pivot: p.pivot.map((x) => +x.toFixed(3)), start: k, count: p.index.length };
+    const made = { name: p.name, pivot: p.pivot.map((x) => +x.toFixed(3)), start: k, count: p.index.length, parent: parents[p.name], away: away[p.name] && turned(away[p.name]) };
     v += p.pos.length / 3;
     k += p.index.length;
     return made;
   });
   const file = gzipSync(Buffer.concat([pack(pos, 3), pack(uv, 2), pack(index, 1)]), { level: 9 });
-  writeFileSync(join(to, "kos.bin"), file);
-  // Blender's up is Z, the viewer's is Y
-  const halos = info.halos.map(([x, y, z, s]) => [x, z, -y, s]);
-  writeFileSync("src/app/landing/kos-3d.json", JSON.stringify({ ...info, halos, scale, verts, corners, parts: list }));
-  console.log("kos.bin", kb(file.length), verts, "corners", corners / 3, "triangles");
-  await Promise.all(["day", "night"].flatMap((n) => [webp(`${n}.png`, `light-${n}.webp`, undefined, 74), webp(`poster-${n}.png`, `poster-${n}.webp`, 1100, 80)]));
+  writeFileSync(join(to, `${job}.bin`), file);
+  const halos = info.halos.map(([x, y, z, s]) => [...turned([x, y, z]), s]);
+  writeFileSync(`src/app/landing/3d/${job}.json`, JSON.stringify({ ...info, halos, scale, verts, corners, parts: list }));
+  console.log(`${job}.bin`, kb(file.length), verts, "corners", corners / 3, "triangles");
+  await Promise.all(["day", "night"].flatMap((n) => [webp(`${n}.png`, `${job}-light-${n}.webp`, undefined, 74), webp(`poster-${n}.png`, `${job}-poster-${n}.webp`, job === "kos" ? 1100 : 440, 80)]));
 } else {
   mkdirSync(join(to, "3d"), { recursive: true });
   await Promise.all(readdirSync(from).filter((f) => f.endsWith(".png")).map((f) => webp(f, `3d/${f.replace(".png", ".webp")}`, undefined, 84)));

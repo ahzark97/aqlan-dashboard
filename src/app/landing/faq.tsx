@@ -2,11 +2,11 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
-import { Mail } from "lucide-react";
 import { ContactForm } from "./contact-form";
 import { FaqFriends } from "./faq-friends";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
+import { Pic } from "./pic";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {
@@ -122,8 +122,8 @@ export function Faq({ t }: { t: T }) {
     <details key={q} className="group/q px-5">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold">
         {q}
-        <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-lg transition-transform group-open/q:rotate-45">
-          +
+        <span aria-hidden="true" className="key key-plain key-small inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg">
+          <span className="transition-transform group-open/q:rotate-45">+</span>
         </span>
       </summary>
       <p className="pb-5 leading-relaxed text-stone-600">{a}</p>
@@ -136,14 +136,14 @@ export function Faq({ t }: { t: T }) {
         <SectionHead title={t("Masih ada yang ingin ditanyakan?", "Still have a question?")} />
         <div className="relative">
           <FaqFriends />
-          <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
+          <div className="slab divide-y divide-stone-200 rounded-2xl bg-white">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
         </div>
-        <details className="group mt-5">
+        <details className="group mt-7">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-3 font-semibold text-emerald-800">
             {t(`${rest.length} pertanyaan lain`, `${rest.length} more questions`)}
             <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-45">+</span>
           </summary>
-          <div className="mt-3 divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{rest.map(item)}</div>
+          <div className="slab mt-3 divide-y divide-stone-200 rounded-2xl bg-white">{rest.map(item)}</div>
         </details>
       </div>
     </section>
@@ -163,7 +163,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         <SectionHead title={t("Dibuat pemilik kos, untuk pemilik kos.", "Made by a kos owner, for kos owners.")} />
         <div className="relative isolate">
         <Glow warm />
-        <div className="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 lg:grid-cols-[1fr_1.15fr]">
+        <div className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col justify-center bg-brand-panel p-6 text-air-ink">
             <div className="flex items-center gap-4">
               <Image
@@ -181,14 +181,14 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
             <div className="mt-6 space-y-3">
               <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={row}>
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f7a4d] text-snow"><WaGlyph /></span>
+                <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WaGlyph /></span>
                 <span className="min-w-0">
                   <span className="block font-semibold">WhatsApp</span>
                   <span className="block text-sm text-air-soft">{SITE.whatsappText}</span>
                 </span>
               </a>
               <a href={`mailto:${SITE.email}`} className={row}>
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-on-gold"><Mail className="h-5 w-5" /></span>
+                <Pic name="mail" className="h-11 w-11 shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-semibold">Email</span>
                   <span className="block text-sm text-air-soft">{SITE.email}</span>

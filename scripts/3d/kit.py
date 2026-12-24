@@ -14,7 +14,7 @@ HEX = {
     "white": "fbf8f2", "ink": "22302f", "steel": "9aa7a6", "grass": "86b06c", "grass_dark": "6b9657",
     "soil": "8a6244", "path": "d8cdb8", "road": "5d6c6c", "leaf": "4c9468", "leaf_light": "74b57f", "trunk": "7d5a3e",
     "coral": "e07f6c", "coral_soft": "eba697", "sky": "a8dbe0", "blue": "5f9bbd", "sage": "a7c0a5", "pink": "eda6ae",
-    "violet": "8f7cc4", "skin": "f0c19a", "skin_tan": "d49a6c", "hair": "33241f", "green": "2fa36b", "red": "d6493c",
+    "violet": "8f7cc4", "skin": "f0c19a", "skin_tan": "d49a6c", "hair": "33241f", "green": "2fa36b", "red": "d6493c", "smoke": "bccbc6",
 }
 # Lights: colour, strength by day, strength at night.
 GLOW = {
@@ -64,6 +64,8 @@ def set_glow(night):
 STACK = [Matrix.Identity(4)]
 PART = ["house"]
 PIVOTS = {"house": (0, 0, 0)}
+PARENTS = {}  # part: the part it hangs on
+AWAY = {}     # part: how far it is pulled out while the light is painted (see build.py)
 
 
 class at:
@@ -80,10 +82,11 @@ class at:
 
 class part:
     """Pieces drawn inside belong to `name` and turn around the current spot."""
-    def __init__(self, name):
-        self.name = name
+    def __init__(self, name, away=(0, 0, 0)):
+        self.name, self.away = name, away
 
     def __enter__(self):
+        PARENTS[self.name], AWAY[self.name] = PART[-1], self.away
         PART.append(self.name)
         PIVOTS[self.name] = tuple(STACK[-1].translation)
 
@@ -196,10 +199,11 @@ def path(points, r, m, seg=8):
             ball(a, r, m, 1)
 
 
-def tube(points, r, m, seg=16, steps=8):
+def tube(points, r, m, seg=14, steps=5):
     """A smooth bent pipe through all points, closed with round ends."""
     p = [Vector(q) for q in points]
-    p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
+    ring = (p[0] - p[-1]).length < 0.001  # a closed loop
+    p = [p[-2]] + p + [p[1]] if ring else [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
     line = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
         for k in range(steps):
@@ -209,7 +213,7 @@ def tube(points, r, m, seg=16, steps=8):
     bm = bmesh.new()
     rings, side = [], None
     for i, q in enumerate(line):
-        ahead = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        ahead = (line[1] - line[-2] if ring and i in (0, len(line) - 1) else line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
         side = (side or ahead.orthogonal())
         side = (side - ahead * side.dot(ahead)).normalized()
         up = ahead.cross(side)
@@ -221,8 +225,8 @@ def tube(points, r, m, seg=16, steps=8):
     bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     _put(bm, m)
-    for end in (line[0], line[-1]):
-        ball(end, r, m, 3)
+    for end in () if ring else (line[0], line[-1]):
+        ball(end, r, m, 3 if r > 0.05 else 2)
 
 
 def arch(w, h, steps=10):

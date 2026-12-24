@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
@@ -8,7 +7,7 @@ import { FeatureTiles } from "./feature-tiles";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
-import { BadgePercent, CalendarDays, PiggyBank, ShieldCheck } from "lucide-react";
+import { Pic } from "./pic";
 
 const TONES = [
   "bg-cat-online text-cat-online-ink",
@@ -43,9 +42,7 @@ export function Features({ t }: { t: T }) {
         <FeatureTiles
           items={items.map(([icon, title, line, tags], i) => ({
             title, line, tags, tone: TONES[i],
-            // made in Blender: scripts/3d/icons.py
-            // eslint-disable-next-line @next/next/no-img-element
-            icon: <img src={`/landing/3d/${icon}.webp`} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full" />,
+            icon: <Pic name={icon} className="h-full w-full" />,
           }))}
         />
       </div>
@@ -68,7 +65,7 @@ function Highlights({ t }: { t: T }) {
   ];
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+      <div className="slab flex flex-col rounded-2xl bg-white p-6">
         <h3 className="text-lg">{t("Masuk tanggal 17, ditagih tanggal 17.", "Moved in on the 17th, billed on the 17th.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
@@ -89,7 +86,7 @@ function Highlights({ t }: { t: T }) {
           ))}
         </ul>
       </div>
-      <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+      <div className="slab flex flex-col rounded-2xl bg-white p-6">
         <h3 className="text-lg">{t("Deposit itu titipan, bukan pemasukan.", "A deposit is held money, not income.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
@@ -147,8 +144,8 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
         {/* the numbers sit on the cards' top edge, joined by a dotted path */}
         <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[16%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 md:grid-cols-3 md:before:block">
           {steps.map(([title, body], i) => (
-            <li key={title} className="relative flex flex-col rounded-2xl bg-white p-6 pt-10 text-center ring-1 ring-stone-200">
-              <span className="absolute -top-5 left-1/2 z-20 inline-flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-bold text-on-gold">{i + 1}</span>
+            <li key={title} className="slab relative flex flex-col rounded-2xl bg-white p-6 pt-10 text-center">
+              <span className="key key-gold key-small pointer-events-none absolute! -top-5 left-[calc(50%-1.25rem)] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold">{i + 1}</span>
               <h3 className="text-lg">{title}</h3>
               <p className="mb-6 mt-2 text-stone-600">{body}</p>
               {/* Pictures share one frame and one height, pinned to the bottom, so
@@ -162,7 +159,7 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
           ))}
         </ol>
         <p className="mt-10 text-center">
-          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold hover:bg-gold-400">
+          <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 items-center rounded-xl px-6 font-semibold">
             {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
           </a>
         </p>
@@ -199,21 +196,19 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
 
 // What makes Kozin different, in every plan, so the cards can stay short.
 function EveryPlan({ t }: { t: T }) {
-  const items: [ReactNode, string][] = [
-    [<CalendarDays key="d" />, t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    [<BadgePercent key="p" />, t("Diskon bayar 2–12 bulan di muka, Anda yang atur", "Discounts for paying 2–12 months ahead, set by you")],
-    [<PiggyBank key="k" />, t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
-    [<ShieldCheck key="s" />, t("Foto KTP dihapus 3 bulan setelah keluar, saat Anda membuka Dashboard", "ID photos deleted 3 months after move-out, when you open the Dashboard")],
+  const items: [string, string][] = [
+    ["calendar", t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
+    ["discount", t("Diskon bayar 2–12 bulan di muka, Anda yang atur", "Discounts for paying 2–12 months ahead, set by you")],
+    ["piggy", t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
+    ["shield", t("Foto KTP dihapus 3 bulan setelah keluar, saat Anda membuka Dashboard", "ID photos deleted 3 months after move-out, when you open the Dashboard")],
   ];
   return (
-    <div className="mt-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+    <div className="slab mt-8 rounded-2xl bg-white p-6">
       <h3 className="flex items-center gap-3 text-lg"><LogoMark className="h-9 w-9 shrink-0" />{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
       <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
         {items.map(([icon, label]) => (
           <li key={label} className="flex items-center gap-3 text-sm leading-snug text-stone-800">
-            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-stone-200 [&>svg]:h-5 [&>svg]:w-5">
-              {icon}
-            </span>
+            <Pic name={icon} className="h-12 w-12 shrink-0" />
             {label}
           </li>
         ))}

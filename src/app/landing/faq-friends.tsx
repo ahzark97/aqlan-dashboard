@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Heart, MessageCircle } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import home from "./3d/home.json";
+import cat from "./3d/cat.json";
+import type { Model, Poses } from "./3d/gl";
+import { runScene, type Moment } from "./3d/scene";
+import stage from "./3d/stage.module.css";
 import css from "./faq-friends.module.css";
 
 // Company beside the questions on a computer, where the page is empty: a kos
@@ -62,18 +67,18 @@ export function FaqFriends() {
     return () => clearTimeout(done);
   }, [happy, pets]);
 
-  const friend = css.friend + " group/f absolute hidden w-40 cursor-pointer select-none flex-col items-center rounded-3xl outline-offset-8 min-[1180px]:flex xl:w-44";
+  const friend = "group/f absolute hidden w-40 cursor-pointer select-none flex-col items-center rounded-3xl outline-offset-8 min-[1180px]:flex xl:w-44";
   // Fixed height, filled from below: a longer line never moves the drawing.
-  const speech = "moves flex h-[5.25rem] w-full items-end pb-2.5 " + css.float;
+  const speech = "moves flex h-[5.25rem] w-full items-end " + css.float;
   const bubble = css.pop + " max-w-full rounded-2xl px-3.5 py-2.5 text-left text-sm font-semibold leading-snug shadow-md";
-  const hint = "mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-air-ink/8 px-3 text-xs font-semibold text-air-ink ring-1 ring-air-ink/15 transition-colors group-hover/f:bg-gold-500 group-hover/f:text-on-gold group-hover/f:ring-gold-500";
+  const hint = "key key-plain key-small mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold " + css.hint;
   return (
     <>
-      <button ref={house} type="button" onClick={ask} data-talking={typing || undefined} className={friend + " right-full top-0 mr-5 xl:mr-6"}>
+      <button ref={house} type="button" onClick={ask} className={friend + " right-full top-0 mr-5 xl:mr-6"}>
         <span className={speech + " justify-end"}>
           <span key={n} className={bubble + " origin-bottom rounded-br-sm bg-white text-stone-800 ring-1 ring-stone-200"}>{question}</span>
         </span>
-        <House />
+        <Model3D name="home" model={home} act={typing ? 1 : 0} times={n} move={house3D} />
         <span className={hint}>
           <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
           {t("Ketuk rumahnya", "Tap the house")}
@@ -85,8 +90,6 @@ export function FaqFriends() {
           setPets((i) => i + 1);
           setHappy(true);
         }}
-        data-typing={(typing && !happy) || undefined}
-        data-happy={happy || undefined}
         className={friend + " left-full top-14 ml-5 xl:ml-6"}
       >
         <span className={speech + " justify-start"} style={{ animationDelay: "-2.5s" }}>
@@ -102,7 +105,7 @@ export function FaqFriends() {
             )}
           </span>
         </span>
-        <Cat happy={happy} pets={pets} />
+        <Model3D name="cat" model={cat} act={happy ? 2 : typing ? 1 : 0} times={pets} move={cat3D} />
         <span className={hint}>
           <Heart className="h-3.5 w-3.5" aria-hidden="true" />
           {t("Elus kucingnya", "Pet the cat")}
@@ -112,126 +115,150 @@ export function FaqFriends() {
   );
 }
 
-const drawing = "h-36 w-40 overflow-visible";
+// ---- in 3D: made by scripts/3d/friends.py, moved part by part here
 
-function House() {
+type Mood = {
+  act: number; // house: 1 = asking. cat: 1 = typing, 2 = happy
+  age: number; // seconds since the last tap (or question)
+  eye: { x: number; y: number }; // where the mouse is, seen from the model: -1 to 1
+};
+// Glides to a value; jumps there when motion is off.
+type Ease = (name: string, to: number, speed?: number) => number;
+type Mover = (m: Moment, mood: Mood, ease: Ease) => Poses;
+
+function Model3D({ name, model, act, times, move }: { name: "home" | "cat"; model: Model; act: number; times: number; move: Mover }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [live, setLive] = useState(false);
+  const now = useRef({ act, since: -9, clock: 0, wake: () => {} });
+
+  useEffect(() => {
+    const state = now.current, values = new Map<string, number>(), eye = { x: 0, y: 0 };
+    const scene = runScene({
+      box: box.current!, canvas: canvas.current!, name, model, live: setLive, sharp: 2,
+      frame(m) {
+        state.clock = m.clock;
+        let moving = false;
+        const ease: Ease = (key, to, speed = 7) => {
+          const was = values.get(key) ?? to;
+          const is = m.still ? to : was + (to - was) * (1 - Math.exp(-m.dt * speed));
+          moving ||= Math.abs(to - is) > 0.002;
+          values.set(key, is);
+          return is;
+        };
+        const age = m.still ? 9 : m.clock - state.since;
+        const poses = move(m, { act: state.act, age, eye }, ease);
+        const look = { turn: model.view.turn + ease("turn", eye.x * 7, 4), rise: model.view.rise + ease("rise", eye.y * 4, 4) };
+        return { look, poses, moving, busy: moving || age < 2 || state.act > 0 };
+      },
+    });
+    state.wake = scene.wake;
+    // they look at the mouse, wherever it is on the page
+    const watch = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || scene.isStill() || !scene.isLive()) return;
+      const r = box.current!.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+      eye.x = x / (Math.abs(x) + 260);
+      eye.y = y / (Math.abs(y) + 260);
+      scene.wake();
+    };
+    addEventListener("pointermove", watch, { passive: true });
+    return () => {
+      removeEventListener("pointermove", watch);
+      scene.stop();
+    };
+  }, [name, model, move]);
+
+  useEffect(() => {
+    now.current.act = act;
+    now.current.wake();
+  }, [act]);
+  useEffect(() => {
+    if (times) now.current.since = now.current.clock;
+    now.current.wake();
+  }, [times]);
+
   return (
-    <svg viewBox="-64 -104 128 112" aria-hidden="true" fill="none" className={drawing}>
-      <ellipse cy="1" rx="54" ry="5" className="fill-street-off" opacity=".22" />
-      <g className={css.house}>
-        <g className={css.hop}>
-          {[0, 1, 2].map((i) => <circle key={i} cx="29" cy="-88" r="4" className={"moves fill-street-far " + css.smoke} style={{ transformOrigin: "29px -88px", animationDelay: `${i * -1.65}s` }} />)}
-          <path d="M23-86H35V-58H23Z" className="fill-street-far" />
-          <path d="M-46 0V-50L0-82 46-50V0Z" className="fill-street-near" />
-          <path d="M-57-46 0-87 57-46" className="stroke-gold-500" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cy="-60" r="5" className="fill-street-light" />
-          {/* windows, which look like eyes */}
-          {[-29, 29].map((x) => (
-            <g key={x} transform={`translate(${x} -32)`}>
-              <rect x="-10" y="-10" width="20" height="20" rx="4" className="fill-street-light" />
-              <g className={css.look}>
-                <circle cx="1.500" r="4.500" className={"moves fill-street-off " + css.eye} />
-              </g>
-            </g>
-          ))}
-          {/* the doorway, a tenant peeking out, and the door over both */}
-          <clipPath id="faq-doorway"><path d="M-13 0V-24A13 13 0 0 1 13-24V0Z" /></clipPath>
-          <g clipPath="url(#faq-doorway)">
-            <path d="M-13 0V-38H13V0Z" className="fill-street-light" />
-            <g className={css.tenant}>
-              <path d="M-5 0C-5-10-2-13 3-13S12-10 12 0Z" className="fill-tree-top" />
-              <circle cx="3" cy="-19" r="6.500" fill="#e9c4a0" />
-              <path d="M-4-20C-4-30 10-30 10-20 6-24 1-24-4-20Z" className="fill-street-off" />
-            </g>
-            <g className={css.door}>
-              <path d="M-13 0V-38H13V0Z" className="fill-gold-500" />
-              <circle cx="7" cy="-15" r="2" className="fill-street-off" />
-            </g>
-          </g>
-          {/* sandals by the door: this is a kos */}
-          <path d="M20-2H27M31-2H38" className="stroke-gold-400" strokeWidth="4" strokeLinecap="round" />
-        </g>
-      </g>
-    </svg>
+    <span ref={box} aria-hidden="true" className={css.model + " pointer-events-none relative -mx-3 block w-[calc(100%+1.5rem)]"} style={{ aspectRatio: model.view.aspect }}>
+      <span className={stage.poster + " " + stage[name] + " absolute inset-0 transition-opacity duration-300 " + (live ? "opacity-0 delay-300" : "")} />
+      <canvas ref={canvas} className={"absolute inset-0 h-full w-full transition-opacity duration-300 " + (live ? "" : "opacity-0")} />
+    </span>
   );
 }
 
-function Cat({ happy, pets }: { happy: boolean; pets: number }) {
-  const line = "stroke-on-gold";
-  return (
-    <svg viewBox="-44 -82 96 84" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round" className={drawing}>
-      <ellipse cx="2" cy="0" rx="34" ry="3.500" className="fill-street-off" opacity=".22" />
-      {/* the tail, three joints, each moving a little after the one before */}
-      <g transform="translate(14 -6)" className="stroke-gold-500" strokeWidth="7.500">
-        <g className={"moves " + css.joint}>
-          <path d="M0 0Q8 3 14-2" />
-          <g transform="translate(14 -2)">
-            <g className={"moves " + css.joint} style={{ animationDelay: "-1.55s" }}>
-              <path d="M0 0Q6-4 6-11" />
-              <g transform="translate(6 -11)">
-                <g className={"moves " + css.joint} style={{ animationDelay: "-1.2s" }}>
-                  <path d="M0 0Q0-6-4-10" />
-                  <path d="M-3-8.500-4-10" className="stroke-street-light" />
-                </g>
-              </g>
-            </g>
-          </g>
-        </g>
-      </g>
-      <g className={"moves " + css.breathe}>
-        <path d="M-17 0C-22-17-14-35 0-35S22-17 17 0Z" className="fill-gold-500" />
-        <path d="M13-22 17-20M15-15 19-14" className={line} strokeWidth="1.800" opacity=".4" />
-        <ellipse cx="0" cy="-13" rx="8.500" ry="11" className="fill-street-light" />
-        <ellipse cx="8" cy="-2.500" rx="6" ry="3.500" className="fill-street-light" />
-        {/* its phone, and the paw that taps it */}
-        <g transform="rotate(-8 -24 -8)">
-          <rect x="-30" y="-19" width="12" height="19" rx="2.500" className="fill-street-off stroke-street-near" strokeWidth=".8" />
-          <rect x="-28.500" y="-16.500" width="9" height="13" rx="1" fill="#bfe6df" />
-        </g>
-        <g className={css.paw}>
-          <path d="M-8-19Q-14-17-18-10" className="stroke-gold-500" strokeWidth="7.500" />
-          <path d="M-17-12-18-10" className="stroke-street-light" strokeWidth="7" />
-        </g>
-        <g transform="translate(0 -40)">
-          <g className={css.head}>
-            <g className={"moves " + css.tilt}>
-              <path d="M-15-8-15.500-25-3-17Z" className="fill-gold-500 stroke-gold-500" strokeWidth="2" />
-              <path d="M-12.500-13-13-20-7-16Z" className="fill-street-light" />
-              <g className={"moves " + css.ear}>
-                <path d="M15-8 15.500-25 3-17Z" className="fill-gold-500 stroke-gold-500" strokeWidth="2" />
-                <path d="M12.500-13 13-20 7-16Z" className="fill-street-light" />
-              </g>
-              <path d="M-13 3-24 1M-13 5-23 7M13 3 24 1M13 5 23 7" className="stroke-gold-500" strokeWidth="1" opacity=".8" />
-              <path d="M-18-4C-18-15-10-19 0-19S18-15 18-4C18 6 9 10 0 10S-18 6-18-4Z" className="fill-gold-500" />
-              <path d="M-4-16.500V-12M0-17V-11M4-16.500V-12" className={line} strokeWidth="1.800" opacity=".4" />
-              <ellipse cy="4" rx="7" ry="4.500" className="fill-street-light" />
-              {happy ? (
-                <path d="M-11-2Q-7.500-7-4-2M4-2Q7.500-7 11-2" className="stroke-street-off" strokeWidth="1.800" />
-              ) : (
-                [-7.5, 7.5].map((x) => (
-                  <g key={x} className={"moves " + css.eye}>
-                    <ellipse cx={x} cy="-3" rx="2.600" ry="3.400" className="fill-street-off" />
-                    <circle cx={x + 0.9} cy="-4.300" r=".9" fill="#fff" />
-                  </g>
-                ))
-              )}
-              <path d="M-1.700 1.500H1.700L0 3.300Z" className="fill-street-off stroke-street-off" strokeWidth=".8" />
-              <path d="M0 3.500Q-1.500 6-3.500 5M0 3.500Q1.500 6 3.500 5" className="stroke-street-off" strokeWidth="1.100" />
-            </g>
-          </g>
-        </g>
-        <path d="M-11-31Q0-26 11-31" className="stroke-emerald-700" strokeWidth="3.500" />
-        <circle cy="-26.500" r="2.600" className="fill-gold-400 stroke-street-off" strokeWidth=".6" />
-      </g>
-      {pets > 0 && (
-        <g key={pets}>
-          {[[-20, -66, 0], [22, -70, 0.18], [4, -76, 0.36]].map(([x, y, late]) => (
-            <g key={x} transform={`translate(${x} ${y})`}>
-              <path d="M0 4C-6 0-5-4-2.500-4-1-4 0-2.500 0-2.500S1-4 2.500-4C5-4 6 0 0 4Z" fill="#dd7f6e" className={css.heart} style={{ animationDelay: `${late}s` }} />
-            </g>
-          ))}
-        </g>
-      )}
-    </svg>
-  );
-}
+const { sin, cos, PI, abs, max, min } = Math;
+// 1 most of the time, briefly 0: eyes that close every few seconds
+const blink = (clock: number, every: number) => {
+  const p = (clock % every) / 0.17;
+  return p < 1 && clock > 1 ? max(0.08, abs(cos(p * PI))) : 1;
+};
+const HIDDEN = { sx: 0, sy: 0, sz: 0 };
+const DOOR = (70 * PI) / 180; // how far the door stands open in the model
+
+const house3D: Mover = ({ clock, still }, { act, age, eye }, ease) => {
+  const asking = act === 1;
+  const open = ease("door", asking ? 1 : 0, 6);
+  const hop = age < 0.7 ? sin((age / 0.7) * PI) : 0;
+  const land = age < 1 ? sin(age * 13) * (1 - age) * 0.07 : 0;
+  const tall = 1 + hop * 0.05 - land + (still ? 0 : sin(clock * 1.5) * 0.006);
+  const lookX = ease("lookX", asking ? 0.05 : eye.x * 0.065), lookY = ease("lookY", asking ? 0.02 : -eye.y * 0.05);
+  const lid = still ? 1 : blink(clock, 4.6);
+  const poses: Poses = {
+    home: { y: hop * 0.16, sy: tall, sx: 1 / Math.sqrt(tall), sz: 1 / Math.sqrt(tall), rz: land * 0.4 },
+    door: { ry: DOOR * (1 - open) },
+    tenant: { z: open * 0.2, y: open * abs(sin(clock * 7)) * 0.04, rz: open * sin(clock * 7) * 0.05 },
+    eye1: { x: lookX, y: lookY, sy: lid },
+    eye2: { x: lookX, y: lookY, sy: lid },
+  };
+  // three puffs of smoke, one after the other
+  if (!still) {
+    [1, 2, 3].forEach((k) => {
+      const p = (clock * 0.22 + k / 3) % 1, size = sin(p * PI) ** 0.7 * (0.7 + p * 0.5);
+      const from = rest(k);
+      poses["smoke" + k] = { x: p * 0.16 - from.x, y: p * 0.5 - from.y, sx: size, sy: size, sz: size };
+    });
+  }
+  return poses;
+};
+// where each puff rests in the still picture, counted from the first
+const rest = (k: number) => ({ x: 0.05 * (k - 1), y: 0.17 * (k - 1) });
+
+const cat3D: Mover = ({ clock, still }, { act, age, eye }, ease) => {
+  const typing = act === 1, happy = act === 2;
+  const breath = still ? 0 : sin(clock * 1.9) * 0.012;
+  const purr = happy && !still ? sin(clock * 46) * 0.006 : 0;
+  const wag = still ? 0 : happy ? 1.5 : 1;
+  const sway = (late: number) => sin(clock * (happy ? 3.4 : 1.7) - late) * wag;
+  // now and then it tilts its head by itself
+  const muse = still ? 0 : max(0, sin(clock * 0.55) - 0.75) * 4;
+  const ear = (late: number) => {
+    const p = (clock + late) % 6.5;
+    return !still && p < 0.5 && clock > 1 ? sin(p * PI * 6) * 0.16 : 0;
+  };
+  const lid = still ? 1 : blink(clock + 1.7, 5.3);
+  const poses: Poses = {
+    body: { sy: 1 + breath, sx: 1 - breath * 0.5 + purr, sz: 1 - breath * 0.5 },
+    head: {
+      ry: ease("headY", typing ? -0.5 : happy ? 0 : eye.x * 0.62, 6),
+      rx: ease("headX", typing ? 0.26 : happy ? -0.1 : eye.y * 0.3, 6),
+      rz: ease("headZ", typing ? 0.06 : happy ? 0.17 : 0, 6) + muse * 0.13 * (typing || happy ? 0 : 1),
+    },
+    ear1: { rz: ear(0) },
+    ear2: { rz: -ear(3.1) },
+    eyes: happy ? HIDDEN : { sy: lid },
+    happy: happy ? {} : HIDDEN,
+    paw: { rx: typing && !still ? -abs(sin(clock * 15)) * 0.22 : 0, ry: ease("paw", typing ? 0.06 : 0) },
+    tail1: { ry: sway(0) * 0.1 },
+    tail2: { rz: sway(0.8) * 0.14 },
+    tail3: { rz: sway(1.6) * 0.26 },
+  };
+  [1, 2, 3].forEach((k) => {
+    const p = (age - k * 0.16) / 1.3;
+    if (still ? !happy : p <= 0 || p >= 1) poses["heart" + k] = HIDDEN;
+    else {
+      const q = still ? 0.4 : p, size = min(1, q * 5) * (q > 0.7 ? (1 - q) / 0.3 : 1);
+      poses["heart" + k] = { y: q * 0.42 - 0.12, x: sin(q * 7 + k) * 0.05, ry: q * 1.2 - 0.4, sx: size, sy: size, sz: size };
+    }
+  });
+  return poses;
+};

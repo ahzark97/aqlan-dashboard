@@ -1,12 +1,14 @@
 # Makes Kozin's 3D pictures with Blender, from code only:
 #
-#   blender -b -P scripts/3d/build.py -- preview <out>   quick look, day and night
 #   blender -b -P scripts/3d/build.py -- kos <out>       the kos for the live viewer
-#   blender -b -P scripts/3d/build.py -- icons <out>     feature icons, roadside things
+#   blender -b -P scripts/3d/build.py -- home <out>      the house beside the FAQ
+#   blender -b -P scripts/3d/build.py -- cat <out>       the cat beside the FAQ
+#   blender -b -P scripts/3d/build.py -- icons <out>     icons, roadside things
 #
-# "kos" writes kos.glb (shapes), day.png and night.png (all light and shadow
-# painted onto one picture, so a phone has nothing to calculate), poster-*.png
-# (the same view as a still) and kos.json (camera and room positions).
+# Add "fast" for a rough draft, "look" to stop after the stills. Each of the first three writes model.glb
+# (shapes), day.png and night.png (all light and shadow painted onto one
+# picture, so a phone has nothing to calculate), poster-*.png (the same view as
+# a still) and model.json (camera, parts and room positions).
 # scripts/3d/finish.mjs then shrinks everything into public/landing.
 import json
 import math
@@ -15,10 +17,11 @@ import sys
 import time
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import friends
 import icons
 import kit
 import kos
@@ -29,8 +32,13 @@ FAST = "fast" in ARGS
 os.makedirs(OUT, exist_ok=True)
 START = time.time()
 
-# The first view of the house; the viewer on the page starts from exactly here.
-VIEW = dict(target=(0.0, -0.6, 2.86), turn=-15.0, rise=9.5, distance=27.0, fov=21.8, aspect=1.25)
+# The first view of each model; the viewer on the page starts from exactly here.
+VIEWS = dict(
+    kos=dict(target=(0.0, -0.6, 2.86), turn=-15.0, rise=9.5, distance=27.0, fov=21.8, aspect=1.25),
+    home=dict(target=(0.03, 0.0, 0.99), turn=-16.0, rise=12.0, distance=12.0, fov=15.4, aspect=1.1),
+    cat=dict(target=(0.0, 0.0, 0.72), turn=14.0, rise=12.0, distance=12.0, fov=11.2, aspect=1.1),
+)
+VIEW = VIEWS.get(JOB, VIEWS["kos"])
 
 
 def say(*a):
@@ -130,6 +138,7 @@ def join():
     bpy.context.view_layer.objects.active = obs[0]
     bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply()  # the first one may have been pulled out
     ob.name = "kos"
     m = ob.modifiers.new("n", "WEIGHTED_NORMAL")
     m.keep_sharp = True
@@ -159,6 +168,28 @@ def drop_hidden(ob):
             if seen:
                 break
         keep.append(seen)
+    cut(ob, keep)
+
+
+def drop_buried(ob):
+    """For the small models, whose parts turn: cut only what is buried inside its own part."""
+    me = ob.data
+    verts = [v.co.copy() for v in me.vertices]
+    ids = [0] * len(me.polygons)
+    me.attributes["part"].data.foreach_get("value", ids)
+    round_about = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) for e in (-0.5, 0.1, 0.6, 1.1) for a in (k * math.pi / 6 for k in range(12))]
+    trees = {i: BVHTree.FromPolygons(verts, [tuple(p.vertices) for p, j in zip(me.polygons, ids) if j == i]) for i in set(ids)}
+    keep = []
+    for p, i in zip(me.polygons, ids):
+        c, n = p.center, p.normal
+        points = [c + n * 0.003] + [c.lerp(verts[v], 0.9) + n * 0.003 for v in p.vertices]
+        ahead = sorted((d for d in round_about if d.dot(n) > 0), key=lambda d: -d.dot(n))
+        keep.append(any(trees[i].ray_cast(q, d)[0] is None for d in ahead for q in points))
+    cut(ob, keep)
+
+
+def cut(ob, keep):
+    me = ob.data
     say("faces", len(keep), "visible", sum(keep))
     # face mode first: by corner points, hiding the back of a plain box would
     # take its front along
@@ -202,7 +233,7 @@ def bake(ob, name, size, samples):
     b = s.render.bake
     b.use_pass_direct = b.use_pass_indirect = b.use_pass_diffuse = b.use_pass_emit = True
     b.use_pass_glossy = b.use_pass_transmission = False
-    b.margin = 6
+    b.margin = 6 if JOB == "kos" else 16
     bpy.ops.object.bake(type="COMBINED")
     s.render.image_settings.color_mode = "RGB"
     img.save_render(os.path.join(OUT, name + ".png"), scene=s)
@@ -243,34 +274,63 @@ def export(ob, parts):
     bpy.ops.object.select_all(action="DESELECT")
     for o in pieces:
         o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "kos.glb"), export_format="GLB", use_selection=True, export_normals=False,
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "model.glb"), export_format="GLB", use_selection=True, export_normals=False,
                               export_materials="NONE", export_animations=False, export_skins=False, export_morph=False, export_attributes=False)
-    with open(os.path.join(OUT, "kos.json"), "w") as f:
-        json.dump(dict(view=VIEW, front=round(kos.FRONT, 3), floor=kos.H, rooms=kos.spots(), halos=kit.HALOS), f)
+    info = dict(view=VIEW, halos=kit.HALOS, parents={k: v for k, v in kit.PARENTS.items() if v != "house"}, away={k: v for k, v in kit.AWAY.items() if any(v)})
+    if JOB == "kos":
+        info.update(front=round(kos.FRONT, 3), rooms=kos.spots())
+    with open(os.path.join(OUT, "model.json"), "w") as f:
+        json.dump(info, f)
+
+
+def spread():
+    """Pull the moving parts a little out of each other before the light is
+    painted. Where two parts touch no light comes in, and the page would show
+    black there as soon as one of them moves. The viewer puts them back."""
+    def total(name):
+        own = Vector(kit.AWAY.get(name, (0, 0, 0)))
+        return own + total(kit.PARENTS[name]) if name in kit.PARENTS else own
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            o.matrix_world = Matrix.Translation(total(o["part"]))
+    for name in kit.PIVOTS:
+        kit.PIVOTS[name] = tuple(Vector(kit.PIVOTS[name]) + total(name))
+
+
+def rest(on):
+    """Put the parts in their resting place for the still, and back again."""
+    pose = friends.REST.get(JOB, dict(turn={}, hide=[]))
+    for o in bpy.data.objects:
+        name = o.get("part")
+        if name in pose["turn"]:
+            p = Matrix.Translation(kit.PIVOTS[name])
+            o.matrix_world = p @ Matrix.Rotation(math.radians(pose["turn"][name]), 4, "Z") @ p.inverted() if on else Matrix.Identity(4)
+        if name in pose["hide"]:
+            o.hide_render = on
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if JOB in ("preview", "kos"):
-        sun = setup(48 if JOB == "preview" else 256)
-        kos.build()
+    if JOB in VIEWS:
+        big = JOB == "kos"
+        sun = setup(32 if FAST else 256)
+        {"kos": kos.build, "home": friends.home, "cat": friends.cat}[JOB]()
         say("built", len(bpy.data.objects), "objects")
-        if JOB == "preview":
-            camera(1100)
-            for name, night in (("day", False), ("night", True)):
-                light(sun, night)
-                shoot(f"preview-{name}.png")
-            return
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "kos.blend"))
-        camera(1500)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, JOB + ".blend"))
+        camera(1500 if big else 640)
+        rest(True)
         for name, night in (("day", False), ("night", True)):
             light(sun, night)
-            if not FAST:
-                shoot(f"poster-{name}.png")
+            shoot(f"poster-{name}.png")
+        if "look" in ARGS:
+            return
+        rest(False)
+        spread()
         ob, parts = join()
-        drop_hidden(ob)
-        size = 1024 if FAST else 2048
-        unwrap(ob, 1.5 / size)
+        (drop_hidden if big else drop_buried)(ob)
+        size = 2048 if big and not FAST else 1024
+        # the small models are shown small: more room between the pieces, or their edges mix
+        unwrap(ob, (1.5 if big else 7) / size)
         for name, night in (("day", False), ("night", True)):
             light(sun, night)
             bake(ob, name, size, 64 if FAST else 420)
@@ -291,12 +351,13 @@ def still(sun, name, draw):
         if o != sun:
             bpy.data.objects.remove(o, do_unlink=True)
     road = name.startswith("road-")
+    size = 240 if road else 144 if name in icons.SMALL else 224
     with kit.at(turn=-24 if name in ("road-scooter", "road-house") else -16 if road else -20):
         draw()
     light(sun, False)
     corners = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]
     # road things stand on the bottom edge; icons sit in the middle
-    fit = camera(240 if road else 224)
+    fit = camera(size)
     way = (Vector((0, -math.cos(math.radians(16)), math.sin(math.radians(16))))).normalized()
     fit.data.type = "ORTHO"
     fit.rotation_euler = (-way).to_track_quat("-Z", "Y").to_euler()
@@ -308,7 +369,7 @@ def still(sun, name, draw):
     fit.data.ortho_scale = side
     mid = Vector(((x0 + x1) / 2, y0 + side / 2 - side * 0.01 if road else (y0 + y1) / 2, 0))
     fit.location = fit.rotation_euler.to_matrix() @ mid + way * 20
-    s.render.resolution_x = s.render.resolution_y = 240 if road else 224
+    s.render.resolution_x = s.render.resolution_y = size
     shoot(name + ".png")
 
 

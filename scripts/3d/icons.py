@@ -1,5 +1,6 @@
-# The six feature icons and the things standing beside the road on the landing
-# page. Each function draws one object on the ground at 0,0, facing the viewer.
+# The icons of the landing page and the things standing beside its road. Each
+# function draws one object on the ground at 0,0, facing the viewer.
+import math
 from kit import at, arch, ball, box, cyl, lathe, laundry, mailbox, path, person, rod, scooter, signpost, slab, street_lamp, tree, tube
 
 
@@ -102,6 +103,105 @@ def safe():
         cyl((0, 0.02, 0.735), 0.165, 0.07, "teal", 0.14, 18)
         box((0, -0.15, 0.71), (0.22, 0.13, 0.02), "teal", 0.008, 1)
 
+# ---- small ones: the tabs, the notes beside the demo, "in every plan", contact
+
+def panel():
+    # the dashboard: a board of tiles
+    box((0, 0, 0.8), (1.7, 0.2, 1.6), "teal", 0.14, 4)
+    for x, z, w, h, m in ((-0.4, 1.1, 0.66, 0.72, "gold"), (0.4, 1.28, 0.66, 0.36, "cream"), (0.4, 0.72, 0.66, 0.6, "teal_soft"), (-0.4, 0.42, 0.66, 0.48, "coral")):
+        box((x, -0.12, z), (w, 0.16, h), m, 0.05, 3)
+
+
+def wallet():
+    box((0.1, 0.02, 0.98), (1.25, 0.05, 0.6), "green", 0.02)
+    cyl((-0.42, 0.02, 1.2), 0.3, 0.09, "gold", seg=28, axis="y", b=0.025)
+    box((0, 0, 0.55), (1.75, 0.44, 1.1), "wood_dark", 0.14, 4)
+    box((0, -0.05, 0.5), (1.6, 0.44, 0.94), "wood", 0.12, 4)
+    box((0.62, -0.24, 0.55), (0.62, 0.16, 0.4), "wood_dark", 0.07, 4)
+    cyl((0.52, -0.33, 0.55), 0.085, 0.06, "gold", seg=20, axis="y", b=0.015)
+
+
+def receipt():
+    paper = [(-0.6, 1.8), (0.6, 1.8), (0.6, 0.1), (0.4, 0), (0.2, 0.1), (0, 0), (-0.2, 0.1), (-0.4, 0), (-0.6, 0.1)]
+    slab(paper, 0.14, "white", (0, -0.07, 0), 0.03)
+    for z, w, m in ((1.5, 0.75, "teal"), (1.18, 0.9, "cream_dark"), (0.94, 0.6, "cream_dark"), (0.7, 0.8, "cream_dark")):
+        box((-0.45 + w / 2, -0.08, z), (w, 0.05, 0.12), m, 0.02)
+    box((0.22, -0.08, 0.38), (0.46, 0.06, 0.2), "gold", 0.04, 3)
+
+
+def key():
+    tube([(0.33 * math.cos(a), 0, 1.35 + 0.33 * math.sin(a)) for a in (2 * math.pi * k / 16 for k in range(17))], 0.115, "gold", 18, 3)
+    rod((0, 0, 0.92), (0, 0, 0.06), 0.1, "gold", 16)
+    for z, w in ((0.14, 0.42), (0.42, 0.32)):
+        box((w / 2 + 0.05, 0, z), (w, 0.17, 0.15), "gold", 0.035, 3)
+
+
+def calendar():
+    # the 17th: every tenant has a day of their own
+    box((0, 0, 0.72), (1.5, 0.26, 1.44), "white", 0.12, 4)
+    box((0, -0.02, 1.28), (1.52, 0.28, 0.4), "coral", 0.11, 4)
+    for x in (-0.4, 0.4):
+        rod((x, -0.08, 1.32), (x, -0.08, 1.62), 0.055, "ink", 12)
+    rod((-0.24, -0.15, 0.82), (-0.24, -0.15, 0.28), 0.062, "teal", 12)
+    rod((-0.36, -0.15, 0.72), (-0.24, -0.15, 0.82), 0.062, "teal", 12)
+    rod((0.02, -0.15, 0.82), (0.38, -0.15, 0.82), 0.062, "teal", 12)
+    rod((0.38, -0.15, 0.82), (0.16, -0.15, 0.28), 0.062, "teal", 12)
+
+
+def door():
+    # an open door: ready for the next tenant
+    slab([(-0.6, 0), (-0.44, 0)] + [(-x, z) for x, z in arch(0.88, 1.5)[2:]] + [(0.44, 0), (0.6, 0)] + arch(1.2, 1.68)[2:], 0.24, "cream", (0, -0.12, 0), 0.02)
+    slab(arch(0.88, 1.5), 0.03, "bulb_soft", (0, 0.08, 0))
+    with at(-0.43, -0.1, 0, -52):
+        slab([(x + 0.43, z) for x, z in arch(0.86, 1.48)], 0.08, "teal_mid", (0, -0.04, 0), 0.02)
+        box((0.43, -0.05, 0.42), (0.5, 0.03, 0.46), "teal", 0.015)
+        ball((0.74, -0.09, 0.72), 0.06, "gold", 3)
+    box((0, -0.2, -0.03), (1.4, 0.5, 0.08), "coral", 0.03)
+
+
+def discount():
+    # a round badge with a percent sign
+    pts = []
+    for k in range(48):
+        a, r = 2 * math.pi * k / 48, 0.86 + 0.065 * math.cos(2 * math.pi * k / 48 * 12)
+        pts.append((r * math.cos(a), 0.9 + r * math.sin(a)))
+    slab(pts, 0.28, "gold", (0, -0.14, 0), 0.05)
+    for x, z in ((-0.28, 1.2), (0.28, 0.6)):
+        tube([(x + 0.13 * math.cos(a), -0.16, z + 0.13 * math.sin(a)) for a in (2 * math.pi * k / 10 for k in range(11))], 0.055, "white", 12, 3)
+    rod((-0.27, -0.16, 0.56), (0.27, -0.16, 1.24), 0.058, "white", 12)
+
+
+def piggy():
+    # deposits, kept apart
+    with at(turn=66):
+        ball((0, 0, 0.72), 0.62, "pink", 4, (1.18, 0.92, 0.9))
+        for x in (-0.38, 0.36):
+            for y in (-0.26, 0.26):
+                cyl((x, y, 0.16), 0.13, 0.32, "pink", 0.115, 18, b=0.03)
+        cyl((-0.74, 0, 0.7), 0.2, 0.18, "coral_soft", seg=24, axis="x", b=0.04)
+        for y in (-0.07, 0.07):
+            ball((-0.835, y, 0.71), 0.034, "ink", 2)
+        for y in (-0.3, 0.3):
+            ball((-0.5, y, 0.93), 0.055, "ink", 2)
+            slab([(-0.12, 0), (0.12, 0), (-0.08, 0.26)], 0.07, "coral_soft", (-0.3, y * 1.05 - 0.035, 1.14), 0.02)
+        box((0.05, 0, 1.275), (0.42, 0.1, 0.03), "ink", 0.01)
+        cyl((0.05, 0, 1.46), 0.25, 0.07, "gold", seg=28, axis="y", b=0.02)
+        tube([(0.7, 0, 0.8), (0.82, 0.05, 0.86), (0.84, 0.0, 0.74), (0.93, -0.03, 0.8)], 0.035, "pink", 10)
+
+
+def shield():
+    pts = [(0, 1.75), (0.36, 1.6), (0.76, 1.52), (0.76, 0.92), (0.6, 0.46), (0.3, 0.16), (0, 0), (-0.3, 0.16), (-0.6, 0.46), (-0.76, 0.92), (-0.76, 1.52), (-0.36, 1.6)]
+    slab(pts, 0.26, "teal_mid", (0, -0.13, 0), 0.05)
+    slab([(0.8 * x, 0.8 * z + 0.18) for x, z in pts], 0.06, "teal_soft", (0, -0.18, 0), 0.03)
+    tube([(-0.28, -0.22, 0.88), (-0.06, -0.22, 0.64), (0.32, -0.22, 1.16)], 0.075, "white", 14, 1)
+    ball((-0.06, -0.22, 0.64), 0.075, "white", 3)
+
+
+def mail():
+    box((0, 0, 0.62), (1.8, 0.28, 1.24), "cream", 0.1, 4)
+    slab([(-0.86, 1.2), (0.86, 1.2), (0.1, 0.5), (-0.1, 0.5)], 0.08, "gold_soft", (0, -0.2, 0), 0.035)
+    cyl((0, -0.22, 0.56), 0.17, 0.08, "coral", seg=26, axis="y", b=0.025)
+
 
 def house():
     slab([(-0.95, 0), (0.95, 0), (0.95, 1.0), (0, 1.7), (-0.95, 1.0)], 1.0, "cream", (0, -0.5, 0), 0.02)
@@ -120,4 +220,5 @@ def house():
 
 FEATURES = dict(rooms=rooms, bills=bills, prices=prices, profit=profit, repairs=repairs, safe=safe)
 ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house)
-ALL = {**FEATURES, **{"road-" + k: v for k, v in ROADSIDE.items()}}
+SMALL = dict(panel=panel, wallet=wallet, receipt=receipt, home=house, key=key, calendar=calendar, door=door, discount=discount, piggy=piggy, shield=shield, mail=mail)
+ALL = {**FEATURES, **SMALL, **{"road-" + k: v for k, v in ROADSIDE.items()}}

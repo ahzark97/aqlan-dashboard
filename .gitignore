@@ -52,3 +52,6 @@ next-env.d.ts
 /*.png
 /*.heic
 /*.webp
+
+# python leftovers of scripts/3d
+__pycache__/

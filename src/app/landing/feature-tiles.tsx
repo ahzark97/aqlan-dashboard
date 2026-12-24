@@ -23,7 +23,7 @@ export function FeatureTiles({ items }: { items: Feature[] }) {
         {items.map(({ icon, tone, title, line, tags }, i) => {
           const on = open.includes(i);
           return (
-            <li key={title} className={"rounded-2xl bg-white ring-1 transition-shadow " + (on ? "ring-emerald-400" : "ring-stone-200 hover:ring-stone-400")}>
+            <li key={title} className={"slab slab-lift rounded-2xl bg-white" + (on ? " slab-open" : "")}>
               <button
                 type="button"
                 aria-expanded={on}

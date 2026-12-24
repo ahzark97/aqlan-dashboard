@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-import { KeyRound, ReceiptText } from "lucide-react";
 import type { T } from "@/lib/i18n-shared";
+import { Pic } from "./pic";
 
 // Small touches between and behind the sections, all drawn from the logo's
 // house, so they read as one set. None of them carries information.
@@ -22,19 +21,18 @@ export function Glow({ warm }: { warm?: boolean }) {
 
 // Little cards floating beside the demo, only where there is room for them.
 export function FloatingNotes({ t }: { t: T }) {
-  const card = "moves bob absolute flex w-40 items-center gap-2.5 rounded-xl bg-white p-3 text-sm font-semibold text-stone-800 shadow-lg ring-1 ring-stone-200";
-  const icon = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg [&>svg]:h-5 [&>svg]:w-5";
-  const notes: [string, number, string, ReactNode, string][] = [
-    ["left-0 top-[24%]", 0, "bg-cat-online text-cat-online-ink", <ReceiptText key="r" />, t("Kamar 1-1 lunas", "Room 1-1 paid")],
-    ["left-3 top-[62%]", 2.5, "bg-cat-power text-cat-power-ink", <span key="d" className="font-display font-bold">17</span>, t("Jatuh tempo Ayu", "Ayu's due date")],
-    ["right-0 top-[34%]", 1.2, "bg-cat-pay text-cat-pay-ink", <KeyRound key="k" />, t("Kunci diserahkan", "Keys handed over")],
-    ["right-3 top-[70%]", 3.6, "bg-cat-water text-cat-water-ink", <span key="c" className="font-display text-xs font-bold">3-3</span>, t("Siap disewakan", "Ready to rent")],
+  const card = "slab moves bob absolute flex w-[10.75rem] items-center gap-2.5 rounded-xl bg-white p-3 text-sm font-semibold text-stone-800";
+  const notes: [string, number, string, string, string][] = [
+    ["left-0 top-[24%]", 0, "bg-cat-online text-cat-online-ink", "receipt", t("Kamar 1-1 lunas", "Room 1-1 paid")],
+    ["left-3 top-[62%]", 2.5, "bg-cat-power text-cat-power-ink", "calendar", t("Jatuh tempo Ayu", "Ayu's due date")],
+    ["right-0 top-[34%]", 1.2, "bg-cat-pay text-cat-pay-ink", "key", t("Kunci diserahkan", "Keys handed over")],
+    ["right-3 top-[70%]", 3.6, "bg-cat-water text-cat-water-ink", "door", t("3-3 siap disewakan", "3-3 ready to rent")],
   ];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden xl:block">
       {notes.map(([place, delay, tone, pic, text]) => (
         <div key={text} className={card + " " + place} style={{ animationDelay: `-${delay}s` }}>
-          <span className={icon + " " + tone}>{pic}</span>
+          <Pic name={pic} className={"h-11 w-11 shrink-0 rounded-lg p-0.5 " + tone} />
           <span className="leading-tight">{text}</span>
         </div>
       ))}

@@ -5,23 +5,28 @@ import { CheckCheck } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import type { RoomStatus } from "@/lib/rooms";
-import kos from "./kos-3d.json";
-import { HOME, VIEW, opening, type Look } from "./kos-view";
-import type { Kos, Pose } from "./kos-gl";
-import css from "./kos-3d.module.css";
+import kos from "./3d/kos.json";
+import type { Poses } from "./3d/gl";
+import { onPicture, type Look } from "./3d/view";
+import { runScene } from "./3d/scene";
+import css from "./3d/stage.module.css";
 
-// The kos in 3D. A still picture is there at once; the live one (kos-gl.ts)
-// takes its place when the browser has time for it, from exactly the same
-// view. Drag to turn it, tap a room to pick it. The rooms are ordinary buttons
-// laid over the picture, so a keyboard and a screen reader work too. Without
-// WebGL, or with data saving on, the still picture simply stays.
+// The kos in 3D. Drag to turn it, tap a room to pick it. The rooms are
+// ordinary buttons laid over the picture, so a keyboard and a screen reader
+// work too.
 type Room = { code: string; status: RoomStatus; late?: boolean; label: string };
 
+const HOME: Look = { turn: kos.view.turn, rise: kos.view.rise };
 const people = kos.parts.map((p) => p.name).filter((n) => /^[pq]\d|^cat/.test(n));
 const HOP = 0.9; // seconds
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const pct = (n: number) => `${n.toFixed(2)}%`;
 
+// The four corners of a room's opening, clockwise from the top left.
+function opening(code: string, look: Look) {
+  const [x, y, w, h] = kos.rooms[code as keyof typeof kos.rooms];
+  return [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => onPicture(kos, [x + (i * w) / 2, y + (j * h) / 2, -kos.front], look));
+}
 function button(code: string, look: Look) {
   const c = opening(code, look);
   const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
@@ -45,112 +50,58 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
   }, [pick]);
 
   useEffect(() => {
-    const el = box.current!, screen = canvas.current!, state = now.current;
-    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const root = document.documentElement;
-    const night = matchMedia("(prefers-color-scheme: dark)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : night.matches);
-    const isStill = () => calm.matches || root.hasAttribute("data-still");
+    const el = box.current!, state = now.current;
     const buttons = [...el.querySelectorAll<HTMLElement>("[data-room]")];
-
-    let scene: Kos | undefined, asked = false, gone = false, seen = false, raf = 0, last = 0, clock = 0;
-    let dark = +isDark(), wantDark = dark;
     const held = { ...HOME }, mouse = { x: 0, y: 0 }, hops = new Map<string, number>();
+    let clock = 0;
     let grip: { id: number; x: number; y: number; from: Look; moved: boolean } | null = null, dragged = false;
 
-    const place = () => {
-      for (const b of buttons) Object.assign(b.style, button(b.dataset.room!, state.look));
-      frame.current?.setAttribute("points", outline(state.pick, state.look));
-    };
-
-    let poses: Record<string, Pose> = {};
-    const paint = () => scene?.draw(state.look, dark, clock, poses);
-
-    const tick = (time: number) => {
-      raf = 0;
-      if (!scene || !seen || document.hidden) return;
-      const still = isStill();
-      const quiet = !grip && !hops.size && !mouse.x && Math.abs(dark - wantDark) < 0.005;
-      if (quiet && time - last < 30) return wake(); // half speed when nothing happens
-      const dt = Math.min(0.05, (time - last) / 1000);
-      last = time;
-      if (!still) clock += dt;
-
-      const goal = {
-        turn: clamp(held.turn + mouse.x * 9 + (still ? 0 : Math.sin(clock * 0.45) * 2.5), -40, 40),
-        rise: clamp(held.rise + mouse.y * 4, 3, 25),
-      };
-      const ease = 1 - Math.exp(-dt * (grip?.moved ? 18 : 5));
-      const step = { turn: (goal.turn - state.look.turn) * ease, rise: (goal.rise - state.look.rise) * ease };
-      state.look = { turn: state.look.turn + step.turn, rise: state.look.rise + step.rise };
-      dark = still ? wantDark : dark + (wantDark - dark) * (1 - Math.exp(-dt * 4));
-
-      poses = {
-        tree1: { tilt: Math.sin(clock * 0.9) * 0.03 },
-        tree2: { tilt: Math.sin(clock * 0.8 + 2) * 0.025 },
-        laundry: { tilt: Math.sin(clock * 1.6) * 0.045 },
-      };
-      people.forEach((name, i) => {
-        const began = hops.get(name);
-        const p = began === undefined ? 1 : (clock - began) / HOP;
-        if (p < 1) {
-          const bounce = Math.abs(Math.sin(p * Math.PI * 2)) * (1 - p);
-          poses[name] = { y: bounce * 0.34, squash: 1 + (bounce - 0.25 * (1 - p)) * 0.35, tilt: Math.sin(p * 14) * 0.09 * (1 - p) };
-        } else {
-          hops.delete(name);
-          poses[name] = { squash: 1 + Math.sin(clock * 1.8 + i * 1.3) * 0.012 }; // breathing
+    const scene = runScene({
+      box: el, canvas: canvas.current!, name: "kos", model: kos, live: setLive,
+      frame({ dt, clock: time, still }) {
+        clock = time;
+        const goal = {
+          turn: clamp(held.turn + mouse.x * 9 + (still ? 0 : Math.sin(clock * 0.45) * 2.5), -40, 40),
+          rise: clamp(held.rise + mouse.y * 4, 3, 25),
+        };
+        const ease = 1 - Math.exp(-dt * (grip?.moved ? 18 : 5));
+        const step = { turn: (goal.turn - state.look.turn) * ease, rise: (goal.rise - state.look.rise) * ease };
+        const far = Math.abs(step.turn) + Math.abs(step.rise);
+        state.look = { turn: state.look.turn + step.turn, rise: state.look.rise + step.rise };
+        if (far > 0.0005) {
+          for (const b of buttons) Object.assign(b.style, button(b.dataset.room!, state.look));
+          frame.current?.setAttribute("points", outline(state.pick, state.look));
         }
-      });
-      paint();
-      if (Math.abs(step.turn) + Math.abs(step.rise) > 0.0005) place();
-      // stands still: draw again only when something changes
-      if (!still || grip || Math.abs(step.turn) + Math.abs(step.rise) > 0.001) wake();
-    };
-    const wake = () => {
-      if (!raf && scene && seen) raf = requestAnimationFrame(tick);
-    };
+        const poses: Poses = {
+          tree1: { rz: Math.sin(clock * 0.9) * 0.03 },
+          tree2: { rz: Math.sin(clock * 0.8 + 2) * 0.025 },
+          laundry: { rz: Math.sin(clock * 1.6) * 0.045 },
+        };
+        people.forEach((name, i) => {
+          const began = hops.get(name);
+          const p = began === undefined ? 1 : (clock - began) / HOP;
+          let tall = 1 + Math.sin(clock * 1.8 + i * 1.3) * 0.012; // breathing
+          if (p < 1) {
+            const bounce = Math.abs(Math.sin(p * Math.PI * 2)) * (1 - p);
+            tall = 1 + (bounce - 0.25 * (1 - p)) * 0.35;
+            poses[name] = { y: bounce * 0.34, rz: Math.sin(p * 14) * 0.09 * (1 - p) };
+          } else hops.delete(name);
+          const wide = 1 / Math.sqrt(tall);
+          poses[name] = { ...poses[name], sx: wide, sy: tall, sz: wide };
+        });
+        return { look: state.look, poses, moving: !!grip || far > 0.001, busy: !!grip || !!hops.size || !!mouse.x };
+      },
+    });
+    const { wake, isStill } = scene;
     state.hop = (code) => {
       if (isStill()) return;
       for (const name of [`p${code}`, `q${code}`, code === "1-3" ? "cat" : ""]) if (people.includes(name)) hops.set(name, clock + (name[0] === "q" ? 0.12 : 0));
       wake();
     };
 
-    const fit = () => {
-      const r = el.getBoundingClientRect(), sharp = Math.min(devicePixelRatio || 1, 2);
-      const w = Math.round(r.width * sharp), h = Math.round(r.height * sharp);
-      if (!scene || !w || (screen.width === w && screen.height === h)) return;
-      scene.resize(w, h); // empties the canvas, so paint before it is shown
-      paint();
-    };
-    const theme = () => {
-      const want = isDark();
-      scene?.light(want).then(() => {
-        wantDark = +want;
-        wake();
-      }, () => {});
-    };
-    const start = async () => {
-      if (gone || asked) return;
-      asked = true;
-      try {
-        const { openKos } = await import("./kos-gl");
-        const made = await openKos(screen, isDark());
-        if (gone) return;
-        scene = made;
-        dark = wantDark = +isDark();
-        fit();
-        paint();
-        wake();
-        setLive(true);
-      } catch (e) {
-        console.warn("3D view off, still picture stays:", e);
-      }
-    };
-    const soon = () => ("requestIdleCallback" in window ? requestIdleCallback(() => start(), { timeout: 3000 }) : setTimeout(start, 600));
-
     const down = (e: globalThis.PointerEvent) => {
       dragged = false;
-      if (scene && e.button === 0) grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: { ...held }, moved: false };
+      if (scene.isLive() && e.button === 0) grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: { ...held }, moved: false };
     };
     const go = (e: globalThis.PointerEvent) => {
       if (grip && e.pointerId === grip.id) {
@@ -183,54 +134,20 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
       e.preventDefault();
       e.stopPropagation();
     };
-    const lost = (e: Event) => {
-      e.preventDefault();
-      scene = undefined;
-      setLive(false);
-    };
-
-    const view = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen && !scene) {
-        if (document.readyState === "complete") soon();
-        else addEventListener("load", soon, { once: true });
-      }
-      last = 0;
-      wake();
-    });
-    const size = new ResizeObserver(fit);
-    const attributes = new MutationObserver(() => {
-      theme();
-      wake();
-    });
-    view.observe(el);
-    size.observe(el);
-    attributes.observe(root, { attributeFilter: ["data-theme", "data-still"] });
-    night.addEventListener("change", theme);
-    document.addEventListener("visibilitychange", wake);
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", go);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", out);
     el.addEventListener("click", click, true);
-    screen.addEventListener("webglcontextlost", lost);
     return () => {
-      gone = true;
-      cancelAnimationFrame(raf);
-      view.disconnect();
-      size.disconnect();
-      attributes.disconnect();
-      removeEventListener("load", soon);
-      night.removeEventListener("change", theme);
-      document.removeEventListener("visibilitychange", wake);
+      scene.stop();
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", go);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("pointerleave", out);
       el.removeEventListener("click", click, true);
-      screen.removeEventListener("webglcontextlost", lost);
     };
   }, []);
 
@@ -243,9 +160,9 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
       <div
         ref={box}
         className={"relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
-        style={{ aspectRatio: VIEW.aspect }}
+        style={{ aspectRatio: kos.view.aspect }}
       >
-        <div aria-hidden="true" className={css.poster + " absolute inset-0 transition-opacity duration-300 " + (live ? "opacity-0 delay-300" : "")} />
+        <div aria-hidden="true" className={css.poster + " " + css.kos + " absolute inset-0 transition-opacity duration-300 " + (live ? "opacity-0 delay-300" : "")} />
         <canvas ref={canvas} aria-hidden="true" className={"absolute inset-0 h-full w-full transition-opacity duration-300 " + (live ? "" : "opacity-0")} />
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
           <polygon ref={frame} points={outline(HOME_PICK, HOME)} vectorEffect="non-scaling-stroke" className={css.frame} />

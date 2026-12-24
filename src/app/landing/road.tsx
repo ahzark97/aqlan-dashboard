@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ThingKind } from "@/components/street-things";
-import css from "./kos-3d.module.css";
+import css from "./3d/stage.module.css";
 
 // One wide road winding down the landing page, behind the sections. It never
 // runs straight: it bends beside the middle of a section and sweeps across in

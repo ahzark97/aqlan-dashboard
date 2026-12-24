@@ -54,7 +54,7 @@ export function ContactForm({ open }: { open: boolean }) {
         <legend className={label}>{t("Jumlah kamar", "Number of rooms")} {optional}</legend>
         <div className="mt-1.5 grid grid-cols-5 gap-1.5">
           {bands.map(([v, short, long]) => (
-            <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold text-stone-700 ring-1 ring-stone-300 has-checked:bg-brand has-checked:text-cream has-checked:ring-brand has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">
+            <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
               <input type="radio" name="room_band" value={v} aria-label={long} className="sr-only" />
               {short}
             </label>
@@ -83,7 +83,7 @@ export function ContactForm({ open }: { open: boolean }) {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+      <button type="submit" disabled={pending} className="key key-teal inline-flex min-h-12 w-full items-center justify-center rounded-xl px-5 font-semibold disabled:opacity-60">
         {pending ? t("Mengirim…", "Sending…") : open ? t("Kirim pertanyaan", "Send question") : t("Gabung daftar tunggu", "Join the waitlist")}
       </button>
       <p className="text-center text-xs text-stone-600">

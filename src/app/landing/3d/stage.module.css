@@ -1,0 +1,19 @@
+/* The still picture under each live 3D model: day by day, night in the dark
+   theme. Only the one that is shown is loaded. */
+.poster { background: var(--day) center / 100% 100% no-repeat; }
+.kos { --day: url("/landing/kos-poster-day.webp"); --night: url("/landing/kos-poster-night.webp"); }
+.home { --day: url("/landing/home-poster-day.webp"); --night: url("/landing/home-poster-night.webp"); }
+.cat { --day: url("/landing/cat-poster-day.webp"); --night: url("/landing/cat-poster-night.webp"); }
+:global([data-theme="dark"]) .poster { background-image: var(--night); }
+
+/* The things beside the road are lit by day; at night they step back. */
+:global([data-theme="dark"]) .thing { filter: brightness(0.7) saturate(0.9); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .poster { background-image: var(--night); }
+  :global(:root:not([data-theme])) .thing { filter: brightness(0.7) saturate(0.9); }
+}
+
+.frame { fill: color-mix(in srgb, #ffcf70 14%, transparent); stroke: #ffc85c; stroke-width: 3px; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgb(255 200 92 / 0.8)); }
+.bubble { animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.4); } }
+@media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
