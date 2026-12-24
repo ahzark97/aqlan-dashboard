@@ -13,106 +13,106 @@ export function Faq({ t }: { t: T }) {
   const trial = PLANS.filter((p) => p.trialDays);
   const qa: [string, string][] = [
     [
-      t("Apakah data penghuni aman, dan siapa yang bisa melihat foto KTP?", "Is my tenants' data safe, and who can see the KTP photos?"),
+      t("Siapa yang bisa melihat foto KTP penghuni?", "Who can see my tenants' KTP photos?"),
       t(
-        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Foto KTP penghuni yang sudah keluar dihapus setelah 3 bulan, saat Anda membuka Dashboard. Data kos Anda tidak tercampur dengan kos lain.",
-        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. ID photos of tenants who moved out are deleted after 3 months, when you open the Dashboard. Your kos's data is never mixed with another kos.",
+        "Hanya akun pemilik. Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard. Data kos Anda juga tidak tercampur dengan kos lain.",
+        "Only owner accounts. KTP, family card and marriage book photos sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard. Your kos's data is never mixed with another kos either.",
       ),
     ],
     [
-      t("Bisa dipakai di HP dan komputer? Perlu pasang aplikasi?", "Does it work on a phone and a computer? Do I need to install an app?"),
+      t("Harus pasang aplikasi?", "Do I need to install an app?"),
       t(
-        "Bisa keduanya. Kozin dibuka di browser, jadi jalan di HP, tablet, laptop, maupun komputer, dengan data yang sama di semuanya. Tidak perlu pasang apa pun. Aplikasi HP direncanakan, belum ada tanggal.",
-        "Both. Kozin opens in the browser, so it runs on phones, tablets, laptops and computers, with the same data on each. Nothing to install. A phone app is planned, with no date yet.",
+        "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Aplikasi HP direncanakan, belum ada tanggal.",
+        "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. A phone app is planned, with no date yet.",
       ),
     ],
     [
-      t("Apakah penghuni perlu punya akun?", "Do my tenants need an account?"),
+      t("Penghuni perlu punya akun?", "Do my tenants need an account?"),
       t(
-        "Tidak. Penghuni cukup menerima pengingat di WhatsApp seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
-        "No. Tenants simply get reminders on WhatsApp as usual. A page for tenants is planned, with no date yet.",
+        "Tidak. Mereka cukup menerima pesan WhatsApp dari Anda, seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
+        "No. They just get your WhatsApp messages, as usual. A page for tenants is planned, with no date yet.",
       ),
     ],
     [
-      t("Bagaimana penghuni membayar? Apakah Kozin memotong biaya?", "How do tenants pay? Does Kozin take a cut?"),
+      t("Penghuni bayar ke mana? Ada potongan?", "Where do tenants pay? Does Kozin take a cut?"),
       t(
-        "Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Anda bisa menambah sampai 2 cara bayar selain rekening utama, dan semuanya tertulis di tagihan WhatsApp. Setelah uang masuk, Anda tandai lunas di Kozin. Uang tidak pernah lewat Kozin, jadi tidak ada potongan per pembayaran.",
-        "Tenants pay you directly: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). You can add up to 2 ways to pay besides your main account, and all of them are listed in the WhatsApp bill. Once the money is in, you mark the bill paid in Kozin. The money never passes through Kozin, so there's no fee per payment.",
+        "Langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Uangnya tidak pernah lewat Kozin, jadi tidak ada potongan. Setelah uang masuk, Anda tandai lunas. Rekening utama dan sampai 2 cara bayar lain tertulis di tagihan WhatsApp.",
+        "Straight to you: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). The money never passes through Kozin, so there's no cut. Once it's in, you mark the bill paid. Your main account and up to 2 other ways to pay are listed in the WhatsApp bill.",
       ),
     ],
     [
-      t("Bisa ubah kata-kata pesan WhatsApp?", "Can I change the WhatsApp wording?"),
+      t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada 7 pesan yang bisa Anda tulis ulang: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama penghuni, kamar, dan jumlah terisi sendiri, dan Anda bisa melihat contohnya sebelum menyimpan.",
-        "Yes. There are 7 messages you can rewrite: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The tenant's name, room and amount fill themselves in, and you see a sample before saving.",
+        "Bisa, ada 7 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
+        "Yes, all 7 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
     [
-      t("Kamar saya pakai nama sendiri, bukan 1-1 atau 2-1. Bisa?", "My rooms have their own names, not 1-1 or 2-1. Is that OK?"),
+      t("Nama kamar saya bukan 1-1 atau 2-1. Bisa?", "My rooms aren't called 1-1 or 2-1. Is that OK?"),
       t(
-        "Bisa. Kode kamar otomatis lantai-nomor, tapi bisa diganti, misalnya A1 atau VIP-2 (maks. 12 huruf), juga untuk kamar yang sudah ada. Kamar yang lebih besar atau punya kamar mandi dalam bisa diberi harga sendiri, lengkap dengan catatan alasannya.",
-        "Yes. Room codes start as floor-number, but you can change them, for example A1 or VIP-2 (up to 12 characters), even for rooms you already have. A bigger room or one with its own bathroom can have its own price, with a note saying why.",
+        "Bisa. Ganti kodenya jadi A1, VIP-2, atau nama lain (maks. 12 huruf), juga untuk kamar yang sudah ada. Kamar yang lebih besar atau punya kamar mandi dalam bisa diberi harga sendiri, lengkap dengan alasannya.",
+        "Yes. Rename them A1, VIP-2 or anything else (up to 12 characters), even rooms you already have. A bigger room or one with its own bathroom can have its own price, with a note saying why.",
       ),
     ],
     [
-      t("Bisakah saya memasukkan penghuni yang sudah tinggal?", "Can I add tenants who already live there?"),
+      t("Penghuni yang sudah tinggal bisa dimasukkan?", "Can I add tenants who already live there?"),
       t(
-        "Bisa. Tambahkan sebagai penghuni lama beserta tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ.",
+        "Bisa. Tambahkan sebagai penghuni lama, isi tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ.",
         "Yes. Add them as existing tenants with their move-in date and what they've already paid. The next bills carry on from there.",
       ),
     ],
     [
-      t("Apakah staf bisa memakainya tanpa melihat uang?", "Can my staff use it without seeing the money?"),
+      t("Bisa dipakai penjaga kos tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas untuk bekerja, tetapi angka keuangan disembunyikan dan halaman tagihan hanya untuk pemilik. Anda mengundang staf sendiri lewat tautan yang berlaku 7 hari. Basic termasuk 1 akun staf, Pro staf tanpa batas.",
-        "Yes. Staff accounts see rooms, tenants and facilities to do their work, but money figures are hidden and the billing pages are owner-only. You invite staff yourself with a link that works for 7 days. Basic includes 1 staff account, Pro has unlimited staff.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas. Angka uang disembunyikan, dan halaman tagihan hanya untuk pemilik. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Basic termasuk 1 akun staf, Pro tanpa batas.",
+        "Yes. Staff accounts see rooms, tenants and facilities. Money figures are hidden, and the billing pages are owner-only. You invite them with a link that works for 7 days. Basic includes 1 staff account, Pro is unlimited.",
       ),
     ],
     [
-      t("Apakah bisa untuk penghuni pasutri dan dokumennya?", "Does it handle couples and their documents?"),
+      t("Bisa untuk pasutri?", "Does it work for couples?"),
       t(
-        "Bisa. Pilih jenis kos Anda (putri, putra, Texas atau pasutri) di menu Kos Saya. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Kos yang tidak menerima pasutri tidak menampilkan pilihan itu.",
-        "Yes. Pick your kos type (women, men, mixed or couples) in My Kos. A couple's room records both people, and Kozin asks for the documents you choose before move-in, by default both KTPs plus a marriage book or family card. A kos that doesn't take couples doesn't show that option.",
+        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum mereka masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Jenis kos (putri, putra, Texas, atau pasutri) dipilih di menu Kos Saya. Kalau kos Anda tidak menerima pasutri, pilihan itu tidak muncul.",
+        "Yes. A couple's room records both people, and Kozin asks for the documents you choose before they move in, by default both KTPs plus a marriage book or family card. Pick your kos type (women, men, mixed or couples) in My Kos. If you don't take couples, the option stays hidden.",
       ),
     ],
     [
-      t("Bisakah satu akun untuk beberapa kos?", "Can one account run several kos?"),
+      t("Satu akun bisa untuk beberapa kos?", "Can one account run several kos?"),
       t(
-        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, dengan ringkasan semua kos di satu layar. Sampai paket itu dibuka, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
-        "Soon, with the Juragan plan: 2–5 kos in one account, all summed up on one screen. Until it opens, one account runs one kos, so create a separate account for each.",
+        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, diringkas di satu layar. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
+        "Soon, with the Juragan plan: 2–5 kos in one account, summed up on one screen. For now, one account runs one kos, so create a separate account for each.",
       ),
     ],
     [
-      t("Apakah ada masa coba gratis?", "Is there a free trial?"),
+      t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        `Ada. ${trial.map((p) => p.name).join(" dan ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Paket Free bisa dipakai seterusnya, dan Juragan dibuka setelah siap.`,
-        `Yes. ${trial.map((p) => p.name).join(" and ")} can be tried free for ${trial[0]?.trialDays ?? 7} days, with no credit card. Free has no time limit, and Juragan opens once it's ready.`,
+        `Bisa. Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
+        `Yes. Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
       ),
     ],
     // Only once owners can really pay.
     ...(gatewayReady()
       ? ([
           [
-            t("Bagaimana saya membayar langganan Kozin?", "How do I pay for my Kozin plan?"),
+            t("Bagaimana cara membayar Kozin?", "How do I pay for Kozin?"),
             t(
-              "Dari menu Langganan, lewat Midtrans: QRIS atau GoPay, atau virtual account bank untuk jumlah besar. Bayar per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri.",
-              "From the Subscription menu, through Midtrans: QRIS or GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically; you renew yourself.",
+              "Dari menu Langganan, lewat Midtrans: QRIS, GoPay, atau virtual account bank untuk jumlah besar. Bisa per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri.",
+              "From the Subscription menu, through Midtrans: QRIS, GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically, you renew yourself.",
             ),
           ],
         ] satisfies [string, string][])
       : []),
     [
-      t("Apa yang terjadi kalau saya berhenti berlangganan?", "What happens if I stop paying?"),
+      t("Kalau saya berhenti berlangganan, data hilang?", "If I stop paying, do I lose my data?"),
       t(
-        "Akun menjadi hanya-baca: semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar). Data tidak hilang.",
-        "Your account becomes read-only: you can still see all your data, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms). Nothing is lost.",
+        "Tidak. Semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar).",
+        "No. You can still see everything, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms).",
       ),
     ],
     [
-      t("Apakah data saya bisa diekspor atau dihapus?", "Can I export or delete my data?"),
+      t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
-        "Mulai paket Basic, laporan keuangan bisa diunduh sebagai CSV kapan saja, dan backup semua data dalam satu file ZIP segera menyusul. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "From Basic up, the financial report downloads as CSV any time, and a one-file ZIP backup of all your data is coming. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
+        "Mulai paket Basic, laporan keuangan bisa diunduh sebagai CSV kapan saja. Backup semua data dalam satu file ZIP direncanakan, belum ada tanggal. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "From Basic up, the financial report downloads as CSV any time. A one-file ZIP backup of all your data is planned, with no date yet. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
       ),
     ],
   ];
@@ -133,7 +133,7 @@ export function Faq({ t }: { t: T }) {
   return (
     <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-3xl">
-        <SectionHead title={t("Pertanyaan yang sering ditanyakan", "Frequently asked questions")} />
+        <SectionHead title={t("Masih ada yang ingin ditanyakan?", "Still have a question?")} />
         <div className="relative">
           <FaqFriends />
           <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
@@ -153,12 +153,14 @@ export function Faq({ t }: { t: T }) {
 export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
-    t("Kozin lahir dari pengalaman mengelola kos sendiri. Sekarang dibuka untuk pemilik kos lain.", "Kozin grew out of running a kos. It's now open to other kos owners.");
+    (open
+      ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
+      : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
   const row = "flex min-h-16 items-center gap-4 rounded-xl bg-air-ink/8 px-4 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12";
   return (
     <section id="tentang" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Bicara langsung dengan pembuatnya.", "Talk to the person who makes it.")} />
+        <SectionHead title={t("Dibuat pemilik kos, untuk pemilik kos.", "Made by a kos owner, for kos owners.")} />
         <div className="relative isolate">
         <Glow warm />
         <div className="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 lg:grid-cols-[1fr_1.15fr]">
@@ -195,9 +197,9 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             </div>
           </div>
           <div id="kontak" className="scroll-mt-20 p-6">
-            <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
+            <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Jadi yang pertama tahu", "Be the first to know")}</h3>
             <p className="mb-5 mt-1 text-sm text-stone-600">
-              {open ? t("Saya balas lewat email.", "I'll reply by email.") : t("Saya kabari begitu pendaftaran dibuka.", "I'll tell you as soon as sign-up opens.")}
+              {open ? t("Saya balas lewat email.", "I'll reply by email.") : t("Tinggalkan email, saya kabari begitu pendaftaran dibuka.", "Leave your email and I'll tell you when sign-up opens.")}
             </p>
             <ContactForm open={open} />
           </div>

@@ -23,7 +23,7 @@ import { About, Faq } from "./faq";
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi Manajemen Kos", "Kos Management App")),
-  description: "Kozin: aplikasi manajemen kos untuk pemilik kos. Kamar, penghuni, sewa, bill gedung, dan pengingat WhatsApp, dari HP maupun komputer.",
+  description: "Aplikasi manajemen kos untuk pemilik kos. Lihat siapa yang belum bayar, kamar yang kosong, dan untung tiap bulan. Tagihan siap dikirim lewat WhatsApp.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
@@ -87,20 +87,20 @@ async function Landing() {
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-air-ink/10 px-3 py-1.5 text-sm font-semibold text-air-gold ring-1 ring-air-ink/15">
                 <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
-                {open ? t("Pendaftaran pemilik kos sudah dibuka", "Sign-up for kos owners is open") : t("Pendaftaran pemilik kos segera dibuka", "Sign-up for kos owners opens soon")}
+                {open ? t("Pendaftaran sudah dibuka", "Sign-up is open") : t("Pendaftaran segera dibuka", "Sign-up opens soon")}
               </p>
               <h1 className="text-[2.6rem] leading-[1.05] tracking-[-0.02em] sm:text-6xl">
-                {t("Kos Anda, rapi dalam satu layar.", "Your kos, tidy on one screen.")}
+                {t("Kelola kos tanpa buku catatan.", "Run your kos without the notebook.")}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-air-soft">
                 {t(
-                  "Kamar, penghuni, sewa, dan biaya gedung tercatat di satu tempat. Tagihan siap kirim lewat WhatsApp, sekali ketuk.",
-                  "Rooms, tenants, rent and building costs in one place. Bills ready to send on WhatsApp in one tap.",
+                  "Lihat siapa yang belum bayar, kamar mana yang kosong, dan berapa untung bulan ini. Tagihannya tinggal Anda kirim lewat WhatsApp.",
+                  "See who hasn't paid, which rooms are empty and what you made this month. The bills are ready for you to send on WhatsApp.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#lihat" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg sm:w-auto hover:bg-gold-400">
-                  {t("Lihat isinya", "See inside")}
+                  {t("Lihat demonya", "See the demo")}
                 </a>
                 <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold text-air-ink ring-1 sm:w-auto ring-air-ink/30 hover:bg-air-ink/10">
                   {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
@@ -108,8 +108,8 @@ async function Landing() {
               </div>
               <p className="mt-4 text-sm text-air-soft/85">
                 {open
-                  ? t("Tanpa kartu kredit.", "No credit card.")
-                  : t("Dari HP atau komputer. Tanpa kartu kredit.", "On your phone or computer. No credit card.")}
+                  ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
+                  : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">
@@ -124,8 +124,8 @@ async function Landing() {
         <ShootingStars />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
-            <SectionHead title={t("Semua yang biasanya ada di buku catatan.", "Everything that used to live in a notebook.")}>
-              {t("Ketuk tiap tampilan untuk melihat isinya.", "Tap each view to see what's inside.")}
+            <SectionHead title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
+              {t("Ketuk tab di bawah untuk melihat-lihat.", "Tap the tabs below to look around.")}
             </SectionHead>
             <div className="relative isolate">
               <Glow />

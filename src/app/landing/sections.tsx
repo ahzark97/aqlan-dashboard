@@ -34,23 +34,23 @@ const TONES = [
 export function Features({ t }: { t: T }) {
   // The app's main jobs: a title, one line, and tags of two or three words.
   const items: [string, string, string, string[]][] = [
-    ["map", t("Kamar & penghuni", "Rooms & tenants"), t("Semua kamar dalam satu peta.", "Every room on one map."),
+    ["map", t("Kamar & penghuni", "Rooms & tenants"), t("Yang kosong langsung kelihatan.", "Spot empty rooms at a glance."),
       [t("Peta per lantai", "Map by floor"), t("Data & dokumen", "Details & papers"), t("Pindah kamar", "Room changes"), t("Dokumen pasutri", "Couples' papers")]],
-    ["wa", t("Tagihan WhatsApp", "WhatsApp bills"), t("Dibuat otomatis tiap bulan.", "Made for you every month."),
+    ["wa", t("Tagihan WhatsApp", "WhatsApp bills"), t("Siap kirim tiap bulan.", "Ready to send every month."),
       [t("Pengingat sekali ketuk", "One-tap reminders"), t("Denda telat", "Late fees"), t("Air, parkir, wifi", "Water, parking, wifi"), t("Pesan bisa diubah", "Your own wording")]],
     ["booking", t("Harga fleksibel", "Flexible prices"), t("Beda kamar, beda harga.", "Different room, different price."),
       [t("Putri, putra, pasutri", "Women, men, couples"), t("Kamar khusus", "Special rooms"), t("Promo", "Promos"), t("Diskon bayar di muka", "Pay-ahead discounts")]],
-    ["chart", t("Biaya & laporan", "Costs & reports"), t("Tahu untung tiap bulan.", "Know your profit every month."),
+    ["chart", t("Untung & biaya", "Profit & costs"), t("Tahu sisa bersih tiap bulan.", "Know what's left every month."),
       [t("Listrik, air, gaji", "Power, water, pay"), t("Pemasukan per kamar", "Income per room"), t("Unduh ke Excel", "Excel download")]],
-    ["fix", t("Fasilitas", "Facilities"), t("Barang dan perbaikan tercatat.", "Items and repairs on record."),
+    ["fix", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."),
       [t("Barang + foto", "Items + photos"), t("Biaya perbaikan", "Repair costs"), t("Galon & laundry", "Water & laundry"), t("Tamu menginap", "Overnight guests")]],
-    ["lock", t("Aman untuk staf", "Safe for staff"), t("Uang hanya dilihat pemilik.", "Only the owner sees the money."),
+    ["lock", t("Aman untuk staf", "Safe for staff"), t("Angka uang tetap tersembunyi.", "Money figures stay hidden."),
       [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("Foto KTP lama dihapus", "Old ID photos deleted")]],
   ];
   return (
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Mengikuti cara Anda mengelola kos.", "Fits the way you run your kos.")} />
+        <SectionHead title={t("Paham urusan kos sehari-hari.", "Made for how a kos really runs.")} />
         <Highlights t={t} />
         <FeatureTiles
           items={items.map(([icon, title, line, tags], i) => ({
@@ -83,11 +83,11 @@ function Highlights({ t }: { t: T }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-        <h3 className="text-lg">{t("Tiap penghuni punya tanggalnya sendiri.", "Every tenant keeps their own date.")}</h3>
+        <h3 className="text-lg">{t("Masuk tanggal 17, ditagih tanggal 17.", "Moved in on the 17th, billed on the 17th.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
-            "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser.",
-            "Moved in on the 17th? Billed every 17th. Dates can be moved.",
+            "Tiap penghuni punya tanggalnya sendiri, dan Anda bisa menggesernya.",
+            "Every tenant keeps their own date, and you can move it.",
           )}
         </p>
         <ul className="mt-auto space-y-2 pt-5">
@@ -104,11 +104,11 @@ function Highlights({ t }: { t: T }) {
         </ul>
       </div>
       <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-        <h3 className="text-lg">{t("Uang jaminan jelas dari masuk sampai keluar.", "Deposits clear from move-in to move-out.")}</h3>
+        <h3 className="text-lg">{t("Deposit itu titipan, bukan pemasukan.", "A deposit is held money, not income.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
-            "Dicatat terpisah dari pemasukan, jadi Anda tahu berapa yang harus dikembalikan.",
-            "Kept apart from income, so you know what you owe back.",
+            "Kozin mencatatnya terpisah, jadi Anda selalu tahu berapa yang harus dikembalikan.",
+            "Kozin keeps it separate, so you always know how much to give back.",
           )}
         </p>
         <ol className="mt-auto space-y-2 pt-5">
@@ -133,30 +133,30 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
     [
       t("Atur kos Anda", "Set up your kos"),
       t(
-        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening bank. Bisa diubah kapan saja.",
-        "Add your kos name, floors and rooms, rent prices and bank account. Change it any time.",
+        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening Anda.",
+        "Add your kos name, floors and rooms, rent prices and bank account.",
       ),
     ],
     [
       t("Masukkan penghuni", "Add your tenants"),
       t(
-        "Ketuk kamar, isi nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa dimasukkan.",
-        "Tap a room, add their name, KTP photo, move-in date and deposit. Current tenants can be added too.",
+        "Ketuk kamarnya, isi nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa.",
+        "Tap a room and add the name, KTP photo, move-in date and deposit. Current tenants too.",
       ),
     ],
     [
-      t("Tagih tiap bulan", "Bill every month"),
+      t("Kirim tagihannya", "Send the bills"),
       t(
-        "Tagihan dibuat otomatis tiap bulan. Kirim lewat WhatsApp, tandai lunas saat uang masuk.",
-        "Bills are made for you every month. Send them by WhatsApp, mark them paid when the money comes in.",
+        "Tagihan muncul tiap bulan. Kirim lewat WhatsApp, tandai lunas saat dibayar.",
+        "Bills appear every month. Send them on WhatsApp, mark them paid when the money comes in.",
       ),
     ],
   ];
   return (
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead mark={<LogoMark className="h-14 w-14" />} title={t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}>
-          {t("Anda atur sendiri, dan semua bisa diubah lagi nanti.", "You do it yourself, and everything can be changed later.")}
+        <SectionHead mark={<LogoMark className="h-14 w-14" />} title={t("Mulai dalam 3 langkah.", "Get started in 3 steps.")}>
+          {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
         {/* the numbers sit on the cards' top edge, joined by a dotted path */}
         <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[16%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 md:grid-cols-3 md:before:block">
@@ -189,10 +189,10 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
   return (
     <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}>
+        <SectionHead title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
           {t(
-            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free (maks. 10 kamar).`,
-            `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free (up to 10 rooms).`,
+            `Kamar lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free (maks. 10 kamar).`,
+            `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. After that, pay to continue or move to Free (up to 10 rooms).`,
           )}
         </SectionHead>
         <div className="relative isolate">
@@ -215,8 +215,8 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
 function EveryPlan({ t }: { t: T }) {
   const items: [ReactNode, string][] = [
     [<CalendarDays key="d" />, t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    [<BadgePercent key="p" />, t("Penghuni bayar 2–12 bulan di muka, Anda beri potongan", "Tenants pay 2–12 months ahead, for a discount you set")],
-    [<PiggyBank key="k" />, t("Deposit tidak tercampur uang sewa", "Deposits never mixed with rent money")],
+    [<BadgePercent key="p" />, t("Diskon bayar 2–12 bulan di muka, Anda yang atur", "Discounts for paying 2–12 months ahead, set by you")],
+    [<PiggyBank key="k" />, t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
     [<ShieldCheck key="s" />, t("Foto KTP dihapus 3 bulan setelah keluar, saat Anda membuka Dashboard", "ID photos deleted 3 months after move-out, when you open the Dashboard")],
   ];
   return (

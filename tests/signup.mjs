@@ -42,8 +42,8 @@ try {
 
   const home = await raw("/");
   assert.match(home, /href="\/daftar"/);
-  assert.doesNotMatch(home, /Bagaimana saya membayar langganan/); // no Midtrans keys here
-  assert.match(text(home), /Pendaftaran pemilik kos sudah dibuka/);
+  assert.doesNotMatch(home, /Bagaimana cara membayar Kozin/); // no Midtrans keys here
+  assert.match(text(home), /Pendaftaran sudah dibuka/);
   assert.match(await page("/daftar"), /Buat akun Kozin/);
   step("pendaftaran terbuka di halaman depan");
 
