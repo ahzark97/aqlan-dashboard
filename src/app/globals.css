@@ -49,8 +49,8 @@
   --color-gold-100: #f2e6cc;
   --color-gold-200: #e6cf9e;
   --color-gold-300: #d9b673;
-  --color-gold-400: #c9a258;
-  --color-gold-500: #b88a3a;
+  --color-gold-400: #d6a653;
+  --color-gold-500: #c8923a;
   --color-gold-600: #9c742d;
   --color-gold-700: #7d5c22;
   --color-white: #ffffff;
@@ -58,17 +58,32 @@
   --color-brand-hover: #0b3e42;
   --color-chrome: #0b3e42;
   --color-chrome-deep: #083236;
-  /* Landing page: the first screen (see-through in the dark theme, so it runs
-     into the page) and the colour the page slowly turns into further down. */
-  --color-night: #0b3e42;
-  --color-dusk: #dbeae7;
-  --road: url(/landing/road-light.svg);
-  --road-phone: url(/landing/road-phone-light.svg);
+  /* Public pages by day (their night values are in the dark blocks below):
+     the sky of the first screen, the page it runs into, the colour the page
+     slowly turns into, the header, the chosen price card, and the ink used on
+     all of them. */
+  --color-sky-top: #d3ebe6;
+  --color-sky-glow: #8fd0c6;
+  --color-page: #faf6ee;
+  --color-dusk: #e2f0ec;
+  --color-air-bar: #fffdf9;
+  --color-air-pick: #e9f5f2;
+  --color-air-ink: #0e4b50;
+  --color-air-soft: #35575a;
+  --color-air-gold: #6b4e1b;
+  --color-logo-house: #f6f0e5;
+  --color-star: #b07c2c;
+  --color-lane: rgb(255 255 255 / 0.5);
+  --color-lane-edge: rgb(14 75 80 / 0.09);
+  --color-lane-dash: rgb(200 146 58 / 0.4);
   /* The founder's half of the contact card. */
-  --color-brand-panel: #0b3e42;
+  --color-brand-panel: #dff0ec;
   /* Moving street on the landing page. */
-  --color-street-far: #a5cbc7;
   --color-street-near: #175c5f;
+  --color-street-far: #a5cbc7;
+  --color-tree: #6fa88c;
+  --color-tree-top: #8cbfa3;
+  --color-tree-trunk: #9a865f;
   --color-street-light: #f0cd85;
   --color-street-off: #0b3e42;
   --color-danger: #a83228;
@@ -184,13 +199,26 @@
     --color-brand-hover: #268a82;
     --color-chrome: #09110f;
     --color-chrome-deep: #060c0b;
-    --color-night: transparent;
+    --color-sky-top: transparent;
+    --color-sky-glow: #1f7a73;
+    --color-page: var(--color-stone-50);
+    --color-air-bar: #09110f;
+    --color-air-pick: #09110f;
+    --color-air-ink: #f6f0e5;
+    --color-air-soft: #d3e7e5;
+    --color-air-gold: #e0b56b;
+    --color-logo-house: #0e4b50;
     --color-dusk: #10211f;
-    --road: url(/landing/road-dark.svg);
-    --road-phone: url(/landing/road-phone-dark.svg);
+    --color-star: #f6f0e5;
+    --color-lane: rgb(0 0 0 / 0.16);
+    --color-lane-edge: rgb(169 207 203 / 0.08);
+    --color-lane-dash: rgb(200 160 90 / 0.2);
     --color-brand-panel: #10302e;
-    --color-street-far: #162c2a;
     --color-street-near: #1d3b39;
+    --color-street-far: #162c2a;
+    --color-tree: #17392f;
+    --color-tree-top: #1f4a3d;
+    --color-tree-trunk: #33423d;
     --color-street-off: #0b1614;
     --color-street-light: #d9b673;
     --color-danger: #b23b30;
@@ -293,13 +321,26 @@
       --color-brand-hover: #268a82;
       --color-chrome: #09110f;
       --color-chrome-deep: #060c0b;
-    --color-night: transparent;
+    --color-sky-top: transparent;
+    --color-sky-glow: #1f7a73;
+    --color-page: var(--color-stone-50);
+    --color-air-bar: #09110f;
+    --color-air-pick: #09110f;
+    --color-air-ink: #f6f0e5;
+    --color-air-soft: #d3e7e5;
+    --color-air-gold: #e0b56b;
+    --color-logo-house: #0e4b50;
     --color-dusk: #10211f;
-    --road: url(/landing/road-dark.svg);
-    --road-phone: url(/landing/road-phone-dark.svg);
+    --color-star: #f6f0e5;
+    --color-lane: rgb(0 0 0 / 0.16);
+    --color-lane-edge: rgb(169 207 203 / 0.08);
+    --color-lane-dash: rgb(200 160 90 / 0.2);
     --color-brand-panel: #10302e;
-    --color-street-far: #162c2a;
     --color-street-near: #1d3b39;
+    --color-street-far: #162c2a;
+    --color-tree: #17392f;
+    --color-tree-top: #1f4a3d;
+    --color-tree-trunk: #33423d;
     --color-street-off: #0b1614;
     --color-street-light: #d9b673;
       --color-danger: #b23b30;
@@ -386,7 +427,7 @@
   }
   /* On the dark teal chrome (hero, highlighted price card) headings take the
      surface's own light text colour, in light mode as well as dark. */
-  :is(.bg-chrome, .bg-night) :is(h1, h2, h3) {
+  :is(.bg-chrome, .text-air-ink) :is(h1, h2, h3) {
     color: inherit;
   }
   :focus-visible {
@@ -486,9 +527,9 @@
   to { transform: translate3d(8%, 7%, 0) scale(1.18); }
 }
 @keyframes shooting-star {
-  0%, 92% { opacity: 0; transform: rotate(-32deg) translateX(0); }
-  93% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(-32deg) translateX(-34rem); }
+  0%, 88% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+  91% { opacity: 0.55; }
+  100% { opacity: 0; transform: rotate(-32deg) translateX(-30rem); }
 }
 .drift-a { animation: drift 16s ease-in-out infinite alternate; }
 .drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
@@ -501,14 +542,6 @@
   50% { transform: translateY(5px); }
 }
 .bob { animation: bob 6s ease-in-out infinite; }
-/* A quiet kampung road behind the page: the landing page (every section) and
-   Akun. Drawn in Figma ("Kozin – landing illustrations"); each tile starts and
-   ends mid-page, so it repeats without a seam. The house, tree and lamp stay
-   in the margins, clear of the text; phones get the road alone. */
-.kos-road { background: var(--road-phone) center top / 100% auto repeat-y; }
-@media (min-width: 64rem) {
-  .kos-road { background: var(--road) center top / max(1440px, 100%) auto repeat-y; }
-}
 .street { animation: street 90s linear infinite; }
 .street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
 [data-still] .moves,

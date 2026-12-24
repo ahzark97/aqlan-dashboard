@@ -50,20 +50,47 @@ const STARS = [[3, 9, 3], [15, 14, 2], [26, 7, 2], [34, 88, 2], [39, 13, 3], [49
 // Behind the first screen: warm and teal light drifting slowly, faint stars,
 // and a shooting star now and then. Phones get only the teal light, low down:
 // there the text fills the screen and the rest gets in its way.
-export function NightSky() {
+// left %, top %, seconds between two passes, head start in seconds.
+type Star = [number, number, number, number];
+const SKY: Star[] = [[62, 4, 11, 0], [92, 22, 14, 6], [40, 2, 16, 12], [78, 38, 13, 9], [30, 12, 17, 3]];
+const PAGE: Star[] = [
+  [88, 3, 11, 4], [58, 9, 14, 9], [97, 15, 12, 1], [45, 21, 15, 13], [80, 27, 10, 7], [62, 34, 13, 3], [93, 40, 12, 10],
+  [50, 47, 14, 6], [85, 53, 11, 2], [66, 60, 13, 8], [96, 67, 12, 5], [42, 73, 15, 11], [76, 80, 10, 0], [90, 88, 13, 7],
+];
+
+// A faint shooting star now and then. Phones get every other one.
+function Shooting({ stars }: { stars: Star[] }) {
+  return stars.map(([x, y, every, start], i) => (
+    <span key={x} className={"moves shooting-star absolute h-px w-24 bg-linear-to-r from-star to-transparent " + (i % 2 ? "hidden sm:block" : "")} style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
+  ));
+}
+
+// The same, spread down the whole landing page, behind its sections.
+export function ShootingStars() {
+  const box = useRef<HTMLDivElement>(null);
+  useRestOffscreen(box);
+  return (
+    <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <Shooting stars={PAGE} />
+    </div>
+  );
+}
+
+// toggle={false} when something else on the page brings the pause button.
+export function NightSky({ toggle = true }: { toggle?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
   return (
     <>
       <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(black_45%,transparent)]">
         <div className="moves drift-a absolute hidden sm:block -right-48 -top-64 h-[56rem] w-[56rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold-500)_26%,transparent),transparent)]" />
-        <div className="moves drift-b absolute -bottom-96 -left-72 h-[60rem] w-[60rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,#1f7a73_45%,transparent),transparent)]" />
+        <div className="moves drift-b absolute -bottom-96 -left-72 h-[60rem] w-[60rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-sky-glow)_45%,transparent),transparent)]" />
         {STARS.map(([x, y, size], i) => (
           <span key={x} className="moves twinkle absolute hidden rounded-full bg-cream/80 sm:block" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `-${(i * 1.7) % 5}s` }} />
         ))}
-        <span className="moves shooting-star absolute hidden sm:block left-[62%] top-[4%] h-px w-28 bg-gradient-to-r from-cream to-transparent" />
+        <Shooting stars={SKY} />
       </div>
-      <MotionToggle />
+      {toggle && <MotionToggle />}
     </>
   );
 }

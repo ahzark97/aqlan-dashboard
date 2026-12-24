@@ -150,7 +150,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
     t("Kozin lahir dari pengalaman mengelola kos sendiri. Sekarang dibuka untuk pemilik kos lain.", "Kozin grew out of running a kos. It's now open to other kos owners.");
-  const row = "flex min-h-16 items-center gap-4 rounded-xl bg-cream/10 px-4 py-3 ring-1 ring-cream/15 hover:bg-cream/15";
+  const row = "flex min-h-16 items-center gap-4 rounded-xl bg-air-ink/8 px-4 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12";
   return (
     <section id="tentang" className={SECTION}>
       <div className="mx-auto max-w-6xl">
@@ -158,7 +158,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         <div className="relative isolate">
         <Glow warm />
         <div className="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex flex-col justify-center bg-brand-panel p-6 text-cream">
+          <div className="flex flex-col justify-center bg-brand-panel p-6 text-air-ink">
             <div className="flex items-center gap-4">
               <Image
                 src="/about/ahza-3.jpg"
@@ -169,23 +169,23 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
               />
               <div>
                 <p className="font-display text-lg font-bold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</p>
-                <p className="text-sm text-chrome-ink/80">{t("Pendiri Kozin", "Founder of Kozin")}</p>
+                <p className="text-sm text-air-soft">{t("Pendiri Kozin", "Founder of Kozin")}</p>
               </div>
             </div>
-            <p className="mt-5 leading-relaxed text-chrome-ink/90">{about}</p>
+            <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
             <div className="mt-6 space-y-3">
               <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={row}>
                 <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f7a4d] text-snow"><WaGlyph /></span>
                 <span className="min-w-0">
                   <span className="block font-semibold">WhatsApp</span>
-                  <span className="block text-sm text-chrome-ink/80">{SITE.whatsappText}</span>
+                  <span className="block text-sm text-air-soft">{SITE.whatsappText}</span>
                 </span>
               </a>
               <a href={`mailto:${SITE.email}`} className={row}>
                 <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-on-gold"><Mail className="h-5 w-5" /></span>
                 <span className="min-w-0">
                   <span className="block font-semibold">Email</span>
-                  <span className="block text-sm text-chrome-ink/80">{SITE.email}</span>
+                  <span className="block text-sm text-air-soft">{SITE.email}</span>
                 </span>
               </a>
             </div>

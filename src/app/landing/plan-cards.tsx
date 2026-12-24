@@ -29,7 +29,7 @@ export function PlanCards({ open }: { open: boolean }) {
             className={
               "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
               (on
-                ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500"
+                ? "bg-air-pick text-air-ink shadow-xl ring-2 ring-gold-500"
                 : "bg-white ring-1 ring-stone-200 hover:ring-stone-400")
             }
           >
@@ -46,7 +46,7 @@ export function PlanCards({ open }: { open: boolean }) {
             <h3 className="text-lg">{p.name}</h3>
             <p
               className={
-                "mt-1 min-h-12 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")
+                "mt-1 min-h-12 text-sm " + (on ? "text-air-soft" : "text-stone-600")
               }
             >
               {lang === "en" ? p.forEn : p.forId}
@@ -68,7 +68,7 @@ export function PlanCards({ open }: { open: boolean }) {
               <p
                 className={
                   "mt-1 min-h-14 text-sm " +
-                  (on ? "text-chrome-ink/80" : "text-stone-600")
+                  (on ? "text-air-soft" : "text-stone-600")
                 }
               >
                 {t("atau", "or")}{" "}
@@ -94,21 +94,21 @@ export function PlanCards({ open }: { open: boolean }) {
               </p>
             ) : (
               // Fills the yearly-price slot so the limits line lines up.
-              <p className={"mt-1 min-h-14 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")}>
+              <p className={"mt-1 min-h-14 text-sm " + (on ? "text-air-soft" : "text-stone-600")}>
                 {t("Tanpa batas waktu. Tanpa kartu kredit.", "No time limit. No credit card.")}
               </p>
             )}
-            <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-stone-50 text-stone-800 ring-1 ring-stone-200")}>
+            <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-air-ink/5 text-air-ink" : "bg-stone-50 text-stone-800 ring-1 ring-stone-200")}>
               {lang === "en" ? p.limitsEn : p.limitsId}
             </p>
-            <ul className={"mt-6 space-y-3 border-t pt-5 text-sm " + (on ? "border-white/10" : "border-stone-200")}>
+            <ul className={"mt-6 space-y-3 border-t pt-5 text-sm " + (on ? "border-air-ink/10" : "border-stone-200")}>
               {(lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f)).map((f) => (
                 <li key={f} className="flex gap-2.5 leading-snug">
                   <svg
                     viewBox="0 0 24 24"
                     className={
                       "mt-0.5 h-5 w-5 shrink-0 " +
-                      (on ? "text-gold-400" : "text-emerald-700")
+                      (on ? "text-air-gold" : "text-emerald-700")
                     }
                     fill="none"
                     stroke="currentColor"
@@ -124,12 +124,12 @@ export function PlanCards({ open }: { open: boolean }) {
               ))}
             </ul>
             {p.hookId && (
-              <p className={"mt-5 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
+              <p className={"mt-5 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-air-gold" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
                 {lang === "en" ? p.hookEn : p.hookId}
               </p>
             )}
             {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
-              <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-chrome-ink/70" : "text-stone-500")}>
+              <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-air-soft/85" : "text-stone-500")}>
                 {t("Direncanakan, belum ada tanggal: ", "Planned, no date yet: ")}
                 {(lang === "en" ? p.featuresEn : p.featuresId)
                   .filter(isSoon)

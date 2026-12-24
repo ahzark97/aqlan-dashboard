@@ -271,7 +271,7 @@ export function DemoHouse() {
           {card(room, sent)}
         </div>
       </div>
-      <p className="mt-2 text-center text-xs text-chrome-ink/70">{t("Coba ketuk kamar lain. Data contoh.", "Tap another room. Sample data.")}</p>
+      <p className="mt-2 text-center text-xs text-air-soft/85">{t("Coba ketuk kamar lain. Data contoh.", "Tap another room. Sample data.")}</p>
     </div>
   );
 }

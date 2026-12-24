@@ -5,25 +5,6 @@ import type { T } from "@/lib/i18n-shared";
 // Small touches between and behind the sections, all drawn from the logo's
 // house, so they read as one set. None of them carries information.
 
-// A thin line that rises into a gold roof. lit: how many of the four windows
-// are on; one more for every section further down.
-export function RoofDivider({ lit }: { lit: number }) {
-  const line = "h-px flex-1 from-transparent to-stone-300";
-  return (
-    <div aria-hidden="true" className="mx-auto flex max-w-3xl items-end px-4">
-      <span className={"bg-linear-to-r " + line} />
-      <svg viewBox="0 0 96 44" className="-mx-px h-11 w-24 shrink-0" fill="none">
-        <path d="M0 43.5h16V26M96 43.5H80V26" className="stroke-stone-300" />
-        <path d="M8 29 48 5l40 24" className="stroke-gold-500" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        {[24, 37, 50, 63].map((x, i) => (
-          <rect key={x} x={x} y="28" width="9" height="9" rx="2" className={i < lit ? "fill-street-light" : "fill-stone-300"} />
-        ))}
-      </svg>
-      <span className={"bg-linear-to-l " + line} />
-    </div>
-  );
-}
-
 // Soft light behind the thing to look at. Fades to nothing at its own edges.
 export function Glow({ warm }: { warm?: boolean }) {
   return (

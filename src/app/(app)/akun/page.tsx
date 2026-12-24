@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight, KeyRound, LogOut, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
+import { NightSky } from "@/components/motion";
+import { MovingStreet } from "@/components/moving-street";
 import { PageHeader } from "@/components/page-header";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
@@ -10,6 +12,22 @@ import { trialDaysLeft } from "@/lib/plan";
 import { PLANS } from "@/lib/site";
 
 export const generateMetadata = () => titled("Akun saya", "My account");
+
+// The road down to the street, sweeping right through the room beside the cards
+// on a computer and below them on a phone. Colours as on the landing page.
+const ROADS: [box: string, w: number, d: string, show: string][] = [
+  ["390 844", 40, "M300-20C300 180 60 260 85 440C108 600 335 540 335 870", "md:hidden"],
+  ["992 900", 64, "M690-20C690 150 895 130 895 330C895 540 700 560 700 920", "hidden md:block"],
+];
+function Road() {
+  return ROADS.map(([box, w, d, show]) => (
+    <svg key={box} aria-hidden="true" viewBox={`0 0 ${box}`} preserveAspectRatio="xMaxYMid slice" fill="none" className={"absolute inset-0 h-full w-full " + show}>
+      <path d={d} strokeWidth={w + 7} className="stroke-lane-edge" />
+      <path d={d} strokeWidth={w} className="stroke-lane" />
+      <path d={d} strokeWidth="2" strokeDasharray="12 14" strokeLinecap="round" className="stroke-lane-dash" />
+    </svg>
+  ));
+}
 
 // Behind the name in the menu: who you are, the plan (owners), password, log out.
 export default async function AccountPage() {
@@ -37,9 +55,17 @@ export default async function AccountPage() {
   const icon = "h-5 w-5 shrink-0 text-stone-500";
   const arrow = <ChevronRight className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />;
   return (
-    <div className="max-w-xl space-y-6">
+    <>
+    {/* Little on this page, so the space around it gets the whole kampung. */}
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden md:left-72">
+      <Road />
+      <NightSky toggle={false} />
+    </div>
+    <div className="pointer-events-none fixed inset-x-0 bottom-16 h-44 md:bottom-0 md:left-72 md:h-72 [&_button]:pointer-events-auto">
+      <MovingStreet />
+    </div>
+    <div className="relative z-10 max-w-xl space-y-6">
       <PageHeader title={t("Akun saya", "My account")} />
-      <div aria-hidden="true" className="kos-road pointer-events-none fixed inset-0 -z-10 md:left-72" />
       <div className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-xl font-bold text-on-gold">
           {profile.fullName.trim().charAt(0).toUpperCase()}
@@ -80,5 +106,6 @@ export default async function AccountPage() {
         </li>
       </ul>
     </div>
+    </>
   );
 }
