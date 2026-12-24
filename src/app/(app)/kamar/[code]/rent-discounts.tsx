@@ -121,9 +121,9 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
             <input id="name" name="name" required maxLength={60} defaultValue={draft.name} aria-label={t("Nama potongan", "Discount name")}
               placeholder={t("Nama, mis. Promo Ramadan", "Name, e.g. Ramadan promo")} className={inputClass} {...invalidProps(state, "name")} />
-            <div role="radiogroup" aria-label={t("Jenis", "Type")} className="inline-flex rounded-lg bg-white p-1 ring-1 ring-stone-200">
+            <div role="radiogroup" aria-label={t("Jenis", "Type")} className="inline-flex gap-1 rounded-xl bg-seg p-1">
               {kinds.map(([v, l]) => (
-                <label key={v} className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm font-semibold text-stone-600 has-checked:bg-brand has-checked:text-cream">
+                <label key={v} className="inline-flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-semibold text-stone-600 hover:text-stone-900 has-checked:bg-key has-checked:text-emerald-800 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">
                   <input type="radio" name="kind" value={v} checked={draft.kind === v} onChange={() => setDraft((d) => ({ ...d, kind: v }))} className="sr-only" />
                   {l}
                 </label>

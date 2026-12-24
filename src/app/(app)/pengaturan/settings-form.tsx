@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/lang-provider";
-import { createContext, useActionState, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -83,16 +83,29 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
   // After a failed save, jump to the field the message is about.
   useEffect(() => focusField(state.field), [state]);
 
+  // A field in another tab can stop the form without the browser showing it.
+  const [blocked, setBlocked] = useState("");
+  function sayWhere(e: SyntheticEvent) {
+    const field = e.target as HTMLInputElement;
+    if (field.offsetParent) return;
+    e.preventDefault();
+    const label = field.labels?.[0]?.textContent ?? field.name;
+    const part = field.closest("section")?.querySelector("h2")?.textContent;
+    setBlocked(t(`Isi dulu ${label}${part ? ` di bagian ${part}` : ""}.`, `First fill in ${label}${part ? ` under ${part}` : ""}.`));
+  }
+
   const canSave = !pending && (changed || Boolean(state.error));
+  // The bar only shows up when there is something to save or to say.
+  const quiet = !pending && !changed && !state.error && !state.ok;
   const status = pending
     ? t("Menyimpan…", "Saving…")
     : changed
-      ? t("Ada perubahan yang belum disimpan.", "There are unsaved changes.")
+      ? blocked || t("Ada perubahan yang belum disimpan.", "There are unsaved changes.")
       : state.error
         ? state.error
         : state.ok
           ? t("Pengaturan tersimpan.", "Settings saved.")
-          : t("Belum ada perubahan.", "No changes yet.");
+          : "";
 
   // The save bar lives in a slot at the very end of the page (after every
   // other card), linked back to this form by id.
@@ -114,8 +127,10 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       ref={form}
       onInput={() => {
         setChanged(true);
+        setBlocked("");
         readLive();
       }}
+      onInvalidCapture={sayWhere}
       onSubmit={keepOnError(formAction, (data) => {
         setChanged(false);
         return data;
@@ -194,7 +209,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
               defaultValue={values.caretakerPhone} className={inputClass} {...invalidProps(state, "caretaker_phone")} />
           </Field>
           <Field label={t("Gaji per bulan", "Monthly pay")} htmlFor="caretaker_pay" error={errorFor(state, "caretaker_pay")}>
-            <MoneyInput id="caretaker_pay" name="caretaker_pay" defaultValue={values.caretakerPay ?? undefined} invalid={invalidProps(state, "caretaker_pay")} />
+            <MoneyInput id="caretaker_pay" name="caretaker_pay" required={false} defaultValue={values.caretakerPay ?? undefined} invalid={invalidProps(state, "caretaker_pay")} />
           </Field>
           <Field label={t("Dibayar tiap tanggal", "Paid on day")} htmlFor="caretaker_pay_day" error={errorFor(state, "caretaker_pay_day")}>
             <input id="caretaker_pay_day" name="caretaker_pay_day" type="number" inputMode="numeric" min={1} max={28}
@@ -268,12 +283,12 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       </div>
 
       {slot && createPortal(
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-stone-200 backdrop-blur sm:px-4">
+        <div className={(quiet ? "hidden" : "flex") + " save-bar flex-wrap items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-stone-200 backdrop-blur sm:px-4"}>
           <p
-            role={state.error && !changed && !pending ? "alert" : "status"}
+            role={blocked || (state.error && !changed && !pending) ? "alert" : "status"}
             className={
-              "min-w-0 flex-1 text-sm " +
-              (state.error && !changed && !pending ? "font-medium text-red-700" : state.ok && !changed ? "text-emerald-800" : "text-stone-600")
+              "min-w-0 flex-1 text-sm max-sm:basis-full max-sm:px-1 " +
+              (blocked || (state.error && !changed && !pending) ? "font-medium text-red-700" : state.ok && !changed ? "text-emerald-800" : "text-stone-600")
             }
           >
             {status}
@@ -284,21 +299,24 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
               onClick={() => {
                 form.current?.reset();
                 setChanged(false);
+                setBlocked("");
                 requestAnimationFrame(readLive);
               }}
-              className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+              className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100 max-sm:flex-1 max-sm:ring-1 max-sm:ring-stone-200"
             >
               {t("Batalkan", "Discard")}
             </button>
           )}
-          <button
-            type="submit"
-            form="settings-form"
-            disabled={!canSave}
-            className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold"
-          >
-            {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
-          </button>
+          {(canSave || pending) && (
+            <button
+              type="submit"
+              form="settings-form"
+              disabled={!canSave}
+              className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3"
+            >
+              {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
+            </button>
+          )}
         </div>,
         slot,
       )}

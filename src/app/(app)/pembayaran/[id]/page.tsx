@@ -2,6 +2,7 @@ import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -80,9 +81,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/pembayaran" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline">
-          ← {tr("Semua tagihan", "All bills")}
-        </Link>
+        <BackLink href="/pembayaran">{tr("Semua tagihan", "All bills")}</BackLink>
         <div className="mt-1 flex items-center gap-3">
           <RoomBadge code={inv.room_code} />
           <div className="min-w-0">

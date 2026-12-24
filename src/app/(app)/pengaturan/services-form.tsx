@@ -145,7 +145,7 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
               </button>
             ))}
             <button type="button" aria-pressed={preset === "custom"} onClick={() => setPreset("custom")} className={chip(preset === "custom")}>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink" aria-hidden="true">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink" aria-hidden="true">
                 <Plus className="h-4 w-4" />
               </span>
               {t("Lainnya", "Other")}

@@ -29,7 +29,7 @@ export function LoginForm() {
     <div className="space-y-5">
       <fieldset>
         <legend className="mb-2 block text-sm font-medium text-stone-700">{t("Masuk sebagai", "Sign in as")}</legend>
-        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-stone-100 p-1.5">
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-seg p-1.5">
           {ROLES.map((r) => {
             const Icon = r.icon;
             const on = role === r.value;
@@ -38,7 +38,7 @@ export function LoginForm() {
                 key={r.value}
                 className={
                   "relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600 " +
-                  (on ? "bg-white text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")
+                  (on ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")
                 }
               >
                 <input

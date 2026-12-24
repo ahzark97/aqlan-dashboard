@@ -23,7 +23,9 @@ const primary =
   "key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold";
 const quiet =
   "key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold";
-const link = "min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
+// Repeated on every row, so tinted instead of solid.
+const soft = "key key-soft min-h-11 rounded-lg px-4 text-sm font-semibold";
+const link = "min-h-11 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
 // Small outlined buttons with an icon, for the actions on a paid bill.
 const chip =
   "key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold";
@@ -125,10 +127,10 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
   }
 
   return (
-    <div className="w-full space-y-2">
+    <div className={"space-y-2 " + (ui.open || confirm ? "w-full" : "")}>
       {ui.open === null && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => ui.show("pay")} className={primary}>
+          <button type="button" onClick={() => ui.show("pay")} className={soft}>
             {t("Catat lunas", "Record paid")}
           </button>
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>

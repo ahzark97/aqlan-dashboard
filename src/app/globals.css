@@ -23,7 +23,12 @@
   --text-base--line-height: 1.5rem;
   --text-lg: 1.1875rem;
   --text-lg--line-height: 1.6rem;
-  --color-stone-50: #f4f4f2;
+  /* Corners: a little rounder than Tailwind's own. */
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.9375rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --color-stone-50: #f4f7f5;
   --color-stone-100: #ebebe8;
   --color-stone-200: #e0e0dc;
   --color-stone-300: #cbcbc5;
@@ -76,9 +81,10 @@
   --color-lane: rgb(255 255 255 / 0.5);
   --color-lane-edge: rgb(14 75 80 / 0.09);
   --color-lane-dash: rgb(200 146 58 / 0.4);
-  /* The plain keys on the landing page: face and side. */
-  --color-key: #fcfdfb;
-  --color-key-side: #a9bab4;
+  /* Plain buttons: face and side. "seg" is the bar behind a row of tabs. */
+  --color-key: #ffffff;
+  --color-key-side: #cfdad5;
+  --color-seg: #e6ebe8;
   --color-slab-side: #dbe4df;
   --color-slab-lit: #ffffff;
   /* The founder's half of the contact card. */
@@ -220,8 +226,9 @@
     --color-lane: rgb(0 0 0 / 0.16);
     --color-lane-edge: rgb(169 207 203 / 0.08);
     --color-lane-dash: rgb(200 160 90 / 0.2);
-    --color-key: #2a3c3a;
-    --color-key-side: #17302d;
+    --color-key: #213130;
+    --color-key-side: #0e1716;
+    --color-seg: #0f1716;
     --color-slab-side: #101a19;
     --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
@@ -348,8 +355,9 @@
     --color-lane: rgb(0 0 0 / 0.16);
     --color-lane-edge: rgb(169 207 203 / 0.08);
     --color-lane-dash: rgb(200 160 90 / 0.2);
-    --color-key: #2a3c3a;
-    --color-key-side: #17302d;
+    --color-key: #213130;
+    --color-key-side: #0e1716;
+    --color-seg: #0f1716;
     --color-slab-side: #101a19;
     --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
@@ -441,8 +449,11 @@
     font-family: var(--font-display);
     color: var(--color-stone-900);
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.032em;
   }
   /* On the dark teal chrome (hero, highlighted price card) headings take the
      surface's own light text colour, in light mode as well as dark. */
@@ -570,37 +581,41 @@
   .street-shift { transform: none; }
 }
 
-/* Landing page: buttons with real depth, like the keys of a keyboard. They have
-   a lit top edge and a side; pressing one pushes it down onto its side. */
+/* Buttons: one solid colour, a hairline of light on top and a slim edge in the
+   same colour below, so they still look pressable. Thinner inside the app.
+   Pressing one pushes it down. "key-soft" is the quiet tinted one for rows. */
 .key {
-  --lip: 4px;
+  --lip: 2px;
+  --ring: transparent;
   position: relative;
   color: var(--key-ink);
-  background: linear-gradient(color-mix(in oklab, var(--key) 88%, white), var(--key) 60%);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--key) 60%, white), 0 0 0 1px color-mix(in srgb, var(--key-side) 70%, transparent), 0 var(--lip) 0 1px var(--key-side), 0 calc(var(--lip) + 5px) 12px -2px rgb(0 0 0 / 0.24);
-  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
+  background: var(--key);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--key) 84%, white), 0 0 0 1px var(--ring), 0 var(--lip) 0 0 var(--key-side), 0 10px 18px -10px color-mix(in srgb, var(--key-side) 80%, transparent);
+  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out, background-color 0.14s ease-out;
 }
-.key-gold { --key: var(--color-gold-500); --key-side: color-mix(in oklab, var(--color-gold-500) 66%, black); --key-ink: var(--color-on-gold); }
-.key-teal { --key: var(--color-brand); --key-side: color-mix(in oklab, var(--color-brand) 62%, black); --key-ink: var(--color-cream); }
-.key-green { --key: #1f7a4d; --key-side: #11482d; --key-ink: var(--color-snow); }
-.key-plain { --key: var(--color-key); --key-side: var(--color-key-side); --key-ink: var(--color-stone-900); }
-.key-red { --key: #b3311f; --key-side: #6f1a0e; --key-ink: var(--color-snow); }
-.key-small { --lip: 3px; }
-@media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { --lip: 6px; transform: translateY(-2px); } }
-.key:active, .key:has(:checked), summary:active .key, .key[aria-selected="true"], .key-down { --lip: 0px; transform: translateY(3px); }
+.in-app .key { --lip: 1px; }
+.key-gold { --key: var(--color-gold-500); --key-side: color-mix(in oklab, var(--color-gold-500) 80%, black); --key-ink: var(--color-on-gold); }
+.key-teal { --key: var(--color-brand); --key-side: color-mix(in oklab, var(--color-brand) 78%, black); --key-ink: var(--color-cream); }
+.key-green { --key: #1f7a4d; --key-side: #185f3c; --key-ink: var(--color-snow); }
+.key-plain { --key: var(--color-key); --key-side: var(--color-key-side); --key-ink: var(--color-stone-900); --ring: var(--color-stone-200); }
+.key-soft { --key: var(--color-emerald-100); --key-side: var(--color-emerald-200); --key-ink: var(--color-emerald-800); }
+.key-red { --key: #b3311f; --key-side: #8d2517; --key-ink: var(--color-snow); }
+@media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { background: color-mix(in oklab, var(--key) 93%, var(--key-ink)); transform: translateY(-1px); } }
+.key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
+.key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }
 /* the room counts in the form: the chosen one stays down */
 .key:has(:checked) { --key: var(--color-brand); --key-ink: var(--color-cream); }
-.key:disabled { --key: var(--color-stone-200); --key-side: var(--color-stone-300); --key-ink: var(--color-stone-600); --lip: 2px; transform: none; cursor: default; }
+.key:disabled { --key: var(--color-stone-200); --key-side: var(--color-stone-300); --key-ink: var(--color-stone-600); --lip: 0px; transform: none; cursor: default; }
 
-/* Cards: thick tiles, much quieter than the keys, and thinner inside the app. A lit top
-   edge, a soft side, a wide shadow. "slab-lift" rises under the mouse. */
+/* Cards: a hairline, a soft wide shadow and, on the public pages, a slim side.
+   "slab-lift" rises under the mouse. */
 .slab {
-  --edge: var(--color-stone-200);
+  --edge: color-mix(in srgb, var(--color-stone-200) 85%, transparent);
   --side: var(--color-slab-side);
-  --thick: 5px;
-  box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 var(--thick) 0 0 var(--side), 0 var(--thick) 0 1px var(--edge), 0 20px 26px -18px rgb(0 0 0 / 0.3);
+  --thick: 3px;
+  box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 var(--thick) 0 0 var(--side), 0 var(--thick) 0 1px var(--edge), 0 24px 32px -24px rgb(6 40 42 / 0.32);
 }
-.in-app .slab { --thick: 3px; }
+.in-app .slab { --thick: 0px; }
 .slab-on { --edge: var(--color-gold-500); --side: color-mix(in oklab, var(--color-gold-500) 66%, black); }
 .slab-open { --edge: var(--color-emerald-400); }
 .slab-lift { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
@@ -668,6 +683,19 @@
 @keyframes wa-late { from { opacity: 0; } }
 [data-still] :is(.wa-sent, .wa-reply, .wa-sent *) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .wa-sent, .wa-reply, .wa-sent * { animation: none; } }
+
+/* The app's logo: by theme on a phone's header, always light on the teal menu. */
+@media (width >= 48rem) { .menu-frame { --color-air-ink: var(--color-cream); --color-logo-house: #0e4b50; --color-air-gold: var(--color-brass-light); } }
+
+/* Settings: the save bar slides up once something was changed. */
+/* A long line in a grid gets cut short instead of pushing its card past the panel. */
+@layer base { .in-app .grid > * { min-width: 0; } }
+
+.save-bar { animation: save-up 0.28s cubic-bezier(0.2, 1.2, 0.4, 1); }
+@keyframes save-up { from { opacity: 0; transform: translateY(1rem); } }
+
+/* A sliding tab bar fades out at the edges of a phone. */
+@media (width < 48rem) { .tab-fade { mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent); } }
 
 /* The three steps: a soft patch of light behind each little scene. */
 .step-stage { background: radial-gradient(75% 60% at 50% 38%, color-mix(in oklab, var(--color-emerald-100) 85%, transparent), transparent) var(--color-stone-50); }

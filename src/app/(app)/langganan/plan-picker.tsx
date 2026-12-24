@@ -75,14 +75,14 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label={t("Lama langganan", "Billing period")} className="inline-flex rounded-xl bg-stone-100 p-1 ring-1 ring-stone-200">
+      <div role="group" aria-label={t("Lama langganan", "Billing period")} className="inline-flex gap-1 rounded-2xl bg-seg p-1">
         {[false, true].map((y) => (
           <button
             key={String(y)}
             type="button"
             aria-pressed={yearly === y}
             onClick={() => setYearly(y)}
-            className={"min-h-11 rounded-lg px-5 text-sm font-semibold " + (yearly === y ? "bg-white text-emerald-800 shadow-sm ring-1 ring-stone-200" : "text-stone-600 hover:text-stone-900")}
+            className={"min-h-11 rounded-xl px-5 text-sm font-semibold " + (yearly === y ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")}
           >
             {y ? t("Per tahun", "Yearly") : t("Per bulan", "Monthly")}
           </button>

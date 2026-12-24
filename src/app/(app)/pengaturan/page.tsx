@@ -7,6 +7,7 @@ import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
 import { getCurrentUser, isOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
 import { SAVE_SLOT, SettingsForm } from "./settings-form";
 import { TestEmailButton } from "./test-email";
@@ -114,36 +115,20 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             ? t("Pilih bagian yang mau diubah.", "Pick the part you want to change.")
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
-      />
+      >
+        {canEdit && <SettingsSearch />}
+      </PageHeader>
       <SectionHighlight />
-      {canEdit && <SettingsSearch />}
-      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
-        {(
-          [
-            ["harga", t("Harga & tagihan", "Prices & bills")],
-            ["kos", t("Kos & dokumen", "Kos & documents")],
-            ["tim", t("Penjaga & servis", "Caretaker & service")],
-            ["email", t("Pesan & email", "Messages & email")],
-          ] as [Tab, string][]
-        ).map(([k, label]) => (
-          <Link
-            key={k}
-            href={k === "harga" ? "/pengaturan" : `/pengaturan?tab=${k}`}
-            aria-current={tab === k ? "page" : undefined}
-            className={
-              "key key-small inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold " +
-              (tab === k ? "key-teal key-down" : "key-plain")
-            }
-          >
-            {label}
-          </Link>
-        ))}
-        {canEdit && (
-          <Link href="/langganan" className="key key-plain key-small inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold">
-            {t("Langganan", "Subscription")}
-          </Link>
-        )}
-      </nav>
+      <TabBar
+        label={t("Bagian pengaturan", "Settings parts")}
+        tabs={[
+          { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), on: tab === "harga" },
+          { href: "/pengaturan?tab=kos", label: t("Kos & dokumen", "Kos & documents"), on: tab === "kos" },
+          { href: "/pengaturan?tab=tim", label: t("Penjaga & servis", "Caretaker & service"), on: tab === "tim" },
+          { href: "/pengaturan?tab=email", label: t("Pesan & email", "Messages & email"), on: tab === "email" },
+          ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription") }] : []),
+        ]}
+      />
       {tab === "kos" && canEdit && kos && (
         <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">
           <KosCard data={kos} lang={lang} today={todayJakarta()} />
@@ -205,7 +190,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       {tab === "harga" && lateFee && (planHas(user.plan, "basic") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {SHOW[tab].length > 0 && canEdit && (
-        <div id={SAVE_SLOT} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
+        <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
       )}
     </div>
   );

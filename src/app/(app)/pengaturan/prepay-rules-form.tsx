@@ -30,7 +30,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
   return (
     <section id="bayar-di-muka" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-pay text-cat-pay-ink">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-pay text-cat-pay-ink">
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
@@ -58,7 +58,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                   type="button"
                   onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
                   aria-label={t(`Hapus ${r.months} bulan`, `Remove ${r.months} months`)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -76,10 +76,10 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                 />
               </div>
               <input type="hidden" name="kind" value={r.kind} />
-              <div role="radiogroup" aria-label={t("Satuan", "Unit")} className="flex rounded-md bg-white p-0.5 ring-1 ring-stone-200">
+              <div role="radiogroup" aria-label={t("Satuan", "Unit")} className="flex gap-1 rounded-xl bg-seg p-1">
                 {(["percent", "amount"] as const).map((k) => (
                   <button key={k} type="button" role="radio" aria-checked={r.kind === k} onClick={() => set(r.id, { kind: k })}
-                    className={"flex min-h-9 flex-1 items-center justify-center rounded text-xs font-semibold " + (r.kind === k ? "bg-brand text-cream" : "text-stone-500")}>
+                    className={"flex min-h-9 flex-1 items-center justify-center rounded-lg text-xs font-semibold " + (r.kind === k ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")}>
                     {k === "percent" ? "%" : t("Rp/bln", "Rp/mo")}
                   </button>
                 ))}
@@ -87,11 +87,12 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
             </li>
           ))}
           {free.length > 0 && (
-            <li>
+            // Beside the others when there is room, otherwise a slim row below.
+            <li className={(rows.length % 2 ? "" : "sm:col-span-2 ") + (rows.length % 3 ? "lg:col-span-1" : "lg:col-span-3")}>
               <button
                 type="button"
                 onClick={() => setRows((rs) => [...rs, { id: ++key, months: free[0], kind: "percent", value: "" }])}
-                className="flex h-full min-h-32 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 text-sm font-semibold text-stone-600 hover:border-emerald-600 hover:text-emerald-800"
+                className="flex h-full min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 text-sm font-semibold text-stone-600 hover:border-emerald-600 hover:text-emerald-800"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 {t("Tambah jumlah bulan", "Add a month count")}

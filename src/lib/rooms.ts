@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isRoomCode } from "@/lib/room-code";
 export { ROOM_CODE, isRoomCode } from "@/lib/room-code";
@@ -41,11 +42,12 @@ export const STATUS_STYLE: Record<RoomStatus, string> = {
 const COLUMNS =
   "id, code, floor, has_couple_bed, blocked_reason, notes, tenancy_id, occupant_type, tenant_name, end_date, next_booking_start, status";
 
-export async function listRooms(): Promise<{ rooms: RoomRow[]; error: boolean }> {
+// Read once per page view, however many parts of the page ask for it.
+export const listRooms = cache(async (): Promise<{ rooms: RoomRow[]; error: boolean }> => {
   const supabase = await createClient();
   const { data, error } = await supabase.from("room_overview").select(COLUMNS).order("code");
   return { rooms: (data ?? []) as RoomRow[], error: Boolean(error) };
-}
+});
 
 
 export async function getRoom(code: string): Promise<RoomRow | null> {

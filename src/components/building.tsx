@@ -171,10 +171,10 @@ function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
           TILE_STYLE[room.status]
         }
       >
-        <span className="flex items-start justify-between gap-1">
+        <span className="flex items-start justify-between sm:gap-1">
           <span className="whitespace-nowrap font-display text-base font-bold leading-none sm:text-2xl">{room.code}</span>
           {room.has_couple_bed && (
-            <span title={lang === "en" ? "Couple bed 200×160" : "Ranjang pasutri 200×160"} className="mt-1 h-2 w-2 shrink-0 rounded-full bg-tile-couple" />
+            <span title={lang === "en" ? "Couple bed 200×160" : "Ranjang pasutri 200×160"} className="mt-1 h-2 w-2 shrink-0 rounded-full bg-tile-couple max-sm:-mr-1 max-sm:h-1.5 max-sm:w-1.5" />
           )}
         </span>
         <span className="sr-only">, </span>

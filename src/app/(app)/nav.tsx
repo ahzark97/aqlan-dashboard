@@ -96,7 +96,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
   );
 }
 
-// Phones: a bar fixed to the bottom of the screen, within thumb reach.
+// Phones: a bar floating at the bottom of the screen, within thumb reach.
 export function BottomNav() {
   const pathname = usePathname();
   return <BottomBar pathname={pathname} />;
@@ -127,9 +127,9 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
       {open && (
         <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
       )}
-      <nav aria-label={t("Menu utama", "Main menu")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+      <nav aria-label={t("Menu utama", "Main menu")} className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-stone-50 from-35% to-transparent px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-4 *:pointer-events-auto md:hidden">
         {open && (
-          <div ref={sheet} id="menu-lainnya" className="mx-3 mb-2 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-stone-200">
+          <div ref={sheet} id="menu-lainnya" className="mb-2 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-stone-200">
             <ul>
               {MORE.map((item) => {
                 const active = pathname !== null && isActive(pathname, item.href);
@@ -174,7 +174,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
             </div>
           </div>
         )}
-        <ul className="grid grid-cols-4 border-t border-snow/10 bg-chrome pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid grid-cols-4 rounded-3xl bg-chrome px-1 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
           {BAR.map((item) => {
             const active = pathname !== null && isActive(pathname, item.href);
             return (

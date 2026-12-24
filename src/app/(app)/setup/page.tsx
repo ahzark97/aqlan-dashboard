@@ -122,12 +122,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           const bar = here ? "bg-gold-500" : s.done ? "bg-emerald-600" : "bg-stone-200";
           const inner = (
             <>
-              <span className={"block h-2 rounded-full " + bar} />
-              <span className={"mt-1.5 block text-xs font-semibold " + (here ? "text-stone-900" : "text-stone-500")}>
-                {n}. {s.label}
+              <span className={"block h-1.5 rounded-full " + bar} />
+              <span className={"mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-semibold leading-tight " + (here ? "text-stone-900" : "text-stone-600")}>
                 {s.done && !here ? (
-                  <span className="block font-normal text-emerald-700">{t("sudah diisi", "filled in")}</span>
-                ) : null}
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" role="img" aria-label={t("sudah diisi", "filled in")} />
+                ) : (
+                  <span className={"grid h-4 w-4 shrink-0 place-items-center rounded-full text-[0.625rem] " + (here ? "bg-gold-500 text-on-gold" : "bg-stone-200 text-stone-700")}>{n}</span>
+                )}
+                {s.label}
               </span>
             </>
           );

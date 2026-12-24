@@ -50,8 +50,8 @@ export function SettingsSearch() {
   const href = (e: Entry) => `/pengaturan?tab=${e.tab}#${e.id}`;
 
   return (
-    <div>
-      <div className="relative max-w-md">
+    <div className="w-full sm:w-72">
+      <div className="relative">
         <label htmlFor={id} className="sr-only">{t("Cari pengaturan", "Search settings")}</label>
         <div className="flex items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-brand">
           <Search className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />

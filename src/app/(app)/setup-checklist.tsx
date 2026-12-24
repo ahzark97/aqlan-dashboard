@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
@@ -73,7 +74,7 @@ export async function SetupChecklist() {
     <section
       aria-labelledby="setup-title"
       className={
-        "rounded-2xl border p-5 " +
+        "rounded-2xl border p-4 sm:p-5 " +
         (urgent ? "border-gold-200 bg-gold-50" : "border-stone-200 bg-white")
       }
     >
@@ -85,7 +86,7 @@ export async function SetupChecklist() {
           <li key={item.label}>
             <Link
               href={item.href}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-gold-100 transition-colors hover:ring-gold-300"
+              className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-gold-100 transition-colors hover:ring-gold-300"
             >
               <span>
                 <span className="block text-sm font-medium text-stone-900">
@@ -98,9 +99,7 @@ export async function SetupChecklist() {
                 </span>
                 <span className="block text-xs text-stone-500">{item.hint}</span>
               </span>
-              <span aria-hidden className="pt-0.5 text-stone-400">
-                ›
-              </span>
+              <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-stone-400" />
             </Link>
           </li>
         ))}

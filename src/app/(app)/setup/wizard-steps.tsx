@@ -255,7 +255,7 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
         )}
 
         {dirty && (
-          <div className="sticky bottom-20 z-10 flex justify-center md:bottom-4">
+          <div className="sticky bottom-24 z-10 flex justify-center md:bottom-4">
             <button type="submit" disabled={pending || hasProblem} className={primaryBtn + " shadow-lg"}>
               {pending
                 ? t("Menyimpan…", "Saving…")

@@ -104,7 +104,7 @@ export default async function RoomsPage() {
       </Panel>
 
       {rates && (
-        <section aria-label={t("Harga sewa", "Rent")} className="grid gap-3 sm:grid-cols-2">
+        <section aria-label={t("Harga sewa", "Rent")} className="slab grid gap-1.5 rounded-2xl bg-white p-2 sm:grid-cols-2 sm:gap-2 sm:p-2.5">
           <Price label={t("Sewa single per bulan", "Single rent per month")} value={owner ? rupiah(rates.rate_single) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
           <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={owner ? rupiah(rates.rate_couple) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
         </section>
@@ -122,11 +122,11 @@ export default async function RoomsPage() {
 
 function Price({ label, value, edit, what }: { label: string; value: React.ReactNode; edit?: boolean; what?: string }) {
   return (
-    <div className="slab flex items-center justify-between gap-3 rounded-2xl bg-white py-3 pl-5 pr-3">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 py-1.5 pl-3 pr-1.5 sm:pl-4">
       <span className="text-sm text-stone-600">{label}</span>
       <span className="flex items-center gap-1">
         <span className="font-display text-xl font-semibold tabular text-stone-900">{value}</span>
-        {edit && <EditSettingLink href="/pengaturan?tab=harga#s-rent" what={what ?? ""} />}
+        {edit && <EditSettingLink small href="/pengaturan?tab=harga#s-rent" what={what ?? ""} />}
       </span>
     </div>
   );

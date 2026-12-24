@@ -5,6 +5,7 @@ import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
@@ -30,31 +31,15 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
         title={t("Pembayaran", "Payments")}
         subtitle={t("Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp.", "Rent and deposit bills: mark them paid and send WhatsApp reminders.")}
       />
-      <nav aria-label={t("Tampilan", "View")} className="inline-flex rounded-xl bg-stone-100 p-1 ring-1 ring-stone-200">
-        <Tab href="/pembayaran" active={!history}>
-          {t("Tagihan", "Bills")}
-        </Tab>
-        <Tab href="/pembayaran?tab=riwayat" active={history}>
-          {t("Riwayat", "History")}
-        </Tab>
-      </nav>
+      <TabBar
+        label={t("Tampilan", "View")}
+        tabs={[
+          { href: "/pembayaran", label: t("Tagihan", "Bills"), on: !history },
+          { href: "/pembayaran?tab=riwayat", label: t("Riwayat", "History"), on: history },
+        ]}
+      />
       {history ? <History /> : <OpenInvoices />}
     </div>
-  );
-}
-
-function Tab({ href, active, children }: { href: string; active: boolean; children: string }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={
-        "inline-flex min-h-11 items-center rounded-lg px-6 text-sm font-semibold " +
-        (active ? "bg-white text-emerald-800 shadow-sm ring-1 ring-stone-200" : "text-stone-600 hover:text-stone-900")
-      }
-    >
-      {children}
-    </Link>
   );
 }
 

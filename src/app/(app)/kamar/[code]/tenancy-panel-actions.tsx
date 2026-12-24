@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { locale, type Lang } from "@/lib/i18n-shared";
 import { startTransition, useActionState, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
@@ -563,8 +564,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group rounded-2xl ring-1 ring-stone-200 open:bg-stone-50">
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-sm font-semibold text-stone-800">
-        <span aria-hidden="true" className="mr-2 inline-block transition group-open:rotate-90">›</span>
         {title}
+        <ChevronDown aria-hidden="true" className="ml-auto h-5 w-5 text-stone-400 transition-transform group-open:rotate-180" />
       </summary>
       <div className="px-4 pb-4">{children}</div>
     </details>

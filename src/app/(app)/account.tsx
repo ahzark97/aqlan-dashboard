@@ -22,7 +22,7 @@ import { ThemeSwitch } from "@/components/theme-switch";
 // Log out are in the "Lainnya" menu). Reads the session, so it sits behind <Suspense>.
 export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
-  if (place === "phone") return <LangSwitch />;
+  if (place === "phone") return <LangSwitch tone="dark" />;
   const name = user.profile?.fullName ?? user.email ?? t("Pengguna", "User");
   const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t("Staf", "Staff");
   const iconBtn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-chrome-ink/70 hover:bg-snow/10 hover:text-snow";

@@ -42,7 +42,7 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
   return (
     <section id="denda" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-power text-cat-power-ink">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-power text-cat-power-ink">
           <Timer className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
@@ -55,9 +55,9 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
         </div>
       </div>
       <form action={action} className="space-y-3">
-        <div role="radiogroup" aria-label={t("Bentuk denda", "Fee type")} className="flex rounded-lg bg-stone-50 p-0.5 ring-1 ring-stone-200">
+        <div role="radiogroup" aria-label={t("Bentuk denda", "Fee type")} className="flex gap-1 rounded-2xl bg-seg p-1">
           {kinds.map(([k, label]) => (
-            <label key={k} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-stone-500 has-checked:bg-brand has-checked:text-cream">
+            <label key={k} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-stone-600 hover:text-stone-900 has-checked:bg-key has-checked:text-emerald-800 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">
               <input type="radio" name="late_fee_kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
               {label}
             </label>

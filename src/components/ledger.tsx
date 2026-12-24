@@ -17,10 +17,10 @@ export type Figure = {
 export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figures: Figure[] }) {
   return (
     <section className="slab overflow-hidden rounded-2xl bg-white text-stone-900">
-      {heading && <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-5 py-2 sm:px-6">{heading}</div>}
+      {heading && <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-3.5 sm:px-6 sm:pt-4">{heading}</div>}
       <dl
         className={
-          "grid gap-x-6 gap-y-4 px-5 py-4 sm:px-6 sm:py-5 " +
+          "grid gap-1.5 p-2 sm:gap-2 sm:p-2.5 " +
           (figures.length === 4 ? "grid-cols-2 lg:grid-cols-4" : figures.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")
         }
       >
@@ -30,7 +30,7 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
               <dt className="text-sm text-stone-600">{f.label}</dt>
               <dd
                 className={
-                  "mt-0.5 font-display text-xl font-medium tabular-nums leading-tight sm:text-2xl " +
+                  "mt-1 font-display text-lg font-semibold tabular-nums leading-tight tracking-[-0.02em] sm:text-2xl " +
                   (f.tone === "alert" ? "text-red-700" : f.tone === "good" ? "text-emerald-700" : "text-stone-900")
                 }
               >
@@ -40,9 +40,10 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
             </>
           );
           const span = figures.length === 3 && i === 2 ? " col-span-2 sm:col-span-1" : "";
-          const cls = "min-w-0" + span;
+          const tint = f.tone === "alert" ? " bg-red-50" : f.tone === "good" ? " bg-emerald-50" : " bg-stone-50";
+          const cls = "min-w-0 rounded-xl p-3 sm:p-4" + tint + span;
           return f.href ? (
-            <Link key={f.label} href={f.href} className={cls + " -m-2 rounded-xl p-2 hover:bg-stone-50"}>
+            <Link key={f.label} href={f.href} className={cls + " transition-colors hover:bg-emerald-100/60"}>
               {body}
             </Link>
           ) : (
@@ -78,7 +79,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section id={id ? `${id}-section` : undefined} aria-labelledby={id} className="jump-target scroll-mt-6 space-y-2">
+    <section id={id ? `${id}-section` : undefined} aria-labelledby={id} className="jump-target scroll-mt-6 space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2 px-1">
         <h2 id={id} className="text-lg">
           {title}
@@ -117,6 +118,9 @@ export function StatusText({ label, daysLate, lang = "id" }: { label: string; da
 
 export const buttonPrimary =
   "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
+// The tinted one: for the same action repeated on every row of a list.
+export const buttonSoft =
+  "key key-soft inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 export const buttonQuiet =
   "key key-plain key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 

@@ -1,10 +1,11 @@
+import { BackLink } from "@/components/back-link";
 import { BlurredAmount } from "@/components/money-blur";
 import { EditSettingLink } from "@/components/edit-setting-link";
 import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
-import { ArrowLeft, Armchair, Wind, Zap } from "lucide-react";
+import { Armchair, Wind, Zap } from "lucide-react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -33,12 +34,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/kamar" className="text-sm font-medium text-emerald-700 hover:underline">
-          <span className="inline-flex items-center gap-1.5">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("Semua kamar", "All rooms")}
-          </span>
-        </Link>
+        <BackLink href="/kamar">{t("Semua kamar", "All rooms")}</BackLink>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-3xl sm:text-4xl">{t("Kamar", "Room")} {room.code}</h1>
           <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_STYLE[room.status]}>
@@ -48,7 +44,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
         <p className="mt-1 text-sm text-stone-500">{t("Lantai", "Floor")} {room.floor}</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="slab grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2 sm:gap-2 sm:p-2.5 lg:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
         <Info label={t("Sewa single", "Single rent") + (rr?.rate_single != null ? special : "")} value={owner ? rupiah(single) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
@@ -90,12 +86,12 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
 
 function Info({ label, value, edit }: { label: string; value: React.ReactNode; edit?: string }) {
   return (
-    <div className="slab rounded-2xl bg-white p-4">
-      <dt className="flex items-center justify-between gap-2 text-xs font-medium text-stone-500">
-        {label}
-        {edit && <EditSettingLink href="/pengaturan?tab=harga#s-rent" what={edit} className="-my-3 -mr-2" />}
-      </dt>
-      <dd className="mt-1 font-display text-base font-semibold tabular text-stone-900">{value}</dd>
+    <div className="flex min-w-0 items-center justify-between rounded-xl bg-stone-50 p-3 sm:px-4">
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-stone-600">{label}</dt>
+        <dd className="mt-0.5 font-display text-base font-semibold tabular text-stone-900">{value}</dd>
+      </div>
+      {edit && <EditSettingLink small href="/pengaturan?tab=harga#s-rent" what={edit} className="-my-3 -mr-2" />}
     </div>
   );
 }

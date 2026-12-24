@@ -46,7 +46,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
   return (
     <section id="s-templates" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>

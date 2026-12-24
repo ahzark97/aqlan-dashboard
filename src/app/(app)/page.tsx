@@ -2,7 +2,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus } from "@/components/building";
 import { PageHeader } from "@/components/page-header";
@@ -36,14 +36,14 @@ export default async function DashboardPage() {
         title="Dashboard"
         subtitle={
           <Suspense fallback={t("Ringkasan kos.", "Kos overview.")}>
-            <DashboardSubtitle />
+            <Today />
           </Suspense>
         }
-      />
-
-      <Suspense fallback={null}>
-        <KosStrip owner={owner} />
-      </Suspense>
+      >
+        <Suspense fallback={null}>
+          <KosStrip owner={owner} />
+        </Suspense>
+      </PageHeader>
 
       <Suspense fallback={<div className="h-28 rounded-2xl bg-chrome" />}>
         <Greeting owner={owner} />
@@ -52,7 +52,7 @@ export default async function DashboardPage() {
       {/* Staff (cleaning) see rooms and facilities, never money. */}
       {owner && <SetupChecklist />}
 
-      {owner ? <MoneyPanel /> : <MoneyBlurred />}
+      {owner ? <MoneyPanel side={<OccupancyPanel />} /> : <MoneyBlurred />}
 
       <Shortcuts owner={owner} />
 
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
 
       <FacilityNotice />
 
-      <OccupancyPanel />
+      {!owner && <OccupancyPanel />}
     </div>
   );
 }
@@ -85,8 +85,9 @@ async function OccupancyPanel() {
   return (
     <section
       aria-labelledby="okupansi"
-      className="slab grid items-center gap-6 rounded-2xl bg-white p-5 sm:p-7 md:grid-cols-[1fr_1.15fr]"
+      className="slab @container rounded-2xl bg-white p-5 sm:p-6"
     >
+      <div className="grid items-center gap-6 @xl:grid-cols-[1fr_1.15fr]">
       <div>
         <h2 id="okupansi" className="text-base font-semibold text-stone-600">
           {t("Kamar terisi", "Rooms occupied")}
@@ -111,14 +112,17 @@ async function OccupancyPanel() {
         </Link>
       </div>
       <Building rooms={rooms} size="sm" lang={lang} />
+      </div>
     </section>
   );
 }
 
 
-// This month's income, arrears, and the bills that need action.
-async function MoneyPanel() {
+// This month's income, arrears, and the bills that need action. `side` sits
+// under the building costs, next to the (longer) list of rent due.
+async function MoneyPanel({ side }: { side: ReactNode }) {
   const supabase = await createClient();
+  void listRooms(); // start reading the rooms for `side` now, not after the money
   const { t, lang } = await getT();
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
   // Make sure rent bills due in the next 7 days and this month's building
@@ -257,7 +261,7 @@ async function MoneyPanel() {
         </Panel>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid items-start gap-8 lg:grid-cols-2">
         <Panel
           title={t("Sewa jatuh tempo minggu ini", "Rent due this week")}
           id="upcoming"
@@ -274,6 +278,7 @@ async function MoneyPanel() {
           )}
         </Panel>
 
+        <div className="space-y-8">
         <Panel
           title={t("Bill", "Building costs")}
           id="bills"
@@ -308,6 +313,8 @@ async function MoneyPanel() {
             </ul>
           )}
         </Panel>
+        {side}
+        </div>
       </div>
     </div>
   );
@@ -343,11 +350,11 @@ async function FacilityNotice() {
   );
 }
 
-async function DashboardSubtitle() {
-  const supabase = await createClient();
-  const [{ t }, { data }] = await Promise.all([getT(), supabase.from("property_settings").select("property_name").maybeSingle()]);
-  const name = data?.property_name ?? "kos";
-  return <>{t(`Ringkasan ${name}.`, `Overview of ${name}.`)}</>;
+// Under the title: today's date at the kos.
+async function Today() {
+  const { lang } = await getT();
+  const day = new Date(todayJakarta() + "T00:00:00Z");
+  return <>{new Intl.DateTimeFormat(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(day)}</>;
 }
 
 // Staff see the month's figures as blurred stand-ins (no real amounts).

@@ -77,10 +77,9 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <input id="whatsapp" name="whatsapp" required inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
               className={inputClass} {...invalidProps(state, "whatsapp")} />
           </Field>
-          <Field label={t("Pekerjaan (opsional)", "Occupation (optional)")} htmlFor="occupation">
+          <Field label={t("Pekerjaan (opsional)", "Occupation (optional)")} htmlFor="occupation" wide>
             <input id="occupation" name="occupation" className={inputClass} />
           </Field>
-          <div className="hidden sm:block" />
           <Field label={t("Kontak darurat (opsional)", "Emergency contact (optional)")} htmlFor="emergency_contact_name">
             <input id="emergency_contact_name" name="emergency_contact_name" placeholder={t("Nama", "Name")} className={inputClass} />
           </Field>

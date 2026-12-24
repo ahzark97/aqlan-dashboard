@@ -7,7 +7,7 @@ import { useLang } from "./lang-provider";
 export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
   const lang = useLang();
   const base = tone === "light" ? "text-chrome-ink/80 ring-snow/15" : "text-stone-600 ring-stone-300";
-  const on = tone === "light" ? "bg-cream text-on-gold" : "bg-chrome text-cream";
+  const on = tone === "light" ? "bg-cream text-on-gold" : "bg-brand text-cream";
   return (
     <form action={setLang} className={"inline-flex rounded-full p-0.5 ring-1 " + base} aria-label="Bahasa / Language">
       {(["id", "en"] as const).map((l) => (

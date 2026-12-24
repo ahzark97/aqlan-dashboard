@@ -1,10 +1,10 @@
 import { allowedOccupants } from "@/lib/kos-profile";
 import { getT, titled } from "@/lib/i18n";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getRoom } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { TenantForm } from "./tenant-form";
 import { loadDocRules } from "@/lib/doc-rules";
@@ -52,9 +52,9 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   return (
     <div className="space-y-8">
       <div>
-        <Link href={`/kamar/${room.code}`} className="text-sm font-medium text-emerald-700 hover:underline">
-          ← {t("Kamar", "Room")} {room.code}
-        </Link>
+        <BackLink href={`/kamar/${room.code}`}>
+          {t("Kamar", "Room")} {room.code}
+        </BackLink>
         <div className="mt-2">
           <PageHeader pic="person"
             title={t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}

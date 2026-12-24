@@ -6,6 +6,7 @@ import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -206,18 +207,18 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       <Link
         href={`/bill?bulan=${shiftMonth(month, -1).slice(0, 7)}`}
         aria-label={t("Bulan sebelumnya", "Previous month")}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
+        className="grid h-11 w-11 place-items-center rounded-full bg-stone-50 text-stone-700 ring-1 ring-stone-200 hover:bg-emerald-50 hover:text-emerald-800"
       >
-        ‹
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
       </Link>
       <h2 className="text-lg">{MONTH.format(new Date(month + "T00:00:00Z"))}</h2>
       {month < thisMonth ? (
         <Link
           href={`/bill?bulan=${shiftMonth(month, 1).slice(0, 7)}`}
           aria-label={t("Bulan berikutnya", "Next month")}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
+          className="grid h-11 w-11 place-items-center rounded-full bg-stone-50 text-stone-700 ring-1 ring-stone-200 hover:bg-emerald-50 hover:text-emerald-800"
         >
-          ›
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </Link>
       ) : (
         <span className="min-w-11" aria-hidden="true" />
@@ -226,15 +227,15 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   );
 
   const settingsBox = (r: RecurringItem) => (
-    <details className="group mt-2 rounded-xl ring-1 ring-stone-200 open:bg-stone-50">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-semibold text-stone-700 hover:text-stone-900">
+    <details className="group min-w-0 rounded-xl open:basis-full open:bg-stone-50 open:ring-1 open:ring-stone-200">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 rounded-xl px-3 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
         </svg>
         {t("Atur tagihan rutin", "Recurring settings")}
         <span className="font-normal text-stone-500">· {cycleNote(r)}</span>
-        <span aria-hidden="true" className="ml-auto transition-transform group-open:rotate-180">⌄</span>
+        <ChevronDown aria-hidden="true" className="h-4 w-4 text-stone-400 transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t border-stone-200 px-3">
         <RecurringRow bill={r} />
@@ -334,7 +335,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                       </div>
                     </div>
                   </div>
-                  <div className="mt-3 pl-14">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 sm:pl-14">
                     <BillActions bill={b} today={today} isOwner={isOwner} />
                     {isOwner && rec && settingsBox(rec)}
                   </div>
@@ -363,7 +364,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </p>
           <ul className="divide-y divide-stone-100">
             {others.map((r) => (
-              <li key={r.id} className="px-4 py-3 sm:px-5">
+              <li key={r.id} className="px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:px-5">
                 <div className="flex items-center gap-3">
                   <BillMark category={r.category} logo={r.logo} />
                   <div className="min-w-0">
@@ -371,7 +372,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                     {r.accountName && <p className="truncate text-sm text-stone-600">{r.accountName}</p>}
                   </div>
                 </div>
-                <div className="pl-14">{settingsBox(settings.get(r.id)!)}</div>
+                <div className="mt-1 flex sm:mt-0 sm:flex-1 sm:justify-end sm:has-[details[open]]:basis-full">{settingsBox(settings.get(r.id)!)}</div>
               </li>
             ))}
           </ul>

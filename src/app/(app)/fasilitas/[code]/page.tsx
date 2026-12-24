@@ -1,6 +1,7 @@
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
-import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
@@ -175,12 +176,7 @@ export default async function RoomFacilitiesPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href="/fasilitas"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline"
-        >
-          ← {tr("Semua kamar", "All rooms")}
-        </Link>
+        <BackLink href="/fasilitas">{tr("Semua kamar", "All rooms")}</BackLink>
         <div className="mt-1 flex items-center gap-3">
           {shared ? null : <RoomBadge code={code} />}
           <div>
@@ -351,12 +347,7 @@ export default async function RoomFacilitiesPage({
                       {history.length > 0 && (
                         <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
                           <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-stone-700">
-                            <span
-                              aria-hidden="true"
-                              className="mr-2 inline-block transition group-open:rotate-90"
-                            >
-                              ›
-                            </span>
+                            <ChevronRight aria-hidden="true" className="mr-1.5 h-4 w-4 text-stone-500 transition-transform group-open:rotate-90" />
                             {tr("Riwayat", "History")} ({history.length})
                           </summary>
                           <ul className="space-y-2 px-3 pb-3">

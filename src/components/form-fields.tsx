@@ -11,15 +11,18 @@ export function Field({
   label,
   htmlFor,
   error,
+  wide,
   children,
 }: {
   label: string;
   htmlFor: string;
   error?: string | null;
+  /** Takes the whole row of a two-column form. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className={"space-y-1.5" + (wide ? " sm:col-span-2" : "")}>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-stone-700">
         {label}
       </label>

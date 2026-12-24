@@ -120,6 +120,7 @@ export function EditTenantForm({
           <Field
             label={t("Pekerjaan (opsional)", "Occupation (optional)")}
             htmlFor="occupation"
+            wide={!values.couple}
           >
             <input
               id="occupation"

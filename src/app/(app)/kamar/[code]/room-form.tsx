@@ -35,7 +35,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
     <form onSubmit={keepOnError(formAction)} className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
       <h2 className="text-lg">{t("Ubah data kamar", "Edit room")}</h2>
 
-      <fieldset disabled={pending} className="space-y-2">
+      <fieldset disabled={pending} className="grid gap-2 sm:grid-cols-3">
         <legend className="mb-1 text-sm font-medium text-stone-700">{t("Status kamar", "Room status")}</legend>
         {OPTIONS.map((opt) => {
           const locked = hasTenant && opt.value !== "rentable";
@@ -43,7 +43,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
             <label
               key={opt.value}
               className={
-                "flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 has-checked:border-emerald-600 has-checked:bg-emerald-50 " +
+                "flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3.5 has-checked:border-emerald-600 has-checked:bg-emerald-50 " +
                 (locked ? "cursor-not-allowed opacity-50" : "")
               }
             >
@@ -63,7 +63,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
           );
         })}
         {hasTenant && (
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-stone-600 sm:col-span-3">
             {t("Kamar ini sedang ditempati, jadi statusnya tidak bisa diubah.", "Someone lives in this room, so its status can't be changed.")}
           </p>
         )}

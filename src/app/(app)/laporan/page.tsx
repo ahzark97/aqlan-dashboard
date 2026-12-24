@@ -5,6 +5,7 @@ import { planHas } from "@/lib/plan";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
@@ -101,9 +102,9 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
             <Link
               href={`/laporan?tahun=${year - 1}`}
               aria-label={tr("Tahun sebelumnya", "Previous year")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
+              className="grid h-11 w-11 place-items-center rounded-full bg-stone-50 text-stone-700 ring-1 ring-stone-200 hover:bg-emerald-50 hover:text-emerald-800"
             >
-              ‹
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
             <h2 className="text-lg">
               {tr("Tahun", "Year")} {year}
@@ -112,9 +113,9 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
               <Link
                 href={`/laporan?tahun=${year + 1}`}
                 aria-label={tr("Tahun berikutnya", "Next year")}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg font-semibold text-stone-700 hover:bg-stone-100"
+                className="grid h-11 w-11 place-items-center rounded-full bg-stone-50 text-stone-700 ring-1 ring-stone-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
-                ›
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             ) : (
               <span className="min-w-11" aria-hidden="true" />

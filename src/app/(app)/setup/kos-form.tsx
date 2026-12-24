@@ -103,7 +103,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
   const card: KosCardData = { name, address, category, types, opening, coords, logoUrl: removeLogo ? null : logoUrl };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <form onSubmit={keepOnError(formAction, check)} noValidate className="order-2 space-y-7 lg:order-1">
         <input type="hidden" name="remove_logo" value={removeLogo ? "1" : "0"} />
 
@@ -219,7 +219,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
                 setLogoUrl(f ? URL.createObjectURL(f) : defaults.logoUrl);
                 setRemoveLogo(false);
               }}
-              className="block text-sm text-stone-700 file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-stone-100 file:px-4 file:font-semibold file:text-stone-800 hover:file:bg-stone-200"
+              className="block w-full min-w-0 text-sm text-stone-700 file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-stone-100 file:px-4 file:font-semibold file:text-stone-800 hover:file:bg-stone-200"
               {...invalidProps(state, "logo")} />
             {defaults.logoUrl && !logoPicked && (
               <label className="inline-flex min-h-11 items-center gap-2 text-sm text-stone-700">

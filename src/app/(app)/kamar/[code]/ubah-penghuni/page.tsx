@@ -1,9 +1,9 @@
 import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getRoom } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { EditTenantForm } from "./edit-form";
 
@@ -48,9 +48,9 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
   return (
     <div className="space-y-8">
       <div>
-        <Link href={`/kamar/${room.code}`} className="text-sm font-medium text-emerald-700 hover:underline">
-          ← {tr("Kamar", "Room")} {room.code}
-        </Link>
+        <BackLink href={`/kamar/${room.code}`}>
+          {tr("Kamar", "Room")} {room.code}
+        </BackLink>
         <div className="mt-2">
           <PageHeader pic="person" title={tr(`Ubah data penghuni ${room.code}`, `Edit tenant in ${room.code}`)} subtitle={t.tenant.full_name} />
         </div>
