@@ -185,7 +185,7 @@ function EveryPlan({ t }: { t: T }) {
   return (
     <div className="slab mt-8 rounded-2xl bg-white p-6">
       <h3 className="flex items-center gap-3 text-lg"><LogoMark className="h-9 w-9 shrink-0" />{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
-      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map(([icon, label]) => (
           <li key={label} className="flex items-center gap-3 text-sm leading-snug text-stone-800">
             <Pic name={icon} className="h-12 w-12 shrink-0" />

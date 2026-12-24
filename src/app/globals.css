@@ -654,16 +654,6 @@
 }
 @media (width >= 64rem) { .dusk-wash { --house: 76% 29rem; --horizon: 60rem; } }
 
-/* Strings of paper lanterns across the top of the landing page. */
-@keyframes sway { from { rotate: -6deg; } to { rotate: 6deg; } }
-.lantern { position: absolute; width: 0.8rem; margin-left: -0.4rem; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate; }
-.lantern::before { content: ""; display: block; width: 1px; height: 0.4rem; margin: 0 auto; background: color-mix(in oklab, var(--color-air-ink) 45%, transparent); }
-.lantern::after {
-  content: ""; display: block; height: 1rem; border-radius: 45%; border-block: 2px solid color-mix(in oklab, var(--color-gold-500) 55%, #000);
-  background: radial-gradient(circle at 50% 45%, #fff1c9, var(--color-gold-500) 75%);
-  box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-gold-500) 55%, transparent);
-}
-.lantern.cool::after { border-block-color: var(--color-sky-glow); background: radial-gradient(circle at 50% 45%, #eafffb, var(--color-sky-glow) 75%); box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-sky-glow) 50%, transparent); }
 .lamp-light { background: radial-gradient(20rem 12rem at var(--lamp-x) -2rem, rgb(240 196 118 / 0.13), rgb(240 196 118 / 0.04) 55%, transparent); }
 .lamp-light::before {
   content: ""; padding: 1.5px;

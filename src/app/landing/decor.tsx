@@ -39,27 +39,3 @@ export function FloatingNotes({ t }: { t: T }) {
     </div>
   );
 }
-
-// Two drooping strings of lanterns under the header. Only on the opening
-// screen: further down, the road crosses between the sections.
-export function LanternStrings() {
-  const sag = 34; // how far a string dips, in px
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[4.75rem] flex">
-      {[0, 1].map((half) => (
-        <div key={half} className="relative h-12 flex-1">
-          <svg viewBox={`0 0 100 ${sag}`} preserveAspectRatio="none" className="absolute inset-x-0 top-0 w-full overflow-visible" style={{ height: sag }} fill="none">
-            <path d={`M0 0Q50 ${sag * 2} 100 0`} vectorEffect="non-scaling-stroke" className="stroke-air-ink/35" />
-          </svg>
-          {[0.1, 0.3, 0.5, 0.7, 0.9].map((x, i) => (
-            <span
-              key={x}
-              className={"moves lantern" + ((i + half) % 2 ? " cool" : "")}
-              style={{ left: `${x * 100}%`, top: sag * 4 * x * (1 - x), animationDelay: `-${(i + half * 5) * 0.7}s` }}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}

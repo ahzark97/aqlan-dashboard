@@ -170,7 +170,6 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
       ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
       : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
   const box = "rounded-xl bg-air-ink/8 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12 ";
-  const row = box + "flex min-h-16 items-center gap-4 px-4";
   const half = box + "flex flex-col gap-2 px-3 sm:flex-row sm:items-center sm:gap-3 lg:max-xl:flex-col lg:max-xl:items-start"; // two on one line
   return (
     <section id="tentang" className={SECTION}>
@@ -214,22 +213,24 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   </span>
                 </a>
               </div>
-              <a href={`mailto:${SITE.email}`} className={row}>
-                <Pic name="mail" className="h-11 w-11 shrink-0" />
-                <span className="min-w-0">
-                  <span className="block font-semibold">Email</span>
-                  <span className="block text-sm text-air-soft">{SITE.email}</span>
-                </span>
-              </a>
-              {SITE.deck && (
-                <a href={SITE.deck} target="_blank" rel="noopener noreferrer" className={row}>
-                  <Pic name="profit" className="h-11 w-11 shrink-0" />
+              <div className={"grid gap-3 " + (SITE.deck ? "grid-cols-[1.35fr_1fr] sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]" : "")}>
+                <a href={`mailto:${SITE.email}`} className={half}>
+                  <Pic name="mail" className="h-11 w-11 shrink-0" />
                   <span className="min-w-0">
-                    <span className="block font-semibold">Pitch deck</span>
-                    <span className="block text-sm text-air-soft">{t("12 slide, PDF berbahasa Inggris", "12 slides, PDF")}</span>
+                    <span className="block font-semibold">Email</span>
+                    <span className="block text-xs text-air-soft [overflow-wrap:anywhere] sm:text-sm">{SITE.email}</span>
                   </span>
                 </a>
-              )}
+                {SITE.deck && (
+                  <a href={SITE.deck} target="_blank" rel="noopener noreferrer" className={half}>
+                    <Pic name="profit" className="h-11 w-11 shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">Pitch deck</span>
+                      <span className="block text-xs text-air-soft sm:text-sm">{t("12 slide, PDF berbahasa Inggris", "12 slides, PDF")}</span>
+                    </span>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
           <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">
