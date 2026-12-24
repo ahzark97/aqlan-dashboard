@@ -9,6 +9,9 @@ export const SITE = {
   // Public address; ImprovMX forwards info@kozin.id to the founder's inbox.
   email: "info@kozin.id",
   founder: "Ahza",
+  linkedin: "https://www.linkedin.com/in/ahzark",
+  // Pitch deck: a public link (Canva, Google Slides or a PDF). Empty = not shown.
+  deck: "",
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",

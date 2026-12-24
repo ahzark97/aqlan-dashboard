@@ -46,7 +46,7 @@ function draw(page: HTMLElement): Drawn {
 
   // on the side the road is heading for: it is still far below there
   const near = phone ? 40 : Math.max(margin + 40, 66);
-  const spots: Spot[] = gaps.map((y, i) => ({ kind: GAPS[i % GAPS.length], x: onRight(y + 1) ? W - near : near, y: y + (phone ? 16 : 30), size: phone ? 0.5 : 0.8 }));
+  const spots: Spot[] = gaps.map((y, i) => ({ kind: GAPS[i % GAPS.length], x: onRight(y + 1) ? W - near : near, y: y + (phone ? 28 : 34), size: phone ? 0.5 : 0.8 }));
   if (margin >= 110) {
     parts.slice(1, 4).forEach((p, i) => {
       const y = p.top + p.h / 2;

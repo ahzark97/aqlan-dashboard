@@ -17,6 +17,22 @@ export function PlanCards({ open }: { open: boolean }) {
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
   return (
+    <>
+    {/* Phones: one plan at a time, chosen here; four long cards are a lot of scrolling. */}
+    <div role="group" aria-label={t("Pilih paket", "Choose a plan")} className="mb-7 grid grid-cols-4 gap-1.5 md:hidden">
+      {PLANS.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          aria-pressed={p.id === picked}
+          onClick={() => setPicked(p.id)}
+          className={"key flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-semibold " + (p.id === picked ? "key-gold key-down" : "key-plain")}
+        >
+          {p.name}
+          <span className="text-xs font-medium tabular-nums opacity-80">{p.price ? `${p.price / 1000}${t("rb", "k")}` : "Rp0"}</span>
+        </button>
+      ))}
+    </div>
     <ul className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((p) => {
         const on = p.id === picked;
@@ -27,7 +43,8 @@ export function PlanCards({ open }: { open: boolean }) {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "slab slab-lift relative flex h-full cursor-pointer flex-col rounded-2xl p-6 " +
+              "slab slab-lift relative h-full cursor-pointer flex-col rounded-3xl p-6 md:flex " +
+              (on ? "flex " : "hidden ") +
               (on
                 ? "slab-on bg-air-pick text-air-ink"
                 : "bg-white")
@@ -158,5 +175,6 @@ export function PlanCards({ open }: { open: boolean }) {
         );
       })}
     </ul>
+    </>
   );
 }

@@ -14,6 +14,7 @@ import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead } from "./section-head";
 import { FloatingNotes, Glow } from "./decor";
+import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
@@ -60,29 +61,24 @@ async function Landing() {
 
   return (
     <LangProvider lang={lang}>
-      <header className="sticky top-0 z-30 border-b border-air-ink/10 bg-air-bar/95 px-4 backdrop-blur sm:px-6">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 py-3">
+      {/* A bar floating over the page; the hero starts underneath it. */}
+      <header className="pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
+        <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl bg-air-bar/90 py-2.5 pl-3.5 pr-2.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.4)] ring-1 ring-air-ink/10 backdrop-blur-md">
           <Link href="/" aria-label="Kozin">
             <Logo tone="auto" />
           </Link>
-          <nav aria-label={t("Bagian halaman", "Page sections")} className="ml-auto hidden gap-1 md:flex">
-            {nav.map(([href, label]) => (
-              <a key={href} href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-air-soft hover:text-air-ink">
-                {label}
-              </a>
-            ))}
-          </nav>
-          <Link
-            href="/login"
-            className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold md:ml-2"
-          >
+          <SectionNav label={t("Bagian halaman", "Page sections")} items={nav} />
+          <Link href="/login" className="key key-plain key-small ml-auto inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold md:ml-2">
             {t("Masuk", "Sign in")}
           </Link>
+          <a href={open ? "/daftar" : "#kontak"} className="key key-gold key-small hidden min-h-11 items-center rounded-xl px-4 text-sm font-semibold sm:inline-flex">
+            {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
+          </a>
         </div>
       </header>
 
       <main className="flex-1">
-        <section className="relative overflow-clip bg-linear-to-b from-sky-top to-page px-4 pb-16 pt-10 text-air-ink sm:px-6 lg:py-14">
+        <section className="relative overflow-clip bg-linear-to-b from-sky-top to-page px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
@@ -90,7 +86,7 @@ async function Landing() {
                 <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
                 {open ? t("Pendaftaran sudah dibuka", "Sign-up is open") : t("Pendaftaran segera dibuka", "Sign-up opens soon")}
               </p>
-              <h1 className="text-[2.6rem] leading-[1.05] tracking-[-0.02em] sm:text-6xl">
+              <h1 className="text-balance text-[2.75rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
                 {t("Kelola kos tanpa buku catatan.", "Run your kos without the notebook.")}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-air-soft">
@@ -137,10 +133,19 @@ async function Landing() {
         </section>
 
         <Features t={t} />
-        <Steps t={t} open={open} />
+        <Steps t={t} />
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} />
         <About t={t} lang={lang} open={open} />
+        {/* The ending answers the headline at the top. */}
+        <section className="px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-20">
+          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Saatnya tutup buku.", "Time to close the notebook.")}</h2>
+          <p className="mt-7">
+            <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">
+              {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
+            </a>
+          </p>
+        </section>
         <MovingStreet />
         </div>
       </main>

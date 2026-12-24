@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
@@ -8,9 +9,6 @@ import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 import { StepPicture } from "./step-picture";
 import { Pic } from "@/components/pic";
-
-// Two tints of the brand, laid out like a chessboard on a computer.
-const TONES = ["bg-emerald-100", "bg-gold-100"];
 
 export function Features({ t }: { t: T }) {
   // The app's main jobs: a title, one line, and tags of two or three words.
@@ -32,71 +30,70 @@ export function Features({ t }: { t: T }) {
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Paham urusan kos sehari-hari.", "Made for how a kos really runs.")} />
-        <Highlights t={t} />
         <FeatureTiles
-          items={items.map(([icon, title, line, tags], i) => ({
-            title, line, tags, tone: TONES[i % 2],
-            icon: <Pic name={icon} className="h-full w-full" />,
-          }))}
+          items={items.map(([pic, title, line, tags]) => ({ pic, title, line, tags }))}
+          dates={<DueDates t={t} />}
+          deposit={<Deposit t={t} />}
         />
       </div>
     </section>
   );
 }
 
-// The two things Excel gets wrong most: every tenant's own due date, and
-// deposits that must come back. Shown big, with a tiny picture each.
-function Highlights({ t }: { t: T }) {
-  const dues: [string, string, string][] = [
-    ["Rina", "3-1", "5"],
-    ["Ayu", "2-4", "17"],
-    ["Sari & Budi", "2-1", "28"],
-  ];
-  const deposit: [string, string, string][] = [
+// The two things Excel gets wrong most, big in the grid: every tenant's own
+// due date, drawn on a month, and deposits that must come back. The people
+// are the ones in the demo (ROOMS in demo.tsx), with the same dates.
+const WIDE = "slab flex h-full flex-col rounded-3xl bg-white p-5 sm:p-7";
+
+function DueDates({ t }: { t: T }) {
+  const dues: [string, string, number][] = [["Rina", "3-1", 5], ["Ayu", "2-4", 17], ["Dewi", "2-2", 28]];
+  return (
+    <div className={WIDE}>
+      <h3 className="text-xl sm:text-2xl">{t("Masuk tanggal 17, ditagih tanggal 17.", "Moved in on the 17th, billed on the 17th.")}</h3>
+      <p className="mt-2 text-stone-600">{t("Tiap penghuni punya tanggalnya sendiri, dan Anda bisa menggesernya.", "Every tenant keeps their own date, and you can move it.")}</p>
+      <div className="relative mx-6 mt-auto h-40 sm:mx-8">
+        <div aria-hidden="true" className="absolute inset-x-0 top-[5.25rem] flex items-end justify-between">
+          {Array.from({ length: 31 }, (_, i) => (
+            <span key={i} className={"w-0.5 rounded-full " + (i % 7 === 0 ? "h-4 bg-stone-400" : "h-2.5 bg-stone-300")} />
+          ))}
+        </div>
+        <ul>
+          {dues.map(([name, room, day]) => (
+            <li key={room} className="absolute top-5 flex w-24 -translate-x-1/2 flex-col items-center text-center" style={{ left: `${((day - 1) / 30) * 100}%` }}>
+              <span className="inline-flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-brand text-cream shadow-[0_3px_0_0_var(--color-key-side)]">
+                <span className="text-[10px] font-bold uppercase leading-none">{t("tgl", "day")}</span>
+                <span className="font-display text-xl font-bold leading-none">{day}</span>
+              </span>
+              <span aria-hidden="true" className="h-8 w-0.5 bg-gold-500" />
+              <span className="mt-1 text-sm font-semibold leading-tight">{name}</span>
+              <span className="text-xs text-stone-600">{t("kamar", "room")} {room}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Deposit({ t }: { t: T }) {
+  const steps: [string, string, string][] = [
     [t("Masuk", "Move in"), t("Deposit diterima", "Deposit received"), "bg-gold-100 text-gold-700"],
     [t("Tinggal", "Staying"), t("Disimpan, tidak masuk pemasukan", "Held, not counted as income"), "bg-stone-200 text-stone-800"],
     [t("Keluar", "Move out"), t("Dikembalikan, potongan ada alasannya", "Returned, deductions explained"), "bg-cat-online text-cat-online-ink"],
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <div className="slab flex flex-col rounded-2xl bg-white p-6">
-        <h3 className="text-lg">{t("Masuk tanggal 17, ditagih tanggal 17.", "Moved in on the 17th, billed on the 17th.")}</h3>
-        <p className="mt-2 text-stone-600">
-          {t(
-            "Tiap penghuni punya tanggalnya sendiri, dan Anda bisa menggesernya.",
-            "Every tenant keeps their own date, and you can move it.",
-          )}
-        </p>
-        <ul className="mt-auto space-y-2 pt-5">
-          {dues.map(([name, room, day]) => (
-            <li key={room} className="flex min-h-15 items-center gap-3 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200">
-              <span className="inline-flex h-11 w-11 flex-col items-center justify-center rounded-lg bg-brand text-cream">
-                <span className="text-[11px] font-bold uppercase leading-none">{t("tgl", "day")}</span>
-                <span className="font-display text-lg font-bold leading-none">{day}</span>
-              </span>
-              <span className="flex-1 text-sm">{name} <span className="text-stone-600">· {t("kamar", "room")} {room}</span></span>
-              <span className="text-xs text-stone-600">{t("tiap bulan", "monthly")}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="slab flex flex-col rounded-2xl bg-white p-6">
-        <h3 className="text-lg">{t("Deposit itu titipan, bukan pemasukan.", "A deposit is held money, not income.")}</h3>
-        <p className="mt-2 text-stone-600">
-          {t(
-            "Kozin mencatatnya terpisah, jadi Anda selalu tahu berapa yang harus dikembalikan.",
-            "Kozin keeps it separate, so you always know how much to give back.",
-          )}
-        </p>
-        <ol className="mt-auto space-y-2 pt-5">
-          {deposit.map(([step, what, tone]) => (
-            <li key={step} className="flex min-h-15 items-center gap-3 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200">
-              <span className={"inline-flex min-w-20 justify-center rounded-lg px-2 py-1.5 text-xs font-bold " + tone}>{step}</span>
-              <span className="text-sm text-stone-800">{what}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <div className={WIDE}>
+      <h3 className="text-xl sm:text-2xl">{t("Deposit itu titipan, bukan pemasukan.", "A deposit is held money, not income.")}</h3>
+      <p className="mt-2 text-stone-600">{t("Kozin mencatatnya terpisah, jadi Anda selalu tahu berapa yang harus dikembalikan.", "Kozin keeps it separate, so you always know how much to give back.")}</p>
+      <ol className="mt-auto grid gap-2.5 pt-6 sm:grid-cols-3 sm:gap-6">
+        {steps.map(([step, what, tone], i) => (
+          <li key={step} className="relative flex items-center gap-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:flex-col sm:items-start sm:gap-2.5 sm:p-4">
+            <span className={"inline-flex min-w-20 justify-center rounded-lg px-2.5 py-1.5 text-xs font-bold " + tone}>{step}</span>
+            <span className="text-sm leading-snug text-stone-800">{what}</span>
+            {i < 2 && <ChevronRight aria-hidden="true" className="absolute -right-[1.4rem] top-1/2 hidden h-5 w-5 -translate-y-1/2 text-gold-500 sm:block" />}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -105,7 +102,7 @@ const trialPlans = PLANS.filter((p) => p.trialDays);
 const trialDays = trialPlans[0]?.trialDays ?? 0;
 const trialNames = trialPlans.map((p) => p.name);
 
-export function Steps({ t, open }: { t: T; open: boolean }) {
+export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
     [
       t("Atur kos Anda", "Set up your kos"),
@@ -132,7 +129,7 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
   return (
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead mark={<LogoMark className="h-14 w-14" />} title={t("Mulai dalam 3 langkah.", "Get started in 3 steps.")}>
+        <SectionHead title={t("Mulai dalam 3 langkah.", "Get started in 3 steps.")}>
           {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
         {/* the numbers sit on the cards' top edge, joined by a dotted path */}
@@ -146,11 +143,6 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
             </li>
           ))}
         </ol>
-        <p className="mt-10 text-center">
-          <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 items-center rounded-xl px-6 font-semibold">
-            {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
-          </a>
-        </p>
       </div>
     </section>
   );

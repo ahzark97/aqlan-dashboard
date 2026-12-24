@@ -27,7 +27,7 @@ export const ROOMS: DemoRoom[] = [
   { code: "3-3", floor: 3, status: "kosong" },
   { code: "3-4", floor: 3, status: "dipesan", tenant: "Nadia", rent: 1800000, due: "1 Feb" },
   { code: "2-1", floor: 2, status: "terisi", tenant: "Sari & Budi", couple: true, rent: 2200000, due: "3 Jan", late: 2 },
-  { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "20 Jan" },
+  { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "28 Jan" },
   { code: "2-3", floor: 2, status: "perbaikan" },
   { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "17 Jan" },
   { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 1800000, due: "15 Jan" },

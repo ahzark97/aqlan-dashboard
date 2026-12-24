@@ -11,8 +11,8 @@ const SCENES = ["step-setup", "step-tenant", "step-send"];
 export function StepPicture({ t, step }: { t: T; step: number }) {
   const cards: [ReactNode, string, string, string][] = [
     [<span key="b" className="text-xs">VIP</span>, t("Kamar VIP-A", "Room VIP-A"), t("Kamar mandi dalam", "Own bathroom"), t("Harga khusus", "Own price")],
-    ["R", t("Rina · kamar 1-2", "Rina · room 1-2"), t("Masuk 17 Des", "Moved in 17 Dec"), "KTP ✓"],
-    [<span key="b" className="flex flex-col items-center leading-none"><span className="text-[11px]">{t("tgl", "day")}</span>17</span>, t("Sewa Januari", "January rent"), t("Rina · kamar 1-2", "Rina · room 1-2"), t("Lunas ✓", "Paid ✓")],
+    ["A", t("Ayu · kamar 2-4", "Ayu · room 2-4"), t("Masuk 17 Des", "Moved in 17 Dec"), "KTP ✓"],
+    [<span key="b" className="flex flex-col items-center leading-none"><span className="text-[11px]">{t("tgl", "day")}</span>17</span>, t("Sewa Januari", "January rent"), t("Ayu · kamar 2-4", "Ayu · room 2-4"), t("Lunas ✓", "Paid ✓")],
   ];
   const [badge, title, line, tag] = cards[step];
   return (
@@ -22,7 +22,7 @@ export function StepPicture({ t, step }: { t: T; step: number }) {
         <img src={`/landing/3d/${SCENES[step]}.webp`} alt="" width={600} height={370} loading="lazy" decoding="async" draggable={false} className="mx-auto block h-auto w-full max-w-80" />
         {step === 2 && (
           <WaBubble time="07.02" className="absolute! right-1 top-0 w-[56%]! max-w-none! text-xs! leading-snug!">
-            {t("Halo Kak Rina, sewa kamar 1-2 jatuh tempo 17 Jan 🙏", "Hi Rina, room 1-2 rent is due 17 Jan 🙏")}
+            {t("Halo Kak Ayu, sewa kamar 2-4 jatuh tempo 17 Jan 🙏", "Hi Ayu, room 2-4 rent is due 17 Jan 🙏")}
           </WaBubble>
         )}
       </div>

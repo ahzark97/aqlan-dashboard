@@ -1,6 +1,7 @@
 import { WhatsAppLogo } from "@/components/wa-chat";
 import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
@@ -151,6 +152,17 @@ export function Faq({ t }: { t: T }) {
   );
 }
 
+// LinkedIn's own blue, on the same key as the WhatsApp button.
+const LINKEDIN = { "--key": "#0a66c2", "--key-side": "#063f79", "--key-ink": "#ffffff" } as CSSProperties;
+
+function LinkedInLogo({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M4.9 3a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.1 8.9h3.6V21H3.1V8.9Zm5.9 0h3.4v1.7c.6-1 1.8-2 3.7-2 3.6 0 4.8 2.2 4.8 5.7V21h-3.6v-6c0-1.7-.5-3-2.2-3-1.8 0-2.5 1.3-2.5 3v6H9V8.9Z" />
+    </svg>
+  );
+}
+
 export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
@@ -165,18 +177,21 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         <div className="relative isolate">
         <Glow warm />
         <div className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex flex-col justify-center bg-brand-panel p-6 text-air-ink">
-            <div className="flex items-center gap-4">
-              <Image
-                src="/about/ahza-3.jpg"
-                alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
-                width={240}
-                height={240}
-                className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-gold-400"
-              />
+          <div className="flex flex-col justify-center bg-brand-panel p-6 text-air-ink sm:p-8">
+            <div className="flex items-center gap-5">
+              {/* a little zoomed in: there is a sign in the corner of the photo */}
+              <span className="block h-28 w-28 shrink-0 overflow-hidden rounded-3xl ring-2 ring-gold-400 sm:h-36 sm:w-36">
+                <Image
+                  src="/about/ahza-3.jpg"
+                  alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
+                  width={240}
+                  height={240}
+                  className="h-full w-full origin-[40%_75%] scale-[1.16] object-cover"
+                />
+              </span>
               <div>
-                <p className="font-display text-lg font-bold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</p>
-                <p className="text-sm text-air-soft">{t("Pendiri Kozin", "Founder of Kozin")}</p>
+                <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</p>
+                <p className="mt-1 text-air-soft">{t("Pendiri Kozin", "Founder of Kozin")}</p>
               </div>
             </div>
             <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
@@ -195,9 +210,25 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   <span className="block text-sm text-air-soft">{SITE.email}</span>
                 </span>
               </a>
+              <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={row}>
+                <span aria-hidden="true" className="key key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl" style={LINKEDIN}><LinkedInLogo className="h-5 w-5" /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">LinkedIn</span>
+                  <span className="block truncate text-sm text-air-soft">{SITE.linkedin.replace(/^https:\/\/(www\.)?/, "")}</span>
+                </span>
+              </a>
+              {SITE.deck && (
+                <a href={SITE.deck} target="_blank" rel="noopener noreferrer" className={row}>
+                  <Pic name="profit" className="h-11 w-11 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold">Pitch deck</span>
+                    <span className="block text-sm text-air-soft">{t("Kozin dalam beberapa slide", "Kozin in a few slides")}</span>
+                  </span>
+                </a>
+              )}
             </div>
           </div>
-          <div id="kontak" className="scroll-mt-20 p-6">
+          <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">
             <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Jadi yang pertama tahu", "Be the first to know")}</h3>
             <p className="mb-5 mt-1 text-sm text-stone-600">
               {open ? t("Saya balas lewat email.", "I'll reply by email.") : t("Tinggalkan email, saya kabari begitu pendaftaran dibuka.", "Leave your email and I'll tell you when sign-up opens.")}
