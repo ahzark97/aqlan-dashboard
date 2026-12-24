@@ -76,8 +76,8 @@ export const PLANS: Plan[] = [
     forEn: "For a small kos, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan dibuat otomatis, termasuk air, parkir, wifi", "Kirim ke WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi"],
-    featuresEn: ["Spot empty rooms at a glance", "Bills made for you, with water, parking and wifi", "Send on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked"],
+    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: kwitansi PDF", "Segera: masuk dengan Google"],
+    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: PDF receipts", "Coming soon: sign in with Google"],
   },
   {
     id: "basic",
@@ -95,8 +95,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "30 kamar · 1 kos · 1 staf",
     limitsEn: "30 rooms · 1 kos · 1 staff",
-    featuresId: ["Semua fitur Free", "Tahu untung bersih tiap bulan, bisa diunduh ke Excel", "Listrik, air, gaji penjaga, dan perbaikan tercatat", "Denda telat dihitung otomatis, Anda yang menagih", "Staf bekerja tanpa melihat uang"],
-    featuresEn: ["Everything in Free", "Know your net profit every month, with an Excel download", "Power, water, caretaker pay and repairs tracked", "Late fees worked out for you, billed when you say so", "Staff work without seeing the money"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga: urus fasilitas, uang Anda tetap tersembunyi", "Segera: laporan PDF", "Segera: kalender kamar"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker: runs facilities, your money stays hidden", "Coming soon: PDF reports", "Coming soon: room calendar"],
   },
   {
     id: "pro",
@@ -109,8 +109,8 @@ export const PLANS: Plan[] = [
     forEn: "For bigger kos with staff.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: peran staf dan riwayat perubahan", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: staff roles and change history", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",

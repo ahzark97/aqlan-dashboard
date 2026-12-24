@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Clock } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { PLANS } from "@/lib/site";
 
-// Features marked "Segera:" / "Coming soon:" go in a quiet line at the
-// bottom instead of the checklist.
+// Features marked "Segera:" / "Coming soon:" are planned: listed under the
+// ticked ones with a clock, and the note below the cards says what that means.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
@@ -140,19 +141,21 @@ export function PlanCards({ open }: { open: boolean }) {
                 </li>
               ))}
             </ul>
+            {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
+              <ul className={"mt-3 space-y-2 text-sm " + (on ? "text-air-soft" : "text-stone-600")}>
+                {(lang === "en" ? p.featuresEn : p.featuresId).filter(isSoon).map((f) => (
+                  <li key={f} className="flex gap-2.5 leading-snug">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 p-0.5 opacity-80" aria-hidden="true" />
+                    <span>
+                      <span className="font-semibold">{t("Segera:", "Soon:")}</span> {f.replace(/^(Segera|Coming soon): /, "")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {p.hookId && (
               <p className={"mt-5 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-air-gold" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
                 {lang === "en" ? p.hookEn : p.hookId}
-              </p>
-            )}
-            {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
-              <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-air-soft/85" : "text-stone-500")}>
-                {t("Direncanakan, belum ada tanggal: ", "Planned, no date yet: ")}
-                {(lang === "en" ? p.featuresEn : p.featuresId)
-                  .filter(isSoon)
-                  .map((f) => f.replace(/^(Segera|Coming soon): /, ""))
-                  .join(" · ")}
-                {t(". Belum termasuk di harga ini.", ". Not part of this price yet.")}
               </p>
             )}
             <div className="flex-1" />
@@ -177,6 +180,9 @@ export function PlanCards({ open }: { open: boolean }) {
         );
       })}
     </ul>
+    <p className="mt-5 text-center text-sm text-stone-600">
+      {t("Segera = sedang direncanakan, belum ada tanggal, dan belum termasuk di harga sekarang.", "Soon = planned, with no date yet, and not part of today's price.")}
+    </p>
     </>
   );
 }
