@@ -79,6 +79,7 @@ async function Landing() {
 
       <main className="flex-1">
         <section className="relative overflow-clip bg-linear-to-b from-sky-top to-page px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
+          <div aria-hidden="true" className="dusk-wash" />
           <NightSky />
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
