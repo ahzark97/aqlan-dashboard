@@ -550,3 +550,48 @@
   .moves { animation: none !important; }
   .street-shift { transform: none; }
 }
+
+/* Landing page: the tabs above the sample screens. A lamp slides to the chosen
+   tab and switches on; its light falls on the screen below. */
+.lamp-tabs, .lamp-stage { --lamp: #ffcf70; --lamp-move: 0.5s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.lamp-tab { position: relative; transition: color 0.25s, transform 0.2s, background-color 0.25s; }
+.lamp-tab[aria-selected="false"] { background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-stone-200); }
+.lamp-tabs:not([data-lit]) .lamp-tab[aria-selected="true"] { background: var(--color-brand); }
+.lamp-tab:active { transform: scale(0.95); }
+.lamp-tab::before, .lamp-tab::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+}
+.lamp-tab::before { background: radial-gradient(5rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--lamp) 26%, transparent), transparent); }
+.lamp-tab::after {
+  padding: 1.5px;
+  background: radial-gradient(7rem circle at var(--mx, 50%) var(--my, 50%), var(--lamp), transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lamp { position: absolute; left: 0; top: 0; z-index: -1; width: var(--w); height: var(--h); opacity: 0; transform: translate(var(--x), var(--y)); }
+.lamp-tabs[data-lit] .lamp { opacity: 1; transition: transform var(--lamp-move), width var(--lamp-move), height var(--lamp-move); }
+.lamp-light {
+  position: absolute; inset: 0; border-radius: 1rem;
+  background: radial-gradient(75% 90% at 50% 110%, color-mix(in srgb, var(--lamp) 60%, transparent), transparent), var(--color-brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) 45%, transparent), 0 4px 22px -2px color-mix(in srgb, var(--lamp) 55%, transparent);
+  animation: lamp-on 0.6s ease-out;
+}
+.lamp-pool, .lamp-edge { position: absolute; left: -9rem; width: 18rem; pointer-events: none; transform: translateX(var(--x, 50%)); transition: transform var(--lamp-move); }
+.lamp-pool { top: -2rem; z-index: -1; height: 6rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--lamp) 50%, transparent), transparent); }
+.lamp-edge { top: 0; z-index: 1; height: 2px; background: linear-gradient(to right, transparent, var(--lamp), transparent); }
+.lamp-tab[aria-selected="true"] .lamp-icon { animation: lamp-icon 0.5s ease-out; }
+@keyframes lamp-on {
+  0% { filter: brightness(0.75); } 25% { filter: brightness(1.3); } 40% { filter: brightness(0.85); } 60% { filter: brightness(1.2); } 100% { filter: none; }
+}
+@keyframes lamp-icon {
+  0% { transform: none; } 35% { transform: translateY(-3px) rotate(-12deg) scale(1.2); } 70% { transform: rotate(7deg); } 100% { transform: none; }
+}
+@media (min-width: 40rem) { .lamp-light { border-radius: 999px; } }
+@media (hover: hover) {
+  .lamp-tabs:hover .lamp-tab::after, .lamp-tab:hover::before { opacity: 1; }
+  .lamp-tab[aria-selected="false"]:hover { transform: translateY(-2px); }
+  .lamp-tab[aria-selected="false"]:hover:active { transform: scale(0.95); }
+}
+[data-still] :is(.lamp-tab, .lamp, .lamp-light, .lamp-pool, .lamp-edge, .lamp-icon) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .lamp-tab, .lamp, .lamp-light, .lamp-pool, .lamp-edge, .lamp-icon { animation: none !important; transition: none !important; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { ChartColumn, House, LayoutDashboard, ReceiptText, Wallet, Wrench } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
@@ -280,36 +281,95 @@ export function DemoHouse() {
 export function DemoScreens() {
   const t = useT();
   const tabs = [
-    { id: "dash", label: "Dashboard" },
-    { id: "pay", label: t("Pembayaran", "Payments") },
-    { id: "bill", label: t("Bill", "Building costs") },
-    { id: "fac", label: t("Fasilitas", "Facilities") },
-    { id: "report", label: t("Laporan", "Reports") },
-    { id: "kos", label: t("Kos Saya", "My Kos") },
+    { id: "dash", label: "Dashboard", icon: LayoutDashboard },
+    { id: "pay", label: t("Pembayaran", "Payments"), icon: Wallet },
+    { id: "bill", label: t("Bill", "Building costs"), icon: ReceiptText },
+    { id: "fac", label: t("Fasilitas", "Facilities"), icon: Wrench },
+    { id: "report", label: t("Laporan", "Reports"), icon: ChartColumn },
+    { id: "kos", label: t("Kos Saya", "My Kos"), icon: House },
   ] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("dash");
+  const list = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  // The lamp slides to the chosen tab, and its light falls on the screen below.
+  // Measured after every render, as the labels change width with the language.
+  useEffect(() => {
+    const el = list.current!;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('[aria-selected="true"]')!;
+      el.style.setProperty("--x", on.offsetLeft + "px");
+      el.style.setProperty("--y", on.offsetTop + "px");
+      el.style.setProperty("--w", on.offsetWidth + "px");
+      el.style.setProperty("--h", on.offsetHeight + "px");
+      const a = on.getBoundingClientRect();
+      const b = stage.current!.getBoundingClientRect();
+      const mid = a.left + a.width / 2 - b.left;
+      stage.current!.style.setProperty("--x", Math.max(40, Math.min(b.width - 40, mid)) + "px");
+      requestAnimationFrame(() => el.setAttribute("data-lit", ""));
+    };
+    place();
+    const sized = new ResizeObserver(place);
+    sized.observe(el);
+    return () => sized.disconnect();
+  });
+
+  // The mouse is a small torch: it lights the edges of the tabs near it.
+  const torch = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    for (const b of e.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")) {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty("--mx", e.clientX - r.left + "px");
+      b.style.setProperty("--my", e.clientY - r.top + "px");
+    }
+  };
+
+  const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = tabs.findIndex((x) => x.id === tab);
+    const last = tabs.length - 1;
+    const to = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setTab(tabs[to].id);
+    e.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")[to].focus();
+  };
 
   return (
     <div>
-      <div role="tablist" aria-label={t("Tampilan aplikasi", "App views")} className="flex flex-wrap justify-center gap-2">
+      <div
+        ref={list}
+        role="tablist"
+        aria-label={t("Tampilan aplikasi", "App views")}
+        onPointerMove={torch}
+        onKeyDown={arrows}
+        className="lamp-tabs relative isolate mx-auto grid max-w-4xl grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:justify-center"
+      >
+        <span className="lamp" aria-hidden="true">
+          <span key={tab} className="lamp-light" />
+        </span>
         {tabs.map((x) => (
           <button
             key={x.id}
             role="tab"
             type="button"
             aria-selected={tab === x.id}
+            tabIndex={tab === x.id ? 0 : -1}
             onClick={() => setTab(x.id)}
             className={
-              "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors " +
-              (tab === x.id ? "bg-brand text-cream" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300")
+              "lamp-tab flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs font-semibold sm:min-h-11 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:px-3.5 sm:text-sm " +
+              (tab === x.id ? "text-cream" : "text-stone-700")
             }
           >
+            <x.icon className="lamp-icon h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             {x.label}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel" className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-[1.75rem] bg-stone-100 p-2 shadow-2xl ring-1 ring-stone-200 sm:p-3">
+      <div ref={stage} className="lamp-stage relative isolate mx-auto mt-6 max-w-3xl">
+      <span className="lamp-pool" aria-hidden="true" />
+      <div role="tabpanel" className="relative overflow-hidden rounded-[1.75rem] bg-stone-100 p-2 shadow-2xl ring-1 ring-stone-200 sm:p-3">
+        <span className="lamp-edge" aria-hidden="true" />
         <div className="flex items-center gap-1.5 px-2 pb-2" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-gold-400" />
@@ -319,7 +379,7 @@ export function DemoScreens() {
         </div>
         {/* All four views share one grid cell; the hidden ones keep their space,
             so the panel is always as tall as the tallest view and never jumps. */}
-        <div className="grid rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
           <div className={"[grid-area:1/1] " + (tab === "dash" ? "" : "invisible")} aria-hidden={tab !== "dash"}>
             <div className="space-y-4">
               <p className="font-display text-xl font-bold">Dashboard</p>
@@ -516,6 +576,7 @@ export function DemoScreens() {
             <DemoKos />
           </div>
         </div>
+      </div>
       </div>
       <p className="mt-3 text-center text-xs text-stone-500">{t("Tampilan contoh dengan data contoh. Nominal uang disamarkan.", "Sample views with sample data. Amounts are blurred.")}</p>
     </div>

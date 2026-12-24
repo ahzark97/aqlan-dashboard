@@ -39,7 +39,7 @@ export function FeatureTiles({ items }: { items: Feature[] }) {
                 <ChevronDown aria-hidden="true" className={"h-5 w-5 shrink-0 text-stone-500 transition-transform " + (on ? "rotate-180" : "")} />
               </button>
               <div id={`fitur-${i}`} className={"grid transition-[grid-template-rows,visibility] duration-300 " + (on ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]")}>
-                <ul className="flex flex-wrap gap-2 overflow-hidden px-4">
+                <ul className="flex flex-wrap items-start gap-2 overflow-hidden px-4">
                   {tags.map((tag) => (
                     <li key={tag} className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-800 last:mb-4">{tag}</li>
                   ))}
