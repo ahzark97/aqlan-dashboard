@@ -10,11 +10,12 @@ import {
   BedDouble,
   ChartColumn,
   LayoutDashboard,
-  KeyRound, LogOut,
+  LogOut,
   House,
   Menu,
   ReceiptText,
   Settings,
+  UserRound,
   Wallet,
   Wrench,
   X,
@@ -155,11 +156,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-200 pt-2">
               <Link
-                href="/login/atur-sandi"
+                href="/akun"
                 className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
               >
-                <KeyRound className="h-4 w-4 text-stone-500" aria-hidden="true" />
-                {t("Ganti sandi", "Password")}
+                <UserRound className="h-4 w-4 text-stone-500" aria-hidden="true" />
+                {t("Akun saya", "My account")}
               </Link>
               <form action={logout}>
                 <button

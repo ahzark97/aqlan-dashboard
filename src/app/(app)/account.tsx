@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { KeyRound, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
-import { signupOpen } from "@/lib/signup";
+import { signupAllowed } from "@/lib/signup";
 import { PlanNotice } from "./plan-notice";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -15,7 +15,7 @@ import { ThemeSwitch } from "@/components/theme-switch";
 // language switch in the phone header, an easy mis-tap): at the bottom of
 // the computer sidebar, and at the bottom of the phone's "Lainnya" menu.
 // The account card at the bottom of the computer sidebar: who is signed in,
-// with change-password and log-out as icon buttons on the same row, and the
+// (opens /akun: plan, password) with log-out on the same row, and the
 // theme and language switches underneath. Log out is still away from the
 // everyday controls (it used to sit next to the language switch on phones).
 // "phone": only the language switch in the slim top bar (theme, password and
@@ -29,15 +29,14 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   return (
     <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold">
-          {name.trim().charAt(0).toUpperCase()}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-cream">{name}</span>
-          <span className="block text-xs text-chrome-ink/60">{role}</span>
-        </span>
-        <Link href="/login/atur-sandi" title={t("Ganti kata sandi", "Change password")} aria-label={t("Ganti kata sandi", "Change password")} className={iconBtn}>
-          <KeyRound className="h-[18px] w-[18px]" aria-hidden="true" />
+        <Link href="/akun" title={t("Akun saya", "My account")} className="-m-1 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:bg-snow/10">
+          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold">
+            {name.trim().charAt(0).toUpperCase()}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-cream">{name}</span>
+            <span className="block text-xs text-chrome-ink/60">{role}</span>
+          </span>
         </Link>
         <form action={logout}>
           <button type="submit" title={t("Keluar", "Log out")} aria-label={t("Keluar", "Log out")} className={iconBtn}>
@@ -66,7 +65,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
         </div>
       );
     }
-    if (signupOpen()) redirect("/mulai"); // signed up, no kos yet
+    if (await signupAllowed()) redirect("/mulai"); // signed up, no kos yet
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
         <h1 className="text-lg font-semibold">{t("Akun belum diaktifkan", "Account not activated yet")}</h1>

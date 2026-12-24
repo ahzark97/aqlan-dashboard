@@ -6,12 +6,13 @@
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+const PREVIEW = "kode-uji-kode-uji-kode-uji-1234";
 import { supabase, midtrans, KEY, SIGN_KEY, SECRET } from "./fakes.mjs";
 import { OWNER } from "./db.mjs";
 
 const APP = "http://localhost:4103", PAGE = `${APP}/langganan`;
 const sb = await supabase(4999), mt = await midtrans(4998);
-const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGN_KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, SIGNUP_OPEN: "", SIGNUP_PREVIEW_CODE: PREVIEW, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGN_KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "4103"], { env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
 const stop = async (code) => { app.kill(); mt.close(); await sb.close(); process.exit(code); };
@@ -47,10 +48,22 @@ try {
   // What Midtrans checks on the public site, without logging in.
   const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
   const home = await pub("/");
-  for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Jl\. Intan IV No\. 156/, /0853-1111-1010/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
+  for (const w of [/Rp49\.000/, /Rp79\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
   assert.match(home, /Bagaimana saya membayar langganan Kozin/);
   assert.doesNotMatch(home, /pembayaran online lewat Kozin/); // tenants pay their kos owner, never Kozin
-  assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*Kontak/);
+  assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*id="pengaduan"[\s\S]*0853-1111-1010[\s\S]*Kontak/);
+  for (const p of ["/", "/ketentuan", "/privasi", "/pengembalian-dana"]) assert.doesNotMatch(await pub(p), /Jl\. (?!Contoh)|\bRT ?\d|\bRW ?\d/, p); // no home address
+  // Sign-up is closed, except in the browser that opened the private link.
+  const closed = async (cookie) => { const r = await fetch(APP + "/daftar", { headers: { cookie } }); return /Pendaftaran segera dibuka/.test(await r.text()); };
+  const enter = (code) => fetch(`${APP}/daftar/coba/${code}`, { redirect: "manual" });
+  assert.ok(await closed(""));
+  assert.equal((await enter("kode-salah-kode-salah-kode")).headers.get("set-cookie"), null);
+  assert.ok(await closed("kozin-coba=kode-salah-kode-salah-kode"));
+  const door = await enter(PREVIEW);
+  assert.equal(door.headers.get("location"), "/daftar");
+  assert.match(door.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(await closed(door.headers.get("set-cookie").split(";")[0]), false);
+  assert.match(await pub("/"), /Gabung daftar tunggu/); // the landing page stays closed
   assert.match(await pub("/pengembalian-dana"), /dalam 7 hari sejak membayar/);
   step("tanpa login: harga Rupiah, kontak, ketentuan, dan pengembalian dana tampil");
 

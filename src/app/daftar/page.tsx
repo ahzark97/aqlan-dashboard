@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/app/login/shell";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
-import { signupOpen } from "@/lib/signup";
+import { signupAllowed } from "@/lib/signup";
 import { PLANS } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { SignUpForm } from "./form";
@@ -26,7 +26,7 @@ async function Body() {
   const t = makeT(lang);
   const days = PLANS.find((p) => p.trialDays)?.trialDays ?? 7;
   const back = { href: "/login", label: t("Sudah punya akun? Masuk", "Already have an account? Sign in") };
-  if (!signupOpen()) {
+  if (!(await signupAllowed())) {
     return (
       <AuthShell lang={lang} back={back} title={t("Pendaftaran segera dibuka", "Sign-up opens soon")} intro={t("Tinggalkan email Anda, kami kabari begitu dibuka.", "Leave your email and we'll tell you when it opens.")}>
         <Link href="/landing#kontak" className="flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">

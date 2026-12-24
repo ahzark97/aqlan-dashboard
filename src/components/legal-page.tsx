@@ -2,12 +2,14 @@ import Link from "next/link";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 import { Logo } from "@/components/logo";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { ThemeSwitch } from "@/components/theme-switch";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { SITE, waLink } from "@/lib/site";
 
 // One heading with paragraphs (strings) and bullet lists (string arrays).
-export type LegalSection = { title: string; body: (string | string[])[] };
+// id: for links straight to it.
+export type LegalSection = { id?: string; title: string; body: (string | string[])[] };
 
 // Shared look of the public privacy policy and terms.
 export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: T; title: string; intro: string; sections: LegalSection[] }) {
@@ -19,6 +21,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
   });
   return (
     <LangProvider lang={lang}>
+      <ScrollToHash />
       <header className="bg-chrome">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" aria-label="Kozin">
@@ -38,7 +41,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
           )}
           <p className="mt-6 text-lg leading-relaxed text-stone-700">{intro}</p>
           {sections.map((s, i) => (
-            <section key={s.title} className="mt-9">
+            <section key={s.title} id={s.id} className="mt-9 scroll-mt-6">
               <h2 className="text-xl font-bold text-stone-900">
                 {i + 1}. {s.title}
               </h2>
@@ -83,6 +86,9 @@ export function LegalLinks({ t }: { t: T }) {
       <Link href="/pengembalian-dana" className={link}>
         {t("Pengembalian dana", "Refund policy")}
       </Link>
+      <Link href="/ketentuan#pengaduan" className={link}>
+        {t("Pengaduan", "Complaints")}
+      </Link>
     </nav>
   );
 }
@@ -106,20 +112,6 @@ export function BusinessContact({ t }: { t: T }) {
         </a>
         <a href={waLink(t("Halo, saya mau tanya soal Kozin.", "Hi, I have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className={link}>
           WhatsApp {SITE.whatsappText}
-        </a>
-      </p>
-      <p className="mt-3">
-        {t(
-          "Pengaduan konsumen: Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga, Kementerian Perdagangan RI",
-          "Consumer complaints: Directorate General of Consumer Protection and Trade Compliance, Indonesian Ministry of Trade",
-        )}
-      </p>
-      <p className="flex flex-wrap gap-x-5">
-        <a href={`https://wa.me/${SITE.consumerDesk.whatsapp}`} target="_blank" rel="noopener noreferrer" className={link}>
-          WhatsApp {SITE.consumerDesk.whatsappText}
-        </a>
-        <a href={`mailto:${SITE.consumerDesk.email}`} className={link + " break-all"}>
-          {SITE.consumerDesk.email}
         </a>
       </p>
     </address>

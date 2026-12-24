@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
-import { signupOpen } from "@/lib/signup";
+import { signupAllowed } from "@/lib/signup";
 
 export type StartState = { error: string | null };
 
 export async function createKos(_prev: StartState, form: FormData): Promise<StartState> {
   const { t } = await getT();
-  if (!signupOpen()) return { error: t("Pendaftaran belum dibuka.", "Sign-up isn't open yet.") };
+  if (!(await signupAllowed())) return { error: t("Pendaftaran belum dibuka.", "Sign-up isn't open yet.") };
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_kos", {
     p_kos_name: String(form.get("kos") ?? ""),

@@ -142,6 +142,7 @@ function sections(t: T): LegalSection[] {
       ],
     },
     {
+      id: "pengaduan", // Permendag 19/2026 art. 13: the ministry's contact, linked from every public footer
       title: t("Bantuan dan pengaduan", "Support and complaints"),
       body: [
         t(

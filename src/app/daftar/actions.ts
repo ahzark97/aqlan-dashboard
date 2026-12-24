@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
-import { inviteCode, passwordProblem, signupOpen } from "@/lib/signup";
+import { inviteCode, passwordProblem, signupAllowed } from "@/lib/signup";
 
 export type SignUpState = { error: string | null; sent: boolean; email: string };
 
@@ -18,7 +18,7 @@ export async function signUp(_prev: SignUpState, form: FormData): Promise<SignUp
   const code = inviteCode(form.get("kode"));
   const fail = (error: string): SignUpState => ({ error, sent: false, email });
 
-  if (!signupOpen()) return fail(t("Pendaftaran belum dibuka.", "Sign-up isn't open yet."));
+  if (!(await signupAllowed())) return fail(t("Pendaftaran belum dibuka.", "Sign-up isn't open yet."));
   if (String(form.get("website") ?? "")) return { error: null, sent: true, email }; // bot
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(t("Tulis alamat email yang benar.", "Enter a valid email address."));
   const weak = passwordProblem(password, t);

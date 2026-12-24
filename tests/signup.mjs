@@ -80,6 +80,8 @@ try {
   assert.doesNotMatch(await page("/setup", founder), /Kos Mawar|Masa coba/);
   step("masing-masing hanya melihat kosnya sendiri");
 
+  assert.match(await page("/akun", fresh), /Dewi Pemilik.*Langganan Basic, masa coba, sisa 7 hari.*Ganti kata sandi.*Keluar/);
+  assert.match(await page("/akun", founder), /Langganan Pro, gratis untuk kos ini/);
   assert.match(await page("/langganan", fresh), /Paket sekarang Basic masa coba Aktif sampai.*Pakai paket Free/);
   const inv = await press("/setup/staf", fresh, "Buat undangan", { nama: "Sari" });
   const link = inv.body.match(/\/gabung\?kode=[0-9a-f]{64}/)?.[0];

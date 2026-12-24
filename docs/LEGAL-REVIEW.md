@@ -17,7 +17,7 @@ Done by Claude with a compliance checklist and the regulation texts. **Not legal
 
 | Requirement | Was | Now |
 |---|---|---|
-| Show the Ministry of Trade's consumer desk (Permendag 19/2026 art. 13) | Missing | Footer of every public page |
+| Show the Ministry of Trade's consumer desk (Permendag 19/2026 art. 13) | Missing | Terms, "Bantuan dan pengaduan", linked as "Pengaduan" from every public footer |
 | Complaint procedure, person and time limit (PP 80/2019 art. 27) | Contact only | Terms, "Bantuan dan pengaduan": answer in 3, solution in 14 working days |
 | Agreement between controller and processor (PP 33/2026 art. 14, 15, 118) | One sentence | Terms, "Perjanjian pemrosesan data" |
 | Retention per kind of data (PP 33/2026 art. 62) | Owner and staff accounts missing | Added |
@@ -26,7 +26,13 @@ Done by Claude with a compliance checklist and the regulation texts. **Not legal
 
 Already fine: who runs Kozin, purposes and legal basis, rights, 3 × 24 hour breach notice, providers abroad named, no automatic renewal, prices in rupiah. The 7-day refund is longer than the 2 working days in PP 80/2019 art. 69.
 
+## Decided by the owner
+
+- The public address is the district only ("Kemayoran, Jakarta Pusat"), because the full one is a home address. PP 80/2019 art. 27 asks for an address and contact number for complaints, so a lawyer should say whether this is enough. If not: a virtual office address. Midtrans, OSS and tax still get the full address, privately.
+
 ## Open
+
+**NIB and PSE: not made yet (owner, 2026-12-24).** Both before the first real payment.
 
 | # | What | Who | Weight |
 |---|---|---|---|
