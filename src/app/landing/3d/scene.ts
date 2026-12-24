@@ -91,10 +91,13 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
     live(false);
   };
 
-  const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  // On a weak phone or a slow line the still picture stays until it is touched.
+  const { connection, deviceMemory = 8 } = navigator as { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+  const saving = connection?.saveData;
+  const light = deviceMemory <= 4 || /2g|3g/.test(connection?.effectiveType ?? "");
   const view = new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
-    if (seen && !asked && !saving) {
+    if (seen && !asked && !saving && !light) {
       if (document.readyState === "complete") soon();
       else addEventListener("load", soon, { once: true });
     }
@@ -106,6 +109,7 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
     theme();
     wake();
   });
+  if (light && !saving) box.addEventListener("pointerdown", start, { once: true });
   view.observe(box);
   size.observe(canvas);
   attributes.observe(root, { attributeFilter: ["data-theme", "data-still"] });
@@ -120,6 +124,7 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
       gone = true;
       cancelAnimationFrame(raf);
       view.disconnect();
+      box.removeEventListener("pointerdown", start);
       size.disconnect();
       attributes.disconnect();
       removeEventListener("load", soon);

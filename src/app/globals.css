@@ -575,7 +575,14 @@
 .street { animation: street 90s linear infinite; }
 .street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
 [data-still] .moves,
-[data-off] .moves { animation-play-state: paused; }
+[data-off] .moves,
+.moves[data-off] { animation-play-state: paused; }
+/* A phone redraws a whole drawing for one blinking light in it (the road is as
+   tall as the page), so there the lights stay on and fewer stars fall. */
+@media (width < 40rem) {
+  svg .twinkle { animation: none; opacity: 0.75; }
+  .shooting-star:nth-child(even) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .moves { animation: none !important; }
   .street-shift { transform: none; }

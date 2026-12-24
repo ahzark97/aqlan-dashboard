@@ -88,7 +88,7 @@ async function Landing() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-air-ink/10 px-3 py-1.5 text-sm font-semibold text-air-gold ring-1 ring-air-ink/15">
-                <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
+                <span aria-hidden="true" className="moves h-2 w-2 animate-pulse rounded-full bg-gold-400" />
                 {open ? t("Pendaftaran sudah dibuka", "Sign-up is open") : t("Pendaftaran segera dibuka", "Sign-up opens soon")}
               </p>
               <h1 className="text-balance text-[2.75rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
@@ -115,7 +115,7 @@ async function Landing() {
               </p>
               <p className="mt-6 flex items-center gap-3 font-semibold">
                 <Pic name="home" className="h-11 w-11 shrink-0" />
-                {t("Dipakai di kos pendirinya: 13 kamar di Kemayoran, Jakarta.", "Used at its founder's own kos: 13 rooms in Kemayoran, Jakarta.")}
+                {t("Dibuat pemilik kos dengan 20 kamar di 2 lokasi.", "Made by a kos owner with 20 rooms in 2 locations.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">

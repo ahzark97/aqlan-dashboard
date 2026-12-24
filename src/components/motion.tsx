@@ -68,7 +68,13 @@ function Shooting({ stars }: { stars: Star[] }) {
 // Each has its own place on the page and scrolls along with it.
 export function ShootingStars() {
   const box = useRef<HTMLDivElement>(null);
-  useRestOffscreen(box);
+  // The box is as tall as the page, so each star rests by itself. One that
+  // runs far off screen costs a phone more than one you can see.
+  useEffect(() => {
+    const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin: "200px 600px" });
+    for (const star of box.current!.children) seen.observe(star);
+    return () => seen.disconnect();
+  }, []);
   return (
     <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <Shooting stars={PAGE} />
