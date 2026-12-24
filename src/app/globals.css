@@ -527,13 +527,14 @@
   to { transform: translate3d(8%, 7%, 0) scale(1.18); }
 }
 @keyframes shooting-star {
-  0%, 88% { opacity: 0; transform: rotate(-32deg) translateX(0); }
-  91% { opacity: 0.55; }
-  100% { opacity: 0; transform: rotate(-32deg) translateX(-30rem); }
+  0% { opacity: 0; transform: rotate(-32deg) translateX(4rem); }
+  3%, 13% { opacity: 0.85; }
+  18%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-34rem); }
 }
 .drift-a { animation: drift 16s ease-in-out infinite alternate; }
 .drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
-.shooting-star { opacity: 0; animation: shooting-star 11s ease-in infinite; }
+.shooting-star { position: absolute; width: 8rem; height: 2px; border-radius: 1px; opacity: 0; background: linear-gradient(to right, var(--color-star), transparent); animation: shooting-star 9s linear infinite; }
+.shooting-star::before { content: ""; position: absolute; left: -2px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-star); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--color-star) 55%, transparent); }
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
 .sparkle { animation: sparkle 4s ease-in-out infinite; }
 .house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }

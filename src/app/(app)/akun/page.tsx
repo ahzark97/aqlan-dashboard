@@ -16,8 +16,8 @@ export const generateMetadata = () => titled("Akun saya", "My account");
 // The road down to the street, sweeping right through the room beside the cards
 // on a computer and below them on a phone. Colours as on the landing page.
 const ROADS: [box: string, w: number, d: string, show: string][] = [
-  ["390 844", 40, "M300-20C300 180 60 260 85 440C108 600 335 540 335 870", "md:hidden"],
-  ["992 900", 64, "M690-20C690 150 895 130 895 330C895 540 700 560 700 920", "hidden md:block"],
+  ["390 844", 40, "M110-150C110-30 322-40 322 90C322 240 66 190 66 340C66 490 324 420 324 570C324 700 120 680 120 880", "md:hidden"],
+  ["992 900", 64, "M640-120C640 30 908 20 908 190C908 350 696 320 696 480C696 640 908 610 908 770C908 890 780 880 780 980", "hidden md:block"],
 ];
 function Road() {
   return ROADS.map(([box, w, d, show]) => (

@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { MotionToggle, useRestOffscreen } from "@/components/motion";
+import { Thing, type ThingKind } from "@/components/street-things";
 
 // A night street of kos houses, drawn from the Kozin logo (cream house, gold
-// roof line, gold door), sliding slowly by: a busy kampung with trees and a
-// second row behind. On the landing page it stands on the footer, on Akun it
-// fills the bottom of the page. On a computer the street also follows the mouse a little. Pure SVG and CSS:
-// no picture to load.
+// roof line, gold door), sliding slowly by: a busy kampung with trees, lamps,
+// a scooter and laundry between the houses and a second row behind. On the
+// landing page it stands on the footer, on Akun it fills the bottom of the
+// page. On a computer the street also follows the mouse a little. Pure SVG
+// and CSS: no picture to load.
 // Pausing, resting off screen and "less motion" are handled in motion.tsx.
 
 const TILE = 1200;
@@ -15,12 +17,12 @@ const TILE = 1200;
 type House = [number, number, number];
 const FRONT: House[] = [[40, 130, 1], [250, 170, 2], [520, 120, 1], [720, 180, 2], [1000, 130, 1]];
 const BEHIND: House[] = [[20, 90, 3], [150, 120, 2], [310, 80, 4], [430, 130, 2], [600, 90, 3], [730, 110, 2], [880, 80, 4], [1000, 140, 2]];
-// x, size
-const TREES: [number, number][] = [[14, 0.9], [210, 1.2], [470, 1.05], [676, 1.3], [952, 1.1], [1166, 0.95]];
+// what stands between the houses: x, size
+const THINGS: [ThingKind, number, number][] = [["lamp", 6, 1], ["tree", 210, 1.2], ["scooter", 470, 1.05], ["lamp", 668, 1.05], ["laundry", 950, 0.95], ["tree", 1166, 0.95]];
 
 const FLOOR = 38;
 
-function Row({ houses, trees = [], behind }: { houses: House[]; trees?: [number, number][]; behind?: boolean }) {
+function Row({ houses, things = [], behind }: { houses: House[]; things?: typeof THINGS; behind?: boolean }) {
   return (
     <svg viewBox={`0 0 ${TILE} 200`} width={TILE} height={200} className="block shrink-0">
       {houses.map(([x, w, storeys], i) => {
@@ -44,14 +46,7 @@ function Row({ houses, trees = [], behind }: { houses: House[]; trees?: [number,
           </g>
         );
       })}
-      {trees.map(([x, size]) => (
-        <g key={x} transform={`translate(${x} 200) scale(${size})`}>
-          <rect x="-4" y="-28" width="8" height="28" className="fill-tree-trunk" />
-          <circle cx="-15" cy="-40" r="21" className="fill-tree" />
-          <circle cx="16" cy="-42" r="20" className="fill-tree" />
-          <circle cy="-60" r="25" className="fill-tree-top" />
-        </g>
-      ))}
+      {things.map(([kind, x, size]) => <Thing key={x} kind={kind} x={x} y={200} size={size} />)}
     </svg>
   );
 }
@@ -83,7 +78,7 @@ export function MovingStreet() {
         </div>
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "60px" } as React.CSSProperties}>
           <div className="moves street flex w-max" style={{ animationDuration: "90s" }}>
-            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} trees={TREES} />)}
+            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} />)}
           </div>
         </div>
         </div>

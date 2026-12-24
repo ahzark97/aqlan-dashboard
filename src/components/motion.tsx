@@ -52,26 +52,30 @@ const STARS = [[3, 9, 3], [15, 14, 2], [26, 7, 2], [34, 88, 2], [39, 13, 3], [49
 // there the text fills the screen and the rest gets in its way.
 // left %, top %, seconds between two passes, head start in seconds.
 type Star = [number, number, number, number];
-const SKY: Star[] = [[62, 4, 11, 0], [92, 22, 14, 6], [40, 2, 16, 12], [78, 38, 13, 9], [30, 12, 17, 3]];
+const SKY: Star[] = [[62, 4, 8, 0], [96, 20, 10, 3], [40, 2, 11, 7], [84, 44, 9, 5], [28, 10, 12, 9], [72, 28, 9, 7], [108, 12, 8, 2]];
 const PAGE: Star[] = [
-  [88, 3, 11, 4], [58, 9, 14, 9], [97, 15, 12, 1], [45, 21, 15, 13], [80, 27, 10, 7], [62, 34, 13, 3], [93, 40, 12, 10],
-  [50, 47, 14, 6], [85, 53, 11, 2], [66, 60, 13, 8], [96, 67, 12, 5], [42, 73, 15, 11], [76, 80, 10, 0], [90, 88, 13, 7],
+  [100, 6, 7, 0], [30, 12, 8, 3], [72, 2, 9, 6], [98, 34, 8, 5], [22, 40, 9, 1],
+  [58, 26, 10, 4], [101, 58, 7, 3], [34, 66, 8, 6], [80, 74, 10, 8], [14, 4, 11, 5],
+  [88, 16, 8, 2.5], [64, 50, 9, 1.5], [45, 14, 10, 8.5], [102, 80, 9, 4.5],
 ];
+const FRONT: Star[] = [[94, 8, 11, 9], [46, 3, 14, 4], [104, 40, 12, 1], [70, 22, 16, 11]];
 
-// A faint shooting star now and then. Phones get every other one.
 function Shooting({ stars }: { stars: Star[] }) {
-  return stars.map(([x, y, every, start], i) => (
-    <span key={x} className={"moves shooting-star absolute h-px w-24 bg-linear-to-r from-star to-transparent " + (i % 2 ? "hidden sm:block" : "")} style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
+  return stars.map(([x, y, every, start]) => (
+    <span key={x} className="moves shooting-star" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
   ));
 }
 
-// The same, spread down the whole landing page, behind its sections.
-export function ShootingStars() {
+// Shooting stars over the whole landing page. The sky stays on the screen
+// while the page scrolls past it, so a handful is enough for any length of
+// page. Most pass behind the cards; "front" is the few that cross in front,
+// for phones, where cards fill the screen, and for the footer.
+export function ShootingStars({ front }: { front?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
   return (
-    <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <Shooting stars={PAGE} />
+    <div ref={box} aria-hidden="true" className={"pointer-events-none overflow-hidden " + (front ? "fixed inset-0 z-20" : "sticky top-0 -z-10 -mb-[100svh] h-svh")}>
+      <Shooting stars={front ? FRONT : PAGE} />
     </div>
   );
 }
