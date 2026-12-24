@@ -115,7 +115,7 @@ async function Landing() {
               </p>
               <p className="mt-6 flex items-center gap-3 font-semibold">
                 <Pic name="home" className="h-11 w-11 shrink-0" />
-                {t("Dibuat pemilik kos dengan 20 kamar di 2 lokasi.", "Made by a kos owner with 20 rooms in 2 locations.")}
+                {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">
