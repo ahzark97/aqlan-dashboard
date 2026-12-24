@@ -118,6 +118,7 @@ async function Landing() {
 
         {/* One surface for everything in between, slowly turning to dusk. */}
         <div className="relative isolate bg-linear-to-b from-page to-dusk">
+        <div aria-hidden="true" className="dusk-tail" />
         <WindingRoad />
         <ShootingStars />
         <section id="lihat" className={SECTION}>

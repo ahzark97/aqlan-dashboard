@@ -636,19 +636,27 @@
 .lamp-stage { transition: --lamp-x 0.55s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .lamp-light, .lamp-light::before { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; }
 /* The opening screen's dusk: lamp light behind the house, teal from the
-   corners, a warm horizon underneath. Uses theme colours, so day and night
-   follow by themselves. The house sits lower on narrow screens. */
+   corners, a warm horizon. The horizon has the same colour on both sides of
+   the edge, so .dusk-tail carries it on down the page with no seam. Theme
+   colours, so day and night follow. The house sits lower on narrow screens. */
+.dusk-wash, .dusk-tail { --seam: color-mix(in oklab, var(--color-gold-500) 18%, transparent); position: absolute; pointer-events: none; }
 .dusk-wash {
   --house: 50% 54%;
-  position: absolute; inset: 0; pointer-events: none;
+  inset: 0;
   background:
     radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--color-gold-500) 44%, transparent), transparent 70%),
     radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--color-sky-glow) 62%, transparent), transparent 70%),
     radial-gradient(44rem 30rem at 100% 8%, color-mix(in oklab, var(--color-sky-glow) 40%, transparent), transparent 70%),
-    radial-gradient(70rem 22rem at 30% 100%, color-mix(in oklab, var(--color-gold-500) 30%, transparent), transparent 72%);
-  mask-image: linear-gradient(#000 78%, transparent);
+    linear-gradient(to top, var(--seam), transparent 24rem);
 }
 @media (width >= 64rem) { .dusk-wash { --house: 76% 46%; } }
+.dusk-tail {
+  inset: 0 0 auto; height: 90rem; z-index: -10;
+  background:
+    linear-gradient(var(--seam), transparent 28rem),
+    radial-gradient(52rem 34rem at 0% 34rem, color-mix(in oklab, var(--color-sky-glow) 34%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 100% 58rem, color-mix(in oklab, var(--color-gold-500) 24%, transparent), transparent 70%);
+}
 .lamp-light { background: radial-gradient(20rem 12rem at var(--lamp-x) -2rem, rgb(240 196 118 / 0.13), rgb(240 196 118 / 0.04) 55%, transparent); }
 .lamp-light::before {
   content: ""; padding: 1.5px;
