@@ -178,9 +178,9 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
 function EveryPlan({ t }: { t: T }) {
   const items: [string, string][] = [
     ["calendar", t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    ["discount", t("Diskon bayar 2–12 bulan di muka, Anda yang atur", "Discounts for paying 2–12 months ahead, set by you")],
+    ["discount", t("Harga khusus, promo, dan diskon bayar di muka", "Special prices, promos and pay-ahead discounts")],
     ["piggy", t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
-    ["shield", t("Foto KTP dihapus 3 bulan setelah keluar, saat Anda membuka Dashboard", "ID photos deleted 3 months after move-out, when you open the Dashboard")],
+    ["shield", t("Foto KTP dihapus 3 bulan setelah penghuni keluar", "ID photos deleted 3 months after move-out")],
   ];
   return (
     <div className="slab mt-8 rounded-2xl bg-white p-6">

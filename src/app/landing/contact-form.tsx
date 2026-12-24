@@ -83,7 +83,7 @@ export function ContactForm({ open }: { open: boolean }) {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="key key-teal inline-flex min-h-12 w-full items-center justify-center rounded-xl px-5 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={pending} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-5 font-semibold disabled:opacity-60">
         {pending ? t("Mengirim…", "Sending…") : open ? t("Kirim pertanyaan", "Send question") : t("Gabung daftar tunggu", "Join the waitlist")}
       </button>
       <p className="text-center text-xs text-stone-600">

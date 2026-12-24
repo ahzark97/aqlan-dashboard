@@ -174,7 +174,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
     <section id="tentang" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Dibuat pemilik kos, untuk pemilik kos.", "Made by a kos owner, for kos owners.")} />
+        <SectionHead title={t("Kenalan dengan pembuatnya.", "Meet the maker.")} />
         <div className="relative isolate">
         <Glow warm />
         <div className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[1fr_1.15fr]">
@@ -213,24 +213,13 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   </span>
                 </a>
               </div>
-              <div className={"grid gap-3 " + (SITE.deck ? "grid-cols-[1.35fr_1fr] sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]" : "")}>
-                <a href={`mailto:${SITE.email}`} className={half}>
-                  <Pic name="mail" className="h-11 w-11 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block font-semibold">Email</span>
-                    <span className="block text-xs text-air-soft [overflow-wrap:anywhere] sm:text-sm">{SITE.email}</span>
-                  </span>
-                </a>
-                {SITE.deck && (
-                  <a href={SITE.deck} target="_blank" rel="noopener noreferrer" className={half}>
-                    <Pic name="profit" className="h-11 w-11 shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block font-semibold">Pitch deck</span>
-                      <span className="block text-xs text-air-soft sm:text-sm">{t("12 slide, PDF berbahasa Inggris", "12 slides, PDF")}</span>
-                    </span>
-                  </a>
-                )}
-              </div>
+              <a href={`mailto:${SITE.email}`} className={box + "flex items-center gap-3 px-3"}>
+                <Pic name="mail" className="h-11 w-11 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block font-semibold">Email</span>
+                  <span className="block text-xs text-air-soft [overflow-wrap:anywhere] sm:text-sm">{SITE.email}</span>
+                </span>
+              </a>
             </div>
           </div>
           <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">

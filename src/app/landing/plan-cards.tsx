@@ -63,7 +63,7 @@ export function PlanCards({ open }: { open: boolean }) {
             <h3 className="text-lg">{p.name}</h3>
             <p
               className={
-                "mt-1 min-h-12 text-sm " + (on ? "text-air-soft" : "text-stone-600")
+                "mt-1 text-sm " + (on ? "text-air-soft" : "text-stone-600")
               }
             >
               {lang === "en" ? p.forEn : p.forId}
