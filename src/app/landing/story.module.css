@@ -1,0 +1,25 @@
+/* The two interactive sections: a card that turns over from the notebook to
+   Kozin, and tiles that turn to show who can see what. */
+.scene { perspective: 1200px; }
+.tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.25s ease-out; }
+.turn { display: grid; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.5, 1); }
+.turned { transform: rotateY(180deg); }
+.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d; }
+.back { transform: rotateY(180deg); }
+.lift { transform: translateZ(28px); }
+
+/* Ruled paper, the same by day and by night. */
+.paper {
+  color: #3a3326;
+  background:
+    linear-gradient(90deg, transparent 2.4rem, rgb(190 80 70 / 0.45) 2.4rem calc(2.4rem + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 2.45rem, rgb(70 110 140 / 0.22) 2.45rem 2.5rem),
+    #fbf5e4;
+  box-shadow: 0 8px 0 #d8ccab, 0 24px 40px -22px rgb(0 0 0 / 0.55);
+}
+.scribble { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; line-height: 2.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none; }
+  .turn { transition: none; }
+}

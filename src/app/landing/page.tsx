@@ -19,6 +19,7 @@ import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
+import { Notebook, Safety } from "./story";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
@@ -120,6 +121,7 @@ async function Landing() {
         <div className="relative isolate bg-linear-to-b from-transparent to-dusk">
         <WindingRoad />
         <ShootingStars />
+        <Notebook />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
             <SectionHead title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
@@ -134,6 +136,7 @@ async function Landing() {
         </section>
 
         <Features t={t} />
+        <Safety />
         <Steps t={t} />
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} />
