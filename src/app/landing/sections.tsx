@@ -10,18 +10,6 @@ import { Glow } from "./decor";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
 import { BadgePercent, CalendarDays, PiggyBank, ShieldCheck } from "lucide-react";
 
-const ICONS: Record<string, ReactNode> = {
-  map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
-  wa: <><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z" /><path d="M8.5 10.5h7M8.5 13.5h4" /></>,
-  lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
-  staff: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="m16 11 2 2 4-4" /></>,
-  bill: <><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></>,
-  chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
-  booking: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="m9 15 2 2 4-4" /></>,
-  fix: <><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z" /></>,
-  receipt: <><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2Z" /><path d="M9 8h6M9 12h6" /></>,
-  guest: <><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></>,
-};
 const TONES = [
   "bg-cat-online text-cat-online-ink",
   "bg-cat-pay text-cat-pay-ink",
@@ -34,17 +22,17 @@ const TONES = [
 export function Features({ t }: { t: T }) {
   // The app's main jobs: a title, one line, and tags of two or three words.
   const items: [string, string, string, string[]][] = [
-    ["map", t("Kamar & penghuni", "Rooms & tenants"), t("Yang kosong langsung kelihatan.", "Spot empty rooms at a glance."),
+    ["rooms", t("Kamar & penghuni", "Rooms & tenants"), t("Yang kosong langsung kelihatan.", "Spot empty rooms at a glance."),
       [t("Peta per lantai", "Map by floor"), t("Data & dokumen", "Details & papers"), t("Pindah kamar", "Room changes"), t("Dokumen pasutri", "Couples' papers")]],
-    ["wa", t("Tagihan WhatsApp", "WhatsApp bills"), t("Siap kirim tiap bulan.", "Ready to send every month."),
+    ["bills", t("Tagihan WhatsApp", "WhatsApp bills"), t("Siap kirim tiap bulan.", "Ready to send every month."),
       [t("Pengingat sekali ketuk", "One-tap reminders"), t("Denda telat", "Late fees"), t("Air, parkir, wifi", "Water, parking, wifi"), t("Pesan bisa diubah", "Your own wording")]],
-    ["booking", t("Harga fleksibel", "Flexible prices"), t("Beda kamar, beda harga.", "Different room, different price."),
+    ["prices", t("Harga fleksibel", "Flexible prices"), t("Beda kamar, beda harga.", "Different room, different price."),
       [t("Putri, putra, pasutri", "Women, men, couples"), t("Kamar khusus", "Special rooms"), t("Promo", "Promos"), t("Diskon bayar di muka", "Pay-ahead discounts")]],
-    ["chart", t("Untung & biaya", "Profit & costs"), t("Tahu sisa bersih tiap bulan.", "Know what's left every month."),
+    ["profit", t("Untung & biaya", "Profit & costs"), t("Tahu sisa bersih tiap bulan.", "Know what's left every month."),
       [t("Listrik, air, gaji", "Power, water, pay"), t("Pemasukan per kamar", "Income per room"), t("Unduh ke Excel", "Excel download")]],
-    ["fix", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."),
+    ["repairs", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."),
       [t("Barang + foto", "Items + photos"), t("Biaya perbaikan", "Repair costs"), t("Galon & laundry", "Water & laundry"), t("Tamu menginap", "Overnight guests")]],
-    ["lock", t("Aman untuk staf", "Safe for staff"), t("Angka uang tetap tersembunyi.", "Money figures stay hidden."),
+    ["safe", t("Aman untuk staf", "Safe for staff"), t("Angka uang tetap tersembunyi.", "Money figures stay hidden."),
       [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("Foto KTP lama dihapus", "Old ID photos deleted")]],
   ];
   return (
@@ -55,11 +43,9 @@ export function Features({ t }: { t: T }) {
         <FeatureTiles
           items={items.map(([icon, title, line, tags], i) => ({
             title, line, tags, tone: TONES[i],
-            icon: (
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                {ICONS[icon]}
-              </svg>
-            ),
+            // made in Blender: scripts/3d/icons.py
+            // eslint-disable-next-line @next/next/no-img-element
+            icon: <img src={`/landing/3d/${icon}.webp`} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full" />,
           }))}
         />
       </div>

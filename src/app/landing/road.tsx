@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Thing, type ThingKind } from "@/components/street-things";
+import type { ThingKind } from "@/components/street-things";
+import css from "./kos-3d.module.css";
 
 // One wide road winding down the landing page, behind the sections. It never
 // runs straight: it bends beside the middle of a section and sweeps across in
@@ -16,6 +17,7 @@ type Drawn = { w: number; d: string; spots: Spot[] };
 // what stands in the gaps between sections, and beside them on wide screens
 const GAPS: ThingKind[] = ["lamp", "scooter", "tree", "laundry", "sign"];
 const SIDES: ThingKind[] = ["mailbox", "tree", "house"]; // the FAQ has company of its own
+const SIZE: Record<ThingKind, number> = { lamp: 128, tree: 112, house: 128, scooter: 88, laundry: 100, sign: 88, mailbox: 80 };
 
 function draw(page: HTMLElement): Drawn {
   const box = page.getBoundingClientRect();
@@ -54,6 +56,17 @@ function draw(page: HTMLElement): Drawn {
   return { w, d, spots };
 }
 
+// A 3D picture standing on the ground at x,y (made in Blender: scripts/3d).
+function Thing({ kind, x, y, size }: Spot) {
+  const s = SIZE[kind] * size;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {kind === "lamp" && <circle cx={-s * 0.08} cy={-s * 0.86} r={s * 0.24} className="moves twinkle fill-street-light" fillOpacity=".25" />}
+      <image href={`/landing/3d/road-${kind}.webp`} x={-s / 2} y={-s} width={s} height={s} className={css.thing} />
+    </g>
+  );
+}
+
 export function WindingRoad() {
   const svg = useRef<SVGSVGElement>(null);
   const [road, setRoad] = useState<Drawn | null>(null);
@@ -71,7 +84,7 @@ export function WindingRoad() {
           <path d={road.d} strokeWidth={road.w + 8} className="stroke-lane-edge" />
           <path d={road.d} strokeWidth={road.w} className="stroke-lane" />
           <path d={road.d} strokeWidth={road.w / 24} strokeDasharray={`${road.w * 0.3} ${road.w * 0.36}`} strokeLinecap="round" className="stroke-lane-dash" />
-          {road.spots.map((s) => <Thing key={s.kind + s.y} {...s} faded />)}
+          {road.spots.map((s) => <Thing key={s.kind + s.y} {...s} />)}
         </>
       )}
     </svg>

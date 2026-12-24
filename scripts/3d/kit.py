@@ -1,0 +1,384 @@
+# Building blocks for Kozin's 3D pictures, run inside Blender (see build.py).
+# Everything is made from code, so any colour or shape can be changed here and
+# built again. Sizes are in metres-ish units; front is -Y, up is +Z.
+import math
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+# ---------------------------------------------------------------- colours
+
+HEX = {
+    "teal": "0e4b50", "teal_mid": "1f7a73", "teal_soft": "4fa79c", "gold": "d29a3c", "gold_soft": "e8c27a",
+    "cream": "f6f0e5", "cream_dark": "e4d6bc", "wood": "c8935a", "wood_dark": "7a5233", "floor": "dcb98a",
+    "white": "fbf8f2", "ink": "22302f", "steel": "9aa7a6", "grass": "86b06c", "grass_dark": "6b9657",
+    "soil": "8a6244", "path": "d8cdb8", "road": "5d6c6c", "leaf": "4c9468", "leaf_light": "74b57f", "trunk": "7d5a3e",
+    "coral": "e07f6c", "coral_soft": "eba697", "sky": "a8dbe0", "blue": "5f9bbd", "sage": "a7c0a5", "pink": "eda6ae",
+    "violet": "8f7cc4", "skin": "f0c19a", "skin_tan": "d49a6c", "hair": "33241f", "green": "2fa36b", "red": "d6493c",
+}
+# Lights: colour, strength by day, strength at night.
+GLOW = {
+    "bulb": ("ffd99a", 1.6, 9.0), "bulb_soft": ("ffd9a0", 0.9, 3.2), "bulb_red": ("ff8a70", 0.9, 4.0), "bulb_off": ("e9e4d8", 0.0, 0.05),
+    "street": ("ffd07a", 0.8, 14.0), "fairy": ("ffcf7a", 0.7, 12.0), "window": ("bfe6ea", 0.55, 0.05), "screen": ("8fe0d2", 0.8, 1.6),
+}
+MATS = {}
+HALOS = []  # [x, y, z, size] of bulbs that get a soft glow at night
+HALO_SIZE = {"fairy": 0.34, "street": 0.9, "bulb": 0.8}
+
+
+def linear(hexa):
+    rgb = [int(hexa[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb] + [1.0]
+
+
+def mat(name):
+    if name in MATS:
+        return MATS[name]
+    m = bpy.data.materials.new(name)
+    if m.node_tree is None:
+        m.use_nodes = True
+    p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Roughness"].default_value = 0.62
+    p.inputs["Specular IOR Level"].default_value = 0.3
+    if name in GLOW:
+        colour, _, _ = GLOW[name]
+        p.inputs["Base Color"].default_value = linear(colour)
+        p.inputs["Emission Color"].default_value = linear(colour)
+    else:
+        p.inputs["Base Color"].default_value = linear(HEX[name])
+    MATS[name] = m
+    return m
+
+
+def set_glow(night):
+    for name, (_, day, dark) in GLOW.items():
+        if name in MATS:
+            p = next(n for n in MATS[name].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            p.inputs["Emission Strength"].default_value = dark if night else day
+
+
+# ---------------------------------------------------------------- placing
+
+# Everything drawn lands at STACK[-1]; "part" names the piece it belongs to, so
+# pieces that move on the page (people, tree tops, laundry) can be cut loose.
+STACK = [Matrix.Identity(4)]
+PART = ["house"]
+PIVOTS = {"house": (0, 0, 0)}
+
+
+class at:
+    def __init__(self, x=0, y=0, z=0, turn=0, size=1, flip=False):
+        s = Matrix.Diagonal((-size if flip else size, size, size, 1))
+        self.m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ s
+
+    def __enter__(self):
+        STACK.append(STACK[-1] @ self.m)
+
+    def __exit__(self, *_):
+        STACK.pop()
+
+
+class part:
+    """Pieces drawn inside belong to `name` and turn around the current spot."""
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        PART.append(self.name)
+        PIVOTS[self.name] = tuple(STACK[-1].translation)
+
+    def __exit__(self, *_):
+        PART.pop()
+
+
+def _put(bm, material, local=None):
+    m = STACK[-1] @ (local or Matrix.Identity(4))
+    bm.transform(m)
+    if m.determinant() < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(38):
+            e.smooth = False
+    me = bpy.data.meshes.new(material)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat(material))
+    ob = bpy.data.objects.new(material, me)
+    ob["part"] = PART[-1]
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+# ---------------------------------------------------------------- shapes
+
+def box(c, s, m, b=0.03, seg=2, tilt=(0, 0, 0)):
+    """A box around centre c with full sizes s and rounded edges b."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.scale(bm, vec=s, verts=bm.verts)
+    b = min(b, min(s) * 0.45)
+    if b > 0.004:
+        bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=b, segments=seg, profile=0.5, affect="EDGES")
+    r = Matrix.Rotation(math.radians(tilt[2]), 4, "Z") @ Matrix.Rotation(math.radians(tilt[1]), 4, "Y") @ Matrix.Rotation(math.radians(tilt[0]), 4, "X")
+    return _put(bm, m, Matrix.Translation(c) @ r)
+
+
+def cyl(c, r, h, m, r2=None, seg=18, axis="z", b=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    if b:
+        rim = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 1]
+        bmesh.ops.bevel(bm, geom=rim, offset=b, segments=2, profile=0.5, affect="EDGES")
+    turn = {"z": Matrix.Identity(4), "x": Matrix.Rotation(math.pi / 2, 4, "Y"), "y": Matrix.Rotation(math.pi / 2, 4, "X")}[axis]
+    return _put(bm, m, Matrix.Translation(c) @ turn)
+
+
+def ball(c, r, m, sub=2, squash=(1, 1, 1)):
+    if m in HALO_SIZE:
+        HALOS.append([round(v, 3) for v in STACK[-1] @ Vector(c)] + [HALO_SIZE[m]])
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    return _put(bm, m, Matrix.Translation(c) @ Matrix.Diagonal((*squash, 1)))
+
+
+def lathe(outline, m, c=(0, 0, 0), seg=18):
+    """Spin an outline of (radius, height) points around the Z axis."""
+    bm = bmesh.new()
+    rings = []
+    for r, z in outline:
+        if r < 0.001:
+            rings.append([bm.verts.new((0, 0, z))])
+        else:
+            rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / seg), r * math.sin(2 * math.pi * k / seg), z)) for k in range(seg)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(seg):
+            quad = [a[k % len(a)], a[(k + 1) % len(a)], b[(k + 1) % len(b)], b[k % len(b)]]
+            quad = [v for i, v in enumerate(quad) if v not in quad[:i]]
+            if len(quad) > 2:
+                bm.faces.new(quad)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _put(bm, m, Matrix.Translation(c))
+
+
+def slab(points, depth, m, c=(0, 0, 0), b=0.0, flat=False):
+    """Extrude a drawn outline. Points are (x, z) seen from the front, or (x, y) seen from above when flat."""
+    bm = bmesh.new()
+    front = [bm.verts.new((x, y, 0) if flat else (x, 0, y)) for x, y in points]
+    face = bm.faces.new(front)
+    out = bmesh.ops.extrude_face_region(bm, geom=[face])
+    move = (0, 0, depth) if flat else (0, depth, 0)
+    bmesh.ops.translate(bm, vec=move, verts=[v for v in out["geom"] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if b:
+        rim = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.6]
+        bmesh.ops.bevel(bm, geom=rim, offset=b, segments=2, profile=0.5, affect="EDGES", clamp_overlap=True)
+    return _put(bm, m, Matrix.Translation(c))
+
+
+def rod(a, b, r, m, seg=10, ends=True):
+    a, b = Vector(a), Vector(b)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=(b - a).length)
+    turn = (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    ob = _put(bm, m, Matrix.Translation((a + b) / 2) @ turn)
+    if ends:
+        ball(a, r, m, 2)
+        ball(b, r, m, 2)
+    return ob
+
+
+def path(points, r, m, seg=8):
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        rod(a, b, r, m, seg, ends=False)
+        if i:
+            ball(a, r, m, 1)
+
+
+def tube(points, r, m, seg=16, steps=8):
+    """A smooth bent pipe through all points, closed with round ends."""
+    p = [Vector(q) for q in points]
+    p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
+    line = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for k in range(steps):
+            t = k / steps
+            line.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    line.append(p[-2])
+    bm = bmesh.new()
+    rings, side = [], None
+    for i, q in enumerate(line):
+        ahead = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        side = (side or ahead.orthogonal())
+        side = (side - ahead * side.dot(ahead)).normalized()
+        up = ahead.cross(side)
+        rings.append([bm.verts.new(q + r * (side * math.cos(2 * math.pi * k / seg) + up * math.sin(2 * math.pi * k / seg))) for k in range(seg)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(seg):
+            bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    _put(bm, m)
+    for end in (line[0], line[-1]):
+        ball(end, r, m, 3)
+
+
+def arch(w, h, steps=10):
+    """Outline of a door with a round top, standing on z = 0."""
+    r = w / 2
+    top = [(r * math.cos(math.pi * k / steps), h - r + r * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
+    return [(-r, 0), (r, 0)] + top
+
+
+def rounded(w, d, r, steps=6):
+    pts = []
+    for cx, cy, a in ((w / 2 - r, d / 2 - r, 0), (-w / 2 + r, d / 2 - r, 90), (-w / 2 + r, -d / 2 + r, 180), (w / 2 - r, -d / 2 + r, 270)):
+        pts += [(cx + r * math.cos(math.radians(a + 90 * k / steps)), cy + r * math.sin(math.radians(a + 90 * k / steps))) for k in range(steps + 1)]
+    return pts
+
+
+def lamp(c, colour, day, night, radius=0.12):
+    """A light that is only there while baking and rendering."""
+    li = bpy.data.lights.new("lamp", "POINT")
+    li.color = linear(colour)[:3]
+    li.shadow_soft_size = radius
+    ob = bpy.data.objects.new("lamp", li)
+    ob.location = STACK[-1] @ Vector(c)
+    ob["day"], ob["night"] = day, night
+    bpy.context.scene.collection.objects.link(ob)
+
+
+# ---------------------------------------------------------------- little things
+
+def logo(size=1.0):
+    """The Kozin mark: cream house, gold roof line, gold door on a tile."""
+    with at(size=size):
+        box((0, 0, 0.5), (1, 0.16, 1), "cream", 0.2 * 0.8, 4)
+        slab([(-0.22, 0.23), (0.22, 0.23), (0.22, 0.48), (0, 0.67), (-0.22, 0.48)], -0.05, "teal", (0, -0.075, 0), 0.01)
+        slab([(x * 1, z + 0.23) for x, z in arch(0.12, 0.17, 8)], -0.03, "gold", (0, -0.12, 0))
+        for a, b in (((-0.31, -0.13, 0.48), (0, -0.13, 0.74)), ((0, -0.13, 0.74), (0.31, -0.13, 0.48))):
+            rod(a, b, 0.036, "gold", 8)
+
+
+def person(top, skin="skin", hair="hair", scarf=None):
+    lathe([(0, 0), (0.17, 0.0), (0.19, 0.05), (0.17, 0.25), (0.11, 0.42), (0.05, 0.47), (0, 0.48)], top, seg=16)
+    for side in (-1, 1):
+        rod((0.13 * side, -0.02, 0.36), (0.19 * side, -0.07, 0.18), 0.042, top, 8)
+        ball((0.195 * side, -0.075, 0.15), 0.045, skin, 1)
+    ball((0, 0, 0.6), 0.155, skin, 3)
+    if scarf:
+        ball((0, 0.035, 0.615), 0.175, scarf, 3)
+        lathe([(0.12, 0.52), (0.19, 0.42), (0.2, 0.33), (0.15, 0.36), (0, 0.4)], scarf, seg=16)
+    else:
+        ball((0, 0.035, 0.645), 0.158, hair, 3)
+        ball((0, 0.12, 0.74), 0.07, hair, 2)
+    for side in (-1, 1):
+        ball((0.052 * side, -0.146, 0.605), 0.02, "ink", 1)
+
+
+def cat(fur="gold", dark="wood_dark"):
+    ball((0, 0, 0.13), 0.13, fur, 2, (0.95, 1.05, 1.1))
+    ball((0, -0.06, 0.31), 0.105, fur, 2)
+    for side in (-1, 1):
+        cyl((0.06 * side, -0.05, 0.42), 0.042, 0.08, fur, 0.004, 6)
+        ball((0.038 * side, -0.158, 0.325), 0.014, "ink", 1)
+        ball((0.055 * side, -0.12, 0.03), 0.04, fur, 1)
+    ball((0, -0.166, 0.295), 0.012, dark, 1)
+    path([(0, 0.12, 0.06), (0.12, 0.19, 0.08), (0.19, 0.17, 0.2), (0.17, 0.14, 0.31)], 0.03, fur, 6)
+    cyl((0, -0.045, 0.225), 0.082, 0.025, "teal_soft", seg=12)
+
+
+def pot(leaf="leaf", tall=0.42, base="coral"):
+    lathe([(0, 0), (0.09, 0), (0.13, 0.17), (0.11, 0.17), (0, 0.15)], base, seg=12)
+    for k in range(6):
+        a = k * 1.05
+        with at(0, 0, 0.14, math.degrees(a)):
+            ball((0.09, 0, tall * 0.5), 0.1, leaf, 2, (0.55, 0.3, tall * 2.2))
+    ball((0, 0, tall * 0.62), 0.09, "leaf_light", 2, (0.6, 0.6, tall * 2.6))
+
+
+def tree(tall=1.0, name=None):
+    cyl((0, 0, 0.45 * tall), 0.11, 0.9 * tall, "trunk", 0.08, 10)
+    crown = [((-0.33, 0, 1.12), 0.42, "leaf"), ((0.35, 0.06, 1.16), 0.4, "leaf"), ((0.02, -0.16, 1.2), 0.42, "leaf_light"), ((0, 0.05, 1.62), 0.46, "leaf_light")]
+
+    def top():
+        for (x, y, z), r, m in crown:
+            ball((x * tall, y * tall, z * tall), r * tall, m, 3)
+    if name:
+        with part(name):
+            top()
+    else:
+        top()
+
+
+def street_lamp():
+    cyl((0, 0, 0.06), 0.13, 0.12, "teal", seg=14, b=0.02)
+    rod((0, 0, 0.1), (0, 0, 1.95), 0.045, "teal", 10)
+    path([(0, 0, 1.95), (-0.04, 0, 2.08), (-0.16, 0, 2.15), (-0.34, 0, 2.15)], 0.04, "teal", 8)
+    lathe([(0.04, 0.2), (0.09, 0.18), (0.2, 0), (0.17, 0), (0, 0.1)], "gold", (-0.36, 0, 1.97), 14)
+    ball((-0.36, 0, 1.98), 0.095, "street", 2)
+    lamp((-0.36, -0.05, 1.82), "ffd793", 0, 42, 0.1)
+
+
+def scooter(body="gold"):
+    for x in (-0.44, 0.5):
+        cyl((x, 0, 0.19), 0.19, 0.12, "ink", seg=20, axis="y", b=0.03)
+        cyl((x, 0, 0.19), 0.08, 0.135, "cream", seg=14, axis="y")
+    slab([(-0.68, 0.3), (-0.62, 0.52), (-0.42, 0.62), (-0.12, 0.6), (-0.06, 0.3), (0.26, 0.24), (0.36, 0.3), (0.3, 0.16), (-0.2, 0.14), (-0.5, 0.26)], 0.3, body, (0, -0.15, 0), 0.05)
+    slab([(0.28, 0.2), (0.4, 0.22), (0.34, 0.85), (0.24, 0.85)], 0.34, body, (0, -0.17, 0), 0.05)
+    box((-0.35, 0, 0.66), (0.62, 0.27, 0.11), "wood_dark", 0.05, 3)
+    rod((0.42, 0, 0.3), (0.29, 0, 0.95), 0.035, "steel", 8)
+    rod((0.25, -0.24, 0.98), (0.25, 0.24, 0.98), 0.03, "ink", 8)
+    box((0.31, 0, 0.93), (0.16, 0.2, 0.17), body, 0.05, 3)
+    ball((0.4, 0, 0.93), 0.065, "street", 2)
+    box((-0.62, 0, 0.74), (0.24, 0.26, 0.2), "teal_mid", 0.04)
+
+
+def laundry(name=None, wide=1.5):
+    w = wide / 2
+    for x in (-w, w):
+        rod((x, 0, 0), (x, 0, 1.25), 0.035, "wood", 8)
+    path([(-w, 0, 1.18), (-w * 0.35, 0, 1.12), (w * 0.35, 0, 1.12), (w, 0, 1.18)], 0.012, "ink", 5)
+
+    def clothes():
+        with at(-w * 0.52, 0, 1.13):
+            slab([(-0.1, 0), (0.1, 0), (0.26, -0.13), (0.19, -0.23), (0.13, -0.19), (0.13, -0.52), (-0.13, -0.52), (-0.13, -0.19), (-0.19, -0.23), (-0.26, -0.13)], 0.05, "white", (0, -0.025, 0), 0.012)
+        with at(0.06, 0, 1.12):
+            box((0, 0, -0.24), (0.3, 0.04, 0.48), "teal_soft", 0.015)
+            box((0, 0, -0.38), (0.305, 0.045, 0.05), "cream", 0.01)
+        with at(w * 0.62, 0, 1.14):
+            slab([(-0.14, 0), (0.14, 0), (0.17, -0.55), (0.04, -0.55), (0, -0.2), (-0.04, -0.55), (-0.17, -0.55)], 0.05, "gold", (0, -0.025, 0), 0.012)
+    if name:
+        with at(0, 0, 1.13), part(name), at(0, 0, -1.13):
+            clothes()
+    else:
+        clothes()
+
+
+def signpost():
+    rod((0, 0, 0), (0, 0, 1.3), 0.05, "wood_dark", 10)
+    slab([(-0.5, 0.86), (0.42, 0.86), (0.66, 1.09), (0.42, 1.32), (-0.5, 1.32)], 0.1, "gold", (0, -0.12, 0), 0.03)
+    slab([(-0.22, 0.95), (0.12, 0.95), (0.12, 1.1), (-0.05, 1.24), (-0.22, 1.1)], -0.03, "teal", (0, -0.115, 0), 0.006)
+
+
+def mailbox():
+    rod((0, 0, 0), (0, 0, 0.62), 0.05, "wood_dark", 10)
+    slab([(x, z + 0.6) for x, z in arch(0.4, 0.42)], 0.62, "teal_mid", (0, -0.36, 0), 0.03)
+    slab([(x, z + 0.63) for x, z in arch(0.33, 0.36)], -0.03, "teal", (0, -0.355, 0), 0.01)
+    box((0, -0.39, 0.86), (0.16, 0.02, 0.03), "gold", 0.008)
+    rod((0.22, 0.05, 0.75), (0.22, 0.05, 1.15), 0.02, "gold", 6)
+    box((0.22, 0.14, 1.1), (0.03, 0.2, 0.13), "gold", 0.01)
+
+
+def water_tank():
+    """The blue "toren" that stands beside nearly every Indonesian house."""
+    for x in (-0.32, 0.32):
+        for y in (-0.32, 0.32):
+            rod((x, y, 0), (x * 0.9, y * 0.9, 2.5), 0.035, "steel", 6)
+    for z in (0.9, 1.75):
+        for a, b in (((-0.31, -0.31), (0.31, -0.31)), ((0.31, -0.31), (0.31, 0.31)), ((-0.31, 0.31), (-0.31, -0.31))):
+            rod((*a, z), (*b, z), 0.022, "steel", 6, ends=False)
+    box((0, 0, 2.52), (0.86, 0.86, 0.07), "wood", 0.015)
+    lathe([(0, 0), (0.4, 0), (0.42, 0.05), (0.42, 0.24), (0.39, 0.28), (0.42, 0.32), (0.42, 0.52), (0.39, 0.56), (0.42, 0.6), (0.41, 0.78), (0.26, 0.92), (0.15, 0.94), (0.15, 1.0), (0, 1.0)], "blue", (0, 0, 2.56), 22)

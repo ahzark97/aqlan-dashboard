@@ -1,6 +1,6 @@
-// The small things standing along Kozin's streets: beside the road on the
-// landing page and between the houses of the moving street. Each is drawn on
-// the ground at 0,0, about 60 to 95 tall, in the street's own colours.
+// The small things standing between the houses of the moving street. Each is
+// drawn on the ground at 0,0, about 60 to 95 tall, in the street's own colours.
+// (The road on the landing page has 3D pictures of the same things.)
 export type ThingKind = "tree" | "lamp" | "scooter" | "laundry" | "sign" | "mailbox" | "house";
 
 const DRAWN: Record<ThingKind, React.ReactNode> = {
@@ -68,9 +68,9 @@ const DRAWN: Record<ThingKind, React.ReactNode> = {
   ),
 };
 
-export function Thing({ kind, x, y, size, faded }: { kind: ThingKind; x: number; y: number; size: number; faded?: boolean }) {
+export function Thing({ kind, x, y, size }: { kind: ThingKind; x: number; y: number; size: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${size})`} opacity={faded ? 0.7 : undefined}>
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
       {DRAWN[kind]}
     </g>
   );

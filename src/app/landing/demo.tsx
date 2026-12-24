@@ -6,6 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
+import { Kos3D } from "./kos-3d";
 import type { RoomStatus } from "@/lib/rooms";
 
 // Everything here is made-up sample data: no real kos, no real tenants.
@@ -46,17 +47,8 @@ function Blur({ children }: { children: ReactNode }) {
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
-// Little stars around the roof: left %, top px, size px, delay s.
-const SPARKLES = [[4, 6, 14, 0], [20, -14, 10, 1.4], [38, -4, 8, 2.6], [70, -16, 12, 0.8], [86, -2, 9, 2], [97, 14, 14, 3.1]];
-
 export function DemoHouse() {
   const t = useT();
-  const house = useRef<HTMLDivElement>(null);
-  // A quick wobble when a room is tapped, on top of the slow one in the CSS.
-  const wobble = () => {
-    if (document.documentElement.hasAttribute("data-still") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    house.current?.animate([0, -1.4, 1.2, -0.8, 0.4, 0].map((r) => ({ transform: `rotate(${r}deg)` })), { duration: 450, easing: "ease-in-out" });
-  };
   const [pick, setPick] = useState("2-1");
   const [sent, setSent] = useState(false);
   const room = ROOMS.find((r) => r.code === pick)!;
@@ -200,69 +192,18 @@ export function DemoHouse() {
   );
 
   return (
-    <div className="w-full max-w-md">
-      <div ref={house} className="moves house-shake relative">
-      {SPARKLES.map(([left, top, size, delay]) => (
-        <svg key={left} aria-hidden="true" viewBox="0 0 24 24" className={"moves sparkle pointer-events-none absolute fill-brass-light " + (left % 4 ? "hidden sm:block" : "")} style={{ left: `${left}%`, top, width: size, height: size, animationDelay: `-${delay}s` }}>
-          <path d="M12 0c1 7 4 11 12 12-8 1-11 5-12 12C11 17 8 13 0 12 8 11 11 7 12 0Z" />
-        </svg>
-      ))}
-      <div className="relative h-16">
-        <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-          <polygon points="0,40 100,1 200,40" className="fill-map-roof" />
-          <polyline points="0.5,39.5 100,1 199.5,39.5" fill="none" className="stroke-map-ridge" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 -translate-x-1/2">
-          <span className="moves twinkle absolute -inset-1.5 rounded-2xl bg-gold-400/50 blur-md" />
-          <LogoMark className="relative h-9 w-9" inverted />
-        </span>
-      </div>
-      <div className="mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade px-3 pb-3 pt-3">
-        {[3, 2, 1].map((floor, i) => (
-          <div key={floor}>
-            {i > 0 && <span aria-hidden="true" className="my-2.5 block h-1 rounded-full bg-map-slab" />}
-            <ul className="grid grid-cols-4 gap-2" aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}>
-              {ROOMS.filter((r) => r.floor === floor).map((r) => (
-                <li key={r.code}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPick(r.code);
-                      setSent(false);
-                      wobble();
-                    }}
-                    aria-pressed={pick === r.code}
-                    className={
-                      "relative isolate flex h-14 w-full flex-col items-center justify-center rounded-lg font-display text-sm font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 " +
-                      TILE_STYLE[r.status] +
-                      (pick === r.code ? " ring-[3px] ring-gold-400 ring-offset-2 ring-offset-map-facade" : "")
-                    }
-                  >
-                    {r.status === "terisi" && (
-                      <span aria-hidden="true" className="moves twinkle absolute inset-0 -z-10 rounded-lg bg-gold-300/20" style={{ animationDelay: `-${(r.floor * 1.9 + Number(r.code.slice(-1)) * 1.3) % 5}s` }} />
-                    )}
-                    {r.code}
-                    {r.late && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
-                    <span className="sr-only">, {label[r.status]}</span>
-                  </button>
-                </li>
-              ))}
-              {floor === 1 && (
-                <li aria-hidden="true" className="flex items-end justify-center">
-                  <span className="block h-14 w-[52%] rounded-t-full border-[3px] border-map-door-frame bg-map-door" />
-                </li>
-              )}
-            </ul>
-          </div>
-        ))}
-      </div>
-      </div>
-      <div aria-hidden="true">
-        <div className="h-2 bg-map-pavement" />
-        <div className="h-3 rounded-b-xl bg-map-grass" />
-      </div>
+    <div className="w-full max-w-md lg:max-w-lg">
+      <Kos3D
+        rooms={ROOMS.map((r) => ({ code: r.code, status: r.status, late: !!r.late, label: label[r.status] }))}
+        pick={pick}
+        sent={sent}
+        onPick={(code) => {
+          setPick(code);
+          setSent(false);
+        }}
+      />
 
-      <div className="mt-4 grid">
+      <div className="grid">
         {ROOMS.map((r) => (
           <div key={r.code} aria-hidden="true" className="invisible [grid-area:1/1]">
             {card(r, true)}
@@ -272,7 +213,6 @@ export function DemoHouse() {
           {card(room, sent)}
         </div>
       </div>
-      <p className="mt-2 text-center text-xs text-air-soft/85">{t("Coba ketuk kamar lain. Data contoh.", "Tap another room. Sample data.")}</p>
     </div>
   );
 }

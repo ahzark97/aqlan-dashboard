@@ -31,7 +31,7 @@ export function FeatureTiles({ items }: { items: Feature[] }) {
                 onClick={() => setOpen(on ? open.filter((x) => x !== i) : [...open, i])}
                 className="flex w-full items-center gap-4 rounded-2xl p-4 text-left"
               >
-                <span aria-hidden="true" className={"inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl " + tone}>{icon}</span>
+                <span aria-hidden="true" className={"h-16 w-16 shrink-0 rounded-xl " + tone}>{icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display font-bold text-stone-900">{title}</span>
                   <span className="block text-sm text-stone-600">{line}</span>
