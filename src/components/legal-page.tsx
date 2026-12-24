@@ -3,9 +3,9 @@ import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 import { Logo } from "@/components/logo";
 import { ScrollToHash } from "@/components/scroll-to-hash";
-import { ThemeSwitch } from "@/components/theme-switch";
+import { SiteFooter } from "@/components/site-footer";
 import type { Lang, T } from "@/lib/i18n-shared";
-import { SITE, waLink } from "@/lib/site";
+import { SITE } from "@/lib/site";
 
 // One heading with paragraphs (strings) and bullet lists (string arrays).
 // id: for links straight to it.
@@ -62,58 +62,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
           ))}
         </article>
       </main>
-      <footer className="bg-chrome px-4 py-6 text-sm text-chrome-ink/80 sm:px-6">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4">
-          <BusinessContact t={t} />
-          <LegalLinks t={t} />
-          <ThemeSwitch />
-        </div>
-      </footer>
+      <SiteFooter t={t} />
     </LangProvider>
-  );
-}
-
-export function LegalLinks({ t }: { t: T }) {
-  const link = "inline-flex min-h-11 items-center font-semibold hover:underline";
-  return (
-    <nav aria-label={t("Halaman hukum", "Legal pages")} className="flex flex-wrap gap-x-5">
-      <Link href="/privasi" className={link}>
-        {t("Kebijakan privasi", "Privacy policy")}
-      </Link>
-      <Link href="/ketentuan" className={link}>
-        {t("Ketentuan layanan", "Terms of service")}
-      </Link>
-      <Link href="/pengembalian-dana" className={link}>
-        {t("Pengembalian dana", "Refund policy")}
-      </Link>
-      <Link href="/ketentuan#pengaduan" className={link}>
-        {t("Pengaduan", "Complaints")}
-      </Link>
-    </nav>
-  );
-}
-
-// Who runs Kozin and how to reach them, at the bottom of every public page.
-export function BusinessContact({ t }: { t: T }) {
-  const link = "inline-flex min-h-11 items-center font-semibold hover:underline";
-  return (
-    <address className="w-full not-italic">
-      <p>
-        {t("Kozin, aplikasi manajemen kos. Dikelola oleh ", "Kozin, a kos management app. Run by ")}
-        {SITE.legal.name || SITE.founder}.
-      </p>
-      {SITE.legal.address && <p className="mt-1">{SITE.legal.address}</p>}
-      {(SITE.legal.nib || SITE.legal.pse) && (
-        <p className="mt-1">{[SITE.legal.nib && `NIB ${SITE.legal.nib}`, SITE.legal.pse && `PSE ${SITE.legal.pse}`].filter(Boolean).join(", ")}</p>
-      )}
-      <p className="flex flex-wrap gap-x-5">
-        <a href={`mailto:${SITE.email}`} className={link}>
-          {SITE.email}
-        </a>
-        <a href={waLink(t("Halo, saya mau tanya soal Kozin.", "Hi, I have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className={link}>
-          WhatsApp {SITE.whatsappText}
-        </a>
-      </p>
-    </address>
   );
 }

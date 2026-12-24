@@ -202,7 +202,7 @@ export function DemoHouse() {
     <div className="w-full max-w-md">
       <div ref={house} className="moves house-shake relative">
       {SPARKLES.map(([left, top, size, delay]) => (
-        <svg key={left} aria-hidden="true" viewBox="0 0 24 24" className="moves sparkle pointer-events-none absolute fill-brass-light" style={{ left: `${left}%`, top, width: size, height: size, animationDelay: `-${delay}s` }}>
+        <svg key={left} aria-hidden="true" viewBox="0 0 24 24" className={"moves sparkle pointer-events-none absolute fill-brass-light " + (left % 4 ? "hidden sm:block" : "")} style={{ left: `${left}%`, top, width: size, height: size, animationDelay: `-${delay}s` }}>
           <path d="M12 0c1 7 4 11 12 12-8 1-11 5-12 12C11 17 8 13 0 12 8 11 11 7 12 0Z" />
         </svg>
       ))}

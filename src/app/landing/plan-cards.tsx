@@ -30,7 +30,7 @@ export function PlanCards({ open }: { open: boolean }) {
               "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
               (on
                 ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500"
-                : "bg-stone-50 ring-1 ring-stone-200 hover:ring-stone-400")
+                : "bg-white ring-1 ring-stone-200 hover:ring-stone-400")
             }
           >
             {p.badgeId && !p.soon && (
@@ -98,7 +98,7 @@ export function PlanCards({ open }: { open: boolean }) {
                 {t("Tanpa batas waktu. Tanpa kartu kredit.", "No time limit. No credit card.")}
               </p>
             )}
-            <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-white text-stone-800 ring-1 ring-stone-200")}>
+            <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-stone-50 text-stone-800 ring-1 ring-stone-200")}>
               {lang === "en" ? p.limitsEn : p.limitsId}
             </p>
             <ul className={"mt-6 space-y-3 border-t pt-5 text-sm " + (on ? "border-white/10" : "border-stone-200")}>
@@ -123,9 +123,8 @@ export function PlanCards({ open }: { open: boolean }) {
                 </li>
               ))}
             </ul>
-            <div className="flex-1" />
             {p.hookId && (
-              <p className={"mt-6 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
+              <p className={"mt-5 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
                 {lang === "en" ? p.hookEn : p.hookId}
               </p>
             )}
@@ -139,10 +138,11 @@ export function PlanCards({ open }: { open: boolean }) {
                 {t(". Belum termasuk di harga ini.", ". Not part of this price yet.")}
               </p>
             )}
+            <div className="flex-1" />
             <a
               href={open && !p.soon ? "/daftar" : "#kontak"}
               className={
-                "mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
+                "mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl font-semibold " +
                 (on
                   ? "bg-gold-500 text-on-gold hover:bg-gold-400"
                   : "bg-white text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400")

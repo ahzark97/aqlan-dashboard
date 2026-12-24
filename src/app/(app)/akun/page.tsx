@@ -39,6 +39,7 @@ export default async function AccountPage() {
   return (
     <div className="max-w-xl space-y-6">
       <PageHeader title={t("Akun saya", "My account")} />
+      <div aria-hidden="true" className="kos-road pointer-events-none fixed inset-0 -z-10 md:left-72" />
       <div className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-xl font-bold text-on-gold">
           {profile.fullName.trim().charAt(0).toUpperCase()}

@@ -58,10 +58,19 @@
   --color-brand-hover: #0b3e42;
   --color-chrome: #0b3e42;
   --color-chrome-deep: #083236;
+  /* Landing page: the first screen (see-through in the dark theme, so it runs
+     into the page) and the colour the page slowly turns into further down. */
+  --color-night: #0b3e42;
+  --color-dusk: #dbeae7;
+  --road: url(/landing/road-light.svg);
+  --road-phone: url(/landing/road-phone-light.svg);
+  /* The founder's half of the contact card. */
+  --color-brand-panel: #0b3e42;
   /* Moving street on the landing page. */
-  --color-street-far: #11525a;
-  --color-street-near: #1c6970;
+  --color-street-far: #a5cbc7;
+  --color-street-near: #175c5f;
   --color-street-light: #f0cd85;
+  --color-street-off: #0b3e42;
   --color-danger: #a83228;
   --color-danger-hover: #8f2a21;
   --color-tile: #efeeea;
@@ -175,8 +184,14 @@
     --color-brand-hover: #268a82;
     --color-chrome: #09110f;
     --color-chrome-deep: #060c0b;
-    --color-street-far: #10211f;
-    --color-street-near: #1a3533;
+    --color-night: transparent;
+    --color-dusk: #10211f;
+    --road: url(/landing/road-dark.svg);
+    --road-phone: url(/landing/road-phone-dark.svg);
+    --color-brand-panel: #10302e;
+    --color-street-far: #162c2a;
+    --color-street-near: #1d3b39;
+    --color-street-off: #0b1614;
     --color-street-light: #d9b673;
     --color-danger: #b23b30;
     --color-danger-hover: #c24a3e;
@@ -278,8 +293,14 @@
       --color-brand-hover: #268a82;
       --color-chrome: #09110f;
       --color-chrome-deep: #060c0b;
-    --color-street-far: #10211f;
-    --color-street-near: #1a3533;
+    --color-night: transparent;
+    --color-dusk: #10211f;
+    --road: url(/landing/road-dark.svg);
+    --road-phone: url(/landing/road-phone-dark.svg);
+    --color-brand-panel: #10302e;
+    --color-street-far: #162c2a;
+    --color-street-near: #1d3b39;
+    --color-street-off: #0b1614;
     --color-street-light: #d9b673;
       --color-danger: #b23b30;
       --color-danger-hover: #c24a3e;
@@ -365,7 +386,7 @@
   }
   /* On the dark teal chrome (hero, highlighted price card) headings take the
      surface's own light text colour, in light mode as well as dark. */
-  .bg-chrome :is(h1, h2, h3) {
+  :is(.bg-chrome, .bg-night) :is(h1, h2, h3) {
     color: inherit;
   }
   :focus-visible {
@@ -475,6 +496,19 @@
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
 .sparkle { animation: sparkle 4s ease-in-out infinite; }
 .house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(5px); }
+}
+.bob { animation: bob 6s ease-in-out infinite; }
+/* A quiet kampung road behind the page: the landing page (every section) and
+   Akun. Drawn in Figma ("Kozin – landing illustrations"); each tile starts and
+   ends mid-page, so it repeats without a seam. The house, tree and lamp stay
+   in the margins, clear of the text; phones get the road alone. */
+.kos-road { background: var(--road-phone) center top / 100% auto repeat-y; }
+@media (min-width: 64rem) {
+  .kos-road { background: var(--road) center top / max(1440px, 100%) auto repeat-y; }
+}
 .street { animation: street 90s linear infinite; }
 .street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
 [data-still] .moves,

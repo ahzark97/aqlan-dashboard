@@ -2,9 +2,10 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
-import { Logo } from "@/components/logo";
+import { Mail } from "lucide-react";
 import { ContactForm } from "./contact-form";
-import { SectionHead } from "./section-head";
+import { SECTION, SectionHead } from "./section-head";
+import { Glow } from "./decor";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {
@@ -129,7 +130,7 @@ export function Faq({ t }: { t: T }) {
   );
   const rest = qa.filter((_, i) => !first.includes(i));
   return (
-    <section id="faq" className="scroll-mt-20 px-4 py-20 sm:px-6">
+    <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-3xl">
         <SectionHead title={t("Pertanyaan yang sering ditanyakan", "Frequently asked questions")} />
         <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
@@ -148,46 +149,55 @@ export function Faq({ t }: { t: T }) {
 export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
-    t(
-      `${SITE.founder} adalah pendiri Kozin. Kozin lahir dari pengalaman mengelola kos sendiri, dan sekarang dibuka untuk pemilik kos lain.`,
-      `${SITE.founder} is the founder of Kozin. Kozin grew out of running a kos, and is now open to other kos owners.`,
-    );
+    t("Kozin lahir dari pengalaman mengelola kos sendiri. Sekarang dibuka untuk pemilik kos lain.", "Kozin grew out of running a kos. It's now open to other kos owners.");
+  const row = "flex min-h-16 items-center gap-4 rounded-xl bg-cream/10 px-4 py-3 ring-1 ring-cream/15 hover:bg-cream/15";
   return (
-    <section id="tentang" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
-        <div className="flex flex-col items-center text-center">
-          <Image
-            src="/about/ahza-3.jpg"
-            alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
-            width={480}
-            height={480}
-            className="h-40 w-40 rounded-3xl object-cover object-center shadow-lg ring-4 ring-gold-400/60 sm:h-48 sm:w-48"
-          />
-          <h2 className="mt-6 text-3xl sm:text-4xl">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
-          <p className="mt-3 max-w-lg leading-relaxed text-stone-600">{about}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a
-              href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#1f7a4d] px-6 font-semibold text-snow hover:bg-[#19653f]"
-            >
-              <WaGlyph /> WhatsApp
-            </a>
-            <a href={`mailto:${SITE.email}`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400">
-              {SITE.email}
-            </a>
+    <section id="tentang" className={SECTION}>
+      <div className="mx-auto max-w-6xl">
+        <SectionHead title={t("Bicara langsung dengan pembuatnya.", "Talk to the person who makes it.")} />
+        <div className="relative isolate">
+        <Glow warm />
+        <div className="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 lg:grid-cols-[1fr_1.15fr]">
+          <div className="flex flex-col justify-center bg-brand-panel p-6 text-cream">
+            <div className="flex items-center gap-4">
+              <Image
+                src="/about/ahza-3.jpg"
+                alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
+                width={240}
+                height={240}
+                className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-gold-400"
+              />
+              <div>
+                <p className="font-display text-lg font-bold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</p>
+                <p className="text-sm text-chrome-ink/80">{t("Pendiri Kozin", "Founder of Kozin")}</p>
+              </div>
+            </div>
+            <p className="mt-5 leading-relaxed text-chrome-ink/90">{about}</p>
+            <div className="mt-6 space-y-3">
+              <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={row}>
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f7a4d] text-snow"><WaGlyph /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">WhatsApp</span>
+                  <span className="block text-sm text-chrome-ink/80">{SITE.whatsappText}</span>
+                </span>
+              </a>
+              <a href={`mailto:${SITE.email}`} className={row}>
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-on-gold"><Mail className="h-5 w-5" /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">Email</span>
+                  <span className="block text-sm text-chrome-ink/80">{SITE.email}</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <div id="kontak" className="scroll-mt-20 p-6">
+            <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
+            <p className="mb-5 mt-1 text-sm text-stone-600">
+              {open ? t("Saya balas lewat email.", "I'll reply by email.") : t("Saya kabari begitu pendaftaran dibuka.", "I'll tell you as soon as sign-up opens.")}
+            </p>
+            <ContactForm open={open} />
           </div>
         </div>
-        <div id="kontak" className="scroll-mt-24 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
-          <div className="mb-5"><Logo /></div>
-          <h3 className="text-lg">{open ? t("Masih ragu? Tanya dulu", "Not sure yet? Ask first") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
-          <p className="mb-4 mt-1 text-sm text-stone-600">
-            {open
-              ? t("Tulis pertanyaan Anda, saya balas lewat email.", "Write your question and I'll reply by email.")
-              : t("Pendaftaran segera dibuka. Tinggalkan email, saya kabari begitu Kozin bisa dipakai.", "Sign-up opens soon. Leave your email and I'll tell you as soon as Kozin is ready.")}
-          </p>
-          <ContactForm open={open} />
         </div>
       </div>
     </section>

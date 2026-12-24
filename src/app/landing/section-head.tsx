@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 
+// Spacing on the landing page: SECTION between sections, 10 from a heading to
+// its content and between blocks, 5 between cards, 6 inside a card.
+export const SECTION = "scroll-mt-16 px-4 py-10 sm:px-6 sm:py-14";
+
 // Every section on the landing page starts the same way: same size, weight,
 // width and distance to what follows.
 export function SectionHead({ title, children, mark }: { title: string; children?: ReactNode; mark?: ReactNode }) {

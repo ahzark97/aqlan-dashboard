@@ -2,17 +2,17 @@ import Link from "next/link";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site-url";
 import { Suspense } from "react";
-import { BusinessContact, LegalLinks } from "@/components/legal-page";
+import { MovingStreet } from "@/components/moving-street";
+import { SiteFooter } from "@/components/site-footer";
 import { Logo } from "@/components/logo";
 import { LangProvider } from "@/components/lang-provider";
-import { LangSwitch } from "@/components/lang-switch";
-import { ThemeSwitch } from "@/components/theme-switch";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
 
 import { DemoHouse, DemoScreens } from "./demo";
-import { SectionHead } from "./section-head";
+import { SECTION, SectionHead } from "./section-head";
+import { FloatingNotes, Glow, RoofDivider } from "./decor";
 import { NightSky } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
@@ -80,9 +80,9 @@ async function Landing() {
       </header>
 
       <main className="flex-1">
-        <section className="relative overflow-clip bg-chrome px-4 pb-20 pt-12 text-cream sm:px-6 lg:py-20">
+        <section className="relative overflow-clip bg-night px-4 pb-16 pt-10 text-cream sm:px-6 lg:py-14">
           <NightSky />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-semibold text-brass-light ring-1 ring-cream/15">
                 <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
@@ -117,36 +117,39 @@ async function Landing() {
           </div>
         </section>
 
-        <section id="lihat" className="scroll-mt-20 px-4 py-20 sm:px-6">
+        {/* One surface for everything in between, slowly turning to dusk. */}
+        <div className="relative isolate bg-linear-to-b from-stone-50 to-dusk">
+        <div aria-hidden="true" className="kos-road absolute inset-0 -z-10 [mask-image:linear-gradient(transparent,black_16rem)]" />
+        <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
             <SectionHead title={t("Semua yang biasanya ada di buku catatan.", "Everything that used to live in a notebook.")}>
               {t("Ketuk tiap tampilan untuk melihat isinya.", "Tap each view to see what's inside.")}
             </SectionHead>
-            <DemoScreens />
+            <div className="relative isolate">
+              <Glow />
+              <DemoScreens />
+              <FloatingNotes t={t} />
+            </div>
           </div>
         </section>
 
+        <RoofDivider lit={0} />
         <Features t={t} />
+        <RoofDivider lit={1} />
         <Steps t={t} open={open} />
+        <RoofDivider lit={2} />
         <Pricing t={t} lang={lang} open={open} />
+        <RoofDivider lit={3} />
         <Faq t={t} />
+        <RoofDivider lit={4} />
         <About t={t} lang={lang} open={open} />
+        <div className="relative h-28 overflow-hidden sm:h-52">
+          <MovingStreet />
+        </div>
+        </div>
       </main>
 
-      <footer className="bg-chrome px-4 py-8 text-sm text-chrome-ink/80 sm:px-6">
-        <div className="mx-auto mb-6 max-w-6xl">
-          <Logo tone="light" />
-        </div>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <BusinessContact t={t} />
-          <p>© 2026 Kozin</p>
-          <LegalLinks t={t} />
-          <div className="flex gap-2">
-            <ThemeSwitch />
-            <LangSwitch />
-          </div>
-        </div>
-      </footer>
+      <SiteFooter t={t} home="" />
     </LangProvider>
   );
 }

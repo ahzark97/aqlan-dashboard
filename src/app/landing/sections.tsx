@@ -4,8 +4,9 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { LogoMark } from "@/components/logo";
-import { MovingStreet } from "@/components/moving-street";
-import { SectionHead } from "./section-head";
+import { FeatureTiles } from "./feature-tiles";
+import { SECTION, SectionHead } from "./section-head";
+import { Glow } from "./decor";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
 import { BadgePercent, CalendarDays, PiggyBank, ShieldCheck } from "lucide-react";
 
@@ -31,85 +32,36 @@ const TONES = [
 ];
 
 export function Features({ t }: { t: T }) {
-  // The app's main jobs, each as a plain promise plus three things it does.
+  // The app's main jobs: a title, one line, and tags of two or three words.
   const items: [string, string, string, string[]][] = [
-    ["map", t("Kamar dan penghuni", "Rooms and tenants"), t("Lihat kamar kosong, terisi, atau dipesan dalam satu peta.", "See empty, occupied and booked rooms on one map."), [
-      t("Peta kamar per lantai", "Room map by floor"),
-      t("Data dan dokumen tiap penghuni", "Each tenant's details and papers"),
-      t("Masuk, pindah kamar, dan keluar", "Move in, change rooms, move out"),
-      t("Pasutri wajib lengkap dokumen sebelum masuk", "Couples can't move in without their papers"),
-    ]],
-    ["wa", t("Tagihan dan pengingat WhatsApp", "Bills and WhatsApp reminders"), t("Tagihan sewa dibuat otomatis tiap bulan.", "Rent bills are made for you every month.")
-    , [
-      t("Jatuh tempo sesuai tanggal masuk", "Due on each tenant's move-in day"),
-      t("Pengingat WA sekali ketuk", "One-tap WhatsApp reminder"),
-      t("Denda telat bila Anda mau", "Late fees, if you want them"),
-      t("Air, parkir, wifi ikut tagihan sewa", "Water, parking, wifi added to the rent bill"),
-      t("Kata-kata pesan WhatsApp bisa Anda ubah", "WhatsApp wording you can change"),
-    ]],
-    ["booking", t("Harga yang fleksibel", "Flexible prices"), t("Satu kos, harga bisa berbeda sesuai kamar dan penghuni.", "One kos, prices that differ by room and tenant."), [
-      t("Harga putri, putra, dan pasutri", "Prices for women, men and couples"),
-      t("Harga khusus kamar besar atau KM dalam", "Special price for big or en-suite rooms"),
-      t("Kode kamar sendiri, misalnya VIP-A", "Your own room codes, like VIP-A"),
-      t("Promo dan diskon bayar di muka", "Promos and pay-ahead discounts"),
-    ]],
-    ["chart", t("Bill dan laporan keuangan", "Costs and money reports"), t("Tahu pemasukan, pengeluaran, dan laba tiap bulan.", "Know your income, costs and profit every month."), [
-      t("Listrik, air, internet, gaji penjaga", "Power, water, internet, caretaker pay"),
-      t("Pemasukan per kamar", "Income per room"),
-      t("Unduh laporan ke Excel (CSV)", "Download the report for Excel (CSV)"),
-      t("Bill bulanan, 3 bulanan, atau tahunan", "Costs billed monthly, every 3 months or yearly"),
-    ]],
-    ["fix", t("Fasilitas dan layanan", "Facilities and services"), t("Isi tiap kamar tercatat, kerusakan diurus sampai beres.", "Every room's items recorded, repairs followed until fixed."), [
-      t("Barang per kamar, dengan foto", "Items per room, with photos"),
-      t("Catatan perbaikan dan biayanya", "Repair log with costs"),
-      t("Galon, laundry, tamu menginap ditagih", "Water refills, laundry, guests billed"),
-      t("Tambah barang sendiri, tandai yang hilang", "Add your own items, mark what's missing"),
-    ]],
-    ["lock", t("Aman, dan staf bisa bantu", "Safe, and staff can help"), t("Dokumen penghuni terkunci, uang hanya dilihat pemilik.", "Tenant papers locked away, money seen by owners only."), [
-      t("KTP di penyimpanan privat", "ID cards in private storage"),
-      t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out"),
-      t("Akun staf tanpa angka keuangan", "Staff accounts without the money"),
-      t("Pilih 6 jalan pintas di Dashboard", "Pick your 6 Dashboard shortcuts"),
-    ]],
+    ["map", t("Kamar & penghuni", "Rooms & tenants"), t("Semua kamar dalam satu peta.", "Every room on one map."),
+      [t("Peta per lantai", "Map by floor"), t("Data & dokumen", "Details & papers"), t("Pindah kamar", "Room changes"), t("Dokumen pasutri", "Couples' papers")]],
+    ["wa", t("Tagihan WhatsApp", "WhatsApp bills"), t("Dibuat otomatis tiap bulan.", "Made for you every month."),
+      [t("Pengingat sekali ketuk", "One-tap reminders"), t("Denda telat", "Late fees"), t("Air, parkir, wifi", "Water, parking, wifi"), t("Pesan bisa diubah", "Your own wording")]],
+    ["booking", t("Harga fleksibel", "Flexible prices"), t("Beda kamar, beda harga.", "Different room, different price."),
+      [t("Putri, putra, pasutri", "Women, men, couples"), t("Kamar khusus", "Special rooms"), t("Promo", "Promos"), t("Diskon bayar di muka", "Pay-ahead discounts")]],
+    ["chart", t("Biaya & laporan", "Costs & reports"), t("Tahu untung tiap bulan.", "Know your profit every month."),
+      [t("Listrik, air, gaji", "Power, water, pay"), t("Pemasukan per kamar", "Income per room"), t("Unduh ke Excel", "Excel download")]],
+    ["fix", t("Fasilitas", "Facilities"), t("Barang dan perbaikan tercatat.", "Items and repairs on record."),
+      [t("Barang + foto", "Items + photos"), t("Biaya perbaikan", "Repair costs"), t("Galon & laundry", "Water & laundry"), t("Tamu menginap", "Overnight guests")]],
+    ["lock", t("Aman untuk staf", "Safe for staff"), t("Uang hanya dilihat pemilik.", "Only the owner sees the money."),
+      [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("KTP terhapus otomatis", "ID photos auto-deleted")]],
   ];
-
-
   return (
-    <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
+    <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Mengikuti cara Anda mengelola kos.", "Fits the way you run your kos.")} />
         <Highlights t={t} />
-        <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(([icon, title, body], i) => (
-            <li key={title} className="flex gap-4">
-              <span className={"inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl " + TONES[i]}>
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {ICONS[icon]}
-                </svg>
-              </span>
-              <div>
-                <h3 className="text-lg">{title}</h3>
-                <p className="mt-1 text-stone-600">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <details className="group mt-10 rounded-2xl bg-stone-50 ring-1 ring-stone-200">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-3 px-6 font-semibold">
-            {t("Lihat semua fitur", "See every feature")}
-            <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-45">+</span>
-          </summary>
-          <div className="grid gap-x-10 gap-y-8 px-6 pb-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map(([, title, , points]) => (
-              <div key={title}>
-                <p className="font-semibold">{title}</p>
-                <ul className="mt-2 space-y-1.5 text-sm text-stone-600">
-                  {points.map((point) => <li key={point}>{point}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </details>
+        <FeatureTiles
+          items={items.map(([icon, title, line, tags], i) => ({
+            title, line, tags, tone: TONES[i],
+            icon: (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                {ICONS[icon]}
+              </svg>
+            ),
+          }))}
+        />
       </div>
     </section>
   );
@@ -130,28 +82,28 @@ function Highlights({ t }: { t: T }) {
   ];
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <div className="rounded-2xl bg-chrome p-6 text-cream ring-1 ring-black/10">
+      <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
         <h3 className="text-lg">{t("Tiap penghuni punya tanggalnya sendiri.", "Every tenant keeps their own date.")}</h3>
-        <p className="mt-2 text-chrome-ink/85">
+        <p className="mt-2 text-stone-600">
           {t(
             "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser.",
             "Moved in on the 17th? Billed every 17th. Dates can be moved.",
           )}
         </p>
-        <ul className="mt-5 space-y-2">
+        <ul className="mt-auto space-y-2 pt-5">
           {dues.map(([name, room, day]) => (
-            <li key={room} className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
-              <span className="inline-flex h-11 w-11 flex-col items-center justify-center rounded-lg bg-cream text-chrome">
+            <li key={room} className="flex min-h-15 items-center gap-3 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200">
+              <span className="inline-flex h-11 w-11 flex-col items-center justify-center rounded-lg bg-brand text-cream">
                 <span className="text-[11px] font-bold uppercase leading-none">{t("tgl", "day")}</span>
                 <span className="font-display text-lg font-bold leading-none">{day}</span>
               </span>
-              <span className="flex-1 text-sm">{name} <span className="text-chrome-ink/70">· {t("kamar", "room")} {room}</span></span>
-              <span className="text-xs text-chrome-ink/70">{t("tiap bulan", "monthly")}</span>
+              <span className="flex-1 text-sm">{name} <span className="text-stone-600">· {t("kamar", "room")} {room}</span></span>
+              <span className="text-xs text-stone-600">{t("tiap bulan", "monthly")}</span>
             </li>
           ))}
         </ul>
       </div>
-      <div className="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
+      <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-stone-200">
         <h3 className="text-lg">{t("Uang jaminan jelas dari masuk sampai keluar.", "Deposits clear from move-in to move-out.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
@@ -159,9 +111,9 @@ function Highlights({ t }: { t: T }) {
             "Kept apart from income, so you know what you owe back.",
           )}
         </p>
-        <ol className="mt-5 space-y-2">
+        <ol className="mt-auto space-y-2 pt-5">
           {deposit.map(([step, what, tone]) => (
-            <li key={step} className="flex items-center gap-3 rounded-xl bg-white px-3 py-2 ring-1 ring-stone-200">
+            <li key={step} className="flex min-h-15 items-center gap-3 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200">
               <span className={"inline-flex min-w-20 justify-center rounded-lg px-2 py-1.5 text-xs font-bold " + tone}>{step}</span>
               <span className="text-sm text-stone-800">{what}</span>
             </li>
@@ -201,21 +153,21 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
     ],
   ];
   return (
-    <section className="relative overflow-hidden bg-chrome px-4 pb-64 pt-20 text-cream sm:px-6">
-      <MovingStreet />
+    <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead mark={<LogoMark className="h-16 w-16" inverted />} title={t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}>
+        <SectionHead mark={<LogoMark className="h-14 w-14" />} title={t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}>
           {t("Anda atur sendiri, dan semua bisa diubah lagi nanti.", "You do it yourself, and everything can be changed later.")}
         </SectionHead>
-        <ol className="grid gap-5 md:grid-cols-3">
+        {/* the numbers sit on the cards' top edge, joined by a dotted path */}
+        <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[16%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 md:grid-cols-3 md:before:block">
           {steps.map(([title, body], i) => (
-            <li key={title} className="relative flex flex-col rounded-2xl bg-white p-6 shadow-xl shadow-black/20 ring-1 ring-stone-200">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-bold text-on-gold">{i + 1}</span>
-              <h3 className="mt-4 text-lg !text-stone-900">{title}</h3>
+            <li key={title} className="relative flex flex-col rounded-2xl bg-white p-6 pt-10 text-center ring-1 ring-stone-200">
+              <span className="absolute -top-5 left-1/2 z-20 inline-flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-bold text-on-gold">{i + 1}</span>
+              <h3 className="text-lg">{title}</h3>
               <p className="mb-6 mt-2 text-stone-600">{body}</p>
               {/* Pictures share one frame and one height, pinned to the bottom, so
                   the three line up whatever the length of the text above. */}
-              <div className={"mt-auto flex min-h-52 flex-col justify-center " + FRAME}>
+              <div className={"mt-auto flex min-h-52 flex-col justify-center text-left " + FRAME}>
                 {i === 0 && <BuildingSample t={t} />}
                 {i === 1 && <TenantSample t={t} className="" bare />}
                 {i === 2 && <BillSample t={t} className="" bare />}
@@ -224,7 +176,7 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
           ))}
         </ol>
         <p className="mt-10 text-center">
-          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
+          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold hover:bg-gold-400">
             {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
           </a>
         </p>
@@ -235,7 +187,7 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
 
 export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
-    <section id="harga" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
+    <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}>
           {t(
@@ -243,14 +195,17 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
             `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free.`,
           )}
         </SectionHead>
-        <PlanCards open={open} />
+        <div className="relative isolate">
+          <Glow warm />
+          <PlanCards open={open} />
+        </div>
+        <EveryPlan t={t} />
         <p className="mt-6 text-center text-sm text-stone-600">
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
           {t(" dan ", " and the ")}
           <Link href="/pengembalian-dana" className="font-semibold text-emerald-800 underline">{t("Kebijakan pengembalian dana", "Refund policy")}</Link>.
         </p>
-        <EveryPlan t={t} />
       </div>
     </section>
   );
@@ -265,7 +220,7 @@ function EveryPlan({ t }: { t: T }) {
     [<ShieldCheck key="s" />, t("Foto KTP terhapus sendiri 3 bulan setelah keluar", "ID photos delete themselves 3 months after move-out")],
   ];
   return (
-    <div className="mt-10 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
+    <div className="mt-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200">
       <h3 className="flex items-center gap-3 text-lg"><LogoMark className="h-9 w-9 shrink-0" />{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
       <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
         {items.map(([icon, label]) => (
