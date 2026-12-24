@@ -873,8 +873,10 @@ export function DemoScreens() {
     const el = list.current!;
     const place = () => {
       const a = el.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
-      const b = stage.current!.getBoundingClientRect();
-      stage.current!.style.setProperty("--lamp-x", Math.round(a.left + a.width / 2 - b.left) + "px");
+      const box = stage.current;
+      if (!box) return; // the page is being swapped out
+      const b = box.getBoundingClientRect();
+      box.style.setProperty("--lamp-x", Math.round(a.left + a.width / 2 - b.left) + "px");
     };
     place();
     const sized = new ResizeObserver(place);

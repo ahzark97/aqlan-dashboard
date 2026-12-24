@@ -73,7 +73,9 @@ export function WindingRoad() {
   useEffect(() => {
     const page = svg.current?.parentElement;
     if (!page) return;
-    const seen = new ResizeObserver(() => setRoad(draw(page)));
+    const seen = new ResizeObserver(() => {
+      if (page.offsetWidth) setRoad(draw(page)); // hidden: nothing to measure
+    });
     seen.observe(page);
     return () => seen.disconnect();
   }, []);
@@ -84,7 +86,7 @@ export function WindingRoad() {
           <path d={road.d} strokeWidth={road.w + 8} className="stroke-lane-edge" />
           <path d={road.d} strokeWidth={road.w} className="stroke-lane" />
           <path d={road.d} strokeWidth={road.w / 24} strokeDasharray={`${road.w * 0.3} ${road.w * 0.36}`} strokeLinecap="round" className="stroke-lane-dash" />
-          {road.spots.map((s) => <Thing key={s.kind + s.y} {...s} />)}
+          {road.spots.map((s, i) => <Thing key={i} {...s} />)}
         </>
       )}
     </svg>
