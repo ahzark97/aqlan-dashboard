@@ -19,7 +19,7 @@ import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
-import { Notebook, Safety } from "./story";
+import { Notebook } from "./story";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
@@ -136,7 +136,6 @@ async function Landing() {
         </section>
 
         <Features t={t} />
-        <Safety />
         <Steps t={t} />
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} />
