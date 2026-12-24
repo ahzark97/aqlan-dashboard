@@ -723,5 +723,5 @@
 /* A sliding tab bar fades out at the edges of a phone. */
 @media (width < 48rem) { .tab-fade { mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent); } }
 
-/* The three steps: a soft patch of light behind each little scene. */
+/* The four steps: a soft patch of light behind each little scene. */
 .step-stage { background: radial-gradient(75% 60% at 50% 38%, color-mix(in oklab, var(--color-emerald-100) 85%, transparent), transparent) var(--color-stone-50); }

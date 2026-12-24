@@ -107,8 +107,8 @@ export function Notebook() {
 
   return (
     <section id="beda" className={SECTION + " overflow-x-clip"}>
-      <SectionHead title={t("Catatan yang sama, akhirnya rapi.", "The same notes, finally in order.")}>
-        {t("Lihat ke mana tiap catatan pergi.", "See where every note goes.")}
+      <SectionHead title={t("Dari catatan acak, jadi rapi.", "From messy notes to one clear list.")}>
+        {t("Ini buku catatan seorang pemilik kos. Balik, dan lihat isinya di Kozin.", "This is a kos owner's notebook. Turn the page to see the same notes in Kozin.")}
       </SectionHead>
       <div
         ref={scene}

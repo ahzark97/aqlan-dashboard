@@ -309,6 +309,7 @@ function Rooms({ kos, change, go }: Props) {
                 {fact("Deposit", <span className="text-emerald-700">{t("Disimpan", "Held")}</span>)}
                 {fact(t("Tipe", "Type"), room.couple ? t("Pasutri", "Couple") : t("Putri", "Woman"))}
               </dl>
+              {room.note && <p className="mt-3 rounded-lg bg-gold-50 px-3 py-2 text-sm text-gold-700 ring-1 ring-gold-200">{t(room.note[0], room.note[1])}</p>}
               <p className="mt-3 text-xs text-stone-600">{t("Dokumen", "Documents")}</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {papers.map((x) => (

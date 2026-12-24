@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { Check, Clock, Plus } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { Pic } from "@/components/pic";
 
+const SOON = /^(Segera|Coming soon): /;
 export type Feature = { pic: string; title: string; line: string; tags: string[] };
 
 // The features as one grid of mixed sizes. `dates` and `deposit` are the two
-// wide tiles; each small tile opens to show what's in it, as short tags.
+// wide tiles; each small tile opens to show what's in it, planned things last with a clock.
 export function FeatureTiles({ items, dates, deposit }: { items: Feature[]; dates: ReactNode; deposit: ReactNode }) {
   const t = useT();
   const [open, setOpen] = useState<number[]>([]);
@@ -32,10 +33,20 @@ export function FeatureTiles({ items, dates, deposit }: { items: Feature[]; date
         </span>
         <span className="mt-1 px-1 pb-1 text-sm text-stone-600">{line}</span>
         <span className={"grid w-full px-1 transition-[grid-template-rows,visibility] duration-300 " + (on ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]")}>
-          <span className="flex flex-wrap items-start gap-1.5 overflow-hidden">
-            {tags.map((tag) => (
-              <span key={tag} className="mt-2 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-800 sm:text-sm">{tag}</span>
-            ))}
+          <span className="overflow-hidden">
+            {tags.map((tag) => {
+              const what = tag.replace(SOON, "");
+              const Icon = what === tag ? Check : Clock;
+              return (
+                <span key={tag} className={"mt-2 flex gap-1.5 text-xs leading-snug sm:text-sm sm:leading-snug " + (what === tag ? "text-stone-800" : "text-stone-600")}>
+                  <Icon aria-hidden="true" className={"h-4 w-4 shrink-0 sm:mt-0.5 " + (what === tag ? "text-emerald-700" : "")} />
+                  <span>
+                    {what !== tag && <span className="font-semibold">{t("Segera:", "Soon:")} </span>}
+                    {what}
+                  </span>
+                </span>
+              );
+            })}
           </span>
         </span>
       </button>
@@ -57,6 +68,7 @@ export function FeatureTiles({ items, dates, deposit }: { items: Feature[]; date
           {all ? t("Tutup semua", "Close all") : t("Lihat isi semua fitur", "See what's in every feature")}
         </button>
       </p>
+      {open.length > 0 && <p className="text-center text-sm text-stone-600">{t("Segera = sedang direncanakan, belum ada tanggal.", "Soon = planned, with no date yet.")}</p>}
     </>
   );
 }

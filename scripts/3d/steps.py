@@ -1,5 +1,5 @@
-# The three little scenes under "Get started in 3 steps". Each stands on the
-# same plate, so the three read as one set. The page puts a real Kozin card
+# The four little scenes under "Get started in 4 steps". Each stands on the
+# same plate, so the four read as one set. The page puts a real Kozin card
 # below them, and a message beside the phone of the third.
 import math
 from kit import at, arch, ball, box, cyl, lathe, path, person, rod, rounded, slab, tube
@@ -136,4 +136,34 @@ def send():
     rod((1.9, 0.6, 2.3), (1.9, 0.6, 2.301), 0.001, "cream", 6)
 
 
-STEPS = {"step-setup": setup, "step-tenant": tenant, "step-send": send}
+def run():
+    # the rest of the month: a room being fixed, costs written down, profit up
+    plate()
+    with at(-1.36, 0.16, 0.0, 6, 1.32):
+        room(bed="gold")
+        box((0, 0, 0.75), (0.92, 0.92, 0.09), "teal", 0.03)
+    with at(-0.62, -0.5, 0.0, 8, 0.95):  # the wrench, leaning on the room
+        rod((-0.3, 0, 0.14), (0.16, 0, 0.72), 0.085, "gold", 12)
+        jaw = [(-0.2, -0.05), (0.02, -0.16), (0.2, -0.05), (0.24, 0.16), (0.1, 0.27), (0.1, 0.07), (-0.07, 0.07), (-0.07, 0.27), (-0.22, 0.17)]
+        with at(0.24, 0, 0.82):
+            slab([(0.79 * x + 0.61 * z, 0.79 * z - 0.61 * x) for x, z in jaw], 0.15, "gold", (0, -0.075, 0), 0.03)
+        cyl((-0.32, 0, 0.16), 0.15, 0.14, "gold", seg=20, axis="y", b=0.03)
+        cyl((-0.32, -0.05, 0.16), 0.07, 0.08, "ink", seg=16, axis="y")
+    with at(0.42, 0.3, 0.0, -4):  # the report, bars going up
+        box((0, 0, 0.98), (1.62, 0.09, 1.72), "white", 0.05, 3)
+        box((0, -0.03, 1.72), (1.5, 0.05, 0.13), "teal_mid", 0.015)
+        for k, h in enumerate((0.42, 0.62, 0.54, 0.86, 1.08)):
+            box((-0.54 + k * 0.27, -0.09, 0.34 + h / 2), (0.17, 0.1, h), "gold" if k == 4 else "teal", 0.02)
+        rod((-0.68, -0.09, 0.32), (0.68, -0.09, 0.32), 0.018, "cream_dark", 8)
+        for x in (-0.6, 0.6):
+            rod((x, 0.05, 0), (x, 0.05, 0.4), 0.035, "wood_dark", 10)
+    for x, y, n in ((0.3, -0.5, 2), (0.72, -0.44, 4)):  # what is left over
+        for k in range(n):
+            cyl((x + 0.018 * math.sin(k * 2.1), y, 0.05 + k * 0.1), 0.2, 0.088, "gold_soft" if k % 2 else "gold", seg=26, b=0.02)
+    with at(1.62, -0.24, 0, -26, 1.6):  # the owner, notes in hand
+        person("teal_mid", "skin_tan", "hair")
+        box((0, -0.24, 0.24), (0.28, 0.03, 0.32), "wood", 0.01, 1, (-24, 0, 0))
+        box((0, -0.262, 0.24), (0.22, 0.02, 0.24), "white", 0.004, 1, (-24, 0, 0))
+
+
+STEPS = {"step-setup": setup, "step-tenant": tenant, "step-send": send, "step-run": run}

@@ -19,18 +19,19 @@ export type DemoRoom = {
   rent?: number;
   due?: string;
   late?: number;
+  note?: [string, string]; // what else is going on in this room
 };
 
 export const ROOMS: DemoRoom[] = [
-  { code: "3-1", floor: 3, status: "terisi", tenant: "Rina", rent: 1800000, due: "5 Jan" },
-  { code: "3-2", floor: 3, status: "terisi", tenant: "Laras", rent: 1800000, due: "8 Jan" },
+  { code: "3-1", floor: 3, status: "terisi", tenant: "Rina", rent: 1800000, due: "5 Jan", note: ["Bayar 3 bulan sekaligus? Diskonnya terhitung sendiri.", "Paying 3 months at once? The discount works itself out."] },
+  { code: "3-2", floor: 3, status: "terisi", tenant: "Laras", rent: 1800000, due: "8 Jan", note: ["Deposit Rp500.000 disimpan, tidak masuk pemasukan.", "Rp500.000 deposit held, not counted as income."] },
   { code: "3-3", floor: 3, status: "kosong" },
   { code: "3-4", floor: 3, status: "dipesan", tenant: "Nadia", rent: 1800000, due: "1 Feb" },
   { code: "2-1", floor: 2, status: "terisi", tenant: "Sari & Budi", couple: true, rent: 2200000, due: "3 Jan", late: 2 },
-  { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "28 Jan" },
+  { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "28 Jan", note: ["Laundry 4 kg tercatat, siap ditagih.", "4 kg of laundry recorded, ready to bill."] },
   { code: "2-3", floor: 2, status: "perbaikan" },
-  { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "17 Jan" },
-  { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 2000000, due: "15 Jan" },
+  { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "17 Jan", note: ["Tamu menginap 2 malam, Rp100.000 siap ditagih.", "A guest stayed 2 nights, Rp100.000 ready to bill."] },
+  { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 2000000, due: "15 Jan", note: ["Harga khusus: kamar mandi dalam.", "Its own price: private bathroom."] },
   { code: "1-2", floor: 1, status: "kosong" },
   { code: "1-3", floor: 1, status: "keluarga" },
 ];
@@ -89,6 +90,7 @@ export function DemoHouse() {
               </button>
             )}
           </div>
+          {r.note && <p className="mt-3 rounded-lg bg-gold-50 px-3 py-2 text-sm text-gold-700 ring-1 ring-gold-200">{t(r.note[0], r.note[1])}</p>}
           {r.status === "dipesan" && (
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
               {[

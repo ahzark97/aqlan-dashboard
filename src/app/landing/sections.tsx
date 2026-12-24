@@ -11,20 +11,53 @@ import { StepPicture } from "./step-picture";
 import { Pic } from "@/components/pic";
 
 export function Features({ t }: { t: T }) {
-  // The app's main jobs: a title, one line, and tags of two or three words.
+  // The app's main jobs: a title, one line, and what it does in plain words.
+  // "Segera:" / "Coming soon:" = planned, not built; shown with a clock.
+  // Take the word off once it's live, and drop the point if it's dropped.
   const items: [string, string, string, string[]][] = [
-    ["rooms", t("Kamar & penghuni", "Rooms & tenants"), t("Yang kosong langsung kelihatan.", "Spot empty rooms at a glance."),
-      [t("Peta per lantai", "Map by floor"), t("Data & dokumen", "Details & papers"), t("Pindah kamar", "Room changes"), t("Dokumen pasutri", "Couples' papers")]],
-    ["bills", t("Tagihan WhatsApp", "WhatsApp bills"), t("Siap kirim tiap bulan.", "Ready to send every month."),
-      [t("Pengingat sekali ketuk", "One-tap reminders"), t("Denda telat", "Late fees"), t("Air, parkir, wifi", "Water, parking, wifi"), t("Pesan bisa diubah", "Your own wording")]],
-    ["prices", t("Harga fleksibel", "Flexible prices"), t("Beda kamar, beda harga.", "Different room, different price."),
-      [t("Putri, putra, pasutri", "Women, men, couples"), t("Kamar khusus", "Special rooms"), t("Promo", "Promos"), t("Diskon bayar di muka", "Pay-ahead discounts")]],
-    ["profit", t("Untung & biaya", "Profit & costs"), t("Tahu sisa bersih tiap bulan.", "Know what's left every month."),
-      [t("Listrik, air, gaji", "Power, water, pay"), t("Pemasukan per kamar", "Income per room"), t("Unduh ke Excel", "Excel download")]],
-    ["repairs", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."),
-      [t("Barang + foto", "Items + photos"), t("Biaya perbaikan", "Repair costs"), t("Galon & laundry", "Water & laundry"), t("Tamu menginap", "Overnight guests")]],
-    ["safe", t("Aman untuk staf", "Safe for staff"), t("Angka uang tetap tersembunyi.", "Money figures stay hidden."),
-      [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("Foto KTP lama dihapus", "Old ID photos deleted")]],
+    ["rooms", t("Kamar & penghuni", "Rooms & tenants"), t("Lihat kamar mana yang kosong dan siapa tinggal di mana.", "See which rooms are empty and who lives where."), [
+      t("Peta kamar per lantai", "A room map, floor by floor"),
+      t("KTP dan data tiap penghuni", "ID and details for every tenant"),
+      t("Dokumen pasutri sesuai aturan Anda", "Couples' papers, by your own rules"),
+      t("Penghuni bisa pindah kamar", "Move a tenant to another room"),
+      t("Segera: kalender kamar", "Coming soon: room calendar"),
+      t("Segera: scan KTP, data terisi sendiri", "Coming soon: scan an ID to fill in the form"),
+    ]],
+    ["bills", t("Tagihan WhatsApp", "WhatsApp bills"), t("Pesannya sudah tertulis, Anda tinggal kirim.", "The message is already written. You just send it."), [
+      t("Pengingat sewa, sekali ketuk", "Rent reminders in one tap"),
+      t("Biaya bulanan ikut ditagih, misalnya parkir atau wifi", "Monthly extras billed too, like parking or wifi"),
+      t("Denda telat sesuai aturan Anda", "Late fees by your own rule"),
+      t("Kata-katanya bisa Anda ubah", "Wording you can change"),
+      t("Segera: terkirim otomatis", "Coming soon: sent automatically"),
+      t("Segera: kwitansi PDF", "Coming soon: PDF receipts"),
+    ]],
+    ["prices", t("Booking & harga", "Bookings & prices"), t("Semua diatur sesuai kos Anda.", "Set up the way your kos works."), [
+      t("DP dan deposit saat booking", "Down payment and deposit at booking"),
+      t("Harga sendiri untuk kamar khusus", "A special room gets its own price"),
+      t("Harga promo di bulan-bulan pertama", "A promo price for the first months"),
+      t("Diskon bayar 2–12 bulan di muka", "Discounts for paying 2–12 months ahead"),
+      t("Segera: kontrak digital", "Coming soon: digital contract"),
+    ]],
+    ["profit", t("Untung & biaya", "Profit & costs"), t("Uang masuk, uang keluar, dan sisanya.", "Money in, money out, and what's left."), [
+      t("Listrik, air, internet, gaji penjaga", "Power, water, internet, caretaker's pay"),
+      t("Pemasukan tiap kamar", "Income from each room"),
+      t("Untung bersih tiap bulan", "Net profit every month"),
+      t("Unduh untuk Excel", "Download for Excel"),
+      t("Segera: laporan PDF", "Coming soon: PDF reports"),
+    ]],
+    ["repairs", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."), [
+      t("Isi tiap kamar, dengan foto", "What's in each room, with photos"),
+      t("Jadwal servis AC dan gedung", "AC and building service dates"),
+      t("Biaya tiap perbaikan", "What each repair cost"),
+      t("Tagih galon, laundry, tamu menginap", "Bill water refills, laundry, overnight guests"),
+      t("Segera: daftar tugas penjaga", "Coming soon: a to-do list for your caretaker"),
+    ]],
+    ["safe", t("Akun penjaga", "Caretaker's login"), t("Mereka bekerja, uang Anda tetap rahasia.", "They do the work, your money stays private."), [
+      t("Lihat kamar, penghuni, dan fasilitas", "Sees rooms, tenants and facilities"),
+      t("Angka uang disembunyikan", "Money figures are hidden"),
+      t("Foto KTP hanya untuk pemilik", "ID photos are for owners only"),
+      t("Segera: peran staf dan riwayat perubahan", "Coming soon: staff roles and change history"),
+    ]],
   ];
   return (
     <section id="fitur" className={SECTION}>
@@ -51,7 +84,7 @@ function DueDates({ t }: { t: T }) {
     <div className={WIDE}>
       <h3 className="text-xl sm:text-2xl">{t("Masuk tanggal 17, ditagih tanggal 17.", "Moved in on the 17th, billed on the 17th.")}</h3>
       <p className="mt-2 text-stone-600">{t("Tiap penghuni punya tanggalnya sendiri, dan Anda bisa menggesernya.", "Every tenant keeps their own date, and you can move it.")}</p>
-      <div className="relative mx-6 mt-auto h-40 sm:mx-8">
+      <div className="relative mx-6 my-auto h-40 sm:mx-8">
         <div aria-hidden="true" className="absolute inset-x-0 top-[5.25rem] flex items-end justify-between">
           {Array.from({ length: 31 }, (_, i) => (
             <span key={i} className={"w-0.5 rounded-full " + (i % 7 === 0 ? "h-4 bg-stone-400" : "h-2.5 bg-stone-300")} />
@@ -85,7 +118,7 @@ function Deposit({ t }: { t: T }) {
     <div className={WIDE}>
       <h3 className="text-xl sm:text-2xl">{t("Deposit itu titipan, bukan pemasukan.", "A deposit is held money, not income.")}</h3>
       <p className="mt-2 text-stone-600">{t("Kozin mencatatnya terpisah, jadi Anda selalu tahu berapa yang harus dikembalikan.", "Kozin keeps it separate, so you always know how much to give back.")}</p>
-      <ol className="mt-auto grid gap-2.5 pt-6 sm:grid-cols-3 sm:gap-6">
+      <ol className="my-auto grid gap-2.5 pt-6 sm:grid-cols-3 sm:gap-6">
         {steps.map(([step, what, tone], i) => (
           <li key={step} className="relative flex items-center gap-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:flex-col sm:items-start sm:gap-2.5 sm:p-4">
             <span className={"inline-flex min-w-20 justify-center rounded-lg px-2.5 py-1.5 text-xs font-bold " + tone}>{step}</span>
@@ -121,21 +154,28 @@ export function Steps({ t }: { t: T }) {
     [
       t("Kirim tagihannya", "Send the bills"),
       t(
-        "Tagihan muncul tiap bulan. Kirim lewat WhatsApp, tandai lunas saat dibayar.",
-        "Bills appear every month. Send them on WhatsApp, mark them paid when the money comes in.",
+        "Tagihan sewa muncul tiap bulan. Kirim lewat WhatsApp, tandai lunas saat dibayar.",
+        "Rent bills appear every month. Send them on WhatsApp, mark them paid when the money comes in.",
+      ),
+    ],
+    [
+      t("Urus sisanya di sini", "Run the rest from here"),
+      t(
+        "Catat biaya gedung, perbaikan, tamu menginap, dan penghuni keluar. Untung bersihnya terhitung sendiri.",
+        "Record building costs, repairs, overnight guests and move-outs. Your net profit adds itself up.",
       ),
     ],
   ];
   return (
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead title={t("Mulai dalam 3 langkah.", "Get started in 3 steps.")}>
+        <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
           {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
         {/* the numbers sit on the cards' top edge, joined by a dotted path */}
-        <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[16%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 md:grid-cols-3 md:before:block">
+        <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[12.5%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
           {steps.map(([title, body], i) => (
-            <li key={title} className="slab relative flex flex-col rounded-2xl bg-white p-6 pt-10 text-center">
+            <li key={title} className="slab relative flex flex-col rounded-2xl bg-white p-5 pt-10 text-center">
               <span className="key key-gold key-small pointer-events-none absolute! -top-5 left-[calc(50%-1.25rem)] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold">{i + 1}</span>
               <h3 className="text-lg">{title}</h3>
               <p className="mb-6 mt-2 text-stone-600">{body}</p>
@@ -154,8 +194,8 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
           {t(
-            `Kamar lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free (maks. 10 kamar).`,
-            `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. After that, pay to continue or move to Free (up to 10 rooms).`,
+            `Kamar lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
+            `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
           )}
         </SectionHead>
         <div className="relative isolate">
@@ -178,7 +218,7 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
 function EveryPlan({ t }: { t: T }) {
   const items: [string, string][] = [
     ["calendar", t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    ["discount", t("Harga khusus, promo, dan diskon bayar di muka", "Special prices, promos and pay-ahead discounts")],
+    ["discount", t("Booking diatur sesuka Anda: harga, DP, promo, diskon", "Bookings your way: set the price, down payment, promo and discount")],
     ["piggy", t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
     ["shield", t("Foto KTP dihapus 3 bulan setelah penghuni keluar", "ID photos deleted 3 months after move-out")],
   ];
