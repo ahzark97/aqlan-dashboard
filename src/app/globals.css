@@ -58,6 +58,10 @@
   --color-brand-hover: #0b3e42;
   --color-chrome: #0b3e42;
   --color-chrome-deep: #083236;
+  /* Moving street on the landing page. */
+  --color-street-far: #11525a;
+  --color-street-near: #1c6970;
+  --color-street-light: #f0cd85;
   --color-danger: #a83228;
   --color-danger-hover: #8f2a21;
   --color-tile: #efeeea;
@@ -171,6 +175,9 @@
     --color-brand-hover: #268a82;
     --color-chrome: #09110f;
     --color-chrome-deep: #060c0b;
+    --color-street-far: #10211f;
+    --color-street-near: #1a3533;
+    --color-street-light: #d9b673;
     --color-danger: #b23b30;
     --color-danger-hover: #c24a3e;
     --color-tile: #1b2726;
@@ -271,6 +278,9 @@
       --color-brand-hover: #268a82;
       --color-chrome: #09110f;
       --color-chrome-deep: #060c0b;
+    --color-street-far: #10211f;
+    --color-street-near: #1a3533;
+    --color-street-light: #d9b673;
       --color-danger: #b23b30;
       --color-danger-hover: #c24a3e;
       --color-tile: #1b2726;
@@ -349,20 +359,14 @@
   h3 {
     font-family: var(--font-display);
     color: var(--color-stone-900);
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   /* On the dark teal chrome (hero, highlighted price card) headings take the
      surface's own light text colour, in light mode as well as dark. */
   .bg-chrome :is(h1, h2, h3) {
     color: inherit;
-  }
-  h1 {
-    font-weight: 700;
-  }
-  h2,
-  h3 {
-    font-weight: 600;
   }
   :focus-visible {
     outline: 2px solid var(--color-gold-500);
@@ -434,4 +438,48 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Landing page motion: the house and the moving street. Everything that moves
+   by itself has the class "moves", so it can be stopped in one place. */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+@keyframes house-shake {
+  0%, 90%, 100% { transform: none; }
+  92% { transform: rotate(-1.1deg); }
+  94% { transform: rotate(1deg); }
+  96% { transform: rotate(-0.7deg); }
+  98% { transform: rotate(0.4deg); }
+}
+@keyframes street {
+  to { transform: translateX(-25%); }
+}
+@keyframes drift {
+  from { transform: translate3d(-6%, -4%, 0) scale(1); }
+  to { transform: translate3d(8%, 7%, 0) scale(1.18); }
+}
+@keyframes shooting-star {
+  0%, 92% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+  93% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-32deg) translateX(-34rem); }
+}
+.drift-a { animation: drift 16s ease-in-out infinite alternate; }
+.drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
+.shooting-star { opacity: 0; animation: shooting-star 11s ease-in infinite; }
+.twinkle { animation: twinkle 5s ease-in-out infinite; }
+.sparkle { animation: sparkle 4s ease-in-out infinite; }
+.house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }
+.street { animation: street 90s linear infinite; }
+.street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
+[data-still] .moves,
+[data-off] .moves { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .moves { animation: none !important; }
+  .street-shift { transform: none; }
 }

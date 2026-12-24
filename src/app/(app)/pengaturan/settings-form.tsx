@@ -395,7 +395,7 @@ function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?
               <Icon name={icon} small />
             </span>
           )}
-          <h2 className="text-base">{title}</h2>
+          <h2 className="text-lg">{title}</h2>
         </div>
         {hint && <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{hint}</p>}
       </div>

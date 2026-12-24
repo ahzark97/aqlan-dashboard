@@ -18,12 +18,12 @@ export async function KosStrip({ owner }: { owner: boolean }) {
         // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
         <img src={kos.logoUrl} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-stone-200" />
       ) : (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-base font-extrabold text-cream">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-base font-bold text-cream">
           {kosInitials(kos.name)}
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-base font-extrabold leading-tight text-cat-online-ink">{kos.name}</p>
+        <p className="truncate font-display text-base font-bold leading-tight text-cat-online-ink">{kos.name}</p>
         <p className="text-xs font-medium text-stone-600">
           {kos.category === "kos" ? t("Kos · sewa per kamar", "Boarding house · by the room") : t("Kontrakan · sewa rumah utuh", "House rental · whole house")}
         </p>

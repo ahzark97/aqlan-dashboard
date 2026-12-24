@@ -29,7 +29,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
           <Droplets className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Biaya bulanan penghuni", "Monthly fees for tenants")}</h2>
+          <h2 className="text-lg">{t("Biaya bulanan penghuni", "Monthly fees for tenants")}</h2>
           <p className="text-xs text-stone-600">
             {t("Mis. air, parkir motor, wifi. Ditambahkan ke tagihan sewa tiap bulan, tertulis di pesan WhatsApp. Air atau listrik per meteran: catat di Layanan.", "E.g. water, parking, wifi. Added to each month's rent bill and named in the WhatsApp message. Metered water or power: record it under Services.")}
           </p>

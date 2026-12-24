@@ -76,7 +76,7 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
           <div className="rounded-lg border border-dashed border-stone-300 bg-white p-3 text-sm">
             <p className="text-xs text-stone-500">{formatDate(q.firstDue, lang)} – {formatDate(q.lastDue, lang)}</p>
             <div className="mt-1 flex items-baseline justify-between gap-3">
-              <span className="font-display text-2xl font-extrabold tabular-nums text-stone-900">{rupiah(q.total)}</span>
+              <span className="font-display text-2xl font-bold tabular-nums text-stone-900">{rupiah(q.total)}</span>
               {q.discount > 0 ? (
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
                   {t(`hemat ${rupiah(q.discount)}`, `save ${rupiah(q.discount)}`)}

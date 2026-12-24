@@ -63,7 +63,7 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
           <IdCard className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Dokumen penghuni", "Tenant documents")}</h2>
+          <h2 className="text-lg">{t("Dokumen penghuni", "Tenant documents")}</h2>
           <p className="text-xs text-stone-600">{t("Ketuk untuk ganti: Wajib, Boleh (opsional), Tidak.", "Tap to change: Must, Maybe (optional), No.")}</p>
         </div>
       </div>

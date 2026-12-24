@@ -2,7 +2,9 @@ import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
+import { Logo } from "@/components/logo";
 import { ContactForm } from "./contact-form";
+import { SectionHead } from "./section-head";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {
@@ -112,23 +114,32 @@ export function Faq({ t }: { t: T }) {
       ),
     ],
   ];
+  // The questions people ask first; the rest open with one tap.
+  const first = [0, 1, 3, 6, 7, 10];
+  const item = ([q, a]: [string, string]) => (
+    <details key={q} className="group/q px-5">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold">
+        {q}
+        <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-lg transition-transform group-open/q:rotate-45">
+          +
+        </span>
+      </summary>
+      <p className="pb-5 leading-relaxed text-stone-600">{a}</p>
+    </details>
+  );
+  const rest = qa.filter((_, i) => !first.includes(i));
   return (
     <section id="faq" className="scroll-mt-20 px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-3xl">
-        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Pertanyaan yang sering ditanyakan", "Frequently asked questions")}</h2>
-        <div className="mt-8 divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">
-          {qa.map(([q, a], i) => (
-            <details key={q} className="group px-5" open={i === 0}>
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold">
-                {q}
-                <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-lg transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="pb-5 leading-relaxed text-stone-600">{a}</p>
-            </details>
-          ))}
-        </div>
+        <SectionHead title={t("Pertanyaan yang sering ditanyakan", "Frequently asked questions")} />
+        <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
+        <details className="group mt-5">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-3 font-semibold text-emerald-800">
+            {t(`${rest.length} pertanyaan lain`, `${rest.length} more questions`)}
+            <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="mt-3 divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{rest.map(item)}</div>
+        </details>
       </div>
     </section>
   );
@@ -152,24 +163,25 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             height={480}
             className="h-40 w-40 rounded-3xl object-cover object-center shadow-lg ring-4 ring-gold-400/60 sm:h-48 sm:w-48"
           />
-          <h2 className="mt-6 font-display text-3xl font-extrabold">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
+          <h2 className="mt-6 text-3xl sm:text-4xl">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</h2>
           <p className="mt-3 max-w-lg leading-relaxed text-stone-600">{about}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a
               href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1f7a4d] px-5 font-semibold text-white hover:bg-[#19653f]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#1f7a4d] px-6 font-semibold text-snow hover:bg-[#19653f]"
             >
               <WaGlyph /> WhatsApp
             </a>
-            <a href={`mailto:${SITE.email}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 font-semibold text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400">
+            <a href={`mailto:${SITE.email}`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-stone-900 ring-1 ring-stone-300 hover:ring-stone-400">
               {SITE.email}
             </a>
           </div>
         </div>
         <div id="kontak" className="scroll-mt-24 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
-          <h3 className="text-lg font-bold">{open ? t("Masih ragu? Tanya dulu", "Not sure yet? Ask first") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
+          <div className="mb-5"><Logo /></div>
+          <h3 className="text-lg">{open ? t("Masih ragu? Tanya dulu", "Not sure yet? Ask first") : t("Masuk daftar tunggu", "Join the waitlist")}</h3>
           <p className="mb-4 mt-1 text-sm text-stone-600">
             {open
               ? t("Tulis pertanyaan Anda, saya balas lewat email.", "Write your question and I'll reply by email.")

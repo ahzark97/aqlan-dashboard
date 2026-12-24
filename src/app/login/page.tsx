@@ -35,7 +35,7 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
             <Logo size="lg" tone="light" />
-            <p className="mt-6 text-[15px] text-chrome-ink/80">
+            <p className="mt-6 text-sm text-chrome-ink/80">
               {t("Masuk untuk mengelola kos.", "Sign in to manage the kos.")}
             </p>
           </div>

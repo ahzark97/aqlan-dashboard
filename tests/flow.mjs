@@ -37,6 +37,7 @@ const press = async (label, extra = {}) => {
   return { status: res.status, headers: res.headers, body: await res.text() };
 };
 const hook = (body) => fetch(`${APP}/api/midtrans/notification`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const PAY = 'name="plan"'; // the one pay form; picking a card only changes its hidden plan
 const step = (s) => console.log("✔", s);
 
 try {
@@ -53,6 +54,8 @@ try {
   assert.doesNotMatch(home, /pembayaran online lewat Kozin/); // tenants pay their kos owner, never Kozin
   assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*id="pengaduan"[\s\S]*0853-1111-1010[\s\S]*Kontak/);
   for (const p of ["/", "/ketentuan", "/privasi", "/pengembalian-dana"]) assert.doesNotMatch(await pub(p), /Jl\. (?!Contoh)|\bRT ?\d|\bRW ?\d/, p); // no home address
+  assert.match(await pub("/"), /mailto:info@kozin\.id/);
+  assert.doesNotMatch(await pub("/"), /kozin\.app/);
   // Sign-up is closed, except in the browser that opened the private link.
   const closed = async (cookie) => { const r = await fetch(APP + "/daftar", { headers: { cookie } }); return /Pendaftaran segera dibuka/.test(await r.text()); };
   const enter = (code) => fetch(`${APP}/daftar/coba/${code}`, { redirect: "manual" });
@@ -72,14 +75,18 @@ try {
 
   const html = await page();
   for (const w of [/Paket sekarang Free/, /Rp 49\.000/, /Rp 79\.000/, /Juragan .*Segera hadir/, /Mode uji coba/]) assert.match(html, w);
-  assert.doesNotMatch(await raw(), /Pilih Juragan/);
+  // Basic is picked at first; Pro can be picked, Juragan can't.
+  const radio = Object.fromEntries((await raw()).match(/<input type="radio"[^>]*>/g).map((r) => [r.match(/value="(\w+)"/)[1], r]));
+  assert.match(radio.basic, /checked/);
+  assert.doesNotMatch(radio.pro, /checked|disabled/);
+  assert.match(radio.juragan, /disabled/);
   step("paket dan harga tampil; Juragan belum bisa dibeli");
 
-  await press("Pilih Pro", { plan: "juragan" });
+  await press(PAY, { plan: "juragan" });
   assert.equal((await orders()).length, 0);
   step("paket yang belum dibuka ditolak walau formulirnya diubah");
 
-  const go = await press("Pilih Basic", { amount: "1" });
+  const go = await press("Bayar Basic", { amount: "1" });
   const [o] = await orders();
   assert.ok(o, `tombol tidak membuat pembayaran (HTTP ${go.status})`);
   assert.equal(go.status, 200); // stays on kozin.id; the window opens with this token
@@ -95,7 +102,7 @@ try {
   assert.doesNotMatch(JSON.stringify(mt.seen), /owner|example\.test|Aqlan/i);
   step("Basic membuka jendela Midtrans di halaman yang sama, harga benar, tanpa data pemilik");
 
-  await press("Pilih Pro", { months: "12" });
+  await press(PAY, { plan: "pro", months: "12" });
   const pro = (await orders()).at(-1);
   assert.equal(mt.seen[1].transaction_details.gross_amount, 790000);
   assert.ok(mt.seen[1].enabled_payments.includes("bca_va") && !mt.seen[1].enabled_payments.includes("other_qris"));
@@ -130,7 +137,8 @@ try {
 
   const cron = (h) => fetch(`${APP}/api/midtrans/sync`, { headers: h });
   assert.equal((await cron({})).status, 401);
-  await press("Pilih Basic");
+  assert.match(await page(), /Perpanjang Pro/);
+  await press(PAY, { plan: "basic" });
   mt.set((await orders()).at(-1).order_id, "settlement"); // paid, but no message
   assert.deepEqual(await (await cron({ authorization: "Bearer cron-uji" })).json(), { checked: 1, results: { test: 1 } });
   step("pesan yang hilang ditemukan oleh pengecekan tiap jam");

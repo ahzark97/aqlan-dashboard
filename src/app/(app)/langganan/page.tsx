@@ -92,7 +92,7 @@ export default async function SubscriptionPage() {
       </section>
 
       <section aria-labelledby="pilih" className="space-y-3">
-        <h2 id="pilih" className="text-lg font-medium">{t("Pilih paket", "Choose a plan")}</h2>
+        <h2 id="pilih" className="text-lg">{t("Pilih paket", "Choose a plan")}</h2>
         <PlanPicker current={sub.plan} canPay={canPay} snap={ready ? snapConfig() : null} />
         <p className="text-sm text-stone-600">
           {!ready && !sub.comped ? t("Pembayaran di sini segera dibuka. Mau naik paket sekarang? Tulis ke " + SITE.email + ".", "Paying here opens soon. Want to upgrade now? Write to " + SITE.email + ".") : t(

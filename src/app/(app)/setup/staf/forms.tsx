@@ -42,7 +42,7 @@ export function InviteForm({ kos }: { kos: string }) {
               href={`https://wa.me/?text=${encodeURIComponent(t(`Halo ${state.name}, ini undangan staf ${kos} di Kozin: ${state.link}`, `Hi ${state.name}, here's your staff invite for ${kos} on Kozin: ${state.link}`))}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#1f7a4d] px-4 font-semibold text-white hover:bg-[#19653f]"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[#1f7a4d] px-4 font-semibold text-snow hover:bg-[#19653f]"
             >
               {t("Kirim lewat WhatsApp", "Send on WhatsApp")}
             </a>

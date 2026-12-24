@@ -86,7 +86,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         <div className="mt-1 flex items-center gap-3">
           <RoomBadge code={inv.room_code} />
           <div className="min-w-0">
-            <h1 className="truncate text-2xl sm:text-3xl">{inv.tenant_name}</h1>
+            <h1 className="text-3xl sm:text-4xl truncate">{inv.tenant_name}</h1>
             <p className="text-stone-600">{invoiceTitle(inv, lang)}</p>
           </div>
         </div>

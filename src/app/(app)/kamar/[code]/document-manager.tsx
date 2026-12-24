@@ -78,7 +78,7 @@ export function DocumentManager({
 
   return (
     <div className="mt-6 border-t border-stone-200 pt-4">
-      <h3 className="text-sm font-semibold text-stone-700">{tr("Dokumen", "Documents")}</h3>
+      <h3 className="text-base text-stone-700">{tr("Dokumen", "Documents")}</h3>
 
       {missing.length > 0 && (
         <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200">

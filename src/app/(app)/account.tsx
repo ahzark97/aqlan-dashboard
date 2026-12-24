@@ -60,7 +60,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
     if (user.removed) {
       return (
         <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
-          <h1 className="text-lg font-semibold">{t("Akses Anda dihentikan", "Your access has been stopped")}</h1>
+          <h1 className="text-lg">{t("Akses Anda dihentikan", "Your access has been stopped")}</h1>
           <p className="mt-2 text-sm">{t("Pemilik kos menghentikan akses akun ini. Hubungi pemilik kos kalau ini keliru.", "The kos owner stopped this account's access. Contact them if this is a mistake.")}</p>
         </div>
       );
@@ -68,7 +68,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
     if (await signupAllowed()) redirect("/mulai"); // signed up, no kos yet
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
-        <h1 className="text-lg font-semibold">{t("Akun belum diaktifkan", "Account not activated yet")}</h1>
+        <h1 className="text-lg">{t("Akun belum diaktifkan", "Account not activated yet")}</h1>
         <p className="mt-2 text-sm">
           {t("Anda sudah masuk sebagai", "You are signed in as")} <strong>{user.email}</strong>
           {t(

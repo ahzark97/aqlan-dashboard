@@ -53,7 +53,7 @@ export function TenantServices({
   if (options.length === 0 && jobs.length === 0 && !owner) return null;
   return (
     <section aria-labelledby="layanan" id="layanan-kamar" className="mt-6 scroll-mt-6 border-t border-stone-200 pt-5">
-      <h3 id="layanan" className="flex items-center gap-2 text-base font-semibold">
+      <h3 id="layanan" className="flex items-center gap-2 text-base">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-online text-cat-online-ink" aria-hidden="true">
           <HandPlatter className="h-4 w-4" />
         </span>

@@ -12,6 +12,8 @@ import { makeT } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
 
 import { DemoHouse, DemoScreens } from "./demo";
+import { SectionHead } from "./section-head";
+import { NightSky } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
 
@@ -56,8 +58,8 @@ async function Landing() {
 
   return (
     <LangProvider lang={lang}>
-      <header className="sticky top-0 z-30 bg-chrome/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 bg-chrome/95 px-4 backdrop-blur sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center gap-4 py-3">
           <Link href="/" aria-label="Kozin">
             <Logo tone="light" />
           </Link>
@@ -78,34 +80,35 @@ async function Landing() {
       </header>
 
       <main className="flex-1">
-        <section className="relative overflow-clip bg-chrome text-cream">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
+        <section className="relative overflow-clip bg-chrome px-4 pb-20 pt-12 text-cream sm:px-6 lg:py-20">
+          <NightSky />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-semibold text-brass-light ring-1 ring-cream/15">
                 <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-gold-400" />
                 {open ? t("Pendaftaran pemilik kos sudah dibuka", "Sign-up for kos owners is open") : t("Pendaftaran pemilik kos segera dibuka", "Sign-up for kos owners opens soon")}
               </p>
-              <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-6xl">
+              <h1 className="text-[2.6rem] leading-[1.05] tracking-[-0.02em] sm:text-6xl">
                 {t("Kos Anda, rapi dalam satu layar.", "Your kos, tidy on one screen.")}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-chrome-ink/90">
                 {t(
-                  "Kamar, penghuni, sewa, dan biaya gedung kos Anda tercatat di satu tempat. Tagihan sewa terkirim lewat WhatsApp sekali ketuk. Dari HP atau komputer, tanpa buku catatan.",
-                  "Your rooms, tenants, rent and building costs, all in one place. Send rent bills by WhatsApp in one tap. From your phone or computer, no notebook.",
+                  "Kamar, penghuni, sewa, dan biaya gedung tercatat di satu tempat. Tagihan terkirim lewat WhatsApp sekali ketuk.",
+                  "Rooms, tenants, rent and building costs in one place. Send bills by WhatsApp in one tap.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#lihat" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg hover:bg-gold-400">
+                <a href="#lihat" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg sm:w-auto hover:bg-gold-400">
                   {t("Lihat isinya", "See inside")}
                 </a>
-                <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-cream ring-1 ring-cream/30 hover:bg-cream/10">
+                <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold text-cream ring-1 sm:w-auto ring-cream/30 hover:bg-cream/10">
                   {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
                 </a>
               </div>
               <p className="mt-4 text-sm text-chrome-ink/70">
                 {open
-                  ? t("Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "You set it up yourself in My Kos, step by step. No credit card.")
-                  : t("Setelah pendaftaran dibuka, Anda atur sendiri lewat menu Kos Saya, langkah demi langkah. Tanpa kartu kredit.", "Once sign-up opens, you set it up yourself in My Kos, step by step. No credit card.")}
+                  ? t("Tanpa kartu kredit.", "No credit card.")
+                  : t("Dari HP atau komputer. Tanpa kartu kredit.", "On your phone or computer. No credit card.")}
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">
@@ -116,15 +119,10 @@ async function Landing() {
 
         <section id="lihat" className="scroll-mt-20 px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-center font-display text-3xl font-extrabold sm:text-4xl">
-              {t("Semua yang biasanya ada di buku catatan.", "Everything that used to live in a notebook.")}
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-stone-600">
+            <SectionHead title={t("Semua yang biasanya ada di buku catatan.", "Everything that used to live in a notebook.")}>
               {t("Ketuk tiap tampilan untuk melihat isinya.", "Tap each view to see what's inside.")}
-            </p>
-            <div className="mt-10">
-              <DemoScreens />
-            </div>
+            </SectionHead>
+            <DemoScreens />
           </div>
         </section>
 
@@ -136,6 +134,9 @@ async function Landing() {
       </main>
 
       <footer className="bg-chrome px-4 py-8 text-sm text-chrome-ink/80 sm:px-6">
+        <div className="mx-auto mb-6 max-w-6xl">
+          <Logo tone="light" />
+        </div>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <BusinessContact t={t} />
           <p>© 2026 Kozin</p>

@@ -52,7 +52,7 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
   return (
     <section className="mt-6 space-y-3 border-t border-stone-200 pt-5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+        <h3 className="flex items-center gap-2 text-base text-stone-900">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gold-50 text-gold-700 ring-1 ring-gold-200">
             <Tag className="h-4 w-4" aria-hidden="true" />
           </span>

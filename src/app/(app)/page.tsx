@@ -192,7 +192,7 @@ async function MoneyPanel() {
   return (
     <div className="space-y-8">
       <SummaryStrip
-        heading={<h2 className="text-base font-semibold">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
+        heading={<h2 className="text-lg">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
         figures={[
           {
             label: t("Pemasukan", "Income"),
@@ -451,7 +451,7 @@ async function IdPhotoNotice() {
   if (!soon.length && !done.length) return null;
   return (
     <section aria-labelledby="id-photos" className="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
-      <h2 id="id-photos" className="flex items-center gap-2 text-base font-semibold">
+      <h2 id="id-photos" className="flex items-center gap-2 text-lg">
         <ShieldCheck className="h-5 w-5 text-emerald-700" aria-hidden="true" />
         {t("Foto KTP penghuni lama", "Former tenants' ID photos")}
       </h2>

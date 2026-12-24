@@ -452,7 +452,7 @@ function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
   const tr = makeT(lang);
   return (
     <div className="mt-6 border-t border-stone-200 pt-4">
-      <h3 className="text-sm font-semibold text-stone-700">
+      <h3 className="text-base text-stone-700">
         {tr("Tagihan belum lunas", "Unpaid bills")}
       </h3>
       {rows.length === 0 ? (

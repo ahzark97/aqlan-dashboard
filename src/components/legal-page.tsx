@@ -32,7 +32,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
       </header>
       <main className="flex-1 px-4 py-10 sm:px-6 sm:py-14">
         <article className="mx-auto max-w-3xl">
-          <h1 className="font-display text-3xl font-extrabold text-stone-900 sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl sm:text-4xl text-stone-900">{title}</h1>
           <p className="mt-2 text-sm text-stone-500">{t(`Versi ${updated}`, `Version of ${updated}`)}</p>
           {!SITE.legal.final && (
             <p role="note" className="mt-5 rounded-xl bg-gold-50 px-4 py-3 text-sm font-medium text-gold-700 ring-1 ring-gold-100">
@@ -42,7 +42,7 @@ export function LegalPage({ lang, t, title, intro, sections }: { lang: Lang; t: 
           <p className="mt-6 text-lg leading-relaxed text-stone-700">{intro}</p>
           {sections.map((s, i) => (
             <section key={s.title} id={s.id} className="mt-9 scroll-mt-6">
-              <h2 className="text-xl font-bold text-stone-900">
+              <h2 className="text-lg text-stone-900">
                 {i + 1}. {s.title}
               </h2>
               {s.body.map((b, j) =>

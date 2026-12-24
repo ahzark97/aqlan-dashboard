@@ -149,7 +149,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               {t(`Data ${defaults.name || "kos"} tersimpan! Sekarang, kamarnya.`, `${defaults.name || "Kos"} details saved! Now, the rooms.`)}
             </p>
           )}
-          <h2 className="text-xl">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
+          <h2 className="text-lg">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
               "Tambah lantai, lalu kamar di tiap lantai. Kodenya otomatis lantai-nomor (misalnya 2-5), tapi bisa diganti.",
@@ -162,7 +162,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : step === 3 ? (
         <section className={card}>
-          <h2 className="text-xl">{t("Harga sewa dan deposit", "Rent and deposit")}</h2>
+          <h2 className="text-lg">{t("Harga sewa dan deposit", "Rent and deposit")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t("Dipakai saat penghuni baru masuk dan di tagihan bulanan.", "Used when a new tenant moves in and on monthly bills.")}
           </p>
@@ -189,7 +189,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : step === 4 ? (
         <section className={card}>
-          <h2 className="text-xl">{t("Ke rekening mana penghuni transfer?", "Which account do tenants transfer to?")}</h2>
+          <h2 className="text-lg">{t("Ke rekening mana penghuni transfer?", "Which account do tenants transfer to?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t("Muncul di pesan tagihan dan pengingat WhatsApp.", "Shown in WhatsApp bills and reminders.")}
           </p>
@@ -202,7 +202,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : step === "selesai" ? (
         <section className={card + " space-y-4"}>
-          <h2 className="font-display text-2xl text-emerald-800 sm:text-3xl">{t("Setup selesai!", "Setup done!")}</h2>
+          <h2 className="text-2xl text-emerald-800 sm:text-3xl">{t("Setup selesai!", "Setup done!")}</h2>
           <ul className="space-y-1.5 text-stone-700">
             <li>✓ {t(`${roomCount} kamar di ${floors.length} lantai`, `${roomCount} rooms on ${floors.length} floor${floors.length === 1 ? "" : "s"}`)}</li>
             <li>✓ {t("Harga sewa dan deposit tersimpan", "Rent and deposit saved")}</li>
@@ -223,7 +223,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       ) : saved ? (
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
           <div className="space-y-4">
-            <h2 className="font-display text-2xl text-emerald-800 sm:text-3xl">{t("Kartu kos jadi!", "Your kos card is ready!")}</h2>
+            <h2 className="text-2xl text-emerald-800 sm:text-3xl">{t("Kartu kos jadi!", "Your kos card is ready!")}</h2>
             <p className="text-stone-700">
               {t(
                 "Semua data ini bisa diubah kapan saja dari Kos Saya.",
@@ -257,7 +257,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : (
         <section className={card}>
-          <h2 className="text-xl">{t("Halo! Ceritakan sedikit tentang kos Anda", "Hi! Tell us a little about your kos")}</h2>
+          <h2 className="text-lg">{t("Halo! Ceritakan sedikit tentang kos Anda", "Hi! Tell us a little about your kos")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
               "Isinya langsung jadi kartu kos. Nama kos muncul di pesan WhatsApp dan laporan; jenis penghuni menentukan siapa yang bisa didaftarkan.",

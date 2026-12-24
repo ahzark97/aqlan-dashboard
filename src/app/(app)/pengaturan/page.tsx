@@ -148,7 +148,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">
           <KosCard data={kos} lang={lang} today={todayJakarta()} />
           <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
-            <h2 className="text-base">{t("Data kos", "Kos details")}</h2>
+            <h2 className="text-lg">{t("Data kos", "Kos details")}</h2>
             <p className="text-sm text-stone-600">
               {t(
                 "Nama, kategori, siapa yang boleh menyewa, alamat, titik peta, tanggal buka dan logo.",
@@ -226,7 +226,7 @@ async function EmailStatus() {
   return (
     <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
       <div>
-        <h2 className="text-base">{t("Email harian", "Daily email")}</h2>
+        <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
         <p className="mt-1 text-xs text-stone-600">
           {t("Dikirim lewat Resend sekali sehari, di jam yang Anda pilih.", "Sent through Resend once a day, at the hour you pick.")}
         </p>

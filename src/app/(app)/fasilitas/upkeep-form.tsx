@@ -138,7 +138,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
 
       {recent.length > 0 && (
         <div>
-          <h3 className="mb-2 text-sm font-semibold text-stone-700">{t("Riwayat", "History")}</h3>
+          <h3 className="mb-2 text-base text-stone-700">{t("Riwayat", "History")}</h3>
           <ul className="divide-y divide-stone-100 rounded-2xl ring-1 ring-stone-200">
             {recent.map((j) => (
               <li key={j.id} className="flex flex-wrap items-center gap-3 px-3 py-2">

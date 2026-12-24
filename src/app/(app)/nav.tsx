@@ -81,7 +81,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.9rem] font-medium transition-colors " +
+                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors " +
                   (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >

@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
-import { AuthBackdrop } from "@/components/auth-backdrop";
+import { LogoMark } from "@/components/logo";
+import { MovingStreet } from "@/components/moving-street";
+import { SectionHead } from "./section-head";
 import { BillSample, FRAME, TenantSample } from "@/components/step-art";
-import { BadgePercent, CalendarDays, Hash, HeartHandshake, LayoutGrid, MessageSquareText, PiggyBank, ShieldCheck } from "lucide-react";
+import { BadgePercent, CalendarDays, PiggyBank, ShieldCheck } from "lucide-react";
 
 const ICONS: Record<string, ReactNode> = {
   map: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M9 14h2v2H9zM13 14h2v2h-2z" /></>,
@@ -35,6 +37,7 @@ export function Features({ t }: { t: T }) {
       t("Peta kamar per lantai", "Room map by floor"),
       t("Data dan dokumen tiap penghuni", "Each tenant's details and papers"),
       t("Masuk, pindah kamar, dan keluar", "Move in, change rooms, move out"),
+      t("Pasutri wajib lengkap dokumen sebelum masuk", "Couples can't move in without their papers"),
     ]],
     ["wa", t("Tagihan dan pengingat WhatsApp", "Bills and WhatsApp reminders"), t("Tagihan sewa dibuat otomatis tiap bulan.", "Rent bills are made for you every month.")
     , [
@@ -47,6 +50,7 @@ export function Features({ t }: { t: T }) {
     ["booking", t("Harga yang fleksibel", "Flexible prices"), t("Satu kos, harga bisa berbeda sesuai kamar dan penghuni.", "One kos, prices that differ by room and tenant."), [
       t("Harga putri, putra, dan pasutri", "Prices for women, men and couples"),
       t("Harga khusus kamar besar atau KM dalam", "Special price for big or en-suite rooms"),
+      t("Kode kamar sendiri, misalnya VIP-A", "Your own room codes, like VIP-A"),
       t("Promo dan diskon bayar di muka", "Promos and pay-ahead discounts"),
     ]],
     ["chart", t("Bill dan laporan keuangan", "Costs and money reports"), t("Tahu pemasukan, pengeluaran, dan laba tiap bulan.", "Know your income, costs and profit every month."), [
@@ -65,6 +69,7 @@ export function Features({ t }: { t: T }) {
       t("KTP di penyimpanan privat", "ID cards in private storage"),
       t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out"),
       t("Akun staf tanpa angka keuangan", "Staff accounts without the money"),
+      t("Pilih 6 jalan pintas di Dashboard", "Pick your 6 Dashboard shortcuts"),
     ]],
   ];
 
@@ -72,33 +77,39 @@ export function Features({ t }: { t: T }) {
   return (
     <section id="fitur" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h2 className="max-w-2xl font-display text-3xl font-extrabold sm:text-4xl">
-          {t("Mengikuti cara Anda mengelola kos.", "Fits the way you run your kos.")}
-        </h2>
+        <SectionHead title={t("Mengikuti cara Anda mengelola kos.", "Fits the way you run your kos.")} />
         <Highlights t={t} />
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(([icon, title, body, points], i) => (
-            <li key={title} className="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 transition-transform hover:-translate-y-1">
-              <span className={"inline-flex h-12 w-12 items-center justify-center rounded-xl " + TONES[i]}>
+        <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map(([icon, title, body], i) => (
+            <li key={title} className="flex gap-4">
+              <span className={"inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl " + TONES[i]}>
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {ICONS[icon]}
                 </svg>
               </span>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3>
-              <p className="mt-1.5 text-stone-600">{body}</p>
-              <ul className="mt-4 space-y-2">
-                {points.map((point) => (
-                  <li key={point} className="flex gap-2 text-sm text-stone-800">
-                    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                    {point}
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <h3 className="text-lg">{title}</h3>
+                <p className="mt-1 text-stone-600">{body}</p>
+              </div>
             </li>
           ))}
         </ul>
+        <details className="group mt-10 rounded-2xl bg-stone-50 ring-1 ring-stone-200">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-3 px-6 font-semibold">
+            {t("Lihat semua fitur", "See every feature")}
+            <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="grid gap-x-10 gap-y-8 px-6 pb-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map(([, title, , points]) => (
+              <div key={title}>
+                <p className="font-semibold">{title}</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-stone-600">
+                  {points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
     </section>
   );
@@ -118,22 +129,21 @@ function Highlights({ t }: { t: T }) {
     [t("Keluar", "Move out"), t("Dikembalikan, potongan ada alasannya", "Returned, deductions explained"), "bg-cat-online text-cat-online-ink"],
   ];
   return (
-    <div className="mt-10 grid gap-5 lg:grid-cols-2">
-      <div className="rounded-3xl bg-chrome p-7 text-cream ring-1 ring-black/10">
-        <p className="inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-on-gold">{t("Jatuh tempo per penghuni", "A due date per tenant")}</p>
-        <h3 className="mt-4 font-display text-2xl font-extrabold">{t("Tiap penghuni punya tanggalnya sendiri.", "Every tenant keeps their own date.")}</h3>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <div className="rounded-2xl bg-chrome p-6 text-cream ring-1 ring-black/10">
+        <h3 className="text-lg">{t("Tiap penghuni punya tanggalnya sendiri.", "Every tenant keeps their own date.")}</h3>
         <p className="mt-2 text-chrome-ink/85">
           {t(
-            "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser, dan penghuni bisa bayar 2 sampai 12 bulan sekaligus dengan potongan dari Anda.",
-            "Moved in on the 17th? Billed every 17th. Dates can be moved, and tenants can pay 2 to 12 months at once with a discount you set.",
+            "Masuk tanggal 17? Tagihannya tiap tanggal 17. Tanggal bisa digeser.",
+            "Moved in on the 17th? Billed every 17th. Dates can be moved.",
           )}
         </p>
         <ul className="mt-5 space-y-2">
           {dues.map(([name, room, day]) => (
             <li key={room} className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
               <span className="inline-flex h-11 w-11 flex-col items-center justify-center rounded-lg bg-cream text-chrome">
-                <span className="text-[10px] font-bold uppercase leading-none">{t("tgl", "day")}</span>
-                <span className="font-display text-lg font-extrabold leading-none">{day}</span>
+                <span className="text-[11px] font-bold uppercase leading-none">{t("tgl", "day")}</span>
+                <span className="font-display text-lg font-bold leading-none">{day}</span>
               </span>
               <span className="flex-1 text-sm">{name} <span className="text-chrome-ink/70">· {t("kamar", "room")} {room}</span></span>
               <span className="text-xs text-chrome-ink/70">{t("tiap bulan", "monthly")}</span>
@@ -141,13 +151,12 @@ function Highlights({ t }: { t: T }) {
           ))}
         </ul>
       </div>
-      <div className="rounded-3xl bg-stone-50 p-7 ring-1 ring-stone-200">
-        <p className="inline-flex rounded-full bg-cat-pay px-3 py-1 text-xs font-bold text-cat-pay-ink">{t("Deposit tercatat", "Deposits tracked")}</p>
-        <h3 className="mt-4 font-display text-2xl font-extrabold">{t("Uang jaminan jelas dari masuk sampai keluar.", "Deposits clear from move-in to move-out.")}</h3>
+      <div className="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
+        <h3 className="text-lg">{t("Uang jaminan jelas dari masuk sampai keluar.", "Deposits clear from move-in to move-out.")}</h3>
         <p className="mt-2 text-stone-600">
           {t(
-            "Deposit dicatat terpisah dari pemasukan, jadi Anda tahu berapa yang harus dikembalikan. Saat keluar, potongan untuk kerusakan wajib ditulis alasannya.",
-            "Deposits are kept apart from income, so you know what you owe back. At move-out, any deduction needs a written reason.",
+            "Dicatat terpisah dari pemasukan, jadi Anda tahu berapa yang harus dikembalikan.",
+            "Kept apart from income, so you know what you owe back.",
           )}
         </p>
         <ol className="mt-5 space-y-2">
@@ -192,19 +201,17 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
     ],
   ];
   return (
-    <section className="relative overflow-hidden bg-chrome px-4 py-20 text-cream sm:px-6">
-      {/* the same evening kos street as the login page, so the two feel connected */}
-      <AuthBackdrop />
+    <section className="relative overflow-hidden bg-chrome px-4 pb-64 pt-20 text-cream sm:px-6">
+      <MovingStreet />
       <div className="relative mx-auto max-w-6xl">
-        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}</h2>
-        <p className="mt-3 max-w-2xl text-chrome-ink/85">
-          {t("Anda atur sendiri, tanpa menunggu dibantu. Semua bisa diubah lagi nanti.", "You do it yourself, no waiting for help. Everything can be changed later.")}
-        </p>
-        <ol className="mt-10 grid gap-5 md:grid-cols-3">
+        <SectionHead mark={<LogoMark className="h-16 w-16" inverted />} title={t("Siap pakai dalam 3 langkah.", "Ready in 3 steps.")}>
+          {t("Anda atur sendiri, dan semua bisa diubah lagi nanti.", "You do it yourself, and everything can be changed later.")}
+        </SectionHead>
+        <ol className="grid gap-5 md:grid-cols-3">
           {steps.map(([title, body], i) => (
             <li key={title} className="relative flex flex-col rounded-2xl bg-white p-6 shadow-xl shadow-black/20 ring-1 ring-stone-200">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-extrabold text-on-gold">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-bold text-stone-900">{title}</h3>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 font-display text-lg font-bold text-on-gold">{i + 1}</span>
+              <h3 className="mt-4 text-lg !text-stone-900">{title}</h3>
               <p className="mb-6 mt-2 text-stone-600">{body}</p>
               {/* Pictures share one frame and one height, pinned to the bottom, so
                   the three line up whatever the length of the text above. */}
@@ -216,9 +223,8 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
             </li>
           ))}
         </ol>
-        <p className="mt-8 inline-flex flex-wrap items-center gap-3">
-          {!open && <span className="rounded-full bg-gold-50 px-3 py-1.5 text-sm font-semibold text-gold-700 ring-1 ring-gold-100">{t("Pendaftaran segera dibuka", "Sign-up opens soon")}</span>}
-          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-11 items-center rounded-xl bg-gold-500 px-5 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
+        <p className="mt-10 text-center">
+          <a href={open ? "/daftar" : "#kontak"} className="inline-flex min-h-12 items-center rounded-xl bg-gold-500 px-6 font-semibold text-on-gold shadow-lg shadow-black/20 hover:bg-gold-400">
             {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
           </a>
         </p>
@@ -229,17 +235,16 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
 
 export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
-    <section id="harga" className="scroll-mt-20 bg-white px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-7xl">
-        <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}</h2>
-        <p className="mt-3 max-w-2xl text-stone-600">
+    <section id="harga" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <SectionHead title={t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}>
           {t(
             `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free.`,
             `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free.`,
           )}
-        </p>
+        </SectionHead>
         <PlanCards open={open} />
-        <p className="mt-6 text-sm text-stone-600">
+        <p className="mt-6 text-center text-sm text-stone-600">
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
           {t(" dan ", " and the ")}
@@ -258,17 +263,13 @@ function EveryPlan({ t }: { t: T }) {
     [<BadgePercent key="p" />, t("Penghuni bayar 2–12 bulan di muka, Anda beri potongan", "Tenants pay 2–12 months ahead, for a discount you set")],
     [<PiggyBank key="k" />, t("Deposit tidak tercampur uang sewa", "Deposits never mixed with rent money")],
     [<ShieldCheck key="s" />, t("Foto KTP terhapus sendiri 3 bulan setelah keluar", "ID photos delete themselves 3 months after move-out")],
-    [<HeartHandshake key="c" />, t("Pasutri wajib lengkap dokumen sebelum masuk", "Couples can't move in without their papers")],
-    [<Hash key="h" />, t("Kamar VIP? Beri kode dan harga sendiri", "A VIP room? Give it its own code and price")],
-    [<MessageSquareText key="m" />, t("Pesan WhatsApp pakai kata-kata Anda", "WhatsApp messages in your own words")],
-    [<LayoutGrid key="g" />, t("Pilih 6 jalan pintas di Dashboard", "Pick your 6 Dashboard shortcuts")],
   ];
   return (
-    <div className="mt-8 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 sm:p-7">
-      <h3 className="font-display text-lg font-extrabold">{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
-      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-10 rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200">
+      <h3 className="flex items-center gap-3 text-lg"><LogoMark className="h-9 w-9 shrink-0" />{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
+      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
         {items.map(([icon, label]) => (
-          <li key={label} className="flex items-center gap-3 text-[0.95rem] leading-snug text-stone-800">
+          <li key={label} className="flex items-center gap-3 text-sm leading-snug text-stone-800">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-stone-200 [&>svg]:h-5 [&>svg]:w-5">
               {icon}
             </span>
@@ -292,7 +293,7 @@ function BuildingSample({ t }: { t: T }) {
       <div className="space-y-1.5 rounded-md bg-white p-2 ring-1 ring-stone-200">
         {floors.map(([n, rooms]) => (
           <div key={n} className="flex items-center gap-1.5">
-            <span className="w-7 shrink-0 rounded bg-brand py-0.5 text-center text-[10px] font-bold text-cream">L{n}</span>
+            <span className="w-7 shrink-0 rounded bg-brand py-0.5 text-center text-[11px] font-bold text-cream">L{n}</span>
             {rooms.map(([code, special]) => (
               <span key={code} className={"flex-1 rounded-md py-1 text-center font-display text-[11px] font-bold " + (special ? "bg-gold-50 text-stone-900 ring-2 ring-gold-300" : "bg-cat-online text-cat-online-ink")}>
                 {code}

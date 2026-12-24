@@ -85,7 +85,7 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           // eslint-disable-next-line @next/next/no-img-element -- a signed or local preview URL
           <img src={data.logoUrl} alt="" className="h-[60px] w-[60px] shrink-0 rounded-[18px] object-cover ring-1 ring-stone-200" />
         ) : hasName ? (
-          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] bg-brand font-display text-[22px] font-extrabold text-cream">
+          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] bg-brand font-display text-xl font-bold text-cream">
             {initials}
           </span>
         ) : (
@@ -94,21 +94,21 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           </span>
         )}
         <div className="min-w-0">
-          <p className={"break-words font-display text-xl font-extrabold leading-tight " + (hasName ? "text-cat-online-ink" : "text-stone-500")}>{name}</p>
-          <p className="mt-0.5 text-[13px] font-medium text-stone-600">{meta}</p>
+          <p className={"break-words font-display text-xl font-bold leading-tight " + (hasName ? "text-cat-online-ink" : "text-stone-500")}>{name}</p>
+          <p className="mt-0.5 text-xs font-medium text-stone-600">{meta}</p>
         </div>
       </div>
 
       <ul className="flex flex-wrap gap-2" aria-label={t("Siapa yang boleh menyewa", "Who can rent")}>
         {data.types.length ? (
           data.types.map((x) => (
-            <li key={x} className={"inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold " + (TYPE_STYLE[x] ?? "")}>
+            <li key={x} className={"inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold " + (TYPE_STYLE[x] ?? "")}>
               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
               {typeLabel(x, t)}
             </li>
           ))
         ) : (
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-stone-50 px-3 py-1.5 text-[13px] font-semibold text-stone-500">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-500">
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
             {t("Pilih siapa yang boleh menyewa", "Pick who can rent")}
           </li>
@@ -138,7 +138,7 @@ export function KosCard({ data, lang, today }: { data: KosCardData; lang: Lang; 
           </a>
         </div>
       ) : (
-        <div className="flex h-[150px] items-center justify-center rounded-[18px] border border-dashed border-stone-300 bg-stone-50 text-[13px] font-medium text-stone-500">
+        <div className="flex h-[150px] items-center justify-center rounded-[18px] border border-dashed border-stone-300 bg-stone-50 text-xs font-medium text-stone-500">
           {t("Titik peta muncul di sini", "The map pin shows here")}
         </div>
       )}

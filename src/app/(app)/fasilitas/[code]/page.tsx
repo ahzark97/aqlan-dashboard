@@ -184,7 +184,7 @@ export default async function RoomFacilitiesPage({
         <div className="mt-1 flex items-center gap-3">
           {shared ? null : <RoomBadge code={code} />}
           <div>
-            <h1 className="text-2xl sm:text-3xl">
+            <h1 className="text-3xl sm:text-4xl">
               {shared ? tr("Area bersama", "Shared area") : tr(`Fasilitas kamar ${code}`, `Room ${code} facilities`)}
             </h1>
             <p className="text-stone-600">

@@ -106,7 +106,7 @@ export function BillHero({
               </svg>
             ) : (
               <>
-                <span className="font-display text-2xl font-extrabold tabular-nums leading-none">{paidCount}</span>
+                <span className="font-display text-2xl font-bold tabular-nums leading-none">{paidCount}</span>
                 <span className="text-xs text-stone-500">{t(`dari ${count}`, `of ${count}`)}</span>
               </>
             )}
@@ -141,7 +141,7 @@ export function BillHero({
       {dated.length > 0 && (
         <div className="border-t border-stone-100 px-5 pb-6 pt-5 sm:px-7">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h3 className="text-sm font-semibold text-stone-700">{t("Jatuh tempo bulan ini", "Due dates this month")}</h3>
+            <h3 className="text-base text-stone-700">{t("Jatuh tempo bulan ini", "Due dates this month")}</h3>
             <p className="flex flex-wrap gap-x-3 text-xs text-stone-600" aria-hidden="true">
               <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />{t("Lunas", "Paid")}</span>
               <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-red-600" />{t("Terlambat", "Late")}</span>

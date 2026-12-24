@@ -59,7 +59,7 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
 // The room number as a small tile, like in the building grid.
 export function RoomBadge({ code }: { code: string }) {
   return (
-    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-[15px] font-semibold text-emerald-800">
+    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-sm font-semibold text-emerald-800">
       {code}
     </span>
   );
@@ -80,7 +80,7 @@ export function Panel({
   return (
     <section id={id ? `${id}-section` : undefined} aria-labelledby={id} className="jump-target scroll-mt-6 space-y-2">
       <div className="flex flex-wrap items-end justify-between gap-2 px-1">
-        <h2 id={id} className="text-lg font-medium">
+        <h2 id={id} className="text-lg">
           {title}
         </h2>
         {action}
@@ -217,7 +217,7 @@ export function BillMark({ category, logo }: { category: string; logo?: { title:
         role="img"
         aria-label={logo.title}
         title={logo.title}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-base font-extrabold tracking-tight text-white"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-base font-bold tracking-tight text-white"
         style={{ background: logo.hex }}
       >
         {logo.letters}

@@ -43,7 +43,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Kata-kata pesan WhatsApp", "WhatsApp message wording")}</h2>
+          <h2 className="text-lg">{t("Kata-kata pesan WhatsApp", "WhatsApp message wording")}</h2>
           <p className="text-xs text-stone-600">
             {t("Ubah sesuai gaya kos Anda. Isian dalam {kurung} diganti otomatis.", "Write them your way. Fill-ins in {braces} are replaced automatically.")}
           </p>

@@ -46,7 +46,7 @@ export function GuestStays({
   return (
     <section aria-labelledby="tamu" className="mt-6 border-t border-stone-200 pt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="tamu" className="flex items-center gap-2 text-base font-semibold">
+        <h3 id="tamu" className="flex items-center gap-2 text-base">
           <Moon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
           {t("Tamu menginap", "Overnight guests")}
         </h3>

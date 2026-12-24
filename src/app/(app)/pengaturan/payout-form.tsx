@@ -50,7 +50,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
           <Wallet className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Cara bayar lain", "Other ways to pay")}</h2>
+          <h2 className="text-lg">{t("Cara bayar lain", "Other ways to pay")}</h2>
           <p className="text-xs text-stone-600">{t("Biar penghuni bisa bayar dengan cara favoritnya. Maksimal 2 tambahan.", "Let tenants pay the way they like. Up to 2 extras.")}</p>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { rupiah } from "@/lib/format";
 import type { SnapConfig } from "@/lib/midtrans";
@@ -34,12 +35,20 @@ function loadSnap({ src, clientKey }: SnapConfig): Promise<Snap> {
   });
 }
 
-// Month or year, then one button per paid plan. Plans marked "soon" in
-// site.ts show without a button.
+const PAID = PLANS.filter((p) => p.price);
+
+// Month or year, tap a plan, then one button to pay for it. Plans marked
+// "soon" in site.ts show but can't be picked.
 export function PlanPicker({ current, canPay, snap }: { current: string | null; canPay: boolean; snap: SnapConfig | null }) {
   const t = useT();
   const lang = useLang();
   const [yearly, setYearly] = useState(false);
+  const open = PAID.filter((p) => !p.soon);
+  const [picked, setPicked] = useState((open.find((p) => p.id === current) ?? open.find((p) => p.featured) ?? open[0]).id);
+  const plan = open.find((p) => p.id === picked) ?? open[0];
+  const price = yearly ? plan.yearly : plan.price;
+  const per = yearly ? t("tahun", "year") : t("bulan", "month");
+  const features = (lang === "en" ? plan.featuresEn : plan.featuresId).filter((x) => !/^(Segera|Coming soon): /.test(x));
   const [state, action, pending] = useActionState<PayState, FormData>(subscribe, { error: null });
   const months = yearly ? 12 : 1;
   const router = useRouter();
@@ -84,41 +93,66 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
           {error}
         </p>
       )}
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
-        {PLANS.filter((p) => p.price).map((p) => {
-          const amount = yearly ? p.yearly : p.price;
-          const mine = p.id === current;
+      <div role="radiogroup" aria-label={t("Pilih paket", "Choose a plan")} className="grid gap-3 sm:grid-cols-3">
+        {PAID.map((p) => {
+          const on = p.id === picked;
           return (
-            <li key={p.id} className={"flex flex-col rounded-2xl bg-white p-5 " + (mine ? "ring-2 ring-emerald-700" : "ring-1 ring-stone-200")}>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-bold text-stone-900">{p.name}</h3>
-                {mine && <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">{t("Paket Anda", "Your plan")}</span>}
-              </div>
-              <p className="mt-1 text-sm text-stone-600">{lang === "en" ? p.limitsEn : p.limitsId}</p>
-              <p className="mt-4 font-display text-2xl font-medium tabular-nums text-stone-900">
-                {rupiah(amount)}
-                <span className="text-sm text-stone-600"> /{yearly ? t("tahun", "year") : t("bulan", "month")}</span>
-              </p>
-              <div className="flex-1" />
-              {p.soon ? (
-                <p className="mt-5 flex min-h-11 items-center text-sm font-medium text-stone-600">{t("Segera hadir", "Coming soon")}</p>
-              ) : canPay ? (
-                <form action={action} className="mt-5">
-                  <input type="hidden" name="plan" value={p.id} />
-                  <input type="hidden" name="months" value={months} />
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60"
-                  >
-                    {pending ? t("Membuka…", "Opening…") : mine ? t("Perpanjang", "Renew") : t(`Pilih ${p.name}`, `Choose ${p.name}`)}
-                  </button>
-                </form>
-              ) : null}
-            </li>
+            <label
+              key={p.id}
+              className={
+                "relative flex flex-col rounded-2xl p-5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500 " +
+                (p.soon ? "bg-stone-50 ring-1 ring-stone-200" : on ? "cursor-pointer bg-emerald-50 ring-2 ring-emerald-700" : "cursor-pointer bg-white ring-1 ring-stone-200 hover:ring-stone-400")
+              }
+            >
+              <input type="radio" name="pilihan" value={p.id} checked={on} disabled={p.soon} onChange={() => setPicked(p.id)} className="sr-only" />
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-display text-lg font-bold text-stone-900">{p.name}</span>
+                {p.soon ? (
+                  <span className="text-sm text-stone-600">{t("Segera hadir", "Coming soon")}</span>
+                ) : (
+                  <span aria-hidden="true" className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-full " + (on ? "bg-brand text-cream" : "ring-2 ring-stone-300")}>
+                    {on && <Check className="h-4 w-4" strokeWidth={3} />}
+                  </span>
+                )}
+              </span>
+              <span className={"mt-2 font-display text-2xl font-medium tabular-nums " + (p.soon ? "text-stone-600" : "text-stone-900")}>
+                {rupiah(yearly ? p.yearly : p.price)}
+                <span className="text-sm text-stone-600"> /{per}</span>
+              </span>
+              <span className="mt-2 text-sm text-stone-600">{lang === "en" ? p.limitsEn : p.limitsId}</span>
+              {p.id === current && <span className="mt-3 self-start rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">{t("Paket Anda", "Your plan")}</span>}
+            </label>
           );
         })}
-      </ul>
+      </div>
+      <div className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+        <h3 className="text-base">{t(`Isi paket ${plan.name}`, `What's in ${plan.name}`)}</h3>
+        <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm text-stone-700 sm:grid-cols-2">
+          {features.map((x) => (
+            <li key={x} className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              {x}
+            </li>
+          ))}
+        </ul>
+        {canPay && (
+          <form action={action} className="mt-5">
+            <input type="hidden" name="plan" value={plan.id} />
+            <input type="hidden" name="months" value={months} />
+            <button
+              type="submit"
+              disabled={pending}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-6 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+            >
+              {pending
+                ? t("Membuka…", "Opening…")
+                : plan.id === current
+                  ? t(`Perpanjang ${plan.name}, ${rupiah(price)}`, `Renew ${plan.name}, ${rupiah(price)}`)
+                  : t(`Bayar ${plan.name}, ${rupiah(price)}`, `Pay for ${plan.name}, ${rupiah(price)}`)}
+            </button>
+          </form>
+        )}
+      </div>
       {canPay && (
         <p className="text-sm text-stone-600">
           {t("Dengan membayar, Anda menyetujui ", "By paying you agree to the ")}

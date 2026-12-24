@@ -17,7 +17,7 @@ export function PlanCards({ open }: { open: boolean }) {
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
   return (
-    <ul className="mt-12 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+    <ul className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((p) => {
         const on = p.id === picked;
         return (
@@ -27,7 +27,7 @@ export function PlanCards({ open }: { open: boolean }) {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 sm:p-7 transition-[background-color,box-shadow] duration-200 " +
+              "relative flex h-full cursor-pointer flex-col rounded-2xl p-6 transition-[background-color,box-shadow] duration-200 " +
               (on
                 ? "bg-chrome text-cream shadow-2xl ring-2 ring-gold-500"
                 : "bg-stone-50 ring-1 ring-stone-200 hover:ring-stone-400")
@@ -43,15 +43,15 @@ export function PlanCards({ open }: { open: boolean }) {
                 {t("Segera hadir", "Coming soon")}
               </span>
             )}
-            <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>
+            <h3 className="text-lg">{p.name}</h3>
             <p
               className={
-                "mt-1 min-h-10 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")
+                "mt-1 min-h-12 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")
               }
             >
               {lang === "en" ? p.forEn : p.forId}
             </p>
-            <p className="mt-5 font-display text-3xl font-extrabold tabular-nums">
+            <p className="mt-5 font-display text-3xl font-bold tabular-nums">
               {p.price === 0
                 ? "Rp0"
                 : p.price
@@ -67,7 +67,7 @@ export function PlanCards({ open }: { open: boolean }) {
             {p.price && p.yearly ? (
               <p
                 className={
-                  "mt-1 min-h-12 text-sm " +
+                  "mt-1 min-h-14 text-sm " +
                   (on ? "text-chrome-ink/80" : "text-stone-600")
                 }
               >
@@ -79,7 +79,7 @@ export function PlanCards({ open }: { open: boolean }) {
                 {p.price * 12 > p.yearly && (
                   <span
                     className={
-                      "ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold " +
+                      "mt-1 block w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold " +
                       (on
                         ? "bg-gold-500 text-on-gold"
                         : "bg-emerald-100 text-emerald-800")
@@ -94,31 +94,14 @@ export function PlanCards({ open }: { open: boolean }) {
               </p>
             ) : (
               // Fills the yearly-price slot so the limits line lines up.
-              <p className={"mt-1 min-h-12 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")}>
+              <p className={"mt-1 min-h-14 text-sm " + (on ? "text-chrome-ink/80" : "text-stone-600")}>
                 {t("Tanpa batas waktu. Tanpa kartu kredit.", "No time limit. No credit card.")}
               </p>
             )}
             <p className={"mt-4 flex min-h-16 items-center rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-white/10 text-cream" : "bg-white text-stone-800 ring-1 ring-stone-200")}>
               {lang === "en" ? p.limitsEn : p.limitsId}
             </p>
-            {p.hookId && (
-              <p className={"mt-3 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
-                {lang === "en" ? p.hookEn : p.hookId}
-              </p>
-            )}
-            {p.trialDays ? (
-              <p
-                className={
-                  "mt-3 inline-flex self-start rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200"
-                }
-              >
-                {t(
-                  `Coba gratis ${p.trialDays} hari`,
-                  `${p.trialDays}-day free trial`,
-                )}
-              </p>
-            ) : null}
-            <ul className={"mt-6 space-y-3 border-t pt-5 text-[0.95rem] " + (on ? "border-white/10" : "border-stone-200")}>
+            <ul className={"mt-6 space-y-3 border-t pt-5 text-sm " + (on ? "border-white/10" : "border-stone-200")}>
               {(lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f)).map((f) => (
                 <li key={f} className="flex gap-2.5 leading-snug">
                   <svg
@@ -141,6 +124,11 @@ export function PlanCards({ open }: { open: boolean }) {
               ))}
             </ul>
             <div className="flex-1" />
+            {p.hookId && (
+              <p className={"mt-6 rounded-xl px-3 py-2 text-sm font-semibold " + (on ? "bg-gold-500/15 text-gold-400" : "bg-gold-50 text-gold-700 ring-1 ring-gold-200")}>
+                {lang === "en" ? p.hookEn : p.hookId}
+              </p>
+            )}
             {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
               <p className={"mt-5 text-xs leading-relaxed " + (on ? "text-chrome-ink/70" : "text-stone-500")}>
                 {t("Direncanakan, belum ada tanggal: ", "Planned, no date yet: ")}

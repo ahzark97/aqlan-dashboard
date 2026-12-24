@@ -105,7 +105,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-chrome via-chrome/80 to-chrome/10 sm:via-chrome/60 sm:to-transparent"
       />
-      <p className="relative font-display text-2xl font-extrabold sm:text-3xl">
+      <p className="relative font-display text-2xl font-bold sm:text-3xl">
         {hello[part]}
         {first && `, ${first}`}
       </p>

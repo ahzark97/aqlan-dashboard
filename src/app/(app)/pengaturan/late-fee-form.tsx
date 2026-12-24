@@ -46,7 +46,7 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
           <Timer className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Denda telat", "Late fees")}</h2>
+          <h2 className="text-lg">{t("Denda telat", "Late fees")}</h2>
           <p className="text-xs text-stone-600">
             {active
               ? t(`Aktif sejak ${formatDate(rule.since ?? "")}. Hanya untuk sewa yang jatuh tempo sejak tanggal itu.`, `On since ${formatDate(rule.since ?? "", "en")}. Only for rent due from that day.`)

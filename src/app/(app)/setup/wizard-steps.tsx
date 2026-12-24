@@ -198,9 +198,9 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
                           aria-label={t(`Ganti kode kamar ${code}`, `Change room ${code}'s code`)}
                           className={door + " " + (renamed ? "bg-gold-50 ring-2 ring-gold-400" : "bg-emerald-50 ring-1 ring-emerald-200") + (problem(code) ? " !ring-red-400" : "")}>
                           <BedDouble className={"h-[18px] w-[18px] " + (renamed ? "text-gold-600" : "text-emerald-800")} aria-hidden="true" />
-                          <span className={"max-w-[64px] truncate font-display text-[15px] font-bold tabular-nums " + (renamed ? "text-stone-900" : "text-emerald-900")}>{code}</span>
+                          <span className={"max-w-[64px] truncate font-display text-sm font-bold tabular-nums " + (renamed ? "text-stone-900" : "text-emerald-900")}>{code}</span>
                           {renamed ? (
-                            <span className="text-[10px] font-semibold text-gold-700">{t(`dulu ${r.code}`, `was ${r.code}`)}</span>
+                            <span className="text-[11px] font-semibold text-gold-700">{t(`dulu ${r.code}`, `was ${r.code}`)}</span>
                           ) : (
                             <Pencil className="h-3 w-3 text-emerald-800 opacity-50" aria-hidden="true" />
                           )}
@@ -220,8 +220,8 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
                           aria-label={t(`Ganti kode kamar baru ${d.code}`, `Change new room ${d.code}'s code`)}
                           className={door + " bg-gold-50 ring-2 motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both] " + (problem(d.code) ? "ring-red-400" : "ring-gold-300")}>
                           <BedDouble className="h-[18px] w-[18px] text-gold-600" aria-hidden="true" />
-                          <span className="max-w-[64px] truncate font-display text-[15px] font-bold tabular-nums text-stone-900">{d.code || "…"}</span>
-                          <span className="text-[10px] font-semibold text-gold-700">{problem(d.code) ? "!" : t("baru", "new")}</span>
+                          <span className="max-w-[64px] truncate font-display text-sm font-bold tabular-nums text-stone-900">{d.code || "…"}</span>
+                          <span className="text-[11px] font-semibold text-gold-700">{problem(d.code) ? "!" : t("baru", "new")}</span>
                         </button>
                       );
                     })}

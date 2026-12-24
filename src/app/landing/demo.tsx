@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
+import { LogoMark } from "@/components/logo";
 import type { RoomStatus } from "@/lib/rooms";
 
 // Everything here is made-up sample data: no real kos, no real tenants.
@@ -44,8 +45,17 @@ function Blur({ children }: { children: ReactNode }) {
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
+// Little stars around the roof: left %, top px, size px, delay s.
+const SPARKLES = [[4, 6, 14, 0], [20, -14, 10, 1.4], [38, -4, 8, 2.6], [70, -16, 12, 0.8], [86, -2, 9, 2], [97, 14, 14, 3.1]];
+
 export function DemoHouse() {
   const t = useT();
+  const house = useRef<HTMLDivElement>(null);
+  // A quick wobble when a room is tapped, on top of the slow one in the CSS.
+  const wobble = () => {
+    if (document.documentElement.hasAttribute("data-still") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    house.current?.animate([0, -1.4, 1.2, -0.8, 0.4, 0].map((r) => ({ transform: `rotate(${r}deg)` })), { duration: 450, easing: "ease-in-out" });
+  };
   const [pick, setPick] = useState("2-1");
   const [sent, setSent] = useState(false);
   const room = ROOMS.find((r) => r.code === pick)!;
@@ -63,7 +73,7 @@ export function DemoHouse() {
   const card = (r: DemoRoom, done: boolean) => (
     <div className="h-full rounded-2xl bg-white p-4 text-stone-900 shadow-xl ring-1 ring-stone-200">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-extrabold">
+        <p className="font-display text-lg font-bold">
           {t("Kamar", "Room")} {r.code}
         </p>
         <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[r.status]}>{label[r.status]}</span>
@@ -90,7 +100,7 @@ export function DemoHouse() {
               <button
                 type="button"
                 onClick={() => setSent(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-white hover:bg-[#19653f]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#19653f]"
               >
                 {t("Kirim pengingat", "Send reminder")}
               </button>
@@ -111,19 +121,6 @@ export function DemoHouse() {
                 </div>
               ))}
             </dl>
-          )}
-          {r.status === "terisi" && (
-            <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
-              {[
-                r.couple ? t("Buku nikah + KTP suami", "Marriage book + husband's KTP") : t("KTP tersimpan", "KTP on file"),
-                t("Deposit disimpan", "Deposit held"),
-                t("Kunci pintu + safe", "Door + safe keys"),
-              ].map((x) => (
-                <li key={x} className="rounded-full bg-stone-100 px-2.5 py-1 text-stone-700">
-                  {x}
-                </li>
-              ))}
-            </ul>
           )}
           {r.status === "terisi" && (
             <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
@@ -203,12 +200,21 @@ export function DemoHouse() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="relative h-14">
+      <div ref={house} className="moves house-shake relative">
+      {SPARKLES.map(([left, top, size, delay]) => (
+        <svg key={left} aria-hidden="true" viewBox="0 0 24 24" className="moves sparkle pointer-events-none absolute fill-brass-light" style={{ left: `${left}%`, top, width: size, height: size, animationDelay: `-${delay}s` }}>
+          <path d="M12 0c1 7 4 11 12 12-8 1-11 5-12 12C11 17 8 13 0 12 8 11 11 7 12 0Z" />
+        </svg>
+      ))}
+      <div className="relative h-16">
         <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
           <polygon points="0,40 100,1 200,40" className="fill-map-roof" />
           <polyline points="0.5,39.5 100,1 199.5,39.5" fill="none" className="stroke-map-ridge" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span aria-hidden="true" className="absolute bottom-2 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-map-glass ring-[3px] ring-map-ridge" />
+        <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 -translate-x-1/2">
+          <span className="moves twinkle absolute -inset-1.5 rounded-2xl bg-gold-400/50 blur-md" />
+          <LogoMark className="relative h-9 w-9" inverted />
+        </span>
       </div>
       <div className="mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade px-3 pb-3 pt-3">
         {[3, 2, 1].map((floor, i) => (
@@ -222,14 +228,18 @@ export function DemoHouse() {
                     onClick={() => {
                       setPick(r.code);
                       setSent(false);
+                      wobble();
                     }}
                     aria-pressed={pick === r.code}
                     className={
-                      "relative flex h-14 w-full flex-col items-center justify-center rounded-lg font-display text-sm font-extrabold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 " +
+                      "relative isolate flex h-14 w-full flex-col items-center justify-center rounded-lg font-display text-sm font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 " +
                       TILE_STYLE[r.status] +
                       (pick === r.code ? " ring-[3px] ring-gold-400 ring-offset-2 ring-offset-map-facade" : "")
                     }
                   >
+                    {r.status === "terisi" && (
+                      <span aria-hidden="true" className="moves twinkle absolute inset-0 -z-10 rounded-lg bg-gold-300/20" style={{ animationDelay: `-${(r.floor * 1.9 + Number(r.code.slice(-1)) * 1.3) % 5}s` }} />
+                    )}
                     {r.code}
                     {r.late && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
                     <span className="sr-only">, {label[r.status]}</span>
@@ -244,6 +254,7 @@ export function DemoHouse() {
             </ul>
           </div>
         ))}
+      </div>
       </div>
       <div aria-hidden="true">
         <div className="h-2 bg-map-pavement" />
@@ -303,19 +314,20 @@ export function DemoScreens() {
           <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-gold-400" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          <span className="ml-2 truncate text-xs text-stone-500">kozin.app</span>
+          <LogoMark className="ml-2 h-5 w-5" />
+          <span className="truncate text-xs text-stone-500">kozin.id</span>
         </div>
         {/* All four views share one grid cell; the hidden ones keep their space,
             so the panel is always as tall as the tallest view and never jumps. */}
         <div className="grid rounded-2xl bg-white p-4 text-stone-900 sm:p-6">
           <div className={"[grid-area:1/1] " + (tab === "dash" ? "" : "invisible")} aria-hidden={tab !== "dash"}>
             <div className="space-y-4">
-              <p className="font-display text-xl font-extrabold">Dashboard</p>
+              <p className="font-display text-xl font-bold">Dashboard</p>
               {/* the slim kos card from the setup guide (sample kos) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-stone-50 px-3 py-2.5 ring-1 ring-stone-200">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand font-display text-sm font-extrabold text-cream">KM</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold text-cream">KM</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-sm font-extrabold">Kost Melati</span>
+                  <span className="block truncate font-display text-sm font-bold">Kost Melati</span>
                   <span className="block text-xs text-stone-500">{t("Kos · sewa per kamar", "Boarding house · by the room")}</span>
                 </span>
                 <span className="flex gap-1.5">
@@ -392,7 +404,7 @@ export function DemoScreens() {
           </div>
           <div className={"[grid-area:1/1] " + (tab === "pay" ? "" : "invisible")} aria-hidden={tab !== "pay"}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-display text-xl font-extrabold">{t("Pembayaran Desember", "December payments")}</p>
+              <p className="font-display text-xl font-bold">{t("Pembayaran Desember", "December payments")}</p>
               <p className="text-sm text-stone-500">
                 {t("Diterima", "Received")} <span className="font-semibold text-emerald-700"><Blur>Rp9,9 jt</Blur></span> · {t("belum", "open")}{" "}
                 <span className="font-semibold text-red-700"><Blur>Rp2,5 jt</Blur></span>
@@ -405,7 +417,7 @@ export function DemoScreens() {
                 [t("Booking", "Booked"), "1", "bg-gold-50 text-gold-700 ring-gold-100"],
               ].map(([k, v, tone]) => (
                 <div key={k} className={"rounded-xl p-2 ring-1 " + tone}>
-                  <p className="font-display text-lg font-extrabold tabular-nums">{v}</p>
+                  <p className="font-display text-lg font-bold tabular-nums">{v}</p>
                   <p className="text-xs font-semibold">{k}</p>
                 </div>
               ))}
@@ -420,7 +432,7 @@ export function DemoScreens() {
                 ["3-2", "Laras", "Rp500.000", t("Deposit disimpan · dikembalikan saat keluar", "Deposit held · returned at move-out"), "text-stone-600"],
               ].map(([code, name, amount, status, tone]) => (
                 <li key={code + amount} className="flex items-center gap-3 py-2.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-sm font-extrabold text-emerald-800">{code}</span>
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 font-display text-sm font-bold text-emerald-800">{code}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{name}</p>
                     <p className={"text-sm font-semibold " + tone}>{status}</p>
@@ -431,12 +443,12 @@ export function DemoScreens() {
             </ul>
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
               <span>{t("2 penghuni belum bayar bulan ini", "2 tenants haven't paid this month")}</span>
-              <span className="shrink-0 rounded-lg bg-[#1f7a4d] px-3 py-1.5 font-semibold text-white">{t("Kirim pengingat WA", "Send WA reminder")}</span>
+              <span className="shrink-0 rounded-lg bg-[#1f7a4d] px-3 py-1.5 font-semibold text-snow">{t("Kirim pengingat WA", "Send WA reminder")}</span>
             </div>
           </div>
           <div className={"[grid-area:1/1] " + (tab === "bill" ? "" : "invisible")} aria-hidden={tab !== "bill"}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-display text-xl font-extrabold">{t("Bill Desember", "December bills")}</p>
+              <p className="font-display text-xl font-bold">{t("Bill Desember", "December bills")}</p>
               <p className="text-sm text-stone-500">
                 {t("Total", "Total")} <span className="font-semibold text-stone-800"><Blur>Rp3.745.000</Blur></span>
               </p>
@@ -469,7 +481,7 @@ export function DemoScreens() {
           <div className={"[grid-area:1/1] " + (tab === "fac" ? "" : "invisible")} aria-hidden={tab !== "fac"}>
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-display text-xl font-extrabold">{t("Kamar 2-3", "Room 2-3")}</p>
+                <p className="font-display text-xl font-bold">{t("Kamar 2-3", "Room 2-3")}</p>
                 <p className="text-sm text-stone-500">{t("6 dari 22 barang", "6 of 22 items")}</p>
               </div>
               <div className="mt-3 flex items-center gap-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
@@ -520,7 +532,7 @@ function DemoReport() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-display text-xl font-extrabold">{t("Laporan Keuangan", "Financial Report")}</p>
+        <p className="font-display text-xl font-bold">{t("Laporan Keuangan", "Financial Report")}</p>
         <span className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-1 py-1 text-xs font-semibold text-stone-700 ring-1 ring-stone-200">
           <span className="px-1.5 text-stone-400">‹</span>2026<span className="px-1.5 text-stone-400">›</span>
         </span>
@@ -533,7 +545,7 @@ function DemoReport() {
         ].map(([label, value, tone]) => (
           <div key={label} className={"rounded-xl p-3 " + tone}>
             <dt className="text-xs font-semibold">{label}</dt>
-            <dd className="mt-1 font-display text-base font-extrabold tabular-nums sm:text-lg"><Blur>{value}</Blur></dd>
+            <dd className="mt-1 font-display text-base font-bold tabular-nums sm:text-lg"><Blur>{value}</Blur></dd>
           </div>
         ))}
       </dl>
@@ -613,9 +625,9 @@ function DemoKos() {
       </ol>
       <div>
         <div className="flex items-center gap-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-sm font-extrabold text-cream">KM</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-sm font-bold text-cream">KM</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-sm font-extrabold">Kost Melati</span>
+            <span className="block truncate font-display text-sm font-bold">Kost Melati</span>
             <span className="block truncate text-xs text-stone-500">{t("Jl. Contoh No. 7 · 7 tahun beroperasi", "Jl. Contoh No. 7 · 7 years running")}</span>
           </span>
           <span className="flex gap-1">
@@ -623,7 +635,7 @@ function DemoKos() {
             <span className="rounded-full bg-cat-online px-2 py-0.5 text-[11px] font-semibold text-cat-online-ink">{t("Pasutri", "Couples")}</span>
           </span>
         </div>
-        <p className="mt-4 font-display text-lg font-extrabold">{t("Kamar per lantai", "Rooms by floor")}</p>
+        <p className="mt-4 font-display text-lg font-bold">{t("Kamar per lantai", "Rooms by floor")}</p>
         <div className="mx-auto mt-2 h-9 w-[96%] bg-brand [clip-path:polygon(3%_100%,50%_0,97%_100%)]" />
         <div className="space-y-1.5 rounded-md bg-gold-50/60 p-2 ring-1 ring-stone-200">
           <p className="rounded-lg border-2 border-dashed border-gold-300 py-1 text-center text-xs font-bold text-stone-700">+ {t("Tambah lantai", "Add a floor")}</p>
@@ -633,7 +645,7 @@ function DemoKos() {
               {rooms.map(([code, kind]) => (
                 <span key={code} className={"flex h-14 flex-1 flex-col items-center justify-center rounded-lg text-center " + tone[kind]}>
                   <span className="font-display text-xs font-bold">{code}</span>
-                  {kind !== "old" && <span className="text-[9px] font-semibold leading-tight text-gold-700">{kind === "new" ? t("baru", "new") : t("dulu 1-1", "was 1-1")}</span>}
+                  {kind !== "old" && <span className="text-[11px] font-semibold leading-tight text-gold-700">{kind === "new" ? t("baru", "new") : t("dulu 1-1", "was 1-1")}</span>}
                 </span>
               ))}
               {rooms.length < 4 && <span className="flex-1" />}

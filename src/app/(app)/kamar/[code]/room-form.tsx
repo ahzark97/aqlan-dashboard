@@ -33,7 +33,7 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
 
   return (
     <form onSubmit={keepOnError(formAction)} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">{t("Ubah data kamar", "Edit room")}</h2>
+      <h2 className="text-lg">{t("Ubah data kamar", "Edit room")}</h2>
 
       <fieldset disabled={pending} className="space-y-2">
         <legend className="mb-1 text-sm font-medium text-stone-700">{t("Status kamar", "Room status")}</legend>

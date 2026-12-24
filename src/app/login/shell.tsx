@@ -18,7 +18,7 @@ export function AuthShell({ lang, title, intro, children, back }: { lang: Lang; 
             <Logo size="lg" tone="light" />
           </div>
           <div className="rounded-2xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
-            <h1 className="font-display text-xl font-extrabold text-stone-900">{title}</h1>
+            <h1 className="text-xl text-stone-900">{title}</h1>
             <p className="mt-1.5 text-sm text-stone-600">{intro}</p>
             <div className="mt-5">{children}</div>
           </div>

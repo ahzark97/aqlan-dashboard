@@ -48,7 +48,7 @@ export function TenancyActions(p: Props) {
   if (!booked && !p.isOwner) return null;
   return (
     <div className="mt-6 border-t border-stone-200 pt-5">
-      <h3 className="mb-3 text-base font-semibold text-stone-900">{t("Tindakan", "Actions")}</h3>
+      <h3 className="mb-3 text-base text-stone-900">{t("Tindakan", "Actions")}</h3>
       <div className="space-y-3">
         {booked ? (
           <>

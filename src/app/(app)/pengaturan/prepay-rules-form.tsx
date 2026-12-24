@@ -34,7 +34,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base">{t("Potongan bayar di muka", "Prepay discounts")}</h2>
+          <h2 className="text-lg">{t("Potongan bayar di muka", "Prepay discounts")}</h2>
           <p className="text-xs text-stone-600">{t("Untuk 2 sampai 12 bulan. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For 2 to 12 months. Leave empty for none. Prepaid money isn't refunded.")}</p>
         </div>
       </div>
@@ -48,7 +48,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                   value={r.months}
                   onChange={(e) => set(r.id, { months: Number(e.target.value) })}
                   aria-label={t("Jumlah bulan", "Number of months")}
-                  className="min-h-10 flex-1 rounded-lg bg-white px-2 font-display text-base font-extrabold text-stone-900 ring-1 ring-stone-200"
+                  className="min-h-10 flex-1 rounded-lg bg-white px-2 font-display text-base font-bold text-stone-900 ring-1 ring-stone-200"
                 >
                   {[r.months, ...free].sort((a, b) => a - b).map((m) => (
                     <option key={m} value={m}>{t(`${m} bulan`, `${m} months`)}</option>

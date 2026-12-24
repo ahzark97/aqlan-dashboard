@@ -63,7 +63,7 @@ export default async function StaffPage() {
         <NeedsPlan what={["Akun staf", "Staff accounts"]} />
       ) : signupOpen() ? (
         <section aria-labelledby="undang" className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
-          <h2 id="undang" className="text-lg font-medium">{t("Undang staf", "Invite staff")}</h2>
+          <h2 id="undang" className="text-lg">{t("Undang staf", "Invite staff")}</h2>
           <InviteForm kos={kos?.property_name ?? "Kozin"} />
         </section>
       ) : (
