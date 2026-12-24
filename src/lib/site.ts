@@ -10,8 +10,9 @@ export const SITE = {
   email: "info@kozin.id",
   founder: "Ahza",
   linkedin: "https://www.linkedin.com/in/ahzark",
-  // Pitch deck: a public link (Canva, Google Slides or a PDF). Empty = not shown.
-  deck: "",
+  // Pitch deck: a link anyone can open, or a file in public/ (this PDF is made
+  // from the deck in the owner's Claude artifacts). Empty = not shown.
+  deck: "/kozin-pitch-deck.pdf",
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",

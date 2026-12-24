@@ -226,7 +226,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   <Pic name="profit" className="h-11 w-11 shrink-0" />
                   <span className="min-w-0">
                     <span className="block font-semibold">Pitch deck</span>
-                    <span className="block text-sm text-air-soft">{t("Kozin dalam beberapa slide", "Kozin in a few slides")}</span>
+                    <span className="block text-sm text-air-soft">{t("12 slide, PDF berbahasa Inggris", "12 slides, PDF")}</span>
                   </span>
                 </a>
               )}

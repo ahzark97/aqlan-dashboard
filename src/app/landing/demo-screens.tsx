@@ -65,9 +65,11 @@ const THINGS = [
 function Head({ pic, title, note }: { pic: string; title: string; note: string }) {
   return (
     <div className="flex items-center gap-3">
-      <Pic name={pic} className="h-11 w-11 shrink-0 sm:h-12 sm:w-12" />
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-linear-to-br from-emerald-100 to-gold-100 sm:h-14 sm:w-14">
+        <Pic name={pic} className="h-9 w-9 sm:h-11 sm:w-11" />
+      </span>
       <div className="min-w-0">
-        <p className="font-display text-xl font-bold leading-tight sm:text-2xl">{title}</p>
+        <p className="font-display text-xl font-bold leading-tight tracking-[-0.025em] sm:text-2xl">{title}</p>
         <p className="text-sm text-stone-600">{note}</p>
       </div>
     </div>
@@ -104,7 +106,7 @@ function Dash({ kos, go }: Props) {
   ].filter(Boolean) as { to: Tab; tone: string; text: string }[];
   const shortcuts: { to: Tab; label: string; Icon: LucideIcon }[] = [
     { to: "pay", label: t("Tagih sewa", "Collect rent"), Icon: Wallet },
-    { to: "rooms", label: t("Tambah penghuni", "Add a tenant"), Icon: UserPlus },
+    { to: "rooms", label: t("Tambah penghuni", "Add tenant"), Icon: UserPlus },
     { to: "bill", label: t("Bayar bill", "Pay bills"), Icon: ReceiptText },
     { to: "fac", label: t("Barang rusak", "Repairs"), Icon: Wrench },
   ];
@@ -930,7 +932,7 @@ export function DemoScreens() {
         <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${tab}`} className="in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200">
           <span className="lamp-light" aria-hidden="true" />
           {/* The app's teal menu, narrowed to its icons; the tabs above do the work. */}
-          <div aria-hidden="true" className="hidden w-14 shrink-0 flex-col items-center gap-1.5 bg-chrome py-4 sm:flex">
+          <div aria-hidden="true" className="my-2.5 ml-2.5 hidden w-14 shrink-0 flex-col items-center gap-1.5 rounded-[1.25rem] bg-chrome py-4 ring-1 ring-snow/10 sm:flex">
             <LogoMark className="mb-3 h-8 w-8" />
             {RAIL.map(({ id, Icon }, i) => (
               <span key={i} className={"flex h-10 w-10 items-center justify-center rounded-xl " + (id === tab ? "bg-cream text-brass-deep" : "text-chrome-ink/75")}>
