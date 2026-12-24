@@ -528,13 +528,27 @@
 }
 @keyframes shooting-star {
   0% { opacity: 0; transform: rotate(-32deg) translateX(4rem); }
-  3%, 13% { opacity: 0.85; }
+  3%, 13% { opacity: 0.5; }
   18%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-34rem); }
 }
 .drift-a { animation: drift 16s ease-in-out infinite alternate; }
 .drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
-.shooting-star { position: absolute; width: 8rem; height: 2px; border-radius: 1px; opacity: 0; background: linear-gradient(to right, var(--color-star), transparent); animation: shooting-star 9s linear infinite; }
-.shooting-star::before { content: ""; position: absolute; left: -2px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-star); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--color-star) 55%, transparent); }
+.shooting-star { position: absolute; width: 7rem; height: 1px; opacity: 0; background: linear-gradient(to right, var(--color-star), transparent); animation: shooting-star 9s linear infinite; }
+/* the kos cat and the house chatting beside the FAQ */
+@keyframes tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes friend-reply {
+  0%, 60% { opacity: 0; transform: translateY(4px); }
+}
+.tail { transform-origin: 11px -4px; animation: tail 2.8s ease-in-out infinite; }
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s ease-in-out infinite; }
+.friend-reply { animation: friend-reply 1s ease-out; }
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
 .sparkle { animation: sparkle 4s ease-in-out infinite; }
 .house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }
@@ -548,6 +562,6 @@
 [data-still] .moves,
 [data-off] .moves { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .moves { animation: none !important; }
+  .moves, .friend-reply { animation: none !important; }
   .street-shift { transform: none; }
 }

@@ -80,7 +80,6 @@ async function Landing() {
         </div>
       </header>
 
-      <ShootingStars front />
       <main className="flex-1">
         <section className="relative overflow-clip bg-linear-to-b from-sky-top to-page px-4 pb-16 pt-10 text-air-ink sm:px-6 lg:py-14">
           <NightSky />
@@ -141,9 +140,7 @@ async function Landing() {
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} />
         <About t={t} lang={lang} open={open} />
-        <div className="relative h-36 overflow-hidden sm:h-56">
-          <MovingStreet />
-        </div>
+        <MovingStreet />
         </div>
       </main>
 

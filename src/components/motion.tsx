@@ -52,30 +52,26 @@ const STARS = [[3, 9, 3], [15, 14, 2], [26, 7, 2], [34, 88, 2], [39, 13, 3], [49
 // there the text fills the screen and the rest gets in its way.
 // left %, top %, seconds between two passes, head start in seconds.
 type Star = [number, number, number, number];
-const SKY: Star[] = [[62, 4, 8, 0], [96, 20, 10, 3], [40, 2, 11, 7], [84, 44, 9, 5], [28, 10, 12, 9], [72, 28, 9, 7], [108, 12, 8, 2]];
+const SKY: Star[] = [[62, 4, 9, 0], [96, 20, 11, 3], [40, 2, 13, 7], [84, 44, 10, 5], [72, 28, 12, 9]];
 const PAGE: Star[] = [
-  [100, 6, 7, 0], [30, 12, 8, 3], [72, 2, 9, 6], [98, 34, 8, 5], [22, 40, 9, 1],
-  [58, 26, 10, 4], [101, 58, 7, 3], [34, 66, 8, 6], [80, 74, 10, 8], [14, 4, 11, 5],
-  [88, 16, 8, 2.5], [64, 50, 9, 1.5], [45, 14, 10, 8.5], [102, 80, 9, 4.5],
+  [98, 3, 9, 0], [30, 9, 11, 3], [88, 15, 10, 6], [101, 21, 9, 4], [24, 27, 12, 1], [70, 33, 10, 8], [97, 39, 11, 2], [34, 45, 9, 5],
+  [92, 51, 12, 9], [100, 57, 10, 1], [22, 63, 11, 7], [80, 69, 9, 3], [96, 75, 12, 5], [38, 81, 10, 0], [90, 87, 11, 8], [28, 93, 9, 6],
 ];
-const FRONT: Star[] = [[94, 8, 11, 9], [46, 3, 14, 4], [104, 40, 12, 1], [70, 22, 16, 11]];
 
 function Shooting({ stars }: { stars: Star[] }) {
   return stars.map(([x, y, every, start]) => (
-    <span key={x} className="moves shooting-star" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
+    <span key={y} className="moves shooting-star" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
   ));
 }
 
-// Shooting stars over the whole landing page. The sky stays on the screen
-// while the page scrolls past it, so a handful is enough for any length of
-// page. Most pass behind the cards; "front" is the few that cross in front,
-// for phones, where cards fill the screen, and for the footer.
-export function ShootingStars({ front }: { front?: boolean }) {
+// Faint shooting stars down the whole landing page, always behind the cards.
+// Each has its own place on the page and scrolls along with it.
+export function ShootingStars() {
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
   return (
-    <div ref={box} aria-hidden="true" className={"pointer-events-none overflow-hidden " + (front ? "fixed inset-0 z-20" : "sticky top-0 -z-10 -mb-[100svh] h-svh")}>
-      <Shooting stars={front ? FRONT : PAGE} />
+    <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <Shooting stars={PAGE} />
     </div>
   );
 }

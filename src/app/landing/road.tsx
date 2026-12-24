@@ -15,7 +15,7 @@ type Drawn = { w: number; d: string; spots: Spot[] };
 
 // what stands in the gaps between sections, and beside them on wide screens
 const GAPS: ThingKind[] = ["lamp", "scooter", "tree", "laundry", "sign"];
-const SIDES: ThingKind[] = ["mailbox", "tree", "house", "cat"];
+const SIDES: ThingKind[] = ["mailbox", "tree", "house"]; // the FAQ has company of its own
 
 function draw(page: HTMLElement): Drawn {
   const box = page.getBoundingClientRect();
@@ -46,7 +46,7 @@ function draw(page: HTMLElement): Drawn {
   const near = phone ? 40 : Math.max(margin + 40, 66);
   const spots: Spot[] = gaps.map((y, i) => ({ kind: GAPS[i % GAPS.length], x: onRight(y + 1) ? W - near : near, y: y + (phone ? 16 : 30), size: phone ? 0.5 : 0.8 }));
   if (margin >= 110) {
-    parts.slice(1, 5).forEach((p, i) => {
+    parts.slice(1, 4).forEach((p, i) => {
       const y = p.top + p.h / 2;
       spots.push({ kind: SIDES[i], x: onRight(y) ? side : W - side, y, size: 0.8 }); // across from the bend
     });

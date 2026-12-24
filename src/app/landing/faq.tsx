@@ -4,6 +4,7 @@ import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { Mail } from "lucide-react";
 import { ContactForm } from "./contact-form";
+import { FaqFriends } from "./faq-friends";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 
@@ -133,7 +134,10 @@ export function Faq({ t }: { t: T }) {
     <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-3xl">
         <SectionHead title={t("Pertanyaan yang sering ditanyakan", "Frequently asked questions")} />
-        <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
+        <div className="relative">
+          <FaqFriends />
+          <div className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
+        </div>
         <details className="group mt-5">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-3 font-semibold text-emerald-800">
             {t(`${rest.length} pertanyaan lain`, `${rest.length} more questions`)}

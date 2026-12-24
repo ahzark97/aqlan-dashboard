@@ -61,7 +61,7 @@ export default async function AccountPage() {
       <Road />
       <NightSky toggle={false} />
     </div>
-    <div className="pointer-events-none fixed inset-x-0 bottom-16 h-44 md:bottom-0 md:left-72 md:h-72 [&_button]:pointer-events-auto">
+    <div className="pointer-events-none fixed inset-x-0 bottom-16 md:bottom-0 md:left-72 [&_button]:pointer-events-auto">
       <MovingStreet />
     </div>
     <div className="relative z-10 max-w-xl space-y-6">

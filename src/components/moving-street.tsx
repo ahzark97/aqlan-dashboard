@@ -67,7 +67,9 @@ export function MovingStreet() {
   }, []);
 
   return (
-    <>
+    // The height is a little more than the drawing (200) at its two sizes
+    // below, so the tallest roofs are never cut off.
+    <div className="relative h-40 sm:h-64">
       <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {/* smaller houses on a phone, so the street stays in the background */}
         <div className="absolute inset-x-0 bottom-0 origin-bottom-left scale-75 sm:scale-125">
@@ -84,6 +86,6 @@ export function MovingStreet() {
         </div>
       </div>
       <MotionToggle />
-    </>
+    </div>
   );
 }
