@@ -411,7 +411,7 @@ begin
   insert into public.properties (created_by) values (v_user) returning id into v_kos;
   insert into public.subscriptions (property_id, plan, trial_until)
   values (v_kos, case when p_trial then 'basic' else 'free' end,
-          case when p_trial then (now() at time zone 'Asia/Jakarta')::date + 7 end);
+          case when p_trial then (now() at time zone 'Asia/Jakarta')::date + 14 end);
   insert into public.profiles (id, full_name, role, property_id) values (v_user, v_full, 'owner', v_kos);
   insert into public.property_settings (property_id, property_name, alert_emails)
   values (v_kos, v_name, coalesce((select array[u.email::text] from auth.users u where u.id = v_user and u.email is not null), '{}'));

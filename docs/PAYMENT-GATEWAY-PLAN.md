@@ -9,7 +9,7 @@ Status: **built and tested against a stand-in Midtrans on this computer. Migrati
 | # | Issue | What to do | Confidence |
 |---|-------|------------|------------|
 | 1 | **Nobody can subscribe yet.** Sign-up for other owners is on hold, and the database holds one kos (yours, free of charge). | Build docs/MULTI-OWNER-PLAN.md before opening payments. | High |
-| 2 | **Paying doesn't unlock or lock anything yet.** Room and staff limits, read-only after expiry and the 7-day trial are part of the multi-owner work. | Same. | High |
+| 2 | **Paying doesn't unlock or lock anything yet.** Room and staff limits, read-only after expiry and the 14-day trial are part of the multi-owner work. | Same. | High |
 | 3 | **Midtrans will look at kozin.id** (checklist in section 1). The terms, refund and privacy pages are written but still say "draft", without your legal name and address, and none of it is deployed. | Finish and deploy before registering. | High |
 | 4 | **It doesn't renew by itself.** QRIS and virtual accounts can't be charged automatically, so owners pay again every month or year. | Reminders before the end date: not built. Yearly plans need fewer. | High |
 

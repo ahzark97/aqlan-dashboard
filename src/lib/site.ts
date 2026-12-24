@@ -86,7 +86,7 @@ export const PLANS: Plan[] = [
     name: "Basic",
     price: 49000,
     yearly: 490000,
-    trialDays: 7,
+    trialDays: 14,
     featured: true,
     badgeId: "Pas untuk 11–30 kamar",
     badgeEn: "Fits 11–30 rooms",

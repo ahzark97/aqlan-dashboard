@@ -24,7 +24,7 @@ async function Body() {
   const [{ data }, lang] = await Promise.all([supabase.auth.getClaims(), getLang()]);
   if (data?.claims) redirect("/");
   const t = makeT(lang);
-  const days = PLANS.find((p) => p.trialDays)?.trialDays ?? 7;
+  const days = PLANS.find((p) => p.trialDays)?.trialDays ?? 14;
   const back = { href: "/login", label: t("Sudah punya akun? Masuk", "Already have an account? Sign in") };
   if (!(await signupAllowed())) {
     return (

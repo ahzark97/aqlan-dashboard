@@ -16,7 +16,7 @@ export function StartForm() {
   const [plan, setPlan] = useState<"basic" | "free">("basic");
   const t = useT();
   const lang = useLang();
-  const days = PLANS.find((p) => p.id === "basic")?.trialDays ?? 7;
+  const days = PLANS.find((p) => p.id === "basic")?.trialDays ?? 14;
   const limits = (id: "basic" | "free") => {
     const p = PLANS.find((x) => x.id === id);
     return (lang === "en" ? p?.limitsEn : p?.limitsId) ?? "";

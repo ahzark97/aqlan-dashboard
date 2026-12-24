@@ -62,7 +62,7 @@ try {
   assert.equal((await get("/mulai")).headers.get("location"), "/login");
   step("tautan yang dibuka di perangkat lain diarahkan masuk, tidak pernah ke situs lain");
 
-  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Basic 7 hari.*30 kamar.*Mulai dengan Free.*10 kamar/);
+  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Basic 14 hari.*30 kamar.*Mulai dengan Free.*10 kamar/);
   assert.match((await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
   const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "basic" });
   assert.match(made.to ?? "", /\/setup$/, JSON.stringify(made).slice(0, 300));
@@ -72,7 +72,7 @@ try {
   step("pemilik baru membuat kosnya sendiri dengan masa coba Basic");
 
   const setup = await page("/setup", fresh);
-  assert.match(setup, /Masa coba: sisa 7 hari/);
+  assert.match(setup, /Masa coba: sisa 14 hari/);
   assert.match(setup, /Kos Mawar/);
   assert.doesNotMatch(setup, /Aqlan|Didi|Ahza/);
   assert.match(await page("/setup?step=2", fresh), /Berapa kamar di tiap lantai/);
@@ -80,7 +80,7 @@ try {
   assert.doesNotMatch(await page("/setup", founder), /Kos Mawar|Masa coba/);
   step("masing-masing hanya melihat kosnya sendiri");
 
-  assert.match(await page("/akun", fresh), /Dewi Pemilik.*Langganan Basic, masa coba, sisa 7 hari.*Ganti kata sandi.*Keluar/);
+  assert.match(await page("/akun", fresh), /Dewi Pemilik.*Langganan Basic, masa coba, sisa 14 hari.*Ganti kata sandi.*Keluar/);
   assert.match(await page("/akun", founder), /Langganan Pro, gratis untuk kos ini/);
   assert.match(await page("/langganan", fresh), /Paket sekarang Basic masa coba Aktif sampai.*Pakai paket Free/);
   const inv = await press("/setup/staf", fresh, "Buat undangan", { nama: "Sari" });
