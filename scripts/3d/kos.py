@@ -259,7 +259,7 @@ def house():
             box((W / 2 + 0.01, y, z), (0.07, 0.62, 0.7), "gold", 0.02)
             box((W / 2 + 0.03, y, z), (0.05, 0.5, 0.58), "bulb_soft" if n != 1 else "window", 0.01, 1)
 
-    # roof: the gable of the logo, gold line and all
+    # roof: a gable with a gold line
     base, rise, half = TOP + T, 1.95, W / 2 + 0.42
     slab([(-half, 0), (half, 0), (0, rise)], D + 0.1, "teal", (0, FRONT - 0.06, base))
     slab([(-half + 1.05, 0.14), (half - 1.05, 0.14), (0, rise - 0.3)], -0.04, "teal_mid", (0, FRONT - 0.055, base), 0.012)

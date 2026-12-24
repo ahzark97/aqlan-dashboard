@@ -1,5 +1,5 @@
-// Kozin logo: a teal tile with a cream house, a gold roof line and a gold
-// arched door.
+// Kozin logo: a teal tile with a cream K. Its upright is a building with a
+// gold arched door.
 
 export const APP_NAME = "Kozin";
 // Placeholder until the owner picks one (see the chat options).
@@ -10,7 +10,7 @@ const GOLD = "#c8923a";
 const CREAM = "#f6f0e5";
 
 export function LogoMark({ className = "h-9 w-9", inverted = false }: { className?: string; inverted?: boolean | "auto" }) {
-  // inverted = cream tile with a teal house, for use on teal backgrounds.
+  // inverted = cream tile with a teal K, for use on teal backgrounds.
   // "auto" = by theme: teal tile by day, cream tile at night.
   const auto = inverted === "auto";
   const tile = auto ? "var(--color-air-ink)" : inverted ? CREAM : TEAL;
@@ -18,16 +18,9 @@ export function LogoMark({ className = "h-9 w-9", inverted = false }: { classNam
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
       <rect width="100" height="100" rx="24" fill={tile} />
-      <path d="M28 52 L50 33 L72 52 V77 H28 Z" fill={house} />
-      <path d="M44 77 V66 a6 6 0 0 1 12 0 V77 Z" fill={GOLD} />
-      <path
-        d="M19 52 L50 26 L81 52"
-        fill="none"
-        stroke={GOLD}
-        strokeWidth="6.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect x="20" y="20" width="27" height="60" rx="6" fill={house} />
+      <path d="M27 80 V62 a6.5 6.5 0 0 1 13 0 V80 Z" fill={GOLD} />
+      <path d="M74 26 L54 50 L74 74" fill="none" stroke={house} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -257,13 +257,13 @@ def lamp(c, colour, day, night, radius=0.12):
 # ---------------------------------------------------------------- little things
 
 def logo(size=1.0):
-    """The Kozin mark: cream house, gold roof line, gold door on a tile."""
+    """The Kozin mark: a teal K on a cream tile, with a gold door in its upright."""
     with at(size=size):
         box((0, 0, 0.5), (1, 0.16, 1), "cream", 0.2 * 0.8, 4)
-        slab([(-0.22, 0.23), (0.22, 0.23), (0.22, 0.48), (0, 0.67), (-0.22, 0.48)], -0.05, "teal", (0, -0.075, 0), 0.01)
-        slab([(x * 1, z + 0.23) for x, z in arch(0.12, 0.17, 8)], -0.03, "gold", (0, -0.12, 0))
-        for a, b in (((-0.31, -0.13, 0.48), (0, -0.13, 0.74)), ((0, -0.13, 0.74), (0.31, -0.13, 0.48))):
-            rod(a, b, 0.036, "gold", 8)
+        box((-0.165, -0.085, 0.5), (0.27, 0.05, 0.6), "teal", 0.06, 3)
+        slab([(x - 0.165, z + 0.2) for x, z in arch(0.13, 0.245, 8)], -0.03, "gold", (0, -0.12, 0))
+        for a, b in (((0.24, -0.1, 0.74), (0.04, -0.1, 0.5)), ((0.04, -0.1, 0.5), (0.24, -0.1, 0.26))):
+            rod(a, b, 0.06, "teal", 12)
 
 
 def person(top, skin="skin", hair="hair", scarf=None):
