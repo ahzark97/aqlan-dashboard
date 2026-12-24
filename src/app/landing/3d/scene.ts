@@ -91,10 +91,11 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
     live(false);
   };
 
-  // On a weak phone or a slow line the still picture stays until it is touched.
-  const { connection, deviceMemory = 8 } = navigator as { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+  // On a weak phone the still picture stays until it is touched. (Not judged by
+  // the browser's guess of the line: it calls good laptops "3g".)
+  const { connection, deviceMemory = 8 } = navigator as { connection?: { saveData?: boolean }; deviceMemory?: number };
   const saving = connection?.saveData;
-  const light = deviceMemory <= 4 || /2g|3g/.test(connection?.effectiveType ?? "");
+  const light = deviceMemory <= 4;
   const view = new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (seen && !asked && !saving && !light) {
