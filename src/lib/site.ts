@@ -97,8 +97,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "30 kamar · 1 kos · 1 staf",
     limitsEn: "30 rooms · 1 kos · 1 staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga: urus fasilitas, uang Anda tetap tersembunyi", "Segera: laporan PDF", "Segera: kalender kamar"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker: runs facilities, your money stays hidden", "Coming soon: PDF reports", "Coming soon: room calendar"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga: urus fasilitas, uang Anda tetap tersembunyi", "Segera: laporan PDF", "Segera: kalender kamar", "Segera: scan KTP"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker: runs facilities, your money stays hidden", "Coming soon: PDF reports", "Coming soon: room calendar", "Coming soon: ID scan"],
   },
   {
     id: "pro",
@@ -111,8 +111,8 @@ export const PLANS: Plan[] = [
     forEn: "For bigger kos with staff.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: 2 kos dalam satu akun", "Segera: pengingat WhatsApp otomatis", "Segera: peran staf dan riwayat perubahan", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: 2 kos in one account", "Coming soon: automatic WhatsApp reminders", "Coming soon: staff roles and change history", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: 2 kos dalam satu akun", "Segera: pengingat WhatsApp otomatis", "Segera: kontrak digital", "Segera: peran, daftar tugas, dan riwayat staf", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: 2 kos in one account", "Coming soon: automatic WhatsApp reminders", "Coming soon: digital contract", "Coming soon: staff roles, to-do lists and history", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
