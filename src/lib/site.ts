@@ -59,8 +59,8 @@ export type Plan = {
 // Plans, set 2026-12-23 against KosBos, KelolaPro and Kamaru (all free for
 // 20+ rooms; their paid plans around Rp99k include automatic WhatsApp).
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
-// Billing isn't built yet: these are what the landing page promises, and
-// docs/MULTI-OWNER-PLAN.md holds the limits the database will enforce.
+// These are what the landing page promises; migration 0058 enforces the room
+// and staff limits (docs/MULTI-OWNER-PLAN.md).
 export const PLANS: Plan[] = [
   {
     id: "free",
@@ -86,8 +86,8 @@ export const PLANS: Plan[] = [
     forEn: "For a kos that wants to know its profit.",
     limitsId: "30 kamar · 1 kos · 1 staf",
     limitsEn: "30 rooms · 1 kos · 1 staff",
-    featuresId: ["Semua fitur Free", "Tahu untung bersih tiap bulan", "Listrik, air, gaji penjaga tercatat", "Unduh laporan untuk Excel", "Kerusakan dipantau sampai beres", "Denda telat ditagih otomatis", "Staf bekerja tanpa melihat uang"],
-    featuresEn: ["Everything in Free", "Know your net profit every month", "Power, water, caretaker pay tracked", "Download reports for Excel", "Repairs followed until fixed", "Late fees billed automatically", "Staff work without seeing the money"],
+    featuresId: ["Semua fitur Free", "Tahu untung bersih tiap bulan", "Listrik, air, gaji penjaga tercatat", "Unduh laporan untuk Excel", "Kerusakan dipantau sampai beres", "Denda telat dihitung otomatis, Anda yang menagih", "Staf bekerja tanpa melihat uang"],
+    featuresEn: ["Everything in Free", "Know your net profit every month", "Power, water, caretaker pay tracked", "Download reports for Excel", "Repairs followed until fixed", "Late fees worked out for you, billed when you say so", "Staff work without seeing the money"],
   },
   {
     id: "pro",

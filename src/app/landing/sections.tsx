@@ -45,7 +45,7 @@ export function Features({ t }: { t: T }) {
     ["fix", t("Fasilitas", "Facilities"), t("Barang dan perbaikan tercatat.", "Items and repairs on record."),
       [t("Barang + foto", "Items + photos"), t("Biaya perbaikan", "Repair costs"), t("Galon & laundry", "Water & laundry"), t("Tamu menginap", "Overnight guests")]],
     ["lock", t("Aman untuk staf", "Safe for staff"), t("Uang hanya dilihat pemilik.", "Only the owner sees the money."),
-      [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("KTP terhapus otomatis", "ID photos auto-deleted")]],
+      [t("Akun staf", "Staff accounts"), t("KTP terkunci", "Locked ID photos"), t("Foto KTP lama dihapus", "Old ID photos deleted")]],
   ];
   return (
     <section id="fitur" className={SECTION}>
@@ -191,8 +191,8 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Harga yang tumbuh bersama kos Anda.", "Pricing that grows with your kos.")}>
           {t(
-            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free.`,
-            `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free.`,
+            `${trialNames.join(" dan ")} bisa dicoba gratis ${trialDays} hari, tanpa kartu kredit. Setelah itu, lanjut bayar atau pindah ke Free (maks. 10 kamar).`,
+            `${trialNames.join(" and ")} can be tried free for ${trialDays} days, no credit card. After that, pay to continue or move to Free (up to 10 rooms).`,
           )}
         </SectionHead>
         <div className="relative isolate">
@@ -217,7 +217,7 @@ function EveryPlan({ t }: { t: T }) {
     [<CalendarDays key="d" />, t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
     [<BadgePercent key="p" />, t("Penghuni bayar 2–12 bulan di muka, Anda beri potongan", "Tenants pay 2–12 months ahead, for a discount you set")],
     [<PiggyBank key="k" />, t("Deposit tidak tercampur uang sewa", "Deposits never mixed with rent money")],
-    [<ShieldCheck key="s" />, t("Foto KTP terhapus sendiri 3 bulan setelah keluar", "ID photos delete themselves 3 months after move-out")],
+    [<ShieldCheck key="s" />, t("Foto KTP dihapus 3 bulan setelah keluar, saat Anda membuka Dashboard", "ID photos deleted 3 months after move-out, when you open the Dashboard")],
   ];
   return (
     <div className="mt-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200">

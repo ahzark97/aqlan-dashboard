@@ -15,22 +15,22 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah data penghuni aman, dan siapa yang bisa melihat foto KTP?", "Is my tenants' data safe, and who can see the KTP photos?"),
       t(
-        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Foto KTP penghuni yang sudah keluar dihapus setelah 3 bulan. Data kos Anda tidak tercampur dengan kos lain.",
-        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. ID photos of tenants who moved out are deleted after 3 months. Your kos's data is never mixed with another kos.",
+        "Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, tidak pernah lewat tautan publik. Hanya akun pemilik yang bisa membukanya, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Foto KTP penghuni yang sudah keluar dihapus setelah 3 bulan, saat Anda membuka Dashboard. Data kos Anda tidak tercampur dengan kos lain.",
+        "KTP, family card and marriage book photos sit in private storage, never behind a public link. Only owner accounts can open them, and each viewing link expires after 5 minutes. ID photos of tenants who moved out are deleted after 3 months, when you open the Dashboard. Your kos's data is never mixed with another kos.",
       ),
     ],
     [
       t("Bisa dipakai di HP dan komputer? Perlu pasang aplikasi?", "Does it work on a phone and a computer? Do I need to install an app?"),
       t(
-        "Bisa keduanya. Kozin dibuka di browser, jadi jalan di HP, tablet, laptop, maupun komputer, dengan data yang sama di semuanya. Tidak perlu pasang apa pun. Aplikasi HP sedang disiapkan.",
-        "Both. Kozin opens in the browser, so it runs on phones, tablets, laptops and computers, with the same data on each. Nothing to install. A phone app is on the way.",
+        "Bisa keduanya. Kozin dibuka di browser, jadi jalan di HP, tablet, laptop, maupun komputer, dengan data yang sama di semuanya. Tidak perlu pasang apa pun. Aplikasi HP direncanakan, belum ada tanggal.",
+        "Both. Kozin opens in the browser, so it runs on phones, tablets, laptops and computers, with the same data on each. Nothing to install. A phone app is planned, with no date yet.",
       ),
     ],
     [
       t("Apakah penghuni perlu punya akun?", "Do my tenants need an account?"),
       t(
-        "Tidak. Penghuni cukup menerima pengingat di WhatsApp seperti biasa. Halaman khusus penghuni sedang disiapkan.",
-        "No. Tenants simply get reminders on WhatsApp as usual. A page for tenants is on the way.",
+        "Tidak. Penghuni cukup menerima pengingat di WhatsApp seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
+        "No. Tenants simply get reminders on WhatsApp as usual. A page for tenants is planned, with no date yet.",
       ),
     ],
     [
@@ -64,8 +64,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apakah staf bisa memakainya tanpa melihat uang?", "Can my staff use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas untuk bekerja, tetapi angka keuangan disembunyikan dan halaman tagihan hanya untuk pemilik. Basic termasuk 1 akun staf, Pro staf tanpa batas.",
-        "Yes. Staff accounts see rooms, tenants and facilities to do their work, but money figures are hidden and the billing pages are owner-only. Basic includes 1 staff account, Pro has unlimited staff.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas untuk bekerja, tetapi angka keuangan disembunyikan dan halaman tagihan hanya untuk pemilik. Anda mengundang staf sendiri lewat tautan yang berlaku 7 hari. Basic termasuk 1 akun staf, Pro staf tanpa batas.",
+        "Yes. Staff accounts see rooms, tenants and facilities to do their work, but money figures are hidden and the billing pages are owner-only. You invite staff yourself with a link that works for 7 days. Basic includes 1 staff account, Pro has unlimited staff.",
       ),
     ],
     [
@@ -104,8 +104,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Apa yang terjadi kalau saya berhenti berlangganan?", "What happens if I stop paying?"),
       t(
-        "Akun menjadi hanya-baca: semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi. Data tidak hilang.",
-        "Your account becomes read-only: you can still see all your data, but you can't add or change anything until you subscribe again. Nothing is lost.",
+        "Akun menjadi hanya-baca: semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar). Data tidak hilang.",
+        "Your account becomes read-only: you can still see all your data, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms). Nothing is lost.",
       ),
     ],
     [
