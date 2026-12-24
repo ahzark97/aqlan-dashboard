@@ -40,7 +40,7 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
   ];
 
   return (
-    <section id="denda" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+    <section id="denda" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-power text-cat-power-ink">
           <Timer className="h-4 w-4" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
         </ol>
         <p className="text-xs text-stone-500">{t("Denda baru jadi tagihan setelah Anda menekan Tagih denda di halaman Bayar.", "A fee only becomes a bill when you press Charge fee on the Bills page.")}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+          <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
             {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
           </button>
           {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}

@@ -7,7 +7,7 @@ import { ContactForm } from "./contact-form";
 import { FaqFriends } from "./faq-friends";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
-import { Pic } from "./pic";
+import { Pic } from "@/components/pic";
 
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t }: { t: T }) {

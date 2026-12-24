@@ -172,7 +172,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
             <input id="coords" name="coords" value={coordsText} onChange={(e) => setCoordsText(e.target.value)} inputMode="decimal" autoComplete="off"
               placeholder="-6.1617, 106.8452" className={inputClass} {...invalidProps(state, "coords")} />
             <button type="button" onClick={locateMe} disabled={locating}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400 disabled:opacity-60">
+              className="key key-plain key-small inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
@@ -233,7 +233,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
 
         <FormError state={state} />
         <button type="submit" disabled={pending}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-6 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60 sm:w-auto">
+          className="key key-teal inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan kartu kos", "Save the kos card")}
         </button>
       </form>

@@ -40,7 +40,7 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
   const [editing, setEditing] = useState<string | null>(null);
   const HeadIcon = kind === "upkeep" ? Wrench : HandPlatter;
   return (
-    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="flex scroll-mt-6 flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="slab flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-white p-5">
       <div>
         <div className="flex items-center gap-2.5">
           <span className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
@@ -68,7 +68,7 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
         <ServiceEditor kind={kind} onDone={() => setAdding(false)} />
       ) : (
         <button type="button" onClick={() => setAdding(true)}
-          className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover">
+          className="key key-teal key-small mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full px-5 text-sm font-semibold">
           <Plus className="h-4 w-4" aria-hidden="true" />
           {kind === "upkeep" ? t("Tambah servis", "Add a service") : t("Tambah layanan", "Add a service")}
         </button>
@@ -127,8 +127,8 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
   const chosen = preset === "" || preset === "custom" ? null : presets[Number(preset)];
   const formKey = service?.id ?? `new-${preset}`;
   const chip = (on: boolean) =>
-    "inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold ring-1 " +
-    (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-800 ring-stone-300 hover:ring-stone-400");
+    "key key-small inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold " +
+    (on ? "key-teal key-down" : "key-plain");
 
   return (
     <form action={action} className="space-y-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
@@ -190,10 +190,10 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
       </div>
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{errorFor(state, state.field ?? "") ?? state.error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+        <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-full px-6 text-sm font-semibold">
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
         </button>
-        <button type="button" onClick={onDone} className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+        <button type="button" onClick={onDone} className="key key-plain key-small min-h-11 rounded-full px-5 text-sm font-semibold">
           {t("Batal", "Cancel")}
         </button>
       </div>

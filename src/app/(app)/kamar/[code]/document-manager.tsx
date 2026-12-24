@@ -114,7 +114,7 @@ export function DocumentManager({
 
       {type === null || saved ? (
         <button type="button" onClick={() => open(missing[0] ?? "kk")}
-          className="mt-3 min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
+          className="key key-plain key-small mt-3 min-h-11 rounded-lg px-4 text-sm font-semibold">
           + {tr("Tambah dokumen", "Add document")}
         </button>
       ) : (
@@ -153,7 +153,7 @@ export function DocumentManager({
 
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending || preparing}
-              className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+              className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold">
               {preparing
                 ? tr("Menyiapkan foto…", "Preparing photo…")
                 : pending
@@ -163,7 +163,7 @@ export function DocumentManager({
                     : tr("Simpan dokumen", "Save document")}
             </button>
             <button type="button" onClick={() => setType(null)}
-              className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
+              className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {tr("Batal", "Cancel")}
             </button>
           </div>

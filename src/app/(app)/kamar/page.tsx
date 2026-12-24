@@ -62,7 +62,7 @@ export default async function RoomsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
+      <PageHeader pic="rooms"
         title={t("Kamar & Penghuni", "Rooms & Tenants")}
         subtitle={t(
           `${counts.terisi} dari ${rentableCount(rooms)} kamar terisi. Ketuk kamar untuk melihat detail.`,
@@ -122,7 +122,7 @@ export default async function RoomsPage() {
 
 function Price({ label, value, edit, what }: { label: string; value: React.ReactNode; edit?: boolean; what?: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white py-3 pl-5 pr-3">
+    <div className="slab flex items-center justify-between gap-3 rounded-2xl bg-white py-3 pl-5 pr-3">
       <span className="text-sm text-stone-600">{label}</span>
       <span className="flex items-center gap-1">
         <span className="font-display text-xl font-semibold tabular text-stone-900">{value}</span>

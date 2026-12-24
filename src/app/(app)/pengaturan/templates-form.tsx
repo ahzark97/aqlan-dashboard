@@ -44,7 +44,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
   }
 
   return (
-    <section id="s-templates" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+    <section id="s-templates" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -60,8 +60,8 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
       <div role="tablist" aria-label={t("Pesan", "Messages")} className="flex flex-wrap gap-1.5">
         {TEMPLATE_KEYS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={open === k} onClick={() => setOpen(k)}
-            className={"min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 " +
-              (open === k ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>
+            className={"key key-small min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold " +
+              (open === k ? "key-teal key-down" : "key-plain")}>
             {t(...TEMPLATES[k].title)}
             {bodies[k] !== TEMPLATES[k].body && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
           </button>

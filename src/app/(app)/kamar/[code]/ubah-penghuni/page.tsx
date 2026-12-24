@@ -52,7 +52,7 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
           ← {tr("Kamar", "Room")} {room.code}
         </Link>
         <div className="mt-2">
-          <PageHeader title={tr(`Ubah data penghuni ${room.code}`, `Edit tenant in ${room.code}`)} subtitle={t.tenant.full_name} />
+          <PageHeader pic="person" title={tr(`Ubah data penghuni ${room.code}`, `Edit tenant in ${room.code}`)} subtitle={t.tenant.full_name} />
         </div>
       </div>
       <EditTenantForm

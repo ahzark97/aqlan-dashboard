@@ -32,7 +32,7 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       {/* Computers get the full name in the tab; phones keep "Kozin | Dashboard". */}
       <DesktopTitle title={t("Kozin | Aplikasi Manajemen Kos", "Kozin | Kos Management App")} />
-      <PageHeader
+      <PageHeader pic="panel"
         title="Dashboard"
         subtitle={
           <Suspense fallback={t("Ringkasan kos.", "Kos overview.")}>
@@ -85,7 +85,7 @@ async function OccupancyPanel() {
   return (
     <section
       aria-labelledby="okupansi"
-      className="grid items-center gap-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7 md:grid-cols-[1fr_1.15fr]"
+      className="slab grid items-center gap-6 rounded-2xl bg-white p-5 sm:p-7 md:grid-cols-[1fr_1.15fr]"
     >
       <div>
         <h2 id="okupansi" className="text-base font-semibold text-stone-600">
@@ -105,7 +105,7 @@ async function OccupancyPanel() {
         </p>
         <Link
           href="/kamar"
-          className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover"
+          className="key key-teal key-small mt-5 inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
         >
           {t("Lihat semua kamar", "See all rooms")}
         </Link>
@@ -233,7 +233,7 @@ async function MoneyPanel() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <a href={waLink(warning, r.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+                    <a href={waLink(warning, r.whatsapp)} target="_blank" rel="noopener noreferrer" className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold">
                       <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t("Kirim peringatan", "Send warning")}
                     </a>
                     <Link href={`/kamar/${r.room_code}`} className="inline-flex min-h-11 items-center rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover">
@@ -327,7 +327,7 @@ async function FacilityNotice() {
   return (
     <Link
       href="/fasilitas#issues"
-      className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200 hover:bg-stone-50"
+      className="slab slab-lift flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 hover:bg-stone-50"
     >
       <span>
         <span className="block font-semibold text-stone-900">
@@ -376,7 +376,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
     supabase.from("user_preferences").select("dashboard_shortcuts").maybeSingle(),
   ]);
   const caretaker = kos?.caretaker_name?.trim() || t("penjaga kos", "the caretaker");
-  const tint = ["bg-cat-power text-cat-power-ink", "bg-cat-water text-cat-water-ink", "bg-cat-online text-cat-online-ink", "bg-cat-net text-cat-net-ink", "bg-cat-pay text-cat-pay-ink"];
+  const tint = ["bg-emerald-100 text-emerald-800", "bg-gold-100 text-gold-700"];
   type Shortcut = { href: string; label: string; note: string; icon: LucideIcon; external?: boolean };
   const chat: Shortcut | null = kos?.caretaker_phone
     ? { href: `https://wa.me/${kos.caretaker_phone}`, label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("WhatsApp penjaga kos", "Caretaker on WhatsApp"), icon: MessageCircle, external: true }
@@ -425,7 +425,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
               </span>
               </>
               );
-              const className = "group flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-stone-200 transition-transform hover:-translate-y-0.5 hover:bg-stone-50 hover:ring-emerald-300";
+              const className = "slab slab-lift group flex h-full min-h-20 items-start gap-3 rounded-2xl bg-white p-3.5 hover:bg-stone-50";
               return l.external ? (
                 <a href={l.href} target="_blank" rel="noopener noreferrer" className={className}>
                   {body}
@@ -450,7 +450,7 @@ async function IdPhotoNotice() {
   const { soon, done } = await purgeDueDocuments(supabase);
   if (!soon.length && !done.length) return null;
   return (
-    <section aria-labelledby="id-photos" className="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+    <section aria-labelledby="id-photos" className="slab rounded-2xl bg-white p-4 sm:p-5">
       <h2 id="id-photos" className="flex items-center gap-2 text-lg">
         <ShieldCheck className="h-5 w-5 text-emerald-700" aria-hidden="true" />
         {t("Foto KTP penghuni lama", "Former tenants' ID photos")}

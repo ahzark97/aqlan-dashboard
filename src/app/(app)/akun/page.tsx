@@ -65,8 +65,8 @@ export default async function AccountPage() {
       <MovingStreet />
     </div>
     <div className="relative z-10 max-w-xl space-y-6">
-      <PageHeader title={t("Akun saya", "My account")} />
-      <div className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+      <PageHeader pic="person" title={t("Akun saya", "My account")} />
+      <div className="slab flex items-center gap-4 rounded-2xl bg-white p-5">
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-xl font-bold text-on-gold">
           {profile.fullName.trim().charAt(0).toUpperCase()}
         </span>
@@ -76,7 +76,7 @@ export default async function AccountPage() {
           <p className="break-all text-sm text-stone-600">{user.email}</p>
         </div>
       </div>
-      <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+      <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
         {owner && (
           <li>
             <Link href="/langganan" className={row}>

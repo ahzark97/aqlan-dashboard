@@ -27,6 +27,8 @@ export function BillHero({
   strip,
   monthShort,
   t,
+  money = rupiah,
+  brief = false,
 }: {
   nav: ReactNode;
   paidTotal: number;
@@ -40,6 +42,10 @@ export function BillHero({
   strip: StripBill[];
   monthShort: string;
   t: (id: string, en: string) => string;
+  // How amounts are written; the sample on the landing page blurs them.
+  money?: (amount: number) => ReactNode;
+  // Without the bills in words, where the same bills are listed right below.
+  brief?: boolean;
 }) {
   const allPaid = count > 0 && paidCount === count;
   // Share paid by amount when every bill has one, otherwise by count.
@@ -80,7 +86,7 @@ export function BillHero({
   const tone = (b: StripBill) => (b.paid ? "paid" : b.late ? "late" : "open");
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
+    <section className="slab overflow-hidden rounded-2xl bg-white text-stone-900">
       <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-5 py-2 sm:px-6">{nav}</div>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5 px-5 py-6 sm:px-7">
@@ -116,12 +122,12 @@ export function BillHero({
         <dl className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-1 min-[420px]:grid-cols-2">
           <div>
             <dt className="text-sm text-stone-600">{t("Sudah dibayar", "Paid")}</dt>
-            <dd className="font-display text-xl font-semibold tabular-nums text-emerald-700 sm:text-2xl">{rupiah(paidTotal)}</dd>
+            <dd className="font-display text-xl font-semibold tabular-nums text-emerald-700 sm:text-2xl">{money(paidTotal)}</dd>
           </div>
           <div>
             <dt className="text-sm text-stone-600">{t("Belum dibayar", "Unpaid")}</dt>
             <dd className={"font-display text-xl font-semibold tabular-nums sm:text-2xl " + (late ? "text-red-700" : "text-stone-900")}>
-              {rupiah(unpaidTotal)}
+              {money(unpaidTotal)}
             </dd>
           </div>
           <dd className="mt-1 text-sm text-stone-600 min-[420px]:col-span-2">
@@ -151,7 +157,7 @@ export function BillHero({
 
           {/* The month as a line: days gone by are filled in, today is the
               gold marker, each due day has a numbered pin. */}
-          <div className="relative mx-4 mb-10 mt-14" aria-hidden="true">
+          <div className={"relative mx-4 mt-14 " + (brief ? "mb-6" : "mb-10")} aria-hidden="true">
             <div className="h-2 rounded-full bg-stone-100" />
             {todayDay !== null && <div className="absolute left-0 top-0 h-2 rounded-full bg-stone-300" style={{ width: `${at(todayDay)}%` }} />}
             {todayDay !== null && (
@@ -184,7 +190,7 @@ export function BillHero({
           </div>
 
           {/* The same bills in words, so nothing depends on reading the dots. */}
-          <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+          <ul hidden={brief} className={brief ? undefined : "grid gap-x-8 gap-y-2.5 sm:grid-cols-2"}>
             {dated.map((b) => (
               <li key={b.id} className="flex min-w-0 items-center gap-3 text-sm">
                 <span

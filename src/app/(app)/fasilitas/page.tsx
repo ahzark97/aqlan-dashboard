@@ -102,7 +102,7 @@ export default async function FacilitiesPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
+      <PageHeader pic="repairs"
         title={t("Fasilitas & Inventaris", "Facilities & Inventory")}
         subtitle={t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.")}
       />
@@ -184,7 +184,7 @@ export default async function FacilitiesPage() {
               href={techLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#186640]"
+              className="key key-green key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
             >
               {t("Hubungi teknisi", "Contact technician")}
             </a>
@@ -261,7 +261,7 @@ export default async function FacilitiesPage() {
                 <CopyButton
                   text={r.electricity_meter_no}
                   label={t("Salin", "Copy")}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+                  className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold"
                 />
               )}
             </li>

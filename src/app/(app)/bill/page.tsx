@@ -79,7 +79,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   ]);
   const isOwner = user.profile?.role === "owner";
   const header = (
-    <PageHeader
+    <PageHeader pic="receipt"
       title={t("Bill", "Building costs")}
       subtitle={t(
         "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran gedung lain.",

@@ -42,7 +42,7 @@ export function shade(hue: string, share: number) {
   const pct = Math.round(35 + 65 * Math.max(0, Math.min(1, share)));
   return `color-mix(in oklab, ${hue} ${pct}%, var(--color-stone-100))`;
 }
-// Rooms filled use their own hue (violet), so they never read as money.
+// Rooms filled use their own hue (blue), so they never read as money.
 export const OCCUPANCY = "var(--color-chart-3)";
 
 // The seeded names of the built-in categories (0048), to spot a rename.

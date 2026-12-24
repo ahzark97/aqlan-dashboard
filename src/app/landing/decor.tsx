@@ -1,5 +1,5 @@
 import type { T } from "@/lib/i18n-shared";
-import { Pic } from "./pic";
+import { Pic } from "@/components/pic";
 
 // Small touches between and behind the sections, all drawn from the logo's
 // house, so they read as one set. None of them carries information.

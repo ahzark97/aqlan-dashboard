@@ -30,8 +30,8 @@ export default async function StaffPage() {
   const staff = (people ?? []).filter((p) => p.active !== false);
   return (
     <div className="space-y-8">
-      <PageHeader title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Angka uang dan foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. Money figures and KTP photos stay with owners only.")}>
-        <Link href="/setup" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>
+      <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Angka uang dan foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. Money figures and KTP photos stay with owners only.")}>
+        <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>
       </PageHeader>
       <Panel title={t("Staf sekarang", "Current staff")} id="staf">
         {staff.length + (invites?.length ?? 0) === 0 ? (
@@ -62,12 +62,12 @@ export default async function StaffPage() {
       {!planHas(user.plan, "basic") ? (
         <NeedsPlan what={["Akun staf", "Staff accounts"]} />
       ) : signupOpen() ? (
-        <section aria-labelledby="undang" className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+        <section aria-labelledby="undang" className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <h2 id="undang" className="text-lg">{t("Undang staf", "Invite staff")}</h2>
           <InviteForm kos={kos?.property_name ?? "Kozin"} />
         </section>
       ) : (
-        <p className="rounded-2xl bg-white p-5 text-sm text-stone-700 ring-1 ring-stone-200">{t("Undangan staf dibuka bersama pendaftaran.", "Staff invites open together with sign-up.")}</p>
+        <p className="slab rounded-2xl bg-white p-5 text-sm text-stone-700">{t("Undangan staf dibuka bersama pendaftaran.", "Staff invites open together with sign-up.")}</p>
       )}
     </div>
   );

@@ -15,7 +15,7 @@ function idOf(o: object): number {
 export function SaveButton({ pending, state }: { pending: boolean; state: { ok: unknown } }) {
   const t = useT();
   return (
-    <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+    <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
       {pending ? t("Menyimpan…", "Saving…") : state.ok ? <SavedLabel key={idOf(state)} /> : t("Simpan", "Save")}
     </button>
   );

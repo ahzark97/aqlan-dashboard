@@ -105,17 +105,17 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             <CopyButton
               label={tr("Salin pesan untuk grup", "Copy message for the group")}
               text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos")}
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover"
+              className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
             />
             <a
               href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos"))}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-[#1f7a4d] ring-1 ring-stone-300 hover:bg-stone-50"
+              className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
             >
               {tr("Buka WhatsApp", "Open WhatsApp")}
             </a>
-            <Link href="/pembayaran" className="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+            <Link href="/pembayaran" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold">
               {tr("Kembali ke tagihan", "Back to bills")}
             </Link>
           </div>
@@ -167,7 +167,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       </div>
 
       {open && (
-        <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+        <section className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <div>
             <h2 className="text-lg">{tr("Tandai lunas", "Mark paid")}</h2>
             <p className="mt-1 text-sm text-stone-600">
@@ -181,7 +181,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
-      <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+      <section className="slab space-y-3 rounded-2xl bg-white p-5 sm:p-6">
         <h2 className="text-lg">{tr("Pembayaran", "Payments")}</h2>
         {!payments?.length ? (
           <p className="text-sm text-stone-600">{tr("Belum ada pembayaran untuk tagihan ini.", "No payments for this bill yet.")}</p>

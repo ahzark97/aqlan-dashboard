@@ -98,6 +98,16 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
   // other card), linked back to this form by id.
   const slot = useSyncExternalStore(noop, () => document.getElementById(SAVE_SLOT), () => null);
 
+  // Phones: jump buttons, only when this tab has more than one part.
+  const jumps = [
+    ["s-rent", t("Sewa", "Rent"), "rent"],
+    ["s-fees", t("Biaya", "Fees"), "fees"],
+    ["s-commission", t("Agen & penjaga", "Agent & caretaker"), "fees"],
+    ["s-bank", t("Rekening", "Bank"), "bank"],
+    ["s-ac", t("Servis AC", "AC"), "ac"],
+    ["s-email", "Email", "email"],
+  ].filter(([href]) => !show || show.includes(href));
+
   return (
     <form
       id="settings-form"
@@ -112,19 +122,13 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       })}
       className="space-y-5"
     >
-      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
-        {[
-          ["s-rent", t("Sewa", "Rent"), "rent"],
-          ["s-fees", t("Biaya", "Fees"), "fees"],
-          ["s-commission", t("Agen & penjaga", "Agent & caretaker"), "fees"],
-          ["s-bank", t("Rekening", "Bank"), "bank"],
-          ["s-ac", t("Servis AC", "AC"), "ac"],
-          ["s-email", "Email", "email"],
-        ].filter(([href]) => !show || show.includes(href)).map(([href, label, icon]) => (
+      {jumps.length > 1 && (
+      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-3 pt-1 lg:hidden">
+        {jumps.map(([href, label, icon]) => (
           <a
             key={href}
             href={`#${href}`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300 lg:hidden"
+            className="key key-plain key-small inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold lg:hidden"
           >
             <span className={"inline-flex h-6 w-6 items-center justify-center rounded-full " + TONE[icon as IconName]}>
               <Icon name={icon as IconName} small />
@@ -133,6 +137,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           </a>
         ))}
       </nav>
+      )}
 
       {/* The kos name is edited in the setup guide (Data kos); sent along unchanged. */}
       <input type="hidden" name="property_name" value={values.propertyName} />
@@ -290,7 +295,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
             type="submit"
             form="settings-form"
             disabled={!canSave}
-            className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:bg-stone-300 disabled:text-stone-600 disabled:shadow-none"
+            className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold"
           >
             {pending ? t("Menyimpan…", "Saving…") : t("Simpan perubahan", "Save changes")}
           </button>
@@ -383,7 +388,7 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
 function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?: IconName; title: string; hint?: string; wide?: boolean; children: ReactNode }) {
   const show = useContext(ShowCtx);
   return (
-    <section id={id} hidden={Boolean(show && id && !show.includes(id))} className={"scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5" + (wide ? " lg:col-span-2" : "")}>
+    <section id={id} hidden={Boolean(show && id && !show.includes(id))} className={"slab scroll-mt-6 space-y-4 rounded-2xl bg-white p-5" + (wide ? " lg:col-span-2" : "")}>
       <div>
         <div className="flex items-center gap-2.5">
           {icon && (

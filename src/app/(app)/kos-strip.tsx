@@ -12,7 +12,7 @@ export async function KosStrip({ owner }: { owner: boolean }) {
   return (
     <section
       aria-label={t("Kartu kos", "Kos card")}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white px-4 py-3 text-stone-900 shadow-[0_8px_20px_-12px_rgba(11,62,66,0.45)] ring-1 ring-stone-300"
+      className="slab flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white px-4 py-3 text-stone-900"
     >
       {kos.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
@@ -29,7 +29,7 @@ export async function KosStrip({ owner }: { owner: boolean }) {
         </p>
       </div>
       {kos.types.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label={t("Siapa yang boleh menyewa", "Who can rent")}>
+        <ul className="order-last flex w-full flex-wrap gap-1.5 pl-14 sm:order-none sm:w-auto sm:pl-0" aria-label={t("Siapa yang boleh menyewa", "Who can rent")}>
           {kos.types.map((x) => (
             <li key={x} className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold " + (TYPE_STYLE[x] ?? "")}>
               <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />

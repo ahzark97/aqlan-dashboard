@@ -82,7 +82,7 @@ export function SignUpForm({ code }: { code?: string }) {
         </span>
       </label>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-      <button type="submit" disabled={pending} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60">
+      <button type="submit" disabled={pending} className="key key-teal flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-base font-semibold">
         {pending ? t("Membuat akun…", "Creating account…") : t("Buat akun", "Create account")}
       </button>
     </form>

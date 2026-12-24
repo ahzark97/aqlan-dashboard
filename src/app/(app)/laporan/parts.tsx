@@ -180,7 +180,7 @@ export function MonthHero({
   const delta = prev ? cur.net - prev.net : null;
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "long", timeZone: "UTC" });
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white">
+    <section className="slab relative overflow-hidden rounded-2xl bg-white">
       {best && cur.net > 0 && (
         <span className="absolute right-0 top-0 rounded-bl-2xl bg-gold-500 px-3 py-1.5 text-xs font-bold text-on-gold">
           ★ {t("Bulan terbaik tahun ini", "Best month this year")}
@@ -248,7 +248,7 @@ export function Downloads({
   ];
   return (
     <details className="group relative">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-200 hover:bg-stone-50 [&::-webkit-details-marker]:hidden">
+      <summary className="key key-plain key-small inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
         </svg>

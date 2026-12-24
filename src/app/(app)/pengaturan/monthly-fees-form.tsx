@@ -9,21 +9,23 @@ import { saveMonthlyFees, type FeesState } from "./monthly-fees-actions";
 
 export type FeeRow = { id: string; name: string; amount: number; allRooms: boolean; active: boolean; rooms: string[] };
 type Row = FeeRow & { key: number };
-let key = 0;
+// Keys for rows added by hand. The saved rows use their place in the list: a
+// counter would go on counting on the server and differ from the browser.
+let key = 1000;
 
 // Owner only: fixed monthly fees tenants pay on top of rent (water, parking,
 // wifi). Each becomes its own bill next to every new rent bill.
 export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: string; code: string }[] }) {
   const t = useT();
   const [state, action, pending] = useActionState(saveMonthlyFees, { ok: null, error: null } as FeesState);
-  const [rows, setRows] = useState<Row[]>(() => fees.map((f) => ({ ...f, key: key++ })));
+  const [rows, setRows] = useState<Row[]>(() => fees.map((f, i) => ({ ...f, key: i })));
   const set = (k: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === k ? { ...r, ...patch } : r)));
   const chip = (on: boolean) =>
-    "inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold ring-1 " +
-    (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50");
+    "key key-small inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold " +
+    (on ? "key-teal key-down" : "key-plain");
 
   return (
-    <section id="s-monthly-fees" className="scroll-mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+    <section id="s-monthly-fees" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-water text-cat-water-ink">
           <Droplets className="h-4 w-4" aria-hidden="true" />

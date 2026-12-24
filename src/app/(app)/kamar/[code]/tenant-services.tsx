@@ -77,8 +77,8 @@ export function TenantServices({
               const on = picked?.id === o.id;
               return (
                 <button key={o.id} type="button" aria-pressed={on} onClick={() => choose(o.id)}
-                  className={"inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-4 text-left text-sm ring-1 " +
-                    (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-800 ring-stone-300 hover:ring-stone-400")}>
+                  className={"key key-small inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-4 text-left text-sm " +
+                    (on ? "key-teal key-down" : "key-plain")}>
                   <ServiceIcon name={o.name} kind="tenant" size="sm" />
                   <span>
                     <span className="block font-semibold leading-tight">{o.name}</span>
@@ -118,13 +118,13 @@ export function TenantServices({
             <Field label={t(`Jumlah (${picked.unit})`, `Amount (${picked.unit})`)} htmlFor="ts_qty" error={errorFor(state, "ts_qty")}>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => step(-1)} aria-label={t("Kurangi", "Less")}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-stone-800 ring-1 ring-stone-300 hover:bg-stone-100">
+                  className="key key-plain key-small inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <input id="ts_qty" name="quantity" inputMode="decimal" required value={qty} onChange={(e) => setQty(e.target.value)}
                   className={inputClass + " text-center font-display text-lg tabular-nums"} {...invalidProps(state, "ts_qty")} />
                 <button type="button" onClick={() => step(1)} aria-label={t("Tambah", "More")}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-stone-800 ring-1 ring-stone-300 hover:bg-stone-100">
+                  className="key key-plain key-small inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -144,10 +144,10 @@ export function TenantServices({
           )}
           <FormError state={state} />
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-full px-6 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t("Simpan dan tagihkan", "Save and bill")}
             </button>
-            <button type="button" onClick={() => setServiceId(null)} className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+            <button type="button" onClick={() => setServiceId(null)} className="key key-plain key-small min-h-11 rounded-full px-5 text-sm font-semibold">
               {t("Batal", "Cancel")}
             </button>
           </div>

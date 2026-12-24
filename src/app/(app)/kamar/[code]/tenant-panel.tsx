@@ -91,7 +91,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         </p>
         <Link
           href={`/kamar/${room.code}/penghuni-baru`}
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-cream hover:bg-brand-hover"
+          className="key key-teal key-small mt-4 inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-semibold"
         >
           {tr("Tambah penghuni", "Add tenant")}
         </Link>
@@ -176,7 +176,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/kamar/${room.code}/ubah-penghuni`}
-            className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+            className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold"
           >
             {tr("Ubah data", "Edit details")}
           </Link>
@@ -184,7 +184,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
             href={`https://wa.me/${t.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 py-2 text-sm font-semibold text-snow hover:bg-[#186640]"
+            className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
           >
             WhatsApp {formatWhatsapp(t.whatsapp)}
           </a>
@@ -503,7 +503,7 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+    <section className="slab rounded-2xl bg-white p-5 sm:p-6">
       <h2 className="mb-3 text-lg">{title}</h2>
       {children}
     </section>

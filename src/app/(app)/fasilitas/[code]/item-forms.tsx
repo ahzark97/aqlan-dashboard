@@ -12,9 +12,9 @@ import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility
 
 const initial: FacilityState = { error: null };
 const primary =
-  "min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
+  "key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold";
 const quiet =
-  "min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
+  "key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold";
 
 // Tap a condition to record a check with that result.
 export function ConditionPicker({ code, itemId, current, name }: { code: string; itemId: string; current: Condition; name: string }) {
@@ -315,7 +315,7 @@ export function MeterNumber({
             <CopyButton
               text={number}
               label={t("Salin nomor", "Copy number")}
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover"
+              className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
             />
           )}
           {canEdit && (
@@ -373,7 +373,7 @@ export function QuantityStepper({ code, itemId, quantity, name }: { code: string
   }
 
   const btn =
-    "flex h-11 w-11 items-center justify-center rounded-xl bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-40";
+    "key key-plain key-small flex h-11 w-11 items-center justify-center rounded-xl";
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-3">

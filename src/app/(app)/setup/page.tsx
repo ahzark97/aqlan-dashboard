@@ -113,7 +113,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader title={t("Kos Saya", "My Kos")} subtitle={t(sub[0], sub[1])} />
+      <PageHeader pic="home" title={t("Kos Saya", "My Kos")} subtitle={t(sub[0], sub[1])} />
 
       <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
         {steps.map((s, i) => {
@@ -212,10 +212,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             {t("Semua bisa diubah lagi dari Kos Saya kapan saja.", "Everything can be changed again from My Kos any time.")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/kamar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+            <Link href="/kamar" className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
               {t("Lihat kamar", "See rooms")}
             </Link>
-            <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400">
+            <Link href="/" className="key key-plain key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
               {t("Ke Dashboard", "Go to Dashboard")}
             </Link>
           </div>
@@ -231,10 +231,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               )}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/setup?step=2" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover">
+              <Link href="/setup?step=2" className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
                 {t("Lanjut: kamar per lantai", "Next: rooms by floor")}
               </Link>
-              <Link href="/setup?step=1" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400">
+              <Link href="/setup?step=1" className="key key-plain key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
                 {t("Ubah data kos", "Edit kos details")}
               </Link>
             </div>

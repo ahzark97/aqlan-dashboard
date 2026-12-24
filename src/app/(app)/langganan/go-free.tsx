@@ -9,7 +9,7 @@ export function GoFree() {
   const t = useT();
   return (
     <form action={action} className="mt-4 space-y-2">
-      <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
         {pending ? t("Memindahkan…", "Moving…") : t("Pakai paket Free", "Use the Free plan")}
       </button>
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}

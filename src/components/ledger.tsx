@@ -16,7 +16,7 @@ export type Figure = {
 
 export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figures: Figure[] }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900">
+    <section className="slab overflow-hidden rounded-2xl bg-white text-stone-900">
       {heading && <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-5 py-2 sm:px-6">{heading}</div>}
       <dl
         className={
@@ -85,7 +85,7 @@ export function Panel({
         </h2>
         {action}
       </div>
-      <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">{children}</div>
+      <div className="slab overflow-hidden rounded-2xl bg-white">{children}</div>
     </section>
   );
 }
@@ -116,9 +116,9 @@ export function StatusText({ label, daysLate, lang = "id" }: { label: string; da
 }
 
 export const buttonPrimary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover";
+  "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
 export const buttonQuiet =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50";
+  "key key-plain key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 
 export function WhatsAppIcon() {
   return (

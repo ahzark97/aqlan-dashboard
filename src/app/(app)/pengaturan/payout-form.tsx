@@ -11,7 +11,9 @@ import { payoutLine, type Payout, type PayoutKind } from "@/lib/payout";
 import { savePayouts, type PayoutState } from "./payout-actions";
 
 type Row = Omit<Payout, "id"> & { key: number };
-let key = 0;
+// Keys for rows added by hand. The saved rows use their place in the list: a
+// counter would go on counting on the server and differ from the browser.
+let key = 1000;
 
 const LOOK: Record<PayoutKind, { Icon: LucideIcon; tone: string }> = {
   ewallet: { Icon: Smartphone, tone: "bg-cat-online text-cat-online-ink" },
@@ -28,7 +30,7 @@ const QRIS_NOTES: [string, string][] = [
 export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine: string | null }) {
   const t = useT();
   const [state, action, pending] = useActionState(savePayouts, { ok: null, error: null } as PayoutState);
-  const [rows, setRows] = useState<Row[]>(() => payouts.map((p) => ({ ...p, key: key++ })));
+  const [rows, setRows] = useState<Row[]>(() => payouts.map((p, i) => ({ ...p, key: i })));
   const [editing, setEditing] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
   const set = (k: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === k ? { ...r, ...patch } : r)));
@@ -42,10 +44,10 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
   const ready = (r: Row) => r.name.trim().length >= 2 && (r.kind === "qris" || /^\d{5,30}$/.test((r.number ?? "").replace(/[\s.-]/g, "")));
   const lines = [mainLine, ...rows.filter(ready).map(payoutLine)].filter(Boolean) as string[];
   const chip = (on: boolean) =>
-    "min-h-11 rounded-full px-3.5 text-sm font-semibold ring-1 " + (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50");
+    "key key-small min-h-11 rounded-full px-3.5 text-sm font-semibold " + (on ? "key-teal key-down" : "key-plain");
 
   return (
-    <section id="s-payout" className="scroll-mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+    <section id="s-payout" className="slab scroll-mt-6 space-y-4 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cat-online text-cat-online-ink">
           <Wallet className="h-4 w-4" aria-hidden="true" />

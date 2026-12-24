@@ -101,7 +101,7 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
           </label>
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t(`Catat lunas ${months} bulan`, `Record ${months} months paid`)}
             </button>
             <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">

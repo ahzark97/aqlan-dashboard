@@ -17,7 +17,7 @@ export function ChargeFeeButton({ rentInvoiceId, amount, refresh }: { rentInvoic
         type="button"
         disabled={pending}
         onClick={() => start(async () => setState(await chargeLateFee(rentInvoiceId)))}
-        className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+        className="key key-red key-small min-h-11 rounded-lg px-4 text-sm font-semibold"
       >
         {pending ? t("Menyimpan…", "Saving…") : refresh ? t(`Perbarui jadi ${rupiah(amount)}`, `Update to ${rupiah(amount)}`) : t(`Tagih denda ${rupiah(amount)}`, `Charge fee ${rupiah(amount)}`)}
       </button>
@@ -45,7 +45,7 @@ export function WaiveFee({ feeId }: { feeId: string }) {
         <input name="reason" required maxLength={200} className={inputClass + " mt-1"} placeholder={t("mis. transfer sudah dikirim, bank telat", "e.g. transfer was sent, the bank was slow")} />
       </label>
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="key key-red key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {pending ? t("Menyimpan…", "Saving…") : t("Hapus denda", "Remove fee")}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-600">

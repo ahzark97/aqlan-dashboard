@@ -26,7 +26,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader pic="wallet"
         title={t("Pembayaran", "Payments")}
         subtitle={t("Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp.", "Rent and deposit bills: mark them paid and send WhatsApp reminders.")}
       />
@@ -285,7 +285,7 @@ async function History() {
               </div>
               {kept.length > 0 && <CopyButton label={t("Salin rekap untuk grup", "Copy recap for the group")} text={recap} />}
             </div>
-            <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+            <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
               {list.map((p) => (
                 <li key={p.id}>
                   <Link href={`/pembayaran/${p.invoice.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">

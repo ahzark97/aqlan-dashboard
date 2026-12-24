@@ -26,7 +26,7 @@ export function InviteForm({ kos }: { kos: string }) {
             className="block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
           />
         </div>
-        <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+        <button type="submit" disabled={pending} className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
           {pending ? t("Membuat…", "Creating…") : t("Buat undangan", "Create invite")}
         </button>
       </form>
@@ -42,11 +42,11 @@ export function InviteForm({ kos }: { kos: string }) {
               href={`https://wa.me/?text=${encodeURIComponent(t(`Halo ${state.name}, ini undangan staf ${kos} di Kozin: ${state.link}`, `Hi ${state.name}, here's your staff invite for ${kos} on Kozin: ${state.link}`))}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#1f7a4d] px-4 font-semibold text-snow hover:bg-[#19653f]"
+              className="key key-green key-small inline-flex min-h-11 items-center rounded-xl px-4 font-semibold"
             >
               {t("Kirim lewat WhatsApp", "Send on WhatsApp")}
             </a>
-            <CopyButton text={state.link} label={t("Salin tautan", "Copy link")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400" />
+            <CopyButton text={state.link} label={t("Salin tautan", "Copy link")} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold" />
           </div>
         </div>
       )}

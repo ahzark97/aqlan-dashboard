@@ -20,7 +20,7 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
           {!owner && t(" Hubungi pemilik kos.", " Ask the kos owner.")}
         </p>
         {owner && (
-          <Link href="/langganan" className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-brand px-4 font-semibold text-cream hover:bg-brand-hover">
+          <Link href="/langganan" className="key key-teal key-small inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 font-semibold">
             {t("Pilih paket", "Choose a plan")}
           </Link>
         )}

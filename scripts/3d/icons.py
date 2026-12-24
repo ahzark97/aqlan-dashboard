@@ -208,6 +208,25 @@ def mail():
     cyl((0, -0.22, 0.56), 0.17, 0.08, "teal_mid", seg=26, axis="y", b=0.025)
 
 
+def gear():
+    # settings
+    pts = []
+    for k in range(8):
+        for da, r in ((-14, 0.68), (-10, 0.9), (10, 0.9), (14, 0.68), (22.5, 0.68)):
+            a = math.radians(k * 45 + da)
+            pts.append((r * math.cos(a), 0.92 + r * math.sin(a)))
+    slab(pts, 0.36, "teal_mid", (0, -0.18, 0), 0.06)
+    cyl((0, -0.2, 0.92), 0.46, 0.1, "teal_soft", seg=32, axis="y", b=0.03)
+    cyl((0, -0.27, 0.92), 0.27, 0.12, "gold", seg=30, axis="y", b=0.03)
+
+
+def tenant():
+    # someone who lives here
+    cyl((0, 0, 0.05), 0.78, 0.12, "gold", seg=36, b=0.035)
+    with at(0, 0, 0.1, 0, 1.95):
+        person("teal_mid", "skin", "hair")
+
+
 def house():
     slab([(-0.95, 0), (0.95, 0), (0.95, 1.0), (0, 1.7), (-0.95, 1.0)], 1.0, "cream", (0, -0.5, 0), 0.02)
     for y in (-0.56, 0.56):
@@ -225,5 +244,5 @@ def house():
 
 FEATURES = dict(rooms=rooms, bills=bills, prices=prices, profit=profit, repairs=repairs, safe=safe)
 ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house)
-SMALL = dict(panel=panel, wallet=wallet, receipt=receipt, home=house, key=key, calendar=calendar, door=door, discount=discount, piggy=piggy, shield=shield, mail=mail)
+SMALL = dict(panel=panel, wallet=wallet, receipt=receipt, home=house, key=key, calendar=calendar, door=door, discount=discount, piggy=piggy, shield=shield, mail=mail, gear=gear, person=tenant)
 ALL = {**FEATURES, **SMALL, **STEPS, **{"road-" + k: v for k, v in ROADSIDE.items()}}

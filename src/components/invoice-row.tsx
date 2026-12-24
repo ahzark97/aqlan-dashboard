@@ -51,7 +51,7 @@ export function InvoiceRowItem({
         </div>
       </div>
       {actions !== "none" && (
-        <div className="mt-3 flex flex-wrap gap-2 pl-14">
+        <div className="mt-3 flex flex-wrap gap-2 sm:pl-14">
           {actions === "both" && (
             <Link href={`/pembayaran/${inv.id}`} className={buttonPrimary}>
               <CircleCheck className="h-4 w-4" aria-hidden="true" />

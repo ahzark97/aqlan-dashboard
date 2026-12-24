@@ -130,7 +130,7 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={pending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60"
+            className="key key-teal flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold"
           >
             <LogIn className="h-5 w-5" aria-hidden="true" />
             {pending ? t("Masuk…", "Signing in…") : t("Masuk", "Sign in")}

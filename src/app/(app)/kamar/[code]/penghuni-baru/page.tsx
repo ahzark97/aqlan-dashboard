@@ -20,7 +20,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   if (user.profile?.role !== "owner") {
     return (
       <div className="space-y-4">
-        <PageHeader title={`${t("Tambah penghuni", "Add tenant")} · ${room.code}`} />
+        <PageHeader pic="person" title={`${t("Tambah penghuni", "Add tenant")} · ${room.code}`} />
         <p className="rounded-2xl bg-gold-50 p-4 text-sm text-stone-800 ring-1 ring-gold-200">
           {t(
             "Hanya akun pemilik yang bisa menambah penghuni, karena formulir ini menyimpan foto KTP.",
@@ -56,7 +56,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           ← {t("Kamar", "Room")} {room.code}
         </Link>
         <div className="mt-2">
-          <PageHeader
+          <PageHeader pic="person"
             title={t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}
             subtitle={
               !couplesAllowed

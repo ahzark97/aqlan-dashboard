@@ -10,7 +10,8 @@ import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
 
-import { DemoHouse, DemoScreens } from "./demo";
+import { DemoHouse } from "./demo";
+import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead } from "./section-head";
 import { FloatingNotes, Glow } from "./decor";
 import { WindingRoad } from "./road";

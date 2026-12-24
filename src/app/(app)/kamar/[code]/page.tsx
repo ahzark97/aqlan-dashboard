@@ -65,7 +65,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
           <Link
             key={l.href}
             href={l.href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+            className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold"
           >
             <l.icon className="h-4 w-4" aria-hidden="true" />
             {l.label}
@@ -90,7 +90,7 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
 
 function Info({ label, value, edit }: { label: string; value: React.ReactNode; edit?: string }) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4">
+    <div className="slab rounded-2xl bg-white p-4">
       <dt className="flex items-center justify-between gap-2 text-xs font-medium text-stone-500">
         {label}
         {edit && <EditSettingLink href="/pengaturan?tab=harga#s-rent" what={edit} className="-my-3 -mr-2" />}

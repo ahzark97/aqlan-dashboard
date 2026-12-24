@@ -30,12 +30,12 @@ export default async function SubscriptionPage() {
     if (results.some((r) => r !== "unknown")) data = await loadSubscription();
   }
 
-  const header = <PageHeader title={t("Langganan", "Subscription")} subtitle={t("Paket Kozin untuk kos Anda dan pembayarannya.", "Your kos's Kozin plan and its payments.")} />;
+  const header = <PageHeader pic="calendar" title={t("Langganan", "Subscription")} subtitle={t("Paket Kozin untuk kos Anda dan pembayarannya.", "Your kos's Kozin plan and its payments.")} />;
   if (!data) {
     return (
       <div className="space-y-6">
         {header}
-        <p className="rounded-2xl bg-white p-5 text-sm text-stone-700 ring-1 ring-stone-200">{t("Pembayaran langganan belum dibuka.", "Subscription payments aren't open yet.")}</p>
+        <p className="slab rounded-2xl bg-white p-5 text-sm text-stone-700">{t("Pembayaran langganan belum dibuka.", "Subscription payments aren't open yet.")}</p>
       </div>
     );
   }
@@ -68,12 +68,12 @@ export default async function SubscriptionPage() {
         </p>
       )}
       {waiting && (
-        <p role="status" className="rounded-2xl bg-white px-4 py-3 text-sm text-stone-700 ring-1 ring-stone-200">
+        <p role="status" className="slab rounded-2xl bg-white px-4 py-3 text-sm text-stone-700">
           {t(`Menunggu pembayaran ${planName(waiting.plan)}. Sudah bayar? Muat ulang halaman ini.`, `Waiting for your ${planName(waiting.plan)} payment. Already paid? Reload this page.`)}
         </p>
       )}
 
-      <section aria-labelledby="paket" className="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+      <section aria-labelledby="paket" className="slab rounded-2xl bg-white p-5 sm:p-6">
         <h2 id="paket" className="text-sm text-stone-600">{t("Paket sekarang", "Current plan")}</h2>
         <p className="mt-1 font-display text-2xl font-semibold text-stone-900">
           {planName(sub.plan)}

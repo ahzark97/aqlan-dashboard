@@ -39,7 +39,7 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
               {t("Masuk untuk mengelola kos.", "Sign in to manage the kos.")}
             </p>
           </div>
-          <div className="rounded-2xl bg-white p-6 shadow-2xl shadow-black/25 sm:p-7">
+          <div className="slab rounded-2xl bg-white p-6 sm:p-7">
             {email === "terkonfirmasi" && (
               <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200">
                 {t("Tautannya sudah dibuka. Masuk dengan email dan kata sandi yang Anda buat. Diundang sebagai staf? Setelah masuk, buka lagi tautan undangannya.", "The link has been opened. Sign in with the email and password you chose. Invited as staff? Open the invite link again after signing in.")}

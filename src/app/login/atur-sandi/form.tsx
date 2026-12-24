@@ -69,7 +69,7 @@ export function NewPasswordForm({ email, askCurrent }: { email: string; askCurre
       <button
         type="submit"
         disabled={pending}
-        className="flex w-full items-center justify-center rounded-xl bg-brand px-5 py-3 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60"
+        className="key key-teal flex w-full items-center justify-center rounded-xl px-5 py-3 text-base font-semibold"
       >
         {pending ? t("Menyimpan…", "Saving…") : t("Simpan kata sandi", "Save password")}
       </button>

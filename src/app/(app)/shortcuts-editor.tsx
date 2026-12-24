@@ -70,7 +70,7 @@ export function ShortcutsEditor({ items, current }: { items: { key: string; labe
         <div className="flex flex-wrap gap-1.5">
           {items.filter((i) => !picks.includes(i.key)).map((i) => (
             <button key={i.key} type="button" disabled={picks.length >= SHORTCUT_MAX} onClick={() => setPicks((p) => [...p, i.key])}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-40">
+              className="key key-plain key-small inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> {i.label}
             </button>
           ))}
@@ -78,7 +78,7 @@ export function ShortcutsEditor({ items, current }: { items: { key: string; labe
       )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={pending || picks.length === 0} onClick={() => save(picks)}
-          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+          className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
         </button>
         <button type="button" disabled={pending} onClick={() => save([])} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">

@@ -20,13 +20,13 @@ import {
 
 const initial: BillState = { error: null };
 const primary =
-  "min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
+  "key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold";
 const quiet =
-  "min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-60";
+  "key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold";
 const link = "min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
 // Small outlined buttons with an icon, for the actions on a paid bill.
 const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-semibold ring-1 ring-stone-200 transition-colors hover:bg-stone-50";
+  "key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold";
 
 // A form stays open until its action succeeds. `opened` is the result that
 // was showing when it was opened, so an older "saved" doesn't close it.
@@ -127,7 +127,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
   return (
     <div className="w-full space-y-2">
       {ui.open === null && (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => ui.show("pay")} className={primary}>
             {t("Catat lunas", "Record paid")}
           </button>

@@ -12,9 +12,9 @@ import { saveBankStep, saveRooms, savePricesStep, type StepState } from "./wizar
 const initial: StepState = { ok: false, error: null };
 
 const primaryBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60";
+  "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold";
 const secondaryBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 font-semibold text-stone-800 ring-1 ring-stone-300 hover:ring-stone-400";
+  "key key-plain key-small inline-flex min-h-11 items-center justify-center rounded-xl px-5 font-semibold";
 
 export type FloorRooms = { floor: number; rooms: { id: string; code: string }[] };
 type Draft = { key: number; code: string };
@@ -122,7 +122,7 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
             aria-invalid={err ? true : undefined}
             className="h-10 w-28 rounded-lg bg-stone-100 px-2 font-display text-base font-bold tabular-nums text-stone-900 outline-none focus:ring-2 focus:ring-gold-300"
           />
-          <button type="button" onClick={onDone} aria-label={t("Selesai", "Done")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-cream hover:bg-brand-hover">
+          <button type="button" onClick={onDone} aria-label={t("Selesai", "Done")} className="key key-teal key-small inline-flex h-10 w-10 items-center justify-center rounded-lg">
             <Check className="h-4 w-4" aria-hidden="true" />
           </button>
           {onRemove && (
@@ -322,7 +322,7 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
           const on = parts.includes(id_);
           return (
             <button key={id_} type="button" onClick={() => toggle(id_)} aria-pressed={on}
-              className={"min-h-9 rounded-full px-3 text-xs font-semibold ring-1 transition-colors " + (on ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:ring-stone-400")}>
+              className={"key key-small min-h-9 rounded-full px-3 text-xs font-semibold " + (on ? "key-teal key-down" : "key-plain")}>
               {t(id_, en)}
             </button>
           );

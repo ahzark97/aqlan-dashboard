@@ -22,7 +22,7 @@ function PageSkeleton() {
 // streams in behind <Suspense> (required by Cache Components).
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-full flex-1 flex-col md:flex-row">
+    <div className="in-app flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="sticky top-0 z-20 bg-chrome md:flex md:h-screen md:w-72 md:shrink-0 md:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6 md:pb-6 md:pt-7">
           <Link href="/" aria-label="Kozin, Dashboard" className="rounded-xl">

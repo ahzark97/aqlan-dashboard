@@ -159,7 +159,7 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
           {state.error && !state.field && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t("Pasang", "Apply")}
             </button>
             <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">

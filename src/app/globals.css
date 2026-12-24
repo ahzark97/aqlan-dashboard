@@ -105,21 +105,21 @@
   /* Bill types: a soft tile and its ink (Bill Gedung, Dashboard). */
   --color-cat-power: #fdf0d2;
   --color-cat-power-ink: #8a5a00;
-  --color-cat-net: #ece8fb;
-  --color-cat-net-ink: #5b45b0;
-  --color-cat-water: #e1f0fb;
-  --color-cat-water-ink: #1f6c9e;
-  --color-cat-pay: #fbe6ec;
-  --color-cat-pay-ink: #a3375a;
+  --color-cat-net: #e9efdb;
+  --color-cat-net-ink: #55681f;
+  --color-cat-water: #dfebf1;
+  --color-cat-water-ink: #285f80;
+  --color-cat-pay: #f8e6da;
+  --color-cat-pay-ink: #97481f;
   --color-cat-online: #dcf1ee;
   --color-cat-online-ink: #0e6b62;
   --color-cat-other: #efece6;
   --color-cat-other-ink: #5e5a52;
   --color-chart-1: #008f88;
   --color-chart-2: #d97a1f;
-  --color-chart-3: #6a4ce2;
-  --color-chart-4: #d6457a;
-  --color-chart-5: #2f80c4;
+  --color-chart-3: #1a609e;
+  --color-chart-4: #883136;
+  --color-chart-5: #776a15;
   /* WhatsApp chat preview (Pengaturan, landing page). */
   --color-wa-bar: #0e4b50;
   --color-wa-wall: #f6f0e5;
@@ -239,21 +239,21 @@
     --color-brass: #c4a265;
     --color-cat-power: #3a2c10;
     --color-cat-power-ink: #f0c467;
-    --color-cat-net: #27223f;
-    --color-cat-net-ink: #b7a8f5;
-    --color-cat-water: #142c3b;
-    --color-cat-water-ink: #8cc8ef;
-    --color-cat-pay: #3a1a24;
-    --color-cat-pay-ink: #f0a3bb;
+    --color-cat-net: #232b17;
+    --color-cat-net-ink: #bccb86;
+    --color-cat-water: #152a35;
+    --color-cat-water-ink: #93c2da;
+    --color-cat-pay: #372116;
+    --color-cat-pay-ink: #eab08c;
     --color-cat-online: #12302d;
     --color-cat-online-ink: #7fd6c9;
     --color-cat-other: #23292a;
     --color-cat-other-ink: #b5bcbb;
     --color-chart-1: #1fa99f;
     --color-chart-2: #c97a28;
-    --color-chart-3: #8f78f0;
-    --color-chart-4: #e0608f;
-    --color-chart-5: #4a9ae0;
+    --color-chart-3: #206ea6;
+    --color-chart-4: #a95265;
+    --color-chart-5: #6b6f00;
     --color-wa-bar: #14413e;
     --color-wa-wall: #0b1412;
     --color-wa-bubble: #005c4b;
@@ -367,21 +367,21 @@
       --color-brass: #c4a265;
       --color-cat-power: #3a2c10;
       --color-cat-power-ink: #f0c467;
-      --color-cat-net: #27223f;
-      --color-cat-net-ink: #b7a8f5;
-      --color-cat-water: #142c3b;
-      --color-cat-water-ink: #8cc8ef;
-      --color-cat-pay: #3a1a24;
-      --color-cat-pay-ink: #f0a3bb;
+      --color-cat-net: #232b17;
+      --color-cat-net-ink: #bccb86;
+      --color-cat-water: #152a35;
+      --color-cat-water-ink: #93c2da;
+      --color-cat-pay: #372116;
+      --color-cat-pay-ink: #eab08c;
       --color-cat-online: #12302d;
       --color-cat-online-ink: #7fd6c9;
       --color-cat-other: #23292a;
       --color-cat-other-ink: #b5bcbb;
       --color-chart-1: #1fa99f;
       --color-chart-2: #c97a28;
-      --color-chart-3: #8f78f0;
-      --color-chart-4: #e0608f;
-      --color-chart-5: #4a9ae0;
+      --color-chart-3: #206ea6;
+      --color-chart-4: #a95265;
+      --color-chart-5: #6b6f00;
       --color-wa-bar: #14413e;
       --color-wa-wall: #0b1412;
       --color-wa-bubble: #005c4b;
@@ -584,19 +584,23 @@
 .key-teal { --key: var(--color-brand); --key-side: color-mix(in oklab, var(--color-brand) 62%, black); --key-ink: var(--color-cream); }
 .key-green { --key: #1f7a4d; --key-side: #11482d; --key-ink: var(--color-snow); }
 .key-plain { --key: var(--color-key); --key-side: var(--color-key-side); --key-ink: var(--color-stone-900); }
+.key-red { --key: #b3311f; --key-side: #6f1a0e; --key-ink: var(--color-snow); }
 .key-small { --lip: 3px; }
-@media (hover: hover) { .key:hover:not(:active, :disabled, [aria-selected="true"]) { --lip: 6px; transform: translateY(-2px); } }
-.key:active, .key:has(:checked), summary:active .key, .key[aria-selected="true"] { --lip: 0px; transform: translateY(3px); }
+@media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { --lip: 6px; transform: translateY(-2px); } }
+.key:active, .key:has(:checked), summary:active .key, .key[aria-selected="true"], .key-down { --lip: 0px; transform: translateY(3px); }
 /* the room counts in the form: the chosen one stays down */
 .key:has(:checked) { --key: var(--color-brand); --key-ink: var(--color-cream); }
+.key:disabled { --key: var(--color-stone-200); --key-side: var(--color-stone-300); --key-ink: var(--color-stone-600); --lip: 2px; transform: none; cursor: default; }
 
-/* Cards on the landing page: thick tiles, much quieter than the keys. A lit top
+/* Cards: thick tiles, much quieter than the keys, and thinner inside the app. A lit top
    edge, a soft side, a wide shadow. "slab-lift" rises under the mouse. */
 .slab {
   --edge: var(--color-stone-200);
   --side: var(--color-slab-side);
-  box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 5px 0 0 var(--side), 0 5px 0 1px var(--edge), 0 20px 26px -18px rgb(0 0 0 / 0.3);
+  --thick: 5px;
+  box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 var(--thick) 0 0 var(--side), 0 var(--thick) 0 1px var(--edge), 0 20px 26px -18px rgb(0 0 0 / 0.3);
 }
+.in-app .slab { --thick: 3px; }
 .slab-on { --edge: var(--color-gold-500); --side: color-mix(in oklab, var(--color-gold-500) 66%, black); }
 .slab-open { --edge: var(--color-emerald-400); }
 .slab-lift { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }

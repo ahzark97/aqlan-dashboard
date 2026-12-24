@@ -219,7 +219,7 @@ export default async function RoomFacilitiesPage({
       />
 
       {items.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 sm:px-5">
+        <div className="slab flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 sm:px-5">
           <p className="text-sm text-stone-600">
             {tr("Semua barang masih sama seperti terakhir dicek?", "Is everything the same as at the last check?")}
           </p>
@@ -441,7 +441,7 @@ function AcService({
           href={technician.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f7a4d] px-4 text-sm font-semibold text-snow hover:bg-[#186640]"
+          className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
         >
           {t("Hubungi teknisi", "Contact technician")}
           {technician.name ? ` (${technician.name})` : ""}

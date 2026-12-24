@@ -7,7 +7,7 @@ import { FeatureTiles } from "./feature-tiles";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 import { StepPicture } from "./step-picture";
-import { Pic } from "./pic";
+import { Pic } from "@/components/pic";
 
 // Two tints of the brand, laid out like a chessboard on a computer.
 const TONES = ["bg-emerald-100", "bg-gold-100"];

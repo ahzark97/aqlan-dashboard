@@ -73,7 +73,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
             <div className="mt-auto flex flex-wrap gap-2">
               {owner && (
                 <button type="button" onClick={() => choose(s.id)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover">
+                  className="key key-teal key-small inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   {t("Catat", "Record")}
                 </button>
@@ -81,7 +81,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
               {s.phone && (
                 <a href={`https://wa.me/${s.phone}?text=${encodeURIComponent(fillTemplate(vendorBody, { vendor: s.vendor ?? "", pekerjaan: s.name.toLowerCase(), kos }))}`}
                   target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50">
+                  className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   WhatsApp
                 </a>
@@ -126,10 +126,10 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
           </p>
           {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-full px-6 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
             </button>
-            <button type="button" onClick={() => setPicked(null)} className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50">
+            <button type="button" onClick={() => setPicked(null)} className="key key-plain key-small min-h-11 rounded-full px-5 text-sm font-semibold">
               {t("Batal", "Cancel")}
             </button>
           </div>

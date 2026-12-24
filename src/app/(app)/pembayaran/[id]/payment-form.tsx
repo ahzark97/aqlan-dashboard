@@ -65,8 +65,8 @@ export function PaymentForm({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {FORM_METHODS.map((m) => (
             <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)}
-              className={"min-h-11 rounded-lg px-3 text-sm font-semibold ring-1 transition-colors " +
-                (method === m ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>
+              className={"key key-small min-h-11 rounded-lg px-3 text-sm font-semibold " +
+                (method === m ? "key-teal key-down" : "key-plain")}>
               {methodName(m, null, t)}
             </button>
           ))}
@@ -92,7 +92,7 @@ export function PaymentForm({
                 DP {rupiahText(dpAmount)}
               </button>
               <button type="button" onClick={() => setAmount(remaining)}
-                className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+                className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
                 {t("Lunas", "Full")} {rupiahText(remaining)}
               </button>
             </div>
@@ -114,7 +114,7 @@ export function PaymentForm({
       </div>
       <FormError state={state} />
       <button type="submit" disabled={pending || preparing}
-        className="min-h-12 w-full rounded-lg bg-brand px-6 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60 sm:w-auto">
+        className="key key-teal min-h-12 w-full rounded-lg px-6 text-base font-semibold sm:w-auto">
         {preparing ? t("Menyiapkan foto…", "Preparing photo…") : pending ? t("Menyimpan…", "Saving…") : t("Simpan pembayaran", "Save payment")}
       </button>
     </form>
@@ -144,7 +144,7 @@ export function VoidPayment({ invoiceId, paymentId }: { invoiceId: string; payme
         <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60">
           {pending ? t("Membatalkan…", "Voiding…") : t("Ya, batalkan pembayaran", "Yes, void payment")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300">
+        <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {t("Tidak jadi", "Keep it")}
         </button>
       </div>

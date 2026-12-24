@@ -220,7 +220,7 @@ export function EditTenantForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-lg bg-brand px-6 py-3 text-base font-semibold text-cream shadow-sm hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+        className="key key-teal min-h-12 w-full rounded-lg px-6 py-3 text-base font-semibold sm:w-auto"
       >
         {pending
           ? t("Menyimpan…", "Saving…")
@@ -232,7 +232,7 @@ export function EditTenantForm({
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+    <section className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
       <h2 className="text-lg">{title}</h2>
       {children}
     </section>

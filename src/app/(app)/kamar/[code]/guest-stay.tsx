@@ -97,7 +97,7 @@ export function GuestStays({
             setShownFor(state);
             setNights("1");
           }}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          className="key key-plain key-small mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t("Catat tamu menginap", "Record an overnight guest")}
@@ -139,14 +139,14 @@ export function GuestStays({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-cream hover:bg-brand-hover disabled:opacity-60"
+              className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold"
             >
               {pending ? t("Menyimpan…", "Saving…") : t("Simpan dan tagih", "Save and bill")}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50"
+              className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold"
             >
               {t("Batal", "Cancel")}
             </button>

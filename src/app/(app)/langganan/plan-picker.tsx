@@ -125,7 +125,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
           );
         })}
       </div>
-      <div className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+      <div className="slab rounded-2xl bg-white p-5">
         <h3 className="text-base">{t(`Isi paket ${plan.name}`, `What's in ${plan.name}`)}</h3>
         <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm text-stone-700 sm:grid-cols-2">
           {features.map((x) => (
@@ -142,7 +142,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-6 font-semibold text-cream hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+              className="key key-teal inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto"
             >
               {pending
                 ? t("Membuka…", "Opening…")

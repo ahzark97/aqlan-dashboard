@@ -9,11 +9,11 @@ export async function NoAccessPage({ title }: { title: [string, string] }) {
   const rows = ["2-1", "3-4", "1-1", "2-5"];
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader pic="shield"
         title={t(title[0], title[1])}
         subtitle={t("Data keuangan hanya untuk pemilik.", "Financial data is for owners only.")}
       />
-      <section className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-stone-200 bg-white px-5 py-4 sm:grid-cols-4 sm:px-6">
+      <section className="slab grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl bg-white px-5 py-4 sm:grid-cols-4 sm:px-6">
         {[t("Pemasukan", "Income"), t("Pengeluaran", "Expenses"), t("Sisa", "Left over"), t("Tunggakan", "Arrears")].map((label) => (
           <div key={label}>
             <p className="text-sm text-stone-600">{label}</p>
@@ -21,7 +21,7 @@ export async function NoAccessPage({ title }: { title: [string, string] }) {
           </div>
         ))}
       </section>
-      <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200" aria-hidden="true">
+      <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white" aria-hidden="true">
         {rows.map((code) => (
           <li key={code} className="flex items-center gap-3 px-4 py-4 sm:px-5">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone-100 font-display text-sm font-semibold text-stone-500 blur-[3px]">

@@ -107,7 +107,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
 
   return (
     <div className="space-y-5">
-      <PageHeader
+      <PageHeader pic="gear"
         title={t("Pengaturan", "Settings")}
         subtitle={
           canEdit
@@ -117,7 +117,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       />
       <SectionHighlight />
       {canEdit && <SettingsSearch />}
-      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label={t("Bagian pengaturan", "Settings parts")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
         {(
           [
             ["harga", t("Harga & tagihan", "Prices & bills")],
@@ -131,15 +131,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
             href={k === "harga" ? "/pengaturan" : `/pengaturan?tab=${k}`}
             aria-current={tab === k ? "page" : undefined}
             className={
-              "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold ring-1 " +
-              (tab === k ? "bg-brand text-cream ring-brand" : "bg-white text-stone-700 ring-stone-200 hover:ring-stone-300")
+              "key key-small inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold " +
+              (tab === k ? "key-teal key-down" : "key-plain")
             }
           >
             {label}
           </Link>
         ))}
         {canEdit && (
-          <Link href="/langganan" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300">
+          <Link href="/langganan" className="key key-plain key-small inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold">
             {t("Langganan", "Subscription")}
           </Link>
         )}
@@ -147,7 +147,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       {tab === "kos" && canEdit && kos && (
         <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">
           <KosCard data={kos} lang={lang} today={todayJakarta()} />
-          <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+          <div className="slab space-y-3 rounded-2xl bg-white p-5">
             <h2 className="text-lg">{t("Data kos", "Kos details")}</h2>
             <p className="text-sm text-stone-600">
               {t(
@@ -155,7 +155,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
                 "Name, category, who can rent, address, map pin, opening date and logo.",
               )}
             </p>
-            <Link href="/setup" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-cream hover:bg-brand-hover">
+            <Link href="/setup" className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
               {t("Ubah data kos", "Edit kos details")}
             </Link>
           </div>
@@ -224,7 +224,7 @@ async function EmailStatus() {
     .maybeSingle();
   const missing = emailSetupMissing();
   return (
-    <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
+    <section className="slab space-y-3 rounded-2xl bg-white p-5">
       <div>
         <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
         <p className="mt-1 text-xs text-stone-600">

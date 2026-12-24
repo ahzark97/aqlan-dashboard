@@ -52,7 +52,7 @@ export function CopyButton({ text, label, className }: { text: string; label: st
         onClick={copy}
         className={
           (className ? "gap-1.5 " + className : null) ??
-          "inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-emerald-800 ring-1 ring-stone-300 hover:bg-stone-50"
+          "key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-5 text-sm font-semibold"
         }
       >
         {state === "done" ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />}
