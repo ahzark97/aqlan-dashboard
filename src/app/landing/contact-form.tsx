@@ -22,11 +22,11 @@ export function ContactForm({ open }: { open: boolean }) {
     );
   }
 
+  // The same steps as the plans: Free, Basic, Pro, Juragan.
   // [value, on the button, read aloud]
   const bands: [string, string, string][] = [
-    ["1-3", "1–3", t("1–3 kamar", "1–3 rooms")],
-    ["4-15", "4–15", t("4–15 kamar", "4–15 rooms")],
-    ["16-30", "16–30", t("16–30 kamar", "16–30 rooms")],
+    ["1-10", "1–10", t("1–10 kamar", "1–10 rooms")],
+    ["11-30", "11–30", t("11–30 kamar", "11–30 rooms")],
     ["30+", "30+", t("Lebih dari 30 kamar", "More than 30 rooms")],
     ["multi", t("2+ kos", "2+ kos"), t("Lebih dari 1 lokasi", "More than 1 location")],
   ];
@@ -52,7 +52,7 @@ export function ContactForm({ open }: { open: boolean }) {
       </div>
       <fieldset>
         <legend className={label}>{t("Jumlah kamar", "Number of rooms")} {optional}</legend>
-        <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
           {bands.map(([v, short, long]) => (
             <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
               <input type="radio" name="room_band" value={v} aria-label={long} className="sr-only" />

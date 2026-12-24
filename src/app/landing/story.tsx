@@ -108,7 +108,7 @@ export function Notebook() {
   return (
     <section id="beda" className={SECTION + " overflow-x-clip"}>
       <SectionHead title={t("Catatan yang sama, akhirnya rapi.", "The same notes, finally in order.")}>
-        {t("Balik halamannya, lihat ke mana tiap catatan pergi.", "Turn the page and see where every note goes.")}
+        {t("Lihat ke mana tiap catatan pergi.", "See where every note goes.")}
       </SectionHead>
       <div
         ref={scene}
@@ -185,7 +185,7 @@ export function Notebook() {
       <div className="mt-10 text-center">
         <button type="button" onClick={flip} className="key key-gold inline-flex min-h-12 items-center gap-2 rounded-xl px-6 font-semibold">
           <RotateCw aria-hidden="true" className="h-4 w-4" />
-          {tidy ? t("Lihat bukunya lagi", "Back to the notebook") : t("Balik ke Kozin", "Flip to Kozin")}
+          {tidy ? t("Lihat bukunya lagi", "Back to the notebook") : t("Balik halamannya", "Turn the page")}
         </button>
         <p className="mt-4 text-sm opacity-75">
           {tidy ? t("Ketuk satu catatan untuk membukanya di demo.", "Tap a note to open it in the demo.") : t("Atau geser halamannya.", "Or drag the page.")}

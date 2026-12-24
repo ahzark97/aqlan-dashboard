@@ -25,7 +25,7 @@ export const MENU = [
   { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"], icon: LayoutDashboard },
   { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"], icon: BedDouble },
   { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
-  { href: "/bill", label: ["Bill", "Building costs"], short: ["Bill", "Costs"], icon: ReceiptText },
+  { href: "/bill", label: ["Biaya gedung", "Building costs"], short: ["Biaya", "Costs"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
   // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and

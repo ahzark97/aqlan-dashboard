@@ -145,7 +145,7 @@ async function Landing() {
         <Features t={t} />
         <Steps t={t} />
         <Pricing t={t} lang={lang} open={open} />
-        <Faq t={t} />
+        <Faq t={t} open={open} />
         <About t={t} lang={lang} open={open} />
         {/* The ending answers the headline at the top. */}
         <section className="px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-20">

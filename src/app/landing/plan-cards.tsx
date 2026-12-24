@@ -163,8 +163,10 @@ export function PlanCards({ open }: { open: boolean }) {
                 (on ? "key-gold" : "key-plain")
               }
             >
-              {!open || p.soon
+              {p.soon
                 ? t("Segera hadir · kabari saya", "Coming soon · notify me")
+                : !open
+                  ? t("Gabung daftar tunggu", "Join the waitlist")
                 : p.trialDays
                   ? t(`Coba ${p.trialDays} hari`, `Try ${p.trialDays} days`)
                   : p.price

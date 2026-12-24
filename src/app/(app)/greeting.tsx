@@ -81,7 +81,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
     (bills.count ?? 0) > 0 && {
       href: "/bill",
       tone: "bg-cat-power text-cat-power-ink ring-gold-200",
-      text: t(`${bills.count} bill jatuh tempo minggu ini`, `${bills.count} bill${bills.count === 1 ? "" : "s"} due this week`),
+      text: t(`${bills.count} biaya gedung jatuh tempo minggu ini`, `${bills.count} bill${bills.count === 1 ? "" : "s"} due this week`),
     },
     (fixes.count ?? 0) > 0 && {
       href: "/fasilitas#issues",

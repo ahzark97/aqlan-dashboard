@@ -204,8 +204,8 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
             note: deposits > 0 ? t(`Belum termasuk deposit ${rupiah(deposits)}`, `Excludes deposits of ${rupiah(deposits)}`) : t("Sewa dan biaya lain", "Rent and other fees"),
             href: "/pembayaran?tab=riwayat",
           },
-          { label: t("Bill", "Building costs"), value: rupiah(expenses), note: t("Sudah dibayar", "Paid"), href: "/bill" },
-          { label: t("Sisa", "Left over"), value: rupiah(net), note: t("Pemasukan dikurangi bill", "Income minus bills"), tone: net >= 0 ? "good" : "alert" },
+          { label: t("Biaya gedung", "Building costs"), value: rupiah(expenses), note: t("Sudah dibayar", "Paid"), href: "/bill" },
+          { label: t("Sisa", "Left over"), value: rupiah(net), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: net >= 0 ? "good" : "alert" },
           {
             label: t("Tunggakan", "Arrears"),
             value: rupiah(arrears),
@@ -280,12 +280,12 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
 
         <div className="space-y-8">
         <Panel
-          title={t("Bill", "Building costs")}
+          title={t("Biaya gedung", "Building costs")}
           id="bills"
-          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Bill", "Open Building costs")}</Link>}
+          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Biaya gedung", "Open Building costs")}</Link>}
         >
           {due.length === 0 ? (
-            <EmptyRow>{t("Tidak ada bill yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyRow>
+            <EmptyRow>{t("Tidak ada biaya gedung yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyRow>
           ) : (
             <ul className="divide-y divide-stone-100">
               {due.map((b) => {
@@ -364,7 +364,7 @@ async function MoneyBlurred() {
     <SummaryStrip
       figures={[
         { label: t("Pemasukan", "Income"), value: <BlurredAmount /> },
-        { label: t("Bill", "Building costs"), value: <BlurredAmount /> },
+        { label: t("Biaya gedung", "Building costs"), value: <BlurredAmount /> },
         { label: t("Sisa", "Left over"), value: <BlurredAmount /> },
         { label: t("Tunggakan", "Arrears"), value: <BlurredAmount /> },
       ]}
@@ -394,7 +394,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const tenant: Shortcut = { href: "/kamar", label: t("Tambah penghuni", "Add a tenant"), note: t("Pilih kamar kosong", "Pick an empty room"), icon: UserPlus };
   const token: Shortcut = { href: "/fasilitas#token", label: t("Isi token listrik", "Top up electricity"), note: t("Nomor meter siap disalin", "Meter numbers ready to copy"), icon: Zap };
   const repairs: Shortcut = { href: "/fasilitas#issues", label: t("Barang rusak", "Repairs"), note: t("Catat dan pantau perbaikan", "Log and track repairs"), icon: Wrench };
-  const bills: Shortcut = { href: "/bill", label: t("Bayar bill", "Pay building costs"), note: t("Listrik, internet, air", "Power, internet, water"), icon: ReceiptText };
+  const bills: Shortcut = { href: "/bill", label: t("Bayar biaya gedung", "Pay building costs"), note: t("Listrik, internet, air", "Power, internet, water"), icon: ReceiptText };
   const rooms: Shortcut = { href: "/kamar", label: t("Lihat kamar", "See rooms"), note: t("Denah dan penghuni", "Map and tenants"), icon: BedDouble };
   const report: Shortcut = { href: "/laporan#detail", label: t("Laporan bulan ini", "This month's report"), note: t("Salin ringkasan untuk grup", "Copy the summary for the group"), icon: BarChart3 };
   const upkeep: Shortcut = { href: "/fasilitas#servis", label: t("Catat servis gedung", "Record building upkeep"), note: t("Kuras toren, pest control…", "Tank cleaning, pest control…"), icon: Hammer };

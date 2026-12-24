@@ -80,7 +80,7 @@ export async function GET(req: NextRequest) {
     const sum = (f: (m: (typeof months)[number]) => number) => months.reduce((s, m) => s + f(m), 0);
     lines = [
       ...title("Ringkasan keuangan per bulan"),
-      row(["Bulan", "Sewa dan biaya lain", "Potongan deposit", "Total masuk", "Bill dan komisi", "Perbaikan dan barang", "Total keluar", "Bersih"]),
+      row(["Bulan", "Sewa dan biaya lain", "Potongan deposit", "Total masuk", "Biaya gedung dan komisi", "Perbaikan dan barang", "Total keluar", "Bersih"]),
       ...months.map((m) =>
         row([
           cell(monthName(m.month)),

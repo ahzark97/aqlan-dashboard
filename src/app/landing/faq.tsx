@@ -11,7 +11,7 @@ import { Glow } from "./decor";
 import { Pic } from "@/components/pic";
 
 // Answers describe what Kozin does today. Keep them true when features change.
-export function Faq({ t }: { t: T }) {
+export function Faq({ t, open }: { t: T; open: boolean }) {
   const trial = PLANS.filter((p) => p.trialDays);
   const qa: [string, string][] = [
     [
@@ -87,8 +87,8 @@ export function Faq({ t }: { t: T }) {
     [
       t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        `Bisa. Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
-        `Yes. Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
+        `${open ? "Bisa." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
+        `${open ? "Yes." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
       ),
     ],
     // Only once owners can really pay.

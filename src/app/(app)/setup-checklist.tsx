@@ -59,7 +59,7 @@ export async function SetupChecklist() {
     },
     {
       done: (billsMissingDueDay ?? 0) === 0,
-      label: t("Isi nominal & jatuh tempo bill bulanan", "Enter monthly bill amounts and due days"),
+      label: t("Isi nominal & jatuh tempo biaya gedung bulanan", "Enter monthly bill amounts and due days"),
       hint: t("Setelah satu bulan berjalan: listrik, internet, air, gaji penjaga.", "After the first month: electricity, internet, water, caretaker's pay."),
       href: "/bill",
       later: true,

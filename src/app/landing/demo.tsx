@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { WaBubble, WaChat } from "@/components/wa-chat";
@@ -30,19 +30,10 @@ export const ROOMS: DemoRoom[] = [
   { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "28 Jan" },
   { code: "2-3", floor: 2, status: "perbaikan" },
   { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "17 Jan" },
-  { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 1800000, due: "15 Jan" },
+  { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 2000000, due: "15 Jan" },
   { code: "1-2", floor: 1, status: "kosong" },
   { code: "1-3", floor: 1, status: "keluarga" },
 ];
-
-// Money in the sample screens is blurred: visitors see the layout, not figures.
-export function Blur({ children }: { children: ReactNode }) {
-  return (
-    <span aria-hidden="true" className="select-none blur-[5px]">
-      {children}
-    </span>
-  );
-}
 
 export const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
@@ -78,7 +69,7 @@ export function DemoHouse() {
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm">
-              <span className="font-semibold tabular-nums"><Blur>{rp(r.rent!)}</Blur></span>
+              <span className="font-semibold tabular-nums">{rp(r.rent!)}</span>
               <span className="text-stone-600">
                 {" · "}
                 {r.late
@@ -122,7 +113,7 @@ export function DemoHouse() {
             >
               <WaBubble time="09.41" foot={done ? undefined : t("Draf", "Draft")} className={done ? "wa-sent" : ""}>
                 {t(`Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar `, `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of `)}
-                <Blur>{rp(r.rent!)}</Blur>
+                {rp(r.rent!)}
                 {t(`, jatuh tempo ${r.due}. Terima kasih 🙏`, `, due ${r.due}. Thank you 🙏`)}
               </WaBubble>
               {done && (

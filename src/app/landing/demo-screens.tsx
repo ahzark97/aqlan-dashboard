@@ -11,7 +11,7 @@ import { LogoMark } from "@/components/logo";
 import { Pic } from "@/components/pic";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { CONDITIONS, CONDITION_TONE, conditionLabel, type Condition } from "@/lib/facilities";
-import { Blur, ROOMS, rp, type DemoRoom } from "./demo";
+import { ROOMS, rp, type DemoRoom } from "./demo";
 
 // Seven small working screens of the app around one made-up kos. They share one
 // memory: a rent marked paid under Payments is also paid on the Dashboard.
@@ -31,7 +31,11 @@ type Props = { kos: Sample; change: (patch: Partial<Sample>) => void; go: (tab: 
 
 const TODAY = 5;
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
-const money = (n: number) => (n ? <Blur>{rp(n)}</Blur> : "Rp0");
+const sum = (list: readonly { amount?: number; rent?: number }[]) => list.reduce((n, x) => n + (x.amount ?? x.rent ?? 0), 0);
+
+// "Rp7,8 jt": fits the narrow Dashboard cards. Sample amounts are in steps of
+// Rp50.000, so two decimals never round and the cards add up.
+const jt = (n: number) => (n ? `Rp${(n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 })} jt` : "Rp0");
 
 const DUE = ROOMS.filter((r) => ["2-1", "3-1", "3-2"].includes(r.code)).sort((a, b) => a.code.localeCompare(b.code));
 const SETTLED = ROOMS.filter((r) => r.status === "terisi" && !DUE.includes(r));
@@ -48,8 +52,8 @@ function roomsNow(kos: Sample): DemoRoom[] {
 const BILLS = [
   { id: "penjaga", category: "gaji_penjaga", name: ["Gaji penjaga", "Caretaker's pay"], amount: 1500000, day: 1 },
   { id: "listrik", category: "listrik_gedung", name: ["Listrik gedung", "Building power"], amount: 1250000, day: 4 },
-  { id: "internet", category: "internet", name: ["Internet", "Internet"], amount: 385000, day: 8 },
-  { id: "air", category: "air_pam", name: ["Air PAM", "Water"], amount: 210000, day: 14 },
+  { id: "internet", category: "internet", name: ["Internet", "Internet"], amount: 400000, day: 8 },
+  { id: "air", category: "air_pam", name: ["Air PAM", "Water"], amount: 200000, day: 14 },
   { id: "ac", category: "perawatan", name: ["Servis AC", "AC service"], amount: 400000, day: 20 },
 ] as const;
 
@@ -99,16 +103,20 @@ function Dash({ kos, go }: Props) {
   const people = TENANTS + Object.keys(kos.tenants).length;
   const settled = people - open.length;
   const billsPaid = kos.bills.length;
+  // Added up from the same rooms and costs as the other tabs, so the figures
+  // move when something is marked paid.
+  const income = sum(roomsNow(kos).filter((r) => r.status === "terisi" && !open.some((o) => o.code === r.code)));
+  const costs = sum(BILLS.filter((b) => kos.bills.includes(b.id)));
   const s = (n: number) => (n === 1 ? "" : "s");
   const chips = [
     late > 0 && { to: "pay", tone: "bg-red-100 text-red-800 ring-red-200", text: t(`${late} sewa terlambat`, `${late} late rent`) },
-    soon > 0 && { to: "bill", tone: "bg-cat-power text-cat-power-ink ring-gold-200", text: t(`${soon} bill jatuh tempo minggu ini`, `${soon} bill${s(soon)} due this week`) },
+    soon > 0 && { to: "bill", tone: "bg-cat-power text-cat-power-ink ring-gold-200", text: t(`${soon} biaya gedung jatuh tempo minggu ini`, `${soon} bill${s(soon)} due this week`) },
     fixes > 0 && { to: "fac", tone: "bg-cat-water text-cat-water-ink ring-stone-200", text: t(`${fixes} barang perlu tindakan`, `${fixes} item${s(fixes)} to fix`) },
   ].filter(Boolean) as { to: Tab; tone: string; text: string }[];
   const shortcuts: { to: Tab; label: string; Icon: LucideIcon }[] = [
     { to: "pay", label: t("Tagih sewa", "Collect rent"), Icon: Wallet },
     { to: "rooms", label: t("Tambah penghuni", "Add tenant"), Icon: UserPlus },
-    { to: "bill", label: t("Bayar bill", "Pay bills"), Icon: ReceiptText },
+    { to: "bill", label: t("Bayar biaya gedung", "Pay bills"), Icon: ReceiptText },
     { to: "fac", label: t("Barang rusak", "Repairs"), Icon: Wrench },
   ];
   return (
@@ -131,10 +139,10 @@ function Dash({ kos, go }: Props) {
       </div>
       <SummaryStrip
         figures={[
-          { label: t("Pemasukan", "Income"), value: <Blur>Rp9,9 jt</Blur>, note: t(`${settled} dari ${people} penghuni lunas`, `${settled} of ${people} tenants paid`) },
-          { label: t("Bill gedung", "Building costs"), value: <Blur>Rp3,7 jt</Blur>, note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
-          { label: t("Sisa", "Left over"), value: <Blur>Rp6,2 jt</Blur>, note: t("Pemasukan dikurangi bill", "Income minus bills"), tone: "good" },
-          { label: t("Tunggakan", "Arrears"), value: late ? <Blur>Rp2,2 jt</Blur> : "Rp0", note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
+          { label: t("Pemasukan", "Income"), value: jt(income), note: t(`${settled} dari ${people} penghuni lunas`, `${settled} of ${people} tenants paid`) },
+          { label: t("Biaya gedung", "Building costs"), value: jt(costs), note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
+          { label: t("Sisa", "Left over"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
+          { label: t("Tunggakan", "Arrears"), value: jt(sum(open.filter((r) => r.late))), note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
         ]}
       />
       <div className="grid gap-3 md:grid-cols-2">
@@ -297,7 +305,7 @@ function Rooms({ kos, change, go }: Props) {
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {fact(t("Tagihan tiap tanggal", "Billing day"), room.due!.split(" ")[0])}
-                {fact(t("Sewa per bulan", "Rent per month"), money(room.rent!))}
+                {fact(t("Sewa per bulan", "Rent per month"), rp(room.rent!))}
                 {fact("Deposit", <span className="text-emerald-700">{t("Disimpan", "Held")}</span>)}
                 {fact(t("Tipe", "Type"), room.couple ? t("Pasutri", "Couple") : t("Putri", "Woman"))}
               </dl>
@@ -338,7 +346,7 @@ function Rooms({ kos, change, go }: Props) {
               <p className="mt-1 font-semibold">{room.tenant}</p>
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {fact(t("Masuk", "Moves in"), room.due)}
-                {fact(t("Sewa per bulan", "Rent per month"), money(room.rent!))}
+                {fact(t("Sewa per bulan", "Rent per month"), rp(room.rent!))}
                 {fact(t("DP booking", "Booking payment"), <span className="text-emerald-700">{t("Diterima", "Received")}</span>)}
                 {fact("Deposit", t("Dibayar saat masuk", "Due at move-in"))}
               </dl>
@@ -386,7 +394,7 @@ function Pay({ kos, change }: Props) {
   const open = DUE.filter((r) => !kos.paid.includes(r.code));
   const people = TENANTS + Object.keys(kos.tenants).length;
   const late = open.filter((r) => r.late);
-  const total = (rows: typeof open) => money(rows.reduce((n, r) => n + r.rent!, 0));
+  const total = (rows: typeof open) => rp(sum(rows));
   const to = DUE.find((r) => r.code === chat)!;
   const first = to.tenant!.split(" ")[0];
   const receipt = kos.paid.includes(chat);
@@ -412,7 +420,7 @@ function Pay({ kos, change }: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="truncate font-semibold">{r.tenant}</p>
-                      <span className="font-display font-semibold tabular-nums">{money(r.rent!)}</span>
+                      <span className="font-display font-semibold tabular-nums">{rp(r.rent!)}</span>
                     </div>
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm text-stone-600">{r.due === "5 Jan" ? t("Hari ini", "Today") : r.due}</p>
@@ -468,14 +476,14 @@ function Pay({ kos, change }: Props) {
                     <br />
                     {t("Kamar", "Room")} {chat} · {to.tenant}
                     <br />
-                    {t("Sewa Januari", "January rent")}, {money(to.rent!)}
+                    {t("Sewa Januari", "January rent")}, {rp(to.rent!)}
                     <br />
                     {t("Status: Lunas", "Status: Paid")}
                   </>
                 ) : (
                   <>
                     {t(`Halo Kak ${first}, ini pengingat sewa kamar ${chat} sebesar `, `Hi ${first}, a reminder for room ${chat} rent of `)}
-                    {money(to.rent!)}
+                    {rp(to.rent!)}
                     {t(`, jatuh tempo ${to.due}. Terima kasih 🙏`, `, due ${to.due}. Thank you 🙏`)}
                   </>
                 )}
@@ -505,10 +513,9 @@ function Bill({ kos, change }: Props) {
   const t = useT();
   const paid = BILLS.filter((b) => kos.bills.includes(b.id));
   const open = BILLS.filter((b) => !kos.bills.includes(b.id));
-  const sum = (rows: { amount: number }[]) => rows.reduce((n, b) => n + b.amount, 0);
   return (
     <div className="space-y-3">
-      <Head pic="receipt" title={t("Bill", "Building costs")} note={t("Listrik, internet, air, dan gaji penjaga.", "Power, internet, water and the caretaker's pay.")} />
+      <Head pic="receipt" title={t("Biaya gedung", "Building costs")} note={t("Listrik, internet, air, dan gaji penjaga.", "Power, internet, water and the caretaker's pay.")} />
       <BillHero
         nav={<p className="w-full py-1.5 text-center font-display text-base font-semibold">{t("Januari 2027", "January 2027")}</p>}
         paidTotal={sum(paid)}
@@ -522,7 +529,7 @@ function Bill({ kos, change }: Props) {
         strip={BILLS.map((b) => ({ id: b.id, name: t(b.name[0], b.name[1]), category: b.category, dueDay: b.day, paid: kos.bills.includes(b.id), late: !kos.bills.includes(b.id) && b.day < TODAY }))}
         monthShort="Jan"
         t={t}
-        money={money}
+        money={rp}
         brief
       />
       <ul className="grid gap-2 md:grid-cols-2">
@@ -534,7 +541,7 @@ function Bill({ kos, change }: Props) {
               <BillIcon category={b.category} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-tight">{name}</span>
-                <span className="block text-sm tabular-nums text-stone-600">{money(b.amount)}</span>
+                <span className="block text-sm tabular-nums text-stone-600">{rp(b.amount)}</span>
               </span>
               <button
                 type="button"
@@ -565,7 +572,7 @@ function Facilities({ kos, change }: Props) {
         figures={[
           { label: t("Perlu tindakan", "Needs action"), value: wrong.length, note: wrong.length ? wrong.map((x) => t(x.name[0], x.name[1])).join(", ") : t("Semua barang baik", "Every item is in good condition"), tone: wrong.length ? "alert" : "good" },
           { label: t("Terakhir dicek", "Last checked"), value: "2 Jan", note: t("3 hari lalu", "3 days ago") },
-          { label: t("Biaya 2027", "Costs 2027"), value: money(250000), note: t("Perbaikan dan penggantian", "Repairs and replacements") },
+          { label: t("Biaya 2027", "Costs 2027"), value: rp(250000), note: t("Perbaikan dan penggantian", "Repairs and replacements") },
         ]}
       />
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -600,14 +607,14 @@ function Facilities({ kos, change }: Props) {
 
 // Half a year of made-up figures, in millions: money in, money out, rooms let.
 const MONTHS = [
-  { m: ["Des", "Dec"], rent: 11.2, guest: 0.6, deposit: 0.5, pay: 1.5, power: 1.25, other: 1, rooms: 6 },
+  { m: ["Des", "Dec"], rent: 11.4, guest: 0.6, deposit: 0.5, pay: 1.5, power: 1.25, other: 1, rooms: 6 },
   { m: ["Nov", "Nov"], rent: 14.4, guest: 0.3, deposit: 0, pay: 1.5, power: 1.4, other: 0.9, rooms: 8 },
   { m: ["Okt", "Oct"], rent: 14.4, guest: 0.9, deposit: 0, pay: 1.5, power: 1.4, other: 2.1, rooms: 8 },
   { m: ["Sep", "Sep"], rent: 12.6, guest: 0.3, deposit: 0.5, pay: 1.5, power: 1.2, other: 0.8, rooms: 7 },
   { m: ["Agu", "Aug"], rent: 12.6, guest: 0.4, deposit: 0, pay: 1.5, power: 1.3, other: 0.6, rooms: 7 },
   { m: ["Jul", "Jul"], rent: 10.8, guest: 0.1, deposit: 0, pay: 1.5, power: 1.1, other: 0.6, rooms: 6 },
 ] as const;
-const million = (n: number) => money(Math.round(n * 1000000));
+const million = (n: number) => rp(Math.round(n * 1000000));
 
 function Split({ title, parts }: { title: string; parts: { label: string; value: number; color: string }[] }) {
   const total = parts.reduce((n, p) => n + p.value, 0);
@@ -809,7 +816,7 @@ function MyKos({ kos, change }: Props) {
           >
             <p className="flex items-baseline justify-between gap-3 text-sm">
               <span className={chosen.length ? "font-semibold text-gold-700" : "text-stone-600"}>{chosen.length ? t("Harga khusus", "Special price") : t("Ikut harga kos", "Same price as the kos")}</span>
-              <span className="font-display text-base font-semibold">{money(1800000 + chosen.length * 200000)}</span>
+              <span className="font-display text-base font-semibold">{rp(1800000 + chosen.length * 200000)}</span>
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {EXTRAS.map(([id, en]) => (
@@ -830,7 +837,7 @@ function MyKos({ kos, change }: Props) {
               {([[t("Sewa putri", "Women's rent"), 1800000], [t("Sewa pasutri", "Couple rent"), 2200000], ["Deposit", 500000], [t("Tamu per malam", "Guest per night"), 50000]] as [string, number][]).map(([label, n]) => (
                 <li key={label} className="flex justify-between gap-3">
                   <span className="text-stone-600">{label}</span>
-                  {money(n)}
+                  {rp(n)}
                 </li>
               ))}
             </ul>
@@ -857,7 +864,7 @@ export function DemoScreens() {
     { id: "dash", label: "Dashboard", pic: "panel", View: Dash },
     { id: "rooms", label: t("Kamar", "Rooms"), pic: "rooms", View: Rooms },
     { id: "pay", label: t("Pembayaran", "Payments"), short: t("Bayar", "Payments"), pic: "wallet", View: Pay },
-    { id: "bill", label: t("Bill", "Building costs"), short: t("Bill", "Costs"), pic: "receipt", View: Bill },
+    { id: "bill", label: t("Biaya gedung", "Building costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
     { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs", View: Facilities },
     { id: "report", label: t("Laporan", "Reports"), pic: "profit", View: Report },
     { id: "kos", label: t("Kos Saya", "My Kos"), pic: "home", View: MyKos },
@@ -964,7 +971,7 @@ export function DemoScreens() {
         </div>
       </div>
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 text-center text-xs text-stone-600">
-        {t("Kos contoh dengan data contoh. Nominal uang disamarkan.", "A sample kos with sample data. Amounts are blurred.")}
+        {t("Kos contoh dengan data contoh.", "A sample kos with sample data.")}
         <button
           type="button"
           onClick={() => {

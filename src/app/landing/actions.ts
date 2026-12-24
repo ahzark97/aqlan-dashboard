@@ -47,7 +47,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   return { ok: true };
 }
 
-const BAND_LABEL: Record<string, string> = { "1-3": "1–3", "4-15": "4–15", "16-30": "16–30", "30+": "Lebih dari 30", multi: "Lebih dari 1 lokasi" };
+const BAND_LABEL: Record<string, string> = { "1-10": "1–10", "11-30": "11–30", "30+": "Lebih dari 30", multi: "Lebih dari 1 lokasi" };
 const BANDS = Object.keys(BAND_LABEL);
 
 // The optional question on the thank-you screen. Stores only the answer.

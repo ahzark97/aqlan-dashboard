@@ -199,7 +199,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
         </fieldset>
         <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Penjaga kos", "Caretaker")}</legend>
-          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Bill.", "The pay is the same bill as Caretaker's pay in Building costs.")}</p>
+          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Biaya gedung.", "The pay is the same bill as Caretaker's pay in Building costs.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama", "Name")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
             <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Didi", "e.g. Pak Didi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
@@ -264,7 +264,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       </Section>
 
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau bill lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau biaya gedung lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />

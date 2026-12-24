@@ -117,7 +117,7 @@ export function EventForm({ code, itemId, today, service = false }: { code: stri
       </Field>
       <p className="text-xs text-stone-600">
         {t(
-          "Biaya masuk ke pengeluaran di Laporan Keuangan. Jangan dicatat lagi di Bill.",
+          "Biaya masuk ke pengeluaran di Laporan Keuangan. Jangan dicatat lagi di Biaya gedung.",
           "The cost goes into expenses in the Financial Report. Don't record it again in Building costs.",
         )}
       </p>

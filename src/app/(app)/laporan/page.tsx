@@ -81,7 +81,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
     `📊 Laporan keuangan ${monthName(month)}`,
     `Pemasukan: ${rupiah(cur.income + cur.depositKept)}`,
     `Pengeluaran: ${rupiah(cur.bills + cur.repairs)}`,
-    ...(cur.bills ? [`  · Bill dan komisi ${rupiah(cur.bills)}`] : []),
+    ...(cur.bills ? [`  · Biaya gedung dan komisi ${rupiah(cur.bills)}`] : []),
     ...(cur.repairs ? [`  · Perbaikan ${rupiah(cur.repairs)}`] : []),
     `Bersih: ${rupiah(cur.net)}`,
     "",
@@ -124,7 +124,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         }
         figures={[
           { label: tr("Pemasukan", "Income"), value: rupiah(yIncome), note: tr("Sewa, biaya lain, potongan deposit", "Rent, other fees, deposits kept") },
-          { label: tr("Pengeluaran", "Expenses"), value: rupiah(yOut), note: tr("Bill, komisi dan perbaikan", "Bills, commission and repairs") },
+          { label: tr("Pengeluaran", "Expenses"), value: rupiah(yOut), note: tr("Biaya gedung, komisi dan perbaikan", "Bills, commission and repairs") },
           { label: tr("Bersih", "Net"), value: rupiah(yIncome - yOut), tone: yIncome - yOut >= 0 ? "good" : "alert" },
           {
             label: tr("Deposit dipegang", "Deposits held"),
@@ -157,7 +157,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           <LineList
             title={tr("Uang keluar", "Money out")}
             lines={outLines}
-            empty={tr("Belum ada bill atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
+            empty={tr("Belum ada biaya gedung atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
             lang={lang}
           />
         </div>

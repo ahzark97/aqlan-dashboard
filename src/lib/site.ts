@@ -104,7 +104,7 @@ export const PLANS: Plan[] = [
     forEn: "For bigger kos with staff.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email harian pada jam pilihan Anda: siapa yang telat bayar dan bill yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
+    featuresId: ["Semua fitur Basic", "Kamar dan staf tanpa batas", "Email harian pada jam pilihan Anda: siapa yang telat bayar dan biaya gedung yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: backup data ZIP"],
     featuresEn: ["Everything in Basic", "Unlimited rooms and staff", "Daily email at the hour you choose: who's late paying and which bills are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: ZIP data backup"],
   },
   {
