@@ -1,7 +1,7 @@
 // The small things standing along Kozin's streets: beside the road on the
 // landing page and between the houses of the moving street. Each is drawn on
 // the ground at 0,0, about 60 to 95 tall, in the street's own colours.
-export type ThingKind = "tree" | "lamp" | "scooter" | "laundry" | "sign" | "mailbox" | "cat" | "house";
+export type ThingKind = "tree" | "lamp" | "scooter" | "laundry" | "sign" | "mailbox" | "house";
 
 const DRAWN: Record<ThingKind, React.ReactNode> = {
   tree: (
@@ -56,17 +56,6 @@ const DRAWN: Record<ThingKind, React.ReactNode> = {
       <path d="M-22-34V-48A12 12 0 0 1 2-48V-34Z" className="fill-tree" />
       <path d="M-15-46H-5" className="stroke-street-light" strokeWidth="3" strokeLinecap="round" />
       <path d="M16-50V-76H28V-67H20" className="fill-gold-500 stroke-gold-500" strokeWidth="2" strokeLinejoin="round" />
-    </>
-  ),
-  cat: (
-    <>
-      <path d="M11-4C28-3 27-20 21-26" className="moves tail stroke-gold-500" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d="M-13 0C-17-16-13-26-7-31-12-36-12-44-10-52L-3-46H5L12-52C14-44 14-36 9-31 16-24 18-12 14 0Z" className="fill-gold-500" />
-      <ellipse cx="1" cy="-11" rx="7" ry="10" className="fill-street-light" />
-      <path d="M-2-46V-43M1-46V-42M4-46V-43" className="stroke-tree-trunk" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="-4" cy="-38" r="1.8" className="moves blink fill-street-off" />
-      <circle cx="6" cy="-38" r="1.8" className="moves blink fill-street-off" />
-      <path d="M-1-34Q0-32.500 1-34 2-32.500 3-34" className="stroke-street-off" strokeWidth="1.1" strokeLinecap="round" fill="none" />
     </>
   ),
   house: (

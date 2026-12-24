@@ -534,21 +534,6 @@
 .drift-a { animation: drift 16s ease-in-out infinite alternate; }
 .drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
 .shooting-star { position: absolute; width: 7rem; height: 1px; opacity: 0; background: linear-gradient(to right, var(--color-star), transparent); animation: shooting-star 9s linear infinite; }
-/* the kos cat and the house chatting beside the FAQ */
-@keyframes tail {
-  0%, 100% { transform: rotate(-7deg); }
-  50% { transform: rotate(12deg); }
-}
-@keyframes blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  97% { transform: scaleY(0.1); }
-}
-@keyframes friend-reply {
-  0%, 60% { opacity: 0; transform: translateY(4px); }
-}
-.tail { transform-origin: 11px -4px; animation: tail 2.8s ease-in-out infinite; }
-.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s ease-in-out infinite; }
-.friend-reply { animation: friend-reply 1s ease-out; }
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
 .sparkle { animation: sparkle 4s ease-in-out infinite; }
 .house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }
@@ -562,6 +547,6 @@
 [data-still] .moves,
 [data-off] .moves { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .moves, .friend-reply { animation: none !important; }
+  .moves { animation: none !important; }
   .street-shift { transform: none; }
 }
