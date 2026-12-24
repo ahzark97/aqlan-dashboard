@@ -16,10 +16,10 @@ export function Features({ t }: { t: T }) {
   // Take the word off once it's live, and drop the point if it's dropped.
   const items: [string, string, string, string[]][] = [
     ["rooms", t("Kamar & penghuni", "Rooms & tenants"), t("Lihat kamar mana yang kosong dan siapa tinggal di mana.", "See which rooms are empty and who lives where."), [
-      t("Peta kamar per lantai", "A room map, floor by floor"),
-      t("KTP dan data tiap penghuni", "ID and details for every tenant"),
-      t("Dokumen pasutri sesuai aturan Anda", "Couples' papers, by your own rules"),
-      t("Penghuni bisa pindah kamar", "Move a tenant to another room"),
+      t("Status tiap kamar: terisi, kosong, dipesan, perbaikan", "Every room's status: occupied, empty, booked, in repair"),
+      t("Harga tiap kamar bisa beda", "A different price for each room"),
+      t("KTP dan dokumen sesuai aturan Anda", "ID and documents, by your own rules"),
+      t("Masuk, pindah kamar, sampai keluar", "Moving in, changing rooms and moving out"),
       t("Segera: kalender kamar", "Coming soon: room calendar"),
       t("Segera: scan KTP, data terisi sendiri", "Coming soon: scan an ID to fill in the form"),
     ]],
@@ -33,13 +33,13 @@ export function Features({ t }: { t: T }) {
     ]],
     ["prices", t("Booking & harga", "Bookings & prices"), t("Semua diatur sesuai kos Anda.", "Set up the way your kos works."), [
       t("DP dan deposit saat booking", "Down payment and deposit at booking"),
-      t("Harga sendiri untuk kamar khusus", "A special room gets its own price"),
+      t("Diskon sewa dalam persen atau rupiah", "Rent discounts in percent or rupiah"),
       t("Harga promo di bulan-bulan pertama", "A promo price for the first months"),
       t("Diskon bayar 2–12 bulan di muka", "Discounts for paying 2–12 months ahead"),
       t("Segera: kontrak digital", "Coming soon: digital contract"),
     ]],
     ["profit", t("Untung & biaya", "Profit & costs"), t("Uang masuk, uang keluar, dan sisanya.", "Money in, money out, and what's left."), [
-      t("Listrik, air, internet, gaji penjaga", "Power, water, internet, caretaker's pay"),
+      t("Biaya gedung tercatat, misalnya listrik atau gaji penjaga", "Building costs tracked, such as power or caretaker's pay"),
       t("Pemasukan tiap kamar", "Income from each room"),
       t("Untung bersih tiap bulan", "Net profit every month"),
       t("Unduh untuk Excel", "Download for Excel"),
