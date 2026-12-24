@@ -5,6 +5,7 @@ import { createContext, useActionState, useContext, useEffect, useRef, useState,
 import { createPortal } from "react-dom";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
+import { WaBubble, WaChat } from "@/components/wa-chat";
 import { rupiahText } from "@/lib/money-client";
 import { saveSettings, type SettingsState } from "./actions";
 
@@ -363,18 +364,13 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
       ? ` Mohon transfer ke ${bank} ${number}${holder ? ` a.n. ${holder}` : ""} dan kirim bukti transfernya ya.`
       : "";
   return (
-    <figure className="mt-2 rounded-2xl bg-wa-wall p-3" aria-label={t("Contoh pesan pengingat WhatsApp", "Sample WhatsApp reminder")}>
-      <figcaption className="mb-2 flex items-center gap-2 text-xs font-semibold text-stone-600">
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25d366] text-xs font-bold text-white" aria-hidden="true">
-          WA
-        </span>
-        {t("Begini penghuni membacanya", "This is what tenants read")}
-      </figcaption>
-      <p className="ml-auto max-w-[34rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3.5 py-2.5 text-sm leading-relaxed text-wa-ink shadow-sm">
-        Halo Kak Rina, ini pengingat sewa kamar 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
-        {transfer} Terima kasih 🙏
-        <span className="mt-1 block text-right text-xs opacity-60">07.00 ✓✓</span>
-      </p>
+    <figure className="mt-2" aria-label={t("Contoh pesan pengingat WhatsApp", "Sample WhatsApp reminder")}>
+      <WaChat name="Rina" status={t("Begini penghuni membacanya", "This is what tenants read")}>
+        <WaBubble time="07.00">
+          Halo Kak Rina, ini pengingat sewa kamar 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
+          {transfer} Terima kasih 🙏
+        </WaBubble>
+      </WaChat>
       {!transfer && (
         <p className="mt-2 text-xs text-stone-600">
           {t("Isi bank dan nomor rekening agar pesan menyebut tujuan transfer.", "Fill in the bank and account number so the message says where to transfer.")}

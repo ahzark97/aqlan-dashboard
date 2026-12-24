@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Check, Landmark, Pencil, Plus, QrCode, Smartphone, Trash2, Wallet, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { SaveButton } from "@/components/save-button";
+import { WaBubble, WaChat } from "@/components/wa-chat";
 import { inputClass } from "@/components/form-fields";
 import { EWALLETS } from "@/lib/pay-methods";
 import { payoutLine, type Payout, type PayoutKind } from "@/lib/payout";
@@ -183,14 +184,12 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
         )}
 
         {lines.length > 0 && (
-          <figure className="rounded-2xl bg-wa-wall p-3">
-            <figcaption className="mb-2 flex items-center gap-2 text-xs font-semibold text-stone-600">
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25d366] text-xs font-bold text-white" aria-hidden="true">WA</span>
-              {t("Begini penghuni membacanya", "This is what tenants read")}
-            </figcaption>
-            <p className="ml-auto max-w-[34rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3.5 py-2.5 text-sm leading-relaxed text-wa-ink shadow-sm">
-              {t("Mohon dibayar lewat ", "Please pay via ")}{lines.join(t(" atau ", " or "))} 🙏
-            </p>
+          <figure aria-label={t("Contoh pesan WhatsApp", "Sample WhatsApp message")}>
+            <WaChat name="Rina" status={t("Begini penghuni membacanya", "This is what tenants read")}>
+              <WaBubble time="07.00">
+                {t("Mohon dibayar lewat ", "Please pay via ")}{lines.join(t(" atau ", " or "))} 🙏
+              </WaBubble>
+            </WaChat>
           </figure>
         )}
 

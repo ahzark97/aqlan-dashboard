@@ -5,13 +5,20 @@ import { MessageCircle, RotateCcw } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
+import { WaBubble, WaChat } from "@/components/wa-chat";
 import {
   TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, bodyOf, fillInfo, fillTemplate, samples, unknownFills,
   type TemplateKey, type Templates,
 } from "@/lib/templates";
 import { saveTemplates, type TemplatesState } from "./templates-actions";
 
-// Owner only: the wording of the four WhatsApp messages to tenants, with
+// Who the sample message goes to; everything else goes to a tenant.
+const TO: Partial<Record<TemplateKey, [string, string]>> = {
+  teknisi: ["Teknisi AC", "AC technician"],
+  vendor: ["Pak Budi", "Pak Budi"],
+};
+
+// Owner only: the wording of the WhatsApp messages to tenants, with
 // fill-in buttons, a live preview with sample data and a reset per message.
 export function TemplatesForm({ saved }: { saved: Templates }) {
   const t = useT();
@@ -100,10 +107,9 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
                   </button>
                 ))}
               </div>
-              <div className="rounded-xl bg-[#e7f3ea] p-3 dark:bg-emerald-950/40">
-                <p className="mb-1 text-xs font-semibold text-emerald-900 dark:text-emerald-200">{t("Contoh yang terkirim", "What gets sent (example)")}</p>
-                <p className="whitespace-pre-line text-sm text-stone-800">{fillTemplate(body, samples(k))}</p>
-              </div>
+              <WaChat name={t(...(TO[k] ?? ["Rina", "Rina"]))} status={t("Contoh yang terkirim", "What gets sent (example)")}>
+                <WaBubble time="07.00" className="whitespace-pre-line">{fillTemplate(body, samples(k))}</WaBubble>
+              </WaChat>
             </div>
           );
         })}

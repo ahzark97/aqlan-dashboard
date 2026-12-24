@@ -638,7 +638,7 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 20 18 11l10 9M11 18v11h14V18M16 29v-6h4v6'/%3E%3Cpath d='M60 14a5 5 0 1 0 .1 0M64 22l9 9M70 28l3-3'/%3E%3Cpath d='M20 54c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11'/%3E%3Cpath d='M54 58h20v14H54zM54 60l10 7 10-7'/%3E%3C/svg%3E") 0 0 / 5.5rem;
 }
 .wa-bubble {
-  position: relative; width: fit-content; max-width: 88%; padding: 0.5rem 0.75rem 0.375rem; border-radius: 0.875rem;
+  position: relative; width: fit-content; max-width: min(88%, 34rem); overflow-wrap: anywhere; padding: 0.5rem 0.75rem 0.375rem; border-radius: 0.875rem;
   font-size: 0.875rem; line-height: 1.5; color: var(--color-wa-ink); background: var(--bubble);
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.14));
 }
