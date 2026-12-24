@@ -6,7 +6,7 @@ import { useT } from "@/components/lang-provider";
 import css from "./faq-friends.module.css";
 
 // Company beside the questions on a computer, where the page is empty: a kos
-// house asks, the kos cat answers on its phone. The chat goes on by itself
+// house asks about running a kos, the cat answers with what Kozin does. The chat goes on by itself
 // while it is on screen; a tap on the house asks the next one, a tap on the
 // cat pets it. Just for fun: nothing here is needed to use the page, so
 // phones, which have no room beside the list, do without. They belong inside
@@ -22,13 +22,17 @@ export function FaqFriends() {
   const [typing, setTyping] = useState(false);
   const [pets, setPets] = useState(0);
   const [happy, setHappy] = useState(false);
+  // The house asks what a kos owner asks; the cat answers with what Kozin does
+  // today. Keep these true when features change, and short: three lines at most.
   const chats: [string, string][] = [
-    [t("Kak, WiFi mati?", "Hey, is the WiFi down?"), t("Coba cabut, colok lagi. Miaw.", "Unplug it, plug it back in. Meow.")],
-    [t("Jemuranku ke mana, ya?", "Where did my laundry go?"), t("Hangat. Aku tidur di atasnya.", "It was warm. I slept on it.")],
-    [t("Siapa yang pakai sandalku?", "Who took my sandals?"), t("Bukan aku. Kakiku empat.", "Not me. I have four feet.")],
-    [t("Boleh bawa kucing?", "Are cats allowed?"), t("Harus boleh.", "They have to be.")],
-    [t("Token listrik habis lagi!", "Out of electricity again!"), t("Aku bisa lihat dalam gelap.", "I can see in the dark.")],
-    [t("Besok tanggal berapa?", "What's the date tomorrow?"), t("Tanggal bayar sewa.", "Rent day.")],
+    [t("Siapa yang telat bayar?", "Who's late on rent?"), t("Cek Dashboard. Aku cek mangkuk.", "Check the Dashboard. I'll check my bowl.")],
+    [t("Capek ngetik tagihan…", "Tired of typing bills…"), t("Sekali ketuk, draf WA siap.", "One tap, WhatsApp draft ready.")],
+    [t("Kamar mana yang kosong?", "Which rooms are empty?"), t("Lihat peta kamar. Satu buatku?", "See the room map. One for me?")],
+    [t("Tanggal masuknya beda-beda!", "They all moved in on different days!"), t("Tenang, tagihannya ikut.", "Relax, the bills follow.")],
+    [t("Foto KTP aman, kan?", "Are the ID photos safe?"), t("Aman. Cuma pemilik yang bisa buka.", "Yes. Only the owner can open them.")],
+    [t("Bulan ini untung, nggak?", "Did we profit this month?"), t("Buka Laporan. Sisihkan buat ikan.", "Open Reports. Save some for fish.")],
+    [t("Depositnya kecampur sewa?", "Is the deposit mixed with rent?"), t("Nggak. Dicatat terpisah.", "No. It's kept separate.")],
+    [t("Keran kamar 2-1 bocor!", "Room 2-1's tap is leaking!"), t("Catat di Fasilitas. Aku benci air.", "Log it in Facilities. I hate water.")],
   ];
   const [question, answer] = chats[n % chats.length];
   const ask = () => {
