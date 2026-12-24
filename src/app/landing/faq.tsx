@@ -13,26 +13,14 @@ import { Pic } from "@/components/pic";
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t, open }: { t: T; open: boolean }) {
   const trial = PLANS.filter((p) => p.trialDays);
+  // In order of what decides whether an owner joins: trying it, money, ID
+  // photos, then the work of moving over. Rarer questions come last.
   const qa: [string, string][] = [
     [
-      t("Siapa yang bisa melihat foto KTP penghuni?", "Who can see my tenants' KTP photos?"),
+      t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        "Hanya akun pemilik. Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard. Data kos Anda juga tidak tercampur dengan kos lain.",
-        "Only owner accounts. KTP, family card and marriage book photos sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard. Your kos's data is never mixed with another kos either.",
-      ),
-    ],
-    [
-      t("Harus pasang aplikasi?", "Do I need to install an app?"),
-      t(
-        "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Aplikasi HP direncanakan, belum ada tanggal.",
-        "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. A phone app is planned, with no date yet.",
-      ),
-    ],
-    [
-      t("Penghuni perlu punya akun?", "Do my tenants need an account?"),
-      t(
-        "Tidak. Mereka cukup menerima pesan WhatsApp dari Anda, seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
-        "No. They just get your WhatsApp messages, as usual. A page for tenants is planned, with no date yet.",
+        `${open ? "Bisa." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
+        `${open ? "Yes." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
       ),
     ],
     [
@@ -43,17 +31,17 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     [
-      t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
+      t("Siapa yang bisa melihat foto KTP penghuni?", "Who can see my tenants' KTP photos?"),
       t(
-        "Bisa, ada 7 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
-        "Yes, all 7 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The name, room and amount fill themselves in, and you see a sample before saving.",
+        "Hanya akun pemilik. Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard. Data kos Anda juga tidak tercampur dengan kos lain.",
+        "Only owner accounts. KTP, family card and marriage book photos sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard. Your kos's data is never mixed with another kos either.",
       ),
     ],
     [
-      t("Nama kamar saya bukan 1-1 atau 2-1. Bisa?", "My rooms aren't called 1-1 or 2-1. Is that OK?"),
+      t("Penghuni perlu punya akun?", "Do my tenants need an account?"),
       t(
-        "Bisa. Ganti kodenya jadi A1, VIP-2, atau nama lain (maks. 12 huruf), juga untuk kamar yang sudah ada. Kamar yang lebih besar atau punya kamar mandi dalam bisa diberi harga sendiri, lengkap dengan alasannya.",
-        "Yes. Rename them A1, VIP-2 or anything else (up to 12 characters), even rooms you already have. A bigger room or one with its own bathroom can have its own price, with a note saying why.",
+        "Tidak. Mereka cukup menerima pesan WhatsApp dari Anda, seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
+        "No. They just get your WhatsApp messages, as usual. A page for tenants is planned, with no date yet.",
       ),
     ],
     [
@@ -71,24 +59,17 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     [
-      t("Bisa untuk pasutri?", "Does it work for couples?"),
+      t("Harus pasang aplikasi?", "Do I need to install an app?"),
       t(
-        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum mereka masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Jenis kos (putri, putra, Texas, atau pasutri) dipilih di menu Kos Saya. Kalau kos Anda tidak menerima pasutri, pilihan itu tidak muncul.",
-        "Yes. A couple's room records both people, and Kozin asks for the documents you choose before they move in, by default both KTPs plus a marriage book or family card. Pick your kos type (women, men, mixed or couples) in My Kos. If you don't take couples, the option stays hidden.",
+        "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Aplikasi HP direncanakan, belum ada tanggal.",
+        "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. A phone app is planned, with no date yet.",
       ),
     ],
     [
-      t("Satu akun bisa untuk beberapa kos?", "Can one account run several kos?"),
+      t("Kalau saya berhenti berlangganan, data hilang?", "If I stop paying, do I lose my data?"),
       t(
-        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, diringkas di satu layar. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
-        "Soon, with the Juragan plan: 2–5 kos in one account, summed up on one screen. For now, one account runs one kos, so create a separate account for each.",
-      ),
-    ],
-    [
-      t("Bisa coba dulu?", "Can I try it first?"),
-      t(
-        `${open ? "Bisa." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
-        `${open ? "Yes." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
+        "Tidak. Semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar).",
+        "No. You can still see everything, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms).",
       ),
     ],
     // Only once owners can really pay.
@@ -104,10 +85,31 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
         ] satisfies [string, string][])
       : []),
     [
-      t("Kalau saya berhenti berlangganan, data hilang?", "If I stop paying, do I lose my data?"),
+      t("Bisa untuk pasutri?", "Does it work for couples?"),
       t(
-        "Tidak. Semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar).",
-        "No. You can still see everything, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms).",
+        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum mereka masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Jenis kos (putri, putra, Texas, atau pasutri) dipilih di menu Kos Saya. Kalau kos Anda tidak menerima pasutri, pilihan itu tidak muncul.",
+        "Yes. A couple's room records both people, and Kozin asks for the documents you choose before they move in, by default both KTPs plus a marriage book or family card. Pick your kos type (women, men, mixed or couples) in My Kos. If you don't take couples, the option stays hidden.",
+      ),
+    ],
+    [
+      t("Satu akun bisa untuk beberapa kos?", "Can one account run several kos?"),
+      t(
+        "Segera, lewat paket Juragan: 2–5 kos dalam satu akun, diringkas di satu layar. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
+        "Soon, with the Juragan plan: 2–5 kos in one account, summed up on one screen. For now, one account runs one kos, so create a separate account for each.",
+      ),
+    ],
+    [
+      t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
+      t(
+        "Bisa, ada 7 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
+        "Yes, all 7 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The name, room and amount fill themselves in, and you see a sample before saving.",
+      ),
+    ],
+    [
+      t("Nama kamar saya bukan 1-1 atau 2-1. Bisa?", "My rooms aren't called 1-1 or 2-1. Is that OK?"),
+      t(
+        "Bisa. Ganti kodenya jadi A1, VIP-2, atau nama lain (maks. 12 huruf), juga untuk kamar yang sudah ada. Kamar yang lebih besar atau punya kamar mandi dalam bisa diberi harga sendiri, lengkap dengan alasannya.",
+        "Yes. Rename them A1, VIP-2 or anything else (up to 12 characters), even rooms you already have. A bigger room or one with its own bathroom can have its own price, with a note saying why.",
       ),
     ],
     [
@@ -118,8 +120,9 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
   ];
-  // The questions people ask first; the rest open with one tap.
-  const first = [0, 1, 3, 6, 7, 10];
+  // The first six show; the rest open with one tap.
+  const first = qa.slice(0, 6);
+  const rest = qa.slice(6);
   const item = ([q, a]: [string, string]) => (
     <details key={q} className="group/q px-5">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold">
@@ -131,14 +134,13 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       <p className="pb-5 leading-relaxed text-stone-600">{a}</p>
     </details>
   );
-  const rest = qa.filter((_, i) => !first.includes(i));
   return (
     <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-3xl">
         <SectionHead title={t("Masih ada yang ingin ditanyakan?", "Still have a question?")} />
         <div className="relative">
           <FaqFriends />
-          <div className="slab divide-y divide-stone-200 rounded-2xl bg-white">{qa.filter((_, i) => first.includes(i)).map(item)}</div>
+          <div className="slab divide-y divide-stone-200 rounded-2xl bg-white">{first.map(item)}</div>
         </div>
         <details className="group mt-7">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-3 font-semibold text-emerald-800">
