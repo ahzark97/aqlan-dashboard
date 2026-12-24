@@ -6,17 +6,11 @@ import { LogoMark } from "@/components/logo";
 import { FeatureTiles } from "./feature-tiles";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
-import { BillSample, FRAME, TenantSample } from "@/components/step-art";
+import { StepPicture } from "./step-picture";
 import { Pic } from "./pic";
 
-const TONES = [
-  "bg-cat-online text-cat-online-ink",
-  "bg-cat-pay text-cat-pay-ink",
-  "bg-cat-net text-cat-net-ink",
-  "bg-cat-water text-cat-water-ink",
-  "bg-cat-power text-cat-power-ink",
-  "bg-cat-other text-cat-other-ink",
-];
+// Two tints of the brand, laid out like a chessboard on a computer.
+const TONES = ["bg-emerald-100", "bg-gold-100"];
 
 export function Features({ t }: { t: T }) {
   // The app's main jobs: a title, one line, and tags of two or three words.
@@ -41,7 +35,7 @@ export function Features({ t }: { t: T }) {
         <Highlights t={t} />
         <FeatureTiles
           items={items.map(([icon, title, line, tags], i) => ({
-            title, line, tags, tone: TONES[i],
+            title, line, tags, tone: TONES[i % 2],
             icon: <Pic name={icon} className="h-full w-full" />,
           }))}
         />
@@ -59,8 +53,8 @@ function Highlights({ t }: { t: T }) {
     ["Sari & Budi", "2-1", "28"],
   ];
   const deposit: [string, string, string][] = [
-    [t("Masuk", "Move in"), t("Deposit diterima", "Deposit received"), "bg-cat-pay text-cat-pay-ink"],
-    [t("Tinggal", "Staying"), t("Disimpan, tidak masuk pemasukan", "Held, not counted as income"), "bg-cat-water text-cat-water-ink"],
+    [t("Masuk", "Move in"), t("Deposit diterima", "Deposit received"), "bg-gold-100 text-gold-700"],
+    [t("Tinggal", "Staying"), t("Disimpan, tidak masuk pemasukan", "Held, not counted as income"), "bg-stone-200 text-stone-800"],
     [t("Keluar", "Move out"), t("Dikembalikan, potongan ada alasannya", "Returned, deductions explained"), "bg-cat-online text-cat-online-ink"],
   ];
   return (
@@ -148,13 +142,7 @@ export function Steps({ t, open }: { t: T; open: boolean }) {
               <span className="key key-gold key-small pointer-events-none absolute! -top-5 left-[calc(50%-1.25rem)] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold">{i + 1}</span>
               <h3 className="text-lg">{title}</h3>
               <p className="mb-6 mt-2 text-stone-600">{body}</p>
-              {/* Pictures share one frame and one height, pinned to the bottom, so
-                  the three line up whatever the length of the text above. */}
-              <div className={"mt-auto flex min-h-52 flex-col justify-center text-left " + FRAME}>
-                {i === 0 && <BuildingSample t={t} />}
-                {i === 1 && <TenantSample t={t} className="" bare />}
-                {i === 2 && <BillSample t={t} className="" bare />}
-              </div>
+              <StepPicture t={t} step={i} />
             </li>
           ))}
         </ol>
@@ -213,35 +201,6 @@ function EveryPlan({ t }: { t: T }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-// A tiny building under step 1, like the setup guide's rooms step (made-up kos).
-function BuildingSample({ t }: { t: T }) {
-  const floors: [number, [string, boolean][]][] = [
-    [2, [["2-1", false], ["2-2", false], ["VIP-A", true]]],
-    [1, [["1-1", false], ["1-2", false], ["1-3", false]]],
-  ];
-  return (
-    <div aria-hidden="true">
-      <div className="mx-auto h-8 w-[94%] bg-brand [clip-path:polygon(4%_100%,50%_0,96%_100%)]" />
-      <div className="space-y-1.5 rounded-md bg-white p-2 ring-1 ring-stone-200">
-        {floors.map(([n, rooms]) => (
-          <div key={n} className="flex items-center gap-1.5">
-            <span className="w-7 shrink-0 rounded bg-brand py-0.5 text-center text-[11px] font-bold text-cream">L{n}</span>
-            {rooms.map(([code, special]) => (
-              <span key={code} className={"flex-1 rounded-md py-1 text-center font-display text-[11px] font-bold " + (special ? "bg-gold-50 text-stone-900 ring-2 ring-gold-300" : "bg-cat-online text-cat-online-ink")}>
-                {code}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="mx-auto h-1.5 rounded-full bg-emerald-700/70" />
-      <p className="mt-2 text-xs text-stone-600">
-        <span className="font-semibold text-gold-700">VIP-A</span> · {t("kamar mandi dalam, harga khusus", "own bathroom, special price")}
-      </p>
     </div>
   );
 }

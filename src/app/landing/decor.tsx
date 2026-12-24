@@ -23,10 +23,10 @@ export function Glow({ warm }: { warm?: boolean }) {
 export function FloatingNotes({ t }: { t: T }) {
   const card = "slab moves bob absolute flex w-[10.75rem] items-center gap-2.5 rounded-xl bg-white p-3 text-sm font-semibold text-stone-800";
   const notes: [string, number, string, string, string][] = [
-    ["left-0 top-[24%]", 0, "bg-cat-online text-cat-online-ink", "receipt", t("Kamar 1-1 lunas", "Room 1-1 paid")],
-    ["left-3 top-[62%]", 2.5, "bg-cat-power text-cat-power-ink", "calendar", t("Jatuh tempo Ayu", "Ayu's due date")],
-    ["right-0 top-[34%]", 1.2, "bg-cat-pay text-cat-pay-ink", "key", t("Kunci diserahkan", "Keys handed over")],
-    ["right-3 top-[70%]", 3.6, "bg-cat-water text-cat-water-ink", "door", t("3-3 siap disewakan", "3-3 ready to rent")],
+    ["left-0 top-[24%]", 0, "bg-emerald-100", "receipt", t("Kamar 1-1 lunas", "Room 1-1 paid")],
+    ["left-3 top-[62%]", 2.5, "bg-gold-100", "calendar", t("Jatuh tempo Ayu", "Ayu's due date")],
+    ["right-0 top-[34%]", 1.2, "bg-emerald-100", "key", t("Kunci diserahkan", "Keys handed over")],
+    ["right-3 top-[70%]", 3.6, "bg-gold-100", "door", t("3-3 siap disewakan", "3-3 ready to rent")],
   ];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden xl:block">

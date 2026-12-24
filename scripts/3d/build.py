@@ -3,7 +3,7 @@
 #   blender -b -P scripts/3d/build.py -- kos <out>       the kos for the live viewer
 #   blender -b -P scripts/3d/build.py -- home <out>      the house beside the FAQ
 #   blender -b -P scripts/3d/build.py -- cat <out>       the cat beside the FAQ
-#   blender -b -P scripts/3d/build.py -- icons <out>     icons, roadside things
+#   blender -b -P scripts/3d/build.py -- icons <out>     icons, roadside things, the three steps
 #
 # Add "fast" for a rough draft, "look" to stop after the stills. Each of the first three writes model.glb
 # (shapes), day.png and night.png (all light and shadow painted onto one
@@ -351,8 +351,10 @@ def still(sun, name, draw):
         if o != sun:
             bpy.data.objects.remove(o, do_unlink=True)
     road = name.startswith("road-")
-    size = 240 if road else 144 if name in icons.SMALL else 224
-    with kit.at(turn=-24 if name in ("road-scooter", "road-house") else -16 if road else -20):
+    step = name in icons.STEPS
+    size = 600 if step else 240 if road else 144 if name in icons.SMALL else 224
+    wide = icons.STEP_SHAPE if step else 1.0  # width against height
+    with kit.at(turn=-24 if name in ("road-scooter", "road-house") else -16 if road else -14 if step else -20):
         draw()
     light(sun, False)
     corners = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]
@@ -364,12 +366,12 @@ def still(sun, name, draw):
     flat = [fit.rotation_euler.to_matrix().inverted() @ c for c in corners]
     x0, x1 = min(c.x for c in flat), max(c.x for c in flat)
     y0, y1 = min(c.y for c in flat), max(c.y for c in flat)
-    side = max(x1 - x0, y1 - y0) * (1.02 if road else 1.08)
+    side = max(x1 - x0, (y1 - y0) * wide) * (1.02 if road or step else 1.08)
     fit.data.sensor_fit = "AUTO"
     fit.data.ortho_scale = side
     mid = Vector(((x0 + x1) / 2, y0 + side / 2 - side * 0.01 if road else (y0 + y1) / 2, 0))
     fit.location = fit.rotation_euler.to_matrix() @ mid + way * 20
-    s.render.resolution_x = s.render.resolution_y = size
+    s.render.resolution_x, s.render.resolution_y = size, round(size / wide)
     shoot(name + ".png")
 
 

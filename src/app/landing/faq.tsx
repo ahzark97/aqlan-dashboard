@@ -1,3 +1,4 @@
+import { WhatsAppLogo } from "@/components/wa-chat";
 import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
 import { gatewayReady } from "@/lib/gateway";
@@ -181,7 +182,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
             <div className="mt-6 space-y-3">
               <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={row}>
-                <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WaGlyph /></span>
+                <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WhatsAppLogo className="h-5 w-5" /></span>
                 <span className="min-w-0">
                   <span className="block font-semibold">WhatsApp</span>
                   <span className="block text-sm text-air-soft">{SITE.whatsappText}</span>
@@ -207,13 +208,5 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function WaGlyph() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.3-.9 2.1 0 .9.4 1.8 1 2.6 1.1 1.5 2.4 2.7 4.1 3.4 1.4.6 2.2.7 3 .4.6-.2 1.2-.6 1.5-1.2.1-.3.2-.7.1-1-.1-.1-.3-.2-.5-.3Z" />
-    </svg>
   );
 }

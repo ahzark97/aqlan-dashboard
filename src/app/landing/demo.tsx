@@ -5,6 +5,7 @@ import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { BillIcon } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
+import { WaBubble, WaChat } from "@/components/wa-chat";
 import { Kos3D } from "./kos-3d";
 import { Pic } from "./pic";
 import type { RoomStatus } from "@/lib/rooms";
@@ -24,13 +25,13 @@ type DemoRoom = {
 
 const ROOMS: DemoRoom[] = [
   { code: "3-1", floor: 3, status: "terisi", tenant: "Rina", rent: 1800000, due: "5 Jan" },
-  { code: "3-2", floor: 3, status: "terisi", tenant: "Laras", rent: 1800000, due: "12 Jan" },
+  { code: "3-2", floor: 3, status: "terisi", tenant: "Laras", rent: 1800000, due: "8 Jan" },
   { code: "3-3", floor: 3, status: "kosong" },
   { code: "3-4", floor: 3, status: "dipesan", tenant: "Nadia", rent: 1800000, due: "1 Feb" },
   { code: "2-1", floor: 2, status: "terisi", tenant: "Sari & Budi", couple: true, rent: 2200000, due: "3 Jan", late: 2 },
   { code: "2-2", floor: 2, status: "terisi", tenant: "Dewi", rent: 1800000, due: "20 Jan" },
   { code: "2-3", floor: 2, status: "perbaikan" },
-  { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "8 Jan" },
+  { code: "2-4", floor: 2, status: "terisi", tenant: "Ayu", rent: 1800000, due: "17 Jan" },
   { code: "1-1", floor: 1, status: "terisi", tenant: "Putri", rent: 1800000, due: "15 Jan" },
   { code: "1-2", floor: 1, status: "kosong" },
   { code: "1-3", floor: 1, status: "keluarga" },
@@ -64,7 +65,7 @@ export function DemoHouse() {
   // hidden (reminder sent) in the same grid cell, so the card always has the
   // tallest room's height and never jumps when another room is tapped.
   const card = (r: DemoRoom, done: boolean) => (
-    <div className="slab h-full rounded-2xl bg-white p-4 text-stone-900">
+    <div className="slab flex h-full flex-col rounded-2xl bg-white p-4 text-stone-900">
       <div className="flex items-center justify-between gap-3">
         <p className="font-display text-lg font-bold">
           {t("Kamar", "Room")} {r.code}
@@ -116,22 +117,22 @@ export function DemoHouse() {
             </dl>
           )}
           {r.status === "terisi" && (
-            <div className="mt-3 rounded-xl bg-wa-wall p-2.5">
-              <p className="mb-1.5 text-xs font-semibold text-stone-600">
-                {done ? t("Terkirim lewat WhatsApp", "Sent on WhatsApp") : t("Draf pesan, siap dikirim", "Draft message, ready to send")}
-              </p>
-              <p
-                className={
-                  "ml-auto max-w-[19rem] rounded-2xl rounded-tr-sm bg-wa-bubble px-3 py-2 text-sm leading-relaxed text-wa-ink shadow-sm transition-opacity " +
-                  (done ? "" : "opacity-60")
-                }
-              >
+            <WaChat
+              name={r.tenant!}
+              status={done ? t("Terkirim lewat WhatsApp", "Sent on WhatsApp") : t("Draf siap, tinggal Anda kirim", "Draft ready for you to send")}
+              className="mt-3 flex-1"
+            >
+              <WaBubble time="09.41" foot={done ? undefined : t("Draf", "Draft")} className={done ? "wa-sent" : ""}>
                 {t(`Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar `, `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of `)}
                 <Blur>{rp(r.rent!)}</Blur>
                 {t(`, jatuh tempo ${r.due}. Terima kasih 🙏`, `, due ${r.due}. Thank you 🙏`)}
-                <span className="mt-0.5 block text-right text-xs opacity-60">{done ? "✓✓" : "…"}</span>
-              </p>
-            </div>
+              </WaBubble>
+              {done && (
+                <WaBubble reply time="09.43" className="wa-reply">
+                  {t("Baik Kak, saya transfer hari ini 👍", "Okay, I'll transfer it today 👍")}
+                </WaBubble>
+              )}
+            </WaChat>
           )}
         </>
       ) : (
@@ -333,7 +334,7 @@ export function DemoScreens() {
                     {[
                       ["2-1", "Sari & Budi", t("3 Jan · telat", "3 Jan · late"), "text-red-700"],
                       ["3-1", "Rina", "5 Jan", "text-stone-600"],
-                      ["2-4", "Ayu", "8 Jan", "text-stone-600"],
+                      ["3-2", "Laras", "8 Jan", "text-stone-600"],
                     ].map(([code, name, when, tone]) => (
                       <li key={code} className="flex items-center justify-between gap-2">
                         <span>

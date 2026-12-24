@@ -14,7 +14,7 @@ HEX = {
     "white": "fbf8f2", "ink": "22302f", "steel": "9aa7a6", "grass": "86b06c", "grass_dark": "6b9657",
     "soil": "8a6244", "path": "d8cdb8", "road": "5d6c6c", "leaf": "4c9468", "leaf_light": "74b57f", "trunk": "7d5a3e",
     "coral": "e07f6c", "coral_soft": "eba697", "sky": "a8dbe0", "blue": "5f9bbd", "sage": "a7c0a5", "pink": "eda6ae",
-    "violet": "8f7cc4", "skin": "f0c19a", "skin_tan": "d49a6c", "hair": "33241f", "green": "2fa36b", "red": "d6493c", "smoke": "bccbc6",
+    "violet": "8f7cc4", "skin": "f0c19a", "skin_tan": "d49a6c", "hair": "33241f", "green": "2fa36b", "red": "d6493c", "smoke": "bccbc6", "mint": "bfe3da",
 }
 # Lights: colour, strength by day, strength at night.
 GLOW = {
