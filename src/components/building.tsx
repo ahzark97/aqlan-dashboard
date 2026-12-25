@@ -39,7 +39,7 @@ const dueText = (due: RoomDue, lang: Lang) =>
 
 const DUE_STYLE = { late: "bg-danger text-snow", soon: "bg-tile-couple text-[#2b2108]" };
 
-function DueMark({ late, className = "" }: { late: boolean; className?: string }) {
+export function DueMark({ late, className = "" }: { late: boolean; className?: string }) {
   return (
     <span aria-hidden="true" className={"inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold leading-none " + (late ? DUE_STYLE.late : DUE_STYLE.soon) + " " + className}>
       {late ? "!" : <Clock className="h-3 w-3" strokeWidth={2.6} />}

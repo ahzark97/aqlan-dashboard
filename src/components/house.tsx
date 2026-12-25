@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BedDouble } from "lucide-react";
 
 // The parts of the drawn kos, shared by the room map and the setup page: sky,
 // tiled roof with a water tank, and the street in front. All drawn with CSS
@@ -100,5 +101,25 @@ function Motorbike({ className }: { className: string }) {
       <path d="M11 14h21" className="stroke-map-ridge" strokeWidth="4" />
       <path d="M37 5h8" className="stroke-map-label" strokeWidth="3" />
     </svg>
+  );
+}
+
+// One room on the front of the kos: its code, a door and a window. Tapping it
+// swings the door open and lights the window.
+export function Door({ code, tone, bad, open, note = "", label, onClick }: { code: string; tone: "saved" | "new" | "changed"; bad: boolean; open: boolean; note?: string; label: string; onClick: () => void }) {
+  const plate = bad ? "bg-red-50 text-red-700 ring-2 ring-red-400" : tone === "saved" ? "bg-white text-stone-900 ring-1 ring-stone-200" : "bg-gold-100 text-stone-900 ring-2 ring-gold-400";
+  return (
+    <li className={tone === "new" ? "motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both]" : ""}>
+      <button type="button" onClick={onClick} aria-label={label + note} aria-expanded={open} data-open={open || undefined} data-tone={tone} className="house-door group">
+        <span className={"max-w-full truncate rounded-md px-1.5 font-display text-sm font-bold leading-6 tabular-nums " + plate}>{code || "…"}</span>
+        <span aria-hidden="true" className="flex items-end gap-1.5">
+          <span className="house-doorway">
+            <BedDouble className="h-4 w-4" />
+            <span className="house-leaf" />
+          </span>
+          <span className="house-window" />
+        </span>
+      </button>
+    </li>
   );
 }

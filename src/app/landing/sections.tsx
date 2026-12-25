@@ -50,10 +50,11 @@ export function Features({ t }: { t: T }) {
       t("Jadwal servis AC dan gedung", "AC and building service dates"),
       t("Biaya tiap perbaikan", "What each repair cost"),
       t("Tagih galon, laundry, tamu menginap", "Bill water refills, laundry, overnight guests"),
-      t("Segera: daftar tugas penjaga", "Coming soon: a to-do list for your caretaker"),
+      t("Segera: beri tugas ke penjaga", "Coming soon: give your caretaker tasks"),
     ]],
     ["safe", t("Akun penjaga", "Caretaker's login"), t("Mereka bekerja, uang Anda tetap rahasia.", "They do the work, your money stays private."), [
       t("Lihat kamar, penghuni, dan fasilitas", "Sees rooms, tenants and facilities"),
+      t("Daftar otomatis: perbaikan, servis AC, cek kamar", "Repairs, AC service and room checks, listed for them"),
       t("Angka uang disembunyikan", "Money figures are hidden"),
       t("Foto KTP hanya untuk pemilik", "ID photos are for owners only"),
       t("Segera: peran staf dan riwayat perubahan", "Coming soon: staff roles and change history"),

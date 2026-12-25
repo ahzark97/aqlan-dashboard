@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
-import { BedDouble, Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
-import { Roof, Sky, Street } from "@/components/house";
+import { Door, Roof, Sky, Street } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
 import { defaultRoomCode, isRoomCode } from "@/lib/room-code";
@@ -32,26 +32,6 @@ function highestNo(floor: number, codes: string[]): number {
     if (m && Number(m[1]) === floor) max = Math.max(max, Number(m[2]));
   }
   return max;
-}
-
-// One room on the front of the kos: its code, a door and a window. Tapping it
-// swings the door open and lights the window.
-function Door({ code, tone, bad, open, note = "", label, onClick }: { code: string; tone: "saved" | "new" | "changed"; bad: boolean; open: boolean; note?: string; label: string; onClick: () => void }) {
-  const plate = bad ? "bg-red-50 text-red-700 ring-2 ring-red-400" : tone === "saved" ? "bg-white text-stone-900 ring-1 ring-stone-200" : "bg-gold-100 text-stone-900 ring-2 ring-gold-400";
-  return (
-    <li className={tone === "new" ? "motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both]" : ""}>
-      <button type="button" onClick={onClick} aria-label={label + note} aria-expanded={open} data-open={open || undefined} data-tone={tone} className="house-door group">
-        <span className={"max-w-full truncate rounded-md px-1.5 font-display text-sm font-bold leading-6 tabular-nums " + plate}>{code || "…"}</span>
-        <span aria-hidden="true" className="flex items-end gap-1.5">
-          <span className="house-doorway">
-            <BedDouble className="h-4 w-4" />
-            <span className="house-leaf" />
-          </span>
-          <span className="house-window" />
-        </span>
-      </button>
-    </li>
-  );
 }
 
 // ---- Step 2: rooms by floor, drawn as the front of the kos (top floor on

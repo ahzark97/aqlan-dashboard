@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { BedDouble, ChartColumn, Check, CircleCheck, Download, House, LayoutDashboard, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BedDouble, ChartColumn, Check, CircleCheck, Download, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { BillHero } from "@/app/(app)/bill/bill-hero";
-import { TILE_STYLE } from "@/components/building";
+import { DueMark, TILE_STYLE } from "@/components/building";
+import { Door, Roof, Sky, Street } from "@/components/house";
 import { useLang, useT } from "@/components/lang-provider";
 import { BillIcon, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonPrimary, buttonQuiet } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
 import { Pic } from "@/components/pic";
+import { Legend, MAP_ID } from "@/components/room-legend";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { CONDITIONS, CONDITION_TONE, conditionLabel, type Condition } from "@/lib/facilities";
 import { ROOMS, rp, type DemoRoom } from "./demo";
@@ -24,9 +26,11 @@ type Sample = {
   bills: string[]; // building bills paid
   conditions: Record<string, Condition>; // things in room 2-3
   added: string[]; // rooms added under My Kos
+  removed: string[]; // sample rooms deleted there
+  chat: string; // the tenant whose WhatsApp message is open under Payments
   tenants: Record<string, string>; // people moved in under Rooms
 };
-const START: Sample = { paid: [], bills: ["penjaga"], conditions: { shower: "perlu_perbaikan" }, added: [], tenants: {} };
+const START: Sample = { paid: [], bills: ["penjaga"], conditions: { shower: "perlu_perbaikan" }, added: [], removed: [], chat: "2-1", tenants: {} };
 type Props = { kos: Sample; change: (patch: Partial<Sample>) => void; go: (tab: Tab) => void };
 
 const TODAY = 5;
@@ -42,11 +46,11 @@ const SETTLED = ROOMS.filter((r) => r.status === "terisi" && !DUE.includes(r));
 const TENANTS = DUE.length + SETTLED.length;
 const RENTABLE = ROOMS.filter((r) => r.status !== "keluarga").length;
 
-// Every room as it is now: the sample rooms, the added ones, and who moved in.
+// Every room as it is now: the sample rooms left, the added ones, and who moved in.
 const NEWCOMERS = ["Intan", "Maya", "Tari", "Vina", "Wulan"];
 function roomsNow(kos: Sample): DemoRoom[] {
   const added = [...kos.added].sort().map((code): DemoRoom => ({ code, floor: Number(code[0]), status: "kosong" }));
-  return [...ROOMS, ...added].map((r) => (kos.tenants[r.code] ? { ...r, status: "terisi", tenant: kos.tenants[r.code], rent: 1800000, due: "5 Feb" } : r));
+  return [...ROOMS.filter((r) => !kos.removed.includes(r.code)), ...added].map((r) => (kos.tenants[r.code] ? { ...r, status: "terisi", tenant: kos.tenants[r.code], rent: 1800000, due: "5 Feb" } : r));
 }
 
 const BILLS = [
@@ -93,25 +97,31 @@ function Box({ title, action, children, className = "" }: { title: string; actio
   );
 }
 
-function Dash({ kos, go }: Props) {
+function Dash({ kos, change, go }: Props) {
   const t = useT();
   const lang = useLang();
   const open = DUE.filter((r) => !kos.paid.includes(r.code));
   const late = open.filter((r) => r.late).length;
-  const soon = BILLS.filter((b) => !kos.bills.includes(b.id) && b.day <= TODAY + 7).length;
+  const soon = BILLS.filter((b) => !kos.bills.includes(b.id) && b.day <= TODAY + 7);
+  const costsLate = soon.filter((b) => b.day < TODAY).length;
   const fixes = Object.values(kos.conditions).filter((c) => c !== "tersedia").length;
+  const rooms = roomsNow(kos);
   const people = TENANTS + Object.keys(kos.tenants).length;
   const settled = people - open.length;
   const billsPaid = kos.bills.length;
   // Added up from the same rooms and costs as the other tabs, so the figures
   // move when something is marked paid.
-  const income = sum(roomsNow(kos).filter((r) => r.status === "terisi" && !open.some((o) => o.code === r.code)));
+  const income = sum(rooms.filter((r) => r.status === "terisi" && !open.some((o) => o.code === r.code)));
   const costs = sum(BILLS.filter((b) => kos.bills.includes(b.id)));
   const s = (n: number) => (n === 1 ? "" : "s");
+  // Late tenants are listed right below, so they get no button here (as in the app).
   const chips = [
-    late > 0 && { to: "pay", tone: "bg-red-100 text-red-800 ring-red-200", text: t(`${late} sewa terlambat`, `${late} late rent`) },
-    soon > 0 && { to: "bill", tone: "bg-cat-power text-cat-power-ink ring-gold-200", text: t(`${soon} biaya gedung jatuh tempo minggu ini`, `${soon} bill${s(soon)} due this week`) },
-    fixes > 0 && { to: "fac", tone: "bg-cat-water text-cat-water-ink ring-stone-200", text: t(`${fixes} barang perlu tindakan`, `${fixes} item${s(fixes)} to fix`) },
+    soon.length > 0 && {
+      to: "bill",
+      tone: costsLate ? "bg-red-100 text-red-800 ring-red-200" : "bg-cat-power text-cat-power-ink ring-gold-200",
+      text: t(`${soon.length} biaya gedung${costsLate ? `, ${costsLate} telat` : " perlu dibayar"}`, `${soon.length} building cost${s(soon.length)} to pay${costsLate ? `, ${costsLate} late` : ""}`),
+    },
+    fixes > 0 && { to: "fac", tone: "bg-cat-water text-cat-water-ink ring-stone-200", text: t(`${fixes} barang perlu diperbaiki`, `${fixes} item${s(fixes)} to fix`) },
   ].filter(Boolean) as { to: Tab; tone: string; text: string }[];
   const shortcuts: { to: Tab; label: string; Icon: LucideIcon }[] = [
     { to: "pay", label: t("Tagih sewa", "Collect rent"), Icon: Wallet },
@@ -122,51 +132,76 @@ function Dash({ kos, go }: Props) {
   return (
     <div className="space-y-3">
       <Head pic="panel" title="Dashboard" note={t("Ringkasan Kos Melati, 5 Januari.", "Overview of Kos Melati, 5 January.")} />
-      <div className="relative isolate min-h-40 overflow-hidden rounded-2xl bg-chrome p-4 text-cream sm:p-5">
+      <div className="relative isolate flex flex-wrap items-center gap-x-4 gap-y-2.5 overflow-hidden rounded-2xl bg-chrome px-4 py-4 text-cream sm:px-5">
         <Image src="/greeting/morning.webp" alt="" fill sizes="(min-width: 768px) 41rem, 90vw" className="pointer-events-none -z-10 object-cover object-right" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-chrome via-chrome/80 to-chrome/10" />
-        <p className="font-display text-xl font-bold sm:text-2xl">{t("Selamat pagi, Ratna", "Good morning, Ratna")}</p>
-        <p className="mt-1 text-sm text-chrome-ink">
-          {chips.length ? t("Yang perlu diurus hari ini:", "To look at today:") : t("Semua beres hari ini. Tidak ada yang perlu dikejar.", "All clear today. Nothing to chase.")}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {chips.map((c) => (
-            <button key={c.to} type="button" onClick={() => go(c.to)} className={"inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 hover:brightness-95 " + c.tone}>
-              {c.text}
-            </button>
-          ))}
-        </div>
+        <p className="font-display text-xl font-bold">{t("Selamat pagi, Ratna", "Good morning, Ratna")}</p>
+        {chips.length ? (
+          <div className="flex flex-wrap gap-2">
+            {chips.map((c) => (
+              <button key={c.to} type="button" onClick={() => go(c.to)} className={"inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold ring-1 hover:brightness-95 " + c.tone}>
+                {c.text}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-chrome-ink">
+            {late ? t(`${late} tagihan penghuni terlambat, lihat di bawah.`, `${late} tenant bill${late === 1 ? " is" : "s are"} late, see below.`) : t("Semua beres hari ini. Tidak ada yang perlu dikejar.", "All clear today. Nothing to chase.")}
+          </p>
+        )}
+      </div>
+      <div className="grid gap-3 md:grid-cols-[1.15fr_1fr]">
+        <Box title={t("Perlu ditagih minggu ini", "To collect this week")}>
+          <ul className="divide-y divide-stone-100">
+            {DUE.map((r) => (
+              <li key={r.code} className="flex items-center gap-3 py-3">
+                <RoomBadge code={r.code} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{r.tenant}</span>
+                  <span className="block text-sm text-stone-600">
+                    <span className="block tabular-nums">{rp(r.rent!)}</span>
+                    {r.late && !kos.paid.includes(r.code) ? (
+                      <span className="font-semibold text-red-700">{t(`Telat ${r.late} hari`, `${r.late} days late`)}</span>
+                    ) : r.due === "5 Jan" ? (
+                      t("Hari ini", "Due today")
+                    ) : (
+                      t(`Tempo ${r.due}`, `Due ${r.due}`)
+                    )}
+                  </span>
+                </span>
+                {kos.paid.includes(r.code) ? (
+                  <StatusText label="Lunas" lang={lang} />
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={t("Ingatkan", "Remind") + ", " + r.tenant}
+                    onClick={() => {
+                      change({ chat: r.code });
+                      go("pay");
+                    }}
+                    className={buttonQuiet + " px-3!"}
+                  >
+                    <WhatsAppIcon />
+                    {t("Ingatkan", "Remind")}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Box>
+        <Box title={t("Kamar terisi", "Rooms occupied")} action={<p className="font-display text-lg font-bold tabular-nums">{people}<span className="text-stone-500">/{rooms.filter((r) => r.status !== "keluarga").length}</span></p>}>
+          <TinyHouse kos={kos} />
+          <Marks kos={kos} go={go} />
+        </Box>
       </div>
       <SummaryStrip
         figures={[
           { label: t("Pemasukan", "Income"), value: jt(income), note: t(`${settled} dari ${people} penghuni lunas`, `${settled} of ${people} tenants paid`) },
           { label: t("Biaya gedung", "Building costs"), value: jt(costs), note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
-          { lead: true, label: t("Sisa", "Left over"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
+          { lead: true, label: t("Sisa bulan ini", "Left over this month"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
           { label: t("Tunggakan", "Arrears"), value: jt(sum(open.filter((r) => r.late))), note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
         ]}
       />
-      <div className="grid gap-3 md:grid-cols-2">
-        <Box title={t("Sewa jatuh tempo minggu ini", "Rent due this week")}>
-          <ul className="space-y-2.5">
-            {DUE.map((r) => {
-              const done = kos.paid.includes(r.code);
-              return (
-                <li key={r.code} className="flex items-center gap-3">
-                  <RoomBadge code={r.code} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{r.tenant}</span>
-                    <span className="block text-sm text-stone-600">{r.due}</span>
-                  </span>
-                  <StatusText label={done ? "Lunas" : r.late ? "Terlambat" : "Belum bayar"} lang={lang} />
-                </li>
-              );
-            })}
-          </ul>
-        </Box>
-        <Box title={t("Kamar terisi", "Rooms occupied")} action={<p className="font-display text-lg font-bold tabular-nums">{people}<span className="text-stone-500">/{RENTABLE + kos.added.length}</span></p>}>
-          <TinyHouse kos={kos} />
-        </Box>
-      </div>
       <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {shortcuts.map(({ to, label, Icon }, i) => (
           <li key={to}>
@@ -183,35 +218,85 @@ function Dash({ kos, go }: Props) {
   );
 }
 
-// Roof and floor line, like the room map in the app.
-function Roof({ className }: { className: string }) {
+// The sign on a room whose rent is late ("!") or due within 7 days (a clock).
+const markOf = (kos: Sample, r: DemoRoom) => (DUE.some((d) => d.code === r.code) && !kos.paid.includes(r.code) ? { late: Boolean(r.late) } : null);
+
+// What those signs mean, with counts. Tapping one opens Payments.
+function Marks({ kos, go }: Pick<Props, "kos" | "go">) {
+  const t = useT();
+  const marks = ROOMS.map((r) => markOf(kos, r)).filter((m) => m !== null);
+  const late = marks.filter((m) => m.late).length;
+  const soon = marks.length - late;
+  const items = [
+    { late: true, n: late, text: t(`${late} telat`, `${late} late`) },
+    { late: false, n: soon, text: t(`${soon} jatuh tempo dalam 7 hari`, `${soon} due within 7 days`) },
+  ].filter((x) => x.n > 0);
   return (
-    <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className={"block w-full overflow-visible " + className}>
-      <polygon points="0,40 100,1 200,40" className="fill-map-roof" />
-      <polyline points="0.5,39.5 100,1 199.5,39.5" fill="none" className="stroke-map-ridge" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <div className="mt-1 flex min-h-11 flex-wrap gap-x-4 text-sm text-stone-600">
+      {items.map((x) => (
+        <button key={x.text} type="button" onClick={() => go("pay")} className="inline-flex min-h-11 items-center gap-2 underline decoration-stone-300 underline-offset-4 hover:text-stone-900">
+          <DueMark late={x.late} />
+          {x.text}
+        </button>
+      ))}
+    </div>
   );
 }
 
-// The kos as a small house, coloured like the room map in the app.
+// The storeys of the room map: floor 3 on top, and a front door or a window
+// where a floor has space left. Colours and signs are the app's own.
+function Storeys({ rooms, small = false, children }: { rooms: DemoRoom[]; small?: boolean; children: (r: DemoRoom) => ReactNode }) {
+  return (
+    <div className={"house-wall mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade " + (small ? "px-1.5 py-2" : "px-2 pb-2 pt-3")}>
+      {[3, 2, 1].map((floor) => {
+        const row = rooms.filter((r) => r.floor === floor);
+        return (
+          <div key={floor}>
+            {floor < 3 && <span aria-hidden="true" className={"block h-1 rounded-full bg-map-slab " + (small ? "my-2" : "my-3")} />}
+            <ul className="grid grid-cols-5 gap-1.5">
+              {row.map((r) => (
+                <li key={r.code} data-status={r.status} className="relative min-w-0 transition duration-300">
+                  {children(r)}
+                </li>
+              ))}
+              {row.length < 5 && (
+                <li aria-hidden="true" className={"col-start-5 flex justify-center " + (floor === 1 ? "items-end" : "items-center")}>
+                  {floor === 1 ? (
+                    <span className={"rounded-t-full border-map-door-frame bg-map-door " + (small ? "h-8 w-5 border-2" : "h-14 w-8 border-[3px] md:h-16 md:w-9")} />
+                  ) : (
+                    <span className={"grid aspect-square grid-cols-2 gap-0.5 rounded bg-map-facade-edge p-0.5 " + (small ? "w-4" : "w-6")}>
+                      {[0, 1, 2, 3].map((n) => (
+                        <span key={n} className="rounded-[1px] bg-map-glass" />
+                      ))}
+                    </span>
+                  )}
+                </li>
+              )}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// The kos as a small house, like the one on the app's Dashboard.
 function TinyHouse({ kos }: { kos: Sample }) {
   return (
-    <div aria-hidden="true" className="mx-auto w-full max-w-64 pt-1">
-      <Roof className="h-7" />
-      <div className="mx-[4%] space-y-1.5 bg-map-facade p-2">
-        {[3, 2, 1].map((floor) => {
-          const rooms = roomsNow(kos).filter((r) => r.floor === floor);
+    <div aria-hidden="true" className="mx-auto w-full max-w-72">
+      <Roof small />
+      <Storeys small rooms={roomsNow(kos)}>
+        {(r) => {
+          const mark = markOf(kos, r);
           return (
-            <div key={floor} className="grid grid-cols-5 gap-1">
-              {rooms.map((r) => (
-                <span key={r.code} className={"flex h-7 items-center justify-center rounded-md text-[11px] font-semibold " + TILE_STYLE[r.status]}>{r.code}</span>
-              ))}
-              {rooms.length < 5 && <span className={"col-start-5 self-end justify-self-center " + (floor === 1 ? "h-7 w-5 rounded-t-full bg-map-door" : "mb-2 h-3 w-3 rounded-sm bg-map-glass")} />}
-            </div>
+            <span className={"flex h-8 items-center justify-center rounded-md text-[11px] font-semibold " + TILE_STYLE[r.status]}>
+              {r.code}
+              {mark && <DueMark late={mark.late} className="absolute -right-1 -top-1.5 ring-2 ring-map-facade" />}
+            </span>
           );
-        })}
-      </div>
-      <div className="h-1.5 rounded-full bg-emerald-700/60" />
+        }}
+      </Storeys>
+      <Street small />
     </div>
   );
 }
@@ -224,7 +309,6 @@ function Rooms({ kos, change, go }: Props) {
   const room = rooms.find((r) => r.code === pick) ?? rooms.find((r) => r.code === "2-1")!;
   const fresh = Boolean(kos.tenants[room.code]);
   const count = (s: DemoRoom["status"]) => rooms.filter((r) => r.status === s).length;
-  const isLate = (r: DemoRoom) => Boolean(r.late) && !kos.paid.includes(r.code);
   const owes = DUE.some((r) => r.code === room.code) && !kos.paid.includes(room.code);
   const label: Record<DemoRoom["status"], string> = {
     terisi: t("Terisi", "Occupied"),
@@ -254,44 +338,37 @@ function Rooms({ kos, change, go }: Props) {
         note={t(`${count("terisi")} dari ${rooms.length - count("keluarga")} kamar terisi. Ketuk kamar untuk rinciannya.`, `${count("terisi")} of ${rooms.length - count("keluarga")} rooms occupied. Tap a room for details.`)}
       />
       <div className="grid items-start gap-3 md:grid-cols-[1.35fr_1fr]">
-        <div className="slab rounded-2xl bg-white p-4">
-          <Roof className="h-12 md:h-14" />
-          <div className="mx-[2%] space-y-1.5 bg-map-facade p-2">
-            {[3, 2, 1].map((floor) => {
-              const row = rooms.filter((r) => r.floor === floor);
-              return (
-                <div key={floor} className="grid grid-cols-5 gap-1.5">
-                  {row.map((r) => (
-                    <button
-                      key={r.code}
-                      type="button"
-                      aria-pressed={r.code === room.code}
-                      aria-label={`${t("Kamar", "Room")} ${r.code}, ${label[r.status]}${r.tenant ? ", " + r.tenant : ""}${isLate(r) ? ", " + t("terlambat", "late") : ""}`}
-                      onClick={() => setPick(r.code)}
-                      className={"relative flex h-14 min-w-0 flex-col items-center justify-center rounded-lg px-px transition-transform hover:-translate-y-0.5 md:h-20 " + TILE_STYLE[r.status] + (r.code === room.code ? " outline-3 outline-offset-1 outline-gold-500" : "")}
-                    >
-                      <span className="font-display text-sm font-bold tabular-nums md:text-base">{r.code}</span>
-                      <span className="hidden w-full truncate text-center text-[11px] tracking-tight md:block lg:text-xs lg:tracking-tight">{r.tenant?.split(" ")[0] ?? label[r.status]}</span>
-                      {isLate(r) && <span aria-hidden="true" className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-red-600 ring-2 ring-white" />}
-                    </button>
-                  ))}
-                  {row.length < 5 && (
-                    <span aria-hidden="true" className={"col-start-5 self-end justify-self-center " + (floor === 1 ? "h-12 w-8 rounded-t-full bg-map-door md:h-14 md:w-9" : "mb-4 h-6 w-6 rounded bg-map-glass md:mb-6")} />
-                  )}
-                </div>
-              );
-            })}
+        <div className="min-w-0">
+          <div id={MAP_ID} className="house-map">
+            <Sky>
+              <div className="mx-auto w-[96%] pt-7">
+                <Roof />
+                <Storeys rooms={rooms}>
+                  {(r) => {
+                    const mark = markOf(kos, r);
+                    return (
+                      <button
+                        type="button"
+                        aria-pressed={r.code === room.code}
+                        aria-label={`${t("Kamar", "Room")} ${r.code}, ${label[r.status]}${r.tenant ? ", " + r.tenant : ""}${mark ? ", " + (mark.late ? t("terlambat", "late") : t("jatuh tempo dalam 7 hari", "due within 7 days")) : ""}`}
+                        onClick={() => setPick(r.code)}
+                        className={"flex h-14 w-full flex-col items-center justify-center rounded-lg px-px transition-transform hover:-translate-y-0.5 md:h-16 " + TILE_STYLE[r.status] + (r.code === room.code ? " outline-3 outline-offset-1 outline-gold-500" : "")}
+                      >
+                        <span className="font-display text-sm font-bold tabular-nums md:text-base">{r.code}</span>
+                        <span className="hidden w-full truncate text-center text-[11px] tracking-tight md:block">{r.tenant?.split(" ")[0] ?? label[r.status]}</span>
+                        {mark && <DueMark late={mark.late} className="absolute -right-1 -top-1.5 ring-2 ring-map-facade" />}
+                      </button>
+                    );
+                  }}
+                </Storeys>
+              </div>
+              <Street />
+            </Sky>
           </div>
-          <div aria-hidden="true" className="h-1.5 rounded-full bg-emerald-700/60" />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-600">
-            {(["terisi", "kosong", "dipesan", "perbaikan", "keluarga"] as const).map((s) => (
-              <li key={s} className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className={"h-3 w-3 rounded " + TILE_STYLE[s]} />
-                {count(s)} {label[s].toLowerCase()}
-              </li>
-            ))}
-          </ul>
+          <Marks kos={kos} go={go} />
+          <Legend counts={{ terisi: count("terisi"), kosong: count("kosong"), dipesan: count("dipesan"), perbaikan: count("perbaikan"), keluarga: count("keluarga") }} couples={0} lang={lang} />
         </div>
+        <div className="min-w-0 space-y-3">
         <div className="slab flex min-h-[19rem] flex-col rounded-2xl bg-white p-4" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-lg font-bold">{t("Kamar", "Room")} {room.code}</p>
@@ -366,15 +443,14 @@ function Rooms({ kos, change, go }: Props) {
             <p className="mt-2 text-sm text-stone-600">{t("Dipakai keluarga: tidak ada tagihan, dan tidak dihitung di tingkat hunian.", "Used by family: no bills, and not counted in occupancy.")}</p>
           )}
         </div>
-      </div>
       <div className="slab rounded-2xl bg-white p-4">
         <p className="font-display font-bold">{t("Tanggal tagihan", "Billing days")}</p>
-        <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+        <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1.5">
           {calendar.map((r) => (
             <li key={r.code}>
-              <button type="button" onClick={() => setPick(r.code)} className={"flex min-h-12 w-full items-center gap-2 rounded-xl px-1.5 py-1.5 text-left ring-1 md:gap-2.5 md:px-2 " + (r.code === room.code ? "bg-gold-50 ring-gold-500" : "bg-stone-50 ring-stone-200 hover:bg-stone-100")}>
-                <span className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 font-display font-bold tabular-nums text-emerald-800">{parseInt(r.due!)}</span>
-                <span className="min-w-0 text-sm leading-tight">
+              <button type="button" onClick={() => setPick(r.code)} className={"flex min-h-12 w-full md:min-h-10 items-center gap-2 rounded-xl px-1.5 py-1.5 text-left ring-1 md:gap-2.5 md:px-2 md:py-1 " + (r.code === room.code ? "bg-gold-50 ring-gold-500" : "bg-stone-50 ring-stone-200 hover:bg-stone-100")}>
+                <span className="inline-flex h-9 w-8 shrink-0 md:h-8 items-center justify-center rounded-lg bg-emerald-100 font-display font-bold tabular-nums text-emerald-800">{parseInt(r.due!)}</span>
+                <span className="min-w-0 flex-1 text-sm leading-tight md:flex md:justify-between md:gap-2">
                   <span className="block font-semibold">{r.tenant}</span>
                   <span className="block text-xs text-stone-600">{r.code}</span>
                 </span>
@@ -383,6 +459,8 @@ function Rooms({ kos, change, go }: Props) {
           ))}
         </ul>
       </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -390,7 +468,7 @@ function Rooms({ kos, change, go }: Props) {
 function Pay({ kos, change }: Props) {
   const t = useT();
   const lang = useLang();
-  const [chat, setChat] = useState("2-1");
+  const chat = kos.chat;
   const [sent, setSent] = useState<string[]>([]);
   const open = DUE.filter((r) => !kos.paid.includes(r.code));
   const people = TENANTS + Object.keys(kos.tenants).length;
@@ -434,8 +512,7 @@ function Pay({ kos, change }: Props) {
                     type="button"
                     aria-label={(done ? t("Batalkan lunas", "Undo paid") : t("Tandai lunas", "Mark paid")) + ", " + r.tenant}
                     onClick={() => {
-                      change({ paid: toggle(kos.paid, r.code) });
-                      setChat(r.code);
+                      change({ paid: toggle(kos.paid, r.code), chat: r.code });
                     }}
                     className={(done ? buttonQuiet : buttonPrimary) + " px-3.5!"}
                   >
@@ -449,7 +526,7 @@ function Pay({ kos, change }: Props) {
                       type="button"
                       aria-label={t("Ingatkan", "Remind") + ", " + r.tenant}
                       onClick={() => {
-                        setChat(r.code);
+                        change({ chat: r.code });
                         if (!sent.includes(r.code)) setSent([...sent, r.code]);
                       }}
                       className={buttonQuiet + " px-3.5!"}
@@ -733,14 +810,34 @@ const EXTRAS = [["Kamar mandi dalam", "Own bathroom"], ["Lebih besar", "Bigger"]
 function MyKos({ kos, change }: Props) {
   const t = useT();
   const [pick, setPick] = useState("1-1");
+  const [confirm, setConfirm] = useState<string | null>(null); // the room about to be deleted
   const [extras, setExtras] = useState<Record<string, string[]>>({ "1-1": ["Kamar mandi dalam"] });
-  const code = ROOMS.some((r) => r.code === pick) || kos.added.includes(pick) ? pick : "1-1";
+  const rooms = roomsNow(kos);
+  const room = rooms.find((r) => r.code === pick) ?? rooms.find((r) => r.code === "1-1")!;
+  const code = room.code;
   const chosen = extras[code] ?? [];
-  const isNew = kos.added.includes(code);
   const steps = [t("Data kos", "Kos details"), t("Kamar per lantai", "Rooms by floor"), t("Sewa dan deposit", "Rent and deposit"), t("Rekening", "Account")];
+  // Only an empty room can go, as in the app. One that was just added goes at
+  // once; any other asks first.
+  const drop = (c: string) => {
+    setConfirm(null);
+    change(kos.added.includes(c) ? { added: kos.added.filter((x) => x !== c) } : { removed: [...kos.removed, c] });
+  };
+  const ask = (c: string) => {
+    if (kos.added.includes(c)) return drop(c);
+    setPick(c);
+    setConfirm(c);
+  };
+  const add = (floor: number) => {
+    const c = [1, 2, 3, 4, 5].map((n) => `${floor}-${n}`).find((x) => !rooms.some((r) => r.code === x))!;
+    change(kos.removed.includes(c) ? { removed: kos.removed.filter((x) => x !== c) } : { added: [...kos.added, c] });
+    setPick(c);
+    setConfirm(null);
+  };
+  const round = "inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent";
   return (
     <div className="space-y-3">
-      <Head pic="home" title={t("Kos Saya", "My Kos")} note={t("Susun kos Anda. Ketuk + untuk menambah kamar.", "Lay out your kos. Tap + to add a room.")} />
+      <Head pic="home" title={t("Kos Saya", "My Kos")} note={t("Atur jumlah kamar dengan − dan +. Ketuk pintu untuk membukanya.", "Set the number of rooms with − and +. Tap a door to open it.")} />
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((label, i) => (
           <li key={label}>
@@ -750,65 +847,67 @@ function MyKos({ kos, change }: Props) {
         ))}
       </ol>
       <div className="grid items-start gap-3 md:grid-cols-[1.35fr_1fr]">
-        <Box
-          title="Kos Melati"
-          action={
-            <span className="flex gap-1.5 text-xs font-semibold">
-              <span className="rounded-full bg-cat-pay px-2.5 py-1 text-cat-pay-ink">{t("Putri", "Women")}</span>
-              <span className="rounded-full bg-cat-online px-2.5 py-1 text-cat-online-ink">{t("Pasutri", "Couples")}</span>
-            </span>
-          }
-        >
-          <Roof className="h-11" />
-          <div className="mx-[2%] space-y-1.5 bg-map-facade p-2">
-            {[3, 2, 1].map((floor) => {
-              const rooms = [...ROOMS.filter((r) => r.floor === floor).map((r) => r.code), ...kos.added.filter((c) => c.startsWith(floor + "-")).sort()];
-              return (
-                <div key={floor} className="grid grid-cols-5 gap-1.5">
-                  {rooms.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-pressed={c === code}
-                      onClick={() => setPick(c)}
-                      className={
-                        "flex h-12 flex-col items-center md:h-14 justify-center rounded-lg text-sm font-semibold tabular-nums " +
-                        (kos.added.includes(c) ? "bg-gold-100 text-gold-700 " : "bg-white text-stone-900 ") +
-                        (c === code ? "ring-2 ring-gold-500" : "ring-1 ring-stone-300 hover:ring-stone-400")
-                      }
-                    >
-                      {c}
-                      {(extras[c]?.length ?? 0) > 0 && <span aria-hidden="true" className="mt-0.5 h-1.5 w-1.5 rounded-full bg-gold-500" />}
-                    </button>
-                  ))}
-                  {rooms.length < 5 && (
-                    <button
-                      type="button"
-                      aria-label={t(`Tambah kamar di lantai ${floor}`, `Add a room on floor ${floor}`)}
-                      onClick={() => {
-                        const c = [4, 5].map((n) => `${floor}-${n}`).find((x) => !rooms.includes(x))!;
-                        change({ added: [...kos.added, c] });
-                        setPick(c);
-                      }}
-                      className="flex h-12 md:h-14 items-center justify-center rounded-lg border-2 border-dashed border-gold-400 text-gold-700 hover:bg-gold-50"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+        <Sky>
+          <div className="mx-auto w-[96%] pt-5">
+            <Roof sign="Kos Melati" note={t(`3 lantai, ${rooms.length} kamar`, `3 floors, ${rooms.length} rooms`)} />
+            <div className="house-wall mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade">
+              {[3, 2, 1].map((floor) => {
+                const row = rooms.filter((r) => r.floor === floor);
+                const free = row.findLast((r) => r.status === "kosong");
+                return (
+                  <section key={floor} aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)} className="px-2 pt-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-display font-bold">{t(`Lantai ${floor}`, `Floor ${floor}`)}</p>
+                      <div role="group" aria-label={t(`Jumlah kamar di lantai ${floor}`, `Number of rooms on floor ${floor}`)} className="flex items-center rounded-full bg-white ring-1 ring-stone-200">
+                        <button type="button" disabled={!free} onClick={() => free && ask(free.code)} aria-label={t(`Kurangi satu kamar di lantai ${floor}`, `Take away a room on floor ${floor}`)} title={free ? undefined : t("Tidak ada kamar kosong di lantai ini.", "No empty room on this floor.")} className={round}>
+                          <Minus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <span aria-live="polite" className="min-w-6 text-center font-display text-lg font-bold tabular-nums">{row.length}</span>
+                        <button type="button" disabled={row.length >= 5} onClick={() => add(floor)} aria-label={t(`Tambah kamar di lantai ${floor}`, `Add a room on floor ${floor}`)} className={round}>
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                    <ul className={"grid [--row:6.25rem]! [&_.house-door]:h-25! [&_.house-doorway]:h-15! [&_.house-window]:hidden " + (floor > 1 ? "house-rail" : "")} style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
+                      {row.map((r) => (
+                        <Door
+                          key={r.code}
+                          code={r.code}
+                          tone={kos.added.includes(r.code) ? "new" : "saved"}
+                          bad={false}
+                          open={r.code === code}
+                          label={t(`Buka kamar ${r.code}`, `Open room ${r.code}`)}
+                          onClick={() => {
+                            setPick(r.code);
+                            setConfirm(null);
+                          }}
+                        />
+                      ))}
+                    </ul>
+                    {free && confirm === free.code && (
+                      <div role="group" aria-label={t(`Hapus kamar ${confirm}`, `Delete room ${confirm}`)} className="my-3 space-y-2.5 rounded-2xl bg-white p-3 text-center shadow-lg ring-2 ring-red-300">
+                        <p className="text-sm font-semibold">{t(`Hapus kamar ${confirm}?`, `Delete room ${confirm}?`)}</p>
+                        <div className="flex justify-center gap-2">
+                          <button type="button" onClick={() => setConfirm(null)} className={buttonQuiet}>{t("Batal", "Keep it")}</button>
+                          <button type="button" onClick={() => drop(confirm)} className="min-h-11 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-800 ring-1 ring-red-300 hover:bg-red-100">{t("Hapus", "Delete")}</button>
+                        </div>
+                      </div>
+                    )}
+                    <span aria-hidden="true" className={"-mx-2 block bg-map-slab " + (floor === 1 ? "h-1" : "h-2")} />
+                  </section>
+                );
+              })}
+            </div>
           </div>
-          <div aria-hidden="true" className="h-1.5 rounded-full bg-emerald-700/60" />
-          <p className="mt-2 text-sm text-stone-600">{t(`${ROOMS.length + kos.added.length} kamar di 3 lantai`, `${ROOMS.length + kos.added.length} rooms on 3 floors`)}</p>
-        </Box>
+          <Street />
+        </Sky>
         <div className="space-y-3">
           <Box
             title={`${t("Kamar", "Room")} ${code}`}
             action={
-              isNew ? (
-                <button type="button" onClick={() => change({ added: kos.added.filter((c) => c !== code), tenants: Object.fromEntries(Object.entries(kos.tenants).filter(([c]) => c !== code)) })} className="-my-2 min-h-11 text-sm font-semibold text-red-700 hover:underline">
-                  {t("Hapus", "Remove")}
+              room.status === "kosong" ? (
+                <button type="button" onClick={() => ask(code)} className="-my-2 min-h-11 text-sm font-semibold text-red-700 hover:underline">
+                  {t("Hapus", "Delete")}
                 </button>
               ) : undefined
             }
