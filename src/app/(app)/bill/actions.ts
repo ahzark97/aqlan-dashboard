@@ -22,8 +22,8 @@ const MAX_FILE = 5 * 1024 * 1024;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const typeName = (v: FormDataEntryValue | null) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
 
-// The category picked in the form: an expense_categories id, "new:Name" (a
-// suggestion) or "new" with the name typed below it. A null id is "Lainnya".
+// The category picked in the form: an expense_categories id, or "new:Name" for one
+// that is made now. A null id is "Lainnya".
 // The database checks it exists and keeps the old enum in step.
 async function readCategory(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -32,8 +32,8 @@ async function readCategory(
   t: (id: string, en: string) => string,
 ): Promise<{ id: string | null } | BillState> {
   const v = String(formData.get("category_id") ?? "");
-  if (!v.startsWith("new")) return { id: UUID_RE.test(v) ? v : null };
-  const name = typeName(v === "new" ? formData.get("new_category") : v.slice(4));
+  if (!v.startsWith("new:")) return { id: UUID_RE.test(v) ? v : null };
+  const name = typeName(v.slice(4));
   if (name.length < 2) return { error: t("Isi nama jenisnya, minimal 2 huruf.", "Name the type, at least 2 letters."), field: `${field}-new` };
   const id = await categoryNamed(supabase, name);
   return id ? { id } : { error: t("Jenis baru gagal disimpan. Coba lagi.", "Couldn't save the new type. Try again."), field: `${field}-new` };

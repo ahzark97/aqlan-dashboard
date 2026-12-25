@@ -4,7 +4,9 @@ import { everyLabel } from "@/lib/bill-cycle";
 import { rupiah } from "@/lib/format";
 import { useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useState, type ReactNode } from "react";
-import { Ellipsis, Plus } from "lucide-react";
+import { Ellipsis, EyeOff, Plus } from "lucide-react";
+import { TypeIcon } from "@/components/type-icon";
+import { TypePicker, type CategoryOption, type Types } from "./type-picker";
 import { keepOnError } from "@/lib/submit";
 import { shrinkImage } from "@/lib/shrink-image";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -284,70 +286,44 @@ export function BillActions({
   );
 }
 
-export type CategoryOption = { id: string; label: string; builtin: string | null };
-
-// Types to choose from, plus ready-made names that aren't in the list yet.
-export type Types = { options: CategoryOption[]; ideas: string[] };
-
-// Category picker shared by the forms. A new type is made right here, when
-// the cost is saved. current: the type a saved bill has now.
-function CategorySelect({ id, types, current, state }: { id: string; types: Types; current?: CategoryOption; state: BillState }) {
-  const t = useT();
-  const options = current && !types.options.some((o) => o.id === current.id) ? [current, ...types.options] : types.options;
-  const [value, setValue] = useState(current?.id ?? options.find((o) => o.builtin === "lainnya")?.id ?? options[0]?.id);
-  return (
-    <>
-      <Field label={t("Jenis (untuk laporan)", "Type (for the reports)")} htmlFor={id}>
-        <select id={id} name="category_id" value={value} onChange={(e) => setValue(e.target.value)} className={inputClass}>
-          <optgroup label={t("Jenis Anda", "Your types")}>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </optgroup>
-          <optgroup label={t("Tambah jenis", "Add a type")}>
-            {types.ideas.map((n) => (
-              <option key={n} value={`new:${n}`}>+ {n}</option>
-            ))}
-            <option value="new">{t("+ Tulis sendiri…", "+ Write your own…")}</option>
-          </optgroup>
-        </select>
-      </Field>
-      {value === "new" && (
-        <Field label={t("Nama jenis baru", "New type's name")} htmlFor={`${id}-new`} error={errorFor(state, `${id}-new`)}>
-          <input id={`${id}-new`} name="new_category" required minLength={2} maxLength={40} autoFocus className={inputClass} {...invalidProps(state, `${id}-new`)} />
-        </Field>
-      )}
-    </>
-  );
-}
-
 export type CostType = CategoryOption & { hidden: boolean; auto: boolean };
 
-// Every type in one list: rename any, hide a built-in, delete your own.
+// Every type as a small chip; tap one to rename it, hide a built-in or
+// delete your own.
 export function CostTypes({ types }: { types: CostType[] }) {
   const t = useT();
   const [state, add, adding] = useActionState(saveCategory.bind(null, null), initial);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const chosen = types.find((c) => c.id === openId);
   return (
-    <div>
-      <ul className="divide-y divide-stone-100">
+    <div className="space-y-3 px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap gap-1.5">
         {types.map((c) => (
-          <CostTypeRow key={c.id + c.label} type={c} />
+          <button key={c.id} type="button" aria-expanded={c.id === openId} onClick={() => setOpenId(c.id === openId ? null : c.id)}
+            className={"inline-flex min-h-11 items-center gap-2 rounded-xl py-1 pl-1.5 pr-3 text-sm font-medium ring-1 transition-colors " + (c.id === openId ? "bg-emerald-50 text-emerald-800 ring-emerald-600" : "bg-stone-50 text-stone-900 ring-stone-200 hover:ring-emerald-400") + (c.hidden ? " opacity-60" : "")}>
+            <TypeIcon label={c.label} builtin={c.builtin} />
+            {c.label}
+            {c.hidden && <EyeOff aria-label={t("disembunyikan", "hidden")} className="h-3.5 w-3.5" />}
+          </button>
         ))}
-      </ul>
-      <form action={add} className="flex flex-wrap items-end gap-2 border-t border-stone-100 px-4 py-4 sm:px-5">
-        <div className="min-w-48 flex-1">
-          <Field label={t("Jenis baru", "New type")} htmlFor="type-new" error={errorFor(state, "type-new")}>
-            <input id="type-new" name="name" required minLength={2} maxLength={40} className={inputClass} {...invalidProps(state, "type-new")} />
-          </Field>
-        </div>
-        <button type="submit" disabled={adding} className={soft}>{adding ? t("Menyimpan…", "Saving…") : t("Tambah jenis", "Add type")}</button>
-        {state.ok && <p role="status" className="basis-full text-sm text-emerald-800">{state.ok}</p>}
-      </form>
+      </div>
+      {chosen ? (
+        <CostTypeEditor key={chosen.id + chosen.label + chosen.hidden} type={chosen} onClose={() => setOpenId(null)} />
+      ) : (
+        <form action={add} className="space-y-2">
+          <div className="flex max-w-md gap-2">
+            <input id="type-new" name="name" required minLength={2} maxLength={40} aria-label={t("Jenis baru", "New type")} placeholder={t("Jenis baru", "New type")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "type-new")} />
+            <button type="submit" disabled={adding} className={soft + " shrink-0"}>{adding ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
+          </div>
+          {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+          {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
+        </form>
+      )}
     </div>
   );
 }
 
-function CostTypeRow({ type }: { type: CostType }) {
+function CostTypeEditor({ type, onClose }: { type: CostType; onClose: () => void }) {
   const t = useT();
   const id = `type-${type.id}`;
   const [state, save, saving] = useActionState(saveCategory.bind(null, type.id), initial);
@@ -355,42 +331,13 @@ function CostTypeRow({ type }: { type: CostType }) {
     async (_: BillState, what: "delete" | "hide" | "show") => (what === "delete" ? deleteCategory(type.id) : hideCategory(type.id, what === "hide")),
     initial,
   );
-  const [mode, setMode] = useState<"edit" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState(false);
   const run = (what: "delete" | "hide" | "show") => startTransition(() => act(what));
+  const error = state.error ?? other.error;
   return (
-    <li className="px-4 py-2 sm:px-5">
-      {mode === "edit" ? (
-        <form action={save} className="flex flex-wrap items-end gap-2 py-1">
-          <div className="min-w-48 flex-1">
-            <Field label={t("Nama jenis", "Type name")} htmlFor={id} error={errorFor(state, id)}>
-              <input id={id} name="name" required minLength={2} maxLength={40} defaultValue={type.label} autoFocus className={inputClass} {...invalidProps(state, id)} />
-            </Field>
-          </div>
-          <button type="submit" disabled={saving} className={soft}>{saving ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
-          <button type="button" onClick={() => setMode(null)} className={quiet}>{t("Batal", "Cancel")}</button>
-        </form>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <p className={"min-w-0 text-sm font-medium " + (type.hidden ? "text-stone-500" : "text-stone-900")}>
-            {type.label}
-            {(type.auto || type.hidden) && (
-              <span className="ml-2 font-normal text-stone-500">{type.auto ? t("terisi otomatis", "filled in automatically") : t("disembunyikan", "hidden")}</span>
-            )}
-          </p>
-          <div className="flex">
-            <button type="button" onClick={() => setMode("edit")} aria-label={t(`Ganti nama ${type.label}`, `Rename ${type.label}`)} className={link}>{t("Ganti nama", "Rename")}</button>
-            {type.builtin === null ? (
-              <button type="button" onClick={() => setMode("delete")} aria-label={t(`Hapus ${type.label}`, `Delete ${type.label}`)} className={link + " text-red-700"}>{t("Hapus", "Delete")}</button>
-            ) : !type.auto && type.builtin !== "lainnya" && (
-              <button type="button" disabled={acting} onClick={() => run(type.hidden ? "show" : "hide")} aria-label={type.hidden ? t(`Tampilkan ${type.label}`, `Show ${type.label}`) : t(`Sembunyikan ${type.label}`, `Hide ${type.label}`)} className={link}>
-                {type.hidden ? t("Tampilkan", "Show") : t("Sembunyikan", "Hide")}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      {mode === "delete" && (
-        <div role="alertdialog" aria-label={t("Hapus jenis", "Delete type")} className="my-2 space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+    <div className="space-y-2 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200">
+      {confirm ? (
+        <div role="alertdialog" aria-label={t("Hapus jenis", "Delete type")} className="space-y-2">
           <p className="text-sm text-red-900">
             {t(`Hapus jenis ${type.label}? Biaya yang memakainya pindah ke Lainnya, juga di laporan lama.`, `Delete the type ${type.label}? Costs that use it move to Other, in past reports too.`)}
           </p>
@@ -398,12 +345,26 @@ function CostTypeRow({ type }: { type: CostType }) {
             <button type="button" disabled={acting} onClick={() => run("delete")} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
               {acting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
             </button>
-            <button type="button" autoFocus onClick={() => setMode(null)} className={quiet}>{t("Tidak jadi", "Keep it")}</button>
+            <button type="button" autoFocus onClick={() => setConfirm(false)} className={quiet}>{t("Tidak jadi", "Keep it")}</button>
           </div>
         </div>
+      ) : (
+        <form action={save} className="flex flex-wrap items-center gap-2">
+          <input id={id} name="name" required minLength={2} maxLength={40} defaultValue={type.label} aria-label={t("Nama jenis", "Type name")} className={inputClass + " min-w-48 flex-1 sm:max-w-xs"} {...invalidProps(state, id)} />
+          <button type="submit" disabled={saving} className={soft}>{saving ? t("Menyimpan…", "Saving…") : t("Simpan nama", "Save name")}</button>
+          {type.builtin === null ? (
+            <button type="button" onClick={() => setConfirm(true)} className={link + " text-red-700"}>{t("Hapus", "Delete")}</button>
+          ) : !type.auto && type.builtin !== "lainnya" && (
+            <button type="button" disabled={acting} onClick={() => run(type.hidden ? "show" : "hide")} className={link}>
+              {type.hidden ? t("Tampilkan", "Show") : t("Sembunyikan", "Hide")}
+            </button>
+          )}
+          <button type="button" onClick={onClose} className={link + " ml-auto"}>{t("Tutup", "Close")}</button>
+        </form>
       )}
-      {other.error && <p role="alert" className="pb-2 text-sm text-red-700">{other.error}</p>}
-    </li>
+      {type.auto && <p className="text-xs text-stone-600">{t("Terisi otomatis oleh Kozin, jadi tidak ada di pilihan saat menambah biaya.", "Filled in by Kozin, so it isn't offered when you add a cost.")}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
   );
 }
 
@@ -471,7 +432,7 @@ function AddBill({ state, action, pending, onCancel, types, today }: AddForm & {
         <Field label={t("Tanggal (jatuh tempo atau bayar)", "Date (due or paid)")} htmlFor="new-due" error={errorFor(state, "new-due")}>
           <DateInput id="new-due" name="due_date" defaultValue={today} />
         </Field>
-        <CategorySelect id="new-category" types={types} state={state} />
+        <TypePicker id="new-category" types={types} error={errorFor(state, "new-category-new")} />
       </div>
       <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800">
         <input type="checkbox" name="paid_now" className="h-5 w-5 accent-emerald-700" />
@@ -591,7 +552,7 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor={`${id}-accname`}>
           <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
         </Field>
-        <CategorySelect key={bill.type?.id} id={`${id}-category`} types={types} current={bill.type} state={state} />
+        <TypePicker key={bill.type?.id} id={`${id}-category`} types={types} current={bill.type} error={errorFor(state, `${id}-category-new`)} />
         <CycleFields id={id} interval={bill.interval} dueMonth={bill.dueMonth} state={state} />
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
@@ -657,7 +618,7 @@ function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
         <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor="rec-new-accname">
           <input id="rec-new-accname" name="account_name" maxLength={80} className={inputClass} />
         </Field>
-        <CategorySelect id="rec-new-category" types={types} state={state} />
+        <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
         <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
         <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
