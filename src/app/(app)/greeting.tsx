@@ -57,7 +57,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
       href: "/bill",
       tone: costsLate ? "bg-red-100 text-red-800 ring-red-200" : "bg-cat-power text-cat-power-ink ring-gold-200",
       text:
-        t(`${costsOpen} biaya gedung perlu dibayar`, `${costsOpen} building cost${costsOpen === 1 ? "" : "s"} to pay`) +
+        t(`${costsOpen} biaya gedung${costsLate ? "" : " perlu dibayar"}`, `${costsOpen} building cost${costsOpen === 1 ? "" : "s"} to pay`) +
         (costsLate ? t(`, ${costsLate} telat`, `, ${costsLate} late`) : ""),
     },
     (fixes.count ?? 0) > 0 && {
