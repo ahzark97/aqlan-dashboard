@@ -2,7 +2,8 @@
 
 import { everyLabel } from "@/lib/bill-cycle";
 import { useT } from "@/components/lang-provider";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { ChevronDown, Plus } from "lucide-react";
 import { keepOnError } from "@/lib/submit";
 import { shrinkImage } from "@/lib/shrink-image";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -56,7 +57,8 @@ export type BillItem = {
   proofUrl: string | null;
 };
 
-export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: string; isOwner: boolean }) {
+// One main button per bill; everything rarer waits behind "Lainnya".
+export function BillActions({ bill, today, isOwner, settings }: { bill: BillItem; today: string; isOwner: boolean; settings?: ReactNode }) {
   const p = `b-${bill.id.slice(0, 8)}`;
   const [editState, edit, editing] = useActionState(saveBill.bind(null, bill.id, p), initial);
   const [payState, pay, paying] = useActionState(payBill.bind(null, bill.id, p), initial);
@@ -66,6 +68,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
   const ui = useOpen(last ?? initial);
   const [preparing, setPreparing] = useState(false);
   const [confirm, setConfirm] = useState<"unpay" | "delete" | null>(null);
+  const [more, setMore] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const t = useT();
 
@@ -82,6 +85,14 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
     return data;
   }
 
+  const moreButton = (
+    <button type="button" aria-expanded={more} aria-label={t(`Lainnya untuk ${bill.description}`, `More for ${bill.description}`)} onClick={() => setMore(!more)}
+      className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+      {t("Lainnya", "More")}
+      <ChevronDown aria-hidden="true" className={"h-4 w-4 transition-transform " + (more ? "rotate-180" : "")} />
+    </button>
+  );
+
   if (bill.paidOn) {
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +105,9 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
             {t("Lihat struk", "View receipt")}
           </a>
         )}
-        {isOwner && confirm !== "unpay" && (
+        {isOwner && moreButton}
+        {more && <div className="basis-full" />}
+        {more && isOwner && confirm !== "unpay" && (
           <button type="button" onClick={() => setConfirm("unpay")} className={chip + " text-stone-600 hover:text-red-700"}>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 14 4 9l5-5" />
@@ -121,18 +134,24 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
             </div>
           </div>
         )}
+        {more && settings}
         {unpayState.error && <p role="alert" className="w-full text-sm text-red-700">{unpayState.error}</p>}
       </div>
     );
   }
 
   return (
-    <div className={"space-y-2 " + (ui.open || confirm ? "w-full" : "")}>
+    <div className="space-y-2">
       {ui.open === null && (
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => ui.show("pay")} className={soft}>
             {t("Catat lunas", "Record paid")}
           </button>
+          {moreButton}
+        </div>
+      )}
+      {more && ui.open === null && (
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>
             {bill.amount ? t("Ubah nominal", "Edit amount") : t("Isi nominal", "Enter amount")}
           </button>
@@ -141,6 +160,7 @@ export function BillActions({ bill, today, isOwner }: { bill: BillItem; today: s
               {t("Hapus", "Delete")}
             </button>
           )}
+          {settings}
         </div>
       )}
       {confirm === "delete" && ui.open === null && (
@@ -228,23 +248,54 @@ function CategorySelect({ id, options, defaultBuiltin }: { id: string; options: 
   );
 }
 
-export function AddBill({ month, today, categories }: { month: string; today: string; categories: CategoryOption[] }) {
-  const [state, action, pending] = useActionState(addBill.bind(null, month), initial);
-  const ui = useOpen(state);
+type AddForm = { state: BillState; action: (data: FormData) => void; pending: boolean; onCancel: () => void; categories: CategoryOption[] };
+
+// The page's one add button: a cost paid once, or one that comes back.
+export function AddCost({ month, today, categories }: { month: string; today: string; categories: CategoryOption[] }) {
+  const [once, addOnce, savingOnce] = useActionState(addBill.bind(null, month), initial);
+  const [routine, addRoutine, savingRoutine] = useActionState(addRecurring, initial);
+  const [kind, setKind] = useState<"once" | "routine">("once");
+  const [open, setOpen] = useState(false);
+  // Results that were showing when it was opened, so an old "saved" doesn't close it.
+  const [opened, setOpened] = useState<BillState[]>([initial, initial]);
   const t = useT();
-  if (ui.open === null) {
+  const saved = [once, routine].find((s) => s.ok && !opened.includes(s));
+
+  if (!open || saved) {
     return (
       <div className="space-y-2">
-        {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-        <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
-          + {t("Tagihan sekali bulan ini", "One-off bill this month")}
+        <button type="button" onClick={() => { setOpened([once, routine]); setOpen(true); }} className={primary + " inline-flex w-full items-center justify-center gap-2 sm:w-auto"}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {t("Tambah biaya", "Add a cost")}
         </button>
+        {saved && <p role="status" className="text-sm text-emerald-800">{saved.ok}</p>}
       </div>
     );
   }
+  const close = () => setOpen(false);
   return (
-    <form onSubmit={keepOnError(action)} className="w-full space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-      <h3 className="text-base">{t("Tagihan sekali bulan ini", "One-off bill this month")}</h3>
+    <section aria-label={t("Tambah biaya", "Add a cost")} className="slab space-y-4 rounded-2xl bg-white p-4 sm:p-5">
+      <div role="group" aria-label={t("Seberapa sering?", "How often?")} className="grid grid-cols-2 gap-1 rounded-2xl bg-seg p-1 sm:inline-grid sm:min-w-80">
+        {([["once", t("Sekali saja", "Just once")], ["routine", t("Rutin", "Recurring")]] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
+            className={"min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors " + (kind === k ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {kind === "once" ? (
+        <AddBill state={once} action={addOnce} pending={savingOnce} onCancel={close} categories={categories} today={today} />
+      ) : (
+        <AddRecurring state={routine} action={addRoutine} pending={savingRoutine} onCancel={close} categories={categories} />
+      )}
+    </section>
+  );
+}
+
+function AddBill({ state, action, pending, onCancel, categories, today }: AddForm & { today: string }) {
+  const t = useT();
+  return (
+    <form onSubmit={keepOnError(action)} className="space-y-3">
       <p className="text-sm text-stone-600">
         {t(
           "Untuk pengeluaran sekali, mis. isi gas atau servis pompa air. Perbaikan barang kamar nanti dicatat di Fasilitas.",
@@ -270,7 +321,7 @@ export function AddBill({ month, today, categories }: { month: string; today: st
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
-        <button type="button" onClick={ui.hide} className={quiet}>
+        <button type="button" onClick={onCancel} className={quiet}>
               {t("Batal", "Cancel")}
             </button>
       </div>
@@ -431,23 +482,10 @@ export function RecurringRow({ bill }: { bill: RecurringItem }) {
   );
 }
 
-export function AddRecurring({ categories }: { categories: CategoryOption[] }) {
-  const [state, action, pending] = useActionState(addRecurring, initial);
-  const ui = useOpen(state);
+function AddRecurring({ state, action, pending, onCancel, categories }: AddForm) {
   const t = useT();
-  if (ui.open === null) {
-    return (
-      <div className="space-y-2">
-        {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-        <button type="button" onClick={() => ui.show("add")} className={quiet + " text-emerald-800"}>
-          + {t("Tambah tagihan rutin", "Add recurring bill")}
-        </button>
-      </div>
-    );
-  }
   return (
-    <form onSubmit={keepOnError(action)} className="w-full space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-      <h3 className="text-base">{t("Tagihan rutin baru", "New recurring bill")}</h3>
+    <form onSubmit={keepOnError(action)} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
           <input id="rec-new-name" name="name" required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
@@ -470,7 +508,7 @@ export function AddRecurring({ categories }: { categories: CategoryOption[] }) {
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
-        <button type="button" onClick={ui.hide} className={quiet}>
+        <button type="button" onClick={onCancel} className={quiet}>
               {t("Batal", "Cancel")}
             </button>
       </div>

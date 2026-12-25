@@ -528,10 +528,8 @@ function Bill({ kos, change }: Props) {
         todayDay={TODAY}
         daysInMonth={31}
         strip={BILLS.map((b) => ({ id: b.id, name: t(b.name[0], b.name[1]), category: b.category, dueDay: b.day, paid: kos.bills.includes(b.id), late: !kos.bills.includes(b.id) && b.day < TODAY }))}
-        monthShort="Jan"
         t={t}
         money={rp}
-        brief
       />
       <ul className="grid gap-2 md:grid-cols-2">
         {BILLS.map((b) => {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 // The top of Bill Gedung: how much of the month is paid (a ring that
 // fills up), the two totals, and the month as a strip with each bill's due
-// day pinned on it, listed underneath in words.
+// day pinned on it. The bills themselves are listed right below it.
 
 export type StripBill = {
   id: string;
@@ -25,10 +25,8 @@ export function BillHero({
   todayDay,
   daysInMonth,
   strip,
-  monthShort,
   t,
   money = rupiah,
-  brief = false,
 }: {
   nav: ReactNode;
   paidTotal: number;
@@ -40,12 +38,9 @@ export function BillHero({
   todayDay: number | null;
   daysInMonth: number;
   strip: StripBill[];
-  monthShort: string;
   t: (id: string, en: string) => string;
   // How amounts are written; the sample on the landing page blurs them.
   money?: (amount: number) => ReactNode;
-  // Without the bills in words, where the same bills are listed right below.
-  brief?: boolean;
 }) {
   const allPaid = count > 0 && paidCount === count;
   // Share paid by amount when every bill has one, otherwise by count.
@@ -63,7 +58,7 @@ export function BillHero({
   const at = (day: number) => (daysInMonth > 1 ? ((day - 1) / (daysInMonth - 1)) * 100 : 0);
   const ticks = [1, 8, 15, 22, daysInMonth];
   // Pins a few days apart would sit on top of each other on a phone, so
-  // push them apart to at least GAP% (the list below gives exact dates).
+  // push them apart to at least GAP% (the bills below give exact dates).
   const GAP = 11;
   const pinAt = new Map<number, number>();
   {
@@ -157,7 +152,7 @@ export function BillHero({
 
           {/* The month as a line: days gone by are filled in, today is the
               gold marker, each due day has a numbered pin. */}
-          <div className={"relative mx-4 mt-14 " + (brief ? "mb-6" : "mb-10")} aria-hidden="true">
+          <div className="relative mx-4 mb-6 mt-14" aria-hidden="true">
             <div className="h-2 rounded-full bg-stone-100" />
             {todayDay !== null && <div className="absolute left-0 top-0 h-2 rounded-full bg-stone-300" style={{ width: `${at(todayDay)}%` }} />}
             {todayDay !== null && (
@@ -189,27 +184,6 @@ export function BillHero({
             ))}
           </div>
 
-          {/* The same bills in words, so nothing depends on reading the dots. */}
-          <ul hidden={brief} className={brief ? undefined : "grid gap-x-8 gap-y-2.5 sm:grid-cols-2"}>
-            {dated.map((b) => (
-              <li key={b.id} className="flex min-w-0 items-center gap-3 text-sm">
-                <span
-                  className={
-                    "flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums " +
-                    (tone(b) === "paid" ? "bg-emerald-600 text-snow" : tone(b) === "late" ? "bg-red-600 text-snow" : "bg-white text-stone-900 ring-2 ring-stone-400")
-                  }
-                >
-                  {b.dueDay}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-stone-800">
-                  {b.name} <span className="text-stone-500">· {b.dueDay} {monthShort}</span>
-                </span>
-                <span className={"shrink-0 text-xs font-semibold " + (tone(b) === "paid" ? "text-emerald-700" : tone(b) === "late" ? "text-red-700" : "text-stone-600")}>
-                  {status(b)}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </section>

@@ -1,5 +1,6 @@
 import { word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 // Shared look for the money pages (Dashboard, Pembayaran, Bill Gedung).
@@ -88,6 +89,21 @@ export function Panel({
       </div>
       <div className="slab overflow-hidden rounded-2xl bg-white">{children}</div>
     </section>
+  );
+}
+
+// A section that waits behind a tap: its name and one line of news, the rest
+// inside. A link to its id (/fasilitas#token) opens it (see ScrollToHash).
+export function Fold({ title, note, alert = false, id, children }: { title: string; note?: string; alert?: boolean; id: string; children: ReactNode }) {
+  return (
+    <details id={`${id}-section`} className="jump-target slab group/fold scroll-mt-6 overflow-hidden rounded-2xl bg-white">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+        <h2 id={id} className="min-w-0 flex-1 text-base">{title}</h2>
+        {note && <span className={"text-right text-sm " + (alert ? "font-semibold text-gold-700" : "text-stone-600")}>{note}</span>}
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-stone-400 transition-transform group-open/fold:rotate-180" />
+      </summary>
+      <div className="border-t border-stone-100">{children}</div>
+    </details>
   );
 }
 

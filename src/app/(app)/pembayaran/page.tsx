@@ -47,7 +47,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
 
 async function OpenInvoices() {
   const supabase = await createClient();
-  const { t, lang } = await getT();
+  const { t } = await getT();
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 

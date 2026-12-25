@@ -17,9 +17,14 @@ export function ScrollToHash() {
       tries += 1;
       if (el) {
         window.clearInterval(timer);
+        // A section that waits behind a tap: open it first.
+        const fold = el.closest("details");
+        if (fold) fold.open = true;
+        // Stop below the bar that stays on top on a phone.
+        el.style.scrollMarginTop = "5.5rem";
         el.scrollIntoView({ block: "start" });
         // Flash the card (or the section's box) so it's easy to spot.
-        const box = el.closest(".jump-target")?.lastElementChild ?? el;
+        const box = fold ?? el.closest(".jump-target")?.lastElementChild ?? el;
         box.classList.add("jump-now");
         window.setTimeout(() => box.classList.remove("jump-now"), 1800);
       } else if (tries > 40) {

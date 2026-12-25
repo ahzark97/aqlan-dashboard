@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { PageHeader } from "@/components/page-header";
-import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
+import { EmptyRow, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
@@ -98,6 +98,8 @@ export default async function FacilitiesPage() {
     const oldest = list.reduce<string | null>((m, i) => (i.last_checked_on && (!m || i.last_checked_on < m) ? i.last_checked_on : m), null);
     return { code, total: list.length, issues: list.filter((i) => i.condition !== "tersedia").length, checked: unchecked ? null : oldest };
   });
+  const meters = (rooms ?? []).filter((r) => r.electricity_meter_no).length + (buildingMeters ?? []).filter((m) => m.meter_no).length;
+  const meterPlaces = (rooms ?? []).length + (buildingMeters ?? []).length;
   const neverChecked = groups.filter((g) => g.total > 0 && !g.checked).length;
 
   return (
@@ -175,21 +177,41 @@ export default async function FacilitiesPage() {
         </Panel>
       )}
 
-      <Panel
+      {/* The page's main job: pick a place, then check it or report a problem. */}
+      <Panel title={t("Pilih kamar untuk cek atau lapor", "Pick a room to check or report")} id="rooms">
+        {(rooms ?? []).length === 0 ? (
+          <EmptyRow>{t("Belum ada kamar.", "No rooms yet.")}</EmptyRow>
+        ) : (
+          <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
+            {groups.map((g) => (
+              <li key={g.code}>
+                <Link
+                  href={`/fasilitas/${g.code}`}
+                  className={"flex h-full flex-col rounded-xl px-3 py-2.5 ring-1 hover:bg-stone-50 " + (g.issues > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-stone-200")}
+                >
+                  <span className="font-display text-base font-semibold text-stone-900">{g.code === SHARED_CODE ? t("Bersama", "Shared") : g.code}</span>
+                  <span className={"text-xs leading-snug " + (g.issues > 0 ? "font-semibold text-red-700" : "text-stone-600")}>
+                    {g.issues > 0
+                      ? t(`${g.issues} masalah`, `${g.issues} issue${g.issues === 1 ? "" : "s"}`)
+                      : g.total === 0
+                        ? t("Belum ada barang", "No items yet")
+                        : g.checked
+                          ? `${t("Dicek", "Checked")} ${formatDate(g.checked, lang).replace(/ \d{4}$/, "")}`
+                          : t("Belum dicek", "Not checked")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <div className="space-y-3">
+      <Fold
         title={t("Servis AC", "AC service")}
         id="ac"
-        action={
-          techLink ? (
-            <a
-              href={techLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="key key-green key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
-            >
-              {t("Hubungi teknisi", "Contact technician")}
-            </a>
-          ) : undefined
-        }
+        note={dueAcs.length ? t(`${dueAcs.length} perlu servis`, `${dueAcs.length} due`) : t("Aman", "None due")}
+        alert={dueAcs.length > 0}
       >
         <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">
           {t(`Servis tiap ${months} bulan.`, `Service every ${months} months.`)}{" "}
@@ -199,6 +221,13 @@ export default async function FacilitiesPage() {
           {!settings?.ac_technician_phone &&
             t(" Isi kontak teknisi di Pengaturan untuk tombol WhatsApp.", " Add the technician's contact in Settings for a WhatsApp button.")}
         </p>
+        {techLink && (
+          <div className="px-3 pt-3 sm:px-4 sm:pt-4">
+            <a href={techLink} target="_blank" rel="noopener noreferrer" className="key key-green key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
+              {t("Hubungi teknisi", "Contact technician")}
+            </a>
+          </div>
+        )}
         {/* Compact tiles: 13 rooms fit on one phone screen. */}
         <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
           {acs.map((a) => (
@@ -224,11 +253,11 @@ export default async function FacilitiesPage() {
             </li>
           ))}
         </ul>
-      </Panel>
+      </Fold>
 
       <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
-      <Panel title={t("Token listrik", "Electricity tokens")} id="token">
+      <Fold title={t("Token listrik", "Electricity tokens")} id="token" note={t(`${meters} dari ${meterPlaces} terisi`, `${meters} of ${meterPlaces} filled in`)}>
         <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">
           {t(
             "Salin nomor meter untuk beli token (mis. di Shopee) saat meteran mulai berbunyi. Ubah nomornya di halaman kamar.",
@@ -267,49 +296,8 @@ export default async function FacilitiesPage() {
             </li>
           ))}
         </ul>
-      </Panel>
-
-      <Panel title={t("Per kamar", "By room")} id="rooms">
-        {groups.length === 0 ? (
-          <EmptyRow>{t("Belum ada kamar.", "No rooms yet.")}</EmptyRow>
-        ) : (
-          <ul className="grid divide-y divide-stone-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
-            {groups.map((g) => (
-              <li key={g.code} className="sm:border-b sm:border-stone-100">
-                <Link href={`/fasilitas/${g.code}`} className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
-                  {g.code === SHARED_CODE ? <SharedBadge /> : <RoomBadge code={g.code} />}
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-stone-900">{g.code === SHARED_CODE ? t("Area bersama", "Shared area") : `${t("Kamar", "Room")} ${g.code}`}</span>
-                    <span className="block text-sm text-stone-600">
-                      {g.checked ? `${t("Dicek", "Checked")} ${formatDate(g.checked, lang)}` : t("Belum dicek semua", "Not all checked yet")}
-                    </span>
-                  </span>
-                  {g.issues > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-700">
-                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />
-                      {t(`${g.issues} masalah`, `${g.issues} issue${g.issues === 1 ? "" : "s"}`)}
-                    </span>
-                  ) : (
-                    <span className="text-sm text-stone-500">{t(`${g.total} barang`, `${g.total} item${g.total === 1 ? "" : "s"}`)}</span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      </Fold>
+      </div>
     </div>
-  );
-}
-
-function SharedBadge() {
-  return (
-    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700">
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 10.5 12 4l9 6.5" />
-        <path d="M5 9.5V20h14V9.5" />
-        <path d="M10 20v-5h4v5" />
-      </svg>
-    </span>
   );
 }
