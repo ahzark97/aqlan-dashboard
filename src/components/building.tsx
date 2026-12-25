@@ -202,7 +202,11 @@ function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue
         {due && <DueMark late={due.late} className="mt-1.5 sm:hidden" />}
         <span className="mt-2 block max-sm:sr-only">
           {due ? (
-            <span className={"mb-1 inline-block max-w-full truncate rounded-md px-1.5 py-0.5 text-xs font-semibold " + (due.late ? DUE_STYLE.late : DUE_STYLE.soon)}>{dueText(due, lang)}</span>
+            <span className={"mb-1 inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold " + (due.late ? DUE_STYLE.late : DUE_STYLE.soon)}>
+              {/* The same sign as in the legend, so the two can be matched. */}
+              {due.late ? <span aria-hidden="true" className="font-display font-bold">!</span> : <Clock className="h-3 w-3 shrink-0" strokeWidth={2.6} aria-hidden="true" />}
+              <span className="truncate">{dueText(due, lang)}</span>
+            </span>
           ) : (
             <span className="block truncate text-xs font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
           )}
@@ -245,6 +249,7 @@ function SmallTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomD
 }
 
 // "2 late, 3 due this week": what the marks on the map mean, with counts.
+// Tapping one opens those bills in Pembayaran.
 function dueItems(rooms: RoomRow[], dues: RoomDues | undefined, lang: Lang) {
   const marks = rooms.map((r) => dueOf(r, dues)).filter((d): d is RoomDue => Boolean(d));
   const late = marks.filter((d) => d.late).length;
@@ -261,7 +266,12 @@ export function DueLegend({ rooms, dues, lang = "id" }: { rooms: RoomRow[]; dues
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-stone-600">
       {items.map((d) => (
-        <li key={d.text} className="flex items-center gap-2 tabular"><DueMark late={d.late} /> {d.text}</li>
+        <li key={d.text}>
+          <Link href={d.late ? "/pembayaran#late" : "/pembayaran#upcoming"} className="-mx-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 tabular hover:bg-stone-100 hover:text-stone-900">
+            <DueMark late={d.late} />
+            <span className="underline decoration-stone-300 underline-offset-4">{d.text}</span>
+          </Link>
+        </li>
       ))}
     </ul>
   );
