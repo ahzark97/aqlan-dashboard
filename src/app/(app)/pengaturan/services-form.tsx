@@ -125,6 +125,8 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
   // Tapping a preset fills the name (and unit); "Lainnya" leaves them empty.
   const [preset, setPreset] = useState(service ? "" : "0");
   const chosen = preset === "" || preset === "custom" ? null : presets[Number(preset)];
+  const [typed, setTyped] = useState<string | null>(null);
+  const shownName = typed ?? service?.name ?? (chosen ? pick(chosen.name) : "");
   const formKey = service?.id ?? `new-${preset}`;
   const chip = (on: boolean) =>
     "key key-small inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold " +
@@ -139,12 +141,12 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
           <legend className="mb-2 text-sm font-medium text-stone-700">{t("Pilih", "Choose")}</legend>
           <div className="flex flex-wrap gap-2">
             {presets.map((p, i) => (
-              <button key={i} type="button" aria-pressed={preset === String(i)} onClick={() => setPreset(String(i))} className={chip(preset === String(i))}>
+              <button key={i} type="button" aria-pressed={preset === String(i)} onClick={() => { setPreset(String(i)); setTyped(null); }} className={chip(preset === String(i))}>
                 <ServiceIcon name={pick(p.name)} kind={kind} size="sm" />
                 {pick(p.name)}
               </button>
             ))}
-            <button type="button" aria-pressed={preset === "custom"} onClick={() => setPreset("custom")} className={chip(preset === "custom")}>
+            <button type="button" aria-pressed={preset === "custom"} onClick={() => { setPreset("custom"); setTyped(null); }} className={chip(preset === "custom")}>
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-other text-cat-other-ink" aria-hidden="true">
                 <Plus className="h-4 w-4" />
               </span>
@@ -156,8 +158,13 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
       <div key={formKey} className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5 sm:col-span-2">
           <span className="block text-sm font-medium text-stone-700">{t("Nama", "Name")}</span>
-          <input id="svc_name" name="name" required maxLength={60} defaultValue={service?.name ?? (chosen ? pick(chosen.name) : "")}
-            placeholder={t("mis. Servis pompa air", "e.g. Water pump service")} className={inputClass} {...invalidProps(state, "svc_name")} />
+          <span className="flex items-center gap-2">
+            {/* The icon follows the name as it is typed. */}
+            <ServiceIcon name={shownName} kind={kind} />
+            <input id="svc_name" name="name" required maxLength={60} defaultValue={service?.name ?? (chosen ? pick(chosen.name) : "")}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder={t("mis. Servis pompa air", "e.g. Water pump service")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "svc_name")} />
+          </span>
         </label>
         {kind === "tenant" ? (
           <>

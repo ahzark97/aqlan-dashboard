@@ -246,7 +246,7 @@ async function MoneyPanel() {
                     return (
                       <li key={b.id}>
                         <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
-                          <BillIcon category={b.category} />
+                          <BillIcon category={b.category} name={b.description} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-stone-900">
                               {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}

@@ -1,13 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { depositMoves, depositsHeld, ledger, monthTotals } from "@/lib/finance";
+import { emptyRooms } from "@/lib/empty-rooms";
+import { depositMoves, depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, roomStays } from "@/lib/finance";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
 import { methodName } from "@/lib/pay-methods";
 
 // The owner's financial reports as plain tables, in Indonesian. xlsx.ts and
 // pdf.ts only decide how a table looks, so both files always say the same.
 
-export const KINDS = ["rincian", "ringkasan", "deposit", "tunggakan"] as const;
+export const KINDS = ["rincian", "ringkasan", "kamar", "deposit", "tunggakan"] as const;
 export type Kind = (typeof KINDS)[number];
 
 // width: characters, for both files. pdf false: only in the spreadsheet.
@@ -66,6 +67,42 @@ export async function buildReport(supabase: SupabaseClient, kind: Kind, year: nu
         empty: "",
       }],
       note: "Uang dihitung pada tanggal transfer. Deposit yang diterima tidak dihitung sebagai pemasukan; hanya bagian yang dipotong saat penghuni keluar.",
+    };
+  }
+
+  if (kind === "kamar") {
+    const until = today < to ? today : to;
+    const keys = Array.from({ length: Number(until.slice(5, 7)) }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}-01`);
+    const [income, rooms, lived] = await Promise.all([roomIncome(supabase, from, until), roomStays(supabase), occupancyByMonth(supabase, keys)]);
+    const empty = emptyRooms(rooms, from, until);
+    const lost = add(empty, (r) => r.lost), earned = [...income.values()].reduce((s, n) => s + n, 0);
+    const off = rooms.filter((r) => r.offList).length;
+    const rows = rooms.map((r) => {
+      const e = empty.find((x) => x.code === r.code);
+      return [r.code, income.get(r.code) ?? 0, e?.since ?? null, e?.days ?? null, e?.price ?? null, e?.lost ?? null, r.offList ? "Tidak disewakan" : e?.now ? "Kosong" : "Terisi"] as Cell[];
+    });
+    return {
+      ...base,
+      title: "Laporan kamar",
+      figures: [["Pemasukan kamar", earned], ["Perkiraan sewa terlewat", lost]],
+      sections: [
+        {
+          name: "Per kamar",
+          title: "Per kamar",
+          cols: [text("Kamar", 9), money("Pemasukan"), date("Dihitung sejak"), { head: "Hari kosong", kind: "count", width: 9 }, money("Harga sebulan"), money("Perkiraan terlewat"), text("Sekarang", 15)],
+          rows,
+          total: ["Total", earned, null, add(empty, (r) => r.days), null, lost, null],
+          empty: "Belum ada kamar.",
+        },
+        {
+          name: "Terisi per bulan",
+          title: "Kamar terisi per bulan",
+          cols: [text("Bulan", 18), { head: "Kamar terisi", kind: "count", width: 14 }],
+          rows: lived.slice(Math.max(0, lived.findIndex((m) => m.occupied))).map((m) => [monthName(m.month), m.occupied]),
+          empty: "Belum ada data.",
+        },
+      ],
+      note: `Perkiraan terlewat = harga sebulan ÷ 30 × hari kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.${off ? " Kamar yang sekarang tidak disewakan juga tidak dihitung." : ""}`,
     };
   }
 

@@ -152,6 +152,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const [custom, setCustom] = useState(false);
+  const [own, setOwn] = useState("");
   const closed = Boolean(state.ok) && state !== opened;
   if (!open || closed) {
     return (
@@ -181,7 +182,14 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
         </Field>
         {custom && (
           <Field label={t("Nama barang", "Item name")} htmlFor="add-name" error={errorFor(state, "add-name")}>
-            <input id="add-name" name="type_name" required minLength={2} maxLength={60} placeholder={t("contoh: Rak sepatu (foto bisa nanti)", "e.g. Shoe rack (photo later)")} className={inputClass} {...invalidProps(state, "add-name")} />
+            <span className="flex items-center gap-2">
+              {own.trim().length > 1 && (
+                <span aria-hidden="true" className={"grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-emerald-800 ring-1 ring-stone-200 " + (facilityPhoto(own) ? "bg-photo" : "bg-tile")}>
+                  {facilityPhoto(own) ? <FacilityPhoto name={own} className="h-full w-full object-cover" /> : <FacilityArt name={own} className="h-7 w-7" />}
+                </span>
+              )}
+              <input id="add-name" name="type_name" onChange={(e) => setOwn(e.target.value)} required minLength={2} maxLength={60} placeholder={t("contoh: Rak sepatu (foto bisa nanti)", "e.g. Shoe rack (photo later)")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "add-name")} />
+            </span>
           </Field>
         )}
         {shared && (

@@ -128,7 +128,7 @@ try {
   await q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('alarm-uji', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
   await q("update subscriptions set plan = 'pro', paid_until = current_date + 30 where property_id = $1", [me.property_id]);
   // Reports as files, on Pro.
-  for (const [format, start] of [["pdf", "%PDF-"], ["xlsx", "PK"]]) for (const kind of ["rincian", "ringkasan", "deposit", "tunggakan"]) {
+  for (const [format, start] of [["pdf", "%PDF-"], ["xlsx", "PK"]]) for (const kind of ["rincian", "ringkasan", "kamar", "deposit", "tunggakan"]) {
     const r = await get(`/laporan/unduh?format=${format}&jenis=${kind}`, fresh);
     assert.equal(r.status, 200, `${kind} ${format}`);
     assert.match(r.headers.get("content-disposition"), new RegExp(`filename="kozin-kos-mawar-${kind}-[\\d-]+\\.${format}"`));

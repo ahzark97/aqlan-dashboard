@@ -109,7 +109,8 @@ export function TypePicker({ id, types, current, error }: { id: string; types: T
             </div>
           </div>
         )}
-        <div className="mt-2 flex gap-2 border-t border-stone-100 pt-2.5">
+        <div className="mt-2 flex items-center gap-2 border-t border-stone-100 pt-2.5">
+          {own && <TypeIcon label={own} builtin={null} />}
           <input
             id={`${id}-new`} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label={t("Tulis jenis sendiri", "Write your own type")} placeholder={t("Tulis jenis sendiri", "Write your own type")}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } }}

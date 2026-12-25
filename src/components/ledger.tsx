@@ -1,5 +1,6 @@
 import { word, type Lang } from "@/lib/i18n-shared";
 import { Pic } from "./pic";
+import { wordLook } from "./word-look";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -194,7 +195,16 @@ export const BILL_DOT: Record<string, string> = {
 };
 
 // Small line icons for building bills.
-export function BillIcon({ category }: { category: string }) {
+// name: what the bill is, for the types whose own icon says little ("Lainnya").
+export function BillIcon({ category, name = "" }: { category: string; name?: string }) {
+  const look = ["lainnya", "perawatan", "layanan_online"].includes(category) ? wordLook(name) : null;
+  if (look) {
+    return (
+      <span className={"inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl " + look.tone}>
+        <look.Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+      </span>
+    );
+  }
   const path: Record<string, ReactNode> = {
     listrik_gedung: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
     internet: (
@@ -243,8 +253,8 @@ export function BillIcon({ category }: { category: string }) {
 }
 
 // A bill's tile: the brand's logo when one is known, else the type icon.
-export function BillMark({ category, logo }: { category: string; logo?: { title: string; hex: string; path?: string; letters?: string; src?: string } | null }) {
-  if (!logo) return <BillIcon category={category} />;
+export function BillMark({ category, name, logo }: { category: string; name?: string; logo?: { title: string; hex: string; path?: string; letters?: string; src?: string } | null }) {
+  if (!logo) return <BillIcon category={category} name={name} />;
   if (logo.src) {
     return (
       <span title={logo.title} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-stone-200">

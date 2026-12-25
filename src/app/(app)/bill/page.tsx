@@ -63,7 +63,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("expenses")
       .select(
-        "id, recurring_bill_id, category, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name, frequency, interval_months)",
+        "id, recurring_bill_id, category, category_id, description, amount, due_date, paid_on, proof_path, recurring:recurring_bills(name_en, account_number, account_name, frequency, interval_months)",
       )
       .eq("period_month", month)
       .order("due_date", { nullsFirst: false })
@@ -137,6 +137,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const bills: (BillItem & {
     late: boolean;
     category: string;
+    typeName: string;
     recurringId: string | null;
     every: number;
     account: { number: string; name: string | null } | null;
@@ -145,6 +146,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     id: r.id,
     logo: brandLogo(r.category, (r.recurring as unknown as Rec)?.account_name, r.description),
     category: r.category,
+    typeName: categories.find((c) => c.id === r.category_id && !c.builtin)?.name ?? "",
     description: named(
       r.description,
       (r.recurring as unknown as { name_en: string | null } | null)?.name_en,
@@ -273,7 +275,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           bill={b}
           today={today}
           isOwner={isOwner}
-          mark={<BillMark category={b.category} logo={b.logo} />}
+          mark={<BillMark category={b.category} name={`${b.description} ${b.typeName}`} logo={b.logo} />}
           tag={b.every > 1 ? (b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)) : undefined}
           when={
             b.paidOn ? (
@@ -376,7 +378,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
               return (
                 <li key={o.id}>
                   <Link href={`/bill?bulan=${o.period_month.slice(0, 7)}#bills`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
-                    <BillMark category={o.category} logo={brandLogo(o.category, rec?.account_name, o.description)} />
+                    <BillMark category={o.category} name={o.description} logo={brandLogo(o.category, rec?.account_name, o.description)} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-tight text-stone-900">{named(o.description, rec?.name_en, lang)}</span>
                       <span className="mt-0.5 block text-sm text-stone-600">{MONTH.format(new Date(o.period_month + "T00:00:00Z"))}</span>
@@ -411,7 +413,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
             {others.map((r) => (
               <li key={r.id} className="px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:px-5">
                 <div className="flex items-center gap-3">
-                  <BillMark category={r.category} logo={r.logo} />
+                  <BillMark category={r.category} name={`${r.name} ${r.type && !r.type.builtin ? r.type.label : ""}`} logo={r.logo} />
                   <div className="min-w-0">
                     <p className={"font-semibold " + (r.active ? "text-stone-900" : "text-stone-500")}>{r.name}</p>
                     {r.accountName && <p className="truncate text-sm text-stone-600">{r.accountName}</p>}

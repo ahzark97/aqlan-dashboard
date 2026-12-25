@@ -2,6 +2,8 @@ import { locale, makeT, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { EmptyState, Panel } from "@/components/ledger";
 import { SendFile } from "@/components/send-file";
+import type { Picture } from "@/components/chart-picture";
+import type { EmptyRoom } from "@/lib/empty-rooms";
 import { formatDate, rupiah } from "@/lib/format";
 import { CHART, OCCUPANCY, shade, type LedgerLine, type MonthTotals } from "@/lib/finance";
 
@@ -222,7 +224,7 @@ export function MonthHero({
         <Breakdown title={t("Dari mana uang masuk", "Where money came from")} lines={lines.filter((l) => l.side === "in")} lang={lang} />
         <Breakdown title={t("Ke mana uang keluar", "Where money went")} lines={lines.filter((l) => l.side === "out")} lang={lang} />
       </div>
-      {action && <div className="flex justify-end border-t border-stone-100 px-5 py-2 sm:px-6">{action}</div>}
+      {action && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 px-5 py-2 sm:px-6">{action}</div>}
     </section>
   );
 }
@@ -244,6 +246,7 @@ export function Downloads({
     { href: `/laporan/unduh?tahun=${year}`, label: t(`Rincian ${year}`, `All lines, ${year}`), note: t("Setiap uang masuk dan keluar, dengan saldo berjalan", "Every money line, with a running balance") },
     { href: `/laporan/unduh?tahun=${year}&bulan=${month}`, label: t(`Rincian ${monthLabel}`, `All lines, ${monthLabel}`), note: t("Sama, untuk bulan yang dipilih saja", "The same, for the chosen month only") },
     { href: `/laporan/unduh?tahun=${year}&jenis=ringkasan`, label: t(`Ringkasan per bulan ${year}`, `Monthly summary, ${year}`), note: t("Satu baris per bulan: masuk, keluar, bersih", "One row per month: in, out, net") },
+    { href: `/laporan/unduh?tahun=${year}&jenis=kamar`, label: t(`Kamar ${year}`, `Rooms, ${year}`), note: t("Pemasukan, hari kosong, dan sewa terlewat per kamar", "Income, empty days and lost rent per room") },
     { href: `/laporan/unduh?tahun=${year}&jenis=deposit`, label: t(`Deposit ${year}`, `Deposits, ${year}`), note: t("Diterima, dikembalikan, dipotong, dan yang masih dipegang", "Received, returned, kept, and still held") },
     { href: `/laporan/unduh?jenis=tunggakan`, label: t("Tunggakan saat ini", "Current arrears"), note: t("Tagihan yang sudah lewat jatuh tempo", "Bills past their due date") },
   ];
@@ -255,16 +258,18 @@ export function Downloads({
         </svg>
         {t("Unduh atau kirim", "Download or send")}
       </summary>
-      <div className="absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-stone-200">
+      <div className="absolute right-0 z-20 mt-2 w-[26rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-stone-200">
         <ul className="divide-y divide-stone-100">
           {files.map((f) => (
             <li key={f.href}>
-              <div className="px-4 py-3">
-                <p className="text-sm font-semibold text-stone-900">{f.label}</p>
-                <p className="text-xs text-stone-600">{f.note}</p>
-                <div className="mt-2 flex gap-2">
+              <div className="flex items-center gap-3 py-2 pl-4 pr-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-stone-900">{f.label}</p>
+                  <p className="text-xs text-stone-600">{f.note}</p>
+                </div>
+                <div className="flex shrink-0 gap-1.5">
                   {[["xlsx", "Excel"], ["pdf", "PDF"]].map(([format, label]) => (
-                    <SendFile key={format} href={`${f.href}&format=${format}`} label={label} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold" />
+                    <SendFile key={format} href={`${f.href}&format=${format}`} label={label} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-semibold" />
                   ))}
                 </div>
               </div>
@@ -272,7 +277,7 @@ export function Downloads({
           ))}
         </ul>
         <p className="border-t border-stone-100 bg-stone-50 px-4 py-2.5 text-xs text-stone-600">
-          {t("Excel untuk diolah lagi, terbuka juga di Google Sheets. PDF untuk dikirim atau dicetak.", "Excel to work with, also opens in Google Sheets. PDF to send or print.")}
+          {t("Excel untuk diolah lagi, terbuka juga di Google Sheets. PDF untuk dikirim atau dicetak. Tiap grafik juga bisa disimpan sebagai gambar.", "Excel to work with, also opens in Google Sheets. PDF to send or print. Each chart can be saved as a picture too.")}
         </p>
       </div>
     </details>
@@ -356,4 +361,177 @@ export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month:
       </ul>
     </div>
   );
+}
+
+// Which rooms stood empty, and when: one strip per room over the year, so a
+// long gap or a slow changeover is easy to spot. Biggest loss first.
+export function EmptyRoomsChart({ rows, from, to, off, lang = "id" }: { rows: EmptyRoom[]; from: string; to: string; off: string[]; lang?: Lang }) {
+  const t = makeT(lang);
+  const lost = rows.reduce((s, r) => s + r.lost, 0), days = rows.reduce((s, r) => s + r.days, 0);
+  const empty = rows.filter((r) => r.days > 0), full = rows.filter((r) => !r.days).map((r) => r.code).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const count = days.toLocaleString(locale(lang));
+  const line = "px-4 text-xs text-stone-500 sm:px-5";
+  if (rows.length === 0) return <EmptyState small pic="rooms">{t("Belum ada data.", "No data yet.")}</EmptyState>;
+  return (
+    <div className="pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-3 pt-4 sm:px-5">
+        <div>
+          <p className="font-display text-3xl font-semibold tabular-nums text-stone-900">{lost ? "± " : ""}{rupiah(lost)}</p>
+          <p className="mt-0.5 text-sm text-stone-600">
+            {days ? t(`sewa yang terlewat dari ${count} hari kamar kosong`, `rent missed over ${count} empty room days`) : t("Tidak ada kamar yang sempat kosong.", "No room stood empty.")}
+          </p>
+        </div>
+        {empty.length > 0 && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-700">
+            {[[LIVED, t("Terisi", "Lived in")], [EMPTY, t("Kosong", "Empty")]].map(([color, label]) => (
+              <span key={label} className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
+                {label}
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
+      {empty.length > 0 && (
+        <>
+          <div aria-hidden="true" className="grid grid-cols-[3rem_1fr_7rem] gap-x-3 px-4 text-xs text-stone-500 sm:px-5">
+            <span className="relative col-start-2 block h-5">
+              {monthTicks(from, to, lang).map((m, i, all) => (
+                <span key={m.at} className={"absolute top-0 " + (all.length > 6 && i % 2 ? "hidden sm:inline" : "")} style={{ left: `${m.at * 100}%` }}>{m.label}</span>
+              ))}
+            </span>
+          </div>
+          <ul>
+            {empty.map((r) => (
+              <li key={r.code}>
+                <Link href={`/kamar/${r.code}`} className="grid grid-cols-[3rem_1fr_7rem] items-center gap-x-3 px-4 py-2 hover:bg-stone-50 sm:px-5">
+                  <span className="text-sm font-semibold text-stone-700">{r.code}</span>
+                  <span className="relative block h-4 overflow-hidden rounded bg-stone-100" aria-hidden="true">
+                    <span className="absolute inset-y-0 right-0" style={{ left: `${share(r.since, from, to) * 100}%`, background: LIVED }} />
+                    {r.gaps.map((g) => (
+                      <span
+                        key={g.from}
+                        title={`${formatDate(g.from, lang)} – ${formatDate(g.to, lang)}`}
+                        className="absolute inset-y-0 min-w-[3px] border-x border-white"
+                        style={{ left: `${share(g.from, from, to) * 100}%`, width: `${(share(g.to, from, to, 1) - share(g.from, from, to)) * 100}%`, background: EMPTY }}
+                      />
+                    ))}
+                  </span>
+                  <span className="text-right text-sm leading-tight tabular-nums">
+                    <span className="block font-semibold text-stone-900">{rupiah(r.lost)}</span>
+                    <span className="block text-xs text-stone-600">
+                      {t(`${r.days} hari`, `${r.days} day${r.days === 1 ? "" : "s"}`)}
+                      {r.now && <span className="font-semibold text-red-700">{t(", kosong", ", empty")}</span>}
+                    </span>
+                    <span className="sr-only">{r.gaps.map((g) => `${formatDate(g.from, lang)} – ${formatDate(g.to, lang)}`).join(", ")}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="space-y-1 pt-2">
+        {full.length > 0 && <p className={line}>{t("Selalu terisi: ", "Never empty: ")}{full.join(", ")}</p>}
+        {off.length > 0 && <p className={line}>{t("Tidak dihitung (tidak disewakan sekarang): ", "Not counted (not for rent now): ")}{off.join(", ")}</p>}
+        <p className={line}>{t(EMPTY_NOTE[0], EMPTY_NOTE[1])}</p>
+      </div>
+    </div>
+  );
+}
+
+const EMPTY = "var(--color-chart-4)", LIVED = shade(OCCUPANCY, 0.25);
+const EMPTY_NOTE = [
+  "Perkiraan: harga sewa sebulan ÷ 30 × hari kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.",
+  "An estimate: monthly rent ÷ 30 × empty days. Days before the room was recorded in Kozin don't count.",
+] as const;
+
+// Where a day sits in the period, 0 to 1. plus 1: the end of that day.
+function share(day: string, from: string, to: string, plus = 0) {
+  const n = (d: string) => Date.parse(d + "T00:00:00Z") / 86_400_000;
+  return Math.max(0, Math.min(1, (n(day) + plus - n(from)) / (n(to) + 1 - n(from))));
+}
+function monthTicks(from: string, to: string, lang: Lang) {
+  const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
+  const out: { at: number; label: string }[] = [];
+  for (let m = from.slice(0, 7); m <= to.slice(0, 7); ) {
+    out.push({ at: share(`${m}-01`, from, to), label: SHORT.format(new Date(`${m}-01T00:00:00Z`)) });
+    const d = new Date(`${m}-01T00:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() + 1);
+    m = d.toISOString().slice(0, 7);
+  }
+  return out;
+}
+
+// The same charts as pictures (see chart-picture.tsx): fixed light colours,
+// because the picture is always on white.
+const P = { in: "#008f88", out: "#d97a1f", rooms: "#1a609e", empty: "#883136", lived: "#a9c3da" };
+const bar = (v: number, max: number, color: string) => [{ from: 0, to: max > 0 ? v / max : 0, color }];
+
+export function pictures({
+  kos, year, months, title, lines, cur, rooms, occupancy, rentable, empty, from, to, lang,
+}: {
+  kos: string; year: number; months: MonthTotals[]; title: string; lines: LedgerLine[]; cur: MonthTotals;
+  rooms: { code: string; amount: number; offList: boolean }[]; occupancy: { month: string; occupied: number }[]; rentable: number;
+  empty: EmptyRoom[]; from: string; to: string; lang: Lang;
+}): Record<"months" | "month" | "rooms" | "occupancy" | "empty", Picture> {
+  const t = makeT(lang);
+  const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
+  const month = (m: string) => SHORT.format(new Date(m + "T00:00:00Z"));
+  const legend = [{ label: t("Pemasukan", "Income"), color: P.in }, { label: t("Pengeluaran", "Expenses"), color: P.out }];
+  const both = months.map((m) => [m.income + m.depositKept, m.bills + m.repairs]);
+  const top = Math.max(...both.flat(), 1);
+  const groups = new Map<string, { label: string; side: "in" | "out"; amount: number }>();
+  for (const l of lines) {
+    const g = groups.get(l.side + l.category) ?? { label: l.category, side: l.side, amount: 0 };
+    g.amount += l.amount;
+    groups.set(l.side + l.category, g);
+  }
+  const kinds = [...groups.values()].sort((a, b) => a.side.localeCompare(b.side) || b.amount - a.amount);
+  const most = Math.max(...kinds.map((k) => k.amount), 1);
+  const rented = rooms.filter((r) => !r.offList).sort((a, b) => b.amount - a.amount || a.code.localeCompare(b.code));
+  const best = Math.max(...rented.map((r) => r.amount), 1);
+  const gaps = empty.filter((r) => r.days > 0);
+  const days = empty.reduce((s, r) => s + r.days, 0).toLocaleString(locale(lang));
+  return {
+    months: {
+      file: `kozin-per-bulan-${year}`,
+      title: t(`Pemasukan dan pengeluaran ${year}`, `Income and expenses ${year}`),
+      sub: `${kos}. ${t("Bersih", "Net")} ${rupiah(months.reduce((s, m) => s + m.net, 0))}`,
+      legend,
+      rows: months.map((m, i) => ({ label: month(m.month), bars: [bar(both[i][0], top, P.in), bar(both[i][1], top, P.out)], right: [`${t("Bersih", "Net")} ${rupiah(m.net)}`, `${rupiah(both[i][0])} / ${rupiah(both[i][1])}`] })),
+    },
+    month: {
+      file: `kozin-rincian-${cur.month.slice(0, 7)}`,
+      title,
+      sub: `${kos}. ${t("Masuk", "In")} ${rupiah(cur.income + cur.depositKept)}, ${t("keluar", "out")} ${rupiah(cur.bills + cur.repairs)}, ${t("bersih", "net")} ${rupiah(cur.net)}`,
+      legend,
+      rows: kinds.map((k) => ({ label: k.label, bars: [bar(k.amount, most, P[k.side])], right: [rupiah(k.amount)] })),
+    },
+    rooms: {
+      file: `kozin-per-kamar-${year}`,
+      title: t(`Pemasukan per kamar ${year}`, `Income per room ${year}`),
+      sub: `${kos}. ${t("Rata-rata", "Average")} ${rupiah(rented.length ? Math.round(rented.reduce((s, r) => s + r.amount, 0) / rented.length) : 0)} ${t("per kamar", "per room")}`,
+      rows: rented.map((r) => ({ label: r.code, bars: [bar(r.amount, best, P.in)], right: [rupiah(r.amount)] })),
+    },
+    occupancy: {
+      file: `kozin-kamar-terisi-${year}`,
+      title: t(`Kamar terisi per bulan ${year}`, `Rooms occupied per month ${year}`),
+      sub: `${kos}. ${t(`Dari ${rentable} kamar yang disewakan`, `Out of ${rentable} rooms for rent`)}`,
+      rows: occupancy.map((o) => ({ label: month(o.month), bars: [bar(o.occupied, Math.max(1, rentable), P.rooms)], right: [`${o.occupied}/${rentable}`] })),
+    },
+    empty: {
+      file: `kozin-kamar-kosong-${year}`,
+      title: t(`Kamar kosong ${year}: ± ${rupiah(empty.reduce((s, r) => s + r.lost, 0))} terlewat`, `Empty rooms ${year}: ± ${rupiah(empty.reduce((s, r) => s + r.lost, 0))} missed`),
+      sub: `${kos}. ${t(`${days} hari kamar kosong`, `${days} empty room days`)}`,
+      legend: [{ label: t("Terisi", "Lived in"), color: P.lived }, { label: t("Kosong", "Empty"), color: P.empty }],
+      ticks: monthTicks(from, to, lang),
+      rows: gaps.map((r) => ({
+        label: r.code,
+        bars: [[{ from: share(r.since, from, to), to: 1, color: P.lived }, ...r.gaps.map((g) => ({ from: share(g.from, from, to), to: share(g.to, from, to, 1), color: P.empty }))]],
+        right: [rupiah(r.lost), t(`${r.days} hari`, `${r.days} days`)],
+      })),
+      note: t(EMPTY_NOTE[0], EMPTY_NOTE[1]),
+    },
+  };
 }

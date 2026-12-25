@@ -1,6 +1,7 @@
 // Line drawings of the standard kos items, one per facility type.
 // Teal strokes with a soft gold fill, drawn on a 48 x 48 grid.
 import type { ReactNode } from "react";
+import { wordLook } from "@/components/word-look";
 
 const F = "var(--color-gold-200)"; // accent fill
 const S = "var(--color-emerald-50)"; // light fill
@@ -226,8 +227,19 @@ const PHOTO: Record<string, string> = {
   "Mesin cuci": "mesin-cuci",
 };
 
+// The owner's own items ("Meja belajar", "kulkas mini") borrow the photo of
+// the item they start with: in Indonesian the thing itself comes first.
+const LIKE: [RegExp, string][] = [
+  [/^(kasur|springbed|spring bed)\b/i, "kasur-rebonit"], [/^(tempat tidur|ranjang|dipan)\b/i, "tempat-tidur-besi"], [/^bantal\b/i, "bantal"], [/^guling\b/i, "guling"],
+  [/^(sprei|seprai)\b/i, "sprei"], [/^lemari\b/i, "lemari"], [/^meja\b/i, "meja"], [/^(kursi|bangku)\b/i, "kursi"], [/^ac\b/i, "ac"], [/^shower\b/i, "shower"],
+  [/^(toilet|kloset|closet)\b/i, "toilet-duduk"], [/^ember\b/i, "ember"], [/^gayung\b/i, "gayung"], [/^keset\b/i, "keset"], [/^(tempat|tong) sampah\b/i, "tempat-sampah"],
+  [/^jendela\b/i, "jendela"], [/^kulkas\b/i, "kulkas-bersama"], [/^(router|modem|wifi)\b/i, "router-wifi"], [/^cctv\b/i, "cctv"], [/^sofa\b/i, "sofa"],
+  [/^dispenser\b/i, "dispenser"], [/^mesin cuci\b/i, "mesin-cuci"], [/^rak sepatu\b/i, "rak-sepatu"], [/^rak helm\b/i, "rak-helm"], [/^rak sabun\b/i, "rak-tempat-sabun"],
+];
+
 export function facilityPhoto(name: string): string | null {
-  return PHOTO[name] ? `/facilities/${PHOTO[name]}.webp` : null;
+  const file = PHOTO[name] ?? (ART[name] ? undefined : LIKE.find(([re]) => re.test(name.trim()))?.[1]);
+  return file ? `/facilities/${file}.webp` : null;
 }
 
 // The product photo for a facility type, or null when it has none. Sits on
@@ -240,6 +252,9 @@ export function FacilityPhoto({ name, className }: { name: string; className: st
 }
 
 export function FacilityArt({ name, className = "h-10 w-10" }: { name: string; className?: string }) {
+  // An item without a drawing gets an icon from a word in its name.
+  const Icon = ART[name] ? null : wordLook(name)?.Icon;
+  if (Icon) return <Icon className={className} strokeWidth={1.4} aria-hidden="true" />;
   return (
     <svg
       viewBox="0 0 48 48"

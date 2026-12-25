@@ -294,6 +294,7 @@ export function CostTypes({ types }: { types: CostType[] }) {
   const t = useT();
   const [state, add, adding] = useActionState(saveCategory.bind(null, null), initial);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [name, setName] = useState("");
   const chosen = types.find((c) => c.id === openId);
   return (
     <div className="space-y-3 px-4 py-4 sm:px-5">
@@ -311,8 +312,9 @@ export function CostTypes({ types }: { types: CostType[] }) {
         <CostTypeEditor key={chosen.id + chosen.label + chosen.hidden} type={chosen} onClose={() => setOpenId(null)} />
       ) : (
         <form action={add} className="space-y-2">
-          <div className="flex max-w-md gap-2">
-            <input id="type-new" name="name" required minLength={2} maxLength={40} aria-label={t("Jenis baru", "New type")} placeholder={t("Jenis baru", "New type")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "type-new")} />
+          <div className="flex max-w-md items-center gap-2">
+            {name.trim() && <TypeIcon label={name} builtin={null} />}
+            <input id="type-new" name="name" onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={40} aria-label={t("Jenis baru", "New type")} placeholder={t("Jenis baru", "New type")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "type-new")} />
             <button type="submit" disabled={adding} className={soft + " shrink-0"}>{adding ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
           </div>
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}

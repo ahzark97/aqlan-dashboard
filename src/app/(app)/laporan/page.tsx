@@ -12,8 +12,10 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyState, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
-import { depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, type MonthTotals } from "@/lib/finance";
-import { Downloads, LineList, MonthChart, MonthHero, OccupancyChart, RoomIncomeChart } from "./parts";
+import { SavePicture } from "@/components/chart-picture";
+import { emptyRooms } from "@/lib/empty-rooms";
+import { depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, roomStays, type MonthTotals } from "@/lib/finance";
+import { Downloads, EmptyRoomsChart, LineList, MonthChart, MonthHero, OccupancyChart, RoomIncomeChart, pictures } from "./parts";
 
 export const generateMetadata = () => titled("Laporan Keuangan", "Financial Report");
 
@@ -41,7 +43,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
 
   const monthKeys = Array.from({ length: Number(lastMonth.slice(5, 7)) }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}-01`);
 
-  const [totals, lines, held, { data: openRows }, perRoom, { data: roomRows }, lived] = await Promise.all([
+  const [totals, lines, held, { data: openRows }, perRoom, { data: roomRows }, lived, stays, { data: kos }] = await Promise.all([
     monthTotals(supabase, `${year}-01-01`, `${year}-12-01`),
     ledger(supabase, `${month}-01`, lastDay(month), lang),
     depositsHeld(supabase),
@@ -49,6 +51,8 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
     roomIncome(supabase, `${year}-01-01`, lastDay(lastMonth)),
     supabase.from("rooms").select("code, floor, blocked_reason").order("code"),
     occupancyByMonth(supabase, monthKeys),
+    roomStays(supabase),
+    supabase.from("property_settings").select("property_name").maybeSingle(),
   ]);
   const roomTotals = (roomRows ?? []).map((r) => ({
     code: r.code as string,
@@ -77,6 +81,13 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   const prev = months[months.indexOf(cur) - 1] ?? null;
   const inLines = lines.filter((l) => l.side === "in");
   const outLines = lines.filter((l) => l.side === "out");
+  // Empty rooms, this year up to today. The strips start in the first month
+  // any room is known, not in January, when Kozin began later in the year.
+  const until = lastDay(lastMonth) < today ? lastDay(lastMonth) : today;
+  const empty = emptyRooms(stays, `${year}-01-01`, until);
+  const emptyFrom = empty.length ? `${empty.reduce((m, r) => (r.since < m ? r.since : m), until).slice(0, 7)}-01` : `${year}-01-01`;
+  const detailTitle = `${tr("Rincian", "Details for")} ${shownMonth(month)}`;
+  const pic = pictures({ kos: kos?.property_name?.trim() || "Kos", year, months, title: detailTitle, lines, cur, rooms: roomTotals, occupancy, rentable, empty, from: emptyFrom, to: until, lang });
   const recap = [
     `📊 Laporan keuangan ${monthName(month)}`,
     `Pemasukan: ${rupiah(cur.income + cur.depositKept)}`,
@@ -137,7 +148,12 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
       <Panel
         title={tr("Per bulan", "By month")}
         id="months"
-        action={<Downloads year={year} month={month} monthLabel={shownMonth(month)} t={tr} />}
+        action={
+          <span className="flex flex-wrap justify-end gap-2">
+            <SavePicture picture={pic.months} />
+            <Downloads year={year} month={month} monthLabel={shownMonth(month)} t={tr} />
+          </span>
+        }
       >
         <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
@@ -147,10 +163,15 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           cur={cur}
           prev={prev}
           best={months.length > 1 && cur.net === Math.max(...months.map((m) => m.net))}
-          title={`${tr("Rincian", "Details for")} ${shownMonth(month)}`}
+          title={detailTitle}
           lines={lines}
           lang={lang}
-          action={<CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />}
+          action={
+            <>
+              {lines.length > 0 && <SavePicture picture={pic.month} />}
+              <CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />
+            </>
+          }
         />
         <div className="grid gap-6 lg:grid-cols-2">
           <LineList title={tr("Uang masuk", "Money in")} lines={inLines} pic="wallet" empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
@@ -164,12 +185,16 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         </div>
       </section>
 
-      <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar">
+      <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar" action={roomTotals.some((r) => r.amount > 0) && <SavePicture picture={pic.rooms} />}>
         <RoomIncomeChart rows={roomTotals} lang={lang} />
       </Panel>
 
-      <Panel title={tr("Kamar terisi per bulan", "Rooms occupied per month")} id="hunian">
+      <Panel title={tr("Kamar terisi per bulan", "Rooms occupied per month")} id="hunian" action={occupancy.length > 0 && <SavePicture picture={pic.occupancy} />}>
         <OccupancyChart rows={occupancy} rentable={rentable} lang={lang} />
+      </Panel>
+
+      <Panel title={tr(`Kamar kosong ${year}`, `Empty rooms ${year}`)} id="kosong" action={empty.some((r) => r.days > 0) && <SavePicture picture={pic.empty} />}>
+        <EmptyRoomsChart rows={empty} from={emptyFrom} to={until} off={stays.filter((r) => r.offList).map((r) => r.code)} lang={lang} />
       </Panel>
 
       <div className="grid gap-8 lg:grid-cols-2">

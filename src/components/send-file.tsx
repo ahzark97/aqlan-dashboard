@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CircleCheck, FileText, Loader2, Share2, X } from "lucide-react";
+import { CircleCheck, FileText, Loader2, Share2, X, type LucideIcon } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ledger";
 import { useT } from "@/components/lang-provider";
 
@@ -11,6 +11,14 @@ import { useT } from "@/components/lang-provider";
 // and on a computer it downloads the file and offers to open the chat.
 
 const nameOf = (r: Response) => /filename="([^"]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "kozin.pdf";
+
+async function download(href: string): Promise<File> {
+  const r = await fetch(href);
+  // A page instead of a file: signed out, or the plan ended.
+  if (!r.ok || r.redirected || (r.headers.get("content-type") ?? "").startsWith("text/")) throw new Error(String(r.status));
+  const blob = await r.blob();
+  return new File([blob], nameOf(r), { type: blob.type });
+}
 
 // Phones only: a computer's share window rarely has WhatsApp in it.
 const canShare = (file: File) =>
@@ -27,7 +35,8 @@ function save(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export function SendFile({ href, label, text, chat, className }: { href: string; label: string; text?: string; chat?: string; className: string }) {
+// href: where the file comes from. make: or a file made on the spot.
+export function SendFile({ href, make, icon, label, text, chat, className }: { href?: string; make?: () => Promise<File>; icon?: LucideIcon; label: string; text?: string; chat?: string; className: string }) {
   const t = useT();
   const [state, setState] = useState<"idle" | "busy" | "saved" | "failed">("idle");
   const [ready, setReady] = useState<File | null>(null);
@@ -58,11 +67,7 @@ export function SendFile({ href, label, text, chat, className }: { href: string;
     if (ready) return share(ready);
     setState("busy");
     try {
-      const r = await fetch(href);
-      // A page instead of a file: signed out, or the plan ended.
-      if (!r.ok || r.redirected || (r.headers.get("content-type") ?? "").startsWith("text/")) throw new Error(String(r.status));
-      const blob = await r.blob();
-      const file = new File([blob], nameOf(r), { type: blob.type });
+      const file = make ? await make() : await download(href ?? "");
       setFileName(file.name);
       if (canShare(file)) return await share(file);
       save(file);
@@ -72,7 +77,7 @@ export function SendFile({ href, label, text, chat, className }: { href: string;
     }
   }
 
-  const Icon = state === "busy" ? Loader2 : ready ? Share2 : FileText;
+  const Icon = state === "busy" ? Loader2 : ready ? Share2 : (icon ?? FileText);
   return (
     <>
       <button type="button" onClick={go} disabled={state === "busy"} className={"gap-2 " + className}>

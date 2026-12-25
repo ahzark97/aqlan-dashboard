@@ -1,5 +1,6 @@
 import "server-only";
 import * as icons from "simple-icons";
+import { wordLook } from "@/components/word-look";
 
 // Brand logos for bills, matched from what the owner typed (simple-icons,
 // CC0, ~3,500 brands; runs on the server, nothing is fetched from outside).
@@ -66,5 +67,9 @@ export function brandLogo(category: string, accountName: string | null | undefin
   if (category === "gaji_penjaga") return null;
   const fromName = billName ? (lookup().get(norm(billName)) ?? null) : null;
   if (accountName?.trim()) return fromAccount(accountName) ?? fromName ?? lettered(accountName);
-  return fromName;
+  if (fromName || !billName?.trim() || category !== "layanan_online") return fromName;
+  // An online service without "atas nama": the brand may sit inside the name
+  // ("Langganan Canva Pro"). No brand and no word icon: its first letters.
+  const bare = billName.replace(/^\s*((langganan|bayar|biaya|paket|akun|hosting|domain|subscription)\s+)+/i, "");
+  return fromAccount(bare) ?? (wordLook(billName) ? null : lettered(bare));
 }

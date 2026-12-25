@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 //   ?format=xlsx (default) or pdf
 //   ?jenis=rincian    every money line, with a running balance (default)
 //   ?jenis=ringkasan  one row per month
+//   ?jenis=kamar      income, empty days and lost rent per room
 //   ?jenis=deposit    deposits received, returned and kept
 //   ?jenis=tunggakan  bills that are late right now
 // plus ?tahun=YYYY, and for rincian/deposit an optional ?bulan=YYYY-MM.
