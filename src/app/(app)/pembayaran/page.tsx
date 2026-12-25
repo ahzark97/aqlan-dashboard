@@ -69,6 +69,10 @@ async function OpenInvoices() {
   const rows = (data ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");
   const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
+  // A booking's first bills can be due weeks from now: listed below, not counted as this week.
+  const weekAhead = new Date(todayJakarta() + "T00:00:00Z");
+  weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
+  const week = upcoming.filter((r) => r.due_date <= weekAhead.toISOString().slice(0, 10));
   const sum = (list: InvoiceRow[]) => list.reduce((s, r) => s + r.remaining, 0);
 
   return (
@@ -85,8 +89,8 @@ async function OpenInvoices() {
           },
           {
             label: t("Jatuh tempo 7 hari", "Due in 7 days"),
-            value: rupiah(sum(upcoming)),
-            note: t(`${upcoming.length} tagihan`, `${upcoming.length} bill${upcoming.length === 1 ? "" : "s"}`),
+            value: rupiah(sum(week)),
+            note: t(`${week.length} tagihan`, `${week.length} bill${week.length === 1 ? "" : "s"}`),
           },
         ]}
       />

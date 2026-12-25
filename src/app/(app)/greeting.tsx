@@ -18,18 +18,15 @@ export async function Greeting({ owner }: { owner: boolean }) {
   const week = new Date(today + "T00:00:00Z");
   week.setUTCDate(week.getUTCDate() + 7);
 
-  const [late, bills, fixes, kos] = await Promise.all([
+  // Unpaid building costs: past due, or due from today to a week ahead.
+  const costs = () => supabase.from("expenses").select("id", { count: "exact", head: true }).is("paid_on", null);
+
+  const [late, lateBills, bills, fixes, kos] = await Promise.all([
     owner
       ? supabase.from("invoice_overview").select("id", { count: "exact", head: true }).eq("status_label", "Terlambat")
       : Promise.resolve({ count: 0 }),
-    owner
-      ? supabase
-          .from("expenses")
-          .select("id", { count: "exact", head: true })
-          .is("paid_on", null)
-          .not("due_date", "is", null)
-          .lte("due_date", week.toISOString().slice(0, 10))
-      : Promise.resolve({ count: 0 }),
+    owner ? costs().lt("due_date", today) : Promise.resolve({ count: 0 }),
+    owner ? costs().gte("due_date", today).lte("due_date", week.toISOString().slice(0, 10)) : Promise.resolve({ count: 0 }),
     supabase.from("facility_items").select("id", { count: "exact", head: true }).neq("condition", "tersedia"),
     owner ? supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle() : Promise.resolve({ data: null }),
   ]);
@@ -78,10 +75,15 @@ export async function Greeting({ owner }: { owner: boolean }) {
       tone: "bg-red-100 text-red-800 ring-red-200",
       text: t(`${late.count} sewa terlambat`, `${late.count} late rent`),
     },
+    (lateBills.count ?? 0) > 0 && {
+      href: "/bill",
+      tone: "bg-red-100 text-red-800 ring-red-200",
+      text: t(`${lateBills.count} biaya gedung terlambat`, `${lateBills.count} late building cost${lateBills.count === 1 ? "" : "s"}`),
+    },
     (bills.count ?? 0) > 0 && {
       href: "/bill",
       tone: "bg-cat-power text-cat-power-ink ring-gold-200",
-      text: t(`${bills.count} biaya gedung jatuh tempo minggu ini`, `${bills.count} bill${bills.count === 1 ? "" : "s"} due this week`),
+      text: t(`${bills.count} biaya gedung jatuh tempo minggu ini`, `${bills.count} building cost${bills.count === 1 ? "" : "s"} due this week`),
     },
     (fixes.count ?? 0) > 0 && {
       href: "/fasilitas#issues",
@@ -116,7 +118,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
           <p className="relative mt-1 text-chrome-ink/85">{t("Yang perlu diurus hari ini:", "To look at today:")}</p>
           <ul className="relative mt-3 flex flex-wrap gap-2">
             {chips.map((c) => (
-              <li key={c.href}>
+              <li key={c.text}>
                 <Link href={c.href} className={"inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 hover:brightness-95 " + c.tone}>
                   {c.text}
                 </Link>

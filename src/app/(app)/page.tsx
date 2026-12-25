@@ -136,6 +136,7 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
   const monthStart = today.slice(0, 8) + "01";
   const weekAhead = new Date(today + "T00:00:00Z");
   weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
+  const weekEnd = weekAhead.toISOString().slice(0, 10);
   // Everything at once: each extra wait is a trip to the database and back.
   const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates] = await Promise.all([
     supabase
@@ -153,7 +154,7 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
       .select("id, description, category, amount, due_date, recurring:recurring_bills(name_en)")
       .is("paid_on", null)
       .not("due_date", "is", null)
-      .lte("due_date", weekAhead.toISOString().slice(0, 10))
+      .lte("due_date", weekEnd)
       .order("due_date"),
     listPayouts(supabase),
     loadTemplates(supabase),
@@ -176,7 +177,8 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
   }
   const rows = (open ?? []).map(toInvoice);
   const late = rows.filter((r) => r.status_label === "Terlambat");
-  const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
+  // A booking's first bills can be due weeks from now; they stay on Pembayaran.
+  const upcoming = rows.filter((r) => r.status_label !== "Terlambat" && r.due_date <= weekEnd);
   const arrears = late.reduce((s, r) => s + r.remaining, 0);
   // Rent unpaid for the owner's forced move-out days (Pengaturan → Denda).
   const warnDays = Number(settings?.evict_warn_days ?? 7);

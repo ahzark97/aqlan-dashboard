@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { SAVE_SLOT, SettingsForm } from "./settings-form";
 import { TestEmailButton } from "./test-email";
 import { emailSetupMissing } from "@/lib/alerts";
+import { SITE } from "@/lib/site";
 import { formatDate } from "@/lib/format";
 import { allowedOccupants, loadKosCard } from "@/lib/kos-profile";
 import { todayJakarta } from "@/lib/invoices";
@@ -208,19 +209,21 @@ async function EmailStatus() {
     .limit(1)
     .maybeSingle();
   const missing = emailSetupMissing();
+  // The names are for whoever runs the server, not for kos owners.
+  if (missing.length) console.warn("daily email: not set on this server:", missing.join(", "));
   return (
     <section className="slab space-y-3 rounded-2xl bg-white p-5">
       <div>
         <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
         <p className="mt-1 text-xs text-stone-600">
-          {t("Dikirim lewat Resend sekali sehari, di jam yang Anda pilih.", "Sent through Resend once a day, at the hour you pick.")}
+          {t("Dikirim sekali sehari, di jam yang Anda pilih.", "Sent once a day, at the hour you pick.")}
         </p>
       </div>
       <div className="space-y-3 text-sm">
         {missing.length > 0 ? (
           <p className="rounded-xl bg-gold-50 px-4 py-3 text-stone-800 ring-1 ring-gold-200">
-            {t("Belum aktif. Isi di pengaturan server (env):", "Not active yet. Set these in the server environment (env):")}{" "}
-            <code className="font-semibold">{missing.join(", ")}</code>
+            {t("Email harian belum aktif. Hubungi Kozin:", "Daily emails aren't active yet. Contact Kozin:")}{" "}
+            <a href={`mailto:${SITE.email}`} className="font-semibold text-emerald-800 underline">{SITE.email}</a>
           </p>
         ) : (
           <p className="text-emerald-800">{t("Siap mengirim.", "Ready to send.")}</p>

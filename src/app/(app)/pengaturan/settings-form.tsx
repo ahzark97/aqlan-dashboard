@@ -241,7 +241,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
         </div>
       </Section>
 
-      <Section wide id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Tampil di pesan WhatsApp ke penghuni. Hanya pengelola yang bisa melihatnya.", "Shown in WhatsApp messages to tenants. Only staff can see it.")}>
+      <Section wide id="s-bank" icon="bank" title={t("Rekening untuk transfer", "Account for transfers")} hint={t("Tampil di pesan WhatsApp ke penghuni. Hanya pengelola yang bisa melihatnya.", "Shown in WhatsApp messages to tenants. Only kos managers can see it here.")}>
         <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama bank", "Bank name")} htmlFor="bank_name" error={errorFor(state, "bank_name")}>

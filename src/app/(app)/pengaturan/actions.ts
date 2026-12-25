@@ -3,6 +3,7 @@
 import { normalizeWhatsapp } from "@/lib/phone";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
+import { SITE } from "@/lib/site";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -168,7 +169,7 @@ export async function sendTestAlert(): Promise<TestEmailState> {
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang bisa mengirim email tes.", "Only an owner can send a test email.") };
   if (!process.env.RESEND_API_KEY) {
-    return { ok: null, error: t("Email belum disiapkan: RESEND_API_KEY belum diisi.", "Email isn't set up yet: RESEND_API_KEY is missing.") };
+    return { ok: null, error: t(`Email harian belum aktif. Hubungi Kozin: ${SITE.email}.`, `Daily emails aren't active yet. Contact Kozin: ${SITE.email}.`) };
   }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("alert_digest");
