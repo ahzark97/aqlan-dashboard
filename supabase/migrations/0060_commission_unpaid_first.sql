@@ -1,7 +1,7 @@
 -- Agent commission: at check-in it only shows up in Biaya gedung as unpaid.
 -- The owner marks it paid once it is really paid, and only then does it count
--- as an expense, in the month of the check-in (period_month) even if paid later. Before this, 0021 recorded it as
--- already paid on the check-in day. Existing rows are left alone.
+-- as an expense, in the month it was paid (paid_on). Before this, 0021 recorded
+-- it as already paid on the check-in day. Existing rows are left alone.
 --
 -- An edit instead of a rewrite, so it works before or after 0058 (which edits
 -- the same function to read the right kos's settings).

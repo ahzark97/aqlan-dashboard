@@ -254,9 +254,6 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   );
 
   const paid = bills.filter((b) => b.paidOn);
-  // An agent commission belongs to its check-in month, whenever it is paid.
-  const monthName = MONTH_ONLY.format(new Date(month + "T00:00:00Z"));
-  const countsIn = t(`dihitung di ${monthName}`, `counts in ${monthName}`);
   const billRow = (b: (typeof bills)[number]) => {
     const left = !b.paidOn && b.dueDate ? daysLeft(b.dueDate) : null;
     const rec = b.recurringId ? settings.get(b.recurringId) : undefined;
@@ -270,10 +267,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           tag={b.every > 1 ? (b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)) : undefined}
           when={
             b.paidOn ? (
-              `${t("Dibayar", "Paid")} ${shortDate(b.paidOn, lang)}` +
-              (b.category === "komisi" && b.paidOn.slice(0, 7) !== month.slice(0, 7) ? `, ${countsIn}` : "")
-            ) : b.category === "komisi" ? (
-              countsIn[0].toUpperCase() + countsIn.slice(1)
+              `${t("Dibayar", "Paid")} ${shortDate(b.paidOn, lang)}`
             ) : !b.dueDate || left === null ? (
               t("Tanpa tanggal", "No due date")
             ) : (

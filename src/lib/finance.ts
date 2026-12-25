@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
 import { named, type Lang } from "@/lib/i18n-shared";
 import type { PayMethod } from "@/lib/pay-methods";
-import { formatDate } from "@/lib/format";
 
 // Cash basis: money counts on the day it came in or went out.
 // Deposits received are not income (they're owed back); only the part kept
@@ -97,33 +96,6 @@ type RepairRow = {
   item: { location_note: string | null; type: { name: string; name_en: string | null }; room: { code: string } | null };
 };
 
-// Paid costs between two dates (inclusive), with the day each one counts on.
-// That is the day it was paid, except for an agent commission: it belongs to
-// the month the tenant checked in (period_month), even when paid later.
-const COMMISSION = "komisi";
-const monthOf = (iso: string) => iso.slice(0, 7);
-export async function paidCosts(supabase: SupabaseClient, from: string, to: string) {
-  const paid = () =>
-    supabase
-      .from("expenses")
-      .select("description, category, amount, paid_on, period_month, recurring:recurring_bills(name_en), cat:expense_categories(name, builtin)")
-      .not("paid_on", "is", null);
-  const [costs, commissions] = await Promise.all([
-    paid().neq("category", COMMISSION).gte("paid_on", from).lte("paid_on", to),
-    paid().eq("category", COMMISSION).gte("period_month", `${monthOf(from)}-01`).lte("period_month", to),
-  ]);
-  const rows = [
-    ...(costs.data ?? []).map((c) => ({ ...c, date: c.paid_on as string, paidLater: false })),
-    ...(commissions.data ?? []).map((c) => {
-      const month = monthOf(c.period_month as string);
-      const paidLater = monthOf(c.paid_on as string) !== month;
-      const [y, m] = month.split("-").map(Number);
-      return { ...c, date: paidLater ? new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) : (c.paid_on as string), paidLater };
-    }),
-  ];
-  return rows.filter((r) => r.date >= from && r.date <= to);
-}
-
 // Every money line between two dates (inclusive), oldest first.
 const CATEGORY_EN: Record<string, string> = {
   Sewa: "Rent",
@@ -167,7 +139,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       .not("deposit_returned_on", "is", null)
       .gte("deposit_returned_on", from)
       .lte("deposit_returned_on", to),
-    paidCosts(supabase, from, to),
+    supabase.from("expenses").select("description, category, amount, paid_on, recurring:recurring_bills(name_en), cat:expense_categories(name, builtin)").not("paid_on", "is", null).gte("paid_on", from).lte("paid_on", to),
     supabase
       .from("facility_events")
       .select("event_date, event_type, cost, notes, item:facility_items!inner(location_note, type:facility_types!inner(name, name_en), room:rooms(code))")
@@ -212,9 +184,9 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       tenant: t.tenant.full_name,
     });
   }
-  for (const b of bills) {
+  for (const b of bills.data ?? []) {
     lines.push({
-      date: b.date,
+      date: b.paid_on!,
       side: "out",
       // The owner's own category name; built-ins keep their usual label
       // until renamed.
@@ -223,9 +195,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
         if (c && (!c.builtin || c.name !== DEFAULT_CAT[c.builtin])) return c.name;
         return w(BILL_LABEL[b.category] ?? "Biaya gedung");
       })(),
-      description:
-        named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang) +
-        (b.paidLater ? `, ${lang === "en" ? "paid" : "dibayar"} ${formatDate(b.paid_on as string, lang)}` : ""),
+      description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
       room: null,
       amount: Number(b.amount ?? 0),
       kind: b.category,
