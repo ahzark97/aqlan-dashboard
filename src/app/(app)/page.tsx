@@ -2,23 +2,23 @@ import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
-import { Building, countByStatus } from "@/components/building";
+import { Building, countByStatus, DueLegend } from "@/components/building";
+import { duesByTenancy, weekFrom, type RoomDues } from "@/lib/dues";
 import { PageHeader } from "@/components/page-header";
 import { SetupChecklist } from "./setup-checklist";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta, waLink, type Bank } from "@/lib/invoices";
-import { BillIcon, EmptyRow, Panel, StatusText, SummaryStrip } from "@/components/ledger";
-import { InvoiceRowItem } from "@/components/invoice-row";
+import { formatDate, rupiah, shortDate } from "@/lib/format";
+import { INVOICE_COLUMNS, invoiceKind, invoiceTitle, reminderText, toInvoice, todayJakarta, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
+import { BillIcon, EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { DesktopTitle } from "@/components/desktop-title";
 import { purgeDueDocuments } from "@/lib/doc-purge";
 import { ShieldCheck } from "lucide-react";
-import { Greeting } from "./greeting";
+import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { getT, titled } from "@/lib/i18n";
-import { locale, named } from "@/lib/i18n-shared";
+import { locale, makeT, named, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
@@ -28,8 +28,11 @@ export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
 export default async function DashboardPage() {
   const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
+  // A new kos starts with the setup card; once someone lives there, the
+  // people to chase come first and the card waits below.
+  const started = owner && (await listRooms()).rooms.some((r) => r.status === "terisi" || r.status === "dipesan");
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Computers get the full name in the tab; phones keep "Kozin | Dashboard". */}
       <DesktopTitle title={t("Kozin | Aplikasi Manajemen Kos", "Kozin | Kos Management App")} />
       <PageHeader pic="panel"
@@ -45,14 +48,16 @@ export default async function DashboardPage() {
         </Suspense>
       </PageHeader>
 
-      <Suspense fallback={<div className="h-28 rounded-2xl bg-chrome" />}>
+      <Suspense fallback={<div className="h-24 rounded-2xl bg-chrome sm:h-20" />}>
         <Greeting owner={owner} />
       </Suspense>
 
       {/* Staff (cleaning) see rooms and facilities, never money. */}
-      {owner && <SetupChecklist />}
+      {owner && !started && <SetupChecklist />}
 
-      {owner ? <MoneyPanel side={<OccupancyPanel />} /> : <MoneyBlurred />}
+      {owner ? <MoneyPanel /> : <MoneyBlurred />}
+
+      {started && <SetupChecklist />}
 
       <Shortcuts owner={owner} />
 
@@ -65,11 +70,13 @@ export default async function DashboardPage() {
       <FacilityNotice />
 
       {!owner && <OccupancyPanel />}
+
+      <DailyTip owner={owner} />
     </div>
   );
 }
 
-async function OccupancyPanel() {
+async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
   const [{ rooms, error }, { t, lang }] = await Promise.all([listRooms(), getT()]);
   if (error) {
     return (
@@ -92,7 +99,7 @@ async function OccupancyPanel() {
         <h2 id="okupansi" className="text-base font-semibold text-stone-600">
           {t("Kamar terisi", "Rooms occupied")}
         </h2>
-        <p className="mt-1 font-display text-6xl font-bold leading-none tracking-tight text-emerald-800 tabular sm:text-7xl">
+        <p className="mt-1 font-display text-5xl font-bold leading-none tracking-tight text-emerald-800 tabular sm:text-6xl">
           {counts.terisi}
           <span className="text-3xl font-semibold text-stone-400 sm:text-4xl">/{total}</span>
         </p>
@@ -111,18 +118,20 @@ async function OccupancyPanel() {
           {t("Lihat semua kamar", "See all rooms")}
         </Link>
       </div>
-      <Building rooms={rooms} size="sm" lang={lang} />
+      <div className="space-y-4">
+        <Building rooms={rooms} size="sm" lang={lang} dues={dues} />
+        <DueLegend rooms={rooms} dues={dues} lang={lang} />
+      </div>
       </div>
     </section>
   );
 }
 
 
-// This month's income, arrears, and the bills that need action. `side` sits
-// under the building costs, next to the (longer) list of rent due.
-async function MoneyPanel({ side }: { side: ReactNode }) {
+// Who to chase and the room map first, then this month's figures and the
+// building costs due.
+async function MoneyPanel() {
   const supabase = await createClient();
-  void listRooms(); // start reading the rooms for `side` now, not after the money
   const { t, lang } = await getT();
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
   // Make sure rent bills due in the next 7 days and this month's building
@@ -134,9 +143,7 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
 
   const today = todayJakarta();
   const monthStart = today.slice(0, 8) + "01";
-  const weekAhead = new Date(today + "T00:00:00Z");
-  weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
-  const weekEnd = weekAhead.toISOString().slice(0, 10);
+  const weekEnd = weekFrom(today);
   // Everything at once: each extra wait is a trip to the database and back.
   const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates] = await Promise.all([
     supabase
@@ -182,7 +189,7 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
   const arrears = late.reduce((s, r) => s + r.remaining, 0);
   // Rent unpaid for the owner's forced move-out days (Pengaturan → Denda).
   const warnDays = Number(settings?.evict_warn_days ?? 7);
-  const evict = late.filter((r) => r.kind === "rent" && r.days_late >= warnDays);
+  const chase = [...late, ...upcoming];
   const bank: Bank = {
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
@@ -196,7 +203,76 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
   const due = billsDue ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-2">
+        {/* Phones: chase list, map, costs. Computers: costs fill the space under the list. */}
+        <div className="contents lg:block lg:space-y-8">
+          <div className="order-1">
+            <Panel
+              title={t("Perlu ditagih minggu ini", "To collect this week")}
+              id="late"
+              action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
+            >
+              {chase.length === 0 ? (
+                <EmptyRow>{t("Tidak ada yang terlambat atau jatuh tempo dalam 7 hari.", "Nothing is late or due in the next 7 days.")}</EmptyRow>
+              ) : (
+                <ul className="divide-y divide-stone-100">
+                  {chase.slice(0, CHASE_ROWS).map((r) => (
+                    <ChaseRow key={r.id} inv={r} bank={bank} lang={lang} warn={r.kind === "rent" && r.days_late > 0 && r.days_late >= warnDays} />
+                  ))}
+                  {chase.length > CHASE_ROWS && (
+                    <li>
+                      <Link href="/pembayaran" className="block px-4 py-3.5 text-sm font-semibold text-emerald-800 hover:bg-stone-50 sm:px-5">
+                        {t(`${chase.length - CHASE_ROWS} tagihan lagi`, `${chase.length - CHASE_ROWS} more bill${chase.length - CHASE_ROWS === 1 ? "" : "s"}`)}
+                      </Link>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </Panel>
+          </div>
+          <div className="order-3">
+            <Panel
+              title={t("Biaya gedung", "Building costs")}
+              id="bills"
+              action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Biaya gedung", "Open Building costs")}</Link>}
+            >
+              {due.length === 0 ? (
+                <EmptyRow>{t("Tidak ada biaya gedung yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyRow>
+              ) : (
+                <ul className="divide-y divide-stone-100">
+                  {due.map((b) => {
+                    const isLate = b.due_date! < today;
+                    return (
+                      <li key={b.id}>
+                        <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
+                          <BillIcon category={b.category} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-medium text-stone-900">
+                              {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}
+                            </span>
+                            <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
+                          </span>
+                          <span className="text-right">
+                            <span className={"block font-display text-lg font-medium tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
+                              {b.amount == null ? t("Isi nominal", "Enter amount") : rupiah(Number(b.amount))}
+                            </span>
+                            <StatusText label={isLate ? "Terlambat" : "Belum bayar"} lang={lang} />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Panel>
+          </div>
+        </div>
+        <div className="order-2 min-w-0">
+          <OccupancyPanel dues={duesByTenancy(rows, weekEnd)} />
+        </div>
+      </div>
+
       <SummaryStrip
         heading={<h2 className="text-lg">{MONTH.format(new Date(monthStart + "T00:00:00Z"))}</h2>}
         figures={[
@@ -218,107 +294,64 @@ async function MoneyPanel({ side }: { side: ReactNode }) {
         ]}
       />
 
-      {evict.length > 0 && (
-        <Panel title={t(`Telat ${warnDays} hari atau lebih: pertimbangkan keluar paksa`, `${warnDays}+ days late: consider a forced move-out`)} id="keluar-paksa">
-          <ul className="divide-y divide-stone-100">
-            {evict.map((r) => {
-              const warning = fillTemplate(bodyOf("peringatan", bank.templates), {
-                nama: r.tenant_name.split(" ")[0],
-                tagihan: invoiceTitle(r).toLowerCase(),
-                kamar: r.room_code,
-                kos: bank.kos || "kos",
-                jumlah: rupiah(r.remaining),
-                telat: String(r.days_late),
-              });
-              return (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-stone-900">{r.room_code} · {r.tenant_name}</p>
-                    <p className="text-sm text-red-700">
-                      {t(`${rupiah(r.remaining)}, telat ${r.days_late} hari`, `${rupiah(r.remaining)}, ${r.days_late} days late`)}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <a href={waLink(warning, r.whatsapp)} target="_blank" rel="noopener noreferrer" className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold">
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t("Kirim peringatan", "Send warning")}
-                    </a>
-                    <Link href={`/kamar/${r.room_code}`} className="inline-flex min-h-11 items-center rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover">
-                      {t("Buka kamar", "Open room")}
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-      )}
-
-      {late.length > 0 && (
-        <Panel title={t("Perlu ditagih", "To collect")} id="late">
-          <ul className="divide-y divide-stone-100">
-            {late.map((r) => (
-              <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="remind" lang={lang} />
-            ))}
-          </ul>
-        </Panel>
-      )}
-
-      <div className="grid items-start gap-8 lg:grid-cols-2">
-        <Panel
-          title={t("Sewa jatuh tempo minggu ini", "Rent due this week")}
-          id="upcoming"
-          action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
-        >
-          {upcoming.length === 0 ? (
-            <EmptyRow>{t("Tidak ada sewa yang jatuh tempo dalam 7 hari.", "No rent due in the next 7 days.")}</EmptyRow>
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {upcoming.map((r) => (
-                <InvoiceRowItem key={r.id} inv={r} bank={bank} actions="none" lang={lang} />
-              ))}
-            </ul>
-          )}
-        </Panel>
-
-        <div className="space-y-8">
-        <Panel
-          title={t("Biaya gedung", "Building costs")}
-          id="bills"
-          action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Biaya gedung", "Open Building costs")}</Link>}
-        >
-          {due.length === 0 ? (
-            <EmptyRow>{t("Tidak ada biaya gedung yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyRow>
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {due.map((b) => {
-                const isLate = b.due_date! < today;
-                return (
-                  <li key={b.id}>
-                    <Link href="/bill" className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
-                      <BillIcon category={b.category} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-stone-900">
-                          {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}
-                        </span>
-                        <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
-                      </span>
-                      <span className="text-right">
-                        <span className={"block font-display text-lg font-medium tabular-nums " + (b.amount == null ? "text-gold-700" : "text-stone-900")}>
-                          {b.amount == null ? t("Isi nominal", "Enter amount") : rupiah(Number(b.amount))}
-                        </span>
-                        <StatusText label={isLate ? "Terlambat" : "Belum bayar"} lang={lang} />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Panel>
-        {side}
-        </div>
-      </div>
     </div>
+  );
+}
+
+// The dashboard shows the first few; the rest are on Pembayaran.
+const CHASE_ROWS = 6;
+
+// One line per bill: who, how much, how late, and the WhatsApp message to
+// send. Tap the name to mark it paid. From the owner's forced move-out days
+// on (warn), the message becomes a warning and the room page is offered.
+function ChaseRow({ inv, bank, lang, warn }: { inv: InvoiceRow; bank: Bank; lang: Lang; warn: boolean }) {
+  const t = makeT(lang);
+  const late = inv.days_late > 0;
+  const text = warn
+    ? fillTemplate(bodyOf("peringatan", bank.templates), {
+        nama: inv.tenant_name.split(" ")[0],
+        tagihan: invoiceTitle(inv).toLowerCase(),
+        kamar: inv.room_code,
+        kos: bank.kos || "kos",
+        jumlah: rupiah(inv.remaining),
+        telat: String(inv.days_late),
+      })
+    : reminderText(inv, bank);
+  const action = warn ? t("Peringatkan", "Warn") : t("Ingatkan", "Remind");
+  return (
+    <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+      <RoomBadge code={inv.room_code} />
+      <div className="min-w-0 flex-1">
+        <Link href={`/pembayaran/${inv.id}`} className="group block">
+          <span className="block truncate font-medium text-stone-900 group-hover:underline">{inv.tenant_name}</span>
+          <span className="block text-sm text-stone-600">
+            <span className="font-medium tabular-nums text-stone-900">{rupiah(inv.remaining)}</span>
+            {inv.kind !== "rent" && ` ${invoiceKind(inv, lang).toLowerCase()}`},{" "}
+            <span className={late ? "font-medium text-red-700" : ""}>
+              {late
+                ? t(`telat ${inv.days_late} hari`, `${inv.days_late} day${inv.days_late === 1 ? "" : "s"} late`)
+                : t(`tempo ${shortDate(inv.due_date, lang)}`, `due ${shortDate(inv.due_date, lang)}`)}
+            </span>
+          </span>
+        </Link>
+        {warn && (
+          <Link href={`/kamar/${inv.room_code}`} className="inline-flex min-h-8 items-center text-sm font-semibold text-red-700 underline underline-offset-2">
+            {t("Opsi keluar paksa", "Consider a forced move-out")}
+          </Link>
+        )}
+      </div>
+      <a
+        href={waLink(text, inv.whatsapp)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${action} ${inv.tenant_name}, WhatsApp`}
+        title={`${action} ${inv.tenant_name}`}
+        className={buttonQuiet + " shrink-0 max-sm:w-11 max-sm:px-0"}
+      >
+        <WhatsAppIcon />
+        <span className="max-sm:hidden">{action}</span>
+      </a>
+    </li>
   );
 }
 

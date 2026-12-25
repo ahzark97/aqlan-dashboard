@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
+import { weekFrom } from "@/lib/dues";
 
 // Top of the Dashboard: a greeting for the time of day in Jakarta and
 // today's to-do as chips that open the right page. Staff never see money
@@ -15,8 +16,6 @@ export async function Greeting({ owner }: { owner: boolean }) {
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" }).format(new Date()),
   );
-  const week = new Date(today + "T00:00:00Z");
-  week.setUTCDate(week.getUTCDate() + 7);
 
   // Unpaid building costs: past due, or due from today to a week ahead.
   const costs = () => supabase.from("expenses").select("id", { count: "exact", head: true }).is("paid_on", null);
@@ -26,7 +25,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
       ? supabase.from("invoice_overview").select("id", { count: "exact", head: true }).eq("status_label", "Terlambat")
       : Promise.resolve({ count: 0 }),
     owner ? costs().lt("due_date", today) : Promise.resolve({ count: 0 }),
-    owner ? costs().gte("due_date", today).lte("due_date", week.toISOString().slice(0, 10)) : Promise.resolve({ count: 0 }),
+    owner ? costs().gte("due_date", today).lte("due_date", weekFrom(today)) : Promise.resolve({ count: 0 }),
     supabase.from("facility_items").select("id", { count: "exact", head: true }).neq("condition", "tersedia"),
     owner ? supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle() : Promise.resolve({ data: null }),
   ]);
@@ -49,6 +48,82 @@ export async function Greeting({ owner }: { owner: boolean }) {
   // Dark outside from 18:00 to 05:00: the night picture, otherwise the morning one.
   const night = hour >= 18 || hour < 5;
 
+  // Late tenants are listed right under this card, so they get no button here.
+  const lateRent = late.count ?? 0;
+  const costsLate = lateBills.count ?? 0;
+  const costsOpen = costsLate + (bills.count ?? 0);
+  const chips = [
+    costsOpen > 0 && {
+      href: "/bill",
+      tone: costsLate ? "bg-red-100 text-red-800 ring-red-200" : "bg-cat-power text-cat-power-ink ring-gold-200",
+      text:
+        t(`${costsOpen} biaya gedung perlu dibayar`, `${costsOpen} building cost${costsOpen === 1 ? "" : "s"} to pay`) +
+        (costsLate ? t(`, ${costsLate} telat`, `, ${costsLate} late`) : ""),
+    },
+    (fixes.count ?? 0) > 0 && {
+      href: "/fasilitas#issues",
+      tone: "bg-cat-water text-cat-water-ink ring-stone-200",
+      text: t(`${fixes.count} barang perlu diperbaiki`, `${fixes.count} item${fixes.count === 1 ? "" : "s"} to fix`),
+    },
+  ].filter(Boolean) as { href: string; tone: string; text: string }[];
+
+  return (
+    <section className="relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-chrome px-4 py-4 text-cream sm:px-6">
+      {/* A kos street at sunrise or at night; the left fades into the card so the text stays readable. */}
+      <Image
+        src={night ? "/greeting/night.webp" : "/greeting/morning.webp"}
+        alt=""
+        fill
+        priority
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        className="pointer-events-none object-cover object-right"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-chrome via-chrome/85 to-chrome/20 sm:via-chrome/60 sm:to-transparent"
+      />
+      <div className="relative min-w-0 flex-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+        <p className="font-display text-xl font-bold sm:text-2xl">
+          {hello[part]}
+          {first && `, ${first}`}
+        </p>
+        {chips.length === 0 ? (
+          <p className="mt-0.5 text-sm text-chrome-ink/85 sm:mt-0">
+            {lateRent > 0
+              ? t(`${lateRent} tagihan penghuni terlambat, lihat di bawah.`, `${lateRent} tenant bill${lateRent === 1 ? " is" : "s are"} late, see below.`)
+              : t("Semua beres hari ini. Tidak ada yang perlu dikejar.", "All clear today. Nothing to chase.")}
+          </p>
+        ) : (
+          <ul aria-label={t("Yang perlu diurus hari ini", "To look at today")} className="mt-2.5 flex flex-wrap gap-2 sm:mt-0">
+            {chips.map((c) => (
+              <li key={c.text}>
+                <Link href={c.href} className={"inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold ring-1 hover:brightness-95 " + c.tone}>
+                  {c.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {chat && (
+        <a
+          href={chat.href}
+          aria-label={chat.label}
+          title={chat.label}
+          {...(chat.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-chrome/70 text-sm font-semibold text-cream ring-1 ring-cream/40 hover:bg-chrome sm:self-center sm:px-4"
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <span className="max-sm:sr-only">{chat.label}</span>
+        </a>
+      )}
+    </section>
+  );
+}
+
+// One small tip a day, at the bottom of the Dashboard.
+export async function DailyTip({ owner }: { owner: boolean }) {
+  const { t } = await getT();
   // A small tip that changes each day, about things people often miss.
   const tips: [string, string][] = owner
     ? [
@@ -66,81 +141,12 @@ export async function Greeting({ owner }: { owner: boolean }) {
         ["Barang kamar hilang? Tandai kondisinya \"Hilang\" di Fasilitas.", "Something missing from a room? Mark it \"Missing\" in Facilities."],
         ["Galon, laundry, atau air meteran dicatat dari halaman kamar.", "Water gallons, laundry or metered water are recorded from the room page."],
       ];
-  const dayNo = Math.floor(Date.parse(today + "T00:00:00Z") / 86_400_000);
+  const dayNo = Math.floor(Date.parse(todayJakarta() + "T00:00:00Z") / 86_400_000);
   const tip = tips[dayNo % tips.length];
-
-  const chips = [
-    (late.count ?? 0) > 0 && {
-      href: "/pembayaran",
-      tone: "bg-red-100 text-red-800 ring-red-200",
-      text: t(`${late.count} sewa terlambat`, `${late.count} late rent`),
-    },
-    (lateBills.count ?? 0) > 0 && {
-      href: "/bill",
-      tone: "bg-red-100 text-red-800 ring-red-200",
-      text: t(`${lateBills.count} biaya gedung terlambat`, `${lateBills.count} late building cost${lateBills.count === 1 ? "" : "s"}`),
-    },
-    (bills.count ?? 0) > 0 && {
-      href: "/bill",
-      tone: "bg-cat-power text-cat-power-ink ring-gold-200",
-      text: t(`${bills.count} biaya gedung jatuh tempo minggu ini`, `${bills.count} building cost${bills.count === 1 ? "" : "s"} due this week`),
-    },
-    (fixes.count ?? 0) > 0 && {
-      href: "/fasilitas#issues",
-      tone: "bg-cat-water text-cat-water-ink ring-stone-200",
-      text: t(`${fixes.count} barang perlu diperbaiki`, `${fixes.count} item${fixes.count === 1 ? "" : "s"} to fix`),
-    },
-  ].filter(Boolean) as { href: string; tone: string; text: string }[];
-
   return (
-    <section className="relative isolate overflow-hidden rounded-2xl bg-chrome px-5 py-6 sm:min-h-44 text-cream sm:px-7 sm:py-7">
-      {/* A kos street at sunrise or at night; the left fades into the card so the text stays readable. */}
-      <Image
-        src={night ? "/greeting/night.webp" : "/greeting/morning.webp"}
-        alt=""
-        fill
-        priority
-        sizes="(min-width: 1024px) 60rem, 100vw"
-        className="pointer-events-none object-cover object-right"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-chrome via-chrome/80 to-chrome/10 sm:via-chrome/60 sm:to-transparent"
-      />
-      <p className="relative font-display text-2xl font-bold sm:text-3xl">
-        {hello[part]}
-        {first && `, ${first}`}
-      </p>
-      {chips.length === 0 ? (
-        <p className="relative mt-1 text-chrome-ink/85">{t("Semua beres hari ini. Tidak ada yang perlu dikejar.", "All clear today. Nothing to chase.")}</p>
-      ) : (
-        <>
-          <p className="relative mt-1 text-chrome-ink/85">{t("Yang perlu diurus hari ini:", "To look at today:")}</p>
-          <ul className="relative mt-3 flex flex-wrap gap-2">
-            {chips.map((c) => (
-              <li key={c.text}>
-                <Link href={c.href} className={"inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 hover:brightness-95 " + c.tone}>
-                  {c.text}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="relative mt-4 flex max-w-md items-start gap-2 text-xs leading-relaxed text-chrome-ink/75">
-        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden="true" />
-        <span>{t(...tip)}</span>
-      </p>
-      {chat && (
-        <a
-          href={chat.href}
-          {...(chat.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="relative mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-cream/15 px-4 text-sm font-semibold text-cream ring-1 ring-cream/40 backdrop-blur-sm hover:bg-cream/25"
-        >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          {chat.label}
-        </a>
-      )}
-    </section>
+    <p className="flex items-start gap-2 px-1 text-sm text-stone-600">
+      <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+      <span>{t(...tip)}</span>
+    </p>
   );
 }

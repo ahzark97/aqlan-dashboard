@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Clock } from "lucide-react";
+import { shortDate } from "@/lib/format";
 import type { RoomRow, RoomStatus } from "@/lib/rooms";
+import type { RoomDue, RoomDues } from "@/lib/dues";
 import { word, type Lang } from "@/lib/i18n-shared";
 
 // The kos drawn as a house: floor 3 on top, floor 1 at the bottom, one tile
@@ -15,9 +18,6 @@ export const TILE_STYLE: Record<RoomStatus, string> = {
   keluarga: "bg-tile-family text-tile-family-ink",
 };
 
-const shortDate = (iso: string, lang: Lang) =>
-  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
-
 export const STATUS_TEXT: Record<RoomStatus, string> = {
   terisi: "Terisi",
   kosong: "Kosong",
@@ -26,7 +26,27 @@ export const STATUS_TEXT: Record<RoomStatus, string> = {
   keluarga: "Keluarga",
 };
 
-export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang }) {
+// Late and due-soon marks sit on top of an occupied tile. Each has its own
+// sign ("!" or a clock), so it doesn't depend on telling red from gold.
+const dueOf = (room: RoomRow, dues?: RoomDues) => (room.status === "terisi" && room.tenancy_id ? dues?.[room.tenancy_id] : undefined);
+
+const dueText = (due: RoomDue, lang: Lang) =>
+  due.late
+    ? lang === "en" ? `${due.days} day${due.days === 1 ? "" : "s"} late` : `Telat ${due.days} hari`
+    : lang === "en" ? `Due ${shortDate(due.date, lang)}` : `Tempo ${shortDate(due.date, lang)}`;
+
+const DUE_STYLE = { late: "bg-danger text-snow", soon: "bg-tile-couple text-[#2b2108]" };
+
+function DueMark({ late, className = "" }: { late: boolean; className?: string }) {
+  return (
+    <span aria-hidden="true" className={"inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold leading-none " + (late ? DUE_STYLE.late : DUE_STYLE.soon) + " " + className}>
+      {late ? "!" : <Clock className="h-3 w-3" strokeWidth={2.6} />}
+    </span>
+  );
+}
+
+// dues: only passed for the owner; staff see the map without money marks.
+export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues }) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
   const ground = floors[floors.length - 1];
@@ -99,7 +119,7 @@ export function Building({ rooms, size = "lg", lang = "id" }: { rooms: RoomRow[]
                     style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                   >
                     {onFloor.map((room) =>
-                      large ? <BigTile key={room.id} room={room} lang={lang} /> : <SmallTile key={room.id} room={room} lang={lang} />,
+                      large ? <BigTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} /> : <SmallTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} />,
                     )}
                     {Array.from({ length: spare }, (_, k) =>
                       isGround && k === 0 ? (
@@ -161,7 +181,7 @@ function WallWindow({ large }: { large: boolean }) {
   );
 }
 
-function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
+function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue }) {
   return (
     <li>
       <Link
@@ -178,8 +198,14 @@ function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
           )}
         </span>
         <span className="sr-only">, </span>
+        {/* Phones only have space for the sign; the words are read out below. */}
+        {due && <DueMark late={due.late} className="mt-1.5 sm:hidden" />}
         <span className="mt-2 block max-sm:sr-only">
-          <span className="block truncate text-xs font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
+          {due ? (
+            <span className={"mb-1 inline-block max-w-full truncate rounded-md px-1.5 py-0.5 text-xs font-semibold " + (due.late ? DUE_STYLE.late : DUE_STYLE.soon)}>{dueText(due, lang)}</span>
+          ) : (
+            <span className="block truncate text-xs font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
+          )}
           {room.tenant_name && room.status === "terisi" && (
             <span className="block truncate text-xs opacity-80 sm:text-xs">{room.tenant_name}</span>
           )}
@@ -197,17 +223,47 @@ function BigTile({ room, lang }: { room: RoomRow; lang: Lang }) {
   );
 }
 
-function SmallTile({ room, lang }: { room: RoomRow; lang: Lang }) {
+function SmallTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue }) {
+  const what = due ? dueText(due, lang) : word(STATUS_TEXT[room.status], lang);
   return (
-    <li
-      title={`${room.code}: ${word(STATUS_TEXT[room.status], lang)}`}
-      className={
-        "flex h-9 items-center justify-center rounded-lg font-display text-xs font-semibold sm:h-10 " +
-        TILE_STYLE[room.status]
-      }
-    >
-      {room.code}
+    <li>
+      <Link
+        href={`/kamar/${room.code}`}
+        prefetch={false}
+        title={`${room.code}: ${what}`}
+        className={
+          "relative flex h-9 items-center justify-center rounded-lg font-display text-xs font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-10 " +
+          TILE_STYLE[room.status]
+        }
+      >
+        {room.code}
+        <span className="sr-only">, {what}</span>
+        {due && <DueMark late={due.late} className="absolute -right-1 -top-1.5 ring-2 ring-map-facade" />}
+      </Link>
     </li>
+  );
+}
+
+// "2 late, 3 due this week": what the marks on the map mean, with counts.
+function dueItems(rooms: RoomRow[], dues: RoomDues | undefined, lang: Lang) {
+  const marks = rooms.map((r) => dueOf(r, dues)).filter((d): d is RoomDue => Boolean(d));
+  const late = marks.filter((d) => d.late).length;
+  const soon = marks.length - late;
+  return [
+    late > 0 && { late: true, text: lang === "en" ? `${late} late` : `${late} telat` },
+    soon > 0 && { late: false, text: lang === "en" ? `${soon} due within 7 days` : `${soon} jatuh tempo dalam 7 hari` },
+  ].filter(Boolean) as { late: boolean; text: string }[];
+}
+
+export function DueLegend({ rooms, dues, lang = "id" }: { rooms: RoomRow[]; dues?: RoomDues; lang?: Lang }) {
+  const items = dueItems(rooms, dues, lang);
+  if (!items.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-stone-600">
+      {items.map((d) => (
+        <li key={d.text} className="flex items-center gap-2 tabular"><DueMark late={d.late} /> {d.text}</li>
+      ))}
+    </ul>
   );
 }
 

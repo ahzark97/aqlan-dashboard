@@ -12,6 +12,7 @@ import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
+import { weekFrom } from "@/lib/dues";
 import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { Celebrate } from "@/components/celebrate";
@@ -70,9 +71,8 @@ async function OpenInvoices() {
   const late = rows.filter((r) => r.status_label === "Terlambat");
   const upcoming = rows.filter((r) => r.status_label !== "Terlambat");
   // A booking's first bills can be due weeks from now: listed below, not counted as this week.
-  const weekAhead = new Date(todayJakarta() + "T00:00:00Z");
-  weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
-  const week = upcoming.filter((r) => r.due_date <= weekAhead.toISOString().slice(0, 10));
+  const weekEnd = weekFrom(todayJakarta());
+  const week = upcoming.filter((r) => r.due_date <= weekEnd);
   const sum = (list: InvoiceRow[]) => list.reduce((s, r) => s + r.remaining, 0);
 
   return (

@@ -9,7 +9,8 @@ import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listRooms, rentableCount } from "@/lib/rooms";
-import { Building, countByStatus, Legend } from "@/components/building";
+import { Building, countByStatus, DueLegend, Legend } from "@/components/building";
+import { duesByTenancy, weekFrom } from "@/lib/dues";
 import { PageHeader } from "@/components/page-header";
 
 export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenants");
@@ -17,13 +18,21 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 export default async function RoomsPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
-  const [{ rooms, error }, { data: rates }, { data: stays }] = await Promise.all([
+  // Unpaid bills up to a week ahead, for the marks on the map (owner only).
+  const unpaid = async () => {
+    if (!owner) return [];
+    await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
+    const { data } = await supabase.from("invoice_overview").select("tenancy_id, due_date, days_late").in("status", ["unpaid", "partial"]);
+    return data ?? [];
+  };
+  const [{ rooms, error }, { data: rates }, { data: stays }, bills] = await Promise.all([
     listRooms(),
     supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
     supabase
       .from("tenancies")
       .select("start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
       .in("status", ["active", "booked"]),
+    unpaid(),
   ]);
 
   if (error) {
@@ -39,6 +48,7 @@ export default async function RoomsPage() {
   // Each tenant's due day = the day of the month they moved in (or the room
   // move date), unless the owner changed it. Sorted by day, so the month reads top to bottom.
   const today = todayJakarta();
+  const dues = duesByTenancy(bills, weekFrom(today));
   const dueList = ((stays ?? []) as unknown as {
     start_date: string;
     billing_start: string | null;
@@ -71,7 +81,8 @@ export default async function RoomsPage() {
       />
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
-        <Building rooms={rooms} lang={lang} />
+        <Building rooms={rooms} lang={lang} dues={dues} />
+        <DueLegend rooms={rooms} dues={dues} lang={lang} />
         <Legend counts={counts} lang={lang} />
       </section>
 

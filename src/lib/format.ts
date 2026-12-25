@@ -26,3 +26,8 @@ export function formatDate(iso: string | null | undefined, lang: "id" | "en" = "
     year: "numeric",
   });
 }
+
+// "29 Dec", for tight spots where the year is obvious.
+export function shortDate(iso: string, lang: "id" | "en" = "id"): string {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+}

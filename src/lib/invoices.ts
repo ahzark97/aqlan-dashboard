@@ -87,6 +87,11 @@ export function invoiceTitle(
   return inv.description ? `${kind}: ${inv.description}` : kind;
 }
 
+// Just the kind, for one-line rows: "Sewa", "Deposit", or the fee's own name.
+export function invoiceKind(inv: Pick<InvoiceRow, "kind" | "description">, lang: Lang = "id"): string {
+  return (inv.kind === "monthly_fee" && inv.description) || word(KIND_LABEL[inv.kind], lang);
+}
+
 // Bank details for transfer messages, plus the kos name shown in them.
 // extra: other ways to pay (e-wallet, QRIS, another bank), already written out.
 export type Bank = { name: string | null; number: string | null; holder: string | null; kos?: string | null; extra?: string[]; templates?: Templates };
