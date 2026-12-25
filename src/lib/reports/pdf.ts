@@ -106,7 +106,7 @@ export async function reportPdf(r: Report, logo: Uint8Array | null): Promise<Uin
     note.forEach((l, i) => s.text(l, M, y + i * 11, { font, size: 8.5, color: MUTED }));
   }
   pages.forEach((p, i) => {
-    p.text("Dibuat dengan Kozin", M, H - 20, { font, size: 7.5, color: MUTED });
+    p.madeWith(font, M, H - 20);
     p.text(`Halaman ${i + 1} dari ${pages.length}`, R, H - 20, { font, size: 7.5, color: MUTED, align: "right" });
   });
   return doc.save();

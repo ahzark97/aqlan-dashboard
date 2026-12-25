@@ -1,5 +1,5 @@
 import "server-only";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import sharp from "sharp";
 
 // Small helpers around pdf-lib. y runs from the top of the page here, in
@@ -87,6 +87,17 @@ export class Sheet {
   }
   rule(x: number, y: number, w: number, color: Color = LINE, thickness = 0.75) {
     this.page.drawLine({ start: { x, y: this.h - y }, end: { x: x + w, y: this.h - y }, thickness, color });
+  }
+  // "Made with Kozin" with the K logo (same shapes as components/logo.tsx),
+  // at the foot of every PDF.
+  madeWith(font: PDFFont, x: number, y: number) {
+    const side = 11, at = { x, y: this.h - y + 8.5, scale: side / 100 };
+    const cream = hex("#f6f0e5");
+    this.page.drawSvgPath("M24 0 H76 Q100 0 100 24 V76 Q100 100 76 100 H24 Q0 100 0 76 V24 Q0 0 24 0 Z", { ...at, color: hex("#0e4b50") });
+    this.page.drawSvgPath("M26 20 H41 Q47 20 47 26 V74 Q47 80 41 80 H26 Q20 80 20 74 V26 Q20 20 26 20 Z", { ...at, color: cream });
+    this.page.drawSvgPath("M27 80 V62 Q27 55.5 33.5 55.5 Q40 55.5 40 62 V80 Z", { ...at, color: hex("#c8923a") });
+    this.page.drawSvgPath("M74 26 L54 50 M54 50 L74 74", { ...at, borderColor: cream, borderWidth: 12, borderLineCap: LineCapStyle.Round });
+    this.text("Dibuat dengan Kozin", x + side + 4, y, { font, size: 7.5, color: MUTED });
   }
   // Fits the picture inside the box; returns the width it took.
   image(img: PDFImage, x: number, y: number, maxW: number, maxH: number, centre = false): number {

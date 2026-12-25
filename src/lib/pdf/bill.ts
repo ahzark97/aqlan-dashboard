@@ -81,7 +81,7 @@ async function sign(kit: Kit, s: Sheet, from: Issuer, date: string) {
 }
 
 function foot(kit: Kit, s: Sheet) {
-  s.text("Dibuat dengan Kozin", M, s.h - 24, { font: kit.font, size: 7.5, color: MUTED });
+  s.madeWith(kit.font, M, s.h - 24);
 }
 
 function stamp(kit: Kit, s: Sheet, text: string, color: typeof INK, up = 142) {
