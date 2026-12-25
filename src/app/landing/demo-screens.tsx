@@ -141,7 +141,7 @@ function Dash({ kos, go }: Props) {
         figures={[
           { label: t("Pemasukan", "Income"), value: jt(income), note: t(`${settled} dari ${people} penghuni lunas`, `${settled} of ${people} tenants paid`) },
           { label: t("Biaya gedung", "Building costs"), value: jt(costs), note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
-          { label: t("Sisa", "Left over"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
+          { lead: true, label: t("Sisa", "Left over"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
           { label: t("Tunggakan", "Arrears"), value: jt(sum(open.filter((r) => r.late))), note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
         ]}
       />

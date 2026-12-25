@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
-import { EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
+import { EmptyState, Panel, RoomBadge, StatusText, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceTitle, toInvoice, todayJakarta } from "@/lib/invoices";
 import { depositsHeld, ledger, monthTotals, occupancyByMonth, roomIncome, type MonthTotals } from "@/lib/finance";
@@ -125,7 +125,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         figures={[
           { label: tr("Pemasukan", "Income"), value: rupiah(yIncome), note: tr("Sewa, biaya lain, potongan deposit", "Rent, other fees, deposits kept") },
           { label: tr("Pengeluaran", "Expenses"), value: rupiah(yOut), note: tr("Biaya gedung, komisi dan perbaikan", "Bills, commission and repairs") },
-          { label: tr("Bersih", "Net"), value: rupiah(yIncome - yOut), tone: yIncome - yOut >= 0 ? "good" : "alert" },
+          { lead: true, label: tr("Bersih", "Net"), value: rupiah(yIncome - yOut), tone: yIncome - yOut >= 0 ? "good" : "alert" },
           {
             label: tr("Deposit dipegang", "Deposits held"),
             value: rupiah(heldTotal),
@@ -153,10 +153,11 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           action={<CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />}
         />
         <div className="grid gap-6 lg:grid-cols-2">
-          <LineList title={tr("Uang masuk", "Money in")} lines={inLines} empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
+          <LineList title={tr("Uang masuk", "Money in")} lines={inLines} pic="wallet" empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
           <LineList
             title={tr("Uang keluar", "Money out")}
             lines={outLines}
+            pic="bills"
             empty={tr("Belum ada biaya gedung atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
             lang={lang}
           />
@@ -178,7 +179,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(arrears)}</span>}
         >
           {late.length === 0 ? (
-            <EmptyRow>{tr("Tidak ada tagihan yang terlambat.", "No late bills.")}</EmptyRow>
+            <EmptyState small pic="shield">{tr("Tidak ada tagihan yang terlambat.", "No late bills.")}</EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
               {late.map((r) => (
@@ -206,7 +207,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
           action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(heldTotal)}</span>}
         >
           {held.length === 0 ? (
-            <EmptyRow>{tr("Belum ada deposit yang dibayar.", "No deposits paid yet.")}</EmptyRow>
+            <EmptyState small pic="safe">{tr("Belum ada deposit yang dibayar.", "No deposits paid yet.")}</EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
               {held.map((d) => (

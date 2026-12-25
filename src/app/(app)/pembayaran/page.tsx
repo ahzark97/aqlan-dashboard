@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
-import { EmptyRow, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
+import { EmptyState, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
@@ -94,6 +94,8 @@ async function OpenInvoices() {
             tone: late.length ? "alert" : "plain",
           },
           {
+            // Nobody late: what's coming in is the number to look at.
+            lead: late.length === 0,
             label: t("Jatuh tempo 7 hari", "Due in 7 days"),
             value: rupiah(sum(week)),
             note: t(`${week.length} tagihan`, `${week.length} bill${week.length === 1 ? "" : "s"}`),
@@ -202,7 +204,9 @@ async function History() {
   if (!rows.length) {
     return (
       <Panel title={t("Riwayat", "History")}>
-        <EmptyRow>{t("Belum ada pembayaran yang dicatat.", "No payments recorded yet.")}</EmptyRow>
+        <EmptyState pic="receipt" action={{ href: "/pembayaran", label: t("Lihat tagihan", "See the bills") }}>
+          {t("Belum ada pembayaran yang dicatat.", "No payments recorded yet.")}
+        </EmptyState>
       </Panel>
     );
   }
@@ -314,12 +318,15 @@ async function Tenants({ late, upcoming, stays, rents, bank }: { late: InvoiceRo
       {bills.length === 0 && (
         <>
           {stays.length > 0 && <Celebrate onceKey="all-paid" />}
-          <EmptyRow>
+          <EmptyState
+            pic={stays.length > 0 ? "wallet" : "key"}
+            action={stays.length > 0 ? { href: "/pembayaran?tab=riwayat", label: t("Lihat riwayat", "See history") } : { href: "/kamar", label: t("Tambah penghuni", "Add a tenant") }}
+          >
             <span className="block font-semibold text-emerald-800">
               {stays.length > 0 ? t("Semua tagihan lunas. Mantap! 🎉", "Every bill is paid. Nice! 🎉") : t("Belum ada penghuni.", "No tenants yet.")}
             </span>
             {t("Tagihan sewa muncul di sini 7 hari sebelum jatuh tempo.", "Rent bills show up here 7 days before they're due.")}
-          </EmptyRow>
+          </EmptyState>
         </>
       )}
       {bills.map((g) => (

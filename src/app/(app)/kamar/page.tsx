@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { EmptyRow, Panel, RoomBadge } from "@/components/ledger";
+import { EmptyState, Panel, RoomBadge } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import { BlurredAmount } from "@/components/money-blur";
@@ -44,6 +44,7 @@ export default async function RoomsPage() {
   }
 
   const counts = countByStatus(rooms);
+  const firstEmpty = [...rooms].sort((a, b) => a.code.localeCompare(b.code)).find((r) => r.status === "kosong");
 
   // Each tenant's due day = the day of the month they moved in (or the room
   // move date), unless the owner changed it. Sorted by day, so the month reads top to bottom.
@@ -88,7 +89,12 @@ export default async function RoomsPage() {
 
       <Panel title={t("Jatuh tempo sewa", "Rent due days")} id="due">
         {dueList.length === 0 ? (
-          <EmptyRow>{t("Belum ada penghuni.", "No tenants yet.")}</EmptyRow>
+          <EmptyState
+            pic="key"
+            action={firstEmpty ? { href: `/kamar/${firstEmpty.code}/penghuni-baru`, label: t(`Tambah penghuni di ${firstEmpty.code}`, `Add a tenant to ${firstEmpty.code}`) } : undefined}
+          >
+            {t("Belum ada penghuni. Tanggal sewa mereka muncul di sini.", "No tenants yet. Their rent days show up here.")}
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-stone-100">
             {dueList.map((d) => (

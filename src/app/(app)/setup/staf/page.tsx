@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EmptyRow, Panel } from "@/components/ledger";
+import { EmptyState, Panel } from "@/components/ledger";
 import { NeedsPlan } from "@/components/needs-plan";
 import { NoAccessPage } from "@/components/no-access";
 import { PageHeader } from "@/components/page-header";
@@ -35,7 +35,7 @@ export default async function StaffPage() {
       </PageHeader>
       <Panel title={t("Staf sekarang", "Current staff")} id="staf">
         {staff.length + (invites?.length ?? 0) === 0 ? (
-          <EmptyRow>{t("Belum ada staf.", "No staff yet.")}</EmptyRow>
+          <EmptyState small pic="person">{t("Belum ada staf.", "No staff yet.")}</EmptyState>
         ) : (
           <ul className="divide-y divide-stone-100">
             {staff.map((p) => (

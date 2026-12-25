@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { PageHeader } from "@/components/page-header";
-import { EmptyRow, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
+import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
@@ -180,7 +180,9 @@ export default async function FacilitiesPage() {
       {/* The page's main job: pick a place, then check it or report a problem. */}
       <Panel title={t("Pilih kamar untuk cek atau lapor", "Pick a room to check or report")} id="rooms">
         {(rooms ?? []).length === 0 ? (
-          <EmptyRow>{t("Belum ada kamar.", "No rooms yet.")}</EmptyRow>
+          <EmptyState pic="rooms" action={owner ? { href: "/setup", label: t("Atur kamar", "Set up rooms") } : undefined}>
+            {t("Belum ada kamar.", "No rooms yet.")}
+          </EmptyState>
         ) : (
           <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
             {groups.map((g) => (

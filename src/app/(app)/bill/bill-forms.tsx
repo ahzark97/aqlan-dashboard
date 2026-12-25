@@ -1,9 +1,10 @@
 "use client";
 
 import { everyLabel } from "@/lib/bill-cycle";
+import { rupiah } from "@/lib/format";
 import { useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useState, type ReactNode } from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { Ellipsis, Plus } from "lucide-react";
 import { keepOnError } from "@/lib/submit";
 import { shrinkImage } from "@/lib/shrink-image";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -57,8 +58,27 @@ export type BillItem = {
   proofUrl: string | null;
 };
 
-// One main button per bill; everything rarer waits behind "Lainnya".
-export function BillActions({ bill, today, isOwner, settings }: { bill: BillItem; today: string; isOwner: boolean; settings?: ReactNode }) {
+// One slim line per bill with one main button; everything rarer, and the
+// customer number, waits behind the "…" button.
+export function BillActions({
+  bill,
+  today,
+  isOwner,
+  mark,
+  tag,
+  when,
+  account,
+  settings,
+}: {
+  bill: BillItem;
+  today: string;
+  isOwner: boolean;
+  mark: ReactNode;
+  tag?: string;
+  when: ReactNode;
+  account?: ReactNode;
+  settings?: ReactNode;
+}) {
   const p = `b-${bill.id.slice(0, 8)}`;
   const [editState, edit, editing] = useActionState(saveBill.bind(null, bill.id, p), initial);
   const [payState, pay, paying] = useActionState(payBill.bind(null, bill.id, p), initial);
@@ -87,15 +107,38 @@ export function BillActions({ bill, today, isOwner, settings }: { bill: BillItem
 
   const moreButton = (
     <button type="button" aria-expanded={more} aria-label={t(`Lainnya untuk ${bill.description}`, `More for ${bill.description}`)} onClick={() => setMore(!more)}
-      className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900">
-      {t("Lainnya", "More")}
-      <ChevronDown aria-hidden="true" className={"h-4 w-4 transition-transform " + (more ? "rotate-180" : "")} />
+      className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 aria-expanded:bg-stone-100">
+      <span className="sr-only">{t("Lainnya", "More")}</span>
+      <Ellipsis aria-hidden="true" className="h-5 w-5" />
     </button>
+  );
+
+  // Phones: name and amount, then the date and the buttons. Wider: one line.
+  const line = (buttons: ReactNode) => (
+    <div className="flex items-center gap-3">
+      {mark}
+      <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_12rem] sm:items-center sm:gap-x-3">
+        <div className="flex items-baseline justify-between gap-3 sm:contents">
+        <p className="min-w-0 font-semibold leading-snug text-stone-900">
+          {bill.description}
+          {tag && <span className="ml-2 whitespace-nowrap rounded-full bg-gold-50 px-2 py-0.5 align-middle text-xs font-semibold text-gold-700 ring-1 ring-gold-100">{tag}</span>}
+        </p>
+        <p className={"shrink-0 text-right tabular-nums sm:col-start-2 sm:row-span-2 sm:row-start-1 " + (bill.amount == null ? "text-sm text-gold-700" : "font-display text-lg font-medium " + (bill.paidOn ? "text-emerald-700" : "text-stone-900"))}>
+          {bill.amount == null ? t("Belum ada nominal", "No amount yet") : rupiah(bill.amount)}
+        </p>
+        </div>
+        <div className="flex items-center justify-between gap-2 sm:contents">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm text-stone-600 sm:col-start-1 sm:row-start-2">{when}</div>
+        <div className="flex min-h-9 items-center justify-end gap-1 sm:col-start-3 sm:row-span-2 sm:row-start-1">{buttons}</div>
+        </div>
+      </div>
+    </div>
   );
 
   if (bill.paidOn) {
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-2">
+        {line(<>
         {bill.proofUrl && (
           <a href={bill.proofUrl} target="_blank" rel="noopener noreferrer" className={chip + " text-stone-800"}>
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -105,8 +148,11 @@ export function BillActions({ bill, today, isOwner, settings }: { bill: BillItem
             {t("Lihat struk", "View receipt")}
           </a>
         )}
-        {isOwner && moreButton}
-        {more && <div className="basis-full" />}
+        {(isOwner || account) && moreButton}
+        </>)}
+        {(more || unpayState.error) && (
+        <div className="flex flex-wrap items-center gap-2 sm:pl-14">
+        {more && account && <div className="basis-full">{account}</div>}
         {more && isOwner && confirm !== "unpay" && (
           <button type="button" onClick={() => setConfirm("unpay")} className={chip + " text-stone-600 hover:text-red-700"}>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -136,22 +182,25 @@ export function BillActions({ bill, today, isOwner, settings }: { bill: BillItem
         )}
         {more && settings}
         {unpayState.error && <p role="alert" className="w-full text-sm text-red-700">{unpayState.error}</p>}
+        </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-2">
-      {ui.open === null && (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => ui.show("pay")} className={soft}>
+      {line(ui.open === null && (
+        <>
+          <button type="button" onClick={() => ui.show("pay")} className={soft + " whitespace-nowrap max-sm:px-3"}>
             {t("Catat lunas", "Record paid")}
           </button>
           {moreButton}
-        </div>
-      )}
+        </>
+      ))}
       {more && ui.open === null && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:pl-14">
+          {account && <div className="basis-full">{account}</div>}
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>
             {bill.amount ? t("Ubah nominal", "Edit amount") : t("Isi nominal", "Enter amount")}
           </button>

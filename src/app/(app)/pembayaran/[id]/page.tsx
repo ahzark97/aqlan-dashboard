@@ -143,7 +143,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
           figures={[
             { label: tr("Tagihan", "Bill"), value: rupiah(inv.amount) },
             { label: tr("Sudah dibayar", "Paid"), value: rupiah(inv.paid_amount) },
-            { label: tr("Sisa", "Left"), value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
+            { lead: true, label: tr("Sisa", "Left"), value: rupiah(inv.remaining), tone: inv.remaining > 0 ? "good" : "plain" },
           ]}
         />
         {inv.discount_amount > 0 && inv.base_amount && (

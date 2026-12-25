@@ -1,4 +1,5 @@
 import { word, type Lang } from "@/lib/i18n-shared";
+import { Pic } from "./pic";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -13,46 +14,39 @@ export type Figure = {
   note?: string;
   href?: string;
   tone?: "plain" | "alert" | "good";
+  // The one that matters most, shown big. Without it, the first one is.
+  lead?: boolean;
 };
 
+const FIGURE_TONE = { plain: "text-stone-900", alert: "text-red-700", good: "text-emerald-700" };
+
+// One big number, the rest as quiet lines beside it (below it on phones).
 export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figures: Figure[] }) {
+  const lead = figures.find((f) => f.lead) ?? figures[0];
+  const rest = figures.filter((f) => f !== lead);
+  // The whole line is tappable, through the label's link.
+  const label = (f: Figure) =>
+    f.href ? <Link href={f.href} className="after:absolute after:inset-0 after:rounded-xl hover:after:bg-emerald-600/5">{f.label}</Link> : f.label;
   return (
     <section className="slab overflow-hidden rounded-2xl bg-white text-stone-900">
-      {heading && <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-3.5 sm:px-6 sm:pt-4">{heading}</div>}
-      <dl
-        className={
-          "grid gap-1.5 p-2 sm:gap-2 sm:p-2.5 " +
-          (figures.length === 4 ? "grid-cols-2 lg:grid-cols-4" : figures.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")
-        }
-      >
-        {figures.map((f, i) => {
-          const body = (
-            <>
-              <dt className="text-sm text-stone-600">{f.label}</dt>
-              <dd
-                className={
-                  "mt-1 font-display text-lg font-semibold tabular-nums leading-tight tracking-[-0.02em] sm:text-2xl " +
-                  (f.tone === "alert" ? "text-red-700" : f.tone === "good" ? "text-emerald-700" : "text-stone-900")
-                }
-              >
-                {f.value}
-              </dd>
-              {f.note && <dd className="mt-1 text-xs leading-snug text-stone-500">{f.note}</dd>}
-            </>
-          );
-          const span = figures.length === 3 && i === 2 ? " col-span-2 sm:col-span-1" : "";
-          const tint = f.tone === "alert" ? " bg-red-50" : f.tone === "good" ? " bg-emerald-50" : " bg-stone-50";
-          const cls = "min-w-0 rounded-xl p-3 sm:p-4" + tint + span;
-          return f.href ? (
-            <Link key={f.label} href={f.href} className={cls + " transition-colors hover:bg-emerald-100/60"}>
-              {body}
-            </Link>
-          ) : (
-            <div key={f.label} className={cls}>
-              {body}
+      {heading && <div className="flex items-center justify-between gap-2 px-5 pt-3.5 sm:px-6 sm:pt-4">{heading}</div>}
+      <dl className="flex flex-wrap items-center gap-x-10 gap-y-3 px-5 py-4 sm:px-6 sm:py-5">
+        <div className="relative min-w-60 flex-1">
+          <dt className="text-sm text-stone-600">{label(lead)}</dt>
+          <dd className={"mt-1 font-display text-4xl font-semibold tabular-nums leading-none tracking-[-0.03em] sm:text-5xl " + FIGURE_TONE[lead.tone ?? "plain"]}>
+            {lead.value}
+          </dd>
+          {lead.note && <dd className="mt-2 text-sm leading-snug text-stone-500">{lead.note}</dd>}
+        </div>
+        <div className="min-w-64 flex-1 divide-y divide-stone-100">
+          {rest.map((f) => (
+            <div key={f.label} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5">
+              <dt className="text-sm text-stone-700">{label(f)}</dt>
+              <dd className={"row-span-2 text-right font-display text-lg font-semibold tabular-nums tracking-[-0.02em] " + FIGURE_TONE[f.tone ?? "plain"]}>{f.value}</dd>
+              {f.note && <dd className="text-xs leading-snug text-stone-500">{f.note}</dd>}
             </div>
-          );
-        })}
+          ))}
+        </div>
       </dl>
     </section>
   );
@@ -109,6 +103,34 @@ export function Fold({ title, note, alert = false, id, children }: { title: stri
 
 export function EmptyRow({ children }: { children: ReactNode }) {
   return <p className="px-4 py-4 text-sm text-stone-600">{children}</p>;
+}
+
+// An empty list: a 3D picture, one sentence and, when there is something to
+// do, one button. `small` is for lists that are often empty.
+export function EmptyState({ pic, small, action, children }: { pic: string; small?: boolean; action?: { href: string; label: string }; children: ReactNode }) {
+  return (
+    <div className={small ? "flex items-center gap-3 px-4 py-4 sm:px-5" : "flex flex-col items-center gap-3 px-6 py-8 text-center"}>
+      <Pic name={pic} className={small ? "h-10 w-10 shrink-0" : "h-20 w-20"} />
+      <p className={"text-sm text-stone-600 " + (small ? "" : "max-w-sm")}>{children}</p>
+      {action && (
+        <Link href={action.href} className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold">
+          {action.label}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// A tiny ring that fills up as a due date comes closer. Decoration only: the
+// words beside it say the same.
+export function MiniRing({ share, late }: { share: number; late?: boolean }) {
+  const C = 2 * Math.PI * 7;
+  return (
+    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 -rotate-90" fill="none" strokeWidth="3.5" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" className="stroke-stone-200" />
+      <circle cx="10" cy="10" r="7" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, Math.max(0, share)))} className={late ? "stroke-red-600" : "stroke-gold-500"} />
+    </svg>
+  );
 }
 
 // Status in words; only late gets colour.

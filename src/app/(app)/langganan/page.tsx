@@ -1,5 +1,5 @@
 import { NoAccessPage } from "@/components/no-access";
-import { EmptyRow, Panel } from "@/components/ledger";
+import { EmptyState, Panel } from "@/components/ledger";
 import { PageHeader } from "@/components/page-header";
 import { getCurrentUser, isOwner } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
@@ -104,7 +104,7 @@ export default async function SubscriptionPage() {
 
       <Panel title={t("Riwayat pembayaran", "Payment history")} id="riwayat">
         {paid.length === 0 ? (
-          <EmptyRow>{t("Belum ada pembayaran.", "No payments yet.")}</EmptyRow>
+          <EmptyState small pic="receipt">{t("Belum ada pembayaran.", "No payments yet.")}</EmptyState>
         ) : (
           <ul className="divide-y divide-stone-100">
             {paid.map((o) => (

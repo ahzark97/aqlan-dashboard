@@ -11,7 +11,7 @@ import { SetupChecklist } from "./setup-checklist";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah, shortDate } from "@/lib/format";
 import { INVOICE_COLUMNS, invoiceKind, invoiceTitle, reminderText, toInvoice, todayJakarta, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
-import { BillIcon, EmptyRow, Panel, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
+import { BillIcon, EmptyState, Panel, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { DesktopTitle } from "@/components/desktop-title";
 import { purgeDueDocuments } from "@/lib/doc-purge";
 import { ShieldCheck } from "lucide-react";
@@ -214,7 +214,7 @@ async function MoneyPanel() {
               action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
             >
               {chase.length === 0 ? (
-                <EmptyRow>{t("Tidak ada yang terlambat atau jatuh tempo dalam 7 hari.", "Nothing is late or due in the next 7 days.")}</EmptyRow>
+                <EmptyState small pic="calendar">{t("Tidak ada yang terlambat atau jatuh tempo dalam 7 hari.", "Nothing is late or due in the next 7 days.")}</EmptyState>
               ) : (
                 <ul className="divide-y divide-stone-100">
                   {chase.slice(0, CHASE_ROWS).map((r) => (
@@ -238,7 +238,7 @@ async function MoneyPanel() {
               action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Biaya gedung", "Open Building costs")}</Link>}
             >
               {due.length === 0 ? (
-                <EmptyRow>{t("Tidak ada biaya gedung yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyRow>
+                <EmptyState small pic="bills">{t("Tidak ada biaya gedung yang jatuh tempo dalam 7 hari.", "No building costs due in the next 7 days.")}</EmptyState>
               ) : (
                 <ul className="divide-y divide-stone-100">
                   {due.map((b) => {
@@ -283,7 +283,7 @@ async function MoneyPanel() {
             href: "/pembayaran?tab=riwayat",
           },
           { label: t("Biaya gedung", "Building costs"), value: rupiah(expenses), note: t("Sudah dibayar", "Paid"), href: "/bill" },
-          { label: t("Sisa", "Left over"), value: rupiah(net), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: net >= 0 ? "good" : "alert" },
+          { lead: true, label: t("Sisa", "Left over"), value: rupiah(net), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: net >= 0 ? "good" : "alert" },
           {
             label: t("Tunggakan", "Arrears"),
             value: rupiah(arrears),

@@ -1,6 +1,6 @@
 import { locale, makeT, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
-import { EmptyRow, Panel } from "@/components/ledger";
+import { EmptyState, Panel } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { CHART, OCCUPANCY, shade, type LedgerLine, type MonthTotals } from "@/lib/finance";
 
@@ -75,12 +75,12 @@ export function MonthChart({ months, selected, lang = "id" }: { months: MonthTot
   );
 }
 
-export function LineList({ title, lines, empty, lang = "id" }: { title: string; lines: LedgerLine[]; empty: string; lang?: Lang }) {
+export function LineList({ title, lines, empty, pic, lang = "id" }: { title: string; lines: LedgerLine[]; empty: string; pic: string; lang?: Lang }) {
   const total = lines.reduce((s, l) => s + l.amount, 0);
   return (
     <Panel title={title} action={<span className="font-display font-medium tabular-nums text-stone-900">{rupiah(total)}</span>}>
       {lines.length === 0 ? (
-        <EmptyRow>{empty}</EmptyRow>
+        <EmptyState small pic={pic}>{empty}</EmptyState>
       ) : (
         <ul className="divide-y divide-stone-100">
           {lines.map((l, i) => (
@@ -283,7 +283,7 @@ export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; f
   const avg = rented.length ? Math.round(rented.reduce((s, r) => s + r.amount, 0) / rented.length) : 0;
   const pct = (v: number) => `${Math.max(v > 0 ? 1.5 : 0, (v / max) * 100)}%`;
   if (!sorted.some((r) => r.amount > 0)) {
-    return <EmptyRow>{t("Belum ada pemasukan tahun ini.", "No income this year yet.")}</EmptyRow>;
+    return <EmptyState small pic="profit">{t("Belum ada pemasukan tahun ini.", "No income this year yet.")}</EmptyState>;
   }
   return (
     <div>
@@ -326,7 +326,7 @@ export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month:
   const t = makeT(lang);
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
   const total = Math.max(1, rentable);
-  if (rows.length === 0) return <EmptyRow>{t("Belum ada data.", "No data yet.")}</EmptyRow>;
+  if (rows.length === 0) return <EmptyState small pic="rooms">{t("Belum ada data.", "No data yet.")}</EmptyState>;
   return (
     <div>
       <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-700 sm:px-5">

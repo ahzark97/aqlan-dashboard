@@ -10,9 +10,9 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
-import { formatDate, rupiah } from "@/lib/format";
+import { rupiah, shortDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
-import { BillMark, EmptyRow, Fold, Panel, StatusText } from "@/components/ledger";
+import { BillMark, EmptyState, Fold, MiniRing, Panel } from "@/components/ledger";
 import { brandLogo, type BrandLogo } from "@/lib/brand-logo";
 import {
   AddCost,
@@ -247,64 +247,51 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     const left = !b.paidOn && b.dueDate ? daysLeft(b.dueDate) : null;
     const rec = b.recurringId ? settings.get(b.recurringId) : undefined;
     return (
-      <li key={b.id} className="px-4 py-4 sm:px-5">
-        <div className="flex items-start gap-3">
-          <BillMark category={b.category} logo={b.logo} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <div className="min-w-0">
-                <p className="font-semibold text-stone-900">
-                  {b.description}
-                  {b.every > 1 && (
-                    <span className="ml-2 rounded-full bg-gold-50 px-2 py-0.5 align-middle text-xs font-semibold text-gold-700 ring-1 ring-gold-100">
-                      {b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)}
-                    </span>
-                  )}
-                </p>
-                {b.account && (
-                  <div className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
-                    <span>
-                      {t("No. pelanggan", "Customer no.")}{" "}
-                      <span className="font-semibold tabular-nums text-stone-900">{b.account.number}</span>
-                      {b.account.name && ` · ${t("a.n.", "name:")} ${b.account.name}`}
-                    </span>
-                    <CopyButton
-                      text={b.account.number}
-                      label={t("Salin", "Copy")}
-                      className="inline-flex min-h-9 items-center rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100"
-                    />
-                  </div>
+      <li key={b.id} className="px-4 py-3 sm:px-5">
+        <BillActions
+          bill={b}
+          today={today}
+          isOwner={isOwner}
+          mark={<BillMark category={b.category} logo={b.logo} />}
+          tag={b.every > 1 ? (b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)) : undefined}
+          when={
+            b.paidOn ? (
+              `${t("Dibayar", "Paid")} ${shortDate(b.paidOn, lang)}`
+            ) : !b.dueDate || left === null ? (
+              t("Tanpa tanggal", "No due date")
+            ) : (
+              <>
+                <MiniRing share={b.late ? 1 : 1 - left / 30} late={b.late} />
+                {b.late ? (
+                  <span className="font-semibold text-red-700">{t(`Telat ${-left} hari`, `${-left} day${left === -1 ? "" : "s"} late`)}</span>
+                ) : (
+                  <span>
+                    {/* Close to the date, phones only have space for the days left. */}
+                    <span className={left <= 7 ? "max-sm:hidden" : ""}>{shortDate(b.dueDate, lang)}{left <= 7 && ", "}</span>
+                    {left <= 7 && `${left === 0 ? t("hari ini", "today") : t(`${left} hari lagi`, `in ${left} day${left === 1 ? "" : "s"}`)}`}
+                  </span>
                 )}
+              </>
+            )
+          }
+          account={
+            b.account && (
+              <div className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
+                <span>
+                  {t("No. pelanggan", "Customer no.")}{" "}
+                  <span className="font-semibold tabular-nums text-stone-900">{b.account.number}</span>
+                  {b.account.name && `, ${t("a.n.", "name:")} ${b.account.name}`}
+                </span>
+                <CopyButton
+                  text={b.account.number}
+                  label={t("Salin", "Copy")}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100"
+                />
               </div>
-              <span
-                className={
-                  "tabular-nums " +
-                  (b.amount == null ? "text-sm text-gold-700" : "font-display text-lg font-medium " + (b.paidOn ? "text-emerald-700" : "text-stone-900"))
-                }
-              >
-                {b.amount == null ? t("Belum ada nominal", "No amount yet") : rupiah(b.amount)}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <p className="text-sm text-stone-600">
-                {b.paidOn
-                  ? `${t("Dibayar", "Paid")} ${formatDate(b.paidOn, lang)}`
-                  : b.dueDate
-                    ? `${t("Jatuh tempo", "Due")} ${formatDate(b.dueDate, lang)}` +
-                      (left !== null && left >= 0 && left <= 7
-                        ? left === 0
-                          ? ` · ${t("hari ini", "today")}`
-                          : ` · ${t(`${left} hari lagi`, `in ${left} day${left === 1 ? "" : "s"}`)}`
-                        : "")
-                    : t("Jatuh tempo belum diatur", "No due date set")}
-              </p>
-              {b.late && <StatusText label="Terlambat" lang={lang} />}
-            </div>
-          </div>
-        </div>
-        <div className="mt-2 sm:pl-14">
-          <BillActions bill={b} today={today} isOwner={isOwner} settings={isOwner && rec ? settingsBox(rec) : undefined} />
-        </div>
+            )
+          }
+          settings={isOwner && rec ? settingsBox(rec) : undefined}
+        />
       </li>
     );
   };
@@ -338,9 +325,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
 
       <Panel title={unpaid.length > 0 ? t("Belum dibayar", "To pay") : t("Tagihan", "Bills")} id="bills">
         {bills.length === 0 ? (
-          <EmptyRow>
+          <EmptyState pic="bills">
             {t("Tidak ada tagihan tercatat di bulan ini.", "No bills recorded this month.")}
-          </EmptyRow>
+          </EmptyState>
         ) : unpaid.length === 0 ? null : (
           <ul className="divide-y divide-stone-100">
             {unpaid.map(billRow)}
