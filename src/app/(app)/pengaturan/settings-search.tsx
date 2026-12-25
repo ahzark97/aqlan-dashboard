@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import {
-  BadgePercent, Bell, Building2, FileCheck2, HandPlatter, Home, Landmark, Search, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 
-type Tab = "harga" | "kos" | "tim" | "email";
+type Tab = "harga" | "kos" | "tim" | "email" | "langganan";
 type Entry = { tab: Tab; id: string; title: [string, string]; words: string; Icon: LucideIcon; tone: string };
 
 // Every setting the owner can change, with the words people might type.
@@ -16,22 +16,27 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "s-rent", title: ["Harga sewa bulanan", "Monthly rent"], words: "sewa harga putri putra pasutri bulanan rent price", Icon: Home, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "harga", id: "s-fees", title: ["DP, deposit dan biaya tamu", "Down payment, deposit and guest fee"], words: "dp uang muka deposit jaminan tamu menginap malam guest fee", Icon: Wallet, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "harga", id: "s-bank", title: ["Rekening untuk transfer", "Account for transfers"], words: "rekening bank transfer norek nomor atas nama account", Icon: Landmark, tone: "bg-cat-net text-cat-net-ink" },
-  { tab: "harga", id: "bayar-di-muka", title: ["Diskon bayar di muka", "Pay-ahead discount"], words: "diskon bayar di muka prepay potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },
-  { tab: "harga", id: "denda", title: ["Denda telat bayar", "Late fee"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "harga", id: "s-payout", title: ["Cara bayar lain", "Other ways to pay"], words: "cara bayar qris dana gopay ovo shopeepay ewallet e-wallet dompet digital rekening kedua payment method", Icon: QrCode, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "harga", id: "bayar-di-muka", title: ["Potongan bayar di muka", "Prepay discounts"], words: "diskon bayar di muka prepay pay ahead potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },
+  { tab: "harga", id: "denda", title: ["Denda telat", "Late fees"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "harga", id: "s-monthly-fees", title: ["Biaya bulanan penghuni", "Monthly fees for tenants"], words: "biaya bulanan air parkir wifi internet listrik motor mobil water parking monthly fee", Icon: CalendarPlus, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "kos", id: "data-kos", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "kos", id: "dokumen", title: ["Aturan dokumen penghuni", "Tenant document rules"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "kos", id: "dokumen", title: ["Dokumen penghuni", "Tenant documents"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
-  { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
+  { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert harian daily", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
+  { tab: "email", id: "s-templates", title: ["Kata-kata pesan WhatsApp", "WhatsApp message wording"], words: "pesan whatsapp wa kata teks pengingat kwitansi teknisi template reminder receipt message", Icon: MessageSquareText, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "langganan", id: "", title: ["Langganan Kozin", "Kozin subscription"], words: "langganan paket upgrade basic pro juragan bayar kozin plan billing subscription", Icon: Crown, tone: "bg-cat-pay text-cat-pay-ink" },
 ];
 
 const TAB_NAME: Record<Tab, [string, string]> = {
   harga: ["Harga & tagihan", "Prices & bills"],
   kos: ["Kos & dokumen", "Kos & documents"],
   tim: ["Penjaga & servis", "Caretaker & service"],
-  email: ["Email", "Email"],
+  email: ["Pesan & email", "Messages & email"],
+  langganan: ["Langganan", "Subscription"],
 };
 
 const flash = () => setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 120);
@@ -47,7 +52,7 @@ export function SettingsSearch() {
         return terms.every((w) => hay.includes(w));
       })
     : [];
-  const href = (e: Entry) => `/pengaturan?tab=${e.tab}#${e.id}`;
+  const href = (e: Entry) => (e.tab === "langganan" ? "/langganan" : `/pengaturan?tab=${e.tab}#${e.id}`);
 
   return (
     <div className="w-full sm:w-72">
@@ -79,7 +84,7 @@ export function SettingsSearch() {
             ) : (
               <ul>
                 {hits.map((e) => (
-                  <li key={e.id}>
+                  <li key={e.tab + e.id}>
                     <Link href={href(e)} onClick={() => { setQ(""); flash(); }}
                       className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-stone-50">
                       <span className={"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + e.tone} aria-hidden="true">

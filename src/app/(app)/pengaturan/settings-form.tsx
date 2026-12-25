@@ -49,12 +49,12 @@ export function SettingsForm({ values, canEdit, extra, show }: { values: Setting
   if (!canEdit) return <ReadOnly values={values} />;
   return (
     <ShowCtx.Provider value={show ?? null}>
-      <EditForm values={values} extra={extra} show={show} />
+      <EditForm values={values} extra={extra} />
     </ShowCtx.Provider>
   );
 }
 
-function EditForm({ values, extra, show }: { values: SettingsValues; extra?: ReactNode; show?: string[] }) {
+function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
   const [changed, setChanged] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -111,16 +111,6 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
   // other card), linked back to this form by id.
   const slot = useSyncExternalStore(noop, () => document.getElementById(SAVE_SLOT), () => null);
 
-  // Phones: jump buttons, only when this tab has more than one part.
-  const jumps = [
-    ["s-rent", t("Sewa", "Rent"), "rent"],
-    ["s-fees", t("Biaya", "Fees"), "fees"],
-    ["s-commission", t("Agen & penjaga", "Agent & caretaker"), "fees"],
-    ["s-bank", t("Rekening", "Bank"), "bank"],
-    ["s-ac", t("Servis AC", "AC"), "ac"],
-    ["s-email", "Email", "email"],
-  ].filter(([href]) => !show || show.includes(href));
-
   return (
     <form
       id="settings-form"
@@ -137,23 +127,6 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       })}
       className="space-y-5"
     >
-      {jumps.length > 1 && (
-      <nav aria-label={t("Bagian pengaturan", "Settings sections")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-3 pt-1 lg:hidden">
-        {jumps.map(([href, label, icon]) => (
-          <a
-            key={href}
-            href={`#${href}`}
-            className="key key-plain key-small inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold lg:hidden"
-          >
-            <span className={"inline-flex h-6 w-6 items-center justify-center rounded-full " + TONE[icon as IconName]}>
-              <Icon name={icon as IconName} small />
-            </span>
-            {label}
-          </a>
-        ))}
-      </nav>
-      )}
-
       {/* The kos name is edited in the setup guide (Data kos); sent along unchanged. */}
       <input type="hidden" name="property_name" value={values.propertyName} />
 

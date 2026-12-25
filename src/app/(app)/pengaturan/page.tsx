@@ -123,11 +123,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       <TabBar
         label={t("Bagian pengaturan", "Settings parts")}
         tabs={[
-          { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), on: tab === "harga" },
-          { href: "/pengaturan?tab=kos", label: t("Kos & dokumen", "Kos & documents"), on: tab === "kos" },
-          { href: "/pengaturan?tab=tim", label: t("Penjaga & servis", "Caretaker & service"), on: tab === "tim" },
-          { href: "/pengaturan?tab=email", label: t("Pesan & email", "Messages & email"), on: tab === "email" },
-          ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription") }] : []),
+          { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), short: t("Harga", "Prices"), on: tab === "harga" },
+          { href: "/pengaturan?tab=kos", label: t("Kos & dokumen", "Kos & documents"), short: "Kos", on: tab === "kos" },
+          { href: "/pengaturan?tab=tim", label: t("Penjaga & servis", "Caretaker & service"), short: t("Servis", "Service"), on: tab === "tim" },
+          { href: "/pengaturan?tab=email", label: t("Pesan & email", "Messages & email"), short: t("Pesan", "Messages"), on: tab === "email" },
+          ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription"), short: t("Paket", "Plan") }] : []),
         ]}
       />
       {tab === "kos" && canEdit && kos && (
