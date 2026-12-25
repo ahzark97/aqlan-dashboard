@@ -335,7 +335,7 @@ function ChaseRow({ inv, bank, lang, warn }: { inv: InvoiceRow; bank: Bank; lang
           </span>
         </Link>
         {warn && (
-          <Link href={`/kamar/${inv.room_code}`} className="inline-flex min-h-8 items-center text-sm font-semibold text-red-700 underline underline-offset-2">
+          <Link href={`/kamar/${inv.room_code}#keluar-paksa`} className="inline-flex min-h-8 items-center text-sm font-semibold text-red-700 underline underline-offset-2">
             {t("Opsi keluar paksa", "Consider a forced move-out")}
           </Link>
         )}

@@ -15,8 +15,8 @@ import { TenantPanel } from "./tenant-panel";
 
 export const generateMetadata = () => titled("Detail kamar", "Room details");
 
-export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
-  const { code } = await params;
+export default async function RoomPage({ params, searchParams }: PageProps<"/kamar/[code]">) {
+  const [{ code }, { tab }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
   const [room, { data: settings }, { data: rr }] = await Promise.all([
@@ -31,19 +31,8 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
   const couple = rr?.rate_couple ?? settings?.rate_couple;
   const special = rr?.reason ? ` (${rr.reason})` : t(" (harga kamar ini)", " (this room's price)");
 
-  return (
+  const roomPart = (
     <div className="space-y-6">
-      <div>
-        <BackLink href="/kamar">{t("Semua kamar", "All rooms")}</BackLink>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl sm:text-4xl">{t("Kamar", "Room")} {room.code}</h1>
-          <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_STYLE[room.status]}>
-            {word(STATUS_LABEL[room.status], lang)}
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-stone-500">{t("Lantai", "Floor")} {room.floor}</p>
-      </div>
-
       <dl className="slab grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2 sm:gap-2 sm:p-2.5 lg:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
@@ -69,8 +58,6 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
         ))}
       </nav>
 
-      <TenantPanel room={room} />
-
       <RoomForm
         code={room.code}
         hasTenant={Boolean(room.tenancy_id)}
@@ -80,6 +67,23 @@ export default async function RoomPage({ params }: PageProps<"/kamar/[code]">) {
           notes: room.notes ?? "",
         }}
       />
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <BackLink href="/kamar">{t("Semua kamar", "All rooms")}</BackLink>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl sm:text-4xl">{t("Kamar", "Room")} {room.code}</h1>
+          <span className={"rounded-full px-2.5 py-0.5 text-sm font-semibold " + STATUS_STYLE[room.status]}>
+            {word(STATUS_LABEL[room.status], lang)}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-stone-500">{t("Lantai", "Floor")} {room.floor}</p>
+      </div>
+
+      <TenantPanel room={room} roomPart={roomPart} tab={tab === "tagihan" || tab === "kamar" ? tab : "penghuni"} />
     </div>
   );
 }

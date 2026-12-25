@@ -54,18 +54,46 @@ export function TenancyActions(p: Props) {
         {booked ? (
           <>
             <CheckIn {...p} />
-            {p.isOwner && <CancelBooking {...p} />}
           </>
         ) : (
           <>
             <MoveRoom {...p} />
             {p.pasutri && <BecomeCouple {...p} />}
             <MoveOut {...p} />
-            <ForceMoveOut {...p} />
           </>
         )}
-        {p.isOwner && p.depositState !== "none" && <CorrectDeposit {...p} />}
       </div>
+    </div>
+  );
+}
+
+// Owner only, in its own red-edged card under the everyday actions: ending a
+// stay for not paying, or cancelling a booking.
+export function EndEarly(p: Props) {
+  const t = useT();
+  if (!p.isOwner) return null;
+  const booked = p.status === "booked";
+  return (
+    <section id="keluar-paksa-section" aria-labelledby="keluar-paksa" className="jump-target scroll-mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
+      <h3 id="keluar-paksa" className="text-base text-red-800">
+        {booked ? t("Tidak jadi masuk?", "Not moving in after all?") : t("Sewa tidak dibayar?", "Rent not being paid?")}
+      </h3>
+      <p className="mb-3 mt-1 text-sm text-stone-700">
+        {booked
+          ? t("Pesanan yang sudah dibatalkan tidak bisa dikembalikan dari aplikasi.", "A cancelled booking can't be brought back in the app.")
+          : t("Pakai ini hanya jika penghuni harus keluar karena tidak membayar. Tidak bisa dibatalkan dari aplikasi.", "Only for a tenant who has to leave because they didn't pay. It can't be undone in the app.")}
+      </p>
+      {booked ? <CancelBooking {...p} /> : <ForceMoveOut {...p} />}
+    </section>
+  );
+}
+
+// Owner only, on the Bills part: fix a deposit that was recorded wrongly.
+export function DepositFix(p: Props) {
+  if (!p.isOwner || p.depositState === "none") return null;
+  return (
+    <div className="mt-6 border-t border-stone-200 pt-5">
+      <CorrectDeposit {...p} />
     </div>
   );
 }
@@ -562,7 +590,7 @@ function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes:
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="group rounded-2xl ring-1 ring-stone-200 open:bg-stone-50">
+    <details className="group rounded-2xl bg-white ring-1 ring-stone-200 open:bg-stone-50">
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-sm font-semibold text-stone-800">
         {title}
         <ChevronDown aria-hidden="true" className="ml-auto h-5 w-5 text-stone-400 transition-transform group-open:rotate-180" />

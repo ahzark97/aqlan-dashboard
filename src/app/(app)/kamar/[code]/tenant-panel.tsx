@@ -11,7 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import { listRooms, type RoomRow } from "@/lib/rooms";
-import { TenancyActions } from "./tenancy-panel-actions";
+import { DepositFix, EndEarly, TenancyActions } from "./tenancy-panel-actions";
+import { RoomTabs, type RoomTab } from "./room-tabs";
 import { DocumentManager } from "./document-manager";
 import { RentDiscounts } from "./rent-discounts";
 import { PrepayForm } from "./prepay-form";
@@ -46,11 +47,14 @@ type Tenancy = {
   };
 };
 
-export async function TenantPanel({ room }: { room: RoomRow }) {
+// With a tenant, the page is three parts: the tenant, their bills, the room.
+// Without one there is little to show, so everything stays on one page.
+export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; roomPart: React.ReactNode; tab: RoomTab }) {
   const { t: tr, lang } = await getT();
   const title = tr("Penghuni", "Tenant");
   if (room.status === "keluarga" || room.status === "perbaikan") {
     return (
+      <div className="space-y-6">
       <Shell title={title}>
         <p className="text-sm text-stone-600">
           {room.status === "keluarga"
@@ -64,6 +68,8 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
               )}
         </p>
       </Shell>
+      {roomPart}
+      </div>
     );
   }
 
@@ -82,6 +88,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
 
   if (!tenancy) {
     return (
+      <div className="space-y-6">
       <Shell title={title}>
         <p className="text-sm text-stone-600">
           {tr(
@@ -96,6 +103,8 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
           {tr("Tambah penghuni", "Add tenant")}
         </Link>
       </Shell>
+      {roomPart}
+      </div>
     );
   }
 
@@ -154,73 +163,111 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
     if (iso > today) nextRentDue = iso;
   }
 
-  return (
-    <Shell title={title}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-display text-2xl font-semibold text-stone-900">
-            {t.full_name}
-          </p>
-          <p className="mt-0.5 text-sm text-stone-600">
-            {couple
-              ? tr(
-                  `Pasutri, suami: ${tenancy.husband_name}`,
-                  `Married couple, husband: ${tenancy.husband_name}`,
-                )
-              : tenancy.tenant_gender === "male"
-                ? tr("Putra", "Man")
-                : tr("Putri", "Woman")}
-            {t.occupation && `. ${t.occupation}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/kamar/${room.code}/ubah-penghuni`}
-            className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            {tr("Ubah data", "Edit details")}
-          </Link>
-          <a
-            href={`https://wa.me/${t.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            WhatsApp {formatWhatsapp(t.whatsapp)}
-          </a>
-        </div>
-      </div>
+  const actionProps = {
+    code: room.code,
+    tenancyId: tenancy.id,
+    tenantName: t.full_name,
+    status: tenancy.status,
+    isOwner: owner,
+    today,
+    startDate: tenancy.start_date,
+    depositPaid: owner ? depositPaid : 0,
+    depositState: tenancy.deposit_amount === 0 ? ("none" as const) : depositPaid > 0 ? ("paid" as const) : ("unpaid" as const),
+    emptyRooms: rooms.filter((r) => r.status === "kosong" && r.code !== room.code).map((r) => r.code),
+    pasutri: coupleRules
+      ? {
+          currentRate: tenancy.monthly_rate,
+          coupleRate: guestRate?.rate_couple ?? tenancy.monthly_rate,
+          husbandKtp: coupleRules.ktp_husband,
+          proof: coupleRules.marriage_proof,
+        }
+      : null,
+  };
+  const bills = owner ? (openBills ?? []).map(toInvoice) : [];
 
-      <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        {/* Rent falls on the move-in day, so one row says both; a second row
-            only appears after the owner moved the due date. */}
-        {Number(tenancy.start_date.slice(8, 10)) === Number(dueDay) ? (
+  const tenantPart = (
+    <div className="space-y-6">
+      <Shell title={title} quiet>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-display text-2xl font-semibold text-stone-900">
+              {t.full_name}
+            </p>
+            <p className="mt-0.5 text-sm text-stone-600">
+              {couple
+                ? tr(
+                    `Pasutri, suami: ${tenancy.husband_name}`,
+                    `Married couple, husband: ${tenancy.husband_name}`,
+                  )
+                : tenancy.tenant_gender === "male"
+                  ? tr("Putra", "Man")
+                  : tr("Putri", "Woman")}
+              {t.occupation && `. ${t.occupation}`}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/kamar/${room.code}/ubah-penghuni`}
+              className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold"
+            >
+              {tr("Ubah data", "Edit details")}
+            </Link>
+            <a
+              href={`https://wa.me/${t.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
+            >
+              WhatsApp {formatWhatsapp(t.whatsapp)}
+            </a>
+          </div>
+        </div>
+
+        <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           <Row
-            label={tenancy.status === "booked" ? tr("Masuk & jatuh tempo", "Moves in & due") : tr("Masuk & jatuh tempo", "Moved in & due")}
-            value={
-              <>
-                {tr(`${formatDate(tenancy.start_date, lang)} · tagihan tiap tanggal ${dueDay}`, `${formatDate(tenancy.start_date, lang)} · billed on day ${dueDay} each month`)}
-                {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
-              </>
-            }
+            label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
+            value={formatDate(tenancy.start_date, lang)}
           />
-        ) : (
-          <>
+          {t.emergency_contact_name && (
             <Row
-              label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
-              value={formatDate(tenancy.start_date, lang)}
-            />
-            <Row
-              label={tr("Jatuh tempo (sudah digeser)", "Due day (moved)")}
+              label={tr("Kontak darurat", "Emergency contact")}
               value={
-                <>
-                  {tr(`Setiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
-                  {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
-                </>
+                t.emergency_contact_name +
+                (t.emergency_contact_phone
+                  ? `, ${formatWhatsapp(t.emergency_contact_phone)}`
+                  : "")
               }
             />
-          </>
-        )}
+          )}
+        </dl>
+
+        <Documents
+          code={room.code}
+          tenantId={t.id}
+          tenancyId={tenancy.id}
+          couple={couple}
+        />
+
+        <TenancyActions {...actionProps} />
+      </Shell>
+      <EndEarly {...actionProps} />
+    </div>
+  );
+
+  const billsPart = (
+    <Shell title={owner ? tr("Tagihan", "Bills") : tr("Layanan", "Services")} quiet>
+      {owner && <OpenBills rows={bills} lang={lang} />}
+
+      <dl className={"grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 " + (owner ? "mt-6 border-t border-stone-200 pt-5" : "")}>
+        <Row
+          label={Number(tenancy.start_date.slice(8, 10)) === dueDay ? tr("Jatuh tempo", "Due day") : tr("Jatuh tempo (sudah digeser)", "Due day (moved)")}
+          value={
+            <>
+              {tr(`Tiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
+              {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
+            </>
+          }
+        />
         {!owner && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
         {!owner && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
         {owner && (
@@ -250,22 +297,7 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
             }
           />
         )}
-        {t.emergency_contact_name && (
-          <Row
-            label={tr("Kontak darurat", "Emergency contact")}
-            value={
-              t.emergency_contact_name +
-              (t.emergency_contact_phone
-                ? `, ${formatWhatsapp(t.emergency_contact_phone)}`
-                : "")
-            }
-          />
-        )}
       </dl>
-
-      {owner && (
-        <OpenBills rows={(openBills ?? []).map(toInvoice)} lang={lang} />
-      )}
 
       {owner && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
 
@@ -284,44 +316,18 @@ export async function TenantPanel({ room }: { room: RoomRow }) {
         <TenantServicesBlock code={room.code} tenancyId={tenancy.id} today={today} minDate={tenancy.start_date} owner={owner} />
       )}
 
-      <Documents
-        code={room.code}
-        tenantId={t.id}
-        tenancyId={tenancy.id}
-        couple={couple}
-      />
-
-      <TenancyActions
-        code={room.code}
-        tenancyId={tenancy.id}
-        tenantName={t.full_name}
-        status={tenancy.status}
-        isOwner={owner}
-        today={today}
-        startDate={tenancy.start_date}
-        depositPaid={owner ? depositPaid : 0}
-        depositState={
-          tenancy.deposit_amount === 0
-            ? "none"
-            : depositPaid > 0
-              ? "paid"
-              : "unpaid"
-        }
-        emptyRooms={rooms
-          .filter((r) => r.status === "kosong" && r.code !== room.code)
-          .map((r) => r.code)}
-        pasutri={
-          coupleRules
-            ? {
-                currentRate: tenancy.monthly_rate,
-                coupleRate: guestRate?.rate_couple ?? tenancy.monthly_rate,
-                husbandKtp: coupleRules.ktp_husband,
-                proof: coupleRules.marriage_proof,
-              }
-            : null
-        }
-      />
+      <DepositFix {...actionProps} />
     </Shell>
+  );
+
+  return (
+    <RoomTabs
+      initial={tab}
+      owner={owner}
+      unpaid={bills.length}
+      late={bills.some((b) => b.days_late > 0)}
+      parts={{ penghuni: tenantPart, tagihan: billsPart, kamar: roomPart }}
+    />
   );
 }
 
@@ -451,7 +457,7 @@ async function Documents({
 function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
   const tr = makeT(lang);
   return (
-    <div className="mt-6 border-t border-stone-200 pt-4">
+    <div>
       <h3 className="text-base text-stone-700">
         {tr("Tagihan belum lunas", "Unpaid bills")}
       </h3>
@@ -495,16 +501,20 @@ function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
   );
 }
 
+// quiet: the tab above already names this part, so only screen readers get
+// the title.
 function Shell({
   title,
+  quiet = false,
   children,
 }: {
   title: string;
+  quiet?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <section className="slab rounded-2xl bg-white p-5 sm:p-6">
-      <h2 className="mb-3 text-lg">{title}</h2>
+      <h2 className={quiet ? "sr-only" : "mb-3 text-lg"}>{title}</h2>
       {children}
     </section>
   );
