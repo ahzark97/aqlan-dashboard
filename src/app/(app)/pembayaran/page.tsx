@@ -4,6 +4,7 @@ import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
@@ -50,11 +51,16 @@ async function OpenInvoices() {
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
-  const [{ data, error }, { data: settings }, payouts, templates] = await Promise.all([
+  const [{ data, error }, { data: settings }, payouts, templates, { data: stays }, { data: rents }] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
     listPayouts(supabase),
     loadTemplates(supabase),
+    supabase
+      .from("tenancies")
+      .select("id, status, start_date, billing_start, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .in("status", ["active", "booked"]),
+    supabase.from("invoices").select("tenancy_id, period_index, status").eq("kind", "rent"),
   ]);
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Tagihan gagal dimuat. Muat ulang halaman.", "Bills couldn't load. Reload the page.")}</p>;
@@ -114,43 +120,9 @@ async function OpenInvoices() {
         </p>
       )}
 
-      <TenantStatuses openRows={rows} />
-
       <LateFees />
 
-      {rows.length === 0 ? (
-        <Panel title={t("Tagihan", "Bills")}>
-          <Celebrate onceKey="all-paid" />
-          <EmptyRow>
-            <span className="block font-semibold text-emerald-800">{t("Semua tagihan lunas. Mantap! 🎉", "Every bill is paid. Nice! 🎉")}</span>
-            {t(
-              "Tagihan sewa berikutnya muncul di sini 7 hari sebelum jatuh tempo.",
-              "The next rent bill shows up here 7 days before it's due.",
-            )}
-          </EmptyRow>
-        </Panel>
-      ) : (
-        <>
-          {late.length > 0 && (
-            <Panel title={t("Terlambat", "Late")} id="late">
-              <ul className="divide-y divide-stone-100">
-                {late.map((r) => (
-                  <InvoiceRowItem key={r.id} inv={r} bank={bank} lang={lang} />
-                ))}
-              </ul>
-            </Panel>
-          )}
-          {upcoming.length > 0 && (
-            <Panel title={t("Belum jatuh tempo", "Not yet due")} id="upcoming">
-              <ul className="divide-y divide-stone-100">
-                {upcoming.map((r) => (
-                  <InvoiceRowItem key={r.id} inv={r} bank={bank} lang={lang} />
-                ))}
-              </ul>
-            </Panel>
-          )}
-        </>
-      )}
+      <Tenants late={late} upcoming={upcoming} stays={(stays ?? []) as unknown as Stay[]} rents={rents ?? []} bank={bank} />
     </div>
   );
 }
@@ -318,87 +290,79 @@ type Stay = {
   tenant: { full_name: string };
 };
 
-// Every tenant, paid or not: Lunas, Belum bayar, or Check in (booked and
-// the first month isn't paid yet).
-async function TenantStatuses({ openRows }: { openRows: InvoiceRow[] }) {
-  const supabase = await createClient();
+// Everyone in one list: late bills first (the only red ones), then bills not
+// due yet, then the tenants with nothing to pay. A tenant with two unpaid
+// bills has two rows, because each is paid on its own.
+async function Tenants({ late, upcoming, stays, rents, bank }: { late: InvoiceRow[]; upcoming: InvoiceRow[]; stays: Stay[]; rents: { tenancy_id: string; period_index: number | null; status: string }[]; bank: Bank }) {
   const { t, lang } = await getT();
-  const [{ data: stays }, { data: rents }] = await Promise.all([
-    supabase
-      .from("tenancies")
-      .select("id, status, start_date, billing_start, room:rooms!inner(code), tenant:tenants!inner(full_name)")
-      .in("status", ["active", "booked"]),
-    supabase.from("invoices").select("tenancy_id, period_index, status").eq("kind", "rent"),
-  ]);
-  const list = ((stays ?? []) as unknown as Stay[]).sort((a, b) => a.room.code.localeCompare(b.room.code, undefined, { numeric: true }));
-  if (!list.length) return null;
-  const today = todayJakarta();
-  const soon = new Date(Date.parse(today + "T00:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
-
-  const rowsFor = list.map((s) => {
-    const open = openRows.filter((r) => r.tenancy_id === s.id && r.due_date <= soon);
-    const rent = (rents ?? []).filter((r) => r.tenancy_id === s.id);
-    const firstPaid = rent.some((r) => r.period_index === 1 && (r.status === "paid" || r.status === "void"));
-    const covered = Math.max(0, ...rent.filter((r) => r.status === "paid" || r.status === "void").map((r) => r.period_index ?? 0));
-    const next = addMonths(s.billing_start ?? s.start_date, covered);
-    let state: "Check in" | "Belum bayar" | "Lunas";
-    let note: string;
-    let href: string;
-    if (s.status === "booked" && !firstPaid) {
-      state = "Check in";
-      const due = open[0]?.due_date ?? s.start_date;
-      note = due === s.start_date
-        ? t(`Masuk & jatuh tempo ${formatDate(due, lang)}, sewa pertama belum dibayar`, `Moves in & due ${formatDate(due, lang)}, first month not paid yet`)
-        : t(`Masuk ${formatDate(s.start_date, lang)}, sewa pertama belum dibayar (jatuh tempo ${formatDate(due, lang)})`, `Moves in ${formatDate(s.start_date, lang)}, first month not paid yet (due ${formatDate(due, lang)})`);
-      href = open[0] ? `/pembayaran/${open[0].id}` : `/kamar/${s.room.code}`;
-    } else if (open.length) {
-      state = "Belum bayar";
-      const sum = open.reduce((x, r) => x + r.remaining, 0);
-      const late = Math.max(...open.map((r) => r.days_late));
-      note =
-        `${rupiah(sum)}, ` +
-        (late > 0 ? t(`terlambat ${late} hari`, `${late} day${late === 1 ? "" : "s"} late`) : t(`jatuh tempo ${formatDate(open[0].due_date, lang)}`, `due ${formatDate(open[0].due_date, lang)}`));
-      href = `/pembayaran/${open[0].id}`;
-    } else {
-      state = "Lunas";
-      note = t(`Tagihan berikutnya ${formatDate(next, lang)}`, `Next bill ${formatDate(next, lang)}`);
-      href = `/kamar/${s.room.code}`;
-    }
-    return { s, state, note, href };
-  });
-
-  const CHIP = {
-    Lunas: "bg-emerald-100 text-emerald-800",
-    "Belum bayar": "bg-red-100 text-red-800",
-    "Check in": "bg-gold-100 text-gold-700",
-  } as const;
-  const LABEL = { Lunas: t("Lunas", "Paid"), "Belum bayar": t("Belum bayar", "Not paid"), "Check in": "Check in" } as const;
-  const count = (k: keyof typeof CHIP) => rowsFor.filter((r) => r.state === k).length;
+  const booked = new Set(stays.filter((s) => s.status === "booked").map((s) => s.id));
+  const owing = new Set([...late, ...upcoming].map((r) => r.tenancy_id));
+  const clear = stays
+    .filter((s) => !owing.has(s.id))
+    .sort((a, b) => a.room.code.localeCompare(b.room.code, undefined, { numeric: true }))
+    .map((s) => {
+      const covered = Math.max(0, ...rents.filter((r) => r.tenancy_id === s.id && (r.status === "paid" || r.status === "void")).map((r) => r.period_index ?? 0));
+      return { s, next: addMonths(s.billing_start ?? s.start_date, covered) };
+    });
+  const bills = [
+    { id: "late", title: t("Terlambat", "Late"), rows: late },
+    { id: "upcoming", title: t("Belum jatuh tempo", "Not yet due"), rows: upcoming },
+  ].filter((g) => g.rows.length > 0);
 
   return (
-    <Panel
-      title={t("Semua penghuni", "All tenants")}
-      id="penghuni"
-      action={
-        <span className="text-sm text-stone-600">
-          {t(`${count("Lunas")} lunas, ${count("Belum bayar")} belum bayar, ${count("Check in")} check in`, `${count("Lunas")} paid, ${count("Belum bayar")} not paid, ${count("Check in")} check in`)}
-        </span>
-      }
-    >
-      <ul className="divide-y divide-stone-100">
-        {rowsFor.map(({ s, state, note, href }) => (
-          <li key={s.id}>
-            <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
-              <RoomBadge code={s.room.code} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-stone-900">{s.tenant.full_name}</span>
-                <span className="block text-sm text-stone-600">{note}</span>
-              </span>
-              <span className={"shrink-0 rounded-full px-3 py-1 text-xs font-semibold " + CHIP[state]}>{LABEL[state]}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <Panel title={t("Penghuni dan tagihannya", "Tenants and their bills")} id="penghuni">
+      {bills.length === 0 && (
+        <>
+          {stays.length > 0 && <Celebrate onceKey="all-paid" />}
+          <EmptyRow>
+            <span className="block font-semibold text-emerald-800">
+              {stays.length > 0 ? t("Semua tagihan lunas. Mantap! 🎉", "Every bill is paid. Nice! 🎉") : t("Belum ada penghuni.", "No tenants yet.")}
+            </span>
+            {t("Tagihan sewa muncul di sini 7 hari sebelum jatuh tempo.", "Rent bills show up here 7 days before they're due.")}
+          </EmptyRow>
+        </>
+      )}
+      {bills.map((g) => (
+        <div key={g.id} id={`${g.id}-group`} className="jump-target scroll-mt-6">
+          <GroupTitle id={g.id} count={g.rows.length} late={g.id === "late"}>{g.title}</GroupTitle>
+          <ul aria-labelledby={g.id} className="divide-y divide-stone-100">
+            {g.rows.map((r) => (
+              <InvoiceRowItem key={r.id} inv={r} bank={bank} booked={booked.has(r.tenancy_id)} lang={lang} />
+            ))}
+          </ul>
+        </div>
+      ))}
+      {clear.length > 0 && (
+        <div>
+          <GroupTitle id="lunas" count={clear.length}>{t("Lunas", "Paid")}</GroupTitle>
+          <ul aria-labelledby="lunas" className="divide-y divide-stone-100">
+            {clear.map(({ s, next }) => (
+              <li key={s.id}>
+                <Link href={`/kamar/${s.room.code}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+                  <RoomBadge code={s.room.code} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-stone-900">{s.tenant.full_name}</span>
+                    <span className="block text-sm text-stone-600">
+                      {s.status === "booked" && t(`Masuk ${formatDate(s.start_date, lang)}. `, `Moves in ${formatDate(s.start_date, lang)}. `)}
+                      {t(`Tagihan berikutnya ${formatDate(next, lang)}`, `Next bill ${formatDate(next, lang)}`)}
+                    </span>
+                  </span>
+                  <Check className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Panel>
+  );
+}
+
+function GroupTitle({ id, count, late = false, children }: { id: string; count: number; late?: boolean; children: React.ReactNode }) {
+  return (
+    <h3 id={id} className={"flex items-center justify-between border-y border-stone-100 px-4 py-2 text-sm font-semibold sm:px-5 " + (late ? "bg-red-50 text-red-800" : "bg-stone-50 text-stone-600")}>
+      {children}
+      <span className="tabular-nums">{count}</span>
+    </h3>
   );
 }
