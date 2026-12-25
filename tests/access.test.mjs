@@ -76,3 +76,15 @@ test("staf tidak bisa menjadikan dirinya pemilik", () =>
     }
     assert.equal(await t.one("select public.is_owner()"), false);
   }));
+
+test("kamar salah tambah bisa dihapus pemilik, kamar yang pernah dihuni tidak", () =>
+  as(db, OWNER, async (t) => {
+    await fill(t);
+    await t.be(OWNER);
+    const id = await t.one("insert into public.rooms (code, floor) values ('9-9', 9) returning id");
+    await t.be(STAFF);
+    assert.equal((await t.q("delete from public.rooms where id = $1 returning id", [id])).length, 0);
+    await t.be(OWNER);
+    assert.equal((await t.q("delete from public.rooms where id = $1 returning id", [id])).length, 1);
+    await assert.rejects(t.q("delete from public.rooms where code = '1-1'"), (e) => ["23503", "23001"].includes(e.code));
+  }));

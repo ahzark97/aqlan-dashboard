@@ -36,11 +36,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         "property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder",
       )
       .maybeSingle(),
-    supabase.from("rooms").select("id, code, floor"),
+    // What a room has on record decides if it can still be deleted.
+    supabase.from("rooms").select("id, code, floor, tenancies(id), facility_items(id), service_jobs(id)"),
   ]);
 
-  const byFloor = new Map<number, { id: string; code: string }[]>();
-  for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), { id: r.id, code: r.code }]);
+  const byFloor = new Map<number, FloorRooms["rooms"]>();
+  for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), { id: r.id, code: r.code, inUse: r.tenancies.length + r.facility_items.length + r.service_jobs.length > 0 }]);
   const floors: FloorRooms[] = [...byFloor.entries()]
     .map(([floor, rooms]) => ({ floor, rooms: rooms.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })) }))
     .sort((a, b) => a.floor - b.floor);
@@ -154,8 +155,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <h2 className="text-lg">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
-              "Pakai − dan + untuk jumlah kamarnya. Ketuk pintu untuk ganti kode kamar.",
-              "Use − and + to set the number of rooms. Tap a door to change its code.",
+              "Pakai − dan + untuk jumlah kamarnya. Ketuk pintu untuk ganti kode atau hapus kamar.",
+              "Use − and + to set the number of rooms. Tap a door to change its code or delete the room.",
             )}
           </p>
           <div className="mt-6">

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState, type ReactNode } from "react";
+import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
 import { BedDouble, Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { Roof, Sky, Street } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
 import { defaultRoomCode, isRoomCode } from "@/lib/room-code";
-import { saveBankStep, saveRooms, savePricesStep, type StepState } from "./wizard-actions";
+import { deleteRoom, saveBankStep, saveRooms, savePricesStep, type StepState } from "./wizard-actions";
 
 const initial: StepState = { ok: false, error: null };
 
@@ -17,7 +17,7 @@ const primaryBtn =
 const secondaryBtn =
   "key key-plain key-small inline-flex min-h-11 items-center justify-center rounded-xl px-5 font-semibold";
 
-export type FloorRooms = { floor: number; rooms: { id: string; code: string }[] };
+export type FloorRooms = { floor: number; rooms: { id: string; code: string; inUse: boolean }[] };
 type Draft = { key: number; code: string };
 type NewFloor = { floor: number; drafts: Draft[] };
 
@@ -55,9 +55,9 @@ function Door({ code, tone, bad, open, note = "", label, onClick }: { code: stri
 }
 
 // ---- Step 2: rooms by floor, drawn as the front of the kos (top floor on
-// top). Every room is a door; tap one to change its code (existing rooms too). A brand-new kos starts with floor 1
+// top). Every room is a door; tap one to change its code or delete it. A brand-new kos starts with floor 1
 // and one room; a new floor starts with one room.
-type Editing = { kind: "old"; id: string } | { kind: "new"; key: number } | null;
+type Editing = { kind: "old"; id: string; confirm?: boolean } | { kind: "new"; key: number } | null;
 
 export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: string }) {
   const t = useT();
@@ -66,6 +66,16 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
   const [plan, setPlan] = useState<NewFloor[]>(() => (hasRooms ? [] : [{ floor: 1, drafts: [{ key: nextKey(), code: defaultRoomCode(1, 1) }] }]));
   const [renames, setRenames] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, startDelete] = useTransition();
+  const [deleted, setDeleted] = useState<{ code: string; error: string | null } | null>(null);
+  const removeSaved = (id: string, code: string) =>
+    startDelete(async () => {
+      const res = await deleteRoom(id);
+      setDeleted({ code, error: res.error });
+      if (!res.ok) return;
+      setEditing(null);
+      setRenames((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== id)));
+    });
 
   // After a save the page re-renders with the saved rooms: clear the drafts.
   const [clearedFor, setClearedFor] = useState<number | undefined>(undefined);
@@ -74,6 +84,7 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
     setPlan([]);
     setRenames({});
     setEditing(null);
+    setDeleted(null);
   }
 
   const allFloors = useMemo(() => {
@@ -146,7 +157,7 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
             <Check className="h-4 w-4" aria-hidden="true" />
           </button>
           {onRemove && (
-            <button type="button" onClick={onRemove} aria-label={t("Hapus kamar ini", "Remove this room")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
+            <button type="button" onClick={onRemove} aria-label={t("Hapus kamar ini", "Delete this room")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
@@ -191,6 +202,9 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
                 const editNew = editing?.kind === "new" ? drafts.find((d) => d.key === editing.key) : undefined;
                 const last = drafts[drafts.length - 1];
                 const canRemove = Boolean(last) && total > 1;
+                // With nothing new to take away, minus asks to delete the last
+                // saved room that isn't in use.
+                const free = last ? undefined : old.findLast((r) => !r.inUse);
                 return (
                   <section key={floor} aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}
                     className={"px-2.5 pt-3 sm:px-5 " + (isNew ? "motion-safe:animate-[kos-pop_350ms_cubic-bezier(.2,1.4,.4,1)_both]" : "")}>
@@ -206,9 +220,9 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
                         </button>
                       )}
                       <div role="group" aria-label={t(`Jumlah kamar di lantai ${floor}`, `Number of rooms on floor ${floor}`)} className="flex shrink-0 items-center rounded-full bg-white ring-1 ring-stone-200">
-                        <button type="button" disabled={!canRemove} onClick={() => last && removeDraft(last.key)}
-                          aria-label={t("Kurangi satu kamar baru", "Take away one new room")}
-                          title={canRemove ? undefined : t("Kamar yang sudah tersimpan tidak bisa dikurangi di sini.", "Saved rooms can't be taken away here.")}
+                        <button type="button" disabled={!canRemove && !free} onClick={() => (last ? removeDraft(last.key) : free && setEditing({ kind: "old", id: free.id, confirm: true }))}
+                          aria-label={t(`Kurangi satu kamar di lantai ${floor}`, `Take away a room on floor ${floor}`)}
+                          title={canRemove || free ? undefined : last ? undefined : t("Semua kamar di lantai ini sudah dipakai.", "Every room on this floor is in use.")}
                           className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent">
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -238,9 +252,23 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
                       ))}
                     </ul>
                     {editOld && (
-                      <div className="flex justify-center py-3">
-                        {renderEditor(editOld.id, { value: oldCode(editOld.id, editOld.code), label: t(`Kode kamar ${editOld.code}`, `Code for room ${editOld.code}`),
-                          onChange: (v) => setRenames((prev) => ({ ...prev, [editOld.id]: v })), onDone: () => setEditing(null) })}
+                      <div className="flex flex-col items-center gap-2 py-3">
+                        {editing?.kind === "old" && editing.confirm ? (
+                          <div role="group" aria-label={t(`Hapus kamar ${editOld.code}`, `Delete room ${editOld.code}`)} className="w-full max-w-xs space-y-3 rounded-2xl bg-white p-4 text-center shadow-lg ring-2 ring-red-300 motion-safe:animate-[kos-pop_250ms_cubic-bezier(.2,1.4,.4,1)_both]">
+                            <p className="text-sm font-semibold text-stone-900">{t(`Hapus kamar ${editOld.code}? Tidak bisa dibatalkan.`, `Delete room ${editOld.code}? This can't be undone.`)}</p>
+                            <div className="flex justify-center gap-2">
+                              <button type="button" autoFocus onClick={() => setEditing(null)} className={secondaryBtn}>{t("Batal", "Keep it")}</button>
+                              <button type="button" disabled={deleting} onClick={() => removeSaved(editOld.id, editOld.code)} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-50 px-5 font-semibold text-red-800 ring-1 ring-red-300 hover:bg-red-100 disabled:opacity-60">
+                                {deleting ? t("Menghapus…", "Deleting…") : t("Hapus", "Delete")}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          renderEditor(editOld.id, { value: oldCode(editOld.id, editOld.code), label: t(`Kode kamar ${editOld.code}`, `Code for room ${editOld.code}`),
+                          onChange: (v) => setRenames((prev) => ({ ...prev, [editOld.id]: v })), onDone: () => setEditing(null),
+                          onRemove: editOld.inUse ? undefined : () => setEditing({ kind: "old", id: editOld.id, confirm: true }) })
+                        )}
+                        {editOld.inUse && <p className="max-w-xs text-center text-xs text-stone-600">{t("Tidak bisa dihapus: ada riwayat penghuni, fasilitas, atau servis.", "Can't be deleted: it has tenants, facilities or jobs on record.")}</p>}
                       </div>
                     )}
                     {editNew && (
@@ -268,7 +296,12 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
         </p>
 
         <FormError state={state} />
-        {state.ok && state.added && !dirty && (
+        {deleted && (
+          <p role={deleted.error ? "alert" : "status"} className={"rounded-xl px-4 py-3 text-center text-sm font-semibold " + (deleted.error ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900")}>
+            {deleted.error ?? t(`Kamar ${deleted.code} dihapus.`, `Room ${deleted.code} deleted.`)}
+          </p>
+        )}
+        {state.ok && state.added && !dirty && !deleted && (
           <p role="status" className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {state.added}

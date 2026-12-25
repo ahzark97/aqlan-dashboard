@@ -49,7 +49,9 @@ export async function supabase(port) {
         const sort = url.searchParams.get("order")?.split(",").map((o) => o.replace(/\.(asc|desc).*/, " $1")).join(", ");
         // Plain column lists are kept, so column permissions count here too.
         const list = url.searchParams.get("select") ?? "*";
-        const cols = /^[\w,]+$/.test(list) ? list : "*";
+        // What hangs on a room, e.g. rooms?select=id,tenancies(id).
+        const onRoom = table === "rooms" ? list.replace(/(\w+)\(id\)/g, "(select coalesce(json_agg(json_build_object('id', x.id)), '[]') from public.$1 x where x.room_id = rooms.id) as $1") : list;
+        const cols = /^[\w,]+$/.test(list) || onRoom !== list ? onRoom : "*";
         const w = where.length ? " where " + where.join(" and ") : "";
         let rows;
         if (req.method === "PATCH") {

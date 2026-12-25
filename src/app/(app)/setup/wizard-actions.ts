@@ -15,8 +15,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type StepState = { ok: boolean; error: string | null; field?: string; added?: string; savedAt?: number };
 
-// ---- Step 2: rooms. Adds new rooms and renames existing ones (never
-// deletes). The form sends JSON: `rooms` = [{ floor, code }] for new rooms,
+// ---- Step 2: rooms. Adds new rooms and renames existing ones (deleting is
+// deleteRoom below). The form sends JSON: `rooms` = [{ floor, code }] for new rooms,
 // `renames` = [{ id, code }] for existing rooms whose code changed.
 // Both run in one transaction (save_rooms), so a swap 3-1 <-> 3-2 works.
 export async function saveRooms(_prev: StepState, formData: FormData): Promise<StepState> {
@@ -79,6 +79,29 @@ export async function saveRooms(_prev: StepState, formData: FormData): Promise<S
   if (rooms.length) parts.push(t(`${rooms.length} kamar baru`, `${rooms.length} new room${rooms.length === 1 ? "" : "s"}`));
   if (renames.length) parts.push(t(`${renames.length} kode diganti`, `${renames.length} code${renames.length === 1 ? "" : "s"} changed`));
   return { ok: true, error: null, savedAt: Date.now(), added: parts.join(t(" dan ", " and ")) + t(" tersimpan!", " saved!") };
+}
+
+// Deletes one saved room, for a room added by mistake. A room with tenants
+// (past ones too), facilities or jobs stays: the database refuses the first
+// two (foreign keys), and jobs would silently lose their room.
+export async function deleteRoom(id: string): Promise<StepState> {
+  const { t } = await getT();
+  if (!(await isOwner())) return { ok: false, error: t("Hanya pemilik yang bisa menghapus kamar.", "Only an owner can delete rooms.") };
+  if (!UUID.test(id)) return { ok: false, error: t("Kamar tidak dikenal.", "Unknown room.") };
+  const inUse: StepState = { ok: false, error: t("Kamar ini punya riwayat penghuni, fasilitas, atau servis, jadi tidak bisa dihapus.", "This room has tenants, facilities or jobs on record, so it can't be deleted.") };
+  const failed: StepState = { ok: false, error: t("Kamar belum terhapus. Coba lagi.", "The room wasn't deleted. Try again.") };
+  const supabase = await createClient();
+  const { data: jobs, error: jobsError } = await supabase.from("service_jobs").select("id").eq("room_id", id).limit(1);
+  if (jobsError) return failed;
+  if (jobs.length) return inUse;
+  const { data, error } = await supabase.from("rooms").delete().eq("id", id).select("id");
+  if (error?.code === "23503" || error?.code === "23001") return inUse; // which one depends on the Postgres version
+  if (error || !data.length) {
+    if (error) console.error("delete_room", error.code, error.message);
+    return failed;
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, error: null };
 }
 
 // ---- Step 3: rent and deposit.
