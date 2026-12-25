@@ -27,7 +27,7 @@ import { Notebook } from "./story";
 // "/" here); the app itself stays behind /login.
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
-  ...(await titled("Aplikasi Manajemen Kos Otomatis & Praktis", "Automatic & Practical Kos Management App")),
+  ...(await titled("Aplikasi Manajemen Kos Otomatis & Praktis", "Aplikasi Manajemen Kos Otomatis & Praktis")),
   description: "Aplikasi manajemen kos untuk pemilik kos. Lihat siapa yang belum bayar, kamar yang kosong, dan untung tiap bulan. Tagihan siap dikirim lewat WhatsApp.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.

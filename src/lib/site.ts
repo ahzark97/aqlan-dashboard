@@ -79,8 +79,8 @@ export const PLANS: Plan[] = [
     forEn: "Replaces your notebook, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Kwitansi dan tagihan PDF, dengan logo dan tanda tangan Anda", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
-    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF receipts and bills, with your logo and signature", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: kos info to send to new tenants"],
+    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
+    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF bills and receipts with your logo, receipts signed", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: kos info to send to new tenants"],
   },
   {
     id: "pro",

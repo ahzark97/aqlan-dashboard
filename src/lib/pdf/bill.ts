@@ -26,8 +26,8 @@ export const receiptNumber = (p: Pick<Receipt, "id" | "paid_on">) => `KW-${p.pai
 export const billNumber = (inv: Pick<InvoiceRow, "id" | "due_date">) => `TG-${inv.due_date.replace(/-/g, "")}-${short(inv.id)}`;
 
 // A long bill (many fees or ways to pay) gets a longer page, not an overlap.
-async function head(kit: Kit, from: Issuer, title: string, number: string, extra: number): Promise<{ s: Sheet; y: number }> {
-  const s = new Sheet(kit.doc.addPage([W, H + Math.max(0, extra)]));
+async function head(kit: Kit, from: Issuer, title: string, number: string, extra: number, height = H): Promise<{ s: Sheet; y: number }> {
+  const s = new Sheet(kit.doc.addPage([W, height + Math.max(0, extra)]));
   s.box(0, 0, W, 6, TEAL);
   const logo = await embed(kit.doc, from.logo, 320);
   const left = logo ? M + s.image(logo, M, 28, 92, 42) + 12 : M;
@@ -78,13 +78,16 @@ async function sign(kit: Kit, s: Sheet, from: Issuer, date: string) {
   s.rule(x, top + 68, 150, LINE);
   s.text(wrap(kit.bold, from.signer, 9.5, 150, 1)[0] ?? "", x + 75, top + 81, { font: kit.bold, size: 9.5, align: "center" });
   s.text(`Pemilik ${wrap(kit.font, from.kos, 8.5, 108, 1)[0] ?? ""}`, x + 75, top + 93, { font: kit.font, size: 8.5, color: MUTED, align: "center" });
+}
+
+function foot(kit: Kit, s: Sheet) {
   s.text("Dibuat dengan Kozin", M, s.h - 24, { font: kit.font, size: 7.5, color: MUTED });
 }
 
-function stamp(kit: Kit, s: Sheet, text: string, color: typeof INK) {
+function stamp(kit: Kit, s: Sheet, text: string, color: typeof INK, up = 142) {
   const w = kit.bold.widthOfTextAtSize(text, 12) + 28;
-  s.box(M, s.h - 142, w, 30, color);
-  s.text(text, M + w / 2, s.h - 122.5, { font: kit.bold, size: 12, color: WHITE, align: "center" });
+  s.box(M, s.h - up, w, 30, color);
+  s.text(text, M + w / 2, s.h - up + 19.5, { font: kit.bold, size: 12, color: WHITE, align: "center" });
 }
 
 export async function receiptPdf(inv: InvoiceRow, p: Receipt, from: Issuer): Promise<Uint8Array> {
@@ -110,13 +113,14 @@ export async function receiptPdf(inv: InvoiceRow, p: Receipt, from: Issuer): Pro
   if (left === 0) stamp(kit, s, "LUNAS", TEAL);
   else stamp(kit, s, `SISA ${rupiah(left)}`, GOLD);
   await sign(kit, s, from, p.paid_on);
+  foot(kit, s);
   return kit.doc.save();
 }
 
 export async function billPdf(inv: InvoiceRow, from: Issuer, today: string): Promise<Uint8Array> {
   const kit = await newPdf(`Tagihan ${billNumber(inv)}`, from.kos);
   const parts = [...billLines(invoiceTitle(inv), inv), ...(inv.paid_amount > 0 ? [{ label: "Sudah dibayar", amount: -inv.paid_amount }] : [])];
-  const { s, y: top } = await head(kit, from, "TAGIHAN", billNumber(inv), (parts.length - 4) * 16 + (from.payTo.length - 2) * 28);
+  const { s, y: top } = await head(kit, from, "TAGIHAN", billNumber(inv), (parts.length - 4) * 16 + (from.payTo.length - 2) * 28, 500);
   let y = facts(kit, s, top, [
     ["Kepada", inv.tenant_name],
     ["Kamar", inv.room_code],
@@ -130,7 +134,9 @@ export async function billPdf(inv: InvoiceRow, from: Issuer, today: string): Pro
     s.text("Bayar lewat", M, y, { font: kit.bold, size: 9.5 });
     for (const to of from.payTo) for (const l of wrap(kit.font, to, 9.5, R - M, 2)) s.text(l, M, (y += 14), { font: kit.font, size: 9.5 });
   }
-  if (inv.days_late > 0) stamp(kit, s, "TERLAMBAT", RED);
-  await sign(kit, s, from, today);
+  if (inv.days_late > 0) stamp(kit, s, "TERLAMBAT", RED, 82);
+  // Only a request to pay, so no signature: that belongs on the receipt.
+  s.text(`Dibuat ${formatDate(today)}`, R, s.h - 24, { font: kit.font, size: 7.5, color: MUTED, align: "right" });
+  foot(kit, s);
   return kit.doc.save();
 }

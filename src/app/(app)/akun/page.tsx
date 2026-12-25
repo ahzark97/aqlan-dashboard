@@ -95,7 +95,7 @@ export default async function AccountPage() {
               <Signature className={icon} aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-stone-900">{t("Tanda tangan", "Signature")}</span>
-                <span className="block text-sm text-stone-600">{t("Untuk kwitansi dan tagihan PDF", "For PDF receipts and bills")}</span>
+                <span className="block text-sm text-stone-600">{t("Untuk kwitansi PDF", "For PDF receipts")}</span>
               </span>
               {arrow}
             </Link>

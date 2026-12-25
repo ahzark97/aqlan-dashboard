@@ -19,11 +19,11 @@ export default async function SignaturePage({ searchParams }: PageProps<"/akun/t
     <div className="max-w-xl space-y-6">
       <div className="space-y-2">
         <BackLink href="/akun">{t("Akun saya", "My account")}</BackLink>
-        <PageHeader pic="person" title={t("Tanda tangan", "Signature")} subtitle={t(`Dicetak di kwitansi dan tagihan PDF, di atas nama ${user.profile.fullName}.`, `Printed on PDF receipts and bills, above the name ${user.profile.fullName}.`)} />
+        <PageHeader pic="person" title={t("Tanda tangan", "Signature")} subtitle={t(`Dicetak di kwitansi PDF, di atas nama ${user.profile.fullName}.`, `Printed on PDF receipts, above the name ${user.profile.fullName}.`)} />
       </div>
       {simpan === "ok" && now && (
         <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
-          {t("Tersimpan. PDF berikutnya sudah memakai tanda tangan ini.", "Saved. The next PDF uses this signature.")}
+          {t("Tersimpan. Kwitansi berikutnya sudah memakai tanda tangan ini.", "Saved. The next receipt uses this signature.")}
         </p>
       )}
       {now && (

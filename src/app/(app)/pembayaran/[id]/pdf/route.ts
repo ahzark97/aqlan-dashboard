@@ -18,12 +18,17 @@ export async function GET(req: NextRequest, { params }: RouteContext<"/pembayara
   if (!UUID.test(id) || (payment && !UUID.test(payment))) return new NextResponse("Tidak ditemukan", { status: 404 });
 
   const supabase = await createClient();
-  const [{ data: row }, { data: paid }, { data: s }, payouts, signature] = await Promise.all([
+  const settings = async () => {
+    const { data } = await supabase.from("property_settings").select("property_name, logo_path, bank_name, bank_account_number, bank_account_holder").maybeSingle();
+    return { s: data, logo: data?.logo_path ? await loadFile(supabase, "kos-logo", data.logo_path) : null };
+  };
+  // All at once: each trip to the database can take a while on a slow line.
+  const [{ data: row }, { data: paid }, { s, logo }, payouts, signature] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("id", id).maybeSingle(),
     supabase.from("payments").select("id, amount, paid_on, method, method_label, payer_name").eq("invoice_id", id).is("voided_at", null).order("recorded_at"),
-    supabase.from("property_settings").select("property_name, logo_path, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    settings(),
     listPayouts(supabase),
-    loadSignature(supabase),
+    payment ? loadSignature(supabase) : null, // bills carry none
   ]);
   if (!row || row.status === "void") return new NextResponse("Tidak ditemukan", { status: 404 });
   const inv = toInvoice(row);
@@ -34,7 +39,7 @@ export async function GET(req: NextRequest, { params }: RouteContext<"/pembayara
 
   const from = {
     kos: s?.property_name?.trim() || "Kos",
-    logo: s?.logo_path ? await loadFile(supabase, "kos-logo", s.logo_path) : null,
+    logo,
     signature,
     signer: user.profile.fullName,
     payTo: [

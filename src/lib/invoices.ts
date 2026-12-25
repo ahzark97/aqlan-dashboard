@@ -133,6 +133,14 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
   });
 }
 
+// The day after a rent bill's period: when the next one is due.
+export function nextDueOf(inv: Pick<InvoiceRow, "kind" | "period_end">): string | null {
+  if (inv.kind !== "rent" || !inv.period_end) return null;
+  const d = new Date(inv.period_end + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 // Confirmation for the family WhatsApp group (spec §5).
 export function receiptText(
   inv: InvoiceRow,

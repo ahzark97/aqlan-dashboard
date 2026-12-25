@@ -9,15 +9,17 @@ import { createClient } from "@/lib/supabase/server";
 import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
-import { EmptyState, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
+import { SendFile } from "@/components/send-file";
+import { hasSignature } from "@/lib/signature";
+import { EmptyState, Panel, RoomBadge, SummaryStrip, buttonQuiet } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
 import { ChargeFeeButton } from "./late-fee-buttons";
 import { formatDate, rupiah } from "@/lib/format";
 import { weekFrom } from "@/lib/dues";
-import { INVOICE_COLUMNS, invoiceTitle, recapText, toInvoice, todayJakarta, type Bank, type InvoiceRow } from "@/lib/invoices";
+import { INVOICE_COLUMNS, invoiceTitle, nextDueOf, recapText, receiptText, toInvoice, todayJakarta, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { Celebrate } from "@/components/celebrate";
-import { loadTemplates } from "@/lib/templates";
+import { bodyOf, loadTemplates } from "@/lib/templates";
 
 export const generateMetadata = () => titled("Pembayaran", "Payments");
 
@@ -31,13 +33,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
     <div className="space-y-6">
       <PageHeader pic="wallet"
         title={t("Pembayaran", "Payments")}
-        subtitle={t("Tagihan sewa dan deposit, tandai lunas, dan kirim pengingat WhatsApp.", "Rent and deposit bills: mark them paid and send WhatsApp reminders.")}
+        subtitle={t("Tagihan sewa dan deposit, tandai lunas, kirim pengingat, tagihan, dan kwitansi PDF.", "Rent and deposit bills: mark them paid, send reminders, PDF bills and receipts.")}
       />
       <TabBar
         label={t("Tampilan", "View")}
         tabs={[
           { href: "/pembayaran", label: t("Tagihan", "Bills"), on: !history },
-          { href: "/pembayaran?tab=riwayat", label: t("Riwayat", "History"), on: history },
+          { href: "/pembayaran?tab=riwayat", label: t("Riwayat & kwitansi", "History & receipts"), on: history },
         ]}
       />
       {history ? <History /> : <OpenInvoices />}
@@ -189,14 +191,28 @@ type PaymentRow = {
 async function History() {
   const supabase = await createClient();
   const { t, lang } = await getT();
-  const { data, error } = await supabase
+  const [{ data, error }, { data: bills }, { data: settings }, templates, signed] = await Promise.all([
+    supabase
     .from("payments")
     .select(
       "id, amount, paid_on, payer_name, voided_at, invoice:invoices!inner(id, kind, period_start, period_end, description, tenancy:tenancies!inner(room:rooms!inner(code), tenant:tenants!inner(full_name)))",
     )
     .order("paid_on", { ascending: false })
     .order("recorded_at", { ascending: false })
-    .limit(200);
+    .limit(200),
+    // What the WhatsApp message needs about each bill.
+    supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["paid", "partial"]).order("due_date", { ascending: false }).limit(300),
+    supabase.from("property_settings").select("property_name").maybeSingle(),
+    loadTemplates(supabase),
+    hasSignature(supabase),
+  ]);
+  const billOf = new Map((bills ?? []).map((b) => [b.id as string, toInvoice(b)]));
+  const message = (p: PaymentRow) => {
+    const inv = billOf.get(p.invoice.id);
+    if (!inv) return {};
+    const text = receiptText(inv, { amount: Number(p.amount), paid_on: p.paid_on }, nextDueOf(inv), bodyOf("kwitansi", templates), settings?.property_name ?? "kos");
+    return { text, chat: waLink(text, inv.whatsapp) };
+  };
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Riwayat gagal dimuat. Muat ulang halaman.", "History couldn't load. Reload the page.")}</p>;
   }
@@ -223,6 +239,12 @@ async function History() {
 
   return (
     <div className="space-y-8">
+      {!signed && (
+        <p className="px-1 text-sm text-stone-600">
+          {t("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
+          <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{t("Tambah tanda tangan", "Add your signature")}</Link>
+        </p>
+      )}
       {[...months].map(([key, list]) => {
         const kept = list.filter((p) => !p.voided_at);
         const total = kept.reduce((s, p) => s + Number(p.amount), 0);
@@ -252,8 +274,8 @@ async function History() {
             </div>
             <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
               {list.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/pembayaran/${p.invoice.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+                <li key={p.id} className="sm:flex sm:items-center sm:pr-5">
+                  <Link href={`/pembayaran/${p.invoice.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
                     <RoomBadge code={p.invoice.tenancy.room.code} />
                     <span className="min-w-0 flex-1">
                       <span className={"block truncate font-semibold " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
@@ -268,6 +290,11 @@ async function History() {
                       {rupiah(Number(p.amount))}
                     </span>
                   </Link>
+                  {!p.voided_at && (
+                    <div className="px-4 pb-3 sm:p-0">
+                      <SendFile href={`/pembayaran/${p.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p)} className={buttonQuiet + " w-full sm:w-auto"} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

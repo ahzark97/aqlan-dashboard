@@ -3,10 +3,11 @@ import { CircleCheck } from "lucide-react";
 import { rupiah, shortDate } from "@/lib/format";
 import { invoiceKind, invoiceTitle, reminderText, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
 import { makeT, type Lang } from "@/lib/i18n-shared";
+import { SendFile } from "@/components/send-file";
 import { RoomBadge, WhatsAppIcon, buttonQuiet, buttonSoft } from "@/components/ledger";
 
 // One unpaid bill on Pembayaran: who, how much, for what and by when, then
-// the two things you do with it. Red only when it is late.
+// the things you do with it. Red only when it is late.
 export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv: InvoiceRow; bank: Bank; booked?: boolean; lang?: Lang }) {
   const t = makeT(lang);
   const late = inv.days_late > 0;
@@ -50,8 +51,8 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv
           )}
         </div>
       </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:pl-14 lg:mt-0 lg:shrink-0 lg:pl-0">
-        <Link href={`/pembayaran/${inv.id}`} className={buttonSoft}>
+      <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:items-start sm:pl-14 lg:mt-0 lg:shrink-0 lg:pl-0">
+        <Link href={`/pembayaran/${inv.id}`} className={buttonSoft + " col-span-2"}>
           <CircleCheck className="h-4 w-4" aria-hidden="true" />
           {t("Tandai lunas", "Mark paid")}
         </Link>
@@ -59,6 +60,13 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv
           <WhatsAppIcon />
           {t("Ingatkan", "Remind")}
         </a>
+        <SendFile
+          href={`/pembayaran/${inv.id}/pdf`}
+          label={t("Tagihan PDF", "Bill PDF")}
+          text={reminderText(inv, bank)}
+          chat={waLink(reminderText(inv, bank), inv.whatsapp)}
+          className={buttonQuiet + " w-full"}
+        />
       </div>
     </li>
   );

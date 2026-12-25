@@ -11,6 +11,7 @@ import { formatWhatsapp } from "@/lib/phone";
 import {
   INVOICE_COLUMNS,
   invoiceTitle,
+  nextDueOf,
   receiptText,
   reminderText,
   toInvoice,
@@ -71,7 +72,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   const proofUrl = (path: string | null) => (path ? signed.find((s) => s.path === path)?.signedUrl : undefined);
 
   const justSaved = typeof dicatat === "string" ? payments?.find((p) => p.id === dicatat && !p.voided_at) : undefined;
-  const nextDue = inv.kind === "rent" && inv.period_end ? addDay(inv.period_end) : null;
+  const nextDue = nextDueOf(inv);
   const bank = {
     name: settings?.bank_name ?? null,
     number: settings?.bank_account_number ?? null,
@@ -84,7 +85,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   const pdf = `/pembayaran/${inv.id}/pdf`;
   const receipt = (p: { amount: number; paid_on: string }) =>
     receiptText(inv, { amount: Number(p.amount), paid_on: p.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos");
-  const canPdf = open || (payments ?? []).some((p) => !p.voided_at);
+  const hasReceipt = (payments ?? []).some((p) => !p.voided_at);
 
   return (
     <div className="space-y-6">
@@ -181,12 +182,6 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             <SendFile href={pdf} label={tr("Kirim tagihan PDF", "Send PDF bill")} text={reminderText(inv, bank)} chat={waLink(reminderText(inv, bank), inv.whatsapp)} className={buttonQuiet} />
           </div>
         )}
-        {canPdf && !hasTtd && (
-          <p className="text-xs text-stone-600">
-            {tr("PDF belum bertanda tangan.", "PDFs have no signature yet.")}{" "}
-            <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{tr("Tambah tanda tangan", "Add your signature")}</Link>
-          </p>
-        )}
       </div>
 
       {open && (
@@ -248,14 +243,14 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             })}
           </ul>
         )}
+        {hasReceipt && !hasTtd && (
+          <p className="text-xs text-stone-600">
+            {tr("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
+            <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{tr("Tambah tanda tangan", "Add your signature")}</Link>
+          </p>
+        )}
         {proofPaths.length > 0 && <p className="text-xs text-stone-600">{tr("Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Proof links last 5 minutes. Reload the page to open them again.")}</p>}
       </section>
     </div>
   );
-}
-
-function addDay(iso: string): string {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
 }
