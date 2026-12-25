@@ -48,8 +48,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     [
       t("Bisa dipakai penjaga kos tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Angka uang disembunyikan. Kalau ada staf yang Anda percaya, nyalakan izin lihat keuangan untuk orang itu; tetap hanya Anda yang bisa mengubahnya. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, tanpa batas jumlah.",
-        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. Money figures are hidden. For someone you trust, switch on access to the money; only you can change anything there. You invite them with a link that works for 7 days. Staff accounts come with Pro and up, as many as you need.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Angka uang disembunyikan. Kalau ada staf yang Anda percaya, nyalakan izin lihat keuangan untuk orang itu; tetap hanya Anda yang bisa mengubahnya. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, sampai 3 orang.",
+        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. Money figures are hidden. For someone you trust, switch on access to the money; only you can change anything there. You invite them with a link that works for 7 days. Staff accounts come with Pro, for up to 3 people.",
       ),
     ],
     [

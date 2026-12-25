@@ -299,6 +299,17 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
     await t.be("admin");
     await t.q("update subscriptions set plan = 'pro' where property_id = $1", [kos]);
     await t.be(OTHER);
+    // Pro: 3 staff, waiting invites included. Juragan has no limit.
+    await t.q("select create_staff_invite('Dua'), create_staff_invite('Tiga')");
+    await t.refused("select create_staff_invite('Empat')", [], /paling banyak 3 staf, termasuk undangan/);
+    await t.be("admin");
+    await t.q("update subscriptions set plan = 'juragan' where property_id = $1", [kos]);
+    await t.be(OTHER);
+    await t.q("select create_staff_invite('Empat')");
+    await t.q("delete from staff_invites where name <> 'Sari'");
+    await t.be("admin");
+    await t.q("update subscriptions set plan = 'pro' where property_id = $1", [kos]);
+    await t.be(OTHER);
     await t.refused("select token_hash from staff_invites", [], /permission denied/);
     const S = "00000000-0000-0000-0000-0000000000d1";
     await t.be("admin");

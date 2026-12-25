@@ -2,7 +2,8 @@
 -- Off by default. On = may look at rent bills, payments, building costs and
 -- reports; changing any of it stays with the owner. KTP photos, payment
 -- proofs, settings and the subscription stay with the owner too.
--- Also: delete facility items without losing their repair costs.
+-- Also: delete facility items without losing their repair costs, and at most
+-- 3 staff on Pro (owner's decision 2026-12-26; Juragan has no limit).
 
 alter table public.profiles add column sees_finance boolean not null default false;
 alter table public.staff_invites add column sees_finance boolean not null default false;
@@ -31,7 +32,17 @@ create policy recurring_bills_select on public.recurring_bills for select to aut
 drop policy room_rates_select on public.room_rates;
 create policy room_rates_select on public.room_rates for select to authenticated using ((select public.sees_finance()));
 
--- 2. Invites and the switch -------------------------------------------------
+-- 2. Plan limits: Free 10 rooms and no staff, Pro 3 staff. null = no limit.
+create or replace function private.plan_limit(p_property uuid, p_what text)
+returns int language sql stable security definer set search_path = '' as $$
+  select case when s.comped then null
+              when s.plan = 'free' then case p_what when 'rooms' then 10 else 0 end
+              when s.plan = 'pro' and p_what = 'staff' then 3 end
+  from public.subscriptions s where s.property_id = p_property;
+$$;
+revoke all on function private.plan_limit(uuid, text) from public, anon, authenticated;
+
+-- 3. Invites and the switch -------------------------------------------------
 drop function public.create_staff_invite(text);
 create function public.create_staff_invite(p_name text, p_finance boolean default false)
 returns text language plpgsql security definer set search_path = '' as $$
@@ -54,6 +65,9 @@ begin
   v_max := private.plan_limit(v_kos, 'staff');
   if (select count(*) from public.profiles where property_id = v_kos and role = 'staff' and active)
      + (select count(*) from public.staff_invites where property_id = v_kos) >= v_max then
+    if v_max > 0 then
+      raise exception 'Paket Anda memuat paling banyak % staf, termasuk undangan yang belum dipakai. Hentikan akses atau batalkan undangan dulu.', v_max;
+    end if;
     raise exception 'Paket Anda memuat paling banyak % staf. Naikkan paket di menu Langganan.', v_max;
   end if;
   insert into public.staff_invites (property_id, name, token_hash, sees_finance)
@@ -122,7 +136,7 @@ begin
 end;
 $$;
 
--- 3. Delete facility items --------------------------------------------------
+-- 4. Delete facility items --------------------------------------------------
 -- Their recorded costs become paid building costs on the same dates, so past
 -- months in the reports keep the same totals.
 create function public.delete_facility_items(p_ids uuid[])

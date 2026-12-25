@@ -7,6 +7,7 @@ import type { Lang } from "@/lib/i18n-shared";
 const EN: [RegExp, string][] = [
   [/^Paket Anda memuat paling banyak (.+) kamar\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 rooms. Upgrade under Subscription."],
   [/^Paket Anda memuat paling banyak (.+) staf\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 staff. Upgrade under Subscription."],
+  [/^Paket Anda memuat paling banyak (.+) staf, termasuk undangan yang belum dipakai\. Hentikan akses atau batalkan undangan dulu\.$/, "Your plan holds at most $1 staff, counting invites not used yet. Stop someone's access or cancel an invite first."],
   [/^Masa paket sudah habis\. Perpanjang di menu Langganan\.$/, "Your plan has ended. Renew it under Subscription."],
   [/^Paket Anda masih aktif sampai (.+)\.$/, "Your plan is still active until $1."],
   [/^Kos Anda punya (.+) kamar\. Paket Free paling banyak 10 kamar\.$/, "Your kos has $1 rooms. Free holds at most 10."],
@@ -80,6 +81,10 @@ export function dbMessage(message: string, lang: Lang): string {
 // Our own messages pass through (translated); anything technical becomes
 // the fallback, which the caller already wrote in the chosen language.
 export async function friendlyError(message: string, fallback: string): Promise<string> {
+  // The app is newer than the database: the change comes with the next deploy.
+  if (/^Could not find the (function|table)|schema cache/i.test(message)) {
+    return (await getLang()) === "en" ? "This works after Kozin's next update. Nothing was changed." : "Ini baru berfungsi setelah Kozin diperbarui. Tidak ada yang berubah.";
+  }
   const ours = /^[A-Z][a-z]/.test(message) && !/violates|permission|syntax|column|relation|null value/i.test(message);
   return ours ? dbMessage(message, await getLang()) : fallback;
 }

@@ -66,8 +66,8 @@ export type Plan = {
 // 2026-12-25 (owner): three plans; Basic (Rp49k, 30 rooms) was folded into
 // Pro, which took over its features and 14-day trial. Pro will cover 2 kos and Juragan 3-5. One account still
 // runs one kos, so Pro's limits line says 1 kos until that is built.
-// These are what the landing page promises; migration 0058 enforces the room
-// and staff limits (docs/MULTI-OWNER-PLAN.md).
+// These are what the landing page promises; migrations 0058 and 0061 enforce the
+// room and staff limits (docs/MULTI-OWNER-PLAN.md).
 export const PLANS: Plan[] = [
   {
     id: "free",
@@ -97,8 +97,8 @@ export const PLANS: Plan[] = [
     // "Kozin menagih sewa untuk Anda" once automatic WhatsApp reminders are live.
     forId: "Tahu untungnya, bukan kira-kira.",
     forEn: "Know your profit, no more guessing.",
-    limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
-    limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
+    limitsId: "Kamar tanpa batas · 1 kos · 3 staf",
+    limitsEn: "Unlimited rooms · 1 kos · 3 staff",
     featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: 2 kos dalam satu akun", "Segera: kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
     featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: 2 kos in one account", "Coming soon: room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
   },
