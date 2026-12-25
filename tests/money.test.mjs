@@ -164,6 +164,19 @@ owner("bayar 6 bulan di muka memakai potongan dan melunasi 6 tagihan", async (t)
   assert.equal(await t.one("select count(*)::int from public.invoices where tenancy_id = $1 and kind = 'rent' and status = 'paid'", [ten]), 6);
 });
 
+owner("komisi agen muncul belum dibayar saat check-in, baru jadi pengeluaran setelah ditandai lunas", async (t) => {
+  await t.q("update public.property_settings set agent_commission_amount = 500000");
+  const ten = await (await tenant(t)).start();
+  const row = () => t.q("select amount::int, paid_on is null as unpaid, due_date is null as no_due from public.expenses where commission_tenancy_id = $1", [ten]);
+  assert.deepEqual(await row(), [{ amount: 500000, unpaid: true, no_due: true }]);
+  await t.q("select public.generate_due_invoices(7)");
+  const b = await bill(t, ten);
+  await pay(t, b.id, b.amount);
+  assert.equal((await row())[0].unpaid, true);
+  await t.q(`update public.expenses set paid_on = ${TODAY} where commission_tenancy_id = $1`, [ten]);
+  assert.equal((await row())[0].unpaid, false);
+});
+
 owner("biaya bulanan masuk ke tagihan sewa berikutnya", async (t) => {
   await t.q(`insert into public.monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, true, ${TODAY} - 1)`);
   const b = await bill(t, await (await tenant(t)).start());

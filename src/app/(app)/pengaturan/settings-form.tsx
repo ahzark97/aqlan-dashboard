@@ -189,7 +189,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
       <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")}>
         <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Komisi agen", "Agent commission")}</legend>
-          <p className="clear-both text-xs text-stone-600">{t("Dicatat sebagai pengeluaran saat penghuni baru check in. Isi Rp0 untuk mematikan.", "Recorded as an expense when a new tenant checks in. Enter Rp0 to turn it off.")}</p>
+          <p className="clear-both text-xs text-stone-600">{t("Muncul di Biaya gedung sebagai belum dibayar saat penghuni baru check in. Tandai lunas setelah kamu bayar. Isi Rp0 untuk mematikan.", "Shows up in Building costs as unpaid when a new tenant checks in. Mark it paid once you've paid it. Enter Rp0 to turn it off.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
           <Field label={t("Penerima", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
