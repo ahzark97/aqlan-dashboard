@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AuthShell } from "@/app/login/shell";
 import { SignUpForm } from "@/app/daftar/form";
+import { GoogleButton } from "@/app/login/google-button";
+import { googleOn } from "@/lib/google-login";
 import { SignOut } from "@/components/sign-out";
 import { getCurrentUser } from "@/lib/auth";
 import { getLang, titled } from "@/lib/i18n";
@@ -42,6 +44,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
     return (
       <AuthShell lang={lang} back={back} title={title} intro={t("Anda diundang sebagai staf. Buat akun dulu. Sudah punya akun? Masuk, lalu buka tautan undangan ini lagi.", "You're invited as staff. Create an account first. Already have one? Sign in, then open this invite link again.")}>
         <SignUpForm code={code} />
+        {(await googleOn()) && <GoogleButton code={code} />}
       </AuthShell>
     );
   }

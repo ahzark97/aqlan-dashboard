@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import {
-  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 
 type Tab = "harga" | "kos" | "tim" | "email" | "langganan";
-type Entry = { tab: Tab; id: string; title: [string, string]; words: string; Icon: LucideIcon; tone: string };
+type Entry = { tab: Tab; id: string; to?: string; title: [string, string]; words: string; Icon: LucideIcon; tone: string };
 
 // Every setting the owner can change, with the words people might type.
 // Opening one switches to its tab, scrolls there and highlights it.
@@ -28,6 +28,7 @@ const ENTRIES: Entry[] = [
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert harian daily", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "email", id: "s-templates", title: ["Kata-kata pesan WhatsApp", "WhatsApp message wording"], words: "pesan whatsapp wa kata teks pengingat kwitansi teknisi template reminder receipt message", Icon: MessageSquareText, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "email", id: "", to: "/akun/tanda-tangan", title: ["Tanda tangan di PDF", "Signature on PDFs"], words: "tanda tangan ttd paraf kwitansi tagihan pdf signature sign receipt", Icon: Signature, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "langganan", id: "", title: ["Langganan Kozin", "Kozin subscription"], words: "langganan paket upgrade pro juragan bayar kozin plan billing subscription", Icon: Crown, tone: "bg-cat-pay text-cat-pay-ink" },
 ];
 
@@ -52,7 +53,7 @@ export function SettingsSearch() {
         return terms.every((w) => hay.includes(w));
       })
     : [];
-  const href = (e: Entry) => (e.tab === "langganan" ? "/langganan" : `/pengaturan?tab=${e.tab}#${e.id}`);
+  const href = (e: Entry) => e.to ?? (e.tab === "langganan" ? "/langganan" : `/pengaturan?tab=${e.tab}#${e.id}`);
 
   return (
     <div className="w-full sm:w-72">
@@ -84,7 +85,7 @@ export function SettingsSearch() {
             ) : (
               <ul>
                 {hits.map((e) => (
-                  <li key={e.tab + e.id}>
+                  <li key={e.to ?? e.tab + e.id}>
                     <Link href={href(e)} onClick={() => { setQ(""); flash(); }}
                       className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-stone-50">
                       <span className={"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + e.tone} aria-hidden="true">
@@ -92,7 +93,7 @@ export function SettingsSearch() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-stone-900">{t(...e.title)}</span>
-                        <span className="block text-xs text-stone-500">{t(...TAB_NAME[e.tab])}</span>
+                        <span className="block text-xs text-stone-500">{e.to ? t("Akun saya", "My account") : t(...TAB_NAME[e.tab])}</span>
                       </span>
                     </Link>
                   </li>

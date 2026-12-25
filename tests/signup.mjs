@@ -47,6 +47,21 @@ try {
   assert.match(await page("/daftar"), /Buat akun Kozin/);
   step("pendaftaran terbuka di halaman depan");
 
+  // Google: off to Supabase with a safe way back, and clear words when it fails.
+  const viaGoogle = async (path) => new URL((await press(path, "", "Lanjut dengan Google", {})).to);
+  const go = await viaGoogle("/daftar");
+  assert.equal(go.origin + go.pathname, "http://localhost:4999/auth/v1/authorize");
+  assert.equal(go.searchParams.get("provider"), "google");
+  assert.ok(go.searchParams.get("code_challenge"));
+  assert.equal(go.searchParams.get("redirect_to"), `${APP}/login/konfirmasi?lewat=google&next=%2F`);
+  assert.equal((await viaGoogle("/login")).searchParams.get("provider"), "google");
+  const back = async (extra) => (await get(`/login/konfirmasi?lewat=google&next=%2F&${extra}`)).headers.get("location");
+  assert.equal(await back("error=access_denied&error_code=signup_disabled"), `${APP}/login?google=belum`);
+  assert.equal(await back("error=server_error"), `${APP}/login?google=gagal`);
+  assert.equal(await back("code=palsu"), `${APP}/login?google=gagal`);
+  assert.match(await page("/login?google=belum"), /belum terdaftar di Kozin/);
+  step("masuk dengan Google: pergi dan pulang ke alamat yang benar");
+
   const good = { email: "Baru@Example.test ", password: "Rahasia12345", setuju: "on" };
   for (const [bad, why] of [[{ email: "x" }, /alamat email yang benar/], [{ password: "pendek" }, /minimal 10 karakter/], [{ password: "tanpaangkabesar" }, /1 huruf besar/], [{ setuju: "" }, /Centang persetujuan/]])
     assert.match((await press("/daftar", "", "Buat akun", { ...good, ...bad })).body, why);
@@ -91,6 +106,7 @@ try {
   assert.match(await page(link), /Gabung ke Kos Mawar.*Buat akun dulu/);
   assert.match(await page(link, fresh), /sudah terhubung ke sebuah kos/);
   assert.match(await page("/gabung?kode=salah"), /Undangan tidak berlaku/);
+  assert.match((await press(link, "", "Lanjut dengan Google", {})).to, /next%3D%252Fgabung%253Fkode%253D[0-9a-f]{64}/);
   step("undangan staf: sesuai paket, hanya terlihat di kosnya");
 
   // Trial over: everything visible, nothing changes, Free opens it again.
@@ -104,13 +120,23 @@ try {
   step("masa coba habis: hanya-baca, lalu lanjut dengan Free");
 
   for (const p of ["/bill", "/laporan", "/fasilitas"]) assert.match(await page(p, fresh), /ada di paket Pro ke atas/, p);
-  assert.match((await get("/laporan/csv", fresh)).headers.get("location"), /\/langganan$/);
+  assert.match((await get("/laporan/unduh?format=pdf", fresh)).headers.get("location"), /\/langganan$/);
   assert.match(await page("/setup/staf", fresh), /Akun staf ada di paket Pro ke atas/);
   step("fitur Pro terkunci di Free dengan penjelasan");
 
   // Two kos with an overdue bill in the same hour; sending fails (no email key).
   await q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('alarm-uji', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
   await q("update subscriptions set plan = 'pro', paid_until = current_date + 30 where property_id = $1", [me.property_id]);
+  // Reports as files, on Pro.
+  for (const [format, start] of [["pdf", "%PDF-"], ["xlsx", "PK"]]) for (const kind of ["rincian", "ringkasan", "deposit", "tunggakan"]) {
+    const r = await get(`/laporan/unduh?format=${format}&jenis=${kind}`, fresh);
+    assert.equal(r.status, 200, `${kind} ${format}`);
+    assert.match(r.headers.get("content-disposition"), new RegExp(`filename="kozin-kos-mawar-${kind}-[\\d-]+\\.${format}"`));
+    assert.equal(r.headers.get("cache-control"), "private, no-store");
+    assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, start.length).toString(), start);
+  }
+  step("laporan bisa diunduh sebagai PDF dan Excel");
+
   await q("update property_settings set alert_hour = extract(hour from now() at time zone 'Asia/Jakarta')::int, alert_emails = '{uji@example.test}'");
   const cron = async (auth) => { const r = await fetch(`${APP}/api/alerts/daily`, { headers: { authorization: auth } }); return [r.status, r.status === 401 ? null : await r.json()]; };
   assert.equal((await cron("Bearer salah"))[0], 401);

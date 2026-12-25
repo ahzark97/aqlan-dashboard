@@ -7,7 +7,7 @@ Status (2026-12-24): **built and tested on this computer; not on the live databa
 - One login belongs to one kos: `profiles.property_id` (no separate members table). `properties` holds the kos; Kost Aqlan is the `founding` one, Pro and free of charge.
 - Every kos table has `property_id` and one extra **restrictive** policy (`own_kos_only`). The older owner/staff policies are unchanged. A trigger (`zz_same_kos`) refuses rows that point at another kos; it is used instead of composite foreign keys, which would have made the app's nested reads ambiguous.
 - A trial or paid period that ends makes the kos read-only (`can_write()`), except deleting ID photos and stopping a staff member's access. The owner can move to Free if the kos fits.
-- Limits in the database: rooms and staff. Costs, reports, CSV, facilities and late fees are locked in the pages only.
+- Limits in the database: rooms and staff. Costs, reports, report files, facilities and late fees are locked in the pages only.
 - Pages: `/daftar`, `/mulai` (name, kos name, trial or Free), then Kos Saya; `/setup/staf` and `/gabung` for staff invites (one use, 7 days, only the hash is stored).
 - Files go in a folder per kos. The founding kos's older files stay where they are; nothing has to be moved.
 - Daily email: one per kos, Pro only.
@@ -70,7 +70,7 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
      |---|---|---|
      | Rooms | 10 | No limit |
      | Staff | 0 | No limit |
-     | Building costs, reports, CSV | No | Yes |
+     | Building costs, reports, Excel/PDF files | No | Yes |
      | Facilities, repairs, late fees | No | Yes |
      | Morning alert email | No | Yes |
 

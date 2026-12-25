@@ -18,7 +18,7 @@ export type LedgerLine = {
   // What kind of money, for colours: rent, guest_fee, other, deposit_kept,
   // a bill category (listrik_gedung, …), perbaikan, penggantian, pembelian.
   kind: string;
-  // For the CSV export: who paid, and how.
+  // For the report files: who paid, and how.
   tenant?: string;
   method?: PayMethod;
 };
@@ -118,7 +118,7 @@ const CATEGORY_EN: Record<string, string> = {
   "Area bersama": "Shared area",
 };
 
-// lang only changes the words on screen; the CSV export uses Indonesian.
+// lang only changes the words on screen; the report files use Indonesian.
 export async function ledger(supabase: SupabaseClient, from: string, to: string, lang: Lang = "id"): Promise<LedgerLine[]> {
   const w = (id: string) => (lang === "en" ? CATEGORY_EN[id] ?? id : id);
   const [pay, kept, bills, repairs] = await Promise.all([

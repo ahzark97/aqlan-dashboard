@@ -29,7 +29,7 @@ export function Features({ t }: { t: T }) {
       t("Denda telat sesuai aturan Anda", "Late fees by your own rule"),
       t("Kata-katanya bisa Anda ubah", "Wording you can change"),
       t("Segera: terkirim otomatis", "Coming soon: sent automatically"),
-      t("Segera: kwitansi PDF", "Coming soon: PDF receipts"),
+      t("Kwitansi dan tagihan PDF dengan logo Anda", "PDF receipts and bills with your logo"),
     ]],
     ["prices", t("Booking & harga", "Bookings & prices"), t("Semua diatur sesuai kos Anda.", "Set up the way your kos works."), [
       t("DP dan deposit saat booking", "Down payment and deposit at booking"),
@@ -42,8 +42,7 @@ export function Features({ t }: { t: T }) {
       t("Biaya gedung tercatat, misalnya listrik atau gaji penjaga", "Building costs tracked, such as power or caretaker's pay"),
       t("Pemasukan tiap kamar", "Income from each room"),
       t("Untung bersih tiap bulan", "Net profit every month"),
-      t("Unduh untuk Excel", "Download for Excel"),
-      t("Segera: laporan PDF", "Coming soon: PDF reports"),
+      t("Laporan dalam bentuk Excel atau PDF", "Reports in Excel or PDF"),
     ]],
     ["repairs", t("Fasilitas & perbaikan", "Facilities & repairs"), t("Keran bocor tidak terlupa lagi.", "No leaking tap gets forgotten."), [
       t("Isi tiap kamar, dengan foto", "What's in each room, with photos"),

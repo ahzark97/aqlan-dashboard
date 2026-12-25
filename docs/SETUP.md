@@ -72,3 +72,15 @@ I'll walk you through this step when we get there.
 - **Why passwords and not email codes?** New free Supabase projects can't customise login emails without their own email service. Email login codes and "forgot password" will come with the email-alert slice, which sets up that service. Until then, a forgotten password is reset by the other owner in **Authentication → Users**.
 - Login attempts are rate-limited by Supabase.
 - The 13 rooms, standard facilities and the four monthly bills are already created by the migrations.
+
+## Sign in with Google
+
+The button appears by itself on /login, /daftar and staff invites within about a minute of switching Google on in Supabase. No key goes in this repo or in Netlify.
+
+1. console.cloud.google.com → Google Auth Platform: app name Kozin, audience External, scopes `openid`, `email`, `profile`.
+2. Clients → Create client → Web application. Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` (copy it from Supabase).
+3. Supabase → Authentication → Sign In / Providers → Google: paste the Client ID and Client Secret, switch it on.
+4. Supabase → Authentication → URL Configuration → Redirect URLs: `https://kozin.id/**` and, for testing, `http://localhost:3000/**`.
+5. Audience → Publish app, or only the listed test users can sign in.
+
+An existing account with the same email stays one account. A new person with no kos goes to /mulai, or sees "not activated yet" while sign-up is closed.

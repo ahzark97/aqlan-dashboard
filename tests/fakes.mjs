@@ -18,7 +18,7 @@ export async function supabase(port) {
     await tx.exec(`set local role ${id ? "authenticated" : "anon"}`);
     return fn(tx);
   });
-  const signups = [];
+  const signups = [], files = new Map();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     // The made-up sessions in flow.mjs end in these signatures.
@@ -27,6 +27,21 @@ export async function supabase(port) {
     try {
       if (url.pathname === "/auth/v1/user") return user ? send(res, 200, { id: user, aud: "authenticated", role: "authenticated", email: user === OWNER ? "owner@example.test" : "x@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" }) : send(res, 401, {});
       if (url.pathname === "/auth/v1/signup") { signups.push({ ...(await read(req)), redirect: url.searchParams.get("redirect_to") }); return send(res, 200, { id: STRANGER, aud: "authenticated", email: "x@example.test", identities: [], app_metadata: {}, user_metadata: {}, created_at: "2026-01-01", confirmation_sent_at: "2026-01-01" }); }
+      if (url.pathname.startsWith("/storage/")) { const c = []; for await (const x of req) c.push(x); req.raw = Buffer.concat(c); }
+      if (url.pathname.startsWith("/storage/v1/object/list/")) { const dir = `${url.pathname.split("/").pop()}/${JSON.parse(String(req.raw)).prefix}/`; return send(res, 200, user === OWNER ? [...files.keys()].filter((k) => k.startsWith(dir)).map((k) => ({ name: k.slice(dir.length), id: k })) : []); }
+      // Private files, in memory. Only the owner may touch them here.
+      const obj = url.pathname.match(/^\/storage\/v1\/object\/(?:authenticated\/|sign\/)?(kos-logo|payment-proofs)(?:\/(.+))?$/);
+      if (obj) {
+        const key = `${obj[1]}/${decodeURIComponent(obj[2] ?? "")}`;
+        if (user !== OWNER) return send(res, 400, { statusCode: "403", message: "denied" });
+        if (url.pathname.includes("/sign/")) return send(res, 200, []);
+        if (req.method === "DELETE") { for (const p of JSON.parse(String(req.raw)).prefixes) files.delete(`${obj[1]}/${p}`); return send(res, 200, []); }
+        if (["POST", "PUT"].includes(req.method)) { files.set(key, req.raw); return send(res, 200, { Id: "x", Key: key }); }
+        if (!files.has(key)) return send(res, 400, { statusCode: "404", error: "not_found", message: "Object not found" });
+        res.writeHead(200, { "content-type": "image/png" });
+        return res.end(req.method === "HEAD" ? undefined : files.get(key));
+      }
+      if (url.pathname === "/auth/v1/settings") return send(res, 200, { external: { google: true } });
       const fn = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1];
       if (fn) {
         const args = req.method === "POST" ? await read(req) : {};
@@ -71,7 +86,7 @@ export async function supabase(port) {
     }
   });
   await new Promise((r) => server.listen(port, "127.0.0.1", r));
-  return { db, signups, close: () => { server.close(); server.closeAllConnections(); return db.close(); } };
+  return { db, signups, files, close: () => { server.close(); server.closeAllConnections(); return db.close(); } };
 }
 
 // Midtrans' payment window, faked: a box over the page with a close button.

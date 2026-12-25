@@ -6,6 +6,8 @@ import { LoginForm } from "./login-form";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
+import { googleOn } from "@/lib/google-login";
+import { GoogleButton } from "./google-button";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -25,7 +27,7 @@ export default function LoginPage({ searchParams }: { searchParams: Search }) {
 }
 
 async function LoginBody({ searchParams }: { searchParams: Search }) {
-  const [lang, { email }] = await Promise.all([getLang(), searchParams]);
+  const [lang, { email, google }, withGoogle] = await Promise.all([getLang(), searchParams, googleOn()]);
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
@@ -45,7 +47,15 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
                 {t("Tautannya sudah dibuka. Masuk dengan email dan kata sandi yang Anda buat. Diundang sebagai staf? Setelah masuk, buka lagi tautan undangannya.", "The link has been opened. Sign in with the email and password you chose. Invited as staff? Open the invite link again after signing in.")}
               </p>
             )}
+            {(google === "gagal" || google === "belum") && (
+              <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                {google === "belum"
+                  ? t("Akun Google itu belum terdaftar di Kozin, dan pendaftaran belum dibuka.", "That Google account isn't registered with Kozin, and sign-up isn't open yet.")
+                  : t("Belum berhasil masuk lewat Google. Coba lagi, atau pakai email dan kata sandi.", "Signing in with Google didn't work. Try again, or use your email and password.")}
+              </p>
+            )}
             <LoginForm />
+            {withGoogle && <GoogleButton />}
           </div>
           <p className="mt-6 text-center text-xs text-chrome-ink/80">
             {t("Pemilik dan staf masuk di sini. Penghuni? Hubungi pengelola kos lewat WhatsApp.", "Owners and staff sign in here. A tenant? Contact the kos manager on WhatsApp.")}

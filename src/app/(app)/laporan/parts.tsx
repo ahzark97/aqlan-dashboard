@@ -1,6 +1,7 @@
 import { locale, makeT, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { EmptyState, Panel } from "@/components/ledger";
+import { SendFile } from "@/components/send-file";
 import { formatDate, rupiah } from "@/lib/format";
 import { CHART, OCCUPANCY, shade, type LedgerLine, type MonthTotals } from "@/lib/finance";
 
@@ -226,8 +227,8 @@ export function MonthHero({
   );
 }
 
-// "Unduh" menu: the spreadsheet files the owner can take away. Plain links,
-// so they work without JavaScript and the browser handles the download.
+// The reports as files: Excel to work with, PDF to send or print. On a phone
+// each opens the share sheet (WhatsApp, email); on a computer it downloads.
 export function Downloads({
   year,
   month,
@@ -240,11 +241,11 @@ export function Downloads({
   t: (id: string, en: string) => string;
 }) {
   const files: { href: string; label: string; note: string }[] = [
-    { href: `/laporan/csv?tahun=${year}`, label: t(`Rincian ${year}`, `All lines, ${year}`), note: t("Setiap uang masuk dan keluar, dengan saldo berjalan", "Every money line, with a running balance") },
-    { href: `/laporan/csv?tahun=${year}&bulan=${month}`, label: t(`Rincian ${monthLabel}`, `All lines, ${monthLabel}`), note: t("Sama, untuk bulan yang dipilih saja", "The same, for the chosen month only") },
-    { href: `/laporan/csv?tahun=${year}&jenis=ringkasan`, label: t(`Ringkasan per bulan ${year}`, `Monthly summary, ${year}`), note: t("Satu baris per bulan: masuk, keluar, bersih", "One row per month: in, out, net") },
-    { href: `/laporan/csv?tahun=${year}&jenis=deposit`, label: t(`Deposit ${year}`, `Deposits, ${year}`), note: t("Diterima, dikembalikan, dipotong, dan yang masih dipegang", "Received, returned, kept, and still held") },
-    { href: `/laporan/csv?jenis=tunggakan`, label: t("Tunggakan saat ini", "Current arrears"), note: t("Tagihan yang sudah lewat jatuh tempo", "Bills past their due date") },
+    { href: `/laporan/unduh?tahun=${year}`, label: t(`Rincian ${year}`, `All lines, ${year}`), note: t("Setiap uang masuk dan keluar, dengan saldo berjalan", "Every money line, with a running balance") },
+    { href: `/laporan/unduh?tahun=${year}&bulan=${month}`, label: t(`Rincian ${monthLabel}`, `All lines, ${monthLabel}`), note: t("Sama, untuk bulan yang dipilih saja", "The same, for the chosen month only") },
+    { href: `/laporan/unduh?tahun=${year}&jenis=ringkasan`, label: t(`Ringkasan per bulan ${year}`, `Monthly summary, ${year}`), note: t("Satu baris per bulan: masuk, keluar, bersih", "One row per month: in, out, net") },
+    { href: `/laporan/unduh?tahun=${year}&jenis=deposit`, label: t(`Deposit ${year}`, `Deposits, ${year}`), note: t("Diterima, dikembalikan, dipotong, dan yang masih dipegang", "Received, returned, kept, and still held") },
+    { href: `/laporan/unduh?jenis=tunggakan`, label: t("Tunggakan saat ini", "Current arrears"), note: t("Tagihan yang sudah lewat jatuh tempo", "Bills past their due date") },
   ];
   return (
     <details className="group relative">
@@ -252,21 +253,26 @@ export function Downloads({
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
         </svg>
-        {t("Unduh untuk Excel", "Download for Excel")}
+        {t("Unduh atau kirim", "Download or send")}
       </summary>
       <div className="absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-stone-200">
         <ul className="divide-y divide-stone-100">
           {files.map((f) => (
             <li key={f.href}>
-              <a href={f.href} download className="block px-4 py-3 hover:bg-stone-50">
-                <span className="block text-sm font-semibold text-stone-900">{f.label}</span>
-                <span className="block text-xs text-stone-600">{f.note}</span>
-              </a>
+              <div className="px-4 py-3">
+                <p className="text-sm font-semibold text-stone-900">{f.label}</p>
+                <p className="text-xs text-stone-600">{f.note}</p>
+                <div className="mt-2 flex gap-2">
+                  {[["xlsx", "Excel"], ["pdf", "PDF"]].map(([format, label]) => (
+                    <SendFile key={format} href={`${f.href}&format=${format}`} label={label} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold" />
+                  ))}
+                </div>
+              </div>
             </li>
           ))}
         </ul>
         <p className="border-t border-stone-100 bg-stone-50 px-4 py-2.5 text-xs text-stone-600">
-          {t("File CSV, terbuka langsung di Excel dan Google Sheets.", "CSV files that open in Excel and Google Sheets.")}
+          {t("Excel untuk diolah lagi, terbuka juga di Google Sheets. PDF untuk dikirim atau dicetak.", "Excel to work with, also opens in Google Sheets. PDF to send or print.")}
         </p>
       </div>
     </details>

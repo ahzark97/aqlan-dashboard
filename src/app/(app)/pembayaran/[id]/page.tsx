@@ -21,6 +21,8 @@ import { PaymentForm, VoidPayment } from "./payment-form";
 import { WaiveFee } from "../late-fee-buttons";
 import { RoomBadge, SummaryStrip, WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { CopyButton } from "@/components/copy-button";
+import { SendFile } from "@/components/send-file";
+import { hasSignature } from "@/lib/signature";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { methodName } from "@/lib/pay-methods";
@@ -58,10 +60,11 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   // DP shortcut on a booking's first-month bill that has no payment yet.
   const mayTakeDp = open && inv.kind === "rent" && inv.period_index === 1 && inv.paid_amount === 0;
   const proofPaths = (payments ?? []).map((p) => p.proof_path).filter((p): p is string => Boolean(p));
-  const [{ data: stay }, { data: links }] = await Promise.all([
+  const [{ data: stay }, { data: links }, hasTtd] = await Promise.all([
     mayTakeDp ? supabase.from("tenancies").select("status").eq("id", inv.tenancy_id).maybeSingle() : { data: null },
     // Short-lived links to the private proof files.
     proofPaths.length ? supabase.storage.from("payment-proofs").createSignedUrls(proofPaths, 300) : { data: null },
+    hasSignature(supabase),
   ]);
   const dpAmount = stay?.status === "booked" && settings?.booking_dp_amount ? Number(settings.booking_dp_amount) : null;
   const signed = links ?? [];
@@ -77,6 +80,11 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     extra: payouts.map(payoutLine),
     templates,
   };
+
+  const pdf = `/pembayaran/${inv.id}/pdf`;
+  const receipt = (p: { amount: number; paid_on: string }) =>
+    receiptText(inv, { amount: Number(p.amount), paid_on: p.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos");
+  const canPdf = open || (payments ?? []).some((p) => !p.voided_at);
 
   return (
     <div className="space-y-6">
@@ -101,13 +109,20 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
               : tr(`Sisa ${rupiah(inv.remaining)}.`, `${rupiah(inv.remaining)} left.`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <CopyButton
-              label={tr("Salin pesan untuk grup", "Copy message for the group")}
-              text={receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos")}
+            <SendFile
+              href={`${pdf}?bayar=${justSaved.id}`}
+              label={tr("Kirim kwitansi PDF", "Send PDF receipt")}
+              text={receipt(justSaved)}
+              chat={waLink(receipt(justSaved), inv.whatsapp)}
               className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
             />
+            <CopyButton
+              label={tr("Salin pesan untuk grup", "Copy message for the group")}
+              text={receipt(justSaved)}
+              className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
+            />
             <a
-              href={waLink(receiptText(inv, { amount: Number(justSaved.amount), paid_on: justSaved.paid_on }, nextDue, bodyOf("kwitansi", bank.templates), bank.kos ?? "kos"))}
+              href={waLink(receipt(justSaved))}
               target="_blank"
               rel="noopener noreferrer"
               className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold"
@@ -158,10 +173,19 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         )}
         {isOwner && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}
         {open && (
-          <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
-            <WhatsAppIcon />
-            {tr("Ingatkan via WA", "Remind on WhatsApp")} ({formatWhatsapp(inv.whatsapp)})
-          </a>
+          <div className="flex flex-wrap items-start gap-2">
+            <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
+              <WhatsAppIcon />
+              {tr("Ingatkan via WA", "Remind on WhatsApp")} ({formatWhatsapp(inv.whatsapp)})
+            </a>
+            <SendFile href={pdf} label={tr("Kirim tagihan PDF", "Send PDF bill")} text={reminderText(inv, bank)} chat={waLink(reminderText(inv, bank), inv.whatsapp)} className={buttonQuiet} />
+          </div>
+        )}
+        {canPdf && !hasTtd && (
+          <p className="text-xs text-stone-600">
+            {tr("PDF belum bertanda tangan.", "PDFs have no signature yet.")}{" "}
+            <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{tr("Tambah tanda tangan", "Add your signature")}</Link>
+          </p>
         )}
       </div>
 
@@ -207,6 +231,15 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                       <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">
                         {tr("Lihat bukti", "View proof")}
                       </a>
+                    )}
+                    {!p.voided_at && (
+                      <SendFile
+                        href={`${pdf}?bayar=${p.id}`}
+                        label={tr("Kwitansi PDF", "PDF receipt")}
+                        text={receipt(p)}
+                        chat={waLink(receipt(p), inv.whatsapp)}
+                        className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline"
+                      />
                     )}
                     {isOwner && !p.voided_at && <VoidPayment invoiceId={inv.id} paymentId={p.id} />}
                   </div>

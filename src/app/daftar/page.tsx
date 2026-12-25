@@ -8,6 +8,8 @@ import { signupAllowed } from "@/lib/signup";
 import { PLANS } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { SignUpForm } from "./form";
+import { googleOn } from "@/lib/google-login";
+import { GoogleButton } from "@/app/login/google-button";
 
 export const generateMetadata = () => titled("Daftar", "Sign up");
 
@@ -43,6 +45,7 @@ async function Body() {
       intro={t(`Gratis untuk kos sampai 10 kamar, atau coba Pro ${days} hari. Tanpa kartu kredit.`, `Free for a kos of up to 10 rooms, or try Pro for ${days} days. No credit card.`)}
     >
       <SignUpForm />
+      {(await googleOn()) && <GoogleButton />}
     </AuthShell>
   );
 }

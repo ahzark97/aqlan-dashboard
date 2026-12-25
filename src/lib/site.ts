@@ -20,7 +20,7 @@ export const SITE = {
   // where, shown on every public page. address: district only, because the
   // full one is a home address. final: true only after a lawyer's check; until
   // then both pages say "draft" and stay out of Google.
-  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-24", final: false,
+  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-25", final: false,
     // Business licence number (NIB) and PSE registration number; shown on every public page once filled in.
     nib: "", pse: "" },
   // Refund policy (/pengembalian-dana). days: full refund after a first
@@ -79,8 +79,8 @@ export const PLANS: Plan[] = [
     forEn: "Replaces your notebook, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: kwitansi PDF", "Segera: info kos siap kirim ke calon penghuni"],
-    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: PDF receipts", "Coming soon: kos info to send to new tenants"],
+    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Kwitansi dan tagihan PDF, dengan logo dan tanda tangan Anda", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
+    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF receipts and bills, with your logo and signature", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: kos info to send to new tenants"],
   },
   {
     id: "pro",
@@ -99,8 +99,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Uang Anda tetap tersembunyi", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: 2 kos dalam satu akun", "Segera: laporan PDF, kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. Your money stays hidden", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: 2 kos in one account", "Coming soon: PDF reports, room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, laporannya bisa diunduh sebagai Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Uang Anda tetap tersembunyi", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: 2 kos dalam satu akun", "Segera: kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. Your money stays hidden", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: 2 kos in one account", "Coming soon: room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
   },
   {
     id: "juragan",

@@ -63,7 +63,7 @@ function sections(t: T): LegalSection[] {
       title: t("Data yang disimpan", "What is stored"),
       body: [
         [
-          t("Pemilik kos dan staf: nama, email, kata sandi (disimpan dalam bentuk teracak, tidak bisa kami baca), dan peran.", "Owners and staff: name, email, password (stored scrambled; we can't read it) and role."),
+          t("Pemilik kos dan staf: nama, email, kata sandi (disimpan dalam bentuk teracak, tidak bisa kami baca), peran, dan tanda tangan kalau pemilik menambahkannya untuk kwitansi.", "Owners and staff: name, email, password (stored scrambled; we can't read it), role, and a signature if the owner adds one for receipts."),
           t("Kos: nama, alamat, lokasi, harga kamar, rekening untuk pembayaran sewa, serta nama dan nomor penjaga.", "The kos: name, address, location, room prices, the account for rent payments, and the caretaker's name and number."),
           t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar.", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, and move-in and move-out dates."),
           t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),
@@ -103,6 +103,7 @@ function sections(t: T): LegalSection[] {
           t("Supabase (Singapura): database, login, dan penyimpanan dokumen.", "Supabase (Singapore): database, sign-in and document storage."),
           t("Netlify (Amerika Serikat): menjalankan aplikasi.", "Netlify (United States): runs the app."),
           t("Resend: mengirim email, misalnya peringatan harian dan atur ulang kata sandi.", "Resend: sends email, such as the daily alert and password resets."),
+          t("Google: hanya kalau Anda memilih masuk dengan Google. Kozin menerima nama, email, dan foto profil Anda.", "Google: only if you choose to sign in with Google. Kozin receives your name, email and profile picture."),
           t("ImprovMX dan Gmail: menerima email yang dikirim ke alamat kozin.id.", "ImprovMX and Gmail: receive email sent to kozin.id addresses."),
           t("Midtrans (Indonesia): memproses pembayaran langganan Kozin oleh pemilik kos. Data penghuni tidak dikirim ke Midtrans.", "Midtrans (Indonesia): processes kos owners' payments for Kozin plans. No tenant data is sent to Midtrans."),
           t("Sentry (Jerman): laporan kesalahan, tanpa rekaman layar, isi formulir, atau identitas pengguna.", "Sentry (Germany): error reports, without screen recordings, form contents or user identity."),

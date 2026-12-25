@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, KeyRound, LogOut, Sparkles } from "lucide-react";
+import { ChevronRight, KeyRound, LogOut, Signature, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { NightSky } from "@/components/motion";
 import { MovingStreet } from "@/components/moving-street";
@@ -84,6 +84,18 @@ export default async function AccountPage() {
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-stone-900">{t("Langganan", "Subscription")}</span>
                 <span className="block text-sm text-stone-600">{planLine}</span>
+              </span>
+              {arrow}
+            </Link>
+          </li>
+        )}
+        {owner && (
+          <li>
+            <Link href="/akun/tanda-tangan" className={row}>
+              <Signature className={icon} aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-stone-900">{t("Tanda tangan", "Signature")}</span>
+                <span className="block text-sm text-stone-600">{t("Untuk kwitansi dan tagihan PDF", "For PDF receipts and bills")}</span>
               </span>
               {arrow}
             </Link>
