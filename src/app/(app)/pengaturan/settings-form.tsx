@@ -193,7 +193,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
           <Field label={t("Penerima", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
-            <input id="agent_name" name="agent_name" maxLength={60} defaultValue={values.agentName} placeholder={t("mis. Ahza", "e.g. Ahza")} className={inputClass} {...invalidProps(state, "agent_name")} />
+            <input id="agent_name" name="agent_name" maxLength={60} defaultValue={values.agentName} placeholder={t("mis. Rina", "e.g. Rina")} className={inputClass} {...invalidProps(state, "agent_name")} />
           </Field>
           </div>
         </fieldset>
@@ -202,7 +202,7 @@ function EditForm({ values, extra, show }: { values: SettingsValues; extra?: Rea
           <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Biaya gedung.", "The pay is the same bill as Caretaker's pay in Building costs.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama", "Name")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
-            <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Didi", "e.g. Pak Didi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
+            <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Budi", "e.g. Pak Budi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
           </Field>
           <Field label="WhatsApp" htmlFor="caretaker_phone" error={errorFor(state, "caretaker_phone")}>
             <input id="caretaker_phone" name="caretaker_phone" inputMode="tel" autoComplete="off" placeholder="0812 3456 7890"
