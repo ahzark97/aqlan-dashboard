@@ -5,8 +5,8 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
-import { addItem, checkAll, recordEvent, saveBuildingMeter, saveMeterNumber, savePhoto, setCondition, setQuantity, type FacilityState } from "../actions";
-import { Minus, Pencil, Plus } from "lucide-react";
+import { addItem, checkAll, deleteItem, recordEvent, saveBuildingMeter, saveMeterNumber, savePhoto, setCondition, setQuantity, type FacilityState } from "../actions";
+import { Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 
@@ -201,6 +201,28 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
           <input id="add-notes" name="notes" maxLength={200} className={inputClass} />
         </Field>
       </div>
+      {!shared && (
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Tambahkan ke", "Add to")}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                ["one", t(`Kamar ${code} saja`, `Room ${code} only`)],
+                ["all", t("Semua kamar", "All rooms")],
+              ] as const
+            ).map(([value, label]) => (
+              <label
+                key={value}
+                className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-white px-3 text-center text-sm font-semibold text-stone-700 ring-1 ring-stone-300 has-checked:bg-emerald-50 has-checked:text-emerald-900 has-checked:ring-2 has-checked:ring-emerald-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              >
+                <input type="radio" name="where" value={value} defaultChecked={value === "one"} className="sr-only" />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-stone-600">{t("Semua kamar: yang sudah punya barang ini dilewati.", "All rooms: those that already have this item are skipped.")}</p>
+        </fieldset>
+      )}
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className={primary}>{pending ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
@@ -209,6 +231,57 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
         </button>
       </div>
     </form>
+  );
+}
+
+// Owner only. Asks first; when other rooms have the same item, offers both.
+export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string; itemId: string; name: string; rooms: number; shared: boolean }) {
+  const t = useT();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState<"one" | "all" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(which: "one" | "all") {
+    setBusy(which);
+    setError(null);
+    const res = await deleteItem(code, itemId, which === "all");
+    setBusy(null);
+    if (res.error) setError(res.error);
+  }
+
+  if (!asking) {
+    return (
+      <button type="button" onClick={() => setAsking(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-stone-600 hover:text-red-700">
+        <Trash2 className="h-4 w-4" aria-hidden="true" />
+        {t("Hapus barang", "Delete item")}
+      </button>
+    );
+  }
+  const danger = "min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow disabled:opacity-60";
+  const many = !shared && rooms > 1;
+  return (
+    <div role="alertdialog" aria-label={t("Hapus barang", "Delete item")} className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+      <p className="text-sm text-red-900">
+        {t(
+          `Hapus ${name}? Foto dan riwayatnya ikut terhapus. Biaya yang sudah tercatat tetap ada di laporan. Tidak bisa dibatalkan.`,
+          `Delete ${name}? Its photo and history go too. Costs already recorded stay in the reports. This can't be undone.`,
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy !== null} onClick={() => run("one")} className={danger}>
+          {busy === "one" ? t("Menghapus…", "Deleting…") : many ? t(`Kamar ${code} saja`, `Room ${code} only`) : t("Ya, hapus", "Yes, delete")}
+        </button>
+        {many && (
+          <button type="button" disabled={busy !== null} onClick={() => run("all")} className={danger}>
+            {busy === "all" ? t("Menghapus…", "Deleting…") : t(`Semua kamar (${rooms})`, `All rooms (${rooms})`)}
+          </button>
+        )}
+        <button type="button" autoFocus onClick={() => setAsking(false)} className={quiet}>
+          {t("Tidak jadi", "Keep it")}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
   );
 }
 

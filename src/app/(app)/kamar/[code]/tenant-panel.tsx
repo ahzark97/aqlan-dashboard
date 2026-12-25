@@ -123,6 +123,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const user = await getCurrentUser();
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
+  const money = user.profile?.finance === true;
   const mayMarry = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
   const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules] =
     await Promise.all([
@@ -276,15 +277,15 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             </>
           }
         />
-        {!owner && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
-        {!owner && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
-        {owner && (
+        {!money && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
+        {!money && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
+        {money && (
           <Row
             label={tr("Sewa per bulan", "Rent per month")}
             value={rupiah(tenancy.monthly_rate)}
           />
         )}
-        {owner && tenancy.intro_rate && (
+        {money && tenancy.intro_rate && (
           <Row
             label={tr("Harga promo", "Promo rate")}
             value={tr(
@@ -293,7 +294,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             )}
           />
         )}
-        {owner && (
+        {money && (
           <Row
             label="Deposit"
             value={

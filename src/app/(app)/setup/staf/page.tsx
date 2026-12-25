@@ -10,7 +10,7 @@ import { planHas } from "@/lib/plan";
 import { signupOpen } from "@/lib/signup";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite } from "./actions";
-import { InviteForm, RemoveStaff } from "./forms";
+import { FinanceSwitch, InviteForm, RemoveStaff } from "./forms";
 
 export const generateMetadata = () => titled("Staf", "Staff");
 
@@ -30,7 +30,7 @@ export default async function StaffPage() {
   const staff = (people ?? []).filter((p) => p.active !== false);
   return (
     <div className="space-y-8">
-      <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Angka uang dan foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. Money figures and KTP photos stay with owners only.")}>
+      <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Anda yang memilih siapa boleh lihat keuangan. Foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. You choose who may see the money. KTP photos stay with owners only.")}>
         <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>
       </PageHeader>
       <Panel title={t("Staf sekarang", "Current staff")} id="staf">
@@ -40,7 +40,10 @@ export default async function StaffPage() {
           <ul className="divide-y divide-stone-100">
             {staff.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
-                <span className="min-w-0 font-medium text-stone-900">{p.full_name}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-stone-900">{p.full_name}</span>
+                  <FinanceSwitch id={p.id} name={p.full_name} on={p.sees_finance === true} />
+                </span>
                 <RemoveStaff id={p.id} name={p.full_name} />
               </li>
             ))}

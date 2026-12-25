@@ -4,7 +4,7 @@ import { EmptyState, Panel, RoomBadge } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import { BlurredAmount } from "@/components/money-blur";
-import { isOwner } from "@/lib/auth";
+import { isOwner, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -18,7 +18,7 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 
 export default async function RoomsPage() {
   const supabase = await createClient();
-  const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
+  const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
   // Unpaid bills up to a week ahead, for the marks on the map (owner only).
   const unpaid = async () => {
     if (!owner) return [];
@@ -125,8 +125,8 @@ export default async function RoomsPage() {
 
       {rates && (
         <section aria-label={t("Harga sewa", "Rent")} className="slab grid gap-1.5 rounded-2xl bg-white p-2 sm:grid-cols-2 sm:gap-2 sm:p-2.5">
-          <Price label={t("Sewa single per bulan", "Single rent per month")} value={owner ? rupiah(rates.rate_single) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
-          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={owner ? rupiah(rates.rate_couple) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
+          <Price label={t("Sewa single per bulan", "Single rent per month")} value={money ? rupiah(rates.rate_single) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
+          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={money ? rupiah(rates.rate_couple) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
         </section>
       )}
 

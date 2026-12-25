@@ -28,6 +28,7 @@ import {
   AddItem,
   CheckAll,
   ConditionPicker,
+  DeleteItem,
   EventForm,
   ItemPhoto,
   MeterNumber,
@@ -52,6 +53,7 @@ const GROUP: Record<number, [string, string]> = {
 
 type Item = {
   id: string;
+  facility_type_id: string;
   condition: Condition;
   quantity: number;
   purchased_on: string | null;
@@ -104,17 +106,21 @@ export default async function RoomFacilitiesPage({
   let query = supabase
     .from("facility_items")
     .select(
-      "id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
+      "id, facility_type_id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
     );
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
-  const [{ data: rawItems, error }, user, { data: types }] = await Promise.all([
+  const [{ data: rawItems, error }, user, { data: types }, { data: inRooms }] = await Promise.all([
     query,
     getCurrentUser(),
     supabase
       .from("facility_types")
       .select("id, name, name_en, per_room, sort_order")
       .order("sort_order"),
+    supabase.from("facility_items").select("facility_type_id, room_id").not("room_id", "is", null),
   ]);
+  // How many rooms have each kind of item, for "delete in all rooms".
+  const roomsWith = new Map<string, Set<string>>();
+  for (const x of inRooms ?? []) roomsWith.set(x.facility_type_id, (roomsWith.get(x.facility_type_id) ?? new Set<string>()).add(x.room_id));
   if (error) {
     return (
       <p
@@ -162,6 +168,7 @@ export default async function RoomFacilitiesPage({
     groups.set(g, [...(groups.get(g) ?? []), i]);
   }
   const isOwner = user.profile?.role === "owner";
+  const money = user.profile?.finance === true;
   const today = todayJakarta();
 
   const issues = items.filter((i) => i.condition !== "tersedia").length;
@@ -209,7 +216,7 @@ export default async function RoomFacilitiesPage({
           },
           {
             label: tr("Biaya tercatat", "Recorded costs"),
-            value: isOwner ? rupiah(spent) : <BlurredAmount />,
+            value: money ? rupiah(spent) : <BlurredAmount />,
             note: tr("Perbaikan dan penggantian", "Repairs and replacements"),
           },
         ]}
@@ -317,7 +324,7 @@ export default async function RoomFacilitiesPage({
                               ? `${tr("Dicek", "Checked")} ${formatDate(i.last_checked_on, lang)}`
                               : tr("Belum pernah dicek", "Never checked")}
                             {i.purchased_on && `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
-                            {isOwner && i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
+                            {money && i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
                           </p>
                         </div>
                       </div>
@@ -377,13 +384,16 @@ export default async function RoomFacilitiesPage({
                                 </span>
                                 {Number(e.cost) > 0 && (
                                   <span className="font-semibold tabular-nums text-stone-900">
-                                    {isOwner ? rupiah(Number(e.cost)) : <BlurredAmount sample="Rp000.000" />}
+                                    {money ? rupiah(Number(e.cost)) : <BlurredAmount sample="Rp000.000" />}
                                   </span>
                                 )}
                               </li>
                             ))}
                           </ul>
                         </details>
+                      )}
+                      {isOwner && (
+                        <DeleteItem code={code} itemId={i.id} name={name} rooms={roomsWith.get(i.facility_type_id)?.size ?? 0} shared={shared} />
                       )}
                     </div>
                     </div>

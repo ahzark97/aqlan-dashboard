@@ -1,6 +1,6 @@
-import { NoAccessPage } from "@/components/no-access";
+import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { isOwner } from "@/lib/auth";
+import { isOwner, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -24,16 +24,17 @@ import { bodyOf, loadTemplates } from "@/lib/templates";
 export const generateMetadata = () => titled("Pembayaran", "Payments");
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/pembayaran">) {
-  if (!(await isOwner())) return <NoAccessPage title={["Pembayaran", "Payments"]} />;
+  if (!(await seesMoney())) return <NoAccessPage title={["Pembayaran", "Payments"]} />;
   const { tab } = await searchParams;
   const history = tab === "riwayat";
   const { t } = await getT();
+  const owner = await isOwner();
 
   return (
     <div className="space-y-6">
       <PageHeader pic="wallet"
         title={t("Pembayaran", "Payments")}
-        subtitle={t("Tagihan sewa dan deposit, tandai lunas, kirim pengingat, tagihan, dan kwitansi PDF.", "Rent and deposit bills: mark them paid, send reminders, PDF bills and receipts.")}
+        subtitle={!owner ? t("Tagihan sewa dan deposit.", "Rent and deposit bills.") : t("Tagihan sewa dan deposit, tandai lunas, kirim pengingat, tagihan, dan kwitansi PDF.", "Rent and deposit bills: mark them paid, send reminders, PDF bills and receipts.")}
       />
       <TabBar
         label={t("Tampilan", "View")}
@@ -42,16 +43,17 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
           { href: "/pembayaran?tab=riwayat", label: t("Riwayat & kwitansi", "History & receipts"), on: history },
         ]}
       />
-      {history ? <History /> : <OpenInvoices />}
+      {!owner && <ViewOnlyNote />}
+      {history ? <History owner={owner} /> : <OpenInvoices owner={owner} />}
     </div>
   );
 }
 
-async function OpenInvoices() {
+async function OpenInvoices({ owner }: { owner: boolean }) {
   const supabase = await createClient();
   const { t } = await getT();
   // Make sure every rent bill due in the next 7 days exists (idempotent).
-  await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
+  if (owner) await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
   const [{ data, error }, { data: settings }, payouts, templates, { data: stays }, { data: rents }] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
@@ -105,7 +107,7 @@ async function OpenInvoices() {
         ]}
       />
 
-      {bank.number && (
+      {owner && bank.number && (
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
           {t("Rekening di pesan WhatsApp:", "Account in WhatsApp messages:")}{" "}
           <span className="font-semibold tabular-nums text-stone-900">
@@ -115,7 +117,7 @@ async function OpenInvoices() {
           <EditSettingLink href="/pengaturan?tab=harga#s-bank" what={t("rekening", "the account")} />
         </p>
       )}
-      {!bank.number && (
+      {owner && !bank.number && (
         <p className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
           {t("Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.", "The bank account isn't filled in, so reminders don't include it yet.")}{" "}
           <Link href="/pengaturan" className="font-semibold text-emerald-800 underline">
@@ -124,9 +126,9 @@ async function OpenInvoices() {
         </p>
       )}
 
-      <LateFees />
+      {owner && <LateFees />}
 
-      <Tenants late={late} upcoming={upcoming} stays={(stays ?? []) as unknown as Stay[]} rents={rents ?? []} bank={bank} />
+      <Tenants late={late} upcoming={upcoming} stays={(stays ?? []) as unknown as Stay[]} rents={rents ?? []} bank={bank} owner={owner} />
     </div>
   );
 }
@@ -188,7 +190,7 @@ type PaymentRow = {
   };
 };
 
-async function History() {
+async function History({ owner }: { owner: boolean }) {
   const supabase = await createClient();
   const { t, lang } = await getT();
   const [{ data, error }, { data: bills }, { data: settings }, templates, signed] = await Promise.all([
@@ -239,7 +241,7 @@ async function History() {
 
   return (
     <div className="space-y-8">
-      {!signed && (
+      {owner && !signed && (
         <p className="px-1 text-sm text-stone-600">
           {t("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
           <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{t("Tambah tanda tangan", "Add your signature")}</Link>
@@ -290,7 +292,7 @@ async function History() {
                       {rupiah(Number(p.amount))}
                     </span>
                   </Link>
-                  {!p.voided_at && (
+                  {owner && !p.voided_at && (
                     <div className="px-4 pb-3 sm:p-0">
                       <SendFile href={`/pembayaran/${p.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p)} className={buttonQuiet + " w-full sm:w-auto"} />
                     </div>
@@ -327,7 +329,7 @@ type Stay = {
 // Everyone in one list: late bills first (the only red ones), then bills not
 // due yet, then the tenants with nothing to pay. A tenant with two unpaid
 // bills has two rows, because each is paid on its own.
-async function Tenants({ late, upcoming, stays, rents, bank }: { late: InvoiceRow[]; upcoming: InvoiceRow[]; stays: Stay[]; rents: { tenancy_id: string; period_index: number | null; status: string }[]; bank: Bank }) {
+async function Tenants({ late, upcoming, stays, rents, bank, owner }: { late: InvoiceRow[]; upcoming: InvoiceRow[]; stays: Stay[]; rents: { tenancy_id: string; period_index: number | null; status: string }[]; bank: Bank; owner: boolean }) {
   const { t, lang } = await getT();
   const booked = new Set(stays.filter((s) => s.status === "booked").map((s) => s.id));
   const owing = new Set([...late, ...upcoming].map((r) => r.tenancy_id));
@@ -350,7 +352,7 @@ async function Tenants({ late, upcoming, stays, rents, bank }: { late: InvoiceRo
           {stays.length > 0 && <Celebrate onceKey="all-paid" />}
           <EmptyState
             pic={stays.length > 0 ? "wallet" : "key"}
-            action={stays.length > 0 ? { href: "/pembayaran?tab=riwayat", label: t("Lihat riwayat", "See history") } : { href: "/kamar", label: t("Tambah penghuni", "Add a tenant") }}
+            action={stays.length > 0 ? { href: "/pembayaran?tab=riwayat", label: t("Lihat riwayat", "See history") } : { href: "/kamar", label: owner ? t("Tambah penghuni", "Add a tenant") : t("Lihat kamar", "See the rooms") }}
           >
             <span className="block font-semibold text-emerald-800">
               {stays.length > 0 ? t("Semua tagihan lunas. Mantap! 🎉", "Every bill is paid. Nice! 🎉") : t("Belum ada penghuni.", "No tenants yet.")}
@@ -364,7 +366,7 @@ async function Tenants({ late, upcoming, stays, rents, bank }: { late: InvoiceRo
           <GroupTitle id={g.id} count={g.rows.length} late={g.id === "late"}>{g.title}</GroupTitle>
           <ul aria-labelledby={g.id} className="divide-y divide-stone-100">
             {g.rows.map((r) => (
-              <InvoiceRowItem key={r.id} inv={r} bank={bank} booked={booked.has(r.tenancy_id)} lang={lang} />
+              <InvoiceRowItem key={r.id} inv={r} bank={bank} booked={booked.has(r.tenancy_id)} lang={lang} view={!owner} />
             ))}
           </ul>
         </div>

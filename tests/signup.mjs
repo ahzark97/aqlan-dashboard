@@ -149,6 +149,21 @@ try {
   assert.deepEqual(await cron("Bearer cron-uji"), [200, { sent: 0, quiet: 0, failed: 0 }]);
   step("email harian: tiap kos sekali, dan yang gagal tidak menahan kos lain");
 
+  // The same person as staff: money hidden, then allowed to look, then stopped.
+  await q("update profiles set role = 'staff' where id = $1", [NEW]);
+  for (const p of ["/pembayaran", "/bill", "/laporan"]) assert.match(await page(p, fresh), /Data keuangan hanya untuk pemilik/, p);
+  assert.equal((await get("/laporan/unduh?format=pdf", fresh)).status, 403);
+  await q("update profiles set sees_finance = true where id = $1", [NEW]);
+  for (const p of ["/pembayaran", "/pembayaran?tab=riwayat", "/bill"]) {
+    const text = await page(p, fresh);
+    assert.match(text, /Hanya pemilik yang bisa mengubahnya/, p);
+    assert.doesNotMatch(text, /Tandai lunas|Catat lunas|Tambah biaya|Kwitansi PDF/, p);
+  }
+  assert.doesNotMatch(await page("/laporan", fresh), /hanya untuk pemilik/);
+  assert.equal((await get("/laporan/unduh?format=pdf", fresh)).status, 200);
+  for (const p of ["/setup/staf", "/pengaturan"]) assert.match(await page(p, fresh), /hanya untuk pemilik|Hanya pemilik/i, p);
+  step("staf: keuangan tersembunyi, atau hanya bisa dilihat kalau diizinkan");
+
   await q("update profiles set role = 'staff', active = false where id = $1", [NEW]);
   assert.match(await page("/setup", fresh), /Akses Anda dihentikan/);
   step("staf yang dihentikan tidak bisa membuka apa pun");

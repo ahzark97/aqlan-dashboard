@@ -7,8 +7,9 @@ import { SendFile } from "@/components/send-file";
 import { RoomBadge, WhatsAppIcon, buttonQuiet, buttonSoft } from "@/components/ledger";
 
 // One unpaid bill on Pembayaran: who, how much, for what and by when, then
-// the things you do with it. Red only when it is late.
-export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv: InvoiceRow; bank: Bank; booked?: boolean; lang?: Lang }) {
+// the things you do with it. Red only when it is late. view: look only, no
+// buttons (staff allowed to see the money).
+export function InvoiceRowItem({ inv, bank, booked = false, lang = "id", view = false }: { inv: InvoiceRow; bank: Bank; booked?: boolean; lang?: Lang; view?: boolean }) {
   const t = makeT(lang);
   const late = inv.days_late > 0;
   // Rent says which month; a deposit needs no more than its name.
@@ -51,7 +52,7 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv
           )}
         </div>
       </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:items-start sm:pl-14 lg:mt-0 lg:shrink-0 lg:gap-1.5 lg:pl-0">
+      {!view && <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:items-start sm:pl-14 lg:mt-0 lg:shrink-0 lg:gap-1.5 lg:pl-0">
         <Link href={`/pembayaran/${inv.id}`} className={buttonSoft + " col-span-2 lg:gap-1.5 lg:px-3"}>
           <CircleCheck className="h-4 w-4" aria-hidden="true" />
           {t("Tandai lunas", "Mark paid")}
@@ -67,7 +68,7 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv
           chat={waLink(reminderText(inv, bank), inv.whatsapp)}
           className={buttonQuiet + " lg:gap-1.5 lg:px-3"}
         />
-      </div>
+      </div>}
       {/* On a computer the amounts line up at the right edge, after the buttons. */}
       <span className="hidden w-30 shrink-0 whitespace-nowrap text-right font-display text-base font-medium tabular-nums text-stone-900 lg:block">{rupiah(inv.remaining)}</span>
     </li>

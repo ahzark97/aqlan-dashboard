@@ -101,6 +101,8 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
   const location = String(formData.get("location") ?? "").trim().slice(0, 80);
 
+  const everywhere = code !== SHARED_CODE && formData.get("where") === "all";
+
   const supabase = await createClient();
   let roomId: string | null = null;
   if (code !== SHARED_CODE) {
@@ -125,11 +127,72 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
       typeId = made.id;
     }
   }
+  if (everywhere) {
+    // Every room that doesn't have this item yet gets one.
+    const [{ data: rooms }, { data: have }] = await Promise.all([
+      supabase.from("rooms").select("id"),
+      supabase.from("facility_items").select("room_id").eq("facility_type_id", typeId).not("room_id", "is", null),
+    ]);
+    if (!rooms || !have) return { error: t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.") };
+    const has = new Set(have.map((x) => x.room_id));
+    const missing = rooms.filter((r) => !has.has(r.id));
+    if (!missing.length) return { error: t("Semua kamar sudah punya barang ini.", "Every room already has this item."), field: "add-type" };
+    const { error } = await supabase
+      .from("facility_items")
+      .insert(missing.map((r) => ({ facility_type_id: typeId, room_id: r.id, notes: notes || null })));
+    if (error) return { error: await friendlyError(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
+    revalidatePath("/fasilitas/[code]", "page");
+    const skipped = rooms.length - missing.length;
+    return done(
+      code,
+      t(`Ditambahkan ke ${missing.length} kamar.`, `Added to ${missing.length} rooms.`) +
+        (skipped ? " " + t(`${skipped} kamar sudah punya.`, `${skipped} already had it.`) : ""),
+    );
+  }
   const { error } = await supabase
     .from("facility_items")
     .insert({ facility_type_id: typeId, room_id: roomId, location_note: roomId ? null : location, notes: notes || null });
   if (error) return { error: await friendlyError(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
   return done(code, t("Barang ditambahkan.", "Item added."));
+}
+
+// Owner only: delete an item here, or the same kind of item in every room.
+// Repair costs already recorded stay in the reports (delete_facility_items).
+export async function deleteItem(code: string, itemId: string, everywhere: boolean): Promise<FacilityState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menghapus barang.", "Only an owner can delete items.") };
+  if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
+  const failed = t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.");
+
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("facility_items").select("id, facility_type_id, room_id, photo_path").eq("id", itemId).maybeSingle();
+  if (!item) return { error: t("Barang tidak ditemukan.", "Item not found.") };
+  let targets = [{ id: item.id as string, photo_path: item.photo_path as string | null }];
+  if (everywhere && item.room_id) {
+    const { data } = await supabase.from("facility_items").select("id, photo_path").eq("facility_type_id", item.facility_type_id).not("room_id", "is", null);
+    if (!data) return { error: failed };
+    targets = data;
+  }
+  const ids = targets.map((x) => x.id);
+
+  const { error } = await supabase.rpc("delete_facility_items", { p_ids: ids });
+  if (error?.code === "PGRST202") {
+    // Database not updated yet (migration 0061): fine without recorded costs.
+    const { count, error: countError } = await supabase.from("facility_events").select("id", { count: "exact", head: true }).in("item_id", ids).gt("cost", 0);
+    if (countError || count === null) return { error: failed };
+    if (count > 0) {
+      return { error: t("Barang ini punya biaya tercatat. Bisa dihapus setelah aplikasi diperbarui, supaya biayanya tetap ada di laporan.", "This item has recorded costs. You can delete it after the next app update, so its costs stay in the reports.") };
+    }
+    const { data: gone, error: delError } = await supabase.from("facility_items").delete().in("id", ids).select("id");
+    if (delError || !gone?.length) return { error: failed };
+  } else if (error) {
+    return { error: await friendlyError(error.message, failed) };
+  }
+  const photos = targets.map((x) => x.photo_path).filter((p): p is string => Boolean(p));
+  if (photos.length) await supabase.storage.from("facility-photos").remove(photos);
+  if (everywhere) revalidatePath("/fasilitas/[code]", "page");
+  return done(code, t("Barang dihapus.", "Item deleted."));
 }
 
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };

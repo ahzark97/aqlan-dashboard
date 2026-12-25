@@ -102,7 +102,7 @@ export async function buildReport(supabase: SupabaseClient, kind: Kind, year: nu
           empty: "Belum ada data.",
         },
       ],
-      note: `Perkiraan terlewat = harga sebulan ÷ 30 × hari kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.${off ? " Kamar yang sekarang tidak disewakan juga tidak dihitung." : ""}`,
+      note: `Perkiraan terlewat = harga sebulan ÷ 30 × hari kosong. Harga sebulan: sewa penghuni sekarang, atau harga kamar kalau kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.${off ? " Kamar yang sekarang tidak disewakan juga tidak dihitung." : ""}`,
     };
   }
 

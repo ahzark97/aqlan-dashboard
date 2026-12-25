@@ -510,6 +510,15 @@ export async function addRecurring(
       error: t("Isi nama tagihan.", "Enter the bill name."),
       field: "rec-new-name",
     };
+  // The provider's name picks the bill's icon.
+  const accountName = String(formData.get("account_name") ?? "")
+    .trim()
+    .slice(0, 80);
+  if (!accountName)
+    return {
+      error: t("Isi atas nama atau penyedianya (mis. Hostinger).", "Enter the account name or provider (e.g. Hostinger)."),
+      field: "rec-new-accname",
+    };
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
   const amount = rawAmount ? parseRupiah(rawAmount) : null;
   if (rawAmount && (!amount || amount <= 0))
@@ -536,10 +545,7 @@ export async function addRecurring(
       String(formData.get("account_number") ?? "")
         .trim()
         .slice(0, 40) || null,
-    account_name:
-      String(formData.get("account_name") ?? "")
-        .trim()
-        .slice(0, 80) || null,
+    account_name: accountName,
     category: "lainnya",
     ...(picked.id ? { category_id: picked.id } : {}),
     default_amount: amount,

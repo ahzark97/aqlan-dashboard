@@ -25,6 +25,13 @@ const iso = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);
 
 // from and to: both included. Days before a room's first tenant or before it
 // was added, whichever is earlier, are unknown and never counted as empty.
+// A room's rent for a month: what the tenant living there pays (couples and
+// special rents too). Empty: its own price, else the kos price, else what the
+// last tenant paid.
+export function roomPrice(living: number | null | undefined, own: number | null | undefined, kos: number | null | undefined, last: number | null | undefined): number {
+  return Number(living ?? own ?? kos ?? last ?? 0);
+}
+
 export function emptyRooms(rooms: RoomStays[], from: string, to: string): EmptyRoom[] {
   const end = num(to) + 1;
   const out: EmptyRoom[] = [];

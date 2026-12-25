@@ -1,20 +1,60 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useT } from "@/components/lang-provider";
-import { inviteStaff, removeStaff, type InviteState } from "./actions";
+import { inviteStaff, removeStaff, setStaffFinance, type InviteState } from "./actions";
 
 const START: InviteState = { error: null };
+
+// Same look as the monthly fees switch.
+function Knob({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>
+      <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] " + (on ? "left-[1.375rem]" : "left-0.5")} />
+    </span>
+  );
+}
+
+// May this person look at the money? Saves on tap.
+export function FinanceSwitch({ id, name, on }: { id: string; name: string; on: boolean }) {
+  const [shown, show] = useOptimistic(on);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  return (
+    <div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={shown}
+        aria-label={t(`${name} boleh lihat keuangan`, `${name} may see the money`)}
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            show(!shown);
+            setError((await setStaffFinance(id, !shown)).error);
+          })
+        }
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-left text-sm text-stone-700"
+      >
+        <Knob on={shown} />
+        {shown ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}
+      </button>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+}
 
 export function InviteForm({ kos }: { kos: string }) {
   const [state, action, pending] = useActionState(inviteStaff, START);
   const [name, setName] = useState("");
+  const [money, setMoney] = useState(false);
   const t = useT();
   return (
     <div className="space-y-4">
-      <form action={action} className="flex flex-wrap items-end gap-3" noValidate>
-        <div className="min-w-0 flex-1 basis-56 space-y-1.5">
+      <form action={action} className="space-y-4" noValidate>
+        <div className="space-y-1.5">
           <label htmlFor="sf-nama" className="block text-sm font-medium text-stone-700">{t("Nama staf", "Staff name")}</label>
           <input
             id="sf-nama"
@@ -26,6 +66,14 @@ export function InviteForm({ kos }: { kos: string }) {
             className="block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
           />
         </div>
+        <input type="hidden" name="keuangan" value={money ? "on" : ""} />
+        <button type="button" role="switch" aria-checked={money} aria-labelledby="sf-uang" aria-describedby="sf-uang-ket" onClick={() => setMoney(!money)} className="flex min-h-11 items-start gap-3 rounded-lg text-left">
+          <Knob on={money} />
+          <span className="text-sm">
+            <span id="sf-uang" className="block font-medium text-stone-900">{t("Boleh lihat keuangan", "Can see the money")}</span>
+            <span id="sf-uang-ket" className="block text-stone-600">{t("Pembayaran, biaya gedung, dan laporan. Hanya melihat, tidak bisa mengubah.", "Payments, building costs and reports. View only, no changes.")}</span>
+          </span>
+        </button>
         <button type="submit" disabled={pending} className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
           {pending ? t("Membuat…", "Creating…") : t("Buat undangan", "Create invite")}
         </button>

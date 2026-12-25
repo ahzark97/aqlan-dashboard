@@ -55,7 +55,7 @@ export function Features({ t }: { t: T }) {
     ["safe", t("Akun penjaga", "Caretaker's login"), t("Mereka bekerja, uang Anda tetap rahasia.", "They do the work, your money stays private."), [
       t("Lihat kamar, penghuni, dan fasilitas", "Sees rooms, tenants and facilities"),
       t("Daftar otomatis: perbaikan, servis AC, cek kamar", "Repairs, AC service and room checks, listed for them"),
-      t("Angka uang disembunyikan", "Money figures are hidden"),
+      t("Angka uang disembunyikan, kecuali Anda izinkan", "Money figures are hidden unless you allow it"),
       t("Foto KTP hanya untuk pemilik", "ID photos are for owners only"),
       t("Segera: peran staf dan riwayat perubahan", "Coming soon: staff roles and change history"),
     ]],

@@ -442,8 +442,8 @@ export function EmptyRoomsChart({ rows, from, to, off, lang = "id" }: { rows: Em
 
 const EMPTY = "var(--color-chart-4)", LIVED = shade(OCCUPANCY, 0.25);
 const EMPTY_NOTE = [
-  "Perkiraan: harga sewa sebulan ÷ 30 × hari kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.",
-  "An estimate: monthly rent ÷ 30 × empty days. Days before the room was recorded in Kozin don't count.",
+  "Perkiraan: harga sewa sebulan ÷ 30 × hari kosong. Harga sewa: yang dibayar penghuni sekarang, atau harga kamar kalau kosong. Hari sebelum kamar dicatat di Kozin tidak dihitung.",
+  "An estimate: monthly rent ÷ 30 × empty days. The rent is what the current tenant pays, or the room's price when empty. Days before the room was recorded in Kozin don't count.",
 ] as const;
 
 // Where a day sits in the period, 0 to 1. plus 1: the end of that day.

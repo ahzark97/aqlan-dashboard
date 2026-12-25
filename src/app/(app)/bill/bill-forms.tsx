@@ -140,6 +140,9 @@ export function BillActions({
     </div>
   );
 
+  // Staff who may look at the money: the line only, nothing to press.
+  if (!isOwner) return line(null);
+
   if (bill.paidOn) {
     return (
       <div className="space-y-2">
@@ -617,8 +620,8 @@ function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
         <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor="rec-new-acc">
           <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
         </Field>
-        <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor="rec-new-accname">
-          <input id="rec-new-accname" name="account_name" maxLength={80} className={inputClass} />
+        <Field label={t("Atas nama / penyedia (untuk ikonnya)", "Account name / provider (for its icon)")} htmlFor="rec-new-accname" error={errorFor(state, "rec-new-accname")}>
+          <input id="rec-new-accname" name="account_name" required maxLength={80} placeholder={t("mis. Hostinger, Biznet, PLN", "e.g. Hostinger, Biznet, PLN")} className={inputClass} {...invalidProps(state, "rec-new-accname")} />
         </Field>
         <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
         <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />

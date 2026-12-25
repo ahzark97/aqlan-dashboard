@@ -89,7 +89,7 @@ function sections(t: T): LegalSection[] {
       body: [
         [
           t("Pemilik kos melihat semua data kosnya.", "Kos owners see all the data of their kos."),
-          t("Staf melihat kamar dan penghuni, tetapi tidak bisa membuka tagihan, pembayaran, atau dokumen KTP.", "Staff see rooms and tenants, but can't open bills, payments or KTP documents."),
+          t("Staf melihat kamar dan penghuni, tetapi tidak bisa membuka dokumen KTP. Tagihan dan pembayaran hanya terlihat oleh staf yang diizinkan pemilik.", "Staff see rooms and tenants, but can't open KTP documents. Only staff the owner allows can see bills and payments."),
           t("Pengelola Kozin punya akses teknis ke database dan hanya memakainya untuk memperbaiki gangguan, membuat cadangan, atau memenuhi permintaan Anda.", "Kozin's operator has technical access to the database and uses it only to fix faults, make backups or carry out your request."),
           t("Pihak berwenang, kalau diwajibkan oleh hukum.", "Authorities, where the law requires it."),
         ],

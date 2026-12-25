@@ -1,10 +1,10 @@
-import { NoAccessPage } from "@/components/no-access";
+import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
-import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
+import { getCurrentUser, seesMoney } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
@@ -34,7 +34,7 @@ export const generateMetadata = () => titled("Tagihan", "Bill");
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function InvoicePage({ params, searchParams }: PageProps<"/pembayaran/[id]">) {
-  if (!(await viewerIsOwner())) return <NoAccessPage title={["Tagihan", "Bill"]} />;
+  if (!(await seesMoney())) return <NoAccessPage title={["Tagihan", "Bill"]} />;
   const { id } = await params;
   const { dicatat } = await searchParams;
   if (!UUID.test(id)) notFound();
@@ -100,6 +100,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </div>
       </div>
 
+      {!isOwner && <ViewOnlyNote />}
       {justSaved && inv.status === "paid" && <Celebrate onceKey={`paid-${justSaved.id}`} />}
       {justSaved && (
         <div role="status" className="space-y-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
@@ -173,7 +174,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
           </p>
         )}
         {isOwner && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}
-        {open && (
+        {isOwner && open && (
           <div className="flex flex-wrap items-start gap-2">
             <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
               <WhatsAppIcon />
@@ -184,7 +185,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         )}
       </div>
 
-      {open && (
+      {isOwner && open && (
         <section className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <div>
             <h2 className="text-lg">{tr("Tandai lunas", "Mark paid")}</h2>
@@ -227,7 +228,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         {tr("Lihat bukti", "View proof")}
                       </a>
                     )}
-                    {!p.voided_at && (
+                    {isOwner && !p.voided_at && (
                       <SendFile
                         href={`${pdf}?bayar=${p.id}`}
                         label={tr("Kwitansi PDF", "PDF receipt")}
@@ -243,13 +244,13 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             })}
           </ul>
         )}
-        {hasReceipt && !hasTtd && (
+        {isOwner && hasReceipt && !hasTtd && (
           <p className="text-xs text-stone-600">
             {tr("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
             <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{tr("Tambah tanda tangan", "Add your signature")}</Link>
           </p>
         )}
-        {proofPaths.length > 0 && <p className="text-xs text-stone-600">{tr("Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Proof links last 5 minutes. Reload the page to open them again.")}</p>}
+        {isOwner && proofPaths.length > 0 && <p className="text-xs text-stone-600">{tr("Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Proof links last 5 minutes. Reload the page to open them again.")}</p>}
       </section>
     </div>
   );

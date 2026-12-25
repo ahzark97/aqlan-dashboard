@@ -16,12 +16,22 @@ export async function inviteStaff(_prev: InviteState, form: FormData): Promise<I
   const { t } = await getT();
   const name = String(form.get("nama") ?? "").trim();
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_staff_invite", { p_name: name });
+  const { data, error } = await supabase.rpc("create_staff_invite", { p_name: name, p_finance: form.get("keuangan") === "on" });
   if (error || !data) return { error: await friendlyError(error?.message ?? "", t("Undangan belum bisa dibuat. Coba lagi.", "The invite couldn't be created. Try again.")) };
   const origin = (await headers()).get("origin") ?? "";
   const base = /^http:\/\/localhost:\d+$/.test(origin) ? origin : SITE_URL;
   revalidatePath("/setup/staf");
   return { error: null, name, link: `${base}/gabung?kode=${data}` };
+}
+
+// Works after a plan ends too: hiding the money must always be possible.
+export async function setStaffFinance(id: string, on: boolean): Promise<InviteState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_staff_finance", { p_user_id: id, p_on: on });
+  if (error) return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
+  revalidatePath("/setup/staf");
+  return { error: null };
 }
 
 export async function cancelInvite(form: FormData) {

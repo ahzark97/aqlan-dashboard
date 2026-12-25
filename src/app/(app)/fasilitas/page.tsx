@@ -8,7 +8,7 @@ import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/l
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
-import { getCurrentUser, isOwner } from "@/lib/auth";
+import { getCurrentUser, isOwner, seesMoney } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { BlurredAmount } from "@/components/money-blur";
@@ -35,7 +35,7 @@ const YEAR = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia
 export default async function FacilitiesPage() {
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
   const supabase = await createClient();
-  const [{ t, lang }, owner] = await Promise.all([getT(), isOwner()]);
+  const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
   const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates] = await Promise.all([
     supabase
@@ -126,7 +126,7 @@ export default async function FacilitiesPage() {
           },
           {
             label: `${t("Biaya", "Costs")} ${YEAR.format(new Date())}`,
-            value: owner ? rupiah(spent) : <BlurredAmount />,
+            value: money ? rupiah(spent) : <BlurredAmount />,
             note: t("Perbaikan dan penggantian", "Repairs and replacements"),
           },
         ]}

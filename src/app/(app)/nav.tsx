@@ -5,7 +5,7 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useIsOwner, useT } from "@/components/lang-provider";
+import { useIsOwner, useSeesMoney, useT } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -38,11 +38,14 @@ export const MENU = [
 // their menu. On phones the first three sit in the bottom bar; the rest open
 // from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
-const OWNER_ONLY = new Set<string>(["/pembayaran", "/bill", "/laporan", "/setup", "/pengaturan"]);
+const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
+// Staff open these only when the owner allows it (Kos Saya → Staf).
+const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
 
 function useMenu() {
   const owner = useIsOwner();
-  const all = owner ? MENU : MENU.filter((m) => !OWNER_ONLY.has(m.href));
+  const money = useSeesMoney();
+  const all = MENU.filter((m) => (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
   const third = owner ? "/pembayaran" : "/fasilitas";
   const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third);
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };

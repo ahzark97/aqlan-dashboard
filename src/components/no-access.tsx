@@ -2,6 +2,16 @@ import { getT } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { BlurredAmount } from "@/components/money-blur";
 
+// On money pages for staff who may look: why there is nothing to press.
+export async function ViewOnlyNote() {
+  const { t } = await getT();
+  return (
+    <p className="rounded-xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
+      {t("Anda bisa melihat halaman ini. Hanya pemilik yang bisa mengubahnya.", "You can view this page. Only the owner can change it.")}
+    </p>
+  );
+}
+
 // Money pages for staff: the page is there, its figures are blurred
 // stand-ins (never the real data, which staff can't read anyway).
 export async function NoAccessPage({ title }: { title: [string, string] }) {

@@ -19,7 +19,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user.profile) return new NextResponse("Tidak diizinkan", { status: 401 });
-  if (user.profile.role !== "owner") return new NextResponse("Tidak ada akses", { status: 403 });
+  if (!user.profile.finance) return new NextResponse("Tidak ada akses", { status: 403 });
   if (!planHas(user.plan, "pro")) return NextResponse.redirect(new URL("/langganan", req.nextUrl));
 
   const params = req.nextUrl.searchParams;

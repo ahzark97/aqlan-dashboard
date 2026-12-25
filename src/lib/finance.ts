@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
-import type { RoomStays } from "@/lib/empty-rooms";
+import { roomPrice, type RoomStays } from "@/lib/empty-rooms";
 import { named, type Lang } from "@/lib/i18n-shared";
 import type { PayMethod } from "@/lib/pay-methods";
 
@@ -314,9 +314,7 @@ export async function roomIncome(supabase: SupabaseClient, from: string, to: str
   return sums;
 }
 
-// Every room with its stays and its price, for the empty rooms report. The
-// price: the room's own one-person rent, else the kos rent, else what the
-// last tenant paid.
+// Every room with its stays and its price, for the empty rooms report.
 export async function roomStays(supabase: SupabaseClient): Promise<RoomStays[]> {
   const [{ data: rooms }, { data: stays }, { data: rates }, { data: kos }] = await Promise.all([
     supabase.from("rooms").select("id, code, created_at, blocked_reason").order("code"),
@@ -331,7 +329,7 @@ export async function roomStays(supabase: SupabaseClient): Promise<RoomStays[]> 
       code: r.code as string,
       added: day.format(new Date(r.created_at as string)),
       offList: r.blocked_reason !== null,
-      price: Number(rates?.find((x) => x.room_id === r.id)?.rate_single ?? kos?.rate_single ?? own.at(-1)?.monthly_rate ?? 0),
+      price: roomPrice(own.findLast((s) => s.status === "active")?.monthly_rate, rates?.find((x) => x.room_id === r.id)?.rate_single, kos?.rate_single, own.at(-1)?.monthly_rate),
       // Someone who still lives there hasn't left, whatever date was planned.
       stays: own.map((s) => ({ from: s.start_date as string, to: s.status === "ended" ? ((s.end_date as string | null) ?? (s.start_date as string)) : null })),
     };

@@ -75,7 +75,7 @@ export async function supabase(port) {
           return send(res, 204, "");
         }
         rows = (await asUser(user, (tx) => tx.query(`select ${cols} from public.${table}${w}${sort ? ` order by ${sort}` : ""}`, vals))).rows;
-        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^\{.*\}$/.test(v) ? v.slice(1, -1).split(",").filter(Boolean) : v instanceof Date && /(_on|_date|_start|_end|starts_on|_until)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
+        const iso = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^\{.*\}$/.test(v) ? v.slice(1, -1).split(",").filter(Boolean) : v instanceof Date && /(_on|_date|_start|_end|_month|starts_on|_until)$/.test(k) ? v.toISOString().slice(0, 10) : v]));
         rows = rows.map(iso);
         if ((req.headers.accept ?? "").includes("pgrst.object")) return rows.length ? send(res, 200, rows[0]) : send(res, 406, { code: "PGRST116", details: "0 rows", message: "none" });
         return send(res, 200, rows);

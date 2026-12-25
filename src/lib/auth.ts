@@ -11,7 +11,7 @@ export type CurrentUser = {
   email: string | null;
   // null = logged in, but the owner hasn't activated this account yet
   // (no row in public.profiles). Such a user can read nothing.
-  profile: { fullName: string; role: Role } | null;
+  profile: { fullName: string; role: Role; finance: boolean } | null;
   // Worked at a kos before; the owner has stopped this person's access.
   removed: boolean;
   plan: KosPlan | null;
@@ -36,7 +36,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
-    profile: profile ? { fullName: profile.full_name, role: profile.role as Role } : null,
+    profile: profile ? { fullName: profile.full_name, role: profile.role as Role, finance: profile.role === "owner" || profile.sees_finance === true } : null,
     removed: row?.active === false,
     plan: (plan as KosPlan | null) ?? null,
   };
@@ -59,8 +59,15 @@ export async function kosFile(path: string): Promise<string> {
   return plan ? `${plan.property}/${path}` : path;
 }
 
-// Money (rent, bills, payments, reports, prices) is for owners only.
+// Changing money (rent, bills, payments, prices) is for owners only.
 export async function isOwner(): Promise<boolean> {
   const user = await getCurrentUser();
   return user.profile?.role === "owner";
+}
+
+// Looking at the money: owners, and staff the owner allowed (Kos Saya → Staf,
+// migration 0061). The database applies the same rule.
+export async function seesMoney(): Promise<boolean> {
+  const user = await getCurrentUser();
+  return user.profile?.finance === true;
 }

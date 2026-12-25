@@ -1,5 +1,5 @@
 import { CopyButton } from "@/components/copy-button";
-import { NoAccessPage } from "@/components/no-access";
+import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { named } from "@/lib/i18n-shared";
@@ -7,7 +7,7 @@ import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { getCurrentUser, isOwner as viewerIsOwner } from "@/lib/auth";
+import { getCurrentUser, seesMoney } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
 import { rupiah, shortDate } from "@/lib/format";
@@ -35,7 +35,7 @@ function shiftMonth(month: string, by: number): string {
 }
 
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
-  if (!(await viewerIsOwner()))
+  if (!(await seesMoney()))
     return <NoAccessPage title={["Biaya gedung", "Building costs"]} />;
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Biaya gedung", "Building costs"]} />;
   const { bulan } = await searchParams;
@@ -57,7 +57,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const month = requested > thisMonth ? thisMonth : requested;
 
   // Create this month's rows for the standing bills (idempotent).
-  if (month === thisMonth) await supabase.rpc("generate_monthly_bills");
+  if (month === thisMonth && (await getCurrentUser()).profile?.role === "owner") await supabase.rpc("generate_monthly_bills");
 
   const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }] = await Promise.all([
     supabase
@@ -344,6 +344,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         }))}
       />
 
+      {!isOwner && <ViewOnlyNote />}
       {isOwner && <AddCost key={month} month={month} today={today} types={types} />}
 
       <Panel title={unpaid.length > 0 ? t("Belum dibayar", "To pay") : t("Tagihan", "Bills")} id="bills">
@@ -392,7 +393,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </ul>
         </Panel>
       )}
-      {proofPaths.length > 0 && (
+      {isOwner && proofPaths.length > 0 && (
         <p className="px-1 text-xs text-stone-600">
           {t(
             "Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.",
