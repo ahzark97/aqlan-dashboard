@@ -1,6 +1,6 @@
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -33,6 +33,7 @@ import {
   MeterNumber,
   QuantityStepper,
 } from "./item-forms";
+import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { BlurredAmount } from "@/components/money-blur";
 import { waLink } from "@/lib/invoices";
 import { isRoomCode } from "@/lib/rooms";
@@ -185,8 +186,8 @@ export default async function RoomFacilitiesPage({
             </h1>
             <p className="text-stone-600">
               {tr(
-                "Ketuk kondisi tiap barang saat mengecek. Ketuk gambar untuk menambah foto asli.",
-                "Tap each item's condition when checking. Tap the picture to add a real photo.",
+                "Ketuk barang untuk mengubah kondisi, jumlah, atau fotonya.",
+                "Tap an item to change its condition, quantity or photo.",
               )}
             </p>
           </div>
@@ -231,6 +232,7 @@ export default async function RoomFacilitiesPage({
         </Panel>
       )}
 
+      <div className="grid items-start gap-6 lg:grid-cols-2">
       {[...groups].map(([group, list]) => (
         <section
           key={group}
@@ -243,87 +245,97 @@ export default async function RoomFacilitiesPage({
               {list.length}
             </span>
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
             {list.map((i) => {
               const history = events.filter((e) => e.item_id === i.id);
               const bad = i.condition !== "tersedia";
               const tone = CONDITION_TONE[i.condition];
+              const name = named(i.type.name, i.type.name_en, lang);
+              const photo = i.photo_path ? (photoUrl.get(i.photo_path) ?? null) : null;
+              const isMeter = i.type.name === METER_NAME;
+              const isAc = i.type.name === AC_NAME;
+              const served = isAc ? lastService(history, i.purchased_on) : null;
+              const acDue = isAc && (!served || addMonths(served, serviceMonths) <= today);
               return (
-                <li
-                  key={i.id}
-                  id={i.type.name === METER_NAME ? "meter" : i.type.name === AC_NAME ? "ac" : undefined}
-                  className={"jump-card scroll-mt-6 " +
-                    // Phones: a small photo on the left, details on the right, so a
-                    // room's ~20 items don't need endless scrolling. Wider
-                    // screens: the photo across the top of the card.
-                    "grid grid-cols-[5.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl bg-white ring-1 sm:flex sm:flex-col " +
-                    (bad ? "ring-2 ring-gold-400" : "ring-stone-200")
-                  }
-                >
-                  <ItemPhoto
-                    code={code}
-                    itemId={i.id}
-                    name={i.type.name}
-                    label={named(i.type.name, i.type.name_en, lang)}
-                    photoUrl={
-                      i.photo_path ? (photoUrl.get(i.photo_path) ?? null) : null
-                    }
-                  />
-                  <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
-                    <div className="space-y-0.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="font-display text-lg font-semibold leading-tight text-stone-900">
-                          {named(i.type.name, i.type.name_en, lang)}
-                          {i.quantity > 1 && <span className="ml-1.5 text-base font-semibold text-emerald-700">×{i.quantity}</span>}
-                        </p>
-                        {bad && (
-                          <span
-                            className={
-                              "inline-flex shrink-0 items-center gap-1.5 pt-0.5 text-sm font-semibold " +
-                              tone.text
-                            }
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={"h-2 w-2 rounded-full " + tone.dot}
-                            />
-                            {conditionLabel(i.condition, lang)}
-                          </span>
+                <li key={i.id}>
+                  {/* One short row; everything you can change waits behind a tap. */}
+                  <details
+                    id={isMeter ? "meter" : isAc ? "ac" : undefined}
+                    className={"jump-target group/item scroll-mt-6 " + (bad ? "bg-gold-50" : "")}
+                  >
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-stone-50 sm:px-4">
+                      <span
+                        aria-hidden="true"
+                        className={
+                          "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl text-emerald-800 ring-1 ring-stone-200 " +
+                          (!photo && facilityPhoto(i.type.name) ? "bg-photo" : "bg-tile")
+                        }
+                      >
+                        {photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- signed URL
+                          <img src={photo} alt="" className="h-full w-full object-cover" />
+                        ) : facilityPhoto(i.type.name) ? (
+                          <FacilityPhoto name={i.type.name} className="h-full w-full object-cover" />
+                        ) : (
+                          <FacilityArt name={i.type.name} className="h-9 w-9" />
                         )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium leading-tight text-stone-900">
+                          {name}
+                          {i.quantity > 1 && <span className="ml-1.5 font-semibold text-emerald-700">×{i.quantity}</span>}
+                        </span>
+                        <span className={"block text-xs " + (acDue ? "font-semibold text-gold-700" : "text-stone-500")}>
+                          {acDue
+                            ? tr("Waktunya servis", "Service due")
+                            : isMeter && !shared
+                              ? (meterNo?.replace(/(\d{4})(?=\d)/g, "$1 ") ?? tr("Nomor belum diisi", "Number not filled in"))
+                              : i.last_checked_on
+                                ? `${tr("Dicek", "Checked")} ${formatDate(i.last_checked_on, lang)}`
+                                : tr("Belum pernah dicek", "Never checked")}
+                        </span>
+                      </span>
+                      <span className={"inline-flex shrink-0 items-center gap-1.5 text-sm " + (bad ? "font-semibold " + tone.text : "text-stone-600")}>
+                        <span aria-hidden="true" className={"h-2 w-2 rounded-full " + tone.dot} />
+                        {conditionLabel(i.condition, lang)}
+                      </span>
+                      <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-open/item:rotate-180" />
+                    </summary>
+                    <div className="space-y-3 border-t border-stone-100 bg-white p-3 sm:p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-24 shrink-0 overflow-hidden rounded-xl sm:w-40">
+                          <ItemPhoto code={code} itemId={i.id} name={i.type.name} label={name} photoUrl={photo} />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          {(i.location_note || i.notes || i.type.spec) && (
+                            <p className="text-sm text-stone-700">
+                              {[i.location_note, i.notes ?? named(i.type.spec ?? "", i.type.spec_en, lang)].filter(Boolean).join(", ")}
+                            </p>
+                          )}
+                          <p className="text-xs text-stone-500">
+                            {i.last_checked_on
+                              ? `${tr("Dicek", "Checked")} ${formatDate(i.last_checked_on, lang)}`
+                              : tr("Belum pernah dicek", "Never checked")}
+                            {i.purchased_on && `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
+                            {isOwner && i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
+                          </p>
+                        </div>
                       </div>
-                      {(i.location_note || i.notes || i.type.spec) && (
-                        <p className="text-sm text-stone-600">
-                          {[i.location_note, i.notes ?? named(i.type.spec ?? "", i.type.spec_en, lang)]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </p>
-                      )}
-                      <p className="text-xs text-stone-500">
-                        {i.last_checked_on
-                          ? `${tr("Dicek", "Checked")} ${formatDate(i.last_checked_on, lang)}`
-                          : tr("Belum pernah dicek", "Never checked")}
-                        {i.purchased_on &&
-                          `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
-                        {isOwner && i.purchase_cost
-                          ? ` (${rupiah(Number(i.purchase_cost))})`
-                          : ""}
-                      </p>
-                    </div>
                     <ConditionPicker
                       code={code}
                       itemId={i.id}
                       current={i.condition}
-                      name={named(i.type.name, i.type.name_en, lang)}
+                      name={name}
                     />
-                    {i.type.name !== METER_NAME && i.type.name !== AC_NAME && (
-                      <QuantityStepper code={code} itemId={i.id} quantity={i.quantity} name={named(i.type.name, i.type.name_en, lang)} />
+                    {!isMeter && !isAc && (
+                      <QuantityStepper code={code} itemId={i.id} quantity={i.quantity} name={name} />
                     )}
-                    {i.type.name === METER_NAME && !shared && (
+                    {isMeter && !shared && (
                       <MeterNumber code={code} number={meterNo} canEdit={isOwner} />
                     )}
-                    {i.type.name === AC_NAME && (
+                    {isAc && (
                       <AcService
-                        last={lastService(history, i.purchased_on)}
+                        last={served}
                         months={serviceMonths}
                         today={today}
                         lang={lang}
@@ -340,9 +352,9 @@ export default async function RoomFacilitiesPage({
                         }
                       />
                     )}
-                    <div className="mt-auto space-y-3">
+                    <div className="space-y-3">
                       {isOwner && (
-                        <EventForm code={code} itemId={i.id} today={today} service={i.type.name === AC_NAME} />
+                        <EventForm code={code} itemId={i.id} today={today} service={isAc} />
                       )}
                       {history.length > 0 && (
                         <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
@@ -374,13 +386,15 @@ export default async function RoomFacilitiesPage({
                         </details>
                       )}
                     </div>
-                  </div>
+                    </div>
+                  </details>
                 </li>
               );
             })}
           </ul>
         </section>
       ))}
+      </div>
 
       {isOwner && (
         <AddItem
