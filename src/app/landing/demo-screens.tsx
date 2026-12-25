@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { BedDouble, ChartColumn, Check, CircleCheck, Download, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BedDouble, ChartColumn, Check, CircleCheck, Download, FileText, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { BillHero } from "@/app/(app)/bill/bill-hero";
 import { DueMark, TILE_STYLE } from "@/components/building";
 import { Door, Roof, Sky, Street } from "@/components/house";
@@ -10,6 +10,7 @@ import { useLang, useT } from "@/components/lang-provider";
 import { BillIcon, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonPrimary, buttonQuiet } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
 import { Pic } from "@/components/pic";
+import { TypeIcon } from "@/components/type-icon";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { CONDITIONS, CONDITION_TONE, conditionLabel, type Condition } from "@/lib/facilities";
@@ -59,6 +60,17 @@ const BILLS = [
   { id: "internet", category: "internet", name: ["Internet", "Internet"], amount: 400000, day: 8 },
   { id: "air", category: "air_pam", name: ["Air PAM", "Water"], amount: 200000, day: 14 },
   { id: "ac", category: "perawatan", name: ["Servis AC", "AC service"], amount: 400000, day: 20 },
+] as const;
+
+// Four of the app's own cost types, then three an owner added.
+const COST_TYPES = [
+  ["Listrik gedung", "Building power", "listrik_gedung"],
+  ["Air PAM", "Water", "air_pam"],
+  ["Internet", "Internet", "internet"],
+  ["Gaji penjaga", "Caretaker's pay", "gaji_penjaga"],
+  ["Legalitas & izin", "Permits & legal", null],
+  ["Kebersihan & sampah", "Cleaning & rubbish", null],
+  ["Keamanan", "Security", null],
 ] as const;
 
 const THINGS = [
@@ -550,6 +562,14 @@ function Pay({ kos, change }: Props) {
               <WaBubble key={chat + receipt + isSent} time="09.41" foot={isSent ? undefined : t("Draf", "Draft")} className={isSent ? "wa-sent" : ""}>
                 {receipt ? (
                   <>
+                    {/* The signed PDF, as it looks once it's in the chat. */}
+                    <span className="mb-1.5 flex items-center gap-2.5 rounded-lg bg-white px-2.5 py-2 text-stone-900 ring-1 ring-stone-200">
+                      <FileText className="h-6 w-6 shrink-0 text-red-700" aria-hidden="true" />
+                      <span className="min-w-0 leading-tight">
+                        <span className="block truncate font-semibold">{t("Kwitansi", "Receipt")} {chat}.pdf</span>
+                        <span className="block text-xs text-stone-600">{t("Dengan logo dan tanda tangan Anda", "With your logo and signature")}</span>
+                      </span>
+                    </span>
                     ✅ {t("Pembayaran diterima", "Payment received")}
                     <br />
                     {t("Kamar", "Room")} {chat} · {to.tenant}
@@ -632,6 +652,18 @@ function Bill({ kos, change }: Props) {
           );
         })}
       </ul>
+      <div className="slab rounded-2xl bg-white p-4">
+        <p className="font-display font-bold">{t("Jenis biaya", "Cost types")}</p>
+        <p className="text-sm text-stone-600">{t("Untuk mengelompokkan biaya di Laporan. Jenisnya bisa Anda tambah sendiri.", "They group your costs in Reports. You can add your own.")}</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {COST_TYPES.map(([id, en, builtin]) => (
+            <li key={id} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-stone-50 py-1 pl-1.5 pr-3 text-sm font-medium ring-1 ring-stone-200">
+              <TypeIcon label={id} builtin={builtin} />
+              {t(id, en)}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -799,7 +831,7 @@ function Report() {
       </Box>
       <p className="flex items-start gap-2 px-1 text-sm text-stone-600">
         <Download className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        {t("Setiap rincian bisa diunduh untuk Excel. Deposit yang dipegang dicatat terpisah.", "Every line can be downloaded for Excel. Deposits held are listed apart.")}
+        {t("Laporannya bisa diunduh sebagai Excel atau PDF. Deposit yang dipegang dicatat terpisah.", "Download the report as Excel or PDF. Deposits held are listed apart.")}
       </p>
     </div>
   );

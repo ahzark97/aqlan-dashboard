@@ -107,6 +107,13 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     [
+      t("Bisa kirim kwitansi resmi?", "Can I send a proper receipt?"),
+      t(
+        "Bisa, di semua paket. Kwitansi dan tagihan jadi PDF dengan logo kos Anda, dan kwitansinya memakai tanda tangan yang Anda pasang di halaman Akun saya. Di HP yang mendukung, PDF-nya langsung dibagikan ke WhatsApp. Di komputer, PDF-nya terunduh dulu, lalu Anda lampirkan di chat.",
+        "Yes, on every plan. Receipts and bills are PDFs with your kos's logo, and receipts carry the signature you add under My account. On a phone that supports it, you share the PDF straight to WhatsApp. On a computer it downloads first, then you attach it in the chat.",
+      ),
+    ],
+    [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
         "Bisa, ada 7 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
