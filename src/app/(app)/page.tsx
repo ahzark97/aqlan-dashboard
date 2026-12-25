@@ -1,4 +1,3 @@
-import { BlurredAmount } from "@/components/money-blur";
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
@@ -17,6 +16,7 @@ import { purgeDueDocuments } from "@/lib/doc-purge";
 import { ShieldCheck } from "lucide-react";
 import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
+import { StaffTasks } from "./staff-tasks";
 import { getT, titled } from "@/lib/i18n";
 import { locale, makeT, named, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
       {/* Staff (cleaning) see rooms and facilities, never money. */}
       {owner && !started && <SetupChecklist />}
 
-      {owner ? <MoneyPanel /> : <MoneyBlurred />}
+      {owner ? <MoneyPanel /> : <StaffTasks />}
 
       {started && <SetupChecklist />}
 
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
         </Suspense>
       )}
 
-      <FacilityNotice />
+      {owner && <FacilityNotice />}
 
       {!owner && <OccupancyPanel />}
 
@@ -390,21 +390,6 @@ async function Today() {
   const { lang } = await getT();
   const day = new Date(todayJakarta() + "T00:00:00Z");
   return <>{new Intl.DateTimeFormat(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(day)}</>;
-}
-
-// Staff see the month's figures as blurred stand-ins (no real amounts).
-async function MoneyBlurred() {
-  const { t } = await getT();
-  return (
-    <SummaryStrip
-      figures={[
-        { label: t("Pemasukan", "Income"), value: <BlurredAmount /> },
-        { label: t("Biaya gedung", "Building costs"), value: <BlurredAmount /> },
-        { label: t("Sisa", "Left over"), value: <BlurredAmount /> },
-        { label: t("Tunggakan", "Arrears"), value: <BlurredAmount /> },
-      ]}
-    />
-  );
 }
 
 // One tap to the place where each frequent job is done: the token list to

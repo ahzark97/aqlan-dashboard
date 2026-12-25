@@ -260,7 +260,7 @@ export default async function RoomFacilitiesPage({
                 <li key={i.id}>
                   {/* One short row; everything you can change waits behind a tap. */}
                   <details
-                    id={isMeter ? "meter" : isAc ? "ac" : undefined}
+                    id={isMeter ? "meter" : isAc ? "ac" : `item-${i.id}`}
                     className={"jump-target group/item scroll-mt-6 " + (bad ? "bg-gold-50" : "")}
                   >
                     <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-stone-50 sm:px-4">

@@ -6,10 +6,11 @@ import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
 import { weekFrom } from "@/lib/dues";
+import { planHas } from "@/lib/plan";
 
 // Top of the Dashboard: a greeting for the time of day in Jakarta and
-// today's to-do as chips that open the right page. Staff never see money
-// items, only facilities.
+// today's to-do as chips that open the right page. Staff get their to-do
+// list right below instead (staff-tasks.tsx).
 export async function Greeting({ owner }: { owner: boolean }) {
   const [user, { t }, supabase] = await Promise.all([getCurrentUser(), getT(), createClient()]);
   const today = todayJakarta();
@@ -26,7 +27,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
       : Promise.resolve({ count: 0 }),
     owner ? costs().lt("due_date", today) : Promise.resolve({ count: 0 }),
     owner ? costs().gte("due_date", today).lte("due_date", weekFrom(today)) : Promise.resolve({ count: 0 }),
-    supabase.from("facility_items").select("id", { count: "exact", head: true }).neq("condition", "tersedia"),
+    owner ? supabase.from("facility_items").select("id", { count: "exact", head: true }).neq("condition", "tersedia") : Promise.resolve({ count: 0 }),
     owner ? supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle() : Promise.resolve({ data: null }),
   ]);
   // Owners: a quick WhatsApp to the caretaker (staff have it in their shortcuts).
@@ -89,7 +90,11 @@ export async function Greeting({ owner }: { owner: boolean }) {
         </p>
         {chips.length === 0 ? (
           <p className="mt-0.5 text-sm text-chrome-ink/85 sm:mt-0">
-            {lateRent > 0
+            {!owner
+              ? planHas(user.plan, "basic")
+                ? t("Tugas Anda ada di bawah.", "Your to-do list is below.")
+                : t("Selamat bekerja.", "Have a good day.")
+              : lateRent > 0
               ? t(`${lateRent} tagihan penghuni terlambat, lihat di bawah.`, `${lateRent} tenant bill${lateRent === 1 ? " is" : "s are"} late, see below.`)
               : t("Semua beres hari ini. Tidak ada yang perlu dikejar.", "All clear today. Nothing to chase.")}
           </p>
