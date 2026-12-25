@@ -93,7 +93,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
     <div className="space-y-8">
       <PageHeader pic="profit"
         title={tr("Laporan Keuangan", "Financial Report")}
-        subtitle={tr("Uang masuk dan keluar per bulan, dihitung pada tanggal transfer.", "Money in and out each month, counted on the transfer date.")}
+        subtitle={tr("Uang masuk dan keluar per bulan, dihitung pada tanggal transfer. Komisi agen ikut bulan check-in.", "Money in and out each month, counted on the transfer date. Agent commissions count in the check-in month.")}
       />
 
       <SummaryStrip

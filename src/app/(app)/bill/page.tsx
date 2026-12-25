@@ -58,7 +58,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Create this month's rows for the standing bills (idempotent).
   if (month === thisMonth) await supabase.rpc("generate_monthly_bills");
 
-  const [{ data: rows, error }, { data: recurring }, user, categories] = await Promise.all([
+  const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }] = await Promise.all([
     supabase
       .from("expenses")
       .select(
@@ -76,7 +76,18 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       .order("name"),
     getCurrentUser(),
     listCategories(supabase),
+    // Left unpaid in earlier months, so they aren't forgotten there.
+    month === thisMonth
+      ? supabase
+          .from("expenses")
+          .select("id, category, description, amount, period_month, recurring:recurring_bills(name_en, account_name)")
+          .is("paid_on", null)
+          .lt("period_month", thisMonth)
+          .order("period_month", { ascending: false })
+          .limit(20)
+      : { data: null },
   ]);
+  const older = olderRows ?? [];
   const isOwner = user.profile?.role === "owner";
   const header = (
     <PageHeader pic="receipt"
@@ -243,6 +254,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   );
 
   const paid = bills.filter((b) => b.paidOn);
+  // An agent commission belongs to its check-in month, whenever it is paid.
+  const monthName = MONTH_ONLY.format(new Date(month + "T00:00:00Z"));
+  const countsIn = t(`dihitung di ${monthName}`, `counts in ${monthName}`);
   const billRow = (b: (typeof bills)[number]) => {
     const left = !b.paidOn && b.dueDate ? daysLeft(b.dueDate) : null;
     const rec = b.recurringId ? settings.get(b.recurringId) : undefined;
@@ -256,7 +270,10 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           tag={b.every > 1 ? (b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)) : undefined}
           when={
             b.paidOn ? (
-              `${t("Dibayar", "Paid")} ${shortDate(b.paidOn, lang)}`
+              `${t("Dibayar", "Paid")} ${shortDate(b.paidOn, lang)}` +
+              (b.category === "komisi" && b.paidOn.slice(0, 7) !== month.slice(0, 7) ? `, ${countsIn}` : "")
+            ) : b.category === "komisi" ? (
+              countsIn[0].toUpperCase() + countsIn.slice(1)
             ) : !b.dueDate || left === null ? (
               t("Tanpa tanggal", "No due date")
             ) : (
@@ -347,6 +364,28 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </details>
         )}
       </Panel>
+      {older.length > 0 && (
+        <Panel title={t("Belum dibayar dari bulan lalu", "Unpaid from earlier months")} id="older">
+          <ul className="divide-y divide-stone-100">
+            {older.map((o) => {
+              const rec = o.recurring as unknown as { name_en: string | null; account_name: string | null } | null;
+              return (
+                <li key={o.id}>
+                  <Link href={`/bill?bulan=${o.period_month.slice(0, 7)}#bills`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+                    <BillMark category={o.category} logo={brandLogo(o.category, rec?.account_name, o.description)} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-tight text-stone-900">{named(o.description, rec?.name_en, lang)}</span>
+                      <span className="mt-0.5 block text-sm text-stone-600">{MONTH.format(new Date(o.period_month + "T00:00:00Z"))}</span>
+                    </span>
+                    {o.amount != null && <span className="shrink-0 font-semibold tabular-nums text-stone-900">{rupiah(Number(o.amount))}</span>}
+                    <ChevronRight className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
       {proofPaths.length > 0 && (
         <p className="px-1 text-xs text-stone-600">
           {t(

@@ -20,6 +20,7 @@ import { StaffTasks } from "./staff-tasks";
 import { getT, titled } from "@/lib/i18n";
 import { locale, makeT, named, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
+import { paidCosts } from "@/lib/finance";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
 import { ShortcutsEditor } from "./shortcuts-editor";
@@ -145,7 +146,7 @@ async function MoneyPanel() {
   const monthStart = today.slice(0, 8) + "01";
   const weekEnd = weekFrom(today);
   // Everything at once: each extra wait is a trip to the database and back.
-  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates] = await Promise.all([
+  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, spent, { data: billsDue }, payouts, templates] = await Promise.all([
     supabase
       .from("payments")
       .select("amount, invoice:invoices!inner(kind)")
@@ -155,7 +156,7 @@ async function MoneyPanel() {
       .lte("paid_on", today),
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder, evict_warn_days").maybeSingle(),
-    supabase.from("expenses").select("amount").gte("paid_on", monthStart).lte("paid_on", today),
+    paidCosts(supabase, monthStart, today),
     supabase
       .from("expenses")
       .select("id, description, category, amount, due_date, recurring:recurring_bills(name_en)")
@@ -166,7 +167,7 @@ async function MoneyPanel() {
     listPayouts(supabase),
     loadTemplates(supabase),
   ]);
-  const expenses = (spent ?? []).reduce((s, e) => s + Number(e.amount ?? 0), 0);
+  const expenses = spent.reduce((s, e) => s + Number(e.amount ?? 0), 0);
   if (paidErr || openErr) {
     return (
       <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
