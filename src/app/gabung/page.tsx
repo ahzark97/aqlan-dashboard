@@ -38,7 +38,10 @@ async function Body({ searchParams }: { searchParams: Search }) {
       </AuthShell>
     );
   }
-  const { kos, name } = info as { kos: string; name: string };
+  const { kos, name, finance } = info as { kos: string; name: string; finance?: boolean };
+  const sees = finance
+    ? t("bisa melihat kamar, penghuni, fasilitas, dan keuangan", "you'll see rooms, tenants, facilities and the money")
+    : t("bisa melihat kamar, penghuni, dan fasilitas", "you'll see rooms, tenants and facilities");
   const title = t(`Gabung ke ${kos}`, `Join ${kos}`);
   if (!data?.claims) {
     return (
@@ -57,7 +60,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
       intro={
         user.profile
           ? t("Akun ini sudah terhubung ke sebuah kos. Keluar dulu, lalu buka undangan ini dengan email lain.", "This account already belongs to a kos. Log out, then open this invite with another email.")
-          : t("Anda diundang sebagai staf: bisa melihat kamar, penghuni, dan fasilitas.", "You're invited as staff: you'll see rooms, tenants and facilities.")
+          : t(`Anda diundang sebagai staf: ${sees}.`, `You're invited as staff: ${sees}.`)
       }
     >
       {!user.profile && <JoinForm code={code} name={name} />}

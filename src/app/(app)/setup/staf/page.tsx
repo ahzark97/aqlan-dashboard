@@ -6,11 +6,10 @@ import { PageHeader } from "@/components/page-header";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
-import { planHas } from "@/lib/plan";
+import { planHas, staffLimit } from "@/lib/plan";
 import { signupOpen } from "@/lib/signup";
 import { createClient } from "@/lib/supabase/server";
-import { cancelInvite } from "./actions";
-import { FinanceSwitch, InviteForm, RemoveStaff } from "./forms";
+import { FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
 
 export const generateMetadata = () => titled("Staf", "Staff");
 
@@ -24,16 +23,21 @@ export default async function StaffPage() {
   const [{ t, lang }, { data: people }, { data: invites }, { data: kos }] = await Promise.all([
     getT(),
     supabase.from("profiles").select("*").eq("role", "staff").order("full_name"),
-    supabase.from("staff_invites").select("id, name, expires_at").order("created_at"),
+    supabase.from("staff_invites").select("id, name, expires_at, sees_finance").order("created_at"),
     supabase.from("property_settings").select("property_name").maybeSingle(),
   ]);
   const staff = (people ?? []).filter((p) => p.active !== false);
+  const kosName = kos?.property_name ?? "Kozin";
+  const now = new Date().toISOString();
+  // Invites still waiting take a place too; expired ones don't.
+  const limit = staffLimit(user.plan);
+  const used = staff.length + (invites ?? []).filter((i) => i.expires_at >= now).length;
   return (
     <div className="space-y-8">
       <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Anda yang memilih siapa boleh lihat keuangan. Foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. You choose who may see the money. KTP photos stay with owners only.")}>
         <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>
       </PageHeader>
-      <Panel title={t("Staf sekarang", "Current staff")} id="staf">
+      <Panel title={t("Staf sekarang", "Current staff")} id="staf" action={limit ? <span className="text-sm text-stone-600">{t(`${used} dari ${limit} staf`, `${used} of ${limit} staff`)}</span> : undefined}>
         {staff.length + (invites?.length ?? 0) === 0 ? (
           <EmptyState small pic="person">{t("Belum ada staf.", "No staff yet.")}</EmptyState>
         ) : (
@@ -51,12 +55,10 @@ export default async function StaffPage() {
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
                 <span className="min-w-0">
                   <span className="block font-medium text-stone-900">{i.name}</span>
-                  <span className="block text-sm text-stone-600">{t(`Menunggu bergabung, sampai ${formatDate(jakartaDay(i.expires_at), lang)}`, `Waiting to join, until ${formatDate(jakartaDay(i.expires_at), lang)}`)}</span>
+                  <span className="block text-sm text-stone-600">{i.expires_at >= now ? t(`Menunggu bergabung, sampai ${formatDate(jakartaDay(i.expires_at), lang)}`, `Waiting to join, until ${formatDate(jakartaDay(i.expires_at), lang)}`) : t("Undangan sudah kedaluwarsa", "This invite has expired")}</span>
+                  <span className="block text-sm text-stone-600">{i.sees_finance ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}</span>
                 </span>
-                <form action={cancelInvite}>
-                  <input type="hidden" name="id" value={i.id} />
-                  <button type="submit" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">{t("Batalkan undangan", "Cancel invite")}</button>
-                </form>
+                <InviteActions id={i.id} name={i.name} kos={kosName} />
               </li>
             ))}
           </ul>
@@ -67,7 +69,11 @@ export default async function StaffPage() {
       ) : signupOpen() ? (
         <section aria-labelledby="undang" className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <h2 id="undang" className="text-lg">{t("Undang staf", "Invite staff")}</h2>
-          <InviteForm kos={kos?.property_name ?? "Kozin"} />
+          {limit && used >= limit ? (
+            <p className="text-sm text-stone-700">{t(`Semua ${limit} tempat staf sudah terpakai. Hentikan akses seseorang atau batalkan undangan dulu.`, `All ${limit} staff places are taken. Stop someone's access or cancel an invite first.`)}</p>
+          ) : (
+            <InviteForm kos={kosName} />
+          )}
         </section>
       ) : (
         <p className="slab rounded-2xl bg-white p-5 text-sm text-stone-700">{t("Undangan staf dibuka bersama pendaftaran.", "Staff invites open together with sign-up.")}</p>

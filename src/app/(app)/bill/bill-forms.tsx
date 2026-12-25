@@ -3,7 +3,9 @@
 import { everyLabel } from "@/lib/bill-cycle";
 import { rupiah } from "@/lib/format";
 import { useT } from "@/components/lang-provider";
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useState, type ReactNode } from "react";
+import { BillMark } from "@/components/ledger";
+import type { BrandLogo } from "@/lib/brand-logo";
 import { Ellipsis, EyeOff, Plus } from "lucide-react";
 import { TypeIcon } from "@/components/type-icon";
 import { TypePicker, type CategoryOption, type Types } from "./type-picker";
@@ -19,6 +21,7 @@ import {
   saveCategory,
   deleteRecurring,
   payBill,
+  previewLogo,
   saveBill,
   saveRecurring,
   unpayBill,
@@ -519,6 +522,7 @@ export type RecurringItem = {
   nameEn: string;
   accountNumber: string;
   accountName: string;
+  category: string;
   amount: number | null;
   dueDay: number | null;
   interval: number;
@@ -554,9 +558,7 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
         <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor={`${id}-acc`}>
           <input id={`${id}-acc`} name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" defaultValue={bill.accountNumber} className={inputClass} />
         </Field>
-        <Field label={t("Atas nama (opsional, mis. Hostinger)", "Account name (optional, e.g. Hostinger)")} htmlFor={`${id}-accname`}>
-          <input id={`${id}-accname`} name="account_name" maxLength={80} defaultValue={bill.accountName} className={inputClass} />
-        </Field>
+        <ProviderField id={`${id}-accname`} state={state} billName={bill.name} category={bill.category} saved={bill.accountName} />
         <TypePicker key={bill.type?.id} id={`${id}-category`} types={types} current={bill.type} error={errorFor(state, `${id}-category-new`)} />
         <CycleFields id={id} interval={bill.interval} dueMonth={bill.dueMonth} state={state} />
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
@@ -609,20 +611,52 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
   );
 }
 
+// Who the bill is paid to. Its icon appears while typing, so a wrong guess
+// shows before saving. The brand list is large, so the server looks it up.
+function ProviderField({ id, state, billName, category, saved = "" }: { id: string; state: BillState; billName: string; category: string; saved?: string }) {
+  const [provider, setProvider] = useState(saved);
+  const [found, setFound] = useState<{ logo: BrandLogo | null } | null>(null);
+  const t = useT();
+  const typed = provider.trim().length > 1;
+  useEffect(() => {
+    if (!typed) return;
+    let stale = false;
+    const wait = setTimeout(async () => {
+      const logo = await previewLogo(category, billName, provider).catch(() => null);
+      if (!stale) setFound({ logo });
+    }, 300);
+    return () => {
+      stale = true;
+      clearTimeout(wait);
+    };
+  }, [typed, category, billName, provider]);
+  return (
+    <Field label={t("Penyedia (untuk ikonnya)", "Provider (for its icon)")} htmlFor={id} error={errorFor(state, id)}>
+      <span className="flex items-center gap-2">
+        {typed && found && (
+          <span aria-hidden="true" className="contents">
+            <BillMark category={category} name={billName || provider} logo={found.logo} />
+          </span>
+        )}
+        <input id={id} name="account_name" value={provider} onChange={(e) => setProvider(e.target.value)} required maxLength={80} placeholder={t("mis. Hostinger, Biznet, PLN", "e.g. Hostinger, Biznet, PLN")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, id)} />
+      </span>
+    </Field>
+  );
+}
+
 function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
+  const [billName, setBillName] = useState("");
   const t = useT();
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
-          <input id="rec-new-name" name="name" required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
+          <input id="rec-new-name" name="name" onChange={(e) => setBillName(e.target.value)} required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
         </Field>
         <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor="rec-new-acc">
           <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
         </Field>
-        <Field label={t("Atas nama / penyedia (untuk ikonnya)", "Account name / provider (for its icon)")} htmlFor="rec-new-accname" error={errorFor(state, "rec-new-accname")}>
-          <input id="rec-new-accname" name="account_name" required maxLength={80} placeholder={t("mis. Hostinger, Biznet, PLN", "e.g. Hostinger, Biznet, PLN")} className={inputClass} {...invalidProps(state, "rec-new-accname")} />
-        </Field>
+        <ProviderField id="rec-new-accname" state={state} billName={billName} category="lainnya" />
         <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
         <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
         <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>

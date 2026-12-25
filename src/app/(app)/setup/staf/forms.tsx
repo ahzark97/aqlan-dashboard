@@ -3,7 +3,7 @@
 import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useT } from "@/components/lang-provider";
-import { inviteStaff, removeStaff, setStaffFinance, type InviteState } from "./actions";
+import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, type InviteState } from "./actions";
 
 const START: InviteState = { error: null };
 
@@ -79,26 +79,57 @@ export function InviteForm({ kos }: { kos: string }) {
         </button>
       </form>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-      {state.link && (
-        <div role="status" className="space-y-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
-          <p className="text-sm text-stone-700">
-            {t(`Kirim tautan ini ke ${state.name}. Hanya tampil sekali, berlaku 7 hari, dan hanya bisa dipakai satu orang.`, `Send this link to ${state.name}. It shows only once, works for 7 days, and only for one person.`)}
-          </p>
-          <p className="break-all rounded-lg bg-white px-3 py-2 text-xs text-stone-700 ring-1 ring-stone-200">{state.link}</p>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(t(`Halo ${state.name}, ini undangan staf ${kos} di Kozin: ${state.link}`, `Hi ${state.name}, here's your staff invite for ${kos} on Kozin: ${state.link}`))}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="key key-green key-small inline-flex min-h-11 items-center rounded-xl px-4 font-semibold"
-            >
-              {t("Kirim lewat WhatsApp", "Send on WhatsApp")}
-            </a>
-            <CopyButton text={state.link} label={t("Salin tautan", "Copy link")} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold" />
-          </div>
-        </div>
-      )}
+      {state.link && <LinkBox kos={kos} name={state.name ?? ""} link={state.link} />}
     </div>
+  );
+}
+
+// The invite link, shown once, ready to send.
+function LinkBox({ kos, name, link }: { kos: string; name: string; link: string }) {
+  const t = useT();
+  return (
+    <div role="status" className="space-y-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+      <p className="text-sm text-stone-700">
+        {t(`Kirim tautan ini ke ${name}. Hanya tampil sekali, berlaku 7 hari, dan hanya bisa dipakai satu orang.`, `Send this link to ${name}. It shows only once, works for 7 days, and only for one person.`)}
+      </p>
+      <p className="break-all rounded-lg bg-white px-3 py-2 text-xs text-stone-700 ring-1 ring-stone-200">{link}</p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(t(`Halo ${name}, ini undangan staf ${kos} di Kozin: ${link}`, `Hi ${name}, here's your staff invite for ${kos} on Kozin: ${link}`))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="key key-green key-small inline-flex min-h-11 items-center rounded-xl px-4 font-semibold"
+        >
+          {t("Kirim lewat WhatsApp", "Send on WhatsApp")}
+        </a>
+        <CopyButton text={link} label={t("Salin tautan", "Copy link")} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold" />
+      </div>
+    </div>
+  );
+}
+
+// Someone who hasn't joined yet: a new link if theirs got lost, or cancel.
+export function InviteActions({ id, name, kos }: { id: string; name: string; kos: string }) {
+  const [fresh, renew, renewing] = useActionState(renewInvite, START);
+  const [gone, cancel, cancelling] = useActionState(cancelInvite, START);
+  const t = useT();
+  const btn = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ";
+  const error = gone.error ?? fresh.error;
+  return (
+    <>
+      <div className="-mx-3 flex flex-wrap sm:mx-0">
+        <form action={renew}>
+          <input type="hidden" name="id" value={id} />
+          <button type="submit" disabled={renewing || cancelling} className={btn + "text-emerald-800 hover:bg-emerald-50"}>{renewing ? t("Membuat…", "Creating…") : t("Tautan baru", "New link")}</button>
+        </form>
+        <form action={cancel}>
+          <input type="hidden" name="id" value={id} />
+          <button type="submit" disabled={renewing || cancelling} className={btn + "text-stone-700 hover:bg-stone-100"}>{t("Batalkan undangan", "Cancel invite")}</button>
+        </form>
+      </div>
+      {error && <p role="alert" className="w-full text-sm text-red-700">{error}</p>}
+      {fresh.link && <div className="w-full"><LinkBox kos={kos} name={name} link={fresh.link} /></div>}
+    </>
   );
 }
 

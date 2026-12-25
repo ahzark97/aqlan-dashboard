@@ -291,7 +291,10 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
   as(db, OTHER, async (t) => {
     await newKos(t);
     const kos = await kosOf(t, OTHER);
-    const token = await t.one("select create_staff_invite('Sari')");
+    const lost = await t.one("select create_staff_invite('Sari')");
+    const token = await t.one("select renew_staff_invite(id) from staff_invites");
+    assert.equal(await t.one("select staff_invite_info($1)", [lost]), null); // the lost link is dead
+    await t.refused("select renew_staff_invite(gen_random_uuid())", [], /sudah dipakai atau dibatalkan/);
     await t.be("admin");
     await t.q("update subscriptions set plan = 'free' where property_id = $1", [kos]);
     await t.be(OTHER);
@@ -315,7 +318,7 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
     await t.be("admin");
     await t.q("insert into auth.users (id) values ($1)", [S]);
     await t.be(null);
-    assert.deepEqual(await t.one("select staff_invite_info($1)", [token]), { kos: "Kos Dua", name: "Sari" });
+    assert.deepEqual(await t.one("select staff_invite_info($1)", [token]), { kos: "Kos Dua", name: "Sari", finance: false });
     assert.equal(await t.one("select staff_invite_info('tebak')"), null);
     await t.be(S);
     await t.refused("select accept_staff_invite('tebak', 'Sari')", [], /sudah dipakai atau kedaluwarsa/);

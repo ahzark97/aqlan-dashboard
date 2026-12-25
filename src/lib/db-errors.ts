@@ -8,6 +8,7 @@ const EN: [RegExp, string][] = [
   [/^Paket Anda memuat paling banyak (.+) kamar\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 rooms. Upgrade under Subscription."],
   [/^Paket Anda memuat paling banyak (.+) staf\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 staff. Upgrade under Subscription."],
   [/^Paket Anda memuat paling banyak (.+) staf, termasuk undangan yang belum dipakai\. Hentikan akses atau batalkan undangan dulu\.$/, "Your plan holds at most $1 staff, counting invites not used yet. Stop someone's access or cancel an invite first."],
+  [/^Undangan ini sudah dipakai atau dibatalkan\.$/, "This invite was already used or cancelled."],
   [/^Masa paket sudah habis\. Perpanjang di menu Langganan\.$/, "Your plan has ended. Renew it under Subscription."],
   [/^Paket Anda masih aktif sampai (.+)\.$/, "Your plan is still active until $1."],
   [/^Kos Anda punya (.+) kamar\. Paket Free paling banyak 10 kamar\.$/, "Your kos has $1 rooms. Free holds at most 10."],

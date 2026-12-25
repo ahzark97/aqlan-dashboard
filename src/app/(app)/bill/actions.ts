@@ -3,7 +3,8 @@
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
-import { requireActiveUser, kosFile } from "@/lib/auth";
+import { getCurrentUser, requireActiveUser, kosFile } from "@/lib/auth";
+import { brandLogo, type BrandLogo } from "@/lib/brand-logo";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { MAX_NAME, categoryNamed } from "@/lib/expense-categories";
@@ -419,10 +420,11 @@ export async function saveRecurring(
     String(formData.get("account_number") ?? "")
       .trim()
       .slice(0, 40) || null;
-  const accountName =
-    String(formData.get("account_name") ?? "")
-      .trim()
-      .slice(0, 80) || null;
+  // The provider picks the bill's icon.
+  const accountName = String(formData.get("account_name") ?? "")
+    .trim()
+    .slice(0, 80);
+  if (!accountName) return { error: t("Isi penyedianya (mis. Hostinger).", "Enter the provider (e.g. Hostinger)."), field: `rec-${id}-accname` };
 
   const supabase = await createClient();
   const picked = await readCategory(supabase, formData, `rec-${id}-category`, t);
@@ -516,7 +518,7 @@ export async function addRecurring(
     .slice(0, 80);
   if (!accountName)
     return {
-      error: t("Isi atas nama atau penyedianya (mis. Hostinger).", "Enter the account name or provider (e.g. Hostinger)."),
+      error: t("Isi penyedianya (mis. Hostinger).", "Enter the provider (e.g. Hostinger)."),
       field: "rec-new-accname",
     };
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
@@ -596,4 +598,10 @@ export async function deleteRecurring(id: string, _prev: BillState): Promise<Bil
   const { error } = await supabase.from("recurring_bills").delete().eq("id", id);
   if (error) return { error: await friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
   return done(t("Tagihan rutin dihapus.", "Recurring bill deleted."));
+}
+
+// The icon a bill will get, shown while the provider is being typed.
+export async function previewLogo(category: string, name: string, provider: string): Promise<BrandLogo | null> {
+  await getCurrentUser();
+  return brandLogo(String(category), String(name).slice(0, 60), String(provider).slice(0, 80));
 }

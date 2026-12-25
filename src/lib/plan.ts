@@ -17,6 +17,9 @@ const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
 // null = not known (the database isn't migrated yet): lock nothing.
 export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.comped || RANK[plan.plan] >= RANK[needs];
 
+// How many staff the plan holds (migration 0061 enforces it); null = no limit.
+export const staffLimit = (plan: KosPlan | null): number | null => (!plan || plan.comped || plan.plan === "juragan" ? null : plan.plan === "pro" ? 3 : 0);
+
 // Days left in the free trial (14 on the first day, 0 on the last); null when
 // not on a trial.
 export function trialDaysLeft(plan: KosPlan | null, today: string): number | null {

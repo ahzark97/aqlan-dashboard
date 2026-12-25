@@ -63,10 +63,17 @@ function fromAccount(text: string): BrandLogo | null {
 // Logo for a bill: from "atas nama" first, then the bill's own name when it
 // is exactly a brand ("Supabase"); an "atas nama" the set doesn't know gets
 // a lettered tile (Midtrans → "MI"). Pay to a person never gets a logo.
+// Electricity, internet and water keep their own icon when the provider isn't a
+// known brand (often a person's name): letters would say less.
+const UTILITY = /listrik|electric|\b(pln|token|pdam|pam|air|water)\b|wi-?fi|internet/i;
+
 export function brandLogo(category: string, accountName: string | null | undefined, billName: string | null | undefined): BrandLogo | null {
   if (category === "gaji_penjaga") return null;
   const fromName = billName ? (lookup().get(norm(billName)) ?? null) : null;
-  if (accountName?.trim()) return fromAccount(accountName) ?? fromName ?? lettered(accountName);
+  if (accountName?.trim()) {
+    const utility = ["listrik_gedung", "internet", "air_pam"].includes(category) || UTILITY.test(`${billName ?? ""} ${accountName}`);
+    return fromAccount(accountName) ?? fromName ?? (utility ? null : lettered(accountName));
+  }
   if (fromName || !billName?.trim() || category !== "layanan_online") return fromName;
   // An online service without "atas nama": the brand may sit inside the name
   // ("Langganan Canva Pro"). No brand and no word icon: its first letters.

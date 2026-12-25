@@ -5,7 +5,7 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useIsOwner, useSeesMoney, useT } from "@/components/lang-provider";
+import { useBlocked, useIsOwner, useSeesMoney, useT } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -61,7 +61,7 @@ function isActive(pathname: string, href: string) {
 // streams in.
 export function Nav() {
   const pathname = usePathname();
-  return <MenuList pathname={pathname} />;
+  return useBlocked() ? null : <MenuList pathname={pathname} />;
 }
 
 export function MenuList({ pathname }: { pathname: string | null }) {
@@ -102,7 +102,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
 // Phones: a bar floating at the bottom of the screen, within thumb reach.
 export function BottomNav() {
   const pathname = usePathname();
-  return <BottomBar pathname={pathname} />;
+  return useBlocked() ? null : <BottomBar pathname={pathname} />;
 }
 
 export function BottomBar({ pathname }: { pathname: string | null }) {

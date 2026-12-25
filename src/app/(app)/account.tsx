@@ -52,6 +52,18 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   );
 }
 
+// These accounts have no menu, so log-out sits in the message itself.
+function LogoutButton({ label }: { label: string }) {
+  return (
+    <form action={logout} className="mt-4">
+      <button type="submit" className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
+        <LogOut className="h-4 w-4" aria-hidden="true" />
+        {label}
+      </button>
+    </form>
+  );
+}
+
 // Lets the page through only for accounts the owner has activated
 // (a row in public.profiles). Everyone else sees an explanation.
 export async function AccountGate({ children }: { children: ReactNode }) {
@@ -62,6 +74,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
           <h1 className="text-lg">{t("Akses Anda dihentikan", "Your access has been stopped")}</h1>
           <p className="mt-2 text-sm">{t("Pemilik kos menghentikan akses akun ini. Hubungi pemilik kos kalau ini keliru.", "The kos owner stopped this account's access. Contact them if this is a mistake.")}</p>
+          <LogoutButton label={t("Keluar", "Log out")} />
         </div>
       );
     }
@@ -76,6 +89,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
             ", but the owner hasn't given this account access yet. Ask the owner to add it, then reload the page.",
           )}
         </p>
+        <LogoutButton label={t("Keluar", "Log out")} />
       </div>
     );
   }

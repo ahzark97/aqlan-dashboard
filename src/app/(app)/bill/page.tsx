@@ -196,6 +196,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         nameEn: r.name_en ?? "",
         accountNumber: r.account_number ?? "",
         accountName: r.account_name ?? "",
+        category: r.category,
         amount: r.default_amount == null ? null : Number(r.default_amount),
         dueDay: r.due_day,
         interval: Number(r.interval_months ?? 1),

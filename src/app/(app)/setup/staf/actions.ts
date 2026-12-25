@@ -18,10 +18,25 @@ export async function inviteStaff(_prev: InviteState, form: FormData): Promise<I
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_staff_invite", { p_name: name, p_finance: form.get("keuangan") === "on" });
   if (error || !data) return { error: await friendlyError(error?.message ?? "", t("Undangan belum bisa dibuat. Coba lagi.", "The invite couldn't be created. Try again.")) };
+  revalidatePath("/setup/staf");
+  return { error: null, name, link: await joinLink(data) };
+}
+
+async function joinLink(token: string) {
   const origin = (await headers()).get("origin") ?? "";
   const base = /^http:\/\/localhost:\d+$/.test(origin) ? origin : SITE_URL;
+  return `${base}/gabung?kode=${token}`;
+}
+
+// For a lost link: the old one stops working.
+export async function renewInvite(_prev: InviteState, form: FormData): Promise<InviteState> {
+  await requireActiveUser();
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("renew_staff_invite", { p_id: String(form.get("id") ?? "") });
+  if (error || !data) return { error: await friendlyError(error?.message ?? "", t("Tautan baru belum bisa dibuat. Coba lagi.", "A new link couldn't be made. Try again.")) };
   revalidatePath("/setup/staf");
-  return { error: null, name, link: `${base}/gabung?kode=${data}` };
+  return { error: null, link: await joinLink(data) };
 }
 
 // Works after a plan ends too: hiding the money must always be possible.
@@ -34,11 +49,14 @@ export async function setStaffFinance(id: string, on: boolean): Promise<InviteSt
   return { error: null };
 }
 
-export async function cancelInvite(form: FormData) {
+export async function cancelInvite(_prev: InviteState, form: FormData): Promise<InviteState> {
   await requireActiveUser();
+  const { t } = await getT();
   const supabase = await createClient();
-  await supabase.from("staff_invites").delete().eq("id", String(form.get("id") ?? ""));
+  const { error } = await supabase.from("staff_invites").delete().eq("id", String(form.get("id") ?? ""));
+  if (error) return { error: await friendlyError(error.message, t("Undangan belum bisa dibatalkan. Coba lagi.", "The invite couldn't be cancelled. Try again.")) };
   revalidatePath("/setup/staf");
+  return { error: null };
 }
 
 // Allowed after a plan ends too: stopping someone's access must always work.

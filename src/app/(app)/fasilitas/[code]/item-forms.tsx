@@ -238,6 +238,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
 export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string; itemId: string; name: string; rooms: number; shared: boolean }) {
   const t = useT();
   const [asking, setAsking] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
   const [busy, setBusy] = useState<"one" | "all" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -262,21 +263,29 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
   return (
     <div role="alertdialog" aria-label={t("Hapus barang", "Delete item")} className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
       <p className="text-sm text-red-900">
-        {t(
+        {everywhere ? t(`Hapus ${name} dari semua ${rooms} kamar? Tidak bisa dibatalkan.`, `Delete ${name} from all ${rooms} rooms? This can't be undone.`) : t(
           `Hapus ${name}? Foto dan riwayatnya ikut terhapus. Biaya yang sudah tercatat tetap ada di laporan. Tidak bisa dibatalkan.`,
           `Delete ${name}? Its photo and history go too. Costs already recorded stay in the reports. This can't be undone.`,
         )}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => run("one")} className={danger}>
-          {busy === "one" ? t("Menghapus…", "Deleting…") : many ? t(`Kamar ${code} saja`, `Room ${code} only`) : t("Ya, hapus", "Yes, delete")}
+        <button type="button" disabled={busy !== null} onClick={() => run(everywhere ? "all" : "one")} className={danger}>
+          {busy ? t("Menghapus…", "Deleting…") : everywhere ? t(`Ya, dari ${rooms} kamar`, `Yes, from ${rooms} rooms`) : many ? t(`Kamar ${code} saja`, `Room ${code} only`) : t("Ya, hapus", "Yes, delete")}
         </button>
-        {many && (
-          <button type="button" disabled={busy !== null} onClick={() => run("all")} className={danger}>
-            {busy === "all" ? t("Menghapus…", "Deleting…") : t(`Semua kamar (${rooms})`, `All rooms (${rooms})`)}
+        {many && !everywhere && (
+          <button type="button" disabled={busy !== null} onClick={() => setEverywhere(true)} className={quiet}>
+            {t(`Semua kamar (${rooms})…`, `All rooms (${rooms})…`)}
           </button>
         )}
-        <button type="button" autoFocus onClick={() => setAsking(false)} className={quiet}>
+        <button
+          type="button"
+          autoFocus
+          onClick={() => {
+            setAsking(false);
+            setEverywhere(false);
+          }}
+          className={quiet}
+        >
           {t("Tidak jadi", "Keep it")}
         </button>
       </div>

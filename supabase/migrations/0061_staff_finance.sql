@@ -76,6 +76,36 @@ begin
 end;
 $$;
 
+-- A lost link: same person, same choice about the money, new link and 7 new
+-- days. The old link stops working. Doesn't use up another place.
+create function public.renew_staff_invite(p_id uuid)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  v_token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if not public.is_owner() then
+    raise exception 'Tidak diizinkan.';
+  end if;
+  if not public.can_write() then
+    raise exception 'Masa paket sudah habis. Perpanjang di menu Langganan.';
+  end if;
+  update public.staff_invites set token_hash = private.invite_hash(v_token), expires_at = now() + interval '7 days'
+   where id = p_id and property_id = public.current_property_id();
+  if not found then
+    raise exception 'Undangan ini sudah dipakai atau dibatalkan.';
+  end if;
+  return v_token;
+end;
+$$;
+
+-- The invite page says whether this person will see the money.
+create or replace function public.staff_invite_info(p_token text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('kos', s.property_name, 'name', i.name, 'finance', i.sees_finance)
+  from public.staff_invites i join public.property_settings s on s.property_id = i.property_id
+  where i.token_hash = private.invite_hash(p_token) and i.expires_at > now();
+$$;
+
 create or replace function public.accept_staff_invite(p_token text, p_full_name text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -170,7 +200,7 @@ begin
 end;
 $$;
 
-revoke all on function public.create_staff_invite(text, boolean), public.accept_staff_invite(text, text), public.remove_staff(uuid),
+revoke all on function public.create_staff_invite(text, boolean), public.renew_staff_invite(uuid), public.accept_staff_invite(text, text), public.remove_staff(uuid),
   public.set_staff_finance(uuid, boolean), public.delete_facility_items(uuid[]) from public, anon;
-grant execute on function public.create_staff_invite(text, boolean), public.accept_staff_invite(text, text), public.remove_staff(uuid),
+grant execute on function public.create_staff_invite(text, boolean), public.renew_staff_invite(uuid), public.accept_staff_invite(text, text), public.remove_staff(uuid),
   public.set_staff_finance(uuid, boolean), public.delete_facility_items(uuid[]) to authenticated;
