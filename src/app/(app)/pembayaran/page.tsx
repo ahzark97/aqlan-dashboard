@@ -286,7 +286,7 @@ async function History() {
                         {p.voided_at && t(" (dibatalkan)", " (voided)")}
                       </span>
                     </span>
-                    <span className={"shrink-0 font-display font-medium tabular-nums " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
+                    <span className={"shrink-0 font-display font-medium tabular-nums sm:hidden " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
                       {rupiah(Number(p.amount))}
                     </span>
                   </Link>
@@ -295,6 +295,9 @@ async function History() {
                       <SendFile href={`/pembayaran/${p.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p)} className={buttonQuiet + " w-full sm:w-auto"} />
                     </div>
                   )}
+                  <span className={"hidden w-32 shrink-0 text-right font-display font-medium tabular-nums sm:block " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
+                    {rupiah(Number(p.amount))}
+                  </span>
                 </li>
               ))}
             </ul>
