@@ -47,7 +47,10 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
             )}
             <LoginForm />
           </div>
-          <p className="mt-6 text-center text-xs">
+          <p className="mt-6 text-center text-xs text-chrome-ink/80">
+            {t("Pemilik dan staf masuk di sini. Penghuni? Hubungi pengelola kos lewat WhatsApp.", "Owners and staff sign in here. A tenant? Contact the kos manager on WhatsApp.")}
+          </p>
+          <p className="mt-3 text-center text-xs">
             <Link href={signupOpen() ? "/daftar" : "/"} className="font-semibold text-brass-light hover:underline">
               {signupOpen() ? t("Belum punya akun? Daftar", "No account yet? Sign up") : t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
             </Link>

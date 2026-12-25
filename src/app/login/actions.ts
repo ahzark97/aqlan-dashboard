@@ -9,7 +9,6 @@ export type LoginState = { error: string | null; email: string };
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const chosen = formData.get("role") === "staff" ? "staff" : "owner";
   const { t } = await getT();
 
   if (!email || !password) {
@@ -17,7 +16,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     const tooMany = error.status === 429 || /rate limit/i.test(error.message);
@@ -31,25 +30,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     };
   }
 
-  // The Pemilik / Staf choice must match the account's role. Without a
-  // profile the account isn't activated yet; the app explains that itself.
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", data.user.id)
-    .maybeSingle();
-  if (profile && profile.role !== chosen) {
-    // Only this browser: other phones and computers stay signed in.
-    await supabase.auth.signOut({ scope: "local" });
-    return {
-      error:
-        profile.role === "owner"
-          ? t("Ini akun pemilik. Pilih \u201cPemilik\u201d di atas lalu masuk lagi.", "This is an owner account. Choose \u201cOwner\u201d above and sign in again.")
-          : t("Ini akun staf. Pilih \u201cStaf\u201d di atas lalu masuk lagi.", "This is a staff account. Choose \u201cStaff\u201d above and sign in again."),
-      email,
-    };
-  }
-
+  // Owner or staff comes from the account itself, so nobody has to choose.
   redirect("/");
 }
 
