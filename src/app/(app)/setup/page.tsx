@@ -154,8 +154,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <h2 className="text-lg">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
-              "Tambah lantai, lalu kamar di tiap lantai. Kodenya otomatis lantai-nomor (misalnya 2-5), tapi bisa diganti.",
-              "Add floors, then rooms on each floor. Codes default to floor-number (e.g. 2-5), but you can change them.",
+              "Pakai − dan + untuk jumlah kamarnya. Ketuk pintu untuk ganti kode kamar.",
+              "Use − and + to set the number of rooms. Tap a door to change its code.",
             )}
           </p>
           <div className="mt-6">

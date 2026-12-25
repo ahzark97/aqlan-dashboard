@@ -1,0 +1,104 @@
+import type { ReactNode } from "react";
+
+// The parts of the drawn kos, shared by the room map and the setup page: sky,
+// tiled roof with a water tank, and the street in front. All drawn with CSS
+// and small SVGs (house-* in globals.css), so nothing extra is downloaded.
+
+export function Sky({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={"house-sky relative overflow-hidden rounded-3xl " + className}>
+      <span aria-hidden="true" className="absolute right-[9%] top-4 h-8 w-8 rounded-full bg-map-sun sm:h-11 sm:w-11" />
+      <span aria-hidden="true" className="house-cloud left-[6%] top-6" />
+      <span aria-hidden="true" className="house-cloud house-cloud-far left-[66%] top-12" />
+      {children}
+    </div>
+  );
+}
+
+// Clay-tile roof in the kos's colours. `sign` hangs a board with the kos name.
+export function Roof({ small = false, sign, note }: { small?: boolean; sign?: string; note?: ReactNode }) {
+  return (
+    <div className={"relative " + (small ? "pt-3" : "pt-6 sm:pt-8")}>
+      <WaterTank className={"absolute right-[17%] " + (small ? "top-0 h-4 w-4" : "top-0 h-8 w-8 sm:h-10 sm:w-10")} />
+      <div aria-hidden="true" className={"mx-[6%] rounded-t-full bg-map-ridge " + (small ? "h-1" : "h-1.5 sm:h-2")} />
+      <div aria-hidden="true" className={"house-tiles [clip-path:polygon(6%_0,94%_0,100%_100%,0_100%)] " + (small ? "house-tiles-small h-7" : "h-16 sm:h-20")} />
+      <div aria-hidden="true" className={"rounded-b-sm bg-map-ridge " + (small ? "h-1" : "h-1.5 sm:h-2")} />
+      {sign && (
+        <div className="absolute inset-x-0 bottom-3 flex justify-center px-[14%] sm:bottom-4">
+          <p className="max-w-full rounded-xl border-2 border-map-ridge bg-map-facade px-4 py-1.5 text-center shadow-md">
+            <span className="block truncate font-display text-sm font-bold leading-tight text-stone-900 sm:text-base">{sign}</span>
+            {note && <span className="block text-xs leading-tight text-stone-600">{note}</span>}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The toren every kos has on its roof.
+function WaterTank({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <path d="M8 40V31M32 40V31M20 40V31" className="stroke-map-label" strokeWidth="3" />
+      <rect x="5" y="9" width="30" height="23" rx="4" className="fill-map-tank" />
+      <path d="M5 16.5h30M5 24.5h30" className="stroke-map-tank-line" strokeWidth="2" />
+      <path d="M8 9c3-5 21-5 24 0z" className="fill-map-tank-line" />
+      <rect x="16" y="2.5" width="8" height="3.5" rx="1.5" className="fill-map-tank" />
+    </svg>
+  );
+}
+
+// Pavement and grass, with a few plants and (when there is space) a motorbike.
+export function Street({ small = false }: { small?: boolean }) {
+  if (small)
+    return (
+      <div aria-hidden="true">
+        <div className="h-1.5 bg-map-pavement" />
+        <div className="h-2 rounded-b-xl bg-map-grass" />
+      </div>
+    );
+  return (
+    <div aria-hidden="true" className="relative pt-9 sm:pt-11">
+      <div className="absolute inset-x-[4%] top-0 flex h-9 items-end justify-between sm:h-11">
+        <span className="flex items-end gap-1">
+          <Plant className="h-9 w-7 sm:h-11 sm:w-9" />
+          <Plant className="h-6 w-5 sm:h-8 sm:w-6" />
+        </span>
+        <span className="flex items-end gap-2">
+          <Motorbike className="h-7 w-12 sm:h-9 sm:w-16" />
+          <Plant className="h-8 w-6 sm:h-10 sm:w-8" />
+        </span>
+      </div>
+      <div className="h-2.5 bg-map-pavement" />
+      <div className="h-4 bg-map-grass sm:h-5" />
+    </div>
+  );
+}
+
+function Plant({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 32 40" className={className}>
+      <g className="fill-map-grass">
+        <ellipse cx="16" cy="13" rx="5" ry="12" />
+        <ellipse cx="8" cy="18" rx="4" ry="10" transform="rotate(-32 8 18)" />
+        <ellipse cx="24" cy="18" rx="4" ry="10" transform="rotate(32 24 18)" />
+      </g>
+      <path d="M7 26h18l-2.5 14h-13z" className="fill-map-door" />
+      <rect x="5.5" y="24.5" width="21" height="4" rx="1.5" className="fill-map-door-frame" />
+    </svg>
+  );
+}
+
+function Motorbike({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 64 38" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g className="stroke-map-label" strokeWidth="4">
+        <circle cx="13" cy="30" r="6" />
+        <circle cx="51" cy="30" r="6" />
+      </g>
+      <path d="M8 23c1-7 7-9 13-8h12c1 5 3 8 7 8 3 0 4-3 4-6l-3-11h5l6 17c-4 0-7 2-8 6H21c0-4-4-7-8-7z" className="fill-map-roof" />
+      <path d="M11 14h21" className="stroke-map-ridge" strokeWidth="4" />
+      <path d="M37 5h8" className="stroke-map-label" strokeWidth="3" />
+    </svg>
+  );
+}

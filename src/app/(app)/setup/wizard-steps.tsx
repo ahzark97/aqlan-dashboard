@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useActionState, useMemo, useState, type ReactNode } from "react";
-import { BedDouble, Building2, Check, Landmark, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { BedDouble, Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { Roof, Sky, Street } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
 import { defaultRoomCode, isRoomCode } from "@/lib/room-code";
@@ -33,9 +34,28 @@ function highestNo(floor: number, codes: string[]): number {
   return max;
 }
 
-// ---- Step 2: rooms by floor, drawn as a little building (top floor on top).
-// Design: Figma "Setup wizard" page. Every room is a door tile; tap one to
-// change its code (existing rooms too). A brand-new kos starts with floor 1
+// One room on the front of the kos: its code, a door and a window. Tapping it
+// swings the door open and lights the window.
+function Door({ code, tone, bad, open, note = "", label, onClick }: { code: string; tone: "saved" | "new" | "changed"; bad: boolean; open: boolean; note?: string; label: string; onClick: () => void }) {
+  const plate = bad ? "bg-red-50 text-red-700 ring-2 ring-red-400" : tone === "saved" ? "bg-white text-stone-900 ring-1 ring-stone-200" : "bg-gold-100 text-stone-900 ring-2 ring-gold-400";
+  return (
+    <li className={tone === "new" ? "motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both]" : ""}>
+      <button type="button" onClick={onClick} aria-label={label + note} aria-expanded={open} data-open={open || undefined} data-tone={tone} className="house-door group">
+        <span className={"max-w-full truncate rounded-md px-1.5 font-display text-sm font-bold leading-6 tabular-nums " + plate}>{code || "…"}</span>
+        <span aria-hidden="true" className="flex items-end gap-1.5">
+          <span className="house-doorway">
+            <BedDouble className="h-4 w-4" />
+            <span className="house-leaf" />
+          </span>
+          <span className="house-window" />
+        </span>
+      </button>
+    </li>
+  );
+}
+
+// ---- Step 2: rooms by floor, drawn as the front of the kos (top floor on
+// top). Every room is a door; tap one to change its code (existing rooms too). A brand-new kos starts with floor 1
 // and one room; a new floor starts with one room.
 type Editing = { kind: "old"; id: string } | { kind: "new"; key: number } | null;
 
@@ -138,104 +158,105 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
     );
   }
 
-  const door = "inline-flex h-[76px] w-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl text-center transition-transform hover:-translate-y-0.5 active:translate-y-0";
-
   return (
     <div className="space-y-6">
       <form onSubmit={keepOnError(action)} className="space-y-5">
         <input type="hidden" name="rooms" value={payloadNew} />
         <input type="hidden" name="renames" value={payloadRenames} />
 
-        <div className="mx-auto max-w-3xl">
-          <div className="relative mx-auto h-[76px] w-[96%]" aria-hidden="true">
-            <div className="absolute inset-0 bg-brand [clip-path:polygon(3%_100%,50%_0,97%_100%)]" />
-            <p className="absolute inset-x-0 bottom-3 truncate px-[30%] text-center font-display text-sm font-bold text-cream">{kosName || "Kos"}</p>
-          </div>
-
-          <div className="space-y-2.5 rounded-md bg-gold-50/60 p-2.5 ring-1 ring-stone-200 sm:p-3">
+        <Sky>
+          <div className="mx-auto w-[94%] max-w-3xl pt-4">
             <button type="button" onClick={addFloor}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gold-300 bg-gold-50 font-display font-bold text-stone-800 hover:bg-gold-100">
-              <Plus className="h-5 w-5 text-gold-600" aria-hidden="true" />
-              {allFloors.length ? t("Tambah lantai di atas", "Add a floor on top") : t("Tambah lantai pertama", "Add the first floor")}
+              className="key key-gold key-small relative mx-auto flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {allFloors.length ? t("Tambah lantai", "Add a floor") : t("Tambah lantai pertama", "Add the first floor")}
             </button>
 
-            {allFloors.map((floor) => {
-              const old = floors.find((f) => f.floor === floor)?.rooms ?? [];
-              const drafts = plan.find((p) => p.floor === floor)?.drafts ?? [];
-              const isNew = old.length === 0;
-              return (
-                <section key={floor} aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}
-                  className={"rounded-2xl bg-white p-3 ring-1 motion-safe:animate-[kos-pop_350ms_cubic-bezier(.2,1.4,.4,1)_both] " + (isNew ? "ring-gold-300" : "ring-stone-200")}>
-                  <div className="mb-2.5 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-2.5 py-1 font-display text-sm font-bold text-cream">
-                      <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t(`Lantai ${floor}`, `Floor ${floor}`)}
-                    </span>
-                    <span className={"text-xs " + (drafts.length ? "font-semibold text-gold-700" : "text-stone-500")}>
-                      {t(`${old.length + drafts.length} kamar`, `${old.length + drafts.length} rooms`)}
-                      {drafts.length > 0 && ` · +${drafts.length} ${t("baru", "new")}`}
-                    </span>
-                    {isNew && allFloors.length > 1 && (
-                      <button type="button" onClick={() => removeFloor(floor)} aria-label={t(`Hapus lantai ${floor}`, `Remove floor ${floor}`)}
-                        className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+            {/* A new floor pushes the roof up, so the roof hops. */}
+            <div key={allFloors.length} className="mt-2 motion-safe:animate-[house-hop_450ms_cubic-bezier(.2,1.4,.4,1)]">
+              <Roof
+                sign={kosName || "Kos"}
+                note={t(`${allFloors.length} lantai, ${finalCodes.length} kamar`, `${allFloors.length} floor${allFloors.length === 1 ? "" : "s"}, ${finalCodes.length} room${finalCodes.length === 1 ? "" : "s"}`)}
+              />
+            </div>
+
+            <div className="house-wall mx-[3%] border-x-2 border-map-facade-edge bg-map-facade">
+              {allFloors.map((floor, i) => {
+                const old = floors.find((f) => f.floor === floor)?.rooms ?? [];
+                const drafts = plan.find((p) => p.floor === floor)?.drafts ?? [];
+                const isNew = old.length === 0;
+                const total = old.length + drafts.length;
+                const ground = i === allFloors.length - 1;
+                const editOld = editing?.kind === "old" ? old.find((r) => r.id === editing.id) : undefined;
+                const editNew = editing?.kind === "new" ? drafts.find((d) => d.key === editing.key) : undefined;
+                const last = drafts[drafts.length - 1];
+                const canRemove = Boolean(last) && total > 1;
+                return (
+                  <section key={floor} aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}
+                    className={"px-2.5 pt-3 sm:px-5 " + (isNew ? "motion-safe:animate-[kos-pop_350ms_cubic-bezier(.2,1.4,.4,1)_both]" : "")}>
+                    <div className="flex items-center gap-2">
+                      <h3 className="min-w-0 flex-1 truncate font-display text-base font-bold text-stone-900">
+                        {t(`Lantai ${floor}`, `Floor ${floor}`)}
+                        {drafts.length > 0 && <span className="ml-2 text-xs font-semibold text-gold-700">+{drafts.length} {t("baru", "new")}</span>}
+                      </h3>
+                      {isNew && allFloors.length > 1 && (
+                        <button type="button" onClick={() => removeFloor(floor)} aria-label={t(`Hapus lantai ${floor}`, `Remove floor ${floor}`)}
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 hover:bg-white hover:text-red-700">
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      <div role="group" aria-label={t(`Jumlah kamar di lantai ${floor}`, `Number of rooms on floor ${floor}`)} className="flex shrink-0 items-center rounded-full bg-white ring-1 ring-stone-200">
+                        <button type="button" disabled={!canRemove} onClick={() => last && removeDraft(last.key)}
+                          aria-label={t("Kurangi satu kamar baru", "Take away one new room")}
+                          title={canRemove ? undefined : t("Kamar yang sudah tersimpan tidak bisa dikurangi di sini.", "Saved rooms can't be taken away here.")}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent">
+                          <Minus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <span key={total} aria-live="polite" className="min-w-7 text-center font-display text-lg font-bold tabular-nums text-stone-900 motion-safe:animate-[kos-pop_250ms_cubic-bezier(.2,1.4,.4,1)_both]">{total}</span>
+                        <button type="button" onClick={() => addRoom(floor)} aria-label={t(`Tambah kamar di lantai ${floor}`, `Add a room on floor ${floor}`)}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90">
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <ul className={"mt-1 grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] sm:grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] " + (ground ? "" : "house-rail")}>
+                      {old.map((r) => {
+                        const code = oldCode(r.id, r.code);
+                        const renamed = code.trim() !== r.code;
+                        return (
+                          <Door key={r.id} code={code} tone={renamed ? "changed" : "saved"} bad={Boolean(problem(code))} open={editOld?.id === r.id}
+                            note={renamed ? t(`, dulu ${r.code}`, `, was ${r.code}`) : ""}
+                            label={t(`Ganti kode kamar ${code}`, `Change room ${code}'s code`)}
+                            onClick={() => setEditing(editOld?.id === r.id ? null : { kind: "old", id: r.id })} />
+                        );
+                      })}
+                      {drafts.map((d) => (
+                        <Door key={d.key} code={d.code} tone="new" bad={Boolean(problem(d.code))} open={editNew?.key === d.key}
+                          label={t(`Ganti kode kamar baru ${d.code}`, `Change new room ${d.code}'s code`)}
+                          onClick={() => setEditing(editNew?.key === d.key ? null : { kind: "new", key: d.key })} />
+                      ))}
+                    </ul>
+                    {editOld && (
+                      <div className="flex justify-center py-3">
+                        {renderEditor(editOld.id, { value: oldCode(editOld.id, editOld.code), label: t(`Kode kamar ${editOld.code}`, `Code for room ${editOld.code}`),
+                          onChange: (v) => setRenames((prev) => ({ ...prev, [editOld.id]: v })), onDone: () => setEditing(null) })}
+                      </div>
                     )}
-                  </div>
-                  <div className="flex flex-wrap items-start gap-2">
-                    {old.map((r) => {
-                      const code = oldCode(r.id, r.code);
-                      const isEditing = editing?.kind === "old" && editing.id === r.id;
-                      const renamed = code.trim() !== r.code;
-                      if (isEditing) {
-                        return (
-                          renderEditor(r.id, { value: code, label: t(`Kode kamar ${r.code}`, `Code for room ${r.code}`),
-                            onChange: (v) => setRenames((prev) => ({ ...prev, [r.id]: v })), onDone: () => setEditing(null) })
-                        );
-                      }
-                      return (
-                        <button key={r.id} type="button" onClick={() => setEditing({ kind: "old", id: r.id })}
-                          aria-label={t(`Ganti kode kamar ${code}`, `Change room ${code}'s code`)}
-                          className={door + " " + (renamed ? "bg-gold-50 ring-2 ring-gold-400" : "bg-emerald-50 ring-1 ring-emerald-200") + (problem(code) ? " !ring-red-400" : "")}>
-                          <BedDouble className={"h-[18px] w-[18px] " + (renamed ? "text-gold-600" : "text-emerald-800")} aria-hidden="true" />
-                          <span className={"max-w-[64px] truncate font-display text-sm font-bold tabular-nums " + (renamed ? "text-stone-900" : "text-emerald-900")}>{code}</span>
-                          {renamed ? (
-                            <span className="text-[11px] font-semibold text-gold-700">{t(`dulu ${r.code}`, `was ${r.code}`)}</span>
-                          ) : (
-                            <Pencil className="h-3 w-3 text-emerald-800 opacity-50" aria-hidden="true" />
-                          )}
-                        </button>
-                      );
-                    })}
-                    {drafts.map((d) => {
-                      const isEditing = editing?.kind === "new" && editing.key === d.key;
-                      if (isEditing) {
-                        return (
-                          renderEditor(d.key, { value: d.code, label: t("Kode kamar baru", "New room code"),
-                            onChange: (v) => setDraft(d.key, v), onDone: () => setEditing(null), onRemove: () => removeDraft(d.key) })
-                        );
-                      }
-                      return (
-                        <button key={d.key} type="button" onClick={() => setEditing({ kind: "new", key: d.key })}
-                          aria-label={t(`Ganti kode kamar baru ${d.code}`, `Change new room ${d.code}'s code`)}
-                          className={door + " bg-gold-50 ring-2 motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both] " + (problem(d.code) ? "ring-red-400" : "ring-gold-300")}>
-                          <BedDouble className="h-[18px] w-[18px] text-gold-600" aria-hidden="true" />
-                          <span className="max-w-[64px] truncate font-display text-sm font-bold tabular-nums text-stone-900">{d.code || "…"}</span>
-                          <span className="text-[11px] font-semibold text-gold-700">{problem(d.code) ? "!" : t("baru", "new")}</span>
-                        </button>
-                      );
-                    })}
-                    <button type="button" onClick={() => addRoom(floor)} className={door + " border-2 border-dashed border-emerald-300 text-emerald-800 hover:bg-emerald-50"}>
-                      <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
-                      <span className="text-xs font-semibold">{t("Kamar", "Room")}</span>
-                    </button>
-                  </div>
-                </section>
-              );
-            })}
+                    {editNew && (
+                      <div className="flex justify-center py-3">
+                        {renderEditor(editNew.key, { value: editNew.code, label: t("Kode kamar baru", "New room code"),
+                          onChange: (v) => setDraft(editNew.key, v), onDone: () => setEditing(null), onRemove: canRemove ? () => removeDraft(editNew.key) : undefined })}
+                      </div>
+                    )}
+                    <span aria-hidden="true" className={"-mx-2.5 block bg-map-slab sm:-mx-5 " + (ground ? "h-1" : "h-2")} />
+                  </section>
+                );
+              })}
+            </div>
           </div>
-          <div className="mx-auto h-2.5 w-[104%] -translate-x-[2%] rounded-full bg-emerald-700/80" aria-hidden="true" />
-        </div>
+          <Street />
+        </Sky>
 
         <p className="mx-auto max-w-md text-center text-xs text-stone-500">
           {hasRooms

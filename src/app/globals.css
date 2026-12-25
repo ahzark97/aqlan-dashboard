@@ -133,6 +133,13 @@
   --color-wa-ink: #111b21;
   --color-wa-read: #0b7fb0;
   /* Room map (designed in Figma "Kozin room map"; dark values below). */
+  --color-map-sky: #cfe6e6;
+  --color-map-sky-low: #f4efe4;
+  --color-map-cloud: #ffffff;
+  --color-map-sun: #f1d28f;
+  --color-map-tank: #d9ab55;
+  --color-map-tank-line: #b98a3a;
+  --color-map-lamp: #ffdf94;
   --color-map-roof: #0e4b50;
   --color-map-roof-line: #0b3e42;
   --color-map-ridge: #c9a258;
@@ -266,6 +273,13 @@
     --color-wa-bubble: #005c4b;
     --color-wa-ink: #e9edef;
     --color-wa-read: #5cc4f2;
+    --color-map-sky: #0a1a1f;
+    --color-map-sky-low: #17302f;
+    --color-map-cloud: #1c3436;
+    --color-map-sun: #ece4cc;
+    --color-map-tank: #a37d3b;
+    --color-map-tank-line: #7a5c29;
+    --color-map-lamp: #f0c66d;
     --color-map-roof: #14393b;
     --color-map-roof-line: #0f2e30;
     --color-map-ridge: #d6b06c;
@@ -395,6 +409,13 @@
       --color-wa-bubble: #005c4b;
       --color-wa-ink: #e9edef;
       --color-wa-read: #5cc4f2;
+      --color-map-sky: #0a1a1f;
+      --color-map-sky-low: #17302f;
+      --color-map-cloud: #1c3436;
+      --color-map-sun: #ece4cc;
+      --color-map-tank: #a37d3b;
+      --color-map-tank-line: #7a5c29;
+      --color-map-lamp: #f0c66d;
       --color-map-roof: #14393b;
       --color-map-roof-line: #0f2e30;
       --color-map-ridge: #d6b06c;
@@ -725,3 +746,52 @@
 
 /* The four steps: a soft patch of light behind each little scene. */
 .step-stage { background: radial-gradient(75% 60% at 50% 38%, color-mix(in oklab, var(--color-emerald-100) 85%, transparent), transparent) var(--color-stone-50); }
+
+/* The drawn kos (components/house.tsx): sky, clay tiles, railing and doors. */
+.house-sky { background: linear-gradient(var(--color-map-sky), var(--color-map-sky-low) 75%); }
+.house-cloud { position: absolute; width: 4.5rem; height: 1.25rem; border-radius: 99px; background: var(--color-map-cloud); opacity: 0.85; }
+.house-cloud::before { content: ""; position: absolute; left: 1rem; bottom: 0.4rem; width: 1.9rem; height: 1.7rem; border-radius: 99px; background: inherit; }
+.house-cloud-far { scale: 0.7; opacity: 0.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .house-cloud { animation: house-drift 26s ease-in-out infinite alternate; }
+  .house-cloud-far { animation-duration: 38s; animation-direction: alternate-reverse; }
+}
+@keyframes house-drift { to { transform: translateX(3.5rem); } }
+@keyframes house-hop { 0% { transform: translateY(1.5rem); } 60% { transform: translateY(-0.5rem); } 100% { transform: none; } }
+.house-tiles { --t: 1.25rem; background: radial-gradient(circle at 50% 0, var(--color-map-roof) 62%, var(--color-map-roof-line) 64% 70%, transparent 71%) 0 0 / var(--t) calc(var(--t) * 0.7), var(--color-map-roof-line); }
+.house-tiles-small { --t: 0.7rem; }
+/* The eave's shadow on the wall. */
+.house-wall { background-image: linear-gradient(rgb(0 0 0 / 0.13), transparent 0.9rem); }
+
+.house-door { display: flex; height: 6.25rem; width: 100%; cursor: pointer; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 0.5rem; padding-top: 0.375rem; }
+.house-doorway { position: relative; display: grid; height: 3.75rem; width: 2.1rem; place-items: center; border: 2px solid var(--color-map-door-frame); border-bottom: 0; border-radius: 0.3rem 0.3rem 0 0; background: var(--color-map-lamp); color: #7a5a1e; perspective: 14rem; }
+.house-leaf { position: absolute; inset: 0; transform-origin: left; border-radius: 0.15rem 0.15rem 0 0; transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1); background:
+  radial-gradient(circle at 84% 54%, var(--color-map-door-frame) 0 2px, transparent 2.5px),
+  linear-gradient(var(--color-map-roof-line), var(--color-map-roof-line)) 50% 16% / 56% 30% no-repeat,
+  linear-gradient(var(--color-map-roof-line), var(--color-map-roof-line)) 50% 86% / 56% 34% no-repeat,
+  var(--color-map-roof); }
+.house-door:not([data-tone="saved"]) .house-leaf { background:
+  radial-gradient(circle at 84% 54%, var(--color-map-facade) 0 2px, transparent 2.5px),
+  linear-gradient(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.14)) 50% 16% / 56% 30% no-repeat,
+  linear-gradient(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.14)) 50% 86% / 56% 34% no-repeat,
+  var(--color-map-tank); }
+.house-door:hover .house-leaf { transform: rotateY(-24deg); }
+.house-door[data-open] .house-leaf { transform: rotateY(-72deg); }
+.house-window { width: 1.15rem; height: 1.5rem; margin-bottom: 1.35rem; border: 2px solid var(--color-map-door-frame); border-radius: 0.2rem; transition: background-color 250ms; background:
+  linear-gradient(var(--color-map-door-frame), var(--color-map-door-frame)) 50% 0 / 2px 100% no-repeat,
+  linear-gradient(var(--color-map-door-frame), var(--color-map-door-frame)) 0 50% / 100% 2px no-repeat,
+  var(--color-map-glass); }
+.house-door:hover .house-window, .house-door[data-open] .house-window { background-color: var(--color-map-lamp); }
+@media (width >= 40rem) { .house-door { height: 7rem; } .house-doorway { height: 4.4rem; width: 2.6rem; } .house-window { width: 1.5rem; height: 1.8rem; margin-bottom: 1.6rem; } }
+/* Upper floors: a balcony railing in front of the doors, one per row. */
+.house-rail { position: relative; --row: 6.25rem; }
+.house-rail::after { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(transparent calc(100% - 1.25rem), var(--color-map-ridge) 0 calc(100% - 1.05rem), transparent 0) 0 0 / 100% var(--row),
+  repeating-linear-gradient(90deg, var(--color-map-ridge) 0 2px, transparent 2px 0.6rem);
+  mask: linear-gradient(transparent calc(100% - 1.25rem), #000 0) 0 0 / 100% var(--row); }
+@media (width >= 40rem) { .house-rail { --row: 7rem; } }
+
+/* Room map: a tapped colour in the key dims the other rooms. */
+.house-map[data-only] [data-status] { opacity: 0.2; }
+.house-map[data-only="terisi"] [data-status="terisi"], .house-map[data-only="kosong"] [data-status="kosong"], .house-map[data-only="dipesan"] [data-status="dipesan"],
+.house-map[data-only="perbaikan"] [data-status="perbaikan"], .house-map[data-only="keluarga"] [data-status="keluarga"], .house-map[data-only="couple"] [data-couple] { opacity: 1; scale: 1.04; }

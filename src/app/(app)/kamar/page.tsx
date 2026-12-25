@@ -9,7 +9,8 @@ import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listRooms, rentableCount } from "@/lib/rooms";
-import { Building, countByStatus, DueLegend, Legend } from "@/components/building";
+import { Building, countByStatus, DueLegend } from "@/components/building";
+import { Legend, MAP_ID } from "@/components/room-legend";
 import { duesByTenancy, weekFrom } from "@/lib/dues";
 import { PageHeader } from "@/components/page-header";
 
@@ -82,9 +83,11 @@ export default async function RoomsPage() {
       />
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
-        <Building rooms={rooms} lang={lang} dues={dues} />
+        <div id={MAP_ID} className="house-map">
+          <Building rooms={rooms} lang={lang} dues={dues} />
+        </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
-        <Legend counts={counts} lang={lang} />
+        <Legend counts={counts} couples={rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
       </section>
 
       <Panel title={t("Jatuh tempo sewa", "Rent due days")} id="due">

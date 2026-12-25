@@ -4,11 +4,13 @@ import { shortDate } from "@/lib/format";
 import type { RoomRow, RoomStatus } from "@/lib/rooms";
 import type { RoomDue, RoomDues } from "@/lib/dues";
 import { word, type Lang } from "@/lib/i18n-shared";
+import { Roof, Sky, Street } from "@/components/house";
 
 // The kos drawn as a house: floor 3 on top, floor 1 at the bottom, one tile
 // per room, coloured by status. Used big on /kamar and small on the Dashboard.
 // Design: Figma file "Kozin room map" (light and dark frames). Colours are the
-// map-* and tile-* tokens in globals.css, which switch with the theme.
+// map-* and tile-* tokens in globals.css, which switch with the theme. The
+// roof, sky and street are shared with the setup page (house.tsx).
 
 export const TILE_STYLE: Record<RoomStatus, string> = {
   terisi: "bg-tile-occupied text-tile-occupied-ink",
@@ -52,47 +54,15 @@ export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: Roo
   const ground = floors[floors.length - 1];
   const cols = Math.max(5, ...floors.map((f) => rooms.filter((r) => r.floor === f).length));
 
-  return (
-    <div className="relative">
-      {/* Pitched roof, wider than the walls like a real eave: tile lines, a
-          gold ridge and a round attic window. */}
-      <div className={"relative " + (large ? "h-12 sm:h-20 lg:h-24" : "h-9")}>
-        <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-          <defs>
-            <clipPath id={`roof-${size}`}>
-              <polygon points="0,40 100,1 200,40" />
-            </clipPath>
-          </defs>
-          <polygon points="0,40 100,1 200,40" className="fill-map-roof" />
-          <g clipPath={`url(#roof-${size})`} className="stroke-map-roof-line" strokeWidth="2">
-            {[16, 24, 32].map((y) => (
-              <line key={y} x1="0" x2="200" y1={y} y2={y} vectorEffect="non-scaling-stroke" />
-            ))}
-          </g>
-          <polyline
-            points="0.5,39.5 100,1 199.5,39.5"
-            fill="none"
-            className="stroke-map-ridge"
-            strokeWidth={large ? 5 : 3}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <span
-          aria-hidden="true"
-          className={
-            "absolute left-1/2 -translate-x-1/2 rounded-full bg-map-glass ring-map-ridge " +
-            (large ? "bottom-1.5 h-5 w-5 ring-[3px] sm:bottom-3 sm:h-8 sm:w-8 sm:ring-4" : "bottom-1 h-3.5 w-3.5 ring-2")
-          }
-        />
-      </div>
+  const house = (
+    <div className={large ? "relative mx-auto w-[98%] pt-8 sm:w-[96%] sm:pt-9" : "relative"}>
+      <Roof small={!large} />
 
       {/* Walls: one storey per floor, floor 3 at the top, slabs between. */}
       <div
         className={
-          "mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade " +
-          (large ? "px-2 pt-2.5 sm:px-5 sm:pt-4" : "px-2 pt-2")
+          "house-wall mx-[2.5%] border-x-2 border-map-facade-edge bg-map-facade " +
+          (large ? "px-1.5 pt-2.5 sm:px-3 sm:pt-4" : "px-2 pt-2")
         }
       >
         <ol>
@@ -115,7 +85,7 @@ export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: Roo
                     {large ? `L${floor}` : floor}
                   </span>
                   <ul
-                    className={"grid flex-1 items-stretch " + (large ? "gap-1.5 sm:gap-3" : "gap-1.5 sm:gap-2")}
+                    className={"grid flex-1 items-stretch " + (large ? "gap-1.5 sm:gap-2" : "gap-1.5 sm:gap-2")}
                     style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                   >
                     {onFloor.map((room) =>
@@ -138,12 +108,16 @@ export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: Roo
         <span aria-hidden="true" className={"block " + (large ? "h-2 sm:h-3" : "h-1.5")} />
       </div>
 
-      {/* Ground: pavement in front of the house, then grass. */}
-      <div aria-hidden="true">
-        <div className={"bg-map-pavement " + (large ? "h-2 sm:h-2.5" : "h-1.5")} />
-        <div className={"rounded-b-xl bg-map-grass " + (large ? "h-2.5 sm:h-3.5" : "h-2")} />
-      </div>
+      {!large && <Street small />}
     </div>
+  );
+  return large ? (
+    <Sky>
+      {house}
+      <Street />
+    </Sky>
+  ) : (
+    house
   );
 }
 
@@ -183,11 +157,11 @@ function WallWindow({ large }: { large: boolean }) {
 
 function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue }) {
   return (
-    <li>
+    <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className="transition duration-300">
       <Link
         href={`/kamar/${room.code}`}
         className={
-          "group flex h-full min-h-16 flex-col justify-between rounded-lg p-2 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-28 sm:rounded-xl sm:p-3 " +
+          "group flex h-full min-h-16 flex-col justify-between rounded-lg p-2 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-28 sm:rounded-xl sm:p-2.5 " +
           TILE_STYLE[room.status]
         }
       >
@@ -273,28 +247,6 @@ export function DueLegend({ rooms, dues, lang = "id" }: { rooms: RoomRow[]; dues
           </Link>
         </li>
       ))}
-    </ul>
-  );
-}
-
-export function Legend({ counts, lang = "id" }: { counts: Record<RoomStatus, number>; lang?: Lang }) {
-  const order: RoomStatus[] = ["terisi", "kosong", "dipesan", "perbaikan", "keluarga"];
-  return (
-    <ul aria-label={lang === "en" ? "Colour key" : "Keterangan warna"} className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-600">
-      {order
-        .filter((s) => counts[s] > 0 || s === "terisi" || s === "kosong")
-        .map((s) => (
-          <li key={s} className="flex items-center gap-2">
-            <span aria-hidden="true" className={"h-3.5 w-3.5 rounded " + TILE_STYLE[s]} />
-            <span className="tabular">
-              {counts[s]} {word(STATUS_TEXT[s], lang).toLowerCase()}
-            </span>
-          </li>
-        ))}
-      <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-tile-couple" />
-        {lang === "en" ? "couple bed" : "ranjang pasutri"}
-      </li>
     </ul>
   );
 }
