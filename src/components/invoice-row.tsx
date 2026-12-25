@@ -65,7 +65,7 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id" }: { inv
           label={t("Tagihan PDF", "Bill PDF")}
           text={reminderText(inv, bank)}
           chat={waLink(reminderText(inv, bank), inv.whatsapp)}
-          className={buttonQuiet + " w-full lg:gap-1.5 lg:px-3"}
+          className={buttonQuiet + " lg:gap-1.5 lg:px-3"}
         />
       </div>
       {/* On a computer the amounts line up at the right edge, after the buttons. */}

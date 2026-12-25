@@ -17,12 +17,13 @@ import { brandLogo, type BrandLogo } from "@/lib/brand-logo";
 import {
   AddCost,
   BillActions,
+  CostTypes,
   RecurringRow,
   type BillItem,
   type RecurringItem,
 } from "./bill-forms";
 import { everyLabel } from "@/lib/bill-cycle";
-import { listCategories, pickable } from "@/lib/expense-categories";
+import { AUTO_CATEGORIES, categoryLabel, listCategories, pickable, suggested } from "@/lib/expense-categories";
 import { BillHero } from "./bill-hero";
 
 export const generateMetadata = () => titled("Biaya gedung", "Building costs");
@@ -70,7 +71,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     supabase
       .from("recurring_bills")
       .select(
-        "id, name, name_en, category, account_number, account_name, default_amount, due_day, frequency, interval_months, due_month, is_active",
+        "id, name, name_en, category, category_id, account_number, account_name, default_amount, due_day, frequency, interval_months, due_month, is_active",
       )
       .order("frequency")
       .order("name"),
@@ -176,6 +177,14 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Standing-bill settings, keyed by id. A bill row of this month opens its
   // own settings; the rest (yearly ones due another month, switched-off
   // ones) are listed once below, so nothing shows twice.
+  const types = { options: pickable(categories, lang), ideas: suggested(categories, lang) };
+  const allTypes = categories.map((c) => ({
+    id: c.id,
+    label: categoryLabel(c, lang),
+    builtin: c.builtin,
+    hidden: c.hidden,
+    auto: Boolean(c.builtin && AUTO_CATEGORIES.has(c.builtin)),
+  }));
   const settings = new Map<string, RecurringItem>(
     (recurring ?? []).map((r) => [
       r.id,
@@ -190,6 +199,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         interval: Number(r.interval_months ?? 1),
         dueMonth: r.due_month,
         active: r.is_active,
+        type: allTypes.find((c) => c.id === r.category_id),
       },
     ]),
   );
@@ -248,7 +258,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         <ChevronDown aria-hidden="true" className="h-4 w-4 text-stone-400 transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t border-stone-200 px-3">
-        <RecurringRow bill={r} />
+        <RecurringRow bill={r} types={types} />
       </div>
     </details>
   );
@@ -332,7 +342,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         }))}
       />
 
-      {isOwner && <AddCost key={month} month={month} today={today} categories={pickable(categories, lang)} />}
+      {isOwner && <AddCost key={month} month={month} today={today} types={types} />}
 
       <Panel title={unpaid.length > 0 ? t("Belum dibayar", "To pay") : t("Tagihan", "Bills")} id="bills">
         {bills.length === 0 ? (
@@ -414,6 +424,14 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         </Fold>
       )}
 
+      {isOwner && (
+        <Fold title={t("Jenis biaya", "Cost types")} id="types" note={String(allTypes.length)}>
+          <p className="px-4 pt-3 text-sm text-stone-600 sm:px-5">
+            {t("Dipakai untuk mengelompokkan biaya di Laporan.", "Used to group costs in Reports.")}
+          </p>
+          <CostTypes types={allTypes} />
+        </Fold>
+      )}
     </div>
   );
 }

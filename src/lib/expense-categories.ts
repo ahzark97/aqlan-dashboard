@@ -36,6 +36,37 @@ export async function listCategories(supabase: SupabaseClient): Promise<ExpenseC
   return (data ?? []).map((c) => ({ id: c.id, name: c.name, builtin: c.builtin, hidden: c.hidden, sort: c.sort_order }));
 }
 
+// Costs many kos have that aren't built in. Offered in the form and only
+// created when the owner picks one, so nobody gets a list they don't need.
+const SUGGESTED: [string, string][] = [
+  ["Legalitas & izin", "Permits & legal"],
+  ["Kebersihan & sampah", "Cleaning & rubbish"],
+  ["Keamanan", "Security"],
+  ["Gas & air minum", "Gas & drinking water"],
+  ["Pajak (PBB)", "Property tax"],
+];
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export function suggested(cats: ExpenseCategory[], lang: "id" | "en"): string[] {
+  return SUGGESTED.filter((names) => !cats.some((c) => names.some((n) => same(n, c.name)))).map(([id, en]) => (lang === "en" ? en : id));
+}
+
+export const MAX_NAME = 40; // the database's own limit
+
+// The id for a type's name: the one that exists (shown again if it was
+// hidden), or a new one. Null when it can't be saved.
+export async function categoryNamed(supabase: SupabaseClient, name: string): Promise<string | null> {
+  const found = (await listCategories(supabase)).find((c) => same(c.name, name) || same(categoryLabel(c, "en"), name));
+  if (found) {
+    if (found.hidden) await supabase.from("expense_categories").update({ hidden: false }).eq("id", found.id);
+    return found.id;
+  }
+  const { data, error } = await supabase.from("expense_categories").insert({ name, sort_order: 500 }).select("id").single();
+  if (error) console.error("categoryNamed", error.message);
+  return data?.id ?? null;
+}
+
 // Categories to pick from when adding a bill by hand.
 export function pickable(cats: ExpenseCategory[], lang: "id" | "en") {
   return cats

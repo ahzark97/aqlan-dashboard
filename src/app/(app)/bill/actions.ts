@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
+import { MAX_NAME, categoryNamed } from "@/lib/expense-categories";
 
 export type BillState = { error: string | null; field?: string; ok?: string };
 
@@ -19,11 +20,72 @@ const TYPES: Record<string, string> = {
 };
 const MAX_FILE = 5 * 1024 * 1024;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// The category picked in the form (an expense_categories id), or null for
-// "Lainnya". The database checks it exists and keeps the old enum in step.
-function readCategory(formData: FormData): string | null {
+const typeName = (v: FormDataEntryValue | null) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
+
+// The category picked in the form: an expense_categories id, "new:Name" (a
+// suggestion) or "new" with the name typed below it. A null id is "Lainnya".
+// The database checks it exists and keeps the old enum in step.
+async function readCategory(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  formData: FormData,
+  field: string,
+  t: (id: string, en: string) => string,
+): Promise<{ id: string | null } | BillState> {
   const v = String(formData.get("category_id") ?? "");
-  return UUID_RE.test(v) ? v : null;
+  if (!v.startsWith("new")) return { id: UUID_RE.test(v) ? v : null };
+  const name = typeName(v === "new" ? formData.get("new_category") : v.slice(4));
+  if (name.length < 2) return { error: t("Isi nama jenisnya, minimal 2 huruf.", "Name the type, at least 2 letters."), field: `${field}-new` };
+  const id = await categoryNamed(supabase, name);
+  return id ? { id } : { error: t("Jenis baru gagal disimpan. Coba lagi.", "Couldn't save the new type. Try again."), field: `${field}-new` };
+}
+
+// Owner only: add, rename, hide or delete a type. Reports follow the name.
+export async function saveCategory(id: string | null, _prev: BillState, formData: FormData): Promise<BillState> {
+  const { t } = await getT();
+  if (!(await owner())) return { error: t("Hanya pemilik yang bisa mengatur jenis biaya.", "Only an owner can manage cost types.") };
+  const field = id ? `type-${id}` : "type-new";
+  const name = typeName(formData.get("name"));
+  if (name.length < 2) return { error: t("Isi nama jenisnya, minimal 2 huruf.", "Name the type, at least 2 letters."), field };
+  const supabase = await createClient();
+  if (!id) {
+    return (await categoryNamed(supabase, name))
+      ? done(t(`${name} ditambahkan.`, `${name} added.`))
+      : { error: t("Gagal menambah. Coba lagi.", "Couldn't add. Try again."), field };
+  }
+  if (!UUID_RE.test(id)) return { error: t("Jenis tidak dikenal.", "Unknown type.") };
+  const { error } = await supabase.from("expense_categories").update({ name }).eq("id", id);
+  if (error?.code === "23505") return { error: t("Nama jenis itu sudah ada.", "A type with that name already exists."), field };
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")), field };
+  return done(t("Tersimpan.", "Saved."));
+}
+
+export async function hideCategory(id: string, hidden: boolean): Promise<BillState> {
+  const { t } = await getT();
+  if (!(await owner())) return { error: t("Hanya pemilik yang bisa mengatur jenis biaya.", "Only an owner can manage cost types.") };
+  if (!UUID_RE.test(id)) return { error: t("Jenis tidak dikenal.", "Unknown type.") };
+  const supabase = await createClient();
+  const { error } = await supabase.from("expense_categories").update({ hidden }).eq("id", id);
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  return done(t("Tersimpan.", "Saved."));
+}
+
+// Its costs move to "Lainnya" first, so no money leaves the reports.
+export async function deleteCategory(id: string): Promise<BillState> {
+  const { t } = await getT();
+  if (!(await owner())) return { error: t("Hanya pemilik yang bisa mengatur jenis biaya.", "Only an owner can manage cost types.") };
+  if (!UUID_RE.test(id)) return { error: t("Jenis tidak dikenal.", "Unknown type.") };
+  const supabase = await createClient();
+  const { data: rows } = await supabase.from("expense_categories").select("id, builtin").or(`id.eq.${id},builtin.eq.lainnya`);
+  const other = rows?.find((r) => r.builtin === "lainnya");
+  const failed = t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.");
+  if (!other || rows?.find((r) => r.id === id)?.builtin !== null) return { error: failed };
+  for (const table of ["expenses", "recurring_bills"]) {
+    const { error } = await supabase.from(table).update({ category_id: other.id }).eq("category_id", id);
+    if (error) return { error: await friendlyError(error.message, failed) };
+  }
+  const { error } = await supabase.from("expense_categories").delete().eq("id", id);
+  if (error) return { error: await friendlyError(error.message, failed) };
+  return done(t("Jenis dihapus.", "Type deleted."));
 }
 
 // Every 1–12 months, and one month the bill falls due (1–12, or null until
@@ -251,10 +313,11 @@ export async function addBill(
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
   }).format(new Date());
-  const categoryId = readCategory(formData);
+  const picked = await readCategory(supabase, formData, "new-category", t);
+  if ("error" in picked) return picked;
   const { error } = await supabase.from("expenses").insert({
     category: "lainnya",
-    ...(categoryId ? { category_id: categoryId } : {}),
+    ...(picked.id ? { category_id: picked.id } : {}),
     description,
     period_month: month,
     amount,
@@ -362,9 +425,12 @@ export async function saveRecurring(
       .slice(0, 80) || null;
 
   const supabase = await createClient();
+  const picked = await readCategory(supabase, formData, `rec-${id}-category`, t);
+  if ("error" in picked) return picked;
   const { error } = await supabase
     .from("recurring_bills")
     .update({
+      ...(picked.id ? { category_id: picked.id } : {}),
       default_amount: amount,
       due_day: day,
       interval_months: cycle.interval,
@@ -381,6 +447,13 @@ export async function saveRecurring(
         t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again."),
       ),
     };
+
+  // A new type counts for this bill's earlier months too, so the reports
+  // don't split one bill over two types.
+  if (picked.id) {
+    const { error: typeError } = await supabase.from("expenses").update({ category_id: picked.id }).eq("recurring_bill_id", id).neq("category_id", picked.id);
+    if (typeError) return { error: await friendlyError(typeError.message, t("Jenis di tagihan lama gagal diubah. Coba lagi.", "Couldn't change the type on earlier bills. Try again.")) };
+  }
 
   // Carry the change into this month's bill if it hasn't been paid yet.
   const today = new Intl.DateTimeFormat("en-CA", {
@@ -437,7 +510,6 @@ export async function addRecurring(
       error: t("Isi nama tagihan.", "Enter the bill name."),
       field: "rec-new-name",
     };
-  const categoryId = readCategory(formData);
   const rawAmount = String(formData.get("default_amount") ?? "").trim();
   const amount = rawAmount ? parseRupiah(rawAmount) : null;
   if (rawAmount && (!amount || amount <= 0))
@@ -456,6 +528,8 @@ export async function addRecurring(
   if ("error" in cycle) return cycle;
 
   const supabase = await createClient();
+  const picked = await readCategory(supabase, formData, "rec-new-category", t);
+  if ("error" in picked) return picked;
   const { error } = await supabase.from("recurring_bills").insert({
     name,
     account_number:
@@ -467,7 +541,7 @@ export async function addRecurring(
         .trim()
         .slice(0, 80) || null,
     category: "lainnya",
-    ...(categoryId ? { category_id: categoryId } : {}),
+    ...(picked.id ? { category_id: picked.id } : {}),
     default_amount: amount,
     due_day: day,
     interval_months: cycle.interval,

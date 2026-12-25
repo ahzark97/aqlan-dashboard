@@ -195,3 +195,19 @@ test("staf tidak bisa membatalkan pembayaran, menagih denda, atau mengeluarkan p
     await t.refused(`select public.move_out($1, ${TODAY}, 0)`, [ten], /pemilik/);
     await t.refused(`select public.force_move_out($1, ${TODAY}, 'coba')`, [ten], /pemilik/);
   }));
+
+owner("jenis biaya buatan pemilik: dipakai tagihan, ikut pindah ke tagihan lama, dan bisa dihapus", async (t) => {
+  await t.be(OWNER);
+  const type = await t.one("insert into public.expense_categories (name, sort_order) values ('Legalitas Uji', 500) returning id");
+  const other = await t.one("select id from public.expense_categories where builtin = 'lainnya'");
+  const rec = await t.one("insert into public.recurring_bills (name, category) values ('Izin Uji', 'lainnya') returning id");
+  await t.q(`insert into public.expenses (category, description, period_month, amount, paid_on, recurring_bill_id) values ('lainnya', 'Izin Uji', date_trunc('month', ${TODAY})::date, 100000, ${TODAY}, $1)`, [rec]);
+  const now = () => t.one("select c.name from public.expenses e join public.expense_categories c on c.id = e.category_id where e.recurring_bill_id = $1", [rec]);
+  assert.equal(await now(), "Lainnya");
+  await t.q("update public.recurring_bills set category_id = $1 where id = $2", [type, rec]);
+  await t.q("update public.expenses set category_id = $1 where recurring_bill_id = $2", [type, rec]);
+  assert.equal(await now(), "Legalitas Uji");
+  for (const table of ["expenses", "recurring_bills"]) await t.q(`update public.${table} set category_id = $1 where category_id = $2`, [other, type]);
+  await t.q("delete from public.expense_categories where id = $1", [type]);
+  assert.equal(await now(), "Lainnya");
+});

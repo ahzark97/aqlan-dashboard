@@ -20,10 +20,18 @@ import {
   INVOICE_COLUMNS,
   STATUS_CHIP,
   invoiceTitle,
+  nextDueOf,
+  receiptText,
+  reminderText,
   toInvoice,
   todayJakarta,
+  waLink,
   type InvoiceRow,
 } from "@/lib/invoices";
+import { listPayouts, payoutLine } from "@/lib/payout";
+import { bodyOf, loadTemplates } from "@/lib/templates";
+import { SendFile } from "@/components/send-file";
+import { buttonQuiet } from "@/components/ledger";
 
 type Tenancy = {
   id: string;
@@ -256,7 +264,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
 
   const billsPart = (
     <Shell title={owner ? tr("Tagihan", "Bills") : tr("Layanan", "Services")} quiet>
-      {owner && <OpenBills rows={bills} lang={lang} />}
+      {owner && <OpenBills rows={bills} papers={await loadPapers(supabase, tenancy.id)} lang={lang} />}
 
       <dl className={"grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 " + (owner ? "mt-6 border-t border-stone-200 pt-5" : "")}>
         <Row
@@ -454,7 +462,43 @@ async function Documents({
   );
 }
 
-function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
+// What the PDF buttons need: how to pay (in the bill's message) and the last
+// payments, each with its receipt.
+async function loadPapers(supabase: Awaited<ReturnType<typeof createClient>>, tenancyId: string) {
+  const [{ data: s }, payouts, templates, { data: paid }, { data: payments }] = await Promise.all([
+    supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
+    listPayouts(supabase),
+    loadTemplates(supabase),
+    supabase.from("invoice_overview").select(INVOICE_COLUMNS).eq("tenancy_id", tenancyId).in("status", ["paid", "partial"]),
+    supabase
+      .from("payments")
+      .select("id, amount, paid_on, invoice_id, invoice:invoices!inner(tenancy_id)")
+      .eq("invoice.tenancy_id", tenancyId)
+      .is("voided_at", null)
+      .order("paid_on", { ascending: false })
+      .order("recorded_at", { ascending: false })
+      .limit(3),
+  ]);
+  const billOf = new Map((paid ?? []).map((b) => [b.id as string, toInvoice(b)]));
+  return {
+    bank: {
+      name: s?.bank_name ?? null,
+      number: s?.bank_account_number ?? null,
+      holder: s?.bank_account_holder ?? null,
+      kos: s?.property_name ?? null,
+      extra: payouts.map(payoutLine),
+      templates,
+    },
+    receipts: (payments ?? []).flatMap((p) => {
+      const inv = billOf.get(p.invoice_id);
+      if (!inv) return [];
+      const text = receiptText(inv, { amount: Number(p.amount), paid_on: p.paid_on }, nextDueOf(inv), bodyOf("kwitansi", templates), s?.property_name ?? "kos");
+      return [{ id: p.id as string, amount: Number(p.amount), paidOn: p.paid_on as string, inv, text }];
+    }),
+  };
+}
+
+function OpenBills({ rows, papers, lang }: { rows: InvoiceRow[]; papers: Awaited<ReturnType<typeof loadPapers>>; lang: Lang }) {
   const tr = makeT(lang);
   return (
     <div>
@@ -471,10 +515,10 @@ function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
       ) : (
         <ul className="mt-2 space-y-2">
           {rows.map((r) => (
-            <li key={r.id}>
+            <li key={r.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Link
                 href={`/pembayaran/${r.id}`}
-                className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200 hover:bg-white"
+                className="flex min-h-12 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200 hover:bg-white"
               >
                 <span className="min-w-0 text-sm text-stone-800">
                   {invoiceTitle(r, lang)}
@@ -493,9 +537,48 @@ function OpenBills({ rows, lang }: { rows: InvoiceRow[]; lang: Lang }) {
                   </span>
                 </span>
               </Link>
+              <SendFile
+                href={`/pembayaran/${r.id}/pdf`}
+                label={tr("Tagihan PDF", "Bill PDF")}
+                text={reminderText(r, papers.bank)}
+                chat={waLink(reminderText(r, papers.bank), r.whatsapp)}
+                className={buttonQuiet + " shrink-0"}
+              />
             </li>
           ))}
         </ul>
+      )}
+      {papers.receipts.length > 0 && (
+        <>
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <h3 className="text-base text-stone-700">{tr("Pembayaran terakhir", "Latest payments")}</h3>
+            <Link href="/pembayaran?tab=riwayat" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">
+              {tr("Lihat semua", "See all")}
+            </Link>
+          </div>
+          <ul className="space-y-2">
+            {papers.receipts.map((p) => (
+              <li key={p.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Link
+                  href={`/pembayaran/${p.inv.id}`}
+                  className="flex min-h-12 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200 hover:bg-white"
+                >
+                  <span className="min-w-0 text-sm text-stone-800">
+                    {formatDate(p.paidOn, lang)}, {invoiceTitle(p.inv, lang)}
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums text-stone-900">{rupiah(p.amount)}</span>
+                </Link>
+                <SendFile
+                  href={`/pembayaran/${p.inv.id}/pdf?bayar=${p.id}`}
+                  label={tr("Kwitansi PDF", "Receipt PDF")}
+                  text={p.text}
+                  chat={waLink(p.text, p.inv.whatsapp)}
+                  className={buttonQuiet + " shrink-0"}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
