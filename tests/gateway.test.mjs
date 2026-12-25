@@ -35,12 +35,12 @@ const open = (name, fn) => test(name, () => as(db, null, async (t) => {
   await fn(t);
 }));
 
-open("bayar Basic sebulan mengaktifkan paket; pesan berulang tidak dihitung dua kali", async (t) => {
-  const o = await start(t, "basic", 1, 49000);
-  assert.equal(await settle(t, o.order_id, 49000), "paid");
-  assert.equal(await settle(t, o.order_id, 49000), "already");
-  assert.equal(await settle(t, o.order_id, 49000, { status: "expire" }), "already");
-  assert.deepEqual(await sub(t, 1), { plan: "basic", off: 0 });
+open("bayar Pro sebulan mengaktifkan paket; pesan berulang tidak dihitung dua kali", async (t) => {
+  const o = await start(t, "pro", 1, 79000);
+  assert.equal(await settle(t, o.order_id, 79000), "paid");
+  assert.equal(await settle(t, o.order_id, 79000), "already");
+  assert.equal(await settle(t, o.order_id, 79000, { status: "expire" }), "already");
+  assert.deepEqual(await sub(t, 1), { plan: "pro", off: 0 });
 });
 
 open("bayar setahun dan perpanjang lebih awal: sisa hari tidak hilang", async (t) => {
@@ -53,30 +53,30 @@ open("bayar setahun dan perpanjang lebih awal: sisa hari tidak hilang", async (t
 });
 
 open("naik paket: sisa hari dihitung sesuai harganya", async (t) => {
-  await buy(t, "basic", 1, 49000);
+  await buy(t, "pro", 1, 79000);
   await t.be("admin");
   await t.q("update public.subscriptions set paid_until = (now() at time zone 'Asia/Jakarta')::date + 20");
-  await buy(t, "pro", 1, 79000); // 20 x 49000 / 79000 = 12 days
-  const s = await sub(t, 1, 12);
-  assert.equal(s.plan, "pro");
+  await buy(t, "juragan", 1, 149000); // 20 x 79000 / 149000 = 11 days
+  const s = await sub(t, 1, 11);
+  assert.equal(s.plan, "juragan");
   assert.ok(Math.abs(s.off) <= 1, `selisih ${s.off} hari`);
 });
 
 open("langganan yang sudah habis mulai lagi dari hari ini", async (t) => {
   await t.be("admin");
-  await t.q("update public.subscriptions set plan = 'basic', monthly_rate = 49000, paid_until = (now() at time zone 'Asia/Jakarta')::date - 90");
-  await buy(t, "basic", 1, 49000);
-  assert.deepEqual(await sub(t, 1), { plan: "basic", off: 0 });
+  await t.q("update public.subscriptions set plan = 'pro', monthly_rate = 79000, paid_until = (now() at time zone 'Asia/Jakarta')::date - 90");
+  await buy(t, "pro", 1, 79000);
+  assert.deepEqual(await sub(t, 1), { plan: "pro", off: 0 });
 });
 
 open("Juragan bisa dibayar", async (t) => {
-  assert.equal(await buy(t, "juragan", 1, 149000), "paid");
+  assert.equal(await buy(t, "juragan", 1, 179000), "paid");
   assert.deepEqual(await sub(t, 1), { plan: "juragan", off: 0 });
 });
 
 open("pending, kedaluwarsa, batal, jumlah salah: paket tidak aktif", async (t) => {
   for (const status of ["pending", "deny", "cancel", "expire"]) {
-    assert.equal(await settle(t, (await start(t, "basic", 1, 49000)).order_id, 49000, { status }), status);
+    assert.equal(await settle(t, (await start(t, "pro", 1, 79000)).order_id, 79000, { status }), status);
   }
   assert.equal(await settle(t, (await start(t, "pro", 1, 79000)).order_id, 1000), "review");
   assert.equal((await sub(t)).plan, "free");
@@ -90,22 +90,22 @@ open("uji coba (sandbox) tidak pernah mengaktifkan paket", async (t) => {
 });
 
 open("ketuk bayar dua kali memakai pembayaran yang sama; pilihan lain menutup yang lama", async (t) => {
-  const a = await start(t, "basic", 1, 49000);
+  const a = await start(t, "pro", 1, 79000);
   await t.q("select public.subscription_opened($1, $2, 'https://contoh.test/a')", [SECRET, a.order_id]);
-  assert.equal((await start(t, "basic", 1, 49000)).order_id, a.order_id);
-  assert.deepEqual((await start(t, "basic", 12, 490000)).stale, [a.order_id]);
+  assert.equal((await start(t, "pro", 1, 79000)).order_id, a.order_id);
+  assert.deepEqual((await start(t, "pro", 12, 790000)).stale, [a.order_id]);
 });
 
 open("uang dikembalikan masuk daftar cek", async (t) => {
-  const o = await start(t, "basic", 1, 49000);
-  await settle(t, o.order_id, 49000);
-  assert.equal(await settle(t, o.order_id, 49000, { status: "refund" }), "refund");
+  const o = await start(t, "pro", 1, 79000);
+  await settle(t, o.order_id, 79000);
+  assert.equal(await settle(t, o.order_id, 79000, { status: "refund" }), "refund");
   await t.be(OWNER);
   assert.ok(await t.one("select review_reason from public.subscription_orders"));
 });
 
 open("hanya pemilik lewat server yang bisa memulai; tidak ada yang bisa mengubah langsung", async (t) => {
-  const go = "select public.subscription_start($1, 'basic', 1, 1, false)";
+  const go = "select public.subscription_start($1, 'pro', 1, 1, false)";
   await t.refused(go, [SECRET], /permission denied/);
   await t.be(OWNER);
   await t.refused(go, ["salah"], /Not allowed/); // an owner can't set their own price

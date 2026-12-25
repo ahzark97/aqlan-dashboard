@@ -107,7 +107,7 @@ alter table document_requirements enable row level security;  -- owner writes, s
 1. Due date is always the move-in day; no kos-wide rule.
 2. Two discounts in one month: the bigger one only.
 3. Paid ahead and leaves early: the money is not refunded.
-4. Plans: discounts on a tenant in Free; "bayar di muka" suggested for Basic.
+4. Plans: discounts on a tenant in Free; "bayar di muka" suggested for Pro.
 5. 2026-12-22: "promo untuk semua penghuni" was built, then removed by the owner (migration 0032).
 
 ## 7. Build order (after §6 is answered)

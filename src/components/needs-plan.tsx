@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { isOwner } from "@/lib/auth";
 
 // Shown instead of a feature the kos's plan doesn't include.
-export async function NeedsPlan({ what, plan = "Basic" }: { what: [string, string]; plan?: string }) {
+export async function NeedsPlan({ what, plan = "Pro" }: { what: [string, string]; plan?: string }) {
   const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
   return (
     <div className="slab flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5">

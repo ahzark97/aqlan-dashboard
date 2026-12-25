@@ -1,6 +1,6 @@
 # Kozin subscriptions through Midtrans (v2, 2026-12-23)
 
-Midtrans is for **kos owners paying Kozin** for Basic, Pro or Juragan. Tenants keep paying rent straight to their kos owner. (v1 of this document planned tenant payments; the owner corrected that on 2026-12-23. That version is in commit 668f214.)
+Midtrans is for **kos owners paying Kozin** for Pro or Juragan. Tenants keep paying rent straight to their kos owner. (v1 of this document planned tenant payments; the owner corrected that on 2026-12-23. That version is in commit 668f214.)
 
 Status: **built and tested against a stand-in Midtrans on this computer. Migration 0057 and the server password are on the live database since 2026-12-24. The three sandbox keys work (2026-12-24): a real sandbox QRIS payment was started, paid, checked and its signature verified. Not yet tried through the Langganan page itself, not deployed.**
 
@@ -39,10 +39,8 @@ From midtrans.com/id/biaya, 2026-12-23; 11% VAT on the transfer fee is assumed.
 
 | Plan | QRIS (0,7%) | Virtual account (Rp4.000 + VAT) |
 |---|---|---|
-| Basic, 1 month, Rp49.000 | **Rp343** | Rp4.440 (9%) |
 | Pro, 1 month, Rp79.000 | **Rp553** | Rp4.440 |
 | Juragan, 1 month, Rp149.000 | **Rp1.043** | Rp4.440 |
-| Basic, 1 year, Rp490.000 | **Rp3.430** | Rp4.440 |
 | Pro, 1 year, Rp790.000 | Rp5.530 | **Rp4.440** |
 | Juragan, 1 year, Rp1.490.000 | Rp10.430 | **Rp4.440** |
 
@@ -53,7 +51,7 @@ So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above th
 1. The owner opens Settings → Langganan, picks month or year and a plan. The button appears only once the keys are set.
 2. Midtrans' payment window opens on top of the page; the owner never leaves kozin.id. Kozin sends the order number, amount and plan name, no personal data.
 3. Midtrans tells Kozin, and the plan is active until the new end date.
-- Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Basic = 12 days of Pro).
+- Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Pro = 11 days of Juragan).
 - Juragan is ready but not for sale while `soon: true` in src/lib/site.ts.
 - Prices come from src/lib/site.ts, the same list the landing page shows.
 

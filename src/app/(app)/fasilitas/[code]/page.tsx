@@ -79,7 +79,7 @@ export default async function RoomFacilitiesPage({
   const shared = code === SHARED_CODE;
   if (!shared && !isRoomCode(code)) notFound();
 
-  if (!planHas((await getCurrentUser()).plan, "basic")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
   const supabase = await createClient();
   const { t: tr, lang } = await getT();
   let roomId: string | null = null;

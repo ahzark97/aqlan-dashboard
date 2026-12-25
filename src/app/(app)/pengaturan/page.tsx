@@ -188,7 +188,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         />
       )}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
-      {tab === "harga" && lateFee && (planHas(user.plan, "basic") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
+      {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {SHOW[tab].length > 0 && canEdit && (
         <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />

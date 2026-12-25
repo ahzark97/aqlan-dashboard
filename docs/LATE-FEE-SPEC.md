@@ -50,7 +50,7 @@ Satu aturan untuk semua penghuni:
 
 ### 4. Paket
 
-Usulan: aturan denda dan keluar paksa masuk **Basic** ke atas.
+Usulan: aturan denda dan keluar paksa masuk **Pro** ke atas.
 
 ## Database (rencana)
 
@@ -68,6 +68,6 @@ Usulan: aturan denda dan keluar paksa masuk **Basic** ke atas.
 4. Denda dibuat setelah pemilik menekan **Tagih denda** di halaman Bayar.
 5. **Hari ke-7 masih belum bayar → tanda keluar paksa** di Dashboard, dengan pesan peringatan WhatsApp.
 6. Deposit otomatis menutup utang saat keluar paksa.
-7. Paket: **Basic ke atas**.
+7. Paket: **Pro ke atas**.
 
 Semua angka bisa diubah tiap pemilik kos di Pengaturan → Denda telat. Aturan baru berlaku untuk sewa yang jatuh tempo sejak aturan disimpan.

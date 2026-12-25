@@ -91,7 +91,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
         {chips.length === 0 ? (
           <p className="mt-0.5 text-sm text-chrome-ink/85 sm:mt-0">
             {!owner
-              ? planHas(user.plan, "basic")
+              ? planHas(user.plan, "pro")
                 ? t("Tugas Anda ada di bawah.", "Your to-do list is below.")
                 : t("Selamat bekerja.", "Have a good day.")
               : lateRent > 0

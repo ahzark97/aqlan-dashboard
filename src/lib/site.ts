@@ -34,7 +34,7 @@ export const SITE = {
 };
 
 export type Plan = {
-  id: "free" | "basic" | "pro" | "juragan";
+  id: "free" | "pro" | "juragan";
   name: string;
   // Rupiah per month; 0 = free; null = not decided yet.
   price: number | null;
@@ -63,7 +63,8 @@ export type Plan = {
 // Plans, set 2026-12-23 against KosBos, KelolaPro and Kamaru (all free for
 // 20+ rooms; their paid plans around Rp99k include automatic WhatsApp).
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
-// 2026-12-25 (owner): Pro will cover 2 kos and Juragan 3-5. One account still
+// 2026-12-25 (owner): three plans; Basic (Rp49k, 30 rooms) was folded into
+// Pro, which took over its features and 14-day trial. Pro will cover 2 kos and Juragan 3-5. One account still
 // runs one kos, so Pro's limits line says 1 kos until that is built.
 // These are what the landing page promises; migration 0058 enforces the room
 // and staff limits (docs/MULTI-OWNER-PLAN.md).
@@ -82,38 +83,24 @@ export const PLANS: Plan[] = [
     featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: PDF receipts", "Coming soon: kos info to send to new tenants"],
   },
   {
-    id: "basic",
-    name: "Basic",
-    price: 49000,
-    yearly: 490000,
-    trialDays: 14,
-    featured: true,
-    badgeId: "Pas untuk 11–30 kamar",
-    badgeEn: "Fits 11–30 rooms",
-    // Rp49.000 / 30 days = Rp1.633
-    hookId: "Kurang dari Rp2.000 sehari untuk seluruh kos Anda.",
-    hookEn: "Less than Rp2,000 a day for your whole kos.",
-    forId: "Tahu untungnya, bukan kira-kira.",
-    forEn: "Know your profit, no more guessing.",
-    limitsId: "30 kamar · 1 kos · 1 staf",
-    limitsEn: "30 rooms · 1 kos · 1 staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Uang Anda tetap tersembunyi", "Segera: laporan PDF", "Segera: kalender kamar", "Segera: scan KTP"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. Your money stays hidden", "Coming soon: PDF reports", "Coming soon: room calendar", "Coming soon: ID scan"],
-  },
-  {
     id: "pro",
     name: "Pro",
     price: 79000,
     yearly: 790000,
-    hookId: "Lebih dari 30 kamar atau punya 2+ staf? Cuma Rp30.000 lebih dari Basic.",
-    hookEn: "Over 30 rooms or 2+ staff? Just Rp30,000 more than Basic.",
-    // Drop "Segera/Soon" once automatic WhatsApp reminders are live.
-    forId: "Segera: Kozin menagih sewa untuk Anda.",
-    forEn: "Soon: Kozin chases the rent for you.",
+    trialDays: 14,
+    featured: true,
+    badgeId: "Pas untuk 11+ kamar",
+    badgeEn: "Fits 11+ rooms",
+    // Rp79.000 / 30 days = Rp2.633
+    hookId: "Kurang dari Rp3.000 sehari untuk seluruh kos Anda.",
+    hookEn: "Less than Rp3,000 a day for your whole kos.",
+    // "Kozin menagih sewa untuk Anda" once automatic WhatsApp reminders are live.
+    forId: "Tahu untungnya, bukan kira-kira.",
+    forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar tanpa batas · 1 kos · staf tanpa batas",
     limitsEn: "Unlimited rooms · 1 kos · unlimited staff",
-    featuresId: ["Semua fitur Basic", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: 2 kos dalam satu akun", "Segera: pengingat WhatsApp otomatis", "Segera: kontrak digital", "Segera: beri tugas ke penjaga, peran dan riwayat staf", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Basic", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: 2 kos in one account", "Coming soon: automatic WhatsApp reminders", "Coming soon: digital contract", "Coming soon: give your caretaker tasks, staff roles and history", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, bisa dibuka di Excel", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Uang Anda tetap tersembunyi", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: 2 kos dalam satu akun", "Segera: laporan PDF, kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, opens in Excel", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. Your money stays hidden", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: 2 kos in one account", "Coming soon: PDF reports, room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
   },
   {
     id: "juragan",

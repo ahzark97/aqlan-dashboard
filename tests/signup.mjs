@@ -62,14 +62,14 @@ try {
   assert.equal((await get("/mulai")).headers.get("location"), "/login");
   step("tautan yang dibuka di perangkat lain diarahkan masuk, tidak pernah ke situs lain");
 
-  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Basic 14 hari.*30 kamar.*Mulai dengan Free.*10 kamar/);
+  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Pro 14 hari.*Kamar tanpa batas.*Mulai dengan Free.*10 kamar/);
   assert.match((await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
-  const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "basic" });
+  const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "pro" });
   assert.match(made.to ?? "", /\/setup$/, JSON.stringify(made).slice(0, 300));
   const me = await kosOf(NEW), first = await kosOf(OWNER);
   assert.equal(me.role, "owner");
   assert.notEqual(me.property_id, first.property_id);
-  step("pemilik baru membuat kosnya sendiri dengan masa coba Basic");
+  step("pemilik baru membuat kosnya sendiri dengan masa coba Pro");
 
   const setup = await page("/setup", fresh);
   assert.match(setup, /Masa coba: sisa 14 hari/);
@@ -80,13 +80,12 @@ try {
   assert.doesNotMatch(await page("/setup", founder), /Kos Mawar|Masa coba/);
   step("masing-masing hanya melihat kosnya sendiri");
 
-  assert.match(await page("/akun", fresh), /Dewi Pemilik.*Langganan Basic, masa coba, sisa 14 hari.*Ganti kata sandi.*Keluar/);
+  assert.match(await page("/akun", fresh), /Dewi Pemilik.*Langganan Pro, masa coba, sisa 14 hari.*Ganti kata sandi.*Keluar/);
   assert.match(await page("/akun", founder), /Langganan Pro, gratis untuk kos ini/);
-  assert.match(await page("/langganan", fresh), /Paket sekarang Basic masa coba Aktif sampai.*Pakai paket Free/);
+  assert.match(await page("/langganan", fresh), /Paket sekarang Pro masa coba Aktif sampai.*Pakai paket Free/);
   const inv = await press("/setup/staf", fresh, "Buat undangan", { nama: "Sari" });
   const link = inv.body.match(/\/gabung\?kode=[0-9a-f]{64}/)?.[0];
   assert.ok(link, inv.body.slice(0, 400));
-  assert.match((await press("/setup/staf", fresh, "Buat undangan", { nama: "Tono" })).body, /paling banyak 1 staf/);
   assert.match(await page("/setup/staf", fresh), /Sari Menunggu bergabung/);
   assert.doesNotMatch(await page("/setup/staf", founder), /Sari/);
   assert.match(await page(link), /Gabung ke Kos Mawar.*Buat akun dulu/);
@@ -104,10 +103,10 @@ try {
   assert.doesNotMatch(await page("/setup", fresh), /sudah habis/);
   step("masa coba habis: hanya-baca, lalu lanjut dengan Free");
 
-  for (const p of ["/bill", "/laporan", "/fasilitas"]) assert.match(await page(p, fresh), /ada di paket Basic ke atas/, p);
+  for (const p of ["/bill", "/laporan", "/fasilitas"]) assert.match(await page(p, fresh), /ada di paket Pro ke atas/, p);
   assert.match((await get("/laporan/csv", fresh)).headers.get("location"), /\/langganan$/);
-  assert.match(await page("/setup/staf", fresh), /Akun staf ada di paket Basic ke atas/);
-  step("fitur Basic terkunci di Free dengan penjelasan");
+  assert.match(await page("/setup/staf", fresh), /Akun staf ada di paket Pro ke atas/);
+  step("fitur Pro terkunci di Free dengan penjelasan");
 
   // Two kos with an overdue bill in the same hour; sending fails (no email key).
   await q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('alarm-uji', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
@@ -132,7 +131,7 @@ try {
   console.log("\nSemua langkah lolos.");
   if (!process.argv.includes("--stay")) await stop(0);
   await q("update profiles set role = 'owner', active = true where id = $1", [NEW]);
-  await q("update subscriptions set plan = 'basic', trial_until = current_date + 5 where property_id = $1", [me.property_id]);
+  await q("update subscriptions set plan = 'pro', trial_until = current_date + 5 where property_id = $1", [me.property_id]);
   console.log("STAY", APP, "\nCOOKIE", fresh);
   setTimeout(() => stop(0), 480_000);
 } catch (e) {

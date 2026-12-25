@@ -31,7 +31,7 @@ type Task = { key: string; href: string; icon: LucideIcon; tone: string; title: 
 
 export async function StaffTasks() {
   const [{ t, lang }, user, supabase] = await Promise.all([getT(), getCurrentUser(), createClient()]);
-  if (!planHas(user.plan, "basic")) return null;
+  if (!planHas(user.plan, "pro")) return null;
   const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }] = await Promise.all([
     supabase.from("facility_items").select("id, condition, last_checked_on, notes, type:facility_types!inner(name, name_en), room:rooms(code)"),
     supabase

@@ -93,7 +93,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
           {error}
         </p>
       )}
-      <div role="radiogroup" aria-label={t("Pilih paket", "Choose a plan")} className="grid gap-3 sm:grid-cols-3">
+      <div role="radiogroup" aria-label={t("Pilih paket", "Choose a plan")} className="grid gap-3 sm:grid-cols-2">
         {PAID.map((p) => {
           const on = p.id === picked;
           return (

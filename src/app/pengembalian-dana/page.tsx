@@ -27,8 +27,8 @@ async function Body() {
       t={t}
       title={t("Kebijakan pengembalian dana", "Refund policy")}
       intro={t(
-        "Kebijakan ini berlaku untuk pembayaran langganan Kozin (Basic, Pro, dan Juragan). Sewa kos dibayar penghuni langsung ke pemilik kos dan tidak diatur di sini.",
-        "This policy covers payments for Kozin plans (Basic, Pro and Juragan). Kos rent is paid by tenants straight to the kos owner and isn't covered here.",
+        "Kebijakan ini berlaku untuk pembayaran langganan Kozin (Pro dan Juragan). Sewa kos dibayar penghuni langsung ke pemilik kos dan tidak diatur di sini.",
+        "This policy covers payments for Kozin plans (Pro and Juragan). Kos rent is paid by tenants straight to the kos owner and isn't covered here.",
       )}
       sections={sections(t)}
     />

@@ -8,21 +8,21 @@ import { createKos, type StartState } from "./actions";
 const INPUT =
   "block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
 
-// Name, kos name, and how to start: a Basic trial or Free.
+// Name, kos name, and how to start: a Pro trial or Free.
 export function StartForm() {
   const [state, action, pending] = useActionState<StartState, FormData>(createKos, { error: null });
   const [name, setName] = useState("");
   const [kos, setKos] = useState("");
-  const [plan, setPlan] = useState<"basic" | "free">("basic");
+  const [plan, setPlan] = useState<"pro" | "free">("pro");
   const t = useT();
   const lang = useLang();
-  const days = PLANS.find((p) => p.id === "basic")?.trialDays ?? 14;
-  const limits = (id: "basic" | "free") => {
+  const days = PLANS.find((p) => p.id === "pro")?.trialDays ?? 14;
+  const limits = (id: "pro" | "free") => {
     const p = PLANS.find((x) => x.id === id);
     return (lang === "en" ? p?.limitsEn : p?.limitsId) ?? "";
   };
   const choices = [
-    { id: "basic" as const, title: t(`Coba Basic ${days} hari`, `Try Basic for ${days} days`), after: t("Setelah itu lanjut bayar atau pindah ke Free.", "After that, pay to continue or move to Free.") },
+    { id: "pro" as const, title: t(`Coba Pro ${days} hari`, `Try Pro for ${days} days`), after: t("Setelah itu lanjut bayar atau pindah ke Free.", "After that, pay to continue or move to Free.") },
     { id: "free" as const, title: t("Mulai dengan Free", "Start with Free"), after: t("Gratis seterusnya. Bisa naik paket kapan saja.", "Free for good. Upgrade any time.") },
   ];
 

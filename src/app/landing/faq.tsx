@@ -48,8 +48,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     [
       t("Bisa dipakai penjaga kos tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Angka uang disembunyikan, dan halaman tagihan hanya untuk pemilik. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Basic termasuk 1 akun staf, Pro tanpa batas.",
-        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. Money figures are hidden, and the billing pages are owner-only. You invite them with a link that works for 7 days. Basic includes 1 staff account, Pro is unlimited.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Angka uang disembunyikan, dan halaman tagihan hanya untuk pemilik. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, tanpa batas jumlah.",
+        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. Money figures are hidden, and the billing pages are owner-only. You invite them with a link that works for 7 days. Staff accounts come with Pro and up, as many as you need.",
       ),
     ],
     [
@@ -116,8 +116,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     [
       t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
-        "Mulai paket Basic, laporan keuangan bisa diunduh sebagai CSV kapan saja. Backup semua data dalam satu file ZIP direncanakan, belum ada tanggal. Untuk salinan data di paket lain atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "From Basic up, the financial report downloads as CSV any time. A one-file ZIP backup of all your data is planned, with no date yet. For a copy of your data on other plans, or to delete your account, send a message with the form below.",
+        "Mulai paket Pro, laporan keuangan bisa diunduh sebagai CSV kapan saja. Backup semua data dalam satu file ZIP direncanakan, belum ada tanggal. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "From Pro up, the financial report downloads as CSV any time. A one-file ZIP backup of all your data is planned, with no date yet. For a copy of your data on Free, or to delete your account, send a message with the form below.",
       ),
     ],
   ];

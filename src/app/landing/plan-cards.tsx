@@ -10,7 +10,7 @@ import { PLANS } from "@/lib/site";
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
-// featured plan (Basic) starts highlighted and keeps its badge.
+// featured plan (Pro) starts highlighted and keeps its badge.
 export function PlanCards({ open }: { open: boolean }) {
   const t = useT();
   const lang = useLang();
@@ -19,8 +19,8 @@ export function PlanCards({ open }: { open: boolean }) {
   );
   return (
     <>
-    {/* Phones: one plan at a time, chosen here; four long cards are a lot of scrolling. */}
-    <div role="group" aria-label={t("Pilih paket", "Choose a plan")} className="mb-7 grid grid-cols-4 gap-1.5 md:hidden">
+    {/* Phones and tablets: one plan at a time, chosen here; long cards are a lot of scrolling. */}
+    <div role="group" aria-label={t("Pilih paket", "Choose a plan")} className="mb-7 grid grid-cols-3 gap-1.5 lg:hidden">
       {PLANS.map((p) => (
         <button
           key={p.id}
@@ -34,7 +34,7 @@ export function PlanCards({ open }: { open: boolean }) {
         </button>
       ))}
     </div>
-    <ul className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid items-stretch gap-5 lg:grid-cols-[1fr_1.45fr_1fr]">
       {PLANS.map((p) => {
         const on = p.id === picked;
         return (
@@ -44,7 +44,7 @@ export function PlanCards({ open }: { open: boolean }) {
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}
             className={
-              "slab slab-lift relative h-full cursor-pointer flex-col rounded-3xl p-6 md:flex " +
+              "slab slab-lift relative h-full cursor-pointer flex-col rounded-3xl p-6 lg:flex " +
               (on ? "flex " : "hidden ") +
               (on
                 ? "slab-on bg-air-pick text-air-ink"
@@ -64,7 +64,7 @@ export function PlanCards({ open }: { open: boolean }) {
             <h3 className="text-lg">{p.name}</h3>
             <p
               className={
-                "mt-1 text-sm md:min-h-[2lh] " + (on ? "text-air-soft" : "text-stone-600")
+                "mt-1 text-sm lg:min-h-[2lh] " + (on ? "text-air-soft" : "text-stone-600")
               }
             >
               {lang === "en" ? p.forEn : p.forId}

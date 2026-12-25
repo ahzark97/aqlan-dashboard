@@ -184,7 +184,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               extras={
                 <>
                   <PrepayRulesForm rules={prepayRules} />
-                  {lateFee && (planHas(plan, "basic") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
+                  {lateFee && (planHas(plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
                 </>
               }
             />

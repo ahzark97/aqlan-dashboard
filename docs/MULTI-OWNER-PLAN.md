@@ -52,7 +52,7 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
 - One login belongs to one kos. A second kos means a second login.
 
 **Flows**
-1. **Sign up** (`/daftar`): name, email, password, kos name. This creates the account, the kos, the owner membership and the plan the owner picked (Free, or a 14-day Basic trial), then opens the wizard.
+1. **Sign up** (`/daftar`): name, email, password, kos name. This creates the account, the kos, the owner membership and the plan the owner picked (Free, or a 14-day Pro trial), then opens the wizard.
 2. **Setup wizard** (`/mulai`). Each step can be skipped and finished later from Settings. Progress is shown on the dashboard's existing yellow "finish setup" card.
    1. *Rooms*: the number of floors, and rooms per floor. Codes are generated as `floor-number` (`1-1`, `1-2` …), the format the app already uses. Rooms can be removed or marked "not for rent" afterwards.
    2. *Prices*: single rent, couple rent, booking DP, deposit, guest fee per night.
@@ -60,19 +60,19 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
    4. *Staff*: an optional invite link to send by WhatsApp. No email service is needed.
 3. **Invite staff**: the owner creates a link that is valid for 7 days and can be used once. The staff member opens it, signs up or logs in, and joins that kos as staff.
 4. **Plans and trial**
-   - A new kos starts on **Free**, or on a **14-day Basic trial** if the owner picks it. **Pro has no trial**: it starts paid. (Owner decision, 2026-12-21.)
+   - A new kos starts on **Free**, or on a **14-day Pro trial** if the owner picks it. (Three plans since 2026-12-25: Basic was folded into Pro.)
    - The trial ends, or a paid plan's `paid_until` date passes → the kos becomes **read-only**. The owner and staff can still see everything, but nothing can be added or changed. A banner says how to pay, with a WhatsApp link to you.
    - Whenever the kos is within Free limits (≤ 10 rooms, no staff), the owner can switch to **Free** by themselves. Free never expires.
    - You record a payment by setting `plan` and `paid_until` in SQL.
    - Limits are enforced in the database, not only in the screens:
 
-     | | Free | Basic (Rp49k) | Pro (Rp79k) |
-     |---|---|---|---|
-     | Rooms | 10 | 30 | No limit |
-     | Staff | 0 | 1 | No limit |
-     | Building costs, reports, CSV | No | Yes | Yes |
-     | Facilities, repairs, late fees | No | Yes | Yes |
-     | Morning alert email | No | No | Yes |
+     | | Free | Pro (Rp79k) |
+     |---|---|---|
+     | Rooms | 10 | No limit |
+     | Staff | 0 | No limit |
+     | Building costs, reports, CSV | No | Yes |
+     | Facilities, repairs, late fees | No | Yes |
+     | Morning alert email | No | Yes |
 
      Set 2026-12-23 after comparing KosBos, KelolaPro and Kamaru, which are all
      free for 20+ rooms. Free is kept at 10 on purpose (owner decision): a kos
@@ -88,8 +88,8 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
 ```sql
 properties (
   id uuid pk, name text,
-  plan text check (plan in ('free','basic','pro')) default 'pro',
-  trial_ends_at timestamptz,        -- Basic trial only: now() + 14 days
+  plan text check (plan in ('free','pro')) default 'pro',
+  trial_ends_at timestamptz,        -- Pro trial only: now() + 14 days
   paid_until date,                  -- null + plan 'free' = free forever
   comped boolean default false,     -- true for Aqlan: never read-only
   created_by uuid, created_at timestamptz

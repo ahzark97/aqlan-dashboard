@@ -28,7 +28,7 @@ const ENTRIES: Entry[] = [
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert harian daily", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "email", id: "s-templates", title: ["Kata-kata pesan WhatsApp", "WhatsApp message wording"], words: "pesan whatsapp wa kata teks pengingat kwitansi teknisi template reminder receipt message", Icon: MessageSquareText, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "langganan", id: "", title: ["Langganan Kozin", "Kozin subscription"], words: "langganan paket upgrade basic pro juragan bayar kozin plan billing subscription", Icon: Crown, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "langganan", id: "", title: ["Langganan Kozin", "Kozin subscription"], words: "langganan paket upgrade pro juragan bayar kozin plan billing subscription", Icon: Crown, tone: "bg-cat-pay text-cat-pay-ink" },
 ];
 
 const TAB_NAME: Record<Tab, [string, string]> = {

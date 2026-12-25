@@ -179,7 +179,7 @@ test("kos baru: data awal netral, tanpa isi kos lain, dan hanya sekali per akun"
     assert.equal(await t.one("select count(*)::int from expense_categories"), 8);
     assert.equal(await t.one("select count(*)::int from document_requirements"), 6);
     const plan = await t.one("select my_plan()");
-    assert.equal(plan.plan, "basic");
+    assert.equal(plan.plan, "pro");
     assert.equal(plan.can_write, true);
     await t.refused("select create_kos('Kos Tiga', 'Pemilik', false)", [], /sudah punya kos/);
     // The same room code and names as another kos are fine.
@@ -227,18 +227,17 @@ test("batas kamar dan staf per paket; Free hanya kalau muat", () =>
     await t.refused("insert into rooms (code, floor) values ('1-11', 1)", [], /paling banyak 10 kamar/);
     const kos = await kosOf(t, OTHER);
     await t.be("admin");
-    await t.q(`update subscriptions set plan = 'basic', trial_until = ${TODAY} + 7 where property_id = $1`, [kos]);
+    await t.q(`update subscriptions set plan = 'pro', trial_until = ${TODAY} + 7 where property_id = $1`, [kos]);
     await t.be(OTHER);
-    await add(11, 30);
-    await t.refused("insert into rooms (code, floor) values ('1-31', 1)", [], /paling banyak 30 kamar/);
-    await t.refused("select choose_free_plan()", [], /punya 30 kamar/);
+    await add(11, 45); // no limit, in the trial too
+    await t.refused("select choose_free_plan()", [], /punya 45 kamar/);
     await t.be("admin");
+    await t.refused("update subscriptions set plan = 'basic' where property_id = $1", [kos], /subscriptions_plan_check/);
     await t.q("insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000d1'), ('00000000-0000-0000-0000-0000000000d2')");
     await t.q("insert into profiles (id, full_name, role, property_id) values ('00000000-0000-0000-0000-0000000000d1', 'Staf', 'staff', $1)", [kos]);
-    await t.refused("insert into profiles (id, full_name, role, property_id) values ('00000000-0000-0000-0000-0000000000d2', 'Staf', 'staff', $1)", [kos], /paling banyak 1 staf/);
+    await t.q("insert into profiles (id, full_name, role, property_id) values ('00000000-0000-0000-0000-0000000000d2', 'Staf', 'staff', $1)", [kos]);
     await t.q(`update subscriptions set plan = 'pro', paid_until = ${TODAY} + 30 where property_id = $1`, [kos]);
     await t.be(OTHER);
-    await add(31, 45);
     await t.refused("select choose_free_plan()", [], /masih aktif/);
     await t.refused("update subscriptions set plan = 'juragan'", [], /permission denied/);
   }));
@@ -255,9 +254,11 @@ test("email harian: satu kos per email, hanya Pro, tidak pernah dua kali", () =>
     const first = await claim();
     assert.equal(first.property, kosA);
     assert.ok(first.rent.length > 0);
-    assert.equal((await claim()).not_now, true); // the other kos is on a Basic trial
     await t.be("admin");
-    await t.q(`update subscriptions set plan = 'pro', paid_until = ${TODAY} where property_id = $1`, [kosB]);
+    await t.q("update subscriptions set plan = 'free', trial_until = null where property_id = $1", [kosB]);
+    assert.equal((await claim()).not_now, true); // the other kos is on Free
+    await t.be("admin");
+    await t.q(`update subscriptions set plan = 'pro', trial_until = ${TODAY} where property_id = $1`, [kosB]); // the trial counts
     const own = (await t.q("select id from invoices where property_id = $1", [kosB])).map((r) => r.id);
     const second = await claim();
     assert.equal(second.property, kosB);
@@ -291,7 +292,13 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
     await newKos(t);
     const kos = await kosOf(t, OTHER);
     const token = await t.one("select create_staff_invite('Sari')");
-    await t.refused("select create_staff_invite('Tono')", [], /paling banyak 1 staf/); // Basic: one, invites count
+    await t.be("admin");
+    await t.q("update subscriptions set plan = 'free' where property_id = $1", [kos]);
+    await t.be(OTHER);
+    await t.refused("select create_staff_invite('Tono')", [], /paling banyak 0 staf/); // Free: none
+    await t.be("admin");
+    await t.q("update subscriptions set plan = 'pro' where property_id = $1", [kos]);
+    await t.be(OTHER);
     await t.refused("select token_hash from staff_invites", [], /permission denied/);
     const S = "00000000-0000-0000-0000-0000000000d1";
     await t.be("admin");

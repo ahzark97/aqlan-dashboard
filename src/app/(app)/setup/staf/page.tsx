@@ -59,7 +59,7 @@ export default async function StaffPage() {
           </ul>
         )}
       </Panel>
-      {!planHas(user.plan, "basic") ? (
+      {!planHas(user.plan, "pro") ? (
         <NeedsPlan what={["Akun staf", "Staff accounts"]} />
       ) : signupOpen() ? (
         <section aria-labelledby="undang" className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">

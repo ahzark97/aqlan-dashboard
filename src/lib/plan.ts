@@ -12,10 +12,10 @@ export type KosPlan = {
   can_write: boolean;
 };
 
-const RANK: Record<Plan["id"], number> = { free: 0, basic: 1, pro: 2, juragan: 3 };
+const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
 
 // null = not known (the database isn't migrated yet): lock nothing.
-export const planHas = (plan: KosPlan | null, needs: "basic" | "pro") => !plan || plan.comped || RANK[plan.plan] >= RANK[needs];
+export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.comped || RANK[plan.plan] >= RANK[needs];
 
 // Days left in the free trial (14 on the first day, 0 on the last); null when
 // not on a trial.

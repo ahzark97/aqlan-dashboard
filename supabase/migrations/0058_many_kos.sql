@@ -52,6 +52,11 @@ alter table public.subscriptions
 update public.subscriptions set property_id = (select id from public.properties where founding);
 alter table public.subscriptions alter column property_id set not null;
 alter table public.subscriptions add constraint subscriptions_property_key unique (property_id);
+-- Three plans since 2026-12-25: Basic became part of Pro. Old test orders may
+-- still say 'basic', so only the plan a kos can be on is narrowed.
+update public.subscriptions set plan = 'pro' where plan = 'basic';
+alter table public.subscriptions drop constraint subscriptions_plan_check;
+alter table public.subscriptions add constraint subscriptions_plan_check check (plan in ('free', 'pro', 'juragan'));
 
 create or replace function public.current_subscription_id()
 returns uuid language sql stable security definer set search_path = '' as $$
@@ -280,13 +285,13 @@ begin
   if p_dry then
     return public.alert_digest((select id from public.properties where founding)) || jsonb_build_object('claimed', false);
   end if;
-  -- The email is part of Pro and Juragan.
+  -- The email is part of Pro (its trial too) and Juragan.
   select s.property_id into v_kos
   from public.property_settings s
   join public.subscriptions b on b.property_id = s.property_id
   join public.properties p on p.id = s.property_id
   where s.alert_hour = extract(hour from v_now)::int
-    and (b.comped or (b.plan in ('pro', 'juragan') and b.paid_until >= v_now::date))
+    and (b.comped or (b.plan in ('pro', 'juragan') and greatest(b.trial_until, b.paid_until) >= v_now::date))
     and not exists (select 1 from public.alert_log l where l.property_id = s.property_id and l.day = v_now::date)
   order by p.created_at, p.id
   limit 1
@@ -345,8 +350,7 @@ create policy plan_active_upload on storage.objects as restrictive for insert to
 create or replace function private.plan_limit(p_property uuid, p_what text)
 returns int language sql stable security definer set search_path = '' as $$
   select case when s.comped then null
-              when s.plan = 'free'  then case p_what when 'rooms' then 10 else 0 end
-              when s.plan = 'basic' then case p_what when 'rooms' then 30 else 1 end end
+              when s.plan = 'free' then case p_what when 'rooms' then 10 else 0 end end
   from public.subscriptions s where s.property_id = p_property;
 $$;
 revoke all on function private.plan_limit(uuid, text) from public, anon, authenticated;
@@ -410,7 +414,7 @@ begin
 
   insert into public.properties (created_by) values (v_user) returning id into v_kos;
   insert into public.subscriptions (property_id, plan, trial_until)
-  values (v_kos, case when p_trial then 'basic' else 'free' end,
+  values (v_kos, case when p_trial then 'pro' else 'free' end,
           case when p_trial then (now() at time zone 'Asia/Jakarta')::date + 14 end);
   insert into public.profiles (id, full_name, role, property_id) values (v_user, v_full, 'owner', v_kos);
   insert into public.property_settings (property_id, property_name, alert_emails)
