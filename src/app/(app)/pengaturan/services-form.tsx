@@ -12,7 +12,7 @@ import { deleteService, saveService, setServiceActive, type ServiceState } from 
 
 const quiet = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100";
 
-// Pengaturan → Penjaga & servis: the owner's own list of services. Building
+// Pengaturan → Staf & servis: the owner's own list of services. Building
 // upkeep (vendor, usual price) and tenant services (price per unit).
 export function ServicesForm({ services }: { services: Service[] }) {
   const t = useT();

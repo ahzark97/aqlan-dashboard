@@ -138,7 +138,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         tabs={[
           { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), short: t("Harga", "Prices"), on: tab === "harga" },
           { href: "/pengaturan?tab=kos", label: t("Dokumen", "Documents"), short: t("Dokumen", "Docs"), on: tab === "kos" },
-          { href: "/pengaturan?tab=tim", label: t("Penjaga & servis", "Caretaker & service"), short: t("Servis", "Service"), on: tab === "tim" },
+          { href: "/pengaturan?tab=tim", label: t("Staf & servis", "Staff & service"), short: t("Staf", "Staff"), on: tab === "tim" },
           { href: "/pengaturan?tab=email", label: t("Pesan & email", "Messages & email"), short: t("Pesan", "Messages"), on: tab === "email" },
           ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription"), short: t("Paket", "Plan") }] : []),
         ]}

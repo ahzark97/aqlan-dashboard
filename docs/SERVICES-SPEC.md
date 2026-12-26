@@ -8,7 +8,7 @@ Two kinds of service, both picked from a dropdown. AC service stays as it is
 Examples (dropdown presets, plus "lainnya" for a custom name):
 kuras toren, pest control, perbaikan listrik, perbaikan pipa / ledeng, cat kamar.
 
-- Owner adds a service in Pengaturan → "Penjaga & servis": name, vendor name,
+- Owner adds a service in Pengaturan → "Staf & servis": name, vendor name,
   vendor WhatsApp, and optionally "ulang tiap N bulan" (kuras toren 6, pest
   control 3). Plumbing and electrical usually have no repeat.
 - Fasilitas shows "Servis gedung": each repeating service with its last date

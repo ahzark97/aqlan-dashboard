@@ -49,7 +49,7 @@ try {
   // What Midtrans checks on the public site, without logging in.
   const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
   const home = await pub("/");
-  for (const w of [/Rp79\.000/, /Rp149\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
+  for (const w of [/Rp79\.000/, /Rp139\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/]) assert.match(home, w);
   assert.match(home, /Bagaimana cara membayar Kozin/);
   assert.doesNotMatch(home, /pembayaran online lewat Kozin/); // tenants pay their kos owner, never Kozin
   assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*id="pengaduan"[\s\S]*0853-1111-1010[\s\S]*Kontak/);

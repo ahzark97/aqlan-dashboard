@@ -76,7 +76,7 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
 
      Set 2026-12-23 after comparing KosBos, KelolaPro and Kamaru, which are all
      free for 20+ rooms. Free is kept at 10 on purpose (owner decision): a kos
-     with 11+ rooms is a business that pays. Since 2026-12-26 the plan is Pro (Rp79k) = 1 kos and Juragan (Rp149k) = 2–5 kos, not built yet, which
+     with 11+ rooms is a business that pays. Since 2026-12-26 the plan is Pro (Rp79k) = 1 kos and Juragan (Rp139k) = 2–5 kos, not built yet, which
      opens later.
 
      The feature lines (the last two rows) are gated in the app only for v1.

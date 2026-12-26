@@ -40,9 +40,9 @@ From midtrans.com/id/biaya, 2026-12-23; 11% VAT on the transfer fee is assumed.
 | Plan | QRIS (0,7%) | Virtual account (Rp4.000 + VAT) |
 |---|---|---|
 | Pro, 1 month, Rp79.000 | **Rp553** | Rp4.440 |
-| Juragan, 1 month, Rp149.000 | **Rp1.043** | Rp4.440 |
+| Juragan, 1 month, Rp139.000 | **Rp973** | Rp4.440 |
 | Pro, 1 year, Rp790.000 | Rp5.530 | **Rp4.440** |
-| Juragan, 1 year, Rp1.490.000 | Rp10.430 | **Rp4.440** |
+| Juragan, 1 year, Rp1.390.000 | Rp9.730 | **Rp4.440** |
 
 So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above that, bank virtual accounts. Kozin carries the fee; Bank Indonesia forbids adding the QRIS fee to the price.
 

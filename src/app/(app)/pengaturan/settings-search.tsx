@@ -39,7 +39,7 @@ const ENTRIES: Entry[] = [
 const TAB_NAME: Record<Tab, [string, string]> = {
   harga: ["Harga & tagihan", "Prices & bills"],
   kos: ["Dokumen", "Documents"],
-  tim: ["Penjaga & servis", "Caretaker & service"],
+  tim: ["Staf & servis", "Staff & service"],
   email: ["Pesan & email", "Messages & email"],
   langganan: ["Langganan", "Subscription"],
 };
