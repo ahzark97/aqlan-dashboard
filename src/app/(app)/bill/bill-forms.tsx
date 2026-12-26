@@ -649,21 +649,27 @@ function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
   const t = useT();
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
-          <input id="rec-new-name" name="name" onChange={(e) => setBillName(e.target.value)} required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
-        </Field>
-        <Field label={t("No. pelanggan (opsional)", "Customer number (optional)")} htmlFor="rec-new-acc">
-          <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
-        </Field>
-        <ProviderField id="rec-new-accname" state={state} billName={billName} category="lainnya" />
-        <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
+      <div className="grid grid-cols-2 items-end gap-3 *:min-w-0">
+        <div className="col-span-2 sm:col-span-1">
+          <Field label={t("Nama (mis. Iuran sampah)", "Name (e.g. Rubbish fee)")} htmlFor="rec-new-name" error={errorFor(state, "rec-new-name")}>
+            <input id="rec-new-name" name="name" onChange={(e) => setBillName(e.target.value)} required maxLength={60} className={inputClass} {...invalidProps(state, "rec-new-name")} />
+          </Field>
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <ProviderField id="rec-new-accname" state={state} billName={billName} category="lainnya" />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
+        </div>
         <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
-        <Field label={t("Nominal biasa (opsional)", "Usual amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
+        <Field label={t("Tanggal (opsional)", "Due day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
+          <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} placeholder="1–28" className={inputClass} {...invalidProps(state, "rec-new-day")} />
+        </Field>
+        <Field label={t("Nominal (opsional)", "Amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />
         </Field>
-        <Field label={t("Jatuh tempo tanggal (opsional)", "Due on day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
-          <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} className={inputClass} {...invalidProps(state, "rec-new-day")} />
+        <Field label={t("No. pelanggan (opsional)", "Customer no. (optional)")} htmlFor="rec-new-acc">
+          <input id="rec-new-acc" name="account_number" maxLength={40} inputMode="numeric" autoComplete="off" className={inputClass} />
         </Field>
       </div>
       <FormError state={state} />

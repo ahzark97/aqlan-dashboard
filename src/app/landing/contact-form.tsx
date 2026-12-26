@@ -22,7 +22,7 @@ export function ContactForm({ open }: { open: boolean }) {
     );
   }
 
-  // 1-10 is Free, 11 and up Pro, 2+ kos Pro or Juragan.
+  // 1-10 is Free, 11 and up Pro, 2+ kos Juragan.
   // [value, on the button, read aloud]
   const bands: [string, string, string][] = [
     ["1-10", "1–10", t("1–10 kamar", "1–10 rooms")],

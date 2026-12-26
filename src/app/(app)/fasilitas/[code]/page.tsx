@@ -231,6 +231,16 @@ export default async function RoomFacilitiesPage({
         </div>
       )}
 
+      {isOwner && (
+        <AddItem
+          code={code}
+          shared={shared}
+          types={(types ?? [])
+            .filter((t) => t.per_room !== shared)
+            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))}
+        />
+      )}
+
       {items.length === 0 && (
         <Panel title={tr("Daftar barang", "Items")}>
           <p className="px-4 py-4 text-sm text-stone-600">
@@ -405,16 +415,6 @@ export default async function RoomFacilitiesPage({
         </section>
       ))}
       </div>
-
-      {isOwner && (
-        <AddItem
-          code={code}
-          shared={shared}
-          types={(types ?? [])
-            .filter((t) => t.per_room !== shared)
-            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))}
-        />
-      )}
     </div>
   );
 }

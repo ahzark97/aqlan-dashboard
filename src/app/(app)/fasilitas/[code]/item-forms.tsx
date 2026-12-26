@@ -153,12 +153,14 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const [custom, setCustom] = useState(false);
   const [own, setOwn] = useState("");
+  const [where, setWhere] = useState<"one" | "all">("one");
+  const [noting, setNoting] = useState(false);
   const closed = Boolean(state.ok) && state !== opened;
   if (!open || closed) {
     return (
       <div className="space-y-1">
         {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-        <button type="button" onClick={() => { setOpen(true); setOpened(state); }} className={quiet + " text-emerald-800"}>
+        <button type="button" onClick={() => { setOpen(true); setOpened(state); setCustom(false); setOwn(""); setWhere("one"); setNoting(false); }} className={quiet + " text-emerald-800"}>
           + {t("Tambah barang", "Add item")}
         </button>
       </div>
@@ -166,45 +168,45 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
   }
   return (
     <form onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("Jenis barang", "Item type")} htmlFor="add-type" error={errorFor(state, "add-type")}>
-          <select id="add-type" name="type_id" required defaultValue="" onChange={(e) => setCustom(e.target.value === "new")} className={inputClass}>
-            <option value="" disabled>
-              {t("Pilih…", "Choose…")}
-            </option>
-            {types.map((ty) => (
-              <option key={ty.id} value={ty.id}>
-                {ty.name}
-              </option>
-            ))}
-            <option value="new">{t("Lainnya… (tulis sendiri)", "Other… (type your own)")}</option>
-          </select>
-        </Field>
-        {custom && (
+      <div className="grid items-end gap-3 sm:grid-cols-2">
+        {/* Writing your own takes the list's place, so the form stays small. */}
+        {custom ? (
           <Field label={t("Nama barang", "Item name")} htmlFor="add-name" error={errorFor(state, "add-name")}>
             <span className="flex items-center gap-2">
+              <input type="hidden" name="type_id" value="new" />
               {own.trim().length > 1 && (
                 <span aria-hidden="true" className={"grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-emerald-800 ring-1 ring-stone-200 " + (facilityPhoto(own) ? "bg-photo" : "bg-tile")}>
                   {facilityPhoto(own) ? <FacilityPhoto name={own} className="h-full w-full object-cover" /> : <FacilityArt name={own} className="h-7 w-7" />}
                 </span>
               )}
-              <input id="add-name" name="type_name" onChange={(e) => setOwn(e.target.value)} required minLength={2} maxLength={60} placeholder={t("contoh: Rak sepatu (foto bisa nanti)", "e.g. Shoe rack (photo later)")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "add-name")} />
+              <input id="add-name" name="type_name" autoFocus value={own} onChange={(e) => setOwn(e.target.value)} required minLength={2} maxLength={60} placeholder={t("contoh: Rak sepatu", "e.g. Shoe rack")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "add-name")} />
+              <button type="button" onClick={() => setCustom(false)} aria-label={t("Pilih dari daftar", "Choose from the list")} title={t("Pilih dari daftar", "Choose from the list")} className={quiet + " shrink-0"}>
+                {t("Daftar", "List")}
+              </button>
             </span>
           </Field>
+        ) : (
+          <Field label={t("Barang", "Item")} htmlFor="add-type" error={errorFor(state, "add-type")}>
+            <select id="add-type" name="type_id" required defaultValue="" onChange={(e) => setCustom(e.target.value === "new")} className={inputClass}>
+              <option value="" disabled>
+                {t("Pilih…", "Choose…")}
+              </option>
+              <option value="new">{t("Lainnya… (tulis sendiri)", "Other… (type your own)")}</option>
+              {types.map((ty) => (
+                <option key={ty.id} value={ty.id}>
+                  {ty.name}
+                </option>
+              ))}
+            </select>
+          </Field>
         )}
-        {shared && (
+        {shared ? (
           <Field label={t("Lokasi", "Location")} htmlFor="add-location" error={errorFor(state, "add-location")}>
             <input id="add-location" name="location" required maxLength={80} className={inputClass} {...invalidProps(state, "add-location")} />
           </Field>
-        )}
-        <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor="add-notes">
-          <input id="add-notes" name="notes" maxLength={200} className={inputClass} />
-        </Field>
-      </div>
-      {!shared && (
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Tambahkan ke", "Add to")}</legend>
-          <div className="grid grid-cols-2 gap-2">
+        ) : (
+          <fieldset className="grid grid-cols-2 gap-2">
+            <legend className="sr-only">{t("Tambahkan ke", "Add to")}</legend>
             {(
               [
                 ["one", t(`Kamar ${code} saja`, `Room ${code} only`)],
@@ -215,13 +217,18 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
                 key={value}
                 className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-white px-3 text-center text-sm font-semibold text-stone-700 ring-1 ring-stone-300 has-checked:bg-emerald-50 has-checked:text-emerald-900 has-checked:ring-2 has-checked:ring-emerald-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
               >
-                <input type="radio" name="where" value={value} defaultChecked={value === "one"} className="sr-only" />
+                <input type="radio" name="where" value={value} checked={where === value} onChange={() => setWhere(value)} className="sr-only" />
                 {label}
               </label>
             ))}
-          </div>
-          <p className="mt-1.5 text-xs text-stone-600">{t("Semua kamar: yang sudah punya barang ini dilewati.", "All rooms: those that already have this item are skipped.")}</p>
-        </fieldset>
+          </fieldset>
+        )}
+      </div>
+      {!shared && where === "all" && <p className="text-xs text-stone-600">{t("Kamar yang sudah punya barang ini dilewati.", "Rooms that already have this item are skipped.")}</p>}
+      {noting && (
+        <Field label={t("Catatan", "Notes")} htmlFor="add-notes">
+          <input id="add-notes" name="notes" autoFocus maxLength={200} className={inputClass} />
+        </Field>
       )}
       <FormError state={state} />
       <div className="flex flex-wrap gap-2">
@@ -229,6 +236,11 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
         <button type="button" onClick={() => setOpen(false)} className={quiet}>
           {t("Batal", "Cancel")}
         </button>
+        {!noting && (
+          <button type="button" onClick={() => setNoting(true)} className="ml-auto min-h-11 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100">
+            + {t("Catatan", "Note")}
+          </button>
+        )}
       </div>
     </form>
   );

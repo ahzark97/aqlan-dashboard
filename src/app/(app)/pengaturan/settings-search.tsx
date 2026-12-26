@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import {
-  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 
@@ -25,6 +25,7 @@ const ENTRIES: Entry[] = [
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "tim", id: "", to: "/setup/staf", title: ["Akun staf", "Staff accounts"], words: "staf staff penjaga undang invite akses login akun keuangan access caretaker", Icon: UserPlus, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "email", id: "s-email", title: ["Email peringatan pagi", "Morning alert email"], words: "email peringatan pagi notifikasi alert harian daily", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "email", id: "s-templates", title: ["Kata-kata pesan WhatsApp", "WhatsApp message wording"], words: "pesan whatsapp wa kata teks pengingat kwitansi teknisi template reminder receipt message", Icon: MessageSquareText, tone: "bg-cat-online text-cat-online-ink" },

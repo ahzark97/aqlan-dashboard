@@ -64,8 +64,9 @@ export type Plan = {
 // 20+ rooms; their paid plans around Rp99k include automatic WhatsApp).
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
 // 2026-12-25 (owner): three plans; Basic (Rp49k, 30 rooms) was folded into
-// Pro, which took over its features and 14-day trial. Pro will cover 2 kos and Juragan 3-5. One account still
-// runs one kos, so Pro's limits line says 1 kos until that is built.
+// Pro, which took over its features and 14-day trial. 2026-12-26 (owner): Pro is
+// one kos, Juragan 2-5 (two Pro accounts would cost more than one Juragan).
+// One account still runs one kos, so Juragan stays "soon" until that is built.
 // These are what the landing page promises; migrations 0058 and 0061 enforce the
 // room and staff limits (docs/MULTI-OWNER-PLAN.md).
 export const PLANS: Plan[] = [
@@ -99,8 +100,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar tanpa batas · 1 kos · 3 staf",
     limitsEn: "Unlimited rooms · 1 kos · 3 staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: 2 kos dalam satu akun", "Segera: kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: 2 kos in one account", "Coming soon: room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
   },
   {
     id: "juragan",
@@ -108,12 +109,12 @@ export const PLANS: Plan[] = [
     price: 149000,
     yearly: 1490000,
     soon: true,
-    hookId: "Satu harga untuk 3 sampai 5 kos: sekitar Rp30.000 per kos kalau punya 5.",
-    hookEn: "One price for 3 to 5 kos: about Rp30,000 per kos when you run 5.",
+    hookId: "Satu harga untuk 2 sampai 5 kos: sekitar Rp30.000 per kos kalau punya 5.",
+    hookEn: "One price for 2 to 5 kos: about Rp30,000 per kos when you run 5.",
     forId: "Lihat semua kos Anda sekaligus.",
     forEn: "See all your kos at once.",
-    limitsId: "3–5 kos · kamar dan staf tanpa batas",
-    limitsEn: "3–5 kos · unlimited rooms and staff",
+    limitsId: "2–5 kos · kamar dan staf tanpa batas",
+    limitsEn: "2–5 kos · unlimited rooms and staff",
     featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Akses staf diatur per kos", "Bantuan setup langsung"],
     featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Staff access set per kos", "Hands-on setup help"],
   },
