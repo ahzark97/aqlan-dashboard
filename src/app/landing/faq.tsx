@@ -25,24 +25,24 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     [
-      t("Penghuni bayar ke mana? Ada potongan?", "Where do tenants pay? Does Kozin take a cut?"),
+      t("Ada potongan dari uang sewa atau biaya tersembunyi?", "Does Kozin take a cut of the rent, or charge hidden fees?"),
       t(
-        "Langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…). Uangnya tidak pernah lewat Kozin, jadi tidak ada potongan. Setelah uang masuk, Anda tandai lunas. Rekening utama dan sampai 2 cara bayar lain tertulis di tagihan WhatsApp.",
-        "Straight to you: bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…). The money never passes through Kozin, so there's no cut. Once it's in, you mark the bill paid. Your main account and up to 2 other ways to pay are listed in the WhatsApp bill.",
+        "Tidak ada. Penghuni bayar langsung ke Anda: transfer bank, QRIS, atau e-wallet (GoPay, DANA, OVO…), jadi uangnya tidak pernah lewat Kozin. Ke Kozin, Anda hanya membayar harga paket. Setelah uang sewa masuk, Anda tandai lunas. Rekening utama dan sampai 2 cara bayar lain tertulis di tagihan WhatsApp.",
+        "No. Tenants pay you directly by bank transfer, QRIS or e-wallet (GoPay, DANA, OVO…), so the money never passes through Kozin. All you pay Kozin is the plan price. Once the rent is in, you mark the bill paid. Your main account and up to 2 other ways to pay are listed in the WhatsApp bill.",
       ),
     ],
     [
-      t("Penghuni yang sudah tinggal bisa dimasukkan?", "Can I add tenants who already live there?"),
+      t("Saya masih pakai buku atau Excel. Susah pindahnya?", "I still use a notebook or Excel. Is it hard to switch?"),
       t(
-        "Bisa. Tambahkan sebagai penghuni lama, isi tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ.",
-        "Yes. Add them as existing tenants with their move-in date and what they've already paid. The next bills carry on from there.",
+        "Tidak, tapi datanya Anda isi sendiri; impor dari Excel belum ada. Buat kamarnya per lantai, lalu tambahkan penghuni yang sudah tinggal dengan tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ, jadi catatan lama tidak perlu disalin semua.",
+        "No, but you enter the data yourself; there's no Excel import yet. Set up your rooms floor by floor, then add the tenants who already live there with their move-in date and what they've paid. The next bills carry on from there, so you don't need to copy all your old notes.",
       ),
     ],
     [
-      t("Siapa yang bisa melihat foto KTP penghuni?", "Who can see my tenants' KTP photos?"),
+      t("Data kos dan foto KTP penghuni aman?", "Is my kos data safe, and my tenants' KTP photos?"),
       t(
-        "Hanya akun pemilik. Foto KTP, KK, dan buku nikah disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard. Data kos Anda juga tidak tercampur dengan kos lain.",
-        "Only owner accounts. KTP, family card and marriage book photos sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard. Your kos's data is never mixed with another kos either.",
+        "Di aplikasi, data kos Anda hanya bisa dibuka akun Anda dan staf yang Anda undang, terpisah dari kos lain. Foto KTP, KK, dan buku nikah hanya bisa dilihat akun pemilik: disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard.",
+        "In the app, only you and the staff you invite can open your kos's data, kept apart from every other kos. KTP, family card and marriage book photos are for owner accounts only: they sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard.",
       ),
     ],
     [
@@ -78,6 +78,20 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       t(
         "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Aplikasi HP direncanakan, belum ada tanggal.",
         "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. A phone app is planned, with no date yet.",
+      ),
+    ],
+    [
+      t("HP saya hilang atau ganti baru. Datanya ikut hilang?", "I lost or changed my phone. Is my data gone?"),
+      t(
+        "Tidak. Datanya tersimpan online, bukan di HP. Masuk dengan akun yang sama di HP baru dan semuanya ada. Kalau HP hilang, ganti kata sandi Anda; perangkat lain otomatis dikeluarkan.",
+        "No. Your data is stored online, not on your phone. Sign in with the same account on the new one and it's all there. If your phone is lost, change your password; other devices are signed out automatically.",
+      ),
+    ],
+    [
+      t("Nomor WhatsApp saya bisa diblokir karena mengirim tagihan?", "Could my WhatsApp number get blocked for sending bills?"),
+      t(
+        "Risikonya kecil, tapi keputusan ada di WhatsApp, jadi kami tidak bisa menjaminnya. Kozin tidak mengirim pesan massal: pesannya disiapkan, lalu Anda mengirimnya satu per satu dari WhatsApp Anda sendiri, seperti chat biasa. Kirim hanya ke penghuni Anda.",
+        "The risk is small, but WhatsApp decides, so we can't promise it. Kozin doesn't send bulk messages: it prepares each one, and you send it yourself from your own WhatsApp, like a normal chat. Only message your own tenants.",
       ),
     ],
     // Only once owners can really pay.
