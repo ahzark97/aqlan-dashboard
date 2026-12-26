@@ -59,7 +59,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Create this month's rows for the standing bills (idempotent).
   if (month === thisMonth && (await getCurrentUser()).profile?.role === "owner") await supabase.rpc("generate_monthly_bills");
 
-  const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }] = await Promise.all([
+  const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }, { data: nextRows }] = await Promise.all([
     supabase
       .from("expenses")
       .select(
@@ -81,13 +81,17 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     month === thisMonth
       ? supabase
           .from("expenses")
-          .select("id, category, description, amount, period_month, recurring:recurring_bills(name_en, account_name)")
+          .select("id, category, description, amount, period_month, due_date, recurring:recurring_bills(name_en, account_name)")
           .is("paid_on", null)
           .lt("period_month", thisMonth)
           .order("period_month", { ascending: false })
           .limit(20)
       : { data: null },
+    // Asked for apart: until 0062 is in the database this one just fails and
+    // the choice isn't offered.
+    supabase.from("recurring_bills").select("id, due_next_month"),
   ]);
+  const next = nextRows && new Map(nextRows.map((r) => [r.id, Boolean(r.due_next_month)]));
   const older = olderRows ?? [];
   const isOwner = user.profile?.role === "owner";
   const header = (
@@ -201,6 +205,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         dueDay: r.due_day,
         interval: Number(r.interval_months ?? 1),
         dueMonth: r.due_month,
+        nextMonth: next ? (next.get(r.id) ?? false) : undefined,
         active: r.is_active,
         type: allTypes.find((c) => c.id === r.category_id),
       },
@@ -220,7 +225,9 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         ? r.dueMonth
           ? `${everyLabel(r.interval, t)} · ${MONTH_ONLY.format(new Date(Date.UTC(2026, r.dueMonth - 1, 1)))}`
           : `${everyLabel(r.interval, t)} · ${t("bulan belum diatur", "month not set")}`
-        : everyLabel(1, t);
+        : r.nextMonth
+          ? t("Bulanan, dibayar bulan berikutnya", "Monthly, paid the month after")
+          : everyLabel(1, t);
 
   const daysLeft = (due: string) =>
     Math.round((Date.parse(due + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86400000);
@@ -346,7 +353,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       />
 
       {!isOwner && <ViewOnlyNote />}
-      {isOwner && <AddCost key={month} month={month} today={today} types={types} />}
+      {isOwner && <AddCost key={month} month={month} today={today} types={types} canNext={next !== null} />}
 
       <Panel title={unpaid.length > 0 ? t("Belum dibayar", "To pay") : t("Tagihan", "Bills")} id="bills">
         {bills.length === 0 ? (
@@ -383,7 +390,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                     <BillMark category={o.category} name={o.description} logo={brandLogo(o.category, rec?.account_name, o.description)} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-tight text-stone-900">{named(o.description, rec?.name_en, lang)}</span>
-                      <span className="mt-0.5 block text-sm text-stone-600">{MONTH.format(new Date(o.period_month + "T00:00:00Z"))}</span>
+                      <span className="mt-0.5 block text-sm text-stone-600">{MONTH.format(new Date(o.period_month + "T00:00:00Z"))}{o.due_date && ` · ${t("jatuh tempo", "due")} ${shortDate(o.due_date, lang)}`}</span>
                     </span>
                     {o.amount != null && <span className="shrink-0 font-semibold tabular-nums text-stone-900">{rupiah(Number(o.amount))}</span>}
                     <ChevronRight className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />

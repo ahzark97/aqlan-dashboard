@@ -177,6 +177,15 @@ owner("komisi agen muncul belum dibayar saat check-in, baru jadi pengeluaran set
   assert.equal((await row())[0].unpaid, false);
 });
 
+owner("tagihan rutin yang dibayar bulan berikutnya: tetap di bulannya, jatuh tempo sebulan kemudian", async (t) => {
+  await t.q("insert into public.recurring_bills (name, category, due_day, due_next_month) values ('Gaji Uji', 'lainnya', 2, true), ('Biasa Uji', 'lainnya', 2, false)");
+  const due = (m) => t.q("select description as d, period_month::text as m, due_date::text as due from public.expenses where period_month = $1 and description like '% Uji' order by 1", [m]);
+  await t.q("select public.generate_monthly_bills('2026-12-15')");
+  await t.q("select public.generate_monthly_bills('2027-02-01')");
+  assert.deepEqual(await due("2026-12-01"), [{ d: "Biasa Uji", m: "2026-12-01", due: "2026-12-02" }, { d: "Gaji Uji", m: "2026-12-01", due: "2027-01-02" }]);
+  assert.deepEqual((await due("2027-02-01")).map((r) => r.due), ["2027-02-02", "2027-03-02"]);
+});
+
 owner("biaya bulanan masuk ke tagihan sewa berikutnya", async (t) => {
   await t.q(`insert into public.monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, true, ${TODAY} - 1)`);
   const b = await bill(t, await (await tenant(t)).start());

@@ -404,7 +404,7 @@ function CostTypeEditor({ type, onClose }: { type: CostType; onClose: () => void
 type AddForm = { state: BillState; action: (data: FormData) => void; pending: boolean; onCancel: () => void; types: Types };
 
 // The page's one add button: a cost paid once, or one that comes back.
-export function AddCost({ month, today, types }: { month: string; today: string; types: Types }) {
+export function AddCost({ month, today, types, canNext }: { month: string; today: string; types: Types; canNext: boolean }) {
   const [once, addOnce, savingOnce] = useActionState(addBill.bind(null, month), initial);
   const [routine, addRoutine, savingRoutine] = useActionState(addRecurring, initial);
   const [kind, setKind] = useState<"once" | "routine">("once");
@@ -439,7 +439,7 @@ export function AddCost({ month, today, types }: { month: string; today: string;
       {kind === "once" ? (
         <AddBill state={once} action={addOnce} pending={savingOnce} onCancel={close} types={types} today={today} />
       ) : (
-        <AddRecurring state={routine} action={addRoutine} pending={savingRoutine} onCancel={close} types={types} />
+        <AddRecurring state={routine} action={addRoutine} pending={savingRoutine} onCancel={close} types={types} canNext={canNext} />
       )}
     </section>
   );
@@ -489,11 +489,14 @@ function CycleFields({
   id,
   interval,
   dueMonth,
+  nextMonth,
   state,
 }: {
   id: string;
   interval: number;
   dueMonth: number | null;
+  // undefined = the database can't store it yet, so it isn't offered.
+  nextMonth?: boolean;
   state: BillState;
 }) {
   const t = useT();
@@ -519,6 +522,14 @@ function CycleFields({
           ))}
         </select>
       </Field>
+      {cycle === 1 && nextMonth !== undefined && (
+        <Field label={t("Jatuh tempo di", "Falls due in")} htmlFor={`${id}-next`}>
+          <select id={`${id}-next`} name="due_next_month" defaultValue={nextMonth ? "1" : "0"} className={inputClass}>
+            <option value="0">{t("Bulan yang sama", "The same month")}</option>
+            <option value="1">{t("Bulan berikutnya", "The month after")}</option>
+          </select>
+        </Field>
+      )}
       {cycle > 1 && (
         <Field label={cycle === 12 ? t("Bulan jatuh tempo", "Due month") : t("Salah satu bulan jatuh tempo", "One of its due months")} htmlFor={`${id}-month`} error={errorFor(state, `${id}-month`)}>
           <select
@@ -552,6 +563,7 @@ export type RecurringItem = {
   dueDay: number | null;
   interval: number;
   dueMonth: number | null;
+  nextMonth?: boolean;
   active: boolean;
   type?: CategoryOption;
 };
@@ -585,7 +597,7 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
         </Field>
         <ProviderField id={`${id}-accname`} state={state} billName={bill.name} category={bill.category} saved={bill.accountName} />
         <TypePicker key={bill.type?.id} id={`${id}-category`} types={types} current={bill.type} error={errorFor(state, `${id}-category-new`)} />
-        <CycleFields id={id} interval={bill.interval} dueMonth={bill.dueMonth} state={state} />
+        <CycleFields id={id} interval={bill.interval} dueMonth={bill.dueMonth} nextMonth={bill.nextMonth} state={state} />
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
         </Field>
@@ -669,7 +681,7 @@ function ProviderField({ id, state, billName, category, saved = "" }: { id: stri
   );
 }
 
-function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
+function AddRecurring({ state, action, pending, onCancel, types, canNext }: AddForm & { canNext: boolean }) {
   const [billName, setBillName] = useState("");
   const t = useT();
   return (
@@ -686,7 +698,7 @@ function AddRecurring({ state, action, pending, onCancel, types }: AddForm) {
         <div className="col-span-2 sm:col-span-1">
           <TypePicker id="rec-new-category" types={types} error={errorFor(state, "rec-new-category-new")} />
         </div>
-        <CycleFields id="rec-new" interval={1} dueMonth={null} state={state} />
+        <CycleFields id="rec-new" interval={1} dueMonth={null} nextMonth={canNext ? false : undefined} state={state} />
         <Field label={t("Tanggal (opsional)", "Due day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
           <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} placeholder="1–28" className={inputClass} {...invalidProps(state, "rec-new-day")} />
         </Field>

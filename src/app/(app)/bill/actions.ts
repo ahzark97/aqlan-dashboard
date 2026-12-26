@@ -116,6 +116,13 @@ function readCycle(
   return { interval, dueMonth };
 }
 
+// Paid the month after (December's pay on 2 January)? Only sent when the
+// database knows it (0062) and the bill is monthly.
+function readNextMonth(formData: FormData): { due_next_month?: boolean } {
+  const v = formData.get("due_next_month");
+  return v === null ? {} : { due_next_month: v === "1" && Number(formData.get("interval")) === 1 };
+}
+
 function done(ok: string): BillState {
   revalidatePath("/bill");
   revalidatePath("/");
@@ -433,6 +440,9 @@ export async function saveRecurring(
   }
   const cycle = readCycle(formData, `rec-${id}-month`, t);
   if ("error" in cycle) return cycle;
+  const next = readNextMonth(formData);
+  if (next.due_next_month && !day)
+    return { error: t("Isi tanggal jatuh temponya.", "Enter the due day."), field: `rec-${id}-day` };
   const active = formData.get("is_active") === "on";
   const accountNumber =
     String(formData.get("account_number") ?? "")
@@ -455,6 +465,7 @@ export async function saveRecurring(
       due_day: day,
       interval_months: cycle.interval,
       due_month: cycle.dueMonth,
+      ...next,
       is_active: active,
       account_number: accountNumber,
       account_name: accountName,
@@ -497,7 +508,10 @@ export async function saveRecurring(
   }
   const sync: Record<string, unknown> = {};
   if (amount) sync.amount = amount;
-  if (day) sync.due_date = month.slice(0, 8) + String(day).padStart(2, "0");
+  if (day) {
+    const due = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + (next.due_next_month ? 1 : 0), day));
+    sync.due_date = due.toISOString().slice(0, 10);
+  }
   if (Object.keys(sync).length) {
     await supabase
       .from("expenses")
@@ -555,6 +569,9 @@ export async function addRecurring(
     };
   const cycle = readCycle(formData, "rec-new-month", t);
   if ("error" in cycle) return cycle;
+  const next = readNextMonth(formData);
+  if (next.due_next_month && !day)
+    return { error: t("Isi tanggal jatuh temponya.", "Enter the due day."), field: "rec-new-day" };
 
   const supabase = await createClient();
   const picked = await readCategory(supabase, formData, "rec-new-category", t);
@@ -572,6 +589,7 @@ export async function addRecurring(
     due_day: day,
     interval_months: cycle.interval,
     due_month: cycle.dueMonth,
+    ...next,
   });
   if (error) {
     if (error.code === "23505")
