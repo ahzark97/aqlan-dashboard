@@ -17,7 +17,7 @@ export function ContactForm({ open }: { open: boolean }) {
     return (
       <div role="status" className="rounded-xl bg-emerald-50 p-5 text-emerald-900 ring-1 ring-emerald-200">
         <p className="font-semibold">{open ? t("Pesan terkirim. Terima kasih!", "Message sent. Thank you!") : t("Anda sudah masuk daftar tunggu. Terima kasih!", "You're on the waitlist. Thank you!")}</p>
-        <p className="mt-1 text-sm">{open ? t("Saya balas lewat WhatsApp.", "I'll reply on WhatsApp.") : t("Saya kabari begitu pendaftaran dibuka.", "I'll tell you when sign-up opens.")}</p>
+        <p className="mt-1 text-sm">{open ? t("Saya balas lewat email atau WhatsApp.", "I'll reply by email or WhatsApp.") : t("Saya kabari lewat email begitu pendaftaran dibuka.", "I'll email you when sign-up opens.")}</p>
       </div>
     );
   }
@@ -46,12 +46,12 @@ export function ContactForm({ open }: { open: boolean }) {
           <input id="c-name" name="name" required maxLength={80} autoComplete="name" className={inputClass + " mt-1.5"} {...field("c-name")} />
         </label>
         <label className={label}>
-          WhatsApp
-          <input id="c-whatsapp" name="whatsapp" type="tel" inputMode="tel" required maxLength={40} autoComplete="tel" placeholder="0812…" className={inputClass + " mt-1.5"} {...field("c-whatsapp")} />
+          Email
+          <input id="c-email" name="email" type="email" required maxLength={120} autoComplete="email" className={inputClass + " mt-1.5"} {...field("c-email")} />
         </label>
         <label className={label + " sm:col-span-2"}>
-          Email <span className="font-normal text-stone-500">{open ? t("(opsional)", "(optional)") : t("(opsional, untuk kabar peluncuran)", "(optional, for launch news)")}</span>
-          <input id="c-email" name="email" type="email" maxLength={120} autoComplete="email" className={inputClass + " mt-1.5"} {...field("c-email")} />
+          WhatsApp {optional}
+          <input id="c-whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={40} autoComplete="tel" placeholder="0812…" className={inputClass + " mt-1.5"} {...field("c-whatsapp")} />
         </label>
       </div>
       <fieldset>

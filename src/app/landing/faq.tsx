@@ -235,7 +235,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
           <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">
             <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Jadi yang pertama tahu", "Be the first to know")}</h3>
             <p className="mb-5 mt-1 text-sm text-stone-600">
-              {open ? t("Saya balas lewat WhatsApp.", "I'll reply on WhatsApp.") : t("Tinggalkan nomor WhatsApp, saya kabari begitu pendaftaran dibuka.", "Leave your WhatsApp number and I'll tell you when sign-up opens.")}
+              {open ? t("Saya balas lewat email atau WhatsApp.", "I'll reply by email or WhatsApp.") : t("Tinggalkan email, saya kabari begitu pendaftaran dibuka.", "Leave your email and I'll tell you when sign-up opens.")}
             </p>
             <ContactForm open={open} />
           </div>
