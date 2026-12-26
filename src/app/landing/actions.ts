@@ -13,7 +13,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The landing page's waitlist form: one email to the founder, with the
-// visitor's address as reply-to and, if given, a link to their WhatsApp. Public, so it validates everything and
+// visitor's address as reply-to and, if given, a link to their WhatsApp. The
+// waitlist itself is also saved, for launch news. Public, so it validates everything and
 // drops bots that fill the hidden "website" field.
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   const { t } = await getT();
@@ -30,6 +31,8 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   if (!EMAIL.test(email)) return { error: t("Email belum benar.", "That email doesn't look right."), field: "c-email" };
   if (phone && !whatsapp) return { error: t("Nomor WhatsApp belum benar.", "That WhatsApp number doesn't look right."), field: "c-whatsapp" };
 
+  const saved = !signupOpen() && (await saveToWaitlist({ email, name, whatsapp, kos, band: bandLabel ? band : "" }));
+
   const lines = [`Nama: ${name}`, `Email: ${email}`, whatsapp && `WhatsApp: https://wa.me/${whatsapp}`, kos && `Kos: ${kos}`, bandLabel && `Jumlah kamar: ${bandLabel}`, "", message].filter(Boolean);
   const failed = await sendEmail([SITE.email], {
     subject: `${signupOpen() ? "Pertanyaan" : "Daftar tunggu"} Kozin: ${name}`,
@@ -39,7 +42,8 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   });
   if (failed) {
     console.error("contact form email failed:", failed);
-    return {
+    // On the list and nothing asked: that's all they came for.
+    if (!saved || message) return {
       error: t(
         `Pesan belum bisa terkirim. Kirim langsung ke ${SITE.email} ya.`,
         `The message couldn't be sent. Please email ${SITE.email} directly.`,
@@ -49,6 +53,17 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   // Anonymous count for the plan split: only the answer, no name or contact details.
   if (bandLabel) await saveRoomBand(band);
   return { ok: true };
+}
+
+// Until migration 0064 is in the database this fails, and the email is the
+// only record, as before.
+async function saveToWaitlist(p: { email: string; name: string; whatsapp: string | null; kos: string; band: string }): Promise<boolean> {
+  const secret = process.env.ALERT_SECRET;
+  if (!secret) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("waitlist_join", { p_secret: secret, p_email: p.email, p_name: p.name, p_whatsapp: p.whatsapp, p_kos: p.kos, p_room_band: p.band });
+  if (error) console.error("waitlist save failed:", error.message);
+  return !error;
 }
 
 const BAND_LABEL: Record<string, string> = { "1-10": "1–10", "11-30": "11–30", "30+": "Lebih dari 30", multi: "Lebih dari 1 lokasi" };

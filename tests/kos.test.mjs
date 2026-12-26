@@ -71,7 +71,7 @@ async function twoKos(t) {
 test("setiap tabel data punya kos, dan pengecualiannya diketahui", () =>
   as(db, "admin", async (t) => {
     const all = (await t.q("select c.relname as n from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = 'public' and c.relkind = 'r' order by 1")).map((r) => r.n);
-    assert.deepEqual(all.filter((n) => !tables.includes(n)), ["properties", "subscription_orders", "user_preferences", "waitlist_survey"]);
+    assert.deepEqual(all.filter((n) => !tables.includes(n)), ["properties", "subscription_orders", "user_preferences", "waitlist", "waitlist_survey"]);
     const locked = (await t.q("select tablename as n from pg_policies where policyname = 'own_kos_only' and permissive = 'RESTRICTIVE'")).map((r) => r.n);
     assert.deepEqual(tables.filter((n) => !locked.includes(n)), ["subscriptions"]); // has its own rule
   }));
