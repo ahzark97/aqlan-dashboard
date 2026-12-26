@@ -102,6 +102,26 @@ export async function moveOut(code: string, tenancyId: string, _prev: ActionStat
   done(code);
 }
 
+// Owner only: the day a tenant said they'll leave, or empty to clear it. The
+// Dashboard reminds the owner; no rent bills are made from that day on.
+export async function planMoveOut(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mengatur rencana keluar.", "Only an owner can plan a move-out.") };
+  if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const date = formData.get("clear") ? null : String(formData.get("planned_date") ?? "");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  if (date !== null && (!DATE.test(date) || date < today)) return { error: t("Pilih hari ini atau tanggal sesudahnya.", "Pick today or a later date.") };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tenancies")
+    .update({ end_date: date, notice_given_on: date ? today : null })
+    .eq("id", tenancyId)
+    .eq("status", "active")
+    .select("id");
+  if (error || !data?.length) return { error: error?.code === "23514" ? t("Tanggal keluar harus sesudah tanggal masuk.", "The move-out must be after the move-in date.") : t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  done(code);
+}
+
 // Owner only: fix a deposit recorded as paid by mistake, or remove it.
 export async function correctDeposit(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const { t } = await getT();

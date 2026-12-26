@@ -23,6 +23,11 @@ export default async (req: Request, context: Context) => {
     headers: { Authorization: `Bearer ${secret}` },
   });
   console.log("midtrans-sync:", sync.status, await sync.text());
+  // Plan endings, and payment or staff emails that didn't go out right away.
+  const notices = await fetch(new URL("/api/alerts/notices", base), {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  console.log("notices:", notices.status, await notices.text());
 };
 
 export const config: Config = {

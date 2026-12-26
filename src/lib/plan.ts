@@ -20,6 +20,13 @@ export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.com
 // How many staff the plan holds (migration 0061 enforces it); null = no limit.
 export const staffLimit = (plan: KosPlan | null): number | null => (!plan || plan.comped || plan.plan === "juragan" ? null : plan.plan === "pro" ? 3 : 0);
 
+// Days left of a paid plan in its last week, else null. Owners renew by hand.
+export function paidDaysLeft(plan: KosPlan | null, today: string): number | null {
+  if (!plan?.paid_until || plan.comped || plan.plan === "free" || trialDaysLeft(plan, today) !== null) return null;
+  const left = Math.round((Date.parse(plan.paid_until) - Date.parse(today)) / 86_400_000);
+  return left >= 0 && left <= 7 ? left : null;
+}
+
 // Days left in the free trial (14 on the first day, 0 on the last); null when
 // not on a trial.
 export function trialDaysLeft(plan: KosPlan | null, today: string): number | null {

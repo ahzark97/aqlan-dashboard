@@ -24,6 +24,9 @@ const PRICES = [
   ["agent_commission_amount", ["Komisi agen", "Agent commission"], 0, 50_000_000],
 ] as const;
 
+// Emails an owner can switch off (migration 0063).
+const EMAILS = ["daily", "repairs", "tomorrow", "staff", "ending"];
+
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const { t } = await getT();
   // Re-check the session and role here; never trust the page that called us.
@@ -115,6 +118,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
       alert_hour: alertHour,
+      ...(formData.has("email_switches") ? { email_off: EMAILS.filter((k) => !formData.getAll("email_on").includes(k)) } : {}),
       agent_name: agentName,
       caretaker_name: caretakerName || null,
       caretaker_phone: caretakerPhone,

@@ -526,7 +526,7 @@ function CycleFields({
         <Field label={t("Jatuh tempo di", "Falls due in")} htmlFor={`${id}-next`}>
           <select id={`${id}-next`} name="due_next_month" defaultValue={nextMonth ? "1" : "0"} className={inputClass}>
             <option value="0">{t("Bulan yang sama", "The same month")}</option>
-            <option value="1">{t("Bulan berikutnya", "The month after")}</option>
+            <option value="1">{t("Bulan berikutnya (mis. gaji)", "The month after (e.g. pay)")}</option>
           </select>
         </Field>
       )}

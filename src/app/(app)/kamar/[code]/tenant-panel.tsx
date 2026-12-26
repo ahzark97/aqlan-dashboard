@@ -180,6 +180,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
     isOwner: owner,
     today,
     startDate: tenancy.start_date,
+    plannedEnd: tenancy.status === "active" ? room.end_date : null,
     depositPaid: owner ? depositPaid : 0,
     depositState: tenancy.deposit_amount === 0 ? ("none" as const) : depositPaid > 0 ? ("paid" as const) : ("unpaid" as const),
     emptyRooms: rooms.filter((r) => r.status === "kosong" && r.code !== room.code).map((r) => r.code),
@@ -237,6 +238,9 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
             value={formatDate(tenancy.start_date, lang)}
           />
+          {tenancy.status === "active" && room.end_date && (
+            <Row label={tr("Rencana keluar", "Plans to leave")} value={formatDate(room.end_date, lang)} />
+          )}
           {t.emergency_contact_name && (
             <Row
               label={tr("Kontak darurat", "Emergency contact")}

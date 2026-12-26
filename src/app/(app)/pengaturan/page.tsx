@@ -78,6 +78,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     { data: feeRows },
     { data: feeRoomRows },
     { data: roomRows },
+    { data: emailRow },
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -95,6 +96,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     prices ? supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at") : skip,
     prices ? supabase.from("monthly_fee_rooms").select("fee_id, room_id") : skip,
     prices ? supabase.from("rooms").select("id, code").order("code") : skip,
+    // Asked for apart: until 0063 is in the database this one just fails and
+    // the switches aren't shown.
+    tab === "email" ? supabase.from("property_settings").select("email_off").maybeSingle() : skip,
   ]);
   const services = (serviceRows ?? []) as Service[];
   const monthlyFees = (feeRows ?? []).map((f) => ({
@@ -165,6 +169,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           bankAccountHolder: data?.bank_account_holder ?? "",
           alertEmails: data?.alert_emails ?? [],
           alertHour: Number(data?.alert_hour ?? 7),
+          emailOff: (emailRow?.email_off as string[] | undefined) ?? null,
           rateSingle: data?.rate_single ?? null,
           rateCouple: data?.rate_couple ?? null,
           ratePutra: data?.rate_putra ?? null,

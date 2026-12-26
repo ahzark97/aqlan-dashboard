@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { gatewayReady, syncOrder } from "@/lib/gateway";
 import { signatureOk } from "@/lib/midtrans";
+import { sendNotices } from "@/lib/notices";
 
 // Midtrans calls this after every change to a payment. The message is only a
 // nudge: once its signature is right, the real status is asked from Midtrans
@@ -19,7 +21,10 @@ export async function POST(request: Request) {
   if (!signatureOk(body)) return Response.json({ error: "bad signature" }, { status: 403 });
 
   try {
-    return Response.json({ result: await syncOrder(body.order_id as string) });
+    const result = await syncOrder(body.order_id as string);
+    // The receipt email; the hourly run sends it if this one fails.
+    if (result === "paid") after(() => sendNotices().catch((e) => console.error("notices:", e)));
+    return Response.json({ result });
   } catch (e) {
     // 503 makes Midtrans try again later; the hourly check is the backup.
     console.error("midtrans notification failed:", e instanceof Error ? e.message : "unknown");

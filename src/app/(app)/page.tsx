@@ -17,6 +17,7 @@ import { ShieldCheck } from "lucide-react";
 import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { StaffTasks } from "./staff-tasks";
+import { WeekMoves } from "./week-moves";
 import { getT, titled } from "@/lib/i18n";
 import { locale, makeT, named, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
@@ -54,6 +55,10 @@ export default async function DashboardPage() {
 
       {/* Staff (cleaning) see rooms and facilities, never money. */}
       {owner && !started && <SetupChecklist />}
+
+      <Suspense fallback={null}>
+        <WeekMoves />
+      </Suspense>
 
       {owner ? <MoneyPanel /> : <StaffTasks />}
 

@@ -123,6 +123,25 @@ function readNextMonth(formData: FormData): { due_next_month?: boolean } {
   return v === null ? {} : { due_next_month: v === "1" && Number(formData.get("interval")) === 1 };
 }
 
+const todayIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+
+// The due date for this month's open bill after its day was set. A day that
+// has already passed never makes a bill late: it keeps the date it had.
+function dueDate(month: string, day: number, nextMonth: boolean | undefined, had: string | null): { due: string | null; kept: boolean } {
+  const due = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + (nextMonth ? 1 : 0), day)).toISOString().slice(0, 10);
+  const today = todayIso();
+  const kept = due < today && (!had || had >= today);
+  return { due: kept ? had : due, kept };
+}
+
+const savedForNextMonth = (t: (id: string, en: string) => string, day: number, interval: number) =>
+  interval === 1
+    ? t(
+        `Tersimpan. Tanggal ${day} bulan ini sudah lewat, jadi berlaku mulai bulan depan. Tagihan bulan ini dibayar bulan depan? Pilih "Bulan berikutnya".`,
+        `Saved. Day ${day} has already passed this month, so it starts next month. Is this month's bill paid next month? Choose "The month after".`,
+      )
+    : t(`Tersimpan. Tanggal ${day} bulan ini sudah lewat, jadi berlaku mulai tagihan berikutnya.`, `Saved. Day ${day} has already passed this month, so it starts with the next bill.`);
+
 function done(ok: string): BillState {
   revalidatePath("/bill");
   revalidatePath("/");
@@ -457,6 +476,12 @@ export async function saveRecurring(
   const supabase = await createClient();
   const picked = await readCategory(supabase, formData, `rec-${id}-category`, t);
   if ("error" in picked) return picked;
+  // As it was, to see whether the due date itself is being changed.
+  const month = todayIso().slice(0, 8) + "01";
+  const [{ data: was }, { data: wasBill }] = await Promise.all([
+    supabase.from("recurring_bills").select("*").eq("id", id).maybeSingle(),
+    supabase.from("expenses").select("due_date, paid_on").eq("recurring_bill_id", id).eq("period_month", month).maybeSingle(),
+  ]);
   const { error } = await supabase
     .from("recurring_bills")
     .update({
@@ -487,10 +512,6 @@ export async function saveRecurring(
   }
 
   // Carry the change into this month's bill if it hasn't been paid yet.
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-  }).format(new Date());
-  const month = today.slice(0, 8) + "01";
   // A yearly bill only has a row in its due month; make sure it exists if
   // that month is now.
   await supabase.rpc("generate_monthly_bills");
@@ -508,10 +529,9 @@ export async function saveRecurring(
   }
   const sync: Record<string, unknown> = {};
   if (amount) sync.amount = amount;
-  if (day) {
-    const due = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + (next.due_next_month ? 1 : 0), day));
-    sync.due_date = due.toISOString().slice(0, 10);
-  }
+  const moved = !wasBill || was?.due_day !== day || Boolean(was?.due_next_month) !== Boolean(next.due_next_month);
+  const date = day && moved && !wasBill?.paid_on ? dueDate(month, day, next.due_next_month, wasBill?.due_date ?? null) : null;
+  if (date) sync.due_date = date.due;
   if (Object.keys(sync).length) {
     await supabase
       .from("expenses")
@@ -520,6 +540,7 @@ export async function saveRecurring(
       .eq("period_month", month)
       .is("paid_on", null);
   }
+  if (date?.kept) return done(savedForNextMonth(t, day!, cycle.interval));
   return done(t("Tagihan rutin tersimpan.", "Recurring bill saved."));
 }
 
@@ -576,7 +597,7 @@ export async function addRecurring(
   const supabase = await createClient();
   const picked = await readCategory(supabase, formData, "rec-new-category", t);
   if ("error" in picked) return picked;
-  const { error } = await supabase.from("recurring_bills").insert({
+  const { data: made, error } = await supabase.from("recurring_bills").insert({
     name,
     account_number:
       String(formData.get("account_number") ?? "")
@@ -590,7 +611,7 @@ export async function addRecurring(
     interval_months: cycle.interval,
     due_month: cycle.dueMonth,
     ...next,
-  });
+  }).select("id").maybeSingle();
   if (error) {
     if (error.code === "23505")
       return {
@@ -608,6 +629,13 @@ export async function addRecurring(
     };
   }
   await supabase.rpc("generate_monthly_bills");
+  // Added after this month's day: this month's bill starts without a date
+  // instead of being late at once.
+  const month = todayIso().slice(0, 8) + "01";
+  if (made && day && dueDate(month, day, next.due_next_month, null).kept) {
+    const { data: rows } = await supabase.from("expenses").update({ due_date: null }).eq("recurring_bill_id", made.id).eq("period_month", month).is("paid_on", null).select("id");
+    if (rows?.length) return done(savedForNextMonth(t, day, cycle.interval));
+  }
   return done(t("Tagihan rutin ditambahkan.", "Recurring bill added."));
 }
 

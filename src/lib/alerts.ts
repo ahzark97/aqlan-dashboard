@@ -1,7 +1,8 @@
 import "server-only";
 import { formatDate, rupiah } from "@/lib/format";
+import { conditionLabel, type Condition } from "@/lib/facilities";
 
-// Slice 9: the daily email of late rent and late building bills.
+// Slice 9: the daily email of late rent, late and upcoming operating costs, and repairs.
 // The email is in Indonesian: it goes to the owners, like the WhatsApp texts.
 
 export type Digest = {
@@ -23,6 +24,9 @@ export type Digest = {
     days_late: number;
   }[];
   bills: { description: string; amount: number | null; due_date: string }[];
+  tomorrow?: { description: string; amount: number | null; due_date: string }[];
+  // new = broken since the last daily email; older ones are only listed along.
+  repairs?: { item: string; room: string | null; condition: Condition; note: string | null; new: boolean }[];
   docs?: { tenant: string; room: string | null; files: number; purge_on: string }[];
 };
 
@@ -37,17 +41,27 @@ function rentTitle(r: Digest["rent"][number]): string {
   return r.description ? `${kind}: ${r.description}` : kind;
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string } = {}) {
   const rentTotal = d.rent.reduce((s, r) => s + Number(r.remaining), 0);
   const docs = d.docs ?? [];
-  const count = d.rent.length + d.bills.length + docs.length;
+  const tomorrow = d.tomorrow ?? [];
+  const repairs = d.repairs ?? [];
+  const broke = repairs.filter((r) => r.new).length;
+  const count = d.rent.length + d.bills.length + docs.length + tomorrow.length + broke;
+  const parts = [
+    d.rent.length && `${d.rent.length} tunggakan sewa`,
+    d.bills.length && `${d.bills.length} biaya operasional telat`,
+    tomorrow.length && `${tomorrow.length} biaya jatuh tempo besok`,
+    broke && `${broke} barang baru rusak`,
+    docs.length && `foto KTP ${docs.length} penghuni lama akan dihapus`,
+  ].filter(Boolean);
   const subject =
     (opts.test ? "[Tes] " : "") +
     (count
-      ? `${d.kos}: ${d.rent.length} tunggakan sewa${d.bills.length ? `, ${d.bills.length} biaya operasional telat` : ""}${docs.length ? `, foto KTP ${docs.length} penghuni lama akan dihapus` : ""}`
-      : `${d.kos}: tidak ada yang telat hari ini`);
+      ? `${d.kos}: ${parts.join(", ")}`
+      : `${d.kos}: tidak ada yang perlu diurus hari ini`);
 
   const rentLines = d.rent.map(
     (r) => `- Kamar ${r.room} · ${r.tenant}: ${rupiah(Number(r.remaining))}, telat ${r.days_late} hari (${rentTitle(r)})`,
@@ -55,17 +69,23 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
   const billLines = d.bills.map(
     (b) => `- ${b.description}: ${b.amount == null ? "nominal belum diisi" : rupiah(Number(b.amount))}, jatuh tempo ${formatDate(b.due_date)}`,
   );
+  const money = (b: { amount: number | null }) => (b.amount == null ? "nominal belum diisi" : rupiah(Number(b.amount)));
+  const place = (r: { room: string | null }) => (r.room ? `Kamar ${r.room}` : "Area bersama");
+  const state = (r: NonNullable<Digest["repairs"]>[number]) => [conditionLabel(r.condition), r.note].filter(Boolean).join(", ");
+  const page = d.rent.length ? "/pembayaran" : "/";
   const text = [
     `Peringatan harian ${d.kos}, ${formatDate(d.today)}`,
     "",
     d.rent.length ? `Sewa telat lebih dari ${d.grace} hari (total ${rupiah(rentTotal)}):` : "Tidak ada sewa yang telat.",
     ...rentLines,
     ...(d.bills.length ? ["", "Biaya operasional lewat jatuh tempo:", ...billLines] : []),
+    ...(tomorrow.length ? ["", "Biaya operasional jatuh tempo besok:", ...tomorrow.map((b) => `- ${b.description}: ${money(b)}`)] : []),
+    ...(repairs.length ? ["", "Perlu diperbaiki:", ...repairs.map((r) => `- ${place(r)} · ${r.item}: ${state(r)}${r.new ? " (baru)" : ""}`)] : []),
     ...(docs.length
       ? ["", "Foto KTP penghuni lama yang akan dihapus (3 bulan setelah keluar):", ...docs.map((x) => `- Kamar ${x.room ?? "-"} · ${x.tenant}: ${x.files} foto, ${formatDate(x.purge_on)}`)]
       : []),
     "",
-    opts.appUrl ? `Buka Kozin: ${opts.appUrl}/pembayaran` : "Buka Kozin untuk mengirim pengingat WhatsApp.",
+    opts.appUrl ? `Buka Kozin: ${opts.appUrl}${page}` : "Buka Kozin untuk mengirim pengingat WhatsApp.",
   ].join("\n");
 
   const row = (cells: string[]) =>
@@ -107,6 +127,24 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
       : ""
   }
   ${
+    tomorrow.length
+      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:15px">Biaya operasional jatuh tempo besok</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">${tomorrow.map((b) => row([esc(b.description), esc(money(b))])).join("")}</table>
+  </div>`
+      : ""
+  }
+  ${
+    repairs.length
+      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:15px">Perlu diperbaiki</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">${repairs
+      .map((r) => row([`<b>${esc(r.item)}</b><br><span style="color:#78716c;font-size:12px">${esc(state(r))}</span>`, `${esc(place(r))}${r.new ? `<br><span style="color:#b91c1c;font-size:12px">baru</span>` : ""}`]))
+      .join("")}</table>
+  </div>`
+      : ""
+  }
+  ${
     docs.length
       ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
     <h2 style="margin:0 0 8px;font-size:15px">Foto KTP penghuni lama akan dihapus</h2>
@@ -119,10 +157,10 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
   }
   ${
     opts.appUrl
-      ? `<p style="margin:0"><a href="${esc(opts.appUrl)}/pembayaran" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px">Buka Pembayaran</a></p>`
+      ? `<p style="margin:0"><a href="${esc(opts.appUrl)}${page}" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px">${d.rent.length ? "Buka Pembayaran" : "Buka Kozin"}</a></p>`
       : ""
   }
-  <p style="margin:16px 0 0;font-size:12px;color:#78716c">Dikirim otomatis setiap pagi oleh Kozin. Ubah penerima di Pengaturan.</p>
+  <p style="margin:16px 0 0;font-size:12px;color:#78716c">Dikirim otomatis oleh Kozin, hanya kalau ada yang perlu diurus. Ubah penerima atau matikan di Pengaturan.</p>
 </div></body></html>`;
 
   return { subject, text, html, count };

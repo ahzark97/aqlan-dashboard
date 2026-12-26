@@ -19,6 +19,8 @@ export type SettingsValues = {
   bankAccountHolder: string;
   alertEmails: string[];
   alertHour: number;
+  // Emails switched off; null = the database can't store it yet, or another tab.
+  emailOff: string[] | null;
   rateSingle: number | null;
   rateCouple: number | null;
   ratePutra: number | null;
@@ -237,7 +239,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
       </Section>
 
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau biaya operasional lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Email harian dikirim di jam pilihan Anda, hanya kalau ada yang perlu diurus.", "The daily email goes out at the hour you pick, only when there is something to look at.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
@@ -250,6 +252,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
             ))}
           </select>
         </Field>
+        {values.emailOff && <EmailSwitches off={values.emailOff} />}
       </Section>
       {extra}
 
@@ -294,6 +297,37 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         slot,
       )}
     </form>
+  );
+}
+
+// Which emails Kozin sends. The first two sit inside the daily email; the last
+// two go to the owner's own login address.
+function EmailSwitches({ off }: { off: string[] }) {
+  const t = useT();
+  const rows: [string, string, string][] = [
+    ["daily", t("Email harian", "Daily email"), t("Sewa dan biaya yang telat", "Late rent and costs")],
+    ["tomorrow", t("Biaya jatuh tempo besok", "Costs due tomorrow"), t("Di email harian", "In the daily email")],
+    ["repairs", t("Barang yang rusak", "Things to repair"), t("Di email harian", "In the daily email")],
+    ["staff", t("Staf baru bergabung", "A staff member joined"), t("Ke email akun Anda", "To your account's email")],
+    ["ending", t("Paket hampir habis", "Plan about to end"), t("Ke email akun Anda", "To your account's email")],
+  ];
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium text-stone-700">{t("Email yang dikirim", "Emails to send")}</legend>
+      <input type="hidden" name="email_switches" value="1" />
+      <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
+        {rows.map(([key, label, note]) => (
+          <label key={key} className="flex min-h-11 items-center gap-3 py-1.5 text-sm text-stone-900">
+            <input type="checkbox" name="email_on" value={key} defaultChecked={!off.includes(key)} className="h-5 w-5 shrink-0 accent-emerald-700" />
+            <span className="min-w-0">
+              {label}
+              <span className="block text-xs text-stone-600">{note}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-stone-600">{t("Bukti pembayaran paket dan perubahan kata sandi selalu dikirim.", "Plan payment receipts and password changes are always sent.")}</p>
+    </fieldset>
   );
 }
 

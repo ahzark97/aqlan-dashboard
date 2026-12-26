@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { CurrentUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
-import { trialDaysLeft } from "@/lib/plan";
+import { paidDaysLeft, trialDaysLeft } from "@/lib/plan";
 
-// Above every page: the trial's last days, or why nothing can be changed.
+// Above every page: the days left of a trial, the last week of a paid plan,
+// or why nothing can be changed.
 export async function PlanNotice({ user }: { user: CurrentUser }) {
   const { plan, profile } = user;
   if (!plan) return null;
@@ -25,6 +26,15 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
           </Link>
         )}
       </div>
+    );
+  }
+  const paid = paidDaysLeft(plan, todayJakarta());
+  if (owner && paid !== null) {
+    return (
+      <p role="status" className="mb-6 rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
+        {paid === 0 ? t("Paket Anda berakhir hari ini.", "Your plan ends today.") : t(`Paket Anda berakhir ${paid} hari lagi.`, `Your plan ends in ${paid} day${paid === 1 ? "" : "s"}.`)}{" "}
+        <Link href="/langganan" className="inline-flex min-h-6 items-center font-semibold underline">{t("Perpanjang", "Renew")}</Link>
+      </p>
     );
   }
   if (left === null || !owner) return null;

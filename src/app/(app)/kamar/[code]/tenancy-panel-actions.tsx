@@ -10,7 +10,7 @@ import { DateInput, Field, FormError, MoneyInput, inputClass } from "@/component
 import { becomeCouple, type PasutriState } from "./pasutri-actions";
 import { shrinkImage } from "@/lib/shrink-image";
 import { errorFor, invalidProps } from "@/components/form-fields";
-import { cancelBooking, checkIn, correctDeposit, forceMoveOut, moveOut, moveRoom, quoteForceMoveOut, type ActionState, type ForceQuote } from "./tenancy-actions";
+import { cancelBooking, checkIn, correctDeposit, forceMoveOut, moveOut, moveRoom, planMoveOut, quoteForceMoveOut, type ActionState, type ForceQuote } from "./tenancy-actions";
 
 type Props = {
   code: string;
@@ -20,6 +20,8 @@ type Props = {
   isOwner: boolean;
   today: string;
   startDate: string;
+  // The day they said they will leave.
+  plannedEnd: string | null;
   depositPaid: number;
   depositState: "paid" | "unpaid" | "none";
   emptyRooms: string[];
@@ -59,6 +61,7 @@ export function TenancyActions(p: Props) {
           <>
             <MoveRoom {...p} />
             {p.pasutri && <BecomeCouple {...p} />}
+            <PlanMoveOut key={p.plannedEnd} {...p} />
             <MoveOut {...p} />
           </>
         )}
@@ -225,6 +228,46 @@ function MoveRoom({ code, tenancyId, today, emptyRooms }: Props) {
         <button type="submit" disabled={pending} className={primary}>
           {pending ? t("Menyimpan…", "Saving…") : t("Pindahkan", "Move")}
         </button>
+        <FormError state={state} />
+      </form>
+    </Section>
+  );
+}
+
+function PlanMoveOut({ code, tenancyId, today, plannedEnd }: Props) {
+  const [state, action, pending] = useActionState(planMoveOut.bind(null, code, tenancyId), initial);
+  const t = useT();
+  return (
+    <Section title={plannedEnd ? t("Ubah rencana keluar", "Change the planned move-out") : t("Rencana keluar", "Planned move-out")}>
+      <form onSubmit={keepOnError(action)} className="space-y-3">
+        <Field label={t("Penghuni bilang akan keluar tanggal", "The tenant says they'll leave on")} htmlFor="planned_date">
+          <DateInput id="planned_date" name="planned_date" required min={today} defaultValue={plannedEnd ?? ""} />
+        </Field>
+        <p className="text-sm text-stone-600">
+          {t(
+            "Muncul di Dashboard seminggu sebelumnya. Tagihan sewa sesudah tanggal ini tidak dibuat.",
+            "Shows on the Dashboard a week before. No rent bills are made after this date.",
+          )}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={pending} className={primary}>
+            {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
+          </button>
+          {plannedEnd && (
+            <button
+              type="button"
+              disabled={pending}
+              className={quiet}
+              onClick={() => {
+                const data = new FormData();
+                data.set("clear", "1");
+                startTransition(() => action(data));
+              }}
+            >
+              {t("Tidak jadi keluar", "They're staying")}
+            </button>
+          )}
+        </div>
         <FormError state={state} />
       </form>
     </Section>

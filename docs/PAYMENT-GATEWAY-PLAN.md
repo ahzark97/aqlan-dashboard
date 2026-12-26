@@ -11,7 +11,7 @@ Status: **built and tested against a stand-in Midtrans on this computer. Migrati
 | 1 | **Nobody can subscribe yet.** Sign-up for other owners is on hold, and the database holds one kos (yours, free of charge). | Build docs/MULTI-OWNER-PLAN.md before opening payments. | High |
 | 2 | **Paying doesn't unlock or lock anything yet.** Room and staff limits, read-only after expiry and the 14-day trial are part of the multi-owner work. | Same. | High |
 | 3 | **Midtrans will look at kozin.id** (checklist in section 1). The terms, refund and privacy pages are written but still say "draft", without your legal name and address, and none of it is deployed. | Finish and deploy before registering. | High |
-| 4 | **It doesn't renew by itself.** QRIS and virtual accounts can't be charged automatically, so owners pay again every month or year. | Reminders before the end date: not built. Yearly plans need fewer. | High |
+| 4 | **It doesn't renew by itself.** QRIS and virtual accounts can't be charged automatically, so owners pay again every month or year. | Email 7 days and 1 day before the end, plus a notice in the app (0063, built, not live). Yearly plans need fewer. | High |
 
 ## 1. Registering at Midtrans
 
@@ -74,7 +74,7 @@ Database: `supabase/migrations/0057_subscriptions.sql` (`subscriptions`, `subscr
 | Try a sandbox payment from the Langganan page | You and Claude |
 | NIB, PSE registration and a lawyer check, then `final: true`; see LEGAL-REVIEW.md (refund rules approved 2026-12-24) | You |
 | Register Kozin at Midtrans | You |
-| Renewal reminders (sign-up, limits, trial and read-only are built; see MULTI-OWNER-PLAN.md) | Claude, when you say so |
+| Renewal reminders and payment receipts by email (migration 0063) | Built 2026-12-26, live with the next deploy |
 | Deploy; set the notification address to `https://kozin.id/api/midtrans/notification` | You |
 | Production keys (three), `GATEWAY_SECRET` and `MIDTRANS_PRODUCTION=true` in Netlify, then one small real payment | You |
 

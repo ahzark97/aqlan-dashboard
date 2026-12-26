@@ -1,0 +1,126 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { esc, sendEmail } from "@/lib/alerts";
+import { formatDate, rupiah } from "@/lib/format";
+import { PLANS, SITE } from "@/lib/site";
+import { SITE_URL } from "@/lib/site-url";
+import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
+
+// Emails to the owner's own address (migration 0063): the plan or trial is
+// about to end, a plan payment came in, a staff member joined. In Indonesian,
+// like the daily email. The database decides who gets what and keeps count.
+
+export type Notice = {
+  id: string;
+  kind: "ending7" | "ending1" | "paid" | "staff";
+  kos: string;
+  plan: string;
+  emails: string[];
+  until: string | null;
+  days: number | null;
+  trial: boolean;
+  order: { id: string; plan: string; months: number; amount: number; method: string | null; paid_on: string; covers_until: string } | null;
+  staff: { name: string; finance: boolean } | null;
+};
+
+const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
+
+function content(n: Notice, home: string): { subject: string; lines: string[]; rows?: [string, string][]; button: string; link: string } | null {
+  const plan = PLANS.find((p) => p.id === n.plan);
+  if (n.kind === "paid" && n.order) {
+    const o = n.order;
+    return {
+      subject: `Pembayaran Kozin ${planName(o.plan)} diterima`,
+      lines: ["Terima kasih, pembayaran Anda sudah kami terima."],
+      rows: [
+        ["Kos", n.kos],
+        ["Paket", `${planName(o.plan)}, ${o.months === 12 ? "1 tahun" : "1 bulan"}`],
+        ["Jumlah", rupiah(Number(o.amount))],
+        ...(o.method ? ([["Cara bayar", o.method]] as [string, string][]) : []),
+        ["Tanggal bayar", formatDate(o.paid_on)],
+        ["Aktif sampai", formatDate(o.covers_until)],
+        ["Nomor pembayaran", o.id],
+      ],
+      button: "Lihat langganan",
+      link: `${home}/langganan`,
+    };
+  }
+  if (n.kind === "staff" && n.staff) {
+    return {
+      subject: `${n.staff.name} bergabung sebagai staf ${n.kos}`,
+      lines: [
+        `${n.staff.name} sudah menerima undangan Anda dan sekarang bisa masuk ke Kozin sebagai staf ${n.kos}.`,
+        n.staff.finance ? "Bisa melihat keuangan, tanpa bisa mengubahnya." : "Tidak bisa melihat keuangan.",
+        "Bukan orang yang Anda undang? Hentikan aksesnya di halaman staf.",
+      ],
+      button: "Atur akses staf",
+      link: `${home}/setup/staf`,
+    };
+  }
+  if ((n.kind === "ending7" || n.kind === "ending1") && n.until && n.days !== null) {
+    const what = n.trial ? "Masa coba Kozin" : `Paket Kozin ${plan?.name ?? ""}`.trim();
+    const when = n.days === 0 ? "hari ini" : n.days === 1 ? "besok" : `${n.days} hari lagi`;
+    const price = plan?.price ? `${plan.name} ${rupiah(plan.price)} per bulan${plan.yearly ? `, atau ${rupiah(plan.yearly)} per tahun` : ""}.` : null;
+    return {
+      subject: `${what} berakhir ${when}`,
+      lines: [
+        `${what} untuk ${n.kos} berlaku sampai ${formatDate(n.until)}.`,
+        `Setelah itu semua data tetap bisa dilihat, tetapi tidak bisa diubah sampai Anda ${n.trial ? "memilih paket" : "memperpanjang"}. Kozin tidak menagih otomatis.`,
+        ...(price ? [price] : []),
+        "Kos sampai 10 kamar tanpa akun staf juga bisa lanjut dengan paket Free.",
+      ],
+      button: n.trial ? "Pilih paket" : "Perpanjang",
+      link: `${home}/langganan`,
+    };
+  }
+  return null;
+}
+
+export function noticeMail(n: Notice, home: string) {
+  const c = content(n, home);
+  if (!c) return null;
+  const foot = n.kind === "paid" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di Pengaturan, bagian Pesan & email.";
+  return {
+    subject: c.subject,
+    replyTo: SITE.email,
+    text: [...c.lines, ...(c.rows ? ["", ...c.rows.map(([k, v]) => `${k}: ${v}`)] : []), "", `${c.button}: ${c.link}`, "", foot].join("\n"),
+    html: `<!doctype html><html lang="id"><body style="margin:0;background:#f6f0e5;font-family:Arial,Helvetica,sans-serif;color:#1c1917"><div style="max-width:480px;margin:0 auto;padding:24px 16px">
+  <p style="margin:0 0 4px;font-size:13px;color:#865c22;font-weight:700">Kozin</p>
+  <h1 style="margin:0 0 12px;font-size:20px;color:#0e4b50">${esc(c.subject)}</h1>
+  <div style="background:#fff;border-radius:16px;padding:16px;font-size:14px;line-height:1.5">${c.lines.map((l) => `<p style="margin:0 0 12px">${esc(l)}</p>`).join("")}
+  ${c.rows ? `<table style="width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px">${c.rows.map(([k, v]) => `<tr><td style="padding:8px 8px 8px 0;border-bottom:1px solid #e7e5e4;color:#57534e">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #e7e5e4;text-align:right;font-weight:700;word-break:break-word">${esc(v)}</td></tr>`).join("")}</table>` : ""}
+  <a href="${esc(c.link)}" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700">${esc(c.button)}</a></div>
+  <p style="margin:16px 0 0;font-size:12px;color:#78716c">${esc(foot)}</p>
+</div></body></html>`,
+  };
+}
+
+// Sends everything that is waiting. Called every hour, and right after a
+// payment or a new staff member. What fails is offered again later.
+export async function sendNotices(): Promise<{ sent: number; failed: number }> {
+  const secret = process.env.ALERT_SECRET;
+  const out = { sent: 0, failed: 0 };
+  if (!secret || !process.env.RESEND_API_KEY) return out;
+  const db = createClient(supabaseUrl(), supabaseKey(), { auth: { persistSession: false } });
+  const home = process.env.APP_URL?.replace(/\/+$/, "") || SITE_URL;
+  for (let i = 0; i < 50; i++) {
+    const { data, error } = await db.rpc("notice_claim", { p_secret: secret });
+    if (error) {
+      console.error("notices: claim failed", error.message);
+      out.failed++;
+      break;
+    }
+    if (!data) break;
+    const n = data as Notice;
+    const mail = noticeMail(n, home);
+    const problem = mail && n.emails.length ? await sendEmail(n.emails, mail).catch((e: unknown) => String(e)) : null;
+    if (problem) {
+      console.error("notices: send failed", n.kind, problem);
+      out.failed++;
+      continue;
+    }
+    await db.rpc("notice_done", { p_secret: secret, p_id: n.id });
+    if (mail && n.emails.length) out.sent++;
+  }
+  return out;
+}
