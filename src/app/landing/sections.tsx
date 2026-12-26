@@ -173,13 +173,16 @@ export function Steps({ t }: { t: T }) {
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
           {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
-        {/* the numbers sit on the cards' top edge, joined by a dotted path */}
-        <ol className="relative grid gap-x-5 gap-y-10 pt-5 before:absolute before:inset-x-[12.5%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
+        {/* the numbers sit on the cards' top edge, joined by a dotted path;
+            on phones each step is one short row, picture left */}
+        <ol className="relative grid gap-3 sm:gap-x-5 sm:gap-y-10 sm:pt-5 before:absolute before:inset-x-[12.5%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
           {steps.map(([title, body], i) => (
-            <li key={title} className="slab relative flex flex-col rounded-2xl bg-white p-5 pt-10 text-center">
-              <span className="key key-gold key-small pointer-events-none absolute! -top-5 left-[calc(50%-1.25rem)] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold">{i + 1}</span>
-              <h3 className="text-lg">{title}</h3>
-              <p className="mb-6 mt-2 text-stone-600">{body}</p>
+            <li key={title} className="slab relative grid grid-cols-[6.5rem_1fr] gap-3.5 rounded-2xl bg-white p-3 sm:flex sm:flex-col sm:gap-0 sm:p-5 sm:pt-10 sm:text-center">
+              <span className="key key-gold key-small pointer-events-none absolute! left-1.5 top-1.5 z-20 inline-flex h-7 w-7 items-center justify-center rounded-full font-display text-sm font-bold sm:-top-5 sm:left-[calc(50%-1.25rem)] sm:h-10 sm:w-10 sm:text-lg">{i + 1}</span>
+              <div className="order-last self-center sm:order-none sm:self-auto">
+                <h3 className="text-lg leading-tight">{title}</h3>
+                <p className="mt-1 text-sm text-stone-600 sm:mb-6 sm:mt-2 sm:text-base">{body}</p>
+              </div>
               <StepPicture t={t} step={i} />
             </li>
           ))}
