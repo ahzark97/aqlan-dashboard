@@ -10,6 +10,10 @@ export const SITE = {
   email: "info@kozin.id",
   founder: "Ahza",
   linkedin: "https://www.linkedin.com/in/ahzark",
+  // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
+  // without a link. Paste the full address once the account exists.
+  social: { youtube: "", instagram: "", tiktok: "", facebook: "" },
+  playStore: "",
   // Pitch deck: a link anyone can open, or a file in public/ (this PDF is made
   // from the deck in the owner's Claude artifacts). Empty = not shown.
   deck: "/kozin-pitch-deck.pdf",
@@ -65,7 +69,7 @@ export type Plan = {
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
 // 2026-12-25 (owner): three plans; Basic (Rp49k, 30 rooms) was folded into
 // Pro, which took over its features and 14-day trial. 2026-12-26 (owner): Pro is
-// one kos, Juragan 2-5 (two Pro accounts would cost more than one Juragan).
+// one kos, Juragan 2-8 for Rp109k (two Pro accounts cost more than one Juragan).
 // One account still runs one kos, so Juragan stays "soon" until that is built.
 // These are what the landing page promises; migrations 0058 and 0061 enforce the
 // room and staff limits (docs/MULTI-OWNER-PLAN.md).
@@ -100,23 +104,23 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar tanpa batas · 1 kos · 3 staf",
     limitsEn: "Unlimited rooms · 1 kos · 3 staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: kontrak digital, backup data ZIP", "Segera: beri tugas ke penjaga, peran dan riwayat staf"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: digital contract, ZIP data backup", "Coming soon: give your caretaker tasks, staff roles and history"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: beri tugas ke penjaga", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: give your caretaker tasks", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",
     name: "Juragan",
-    price: 139000,
-    yearly: 1390000,
+    price: 109000,
+    yearly: 1090000,
     soon: true,
-    hookId: "Satu harga untuk 2 sampai 5 kos: sekitar Rp28.000 per kos kalau punya 5.",
-    hookEn: "One price for 2 to 5 kos: about Rp28,000 per kos when you run 5.",
+    hookId: "Satu harga untuk 2 sampai 8 kos: kurang dari Rp14.000 per kos kalau punya 8.",
+    hookEn: "One price for 2 to 8 kos: under Rp14,000 per kos when you run 8.",
     forId: "Lihat semua kos Anda sekaligus.",
     forEn: "See all your kos at once.",
-    limitsId: "2–5 kos · kamar dan staf tanpa batas",
-    limitsEn: "2–5 kos · unlimited rooms and staff",
-    featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Akses staf diatur per kos", "Bantuan setup langsung"],
-    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Staff access set per kos", "Hands-on setup help"],
+    limitsId: "2–8 kos · kamar dan staf tanpa batas",
+    limitsEn: "2–8 kos · unlimited rooms and staff",
+    featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Bandingkan untung antar kos", "Akses staf diatur per kos", "Peran staf dan riwayat perubahan", "Kontrak digital dan peraturan kos untuk penghuni", "Bantuan setup langsung"],
+    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Compare profit between kos", "Staff access set per kos", "Staff roles and change history", "Digital contract and house rules for tenants", "Hands-on setup help"],
   },
 ];
 

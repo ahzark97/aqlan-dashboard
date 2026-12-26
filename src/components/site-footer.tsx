@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { ThemeSwitch } from "@/components/theme-switch";
 import type { T } from "@/lib/i18n-shared";
 import { SITE, waLink } from "@/lib/site";
+import { SocialLinks } from "./social-links";
 
 // The footer of every public page. home: where the landing page's sections
 // are, "" on the landing page itself. Who runs Kozin, where, and how to
@@ -24,6 +25,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
       ["/privasi", t("Privasi", "Privacy")],
       ["/ketentuan", t("Ketentuan", "Terms")],
       ["/pengembalian-dana", t("Pengembalian dana", "Refunds")],
+      ["/kebijakan-editorial", t("Kebijakan editorial", "Editorial policy")],
     ]],
   ];
   const title = "font-display font-bold text-cream";
@@ -37,6 +39,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
               <ThemeSwitch />
               <LangSwitch />
             </div>
+            <SocialLinks t={t} />
           </div>
           {groups.map(([name, links]) => (
             <nav key={name} aria-label={name}>

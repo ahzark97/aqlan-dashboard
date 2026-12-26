@@ -40,9 +40,9 @@ From midtrans.com/id/biaya, 2026-12-23; 11% VAT on the transfer fee is assumed.
 | Plan | QRIS (0,7%) | Virtual account (Rp4.000 + VAT) |
 |---|---|---|
 | Pro, 1 month, Rp79.000 | **Rp553** | Rp4.440 |
-| Juragan, 1 month, Rp139.000 | **Rp973** | Rp4.440 |
+| Juragan, 1 month, Rp109.000 | **Rp763** | Rp4.440 |
 | Pro, 1 year, Rp790.000 | Rp5.530 | **Rp4.440** |
-| Juragan, 1 year, Rp1.390.000 | Rp9.730 | **Rp4.440** |
+| Juragan, 1 year, Rp1.090.000 | Rp7.630 | **Rp4.440** |
 
 So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above that, bank virtual accounts. Kozin carries the fee; Bank Indonesia forbids adding the QRIS fee to the price.
 
@@ -51,7 +51,7 @@ So: up to Rp600.000 the page offers QRIS and GoPay (GoPay may cost 2%); above th
 1. The owner opens Settings → Langganan, picks month or year and a plan. The button appears only once the keys are set.
 2. Midtrans' payment window opens on top of the page; the owner never leaves kozin.id. Kozin sends the order number, amount and plan name, no personal data.
 3. Midtrans tells Kozin, and the plan is active until the new end date.
-- Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Pro = 11 days of Juragan).
+- Renewing early adds to the days left. Switching plans converts the days left by price (20 days of Pro = 14 days of Juragan).
 - Juragan is ready but not for sale while `soon: true` in src/lib/site.ts.
 - Prices come from src/lib/site.ts, the same list the landing page shows.
 

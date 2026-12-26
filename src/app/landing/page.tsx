@@ -21,6 +21,7 @@ import { WindingRoad } from "./road";
 import { NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
+import { GetKozin } from "./get-kozin";
 import { Notebook } from "./story";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
@@ -28,7 +29,7 @@ import { Notebook } from "./story";
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi Manajemen Kos Otomatis & Praktis", "Aplikasi Manajemen Kos Otomatis & Praktis")),
-  description: "Aplikasi manajemen kos untuk pemilik kos. Lihat siapa yang belum bayar, kamar yang kosong, dan untung tiap bulan. Tagihan siap dikirim lewat WhatsApp.",
+  description: "Aplikasi manajemen kos untuk pemilik kos profesional di Indonesia. Tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
@@ -88,16 +89,16 @@ async function Landing() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-air-ink/10 px-3 py-1.5 text-sm font-semibold text-air-gold ring-1 ring-air-ink/15">
-                <span aria-hidden="true" className="moves h-2 w-2 animate-pulse rounded-full bg-gold-400" />
-                {open ? t("Pendaftaran sudah dibuka", "Sign-up is open") : t("Pendaftaran segera dibuka", "Sign-up opens soon")}
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gold-400" />
+                {t("Untuk pemilik kos profesional di Indonesia", "For professional kos owners in Indonesia")}
               </p>
-              <h1 className="text-balance text-[2.75rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
-                {t("Kelola kos tanpa buku catatan.", "Run your kos without the notebook.")}
+              <h1 className="text-balance text-[2.4rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl">
+                {t("Kelola kos secara profesional, tanpa buku catatan.", "Run your kos like a pro, without the notebook.")}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-air-soft">
                 {t(
-                  "Kamar, booking, sewa, biaya operasional, dan perbaikan dalam satu tempat. Lihat siapa yang belum bayar dan berapa untung Anda, lalu kirim tagihannya lewat WhatsApp.",
-                  "Rooms, bookings, rent, operating costs and repairs in one place. See who hasn't paid and what you really made, then send the bills on WhatsApp.",
+                  "Tagihan sewa dibuat otomatis dan untung bersih terhitung sendiri. Harga, denda, jenis biaya, sampai kata-kata WhatsApp, semua bisa Anda atur.",
+                  "Rent bills are made automatically and your net profit adds itself up. Prices, late fees, cost types and even the WhatsApp wording are yours to customize.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-x-3 gap-y-4">
@@ -113,6 +114,7 @@ async function Landing() {
                   ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
                   : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
               </p>
+              <GetKozin t={t} open={open} />
               <p className="mt-6 flex items-center gap-3 font-semibold">
                 <Pic name="home" className="h-11 w-11 shrink-0" />
                 {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
