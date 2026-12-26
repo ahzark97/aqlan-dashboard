@@ -184,7 +184,7 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
   if (clear.length) await supabase.from("room_rates").delete().in("room_id", clear);
 
   revalidatePath("/", "layout");
-  redirect("/setup?step=4");
+  redirect(formData.get("finished") ? "/setup?step=3&kos=saved" : "/setup?step=4");
 }
 
 // ---- Step 4: transfer account.

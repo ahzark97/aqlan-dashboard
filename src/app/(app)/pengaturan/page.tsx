@@ -2,6 +2,7 @@ import { ServicesForm } from "./services-form";
 import { SectionHighlight, SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import Link from "next/link";
+import { Building2, ChevronRight, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT, titled } from "@/lib/i18n";
@@ -14,9 +15,7 @@ import { TestEmailButton } from "./test-email";
 import { emailSetupMissing } from "@/lib/alerts";
 import { SITE } from "@/lib/site";
 import { formatDate } from "@/lib/format";
-import { allowedOccupants, loadKosCard } from "@/lib/kos-profile";
-import { todayJakarta } from "@/lib/invoices";
-import { KosCard } from "../setup/kos-card";
+import { allowedOccupants } from "@/lib/kos-profile";
 import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
@@ -42,11 +41,27 @@ const SHOW: Record<Tab, string[]> = {
   email: ["s-email"],
 };
 
+// A way to something that is changed on another page.
+function LinkRow({ href, Icon, title, note }: { href: string; Icon: LucideIcon; title: string; note: string }) {
+  return (
+    <Link href={href} className="slab flex min-h-16 items-center gap-3 rounded-2xl bg-white px-4 py-3 hover:bg-stone-50 sm:px-5">
+      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cat-net text-cat-net-ink">
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-stone-600">{note}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />
+    </Link>
+  );
+}
+
 export default async function SettingsPage({ searchParams }: PageProps<"/pengaturan">) {
   const raw = (await searchParams).tab;
   const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "harga";
   if (!(await isOwner())) return <NoAccessPage title={["Pengaturan", "Settings"]} />;
-  const [user, { t, lang }] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   const supabase = await createClient();
   const canEdit = user.profile?.role === "owner";
   const prices = canEdit && tab === "harga";
@@ -54,7 +69,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
   // Everything at once: each extra wait is a trip to the database and back.
   const [
     { data: serviceRows },
-    kos,
     { data },
     { data: payBill },
     docRules,
@@ -66,7 +80,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     { data: roomRows },
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
-    canEdit ? loadKosCard(supabase) : null,
     supabase
       .from("property_settings")
       .select(
@@ -113,7 +126,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         title={t("Pengaturan", "Settings")}
         subtitle={
           canEdit
-            ? t("Pilih bagian yang mau diubah.", "Pick the part you want to change.")
+            ? t("Harga, pesan, dan aturan. Kamar dan staf ada di Kos Saya.", "Prices, messages and rules. Rooms and staff are in My Kos.")
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       >
@@ -124,28 +137,17 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         label={t("Bagian pengaturan", "Settings parts")}
         tabs={[
           { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), short: t("Harga", "Prices"), on: tab === "harga" },
-          { href: "/pengaturan?tab=kos", label: t("Kos & dokumen", "Kos & documents"), short: "Kos", on: tab === "kos" },
+          { href: "/pengaturan?tab=kos", label: t("Dokumen", "Documents"), short: t("Dokumen", "Docs"), on: tab === "kos" },
           { href: "/pengaturan?tab=tim", label: t("Penjaga & servis", "Caretaker & service"), short: t("Servis", "Service"), on: tab === "tim" },
           { href: "/pengaturan?tab=email", label: t("Pesan & email", "Messages & email"), short: t("Pesan", "Messages"), on: tab === "email" },
           ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription"), short: t("Paket", "Plan") }] : []),
         ]}
       />
-      {tab === "kos" && canEdit && kos && (
-        <section id="data-kos" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[22rem_1fr]">
-          <KosCard data={kos} lang={lang} today={todayJakarta()} />
-          <div className="slab space-y-3 rounded-2xl bg-white p-5">
-            <h2 className="text-lg">{t("Data kos", "Kos details")}</h2>
-            <p className="text-sm text-stone-600">
-              {t(
-                "Nama, kategori, siapa yang boleh menyewa, alamat, titik peta, tanggal buka dan logo.",
-                "Name, category, who can rent, address, map pin, opening date and logo.",
-              )}
-            </p>
-            <Link href="/setup" className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
-              {t("Ubah data kos", "Edit kos details")}
-            </Link>
-          </div>
-        </section>
+      {tab === "tim" && canEdit && (
+        <LinkRow href="/setup/staf" Icon={UserPlus} title={t("Akun staf", "Staff accounts")} note={t("Undang staf dan atur siapa yang bisa melihat uang.", "Invite staff and choose who sees the money.")} />
+      )}
+      {tab === "kos" && canEdit && (
+        <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Kos Saya.", "Name, address, logo and rooms are changed in My Kos.")} />
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}

@@ -58,6 +58,14 @@ export async function loadKosCard(supabase: SupabaseClient): Promise<KosCardData
   };
 }
 
+// The setup guide is finished once address, who can rent, rent and the bank
+// account are filled in. From then on Kos Saya shows tabs instead of steps.
+export function setupFinished(d: { property_address?: string | null; kos_types?: unknown[] | null; rate_single?: unknown; rate_couple?: unknown; rate_putra?: unknown; bank_name?: string | null; bank_account_number?: string | null; bank_account_holder?: string | null } | null | undefined): boolean {
+  return Boolean(
+    d?.property_address && (d.kos_types ?? []).length > 0 && (d.rate_single != null || d.rate_couple != null || d.rate_putra != null) && d.bank_name && d.bank_account_number && d.bank_account_holder,
+  );
+}
+
 // Who may rent, from the kos types chosen in the setup guide. Texas (campur)
 // takes single women and men. An empty list means setup isn't done yet: keep
 // the old behaviour (single women and couples).

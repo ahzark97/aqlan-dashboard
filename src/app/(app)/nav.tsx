@@ -35,8 +35,8 @@ export const MENU = [
 ] as const;
 
 // Pages staff can't open (they only show "no access") are left out of
-// their menu. On phones the first three sit in the bottom bar; the rest open
-// from "Lainnya", which also holds the theme switch and Log out.
+// their menu. On phones the daily pages (with Biaya, when
+// the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
 const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
 // Staff open these only when the owner allows it (Kos Saya → Staf).
@@ -47,7 +47,7 @@ function useMenu() {
   const money = useSeesMoney();
   const all = MENU.filter((m) => (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
   const third = owner ? "/pembayaran" : "/fasilitas";
-  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third);
+  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third || (owner && m.href === "/bill"));
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 
@@ -133,7 +133,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
       <nav aria-label={t("Menu utama", "Main menu")} className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-stone-50 from-35% to-transparent px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-4 *:pointer-events-auto md:hidden">
         {open && (
           <div ref={sheet} id="menu-lainnya" className="mb-2 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-stone-200">
-            <ul>
+            <ul className="grid grid-cols-2 gap-2">
               {MORE.map((item) => {
                 const active = pathname !== null && isActive(pathname, item.href);
                 return (
@@ -142,8 +142,8 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={
-                        "flex min-h-12 items-center gap-3 rounded-xl px-4 text-base font-medium " +
-                        (active ? "bg-emerald-50 text-emerald-900" : "text-stone-800 hover:bg-stone-50")
+                        "flex min-h-14 items-center gap-3 rounded-2xl px-3.5 text-[0.9375rem] font-semibold ring-1 " +
+                        (active ? "bg-emerald-50 text-emerald-900 ring-emerald-200" : "bg-stone-50 text-stone-800 ring-stone-200 hover:bg-stone-100")
                       }
                     >
                       <item.icon aria-hidden="true" className={"h-5 w-5 " + (active ? "text-emerald-700" : "text-stone-500")} />
@@ -153,11 +153,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 );
               })}
             </ul>
-            <div className="mt-1 flex items-center justify-between gap-3 border-t border-stone-200 px-4 pb-1 pt-3">
+            <div className="mt-2 flex items-center justify-between gap-3 px-3 py-1">
               <span className="text-sm text-stone-600">{t("Tampilan", "Appearance")}</span>
               <ThemeSwitch tone="card" />
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-200 pt-2">
+            <div className="mt-1 grid grid-cols-2 gap-2">
               <Link
                 href="/akun"
                 className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
@@ -177,7 +177,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
             </div>
           </div>
         )}
-        <ul className="grid grid-cols-4 rounded-3xl bg-chrome px-1 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
+        <ul className="flex rounded-3xl bg-chrome px-1 *:min-w-0 *:flex-1 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
           {BAR.map((item) => {
             const active = pathname !== null && isActive(pathname, item.href);
             return (
@@ -185,7 +185,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={"flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold " + (active ? "text-cream" : "text-chrome-ink/75")}
+                  className={"flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold min-[23rem]:text-xs " + (active ? "text-cream" : "text-chrome-ink/75")}
                 >
                   <span aria-hidden="true" className={"flex h-7 w-12 items-center justify-center rounded-full " + (active ? "bg-gold-500/20" : "")}>
                     <item.icon className={"h-5 w-5 " + (active ? "text-gold-400" : "")} />
@@ -201,7 +201,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               aria-expanded={open}
               aria-controls="menu-lainnya"
               onClick={() => setOpen(!open)}
-              className={"flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold " + (open || moreActive ? "text-cream" : "text-chrome-ink/75")}
+              className={"flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold min-[23rem]:text-xs " + (open || moreActive ? "text-cream" : "text-chrome-ink/75")}
             >
               <span aria-hidden="true" className={"flex h-7 w-12 items-center justify-center rounded-full " + (moreActive ? "bg-gold-500/20" : "")}>
                 {open ? <X className="h-5 w-5" /> : <Menu className={"h-5 w-5 " + (moreActive ? "text-gold-400" : "")} />}

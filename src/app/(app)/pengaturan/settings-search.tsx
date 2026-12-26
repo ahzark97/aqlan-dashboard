@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import {
-  BadgePercent, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, BedDouble, Bell, Building2, CalendarPlus, Crown, FileCheck2, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 
@@ -20,7 +20,9 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "bayar-di-muka", title: ["Potongan bayar di muka", "Prepay discounts"], words: "diskon bayar di muka prepay pay ahead potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "harga", id: "denda", title: ["Denda telat", "Late fees"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "harga", id: "s-monthly-fees", title: ["Biaya bulanan penghuni", "Monthly fees for tenants"], words: "biaya bulanan air parkir wifi internet listrik motor mobil water parking monthly fee", Icon: CalendarPlus, tone: "bg-cat-water text-cat-water-ink" },
-  { tab: "kos", id: "data-kos", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "", to: "/setup", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "", to: "/setup?step=2", title: ["Kamar per lantai", "Rooms by floor"], words: "kamar tambah hapus lantai kode nomor room add delete floor", Icon: BedDouble, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "harga", id: "", to: "/setup?step=3", title: ["Harga per kamar", "Room prices"], words: "harga kamar beda khusus room price special different", Icon: BadgePercent, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "kos", id: "dokumen", title: ["Dokumen penghuni", "Tenant documents"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
@@ -36,7 +38,7 @@ const ENTRIES: Entry[] = [
 
 const TAB_NAME: Record<Tab, [string, string]> = {
   harga: ["Harga & tagihan", "Prices & bills"],
-  kos: ["Kos & dokumen", "Kos & documents"],
+  kos: ["Dokumen", "Documents"],
   tim: ["Penjaga & servis", "Caretaker & service"],
   email: ["Pesan & email", "Messages & email"],
   langganan: ["Langganan", "Subscription"],

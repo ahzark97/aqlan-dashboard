@@ -92,7 +92,7 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
   return (
     <section
       aria-labelledby="okupansi"
-      className="slab @container rounded-2xl bg-white p-5 sm:p-6"
+      className="slab tint-card @container rounded-2xl bg-white p-5 sm:p-6"
     >
       <div className="grid items-center gap-6 @xl:grid-cols-[1fr_1.15fr]">
       <div>
@@ -204,7 +204,7 @@ async function MoneyPanel() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-2">
         {/* Phones: chase list, map, costs. Computers: costs fill the space under the list. */}
         <div className="contents lg:block lg:space-y-8">
           <div className="order-1">

@@ -39,7 +39,7 @@ function highestNo(floor: number, codes: string[]): number {
 // and one room; a new floor starts with one room.
 type Editing = { kind: "old"; id: string; confirm?: boolean } | { kind: "new"; key: number } | null;
 
-export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: string }) {
+export function RoomsStep({ floors, kosName, finished = false }: { floors: FloorRooms[]; kosName: string; finished?: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState(saveRooms, initial);
   const hasRooms = floors.some((f) => f.rooms.length > 0);
@@ -305,13 +305,13 @@ export function RoomsStep({ floors, kosName }: { floors: FloorRooms[]; kosName: 
         )}
       </form>
 
-      <div className="flex flex-wrap justify-between gap-2 border-t border-stone-200 pt-4">
+      {!finished && <div className="flex flex-wrap justify-between gap-2 border-t border-stone-200 pt-4">
         <Link href="/setup?step=1" className={secondaryBtn}>{t("Kembali", "Back")}</Link>
         <Link href="/setup?step=3" aria-disabled={dirty} className={primaryBtn + (dirty ? " pointer-events-none opacity-50" : "")}>
           {hasRooms ? t("Lanjut ke harga", "Continue to prices") : t("Lewati dulu", "Skip for now")}
         </Link>
-      </div>
-      {dirty && <p className="-mt-4 text-right text-xs text-stone-500">{t("Simpan dulu sebelum lanjut.", "Save first before continuing.")}</p>}
+      </div>}
+      {dirty && !finished && <p className="-mt-4 text-right text-xs text-stone-500">{t("Simpan dulu sebelum lanjut.", "Save first before continuing.")}</p>}
     </div>
   );
 }
@@ -370,7 +370,8 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
   );
 }
 
-export function PricesStep({ values, rooms, extras }: { values: PriceValues; rooms: RoomPrice[]; extras: ReactNode }) {
+// `finished`: only the rooms with their own price; the rest is in Pengaturan.
+export function PricesStep({ values, rooms, extras, finished = false }: { values: PriceValues; rooms: RoomPrice[]; extras: ReactNode; finished?: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState(savePricesStep, initial);
   const [custom, setCustom] = useState<Set<string>>(() => new Set(rooms.filter((r) => r.single != null || r.putra != null || r.couple != null).map((r) => r.id)));
@@ -390,7 +391,8 @@ export function PricesStep({ values, rooms, extras }: { values: PriceValues; roo
   return (
     <div className="space-y-6">
       <form id="prices-form" onSubmit={keepOnError(action)} className="space-y-6">
-        <fieldset className="space-y-3">
+        {finished && <input type="hidden" name="finished" value="1" />}
+        {!finished && <><fieldset className="space-y-3">
           <legend className="font-semibold text-stone-900">{t("Sewa per bulan (harga umum)", "Rent per month (standard price)")}</legend>
           <p className="flex flex-wrap items-center gap-1.5 text-sm text-stone-600">
             {t("Sesuai jenis kos Anda:", "Based on your kos type:")}
@@ -413,11 +415,11 @@ export function PricesStep({ values, rooms, extras }: { values: PriceValues; roo
             {money("security_deposit_amount", "Deposit", values.deposit, t("Dikembalikan saat keluar. Isi 0 jika tidak ada.", "Returned at move-out. Enter 0 if none."))}
             {money("guest_fee_per_night", t("Tamu menginap / malam", "Overnight guest / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
           </div>
-        </fieldset>
+        </fieldset></>}
 
         {rooms.length > 0 && (
           <fieldset className="space-y-3">
-            <legend className="font-semibold text-stone-900">{t("Kamar dengan harga beda", "Rooms with a different price")}</legend>
+            <legend className={finished ? "sr-only" : "font-semibold text-stone-900"}>{t("Kamar dengan harga beda", "Rooms with a different price")}</legend>
             <p className="text-sm text-stone-600">
               {t(
                 "Misalnya kamar lebih besar atau kamar mandi dalam. Nyalakan kamarnya, lalu isi harganya. Kosongkan untuk ikut harga umum.",
@@ -464,19 +466,19 @@ export function PricesStep({ values, rooms, extras }: { values: PriceValues; roo
         <FormError state={state} />
       </form>
 
-      <details className="group rounded-2xl bg-stone-50 ring-1 ring-stone-200">
+      {!finished && <details className="group rounded-2xl bg-stone-50 ring-1 ring-stone-200">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-stone-800">
           <Sparkles className="h-4 w-4 text-gold-600" aria-hidden="true" />
           {t("Opsional: diskon bayar di muka & denda telat", "Optional: pay-ahead discount & late fee")}
           <span className="ml-auto text-xs font-normal text-stone-500 group-open:hidden">{t("bisa nanti di Pengaturan", "can wait, it's in Settings")}</span>
         </summary>
         <div className="space-y-6 px-4 pb-4">{extras}</div>
-      </details>
+      </details>}
 
       <div className="flex flex-wrap justify-between gap-2 border-t border-stone-200 pt-4">
-        <Link href="/setup?step=2" className={secondaryBtn}>{t("Kembali", "Back")}</Link>
+        {!finished && <Link href="/setup?step=2" className={secondaryBtn}>{t("Kembali", "Back")}</Link>}
         <button type="submit" form="prices-form" disabled={pending} className={primaryBtn}>
-          {pending ? t("Menyimpan…", "Saving…") : t("Simpan & lanjut", "Save & continue")}
+          {pending ? t("Menyimpan…", "Saving…") : finished ? t("Simpan harga", "Save prices") : t("Simpan & lanjut", "Save & continue")}
         </button>
       </div>
     </div>

@@ -29,17 +29,17 @@ export function SummaryStrip({ heading, figures }: { heading?: ReactNode; figure
   const label = (f: Figure) =>
     f.href ? <Link href={f.href} className="after:absolute after:inset-0 after:rounded-xl hover:after:bg-emerald-600/5">{f.label}</Link> : f.label;
   return (
-    <section className="slab overflow-hidden rounded-2xl bg-white text-stone-900">
+    <section className="slab tint-card overflow-hidden rounded-2xl bg-white text-stone-900">
       {heading && <div className="flex items-center justify-between gap-2 px-5 pt-3.5 sm:px-6 sm:pt-4">{heading}</div>}
       <dl className="flex flex-wrap items-center gap-x-10 gap-y-3 px-5 py-4 sm:px-6 sm:py-5">
-        <div className="relative min-w-60 flex-1">
+        <div className="relative min-w-[min(100%,15rem)] flex-1">
           <dt className="text-sm text-stone-600">{label(lead)}</dt>
           <dd className={"mt-1 font-display text-4xl font-semibold tabular-nums leading-none tracking-[-0.03em] sm:text-5xl " + FIGURE_TONE[lead.tone ?? "plain"]}>
             {lead.value}
           </dd>
           {lead.note && <dd className="mt-2 text-sm leading-snug text-stone-500">{lead.note}</dd>}
         </div>
-        <div className="min-w-64 flex-1 divide-y divide-stone-100">
+        <div className="min-w-[min(100%,16rem)] flex-1 divide-y divide-stone-100">
           {rest.map((f) => (
             <div key={f.label} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5">
               <dt className="text-sm text-stone-700">{label(f)}</dt>

@@ -23,7 +23,7 @@ export type KosDefaults = {
 
 const MAX_LOGO = 1024 * 1024;
 
-export function KosForm({ defaults, today }: { defaults: KosDefaults; today: string }) {
+export function KosForm({ defaults, today, finished = false }: { defaults: KosDefaults; today: string; finished?: boolean }) {
   const t = useT();
   const lang = useLang();
   const [serverState, formAction, pending] = useActionState(saveKosDetails, { error: null } as KosState);
@@ -105,6 +105,7 @@ export function KosForm({ defaults, today }: { defaults: KosDefaults; today: str
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <form onSubmit={keepOnError(formAction, check)} noValidate className="order-2 space-y-7 lg:order-1">
+        {finished && <input type="hidden" name="finished" value="1" />}
         <input type="hidden" name="remove_logo" value={removeLogo ? "1" : "0"} />
 
         <fieldset>

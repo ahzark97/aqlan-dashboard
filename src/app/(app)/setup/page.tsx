@@ -9,7 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
 import { KosForm, type KosDefaults } from "./kos-form";
 import { KosCard } from "./kos-card";
-import { allowedOccupants } from "@/lib/kos-profile";
+import { redirect } from "next/navigation";
+import { allowedOccupants, setupFinished } from "@/lib/kos-profile";
+import { KosSubtitle, KosTabs } from "./kos-tabs";
 import { BankStep, PricesStep, RoomsStep, type FloorRooms, type RoomPrice } from "./wizard-steps";
 import { PrepayRulesForm, type PrepayRule } from "../pengaturan/prepay-rules-form";
 import { LateFeeForm, type LateFeeRule } from "../pengaturan/late-fee-form";
@@ -39,6 +41,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     // What a room has on record decides if it can still be deleted.
     supabase.from("rooms").select("id, code, floor, tenancies(id), facility_items(id), service_jobs(id)"),
   ]);
+
+  // Set up already: tabs about the building; the account lives in Pengaturan.
+  const finished = step !== "selesai" && (roomRows?.length ?? 0) > 0 && setupFinished(data);
+  if (finished && step === 4) redirect("/pengaturan#s-bank");
 
   const byFloor = new Map<number, FloorRooms["rooms"]>();
   for (const r of roomRows ?? []) byFloor.set(r.floor, [...(byFloor.get(r.floor) ?? []), { id: r.id, code: r.code, inUse: r.tenancies.length + r.facility_items.length + r.service_jobs.length > 0 }]);
@@ -114,9 +120,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader pic="home" title={t("Kos Saya", "My Kos")} subtitle={t(sub[0], sub[1])} />
+      <PageHeader pic="home" title={t("Kos Saya", "My Kos")} subtitle={finished ? <KosSubtitle t={t} /> : t(sub[0], sub[1])} />
 
-      <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
+      {finished ? <KosTabs t={t} on={step === 2 ? "kamar" : step === 3 ? "harga" : "kos"} /> : <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
         {steps.map((s, i) => {
           const n = i + 1;
           const here = n === current;
@@ -142,11 +148,18 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </li>
           );
         })}
-      </ol>
+      </ol>}
+
+      {finished && kosParam === "saved" && (
+        <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+          {t("Tersimpan.", "Saved.")}
+        </p>
+      )}
 
       {step === 2 ? (
         <section className={card}>
-          {kosParam === "saved" && (
+          {!finished && kosParam === "saved" && (
             <p role="status" className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 motion-safe:animate-[kos-pop_400ms_cubic-bezier(.2,1.4,.4,1)_both]">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               {t(`Data ${defaults.name || "kos"} tersimpan! Sekarang, kamarnya.`, `${defaults.name || "Kos"} details saved! Now, the rooms.`)}
@@ -160,17 +173,18 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             )}
           </p>
           <div className="mt-6">
-            <RoomsStep floors={floors} kosName={defaults.name} />
+            <RoomsStep floors={floors} kosName={defaults.name} finished={finished} />
           </div>
         </section>
       ) : step === 3 ? (
         <section className={card}>
-          <h2 className="text-lg">{t("Harga sewa dan deposit", "Rent and deposit")}</h2>
-          <p className="mt-1 text-sm text-stone-600">
+          <h2 className="text-lg">{finished ? t("Kamar dengan harga beda", "Rooms with a different price") : t("Harga sewa dan deposit", "Rent and deposit")}</h2>
+          <p className="mt-1 text-sm text-stone-600" hidden={finished}>
             {t("Dipakai saat penghuni baru masuk dan di tagihan bulanan.", "Used when a new tenant moves in and on monthly bills.")}
           </p>
           <div className="mt-6">
             <PricesStep
+              finished={finished}
               values={{
                 occupants: allowedOccupants(data?.kos_types ?? []),
                 rateSingle: data?.rate_single ?? null,
@@ -260,7 +274,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : (
         <section className={card}>
-          <h2 className="text-lg">{t("Halo! Ceritakan sedikit tentang kos Anda", "Hi! Tell us a little about your kos")}</h2>
+          <h2 className="text-lg">{finished ? t("Data kos", "Kos details") : t("Halo! Ceritakan sedikit tentang kos Anda", "Hi! Tell us a little about your kos")}</h2>
           <p className="mt-1 text-sm text-stone-600">
             {t(
               "Isinya langsung jadi kartu kos. Nama kos muncul di pesan WhatsApp dan laporan; jenis penghuni menentukan siapa yang bisa didaftarkan.",
@@ -268,7 +282,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             )}
           </p>
           <div className="mt-6">
-            <KosForm defaults={defaults} today={todayJakarta()} />
+            <KosForm defaults={defaults} today={todayJakarta()} finished={finished} />
           </div>
         </section>
       )}

@@ -28,12 +28,12 @@
   --radius-xl: 0.9375rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
-  --color-stone-50: #f4f7f5;
-  --color-stone-100: #ebebe8;
-  --color-stone-200: #e0e0dc;
-  --color-stone-300: #cbcbc5;
+  --color-stone-50: #faf6ee;
+  --color-stone-100: #efebe1;
+  --color-stone-200: #e4ded1;
+  --color-stone-300: #cfc9bb;
   --color-stone-400: #9c9d97;
-  --color-stone-500: #6e706b;
+  --color-stone-500: #63655f;
   --color-stone-600: #575a56;
   --color-stone-700: #3d4240;
   --color-stone-800: #272d2c;
@@ -70,6 +70,11 @@
   --color-sky-top: #d3ebe6;
   --color-sky-glow: #8fd0c6;
   --color-page: #faf6ee;
+  /* Inside the app by day: a warm glow, the phone header, tinted figures. */
+  --color-app-glow: #f6e2b8;
+  --color-app-bar: #dfeee8;
+  --color-tint-a: #dcefeb;
+  --color-tint-b: #fbeccb;
   --color-dusk: #e2f0ec;
   --color-air-bar: #fffdf9;
   --color-air-pick: #e9f5f2;
@@ -84,7 +89,7 @@
   /* Plain buttons: face and side. "seg" is the bar behind a row of tabs. */
   --color-key: #ffffff;
   --color-key-side: #cfdad5;
-  --color-seg: #e6ebe8;
+  --color-seg: #ebe5d8;
   --color-slab-side: #dbe4df;
   --color-slab-lit: #ffffff;
   /* The founder's half of the contact card. */
@@ -222,6 +227,10 @@
     --color-sky-top: transparent;
     --color-sky-glow: #1f7a73;
     --color-page: var(--color-stone-50);
+    --color-app-glow: transparent;
+    --color-app-bar: var(--color-stone-50);
+    --color-tint-a: transparent;
+    --color-tint-b: transparent;
     --color-air-bar: #09110f;
     --color-air-pick: #09110f;
     --color-air-ink: #f6f0e5;
@@ -358,6 +367,10 @@
     --color-sky-top: transparent;
     --color-sky-glow: #1f7a73;
     --color-page: var(--color-stone-50);
+    --color-app-glow: transparent;
+    --color-app-bar: var(--color-stone-50);
+    --color-tint-a: transparent;
+    --color-tint-b: transparent;
     --color-air-bar: #09110f;
     --color-air-pick: #09110f;
     --color-air-ink: #f6f0e5;
@@ -644,6 +657,10 @@
   box-shadow: inset 0 1px 0 var(--color-slab-lit), 0 0 0 1px var(--edge), 0 var(--thick) 0 0 var(--side), 0 var(--thick) 0 1px var(--edge), 0 24px 32px -24px rgb(6 40 42 / 0.32);
 }
 .in-app .slab { --thick: 0px; }
+/* By day the app stands on the landing page's paper and sky (clear at night). */
+.in-app { --glow: 38rem 18rem at 100% 26rem; background: radial-gradient(var(--glow), color-mix(in srgb, var(--color-app-glow) 60%, transparent), transparent 72%), linear-gradient(var(--color-sky-top), transparent 30rem); }
+@media (width >= 48rem) { .in-app { --glow: 42rem 22rem at 88% 0; } }
+.tint-card { background-image: linear-gradient(110deg, var(--color-tint-a), transparent 58%), linear-gradient(290deg, var(--color-tint-b), transparent 42%); }
 .slab-on { --edge: var(--color-gold-500); --side: color-mix(in oklab, var(--color-gold-500) 66%, black); }
 .slab-open { --edge: var(--color-emerald-400); }
 .slab-lift { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }

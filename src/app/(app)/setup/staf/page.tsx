@@ -7,8 +7,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import { planHas, staffLimit } from "@/lib/plan";
+import { setupFinished } from "@/lib/kos-profile";
 import { signupOpen } from "@/lib/signup";
 import { createClient } from "@/lib/supabase/server";
+import { KosTabs } from "../kos-tabs";
 import { FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
 
 export const generateMetadata = () => titled("Staf", "Staff");
@@ -24,10 +26,11 @@ export default async function StaffPage() {
     getT(),
     supabase.from("profiles").select("*").eq("role", "staff").order("full_name"),
     supabase.from("staff_invites").select("id, name, expires_at, sees_finance").order("created_at"),
-    supabase.from("property_settings").select("property_name").maybeSingle(),
+    supabase.from("property_settings").select("property_name, property_address, kos_types, rate_single, rate_putra, rate_couple, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
   ]);
   const staff = (people ?? []).filter((p) => p.active !== false);
   const kosName = kos?.property_name ?? "Kozin";
+  const finished = setupFinished(kos);
   const now = new Date().toISOString();
   // Invites still waiting take a place too; expired ones don't.
   const limit = staffLimit(user.plan);
@@ -35,8 +38,9 @@ export default async function StaffPage() {
   return (
     <div className="space-y-8">
       <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Anda yang memilih siapa boleh lihat keuangan. Foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. You choose who may see the money. KTP photos stay with owners only.")}>
-        <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>
+        {!finished && <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>}
       </PageHeader>
+      {finished && <KosTabs t={t} on="staf" />}
       <Panel title={t("Staf sekarang", "Current staff")} id="staf" action={limit ? <span className="text-sm text-stone-600">{t(`${used} dari ${limit} staf`, `${used} of ${limit} staff`)}</span> : undefined}>
         {staff.length + (invites?.length ?? 0) === 0 ? (
           <EmptyState small pic="person">{t("Belum ada staf.", "No staff yet.")}</EmptyState>

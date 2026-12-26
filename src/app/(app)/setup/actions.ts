@@ -81,5 +81,5 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
   if (oldLogo && oldLogo !== logoPath) await supabase.storage.from("kos-logo").remove([oldLogo]);
 
   revalidatePath("/", "layout");
-  redirect("/setup?step=2&kos=saved");
+  redirect(formData.get("finished") ? "/setup?kos=saved" : "/setup?step=2&kos=saved");
 }
