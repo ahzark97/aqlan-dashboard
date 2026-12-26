@@ -46,7 +46,7 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
   const subject =
     (opts.test ? "[Tes] " : "") +
     (count
-      ? `${d.kos}: ${d.rent.length} tunggakan sewa${d.bills.length ? `, ${d.bills.length} biaya gedung telat` : ""}${docs.length ? `, foto KTP ${docs.length} penghuni lama akan dihapus` : ""}`
+      ? `${d.kos}: ${d.rent.length} tunggakan sewa${d.bills.length ? `, ${d.bills.length} biaya operasional telat` : ""}${docs.length ? `, foto KTP ${docs.length} penghuni lama akan dihapus` : ""}`
       : `${d.kos}: tidak ada yang telat hari ini`);
 
   const rentLines = d.rent.map(
@@ -60,7 +60,7 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
     "",
     d.rent.length ? `Sewa telat lebih dari ${d.grace} hari (total ${rupiah(rentTotal)}):` : "Tidak ada sewa yang telat.",
     ...rentLines,
-    ...(d.bills.length ? ["", "Biaya gedung lewat jatuh tempo:", ...billLines] : []),
+    ...(d.bills.length ? ["", "Biaya operasional lewat jatuh tempo:", ...billLines] : []),
     ...(docs.length
       ? ["", "Foto KTP penghuni lama yang akan dihapus (3 bulan setelah keluar):", ...docs.map((x) => `- Kamar ${x.room ?? "-"} · ${x.tenant}: ${x.files} foto, ${formatDate(x.purge_on)}`)]
       : []),
@@ -94,7 +94,7 @@ export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string }
   ${
     d.bills.length
       ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">Biaya gedung lewat jatuh tempo</h2>
+    <h2 style="margin:0 0 8px;font-size:15px">Biaya operasional lewat jatuh tempo</h2>
     <table style="width:100%;border-collapse:collapse;font-size:14px">${d.bills
       .map((b) =>
         row([

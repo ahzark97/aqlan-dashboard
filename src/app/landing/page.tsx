@@ -96,8 +96,8 @@ async function Landing() {
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-air-soft">
                 {t(
-                  "Kamar, booking, sewa, biaya gedung, dan perbaikan dalam satu tempat. Lihat siapa yang belum bayar dan berapa untung Anda, lalu kirim tagihannya lewat WhatsApp.",
-                  "Rooms, bookings, rent, building costs and repairs in one place. See who hasn't paid and what you really made, then send the bills on WhatsApp.",
+                  "Kamar, booking, sewa, biaya operasional, dan perbaikan dalam satu tempat. Lihat siapa yang belum bayar dan berapa untung Anda, lalu kirim tagihannya lewat WhatsApp.",
+                  "Rooms, bookings, rent, operating costs and repairs in one place. See who hasn't paid and what you really made, then send the bills on WhatsApp.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-x-3 gap-y-4">

@@ -247,35 +247,53 @@ export async function payBill(
   return done(t("Tercatat lunas.", "Recorded as paid."));
 }
 
-// Owner only: mark a paid bill unpaid again (e.g. wrong amount or date).
-export async function unpayBill(
+// Owner only: put right a bill marked paid by mistake. Either it isn't paid
+// yet (with the day it will be), or it was paid with another amount or date.
+export async function fixPaidBill(
   id: string,
+  prefix: string,
   _prev: BillState,
+  formData: FormData,
 ): Promise<BillState> {
   const { t } = await getT();
-  void _prev;
   if (!(await owner()))
-    return {
-      error: t(
-        "Hanya pemilik yang bisa membatalkan status lunas.",
-        "Only an owner can undo a paid status.",
-      ),
-    };
-  if (!UUID.test(id))
-    return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
+    return { error: t("Hanya pemilik yang bisa mengubah biaya yang sudah lunas.", "Only an owner can change a paid cost.") };
+  if (!UUID.test(id)) return { error: t("Tagihan tidak dikenal.", "Unknown bill.") };
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("expenses")
-    .update({ paid_on: null })
-    .eq("id", id);
-  if (error)
+  const failed = t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.");
+
+  if (formData.get("what") === "unpaid") {
+    const due = String(formData.get("due_date") ?? "");
+    if (due && !DATE.test(due))
+      return { error: t("Tanggal tidak valid.", "The date isn't valid."), field: `${prefix}-fix-due` };
+    const { error } = await supabase.from("expenses").update({ paid_on: null, due_date: due || null }).eq("id", id);
+    if (error) return { error: await friendlyError(error.message, failed) };
+    return done(t("Jadi belum dibayar.", "Now marked as not paid."));
+  }
+
+  const amount = parseRupiah(formData.get("amount"));
+  if (!amount || amount <= 0)
+    return { error: t("Isi nominal yang dibayar.", "Enter the amount paid."), field: `${prefix}-fix-amount` };
+  const paidOn = String(formData.get("paid_on") ?? "");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  if (!DATE.test(paidOn))
+    return { error: t("Isi tanggal bayar.", "Enter the payment date."), field: `${prefix}-fix-paid` };
+  if (paidOn > today)
     return {
-      error: await friendlyError(
-        error.message,
-        t("Gagal membatalkan. Coba lagi.", "Couldn't undo. Try again."),
-      ),
+      error: t("Tanggal bayar belum lewat. Pilih \"Belum dibayar\" dan isi rencana bayarnya.", "That date hasn't come yet. Choose \"Not paid yet\" and enter the planned date."),
+      field: `${prefix}-fix-paid`,
     };
-  return done(t("Status lunas dibatalkan.", "Paid status undone."));
+  const { data: old } = await supabase.from("expenses").select("amount, paid_on").eq("id", id).maybeSingle();
+  if (!old) return { error: t("Tagihan tidak ditemukan.", "Bill not found.") };
+  // The database keeps a paid bill as it is, so it is opened first.
+  const opened = await supabase.from("expenses").update({ paid_on: null }).eq("id", id);
+  if (opened.error) return { error: await friendlyError(opened.error.message, failed) };
+  const { error } = await supabase.from("expenses").update({ amount, paid_on: paidOn }).eq("id", id);
+  if (error) {
+    await supabase.from("expenses").update(old).eq("id", id);
+    return { error: await friendlyError(error.message, failed) };
+  }
+  return done(t("Tersimpan.", "Saved."));
 }
 
 // A one-off bill this month (e.g. pump repair, gas refill).

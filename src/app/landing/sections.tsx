@@ -39,7 +39,7 @@ export function Features({ t }: { t: T }) {
       t("Segera: kontrak digital", "Coming soon: digital contract"),
     ]],
     ["profit", t("Untung & biaya", "Profit & costs"), t("Uang masuk, uang keluar, dan sisanya.", "Money in, money out, and what's left."), [
-      t("Biaya gedung tercatat, misalnya listrik atau gaji penjaga", "Building costs tracked, such as power or caretaker's pay"),
+      t("Biaya operasional tercatat, misalnya listrik atau gaji penjaga", "Operating costs tracked, such as power or caretaker's pay"),
       t("Jenis biaya bisa Anda buat sendiri", "Cost types you can make yourself"),
       t("Pemasukan tiap kamar", "Income from each room"),
       t("Untung bersih tiap bulan", "Net profit every month"),
@@ -162,8 +162,8 @@ export function Steps({ t }: { t: T }) {
     [
       t("Urus sisanya di sini", "Run the rest from here"),
       t(
-        "Catat biaya gedung, perbaikan, tamu menginap, dan penghuni keluar. Untung bersihnya terhitung sendiri.",
-        "Record building costs, repairs, overnight guests and move-outs. Your net profit adds itself up.",
+        "Catat biaya operasional, perbaikan, tamu menginap, dan penghuni keluar. Untung bersihnya terhitung sendiri.",
+        "Record operating costs, repairs, overnight guests and move-outs. Your net profit adds itself up.",
       ),
     ],
   ];

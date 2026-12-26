@@ -71,7 +71,7 @@ export function InviteForm({ kos }: { kos: string }) {
           <Knob on={money} />
           <span className="text-sm">
             <span id="sf-uang" className="block font-medium text-stone-900">{t("Boleh lihat keuangan", "Can see the money")}</span>
-            <span id="sf-uang-ket" className="block text-stone-600">{t("Pembayaran, biaya gedung, dan laporan. Hanya melihat, tidak bisa mengubah.", "Payments, building costs and reports. View only, no changes.")}</span>
+            <span id="sf-uang-ket" className="block text-stone-600">{t("Pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "Payments, operating costs and reports. View only, no changes.")}</span>
           </span>
         </button>
         <button type="submit" disabled={pending} className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">

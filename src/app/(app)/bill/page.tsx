@@ -26,7 +26,7 @@ import { everyLabel } from "@/lib/bill-cycle";
 import { AUTO_CATEGORIES, categoryLabel, listCategories, pickable, suggested } from "@/lib/expense-categories";
 import { BillHero } from "./bill-hero";
 
-export const generateMetadata = () => titled("Biaya gedung", "Building costs");
+export const generateMetadata = () => titled("Biaya operasional", "Operating costs");
 
 function shiftMonth(month: string, by: number): string {
   const d = new Date(month + "T00:00:00Z");
@@ -36,8 +36,8 @@ function shiftMonth(month: string, by: number): string {
 
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   if (!(await seesMoney()))
-    return <NoAccessPage title={["Biaya gedung", "Building costs"]} />;
-  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Biaya gedung", "Building costs"]} />;
+    return <NoAccessPage title={["Biaya operasional", "Operating costs"]} />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Biaya operasional", "Operating costs"]} />;
   const { bulan } = await searchParams;
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.
@@ -92,10 +92,10 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const isOwner = user.profile?.role === "owner";
   const header = (
     <PageHeader pic="receipt"
-      title={t("Biaya gedung", "Building costs")}
+      title={t("Biaya operasional", "Operating costs")}
       subtitle={t(
-        "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran gedung lain.",
-        "Electricity, internet, water, caretaker's pay, yearly bills and other building costs.",
+        "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran lain.",
+        "Electricity, internet, water, caretaker's pay, yearly bills and other operating costs.",
       )}
     />
   );

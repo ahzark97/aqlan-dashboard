@@ -6,7 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useEffect, useState, type ReactNode } from "react";
 import { BillMark } from "@/components/ledger";
 import type { BrandLogo } from "@/lib/brand-logo";
-import { Ellipsis, EyeOff, Plus } from "lucide-react";
+import { Ellipsis, EyeOff, PenLine, Plus } from "lucide-react";
 import { TypeIcon } from "@/components/type-icon";
 import { TypePicker, type CategoryOption, type Types } from "./type-picker";
 import { keepOnError } from "@/lib/submit";
@@ -20,11 +20,11 @@ import {
   hideCategory,
   saveCategory,
   deleteRecurring,
+  fixPaidBill,
   payBill,
   previewLogo,
   saveBill,
   saveRecurring,
-  unpayBill,
   type BillState,
 } from "./actions";
 
@@ -66,6 +66,52 @@ export type BillItem = {
   proofUrl: string | null;
 };
 
+// A bill marked paid by mistake, put right in one go.
+function FixPaid({ bill, today, p, onClose }: { bill: BillItem; today: string; p: string; onClose: () => void }) {
+  const t = useT();
+  const [what, setWhat] = useState<"unpaid" | "details">("unpaid");
+  const [state, save, saving] = useActionState(async (prev: BillState, data: FormData) => {
+    const next = await fixPaidBill(bill.id, p, prev, data);
+    if (next.ok) onClose();
+    return next;
+  }, initial);
+  return (
+    <form onSubmit={keepOnError(save)} aria-label={t(`Perbaiki ${bill.description}`, `Fix ${bill.description}`)} className="w-full space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+      <input type="hidden" name="what" value={what} />
+      <div role="group" aria-label={t("Apa yang salah?", "What is wrong?")} className="grid grid-cols-2 gap-1 rounded-2xl bg-seg p-1 sm:max-w-md">
+        {([["unpaid", t("Belum dibayar", "Not paid yet")], ["details", t("Salah catat", "Wrong details")]] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={what === k} onClick={() => setWhat(k)}
+            className={"min-h-11 rounded-xl px-2 text-sm font-semibold transition-colors " + (what === k ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600 hover:text-stone-900")}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {what === "unpaid" ? (
+        <Field label={t("Rencana bayar (opsional)", "Will be paid on (optional)")} htmlFor={`${p}-fix-due`} error={errorFor(state, `${p}-fix-due`)}>
+          <DateInput id={`${p}-fix-due`} name="due_date" defaultValue={bill.dueDate ?? undefined} />
+        </Field>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t("Nominal", "Amount")} htmlFor={`${p}-fix-amount`} error={errorFor(state, `${p}-fix-amount`)}>
+            <MoneyInput id={`${p}-fix-amount`} name="amount" defaultValue={bill.amount} invalid={invalidProps(state, `${p}-fix-amount`)} />
+          </Field>
+          <Field label={t("Tanggal bayar", "Paid on")} htmlFor={`${p}-fix-paid`} error={errorFor(state, `${p}-fix-paid`)}>
+            <DateInput id={`${p}-fix-paid`} name="paid_on" defaultValue={bill.paidOn ?? today} />
+          </Field>
+        </div>
+      )}
+      <p className="text-xs text-stone-600">
+        {t("Laporan ikut berubah. Biaya dihitung di bulan saat dibayar.", "Reports follow. A cost counts in the month it is paid.")}
+      </p>
+      <FormError state={state} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={saving} className={primary}>{saving ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
+        <button type="button" onClick={onClose} className={quiet}>{t("Batal", "Cancel")}</button>
+      </div>
+    </form>
+  );
+}
+
 // One slim line per bill with one main button; everything rarer, and the
 // customer number, waits behind the "…" button.
 export function BillActions({
@@ -90,12 +136,12 @@ export function BillActions({
   const p = `b-${bill.id.slice(0, 8)}`;
   const [editState, edit, editing] = useActionState(saveBill.bind(null, bill.id, p), initial);
   const [payState, pay, paying] = useActionState(payBill.bind(null, bill.id, p), initial);
-  const [unpayState, unpay, unpaying] = useActionState(unpayBill.bind(null, bill.id), initial);
   const [delState, del, deleting] = useActionState(deleteBill.bind(null, bill.id), initial);
-  const last = [editState, payState, unpayState, delState].find((s) => s.ok) ?? null;
+  const last = [editState, payState, delState].find((s) => s.ok) ?? null;
   const ui = useOpen(last ?? initial);
   const [preparing, setPreparing] = useState(false);
-  const [confirm, setConfirm] = useState<"unpay" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"delete" | null>(null);
+  const [fixing, setFixing] = useState(false);
   const [more, setMore] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const t = useT();
@@ -161,38 +207,17 @@ export function BillActions({
         )}
         {(isOwner || account) && moreButton}
         </>)}
-        {(more || unpayState.error) && (
+        {more && (
         <div className="flex flex-wrap items-center gap-2 sm:pl-14">
         {more && account && <div className="basis-full">{account}</div>}
-        {more && isOwner && confirm !== "unpay" && (
-          <button type="button" onClick={() => setConfirm("unpay")} className={chip + " text-stone-600 hover:text-red-700"}>
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 14 4 9l5-5" />
-              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-            </svg>
-            {t("Batalkan lunas", "Undo paid")}
+        {more && !fixing && (
+          <button type="button" onClick={() => setFixing(true)} className={chip + " text-stone-700"}>
+            <PenLine className="h-4 w-4" aria-hidden="true" />
+            {t("Perbaiki", "Fix a mistake")}
           </button>
         )}
-        {confirm === "unpay" && (
-          <div role="alertdialog" aria-label={t("Batalkan lunas", "Undo paid")} className="w-full space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
-            <p className="text-sm text-red-900">
-              {t(
-                `Tandai ${bill.description} belum dibayar lagi? Nominal dan tanggal bisa diubah setelahnya.`,
-                `Mark ${bill.description} as unpaid again? You can change the amount and date afterwards.`,
-              )}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={unpaying} onClick={() => unpay()} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
-                {unpaying ? t("Menyimpan…", "Saving…") : t("Ya, batalkan lunas", "Yes, undo paid")}
-              </button>
-              <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>
-              {t("Tidak jadi", "Keep it")}
-            </button>
-            </div>
-          </div>
-        )}
+        {fixing && <FixPaid bill={bill} today={today} p={p} onClose={() => setFixing(false)} />}
         {more && settings}
-        {unpayState.error && <p role="alert" className="w-full text-sm text-red-700">{unpayState.error}</p>}
         </div>
         )}
       </div>
@@ -213,7 +238,7 @@ export function BillActions({
         <div className="flex flex-wrap items-center gap-2 sm:pl-14">
           {account && <div className="basis-full">{account}</div>}
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>
-            {bill.amount ? t("Ubah nominal", "Edit amount") : t("Isi nominal", "Enter amount")}
+            {bill.amount ? t("Ubah nominal atau tanggal", "Edit amount or date") : t("Isi nominal", "Enter amount")}
           </button>
           {isOwner && !bill.recurring && confirm !== "delete" && (
             <button type="button" onClick={() => setConfirm("delete")} className={link + " text-red-700"}>

@@ -131,14 +131,14 @@ function Dash({ kos, change, go }: Props) {
     soon.length > 0 && {
       to: "bill",
       tone: costsLate ? "bg-red-100 text-red-800 ring-red-200" : "bg-cat-power text-cat-power-ink ring-gold-200",
-      text: t(`${soon.length} biaya gedung${costsLate ? `, ${costsLate} telat` : " perlu dibayar"}`, `${soon.length} building cost${s(soon.length)} to pay${costsLate ? `, ${costsLate} late` : ""}`),
+      text: t(`${soon.length} biaya operasional${costsLate ? `, ${costsLate} telat` : " perlu dibayar"}`, `${soon.length} operating cost${s(soon.length)} to pay${costsLate ? `, ${costsLate} late` : ""}`),
     },
     fixes > 0 && { to: "fac", tone: "bg-cat-water text-cat-water-ink ring-stone-200", text: t(`${fixes} barang perlu diperbaiki`, `${fixes} item${s(fixes)} to fix`) },
   ].filter(Boolean) as { to: Tab; tone: string; text: string }[];
   const shortcuts: { to: Tab; label: string; Icon: LucideIcon }[] = [
     { to: "pay", label: t("Tagih sewa", "Collect rent"), Icon: Wallet },
     { to: "rooms", label: t("Tambah penghuni", "Add tenant"), Icon: UserPlus },
-    { to: "bill", label: t("Bayar biaya gedung", "Pay bills"), Icon: ReceiptText },
+    { to: "bill", label: t("Bayar biaya operasional", "Pay bills"), Icon: ReceiptText },
     { to: "fac", label: t("Barang rusak", "Repairs"), Icon: Wrench },
   ];
   return (
@@ -209,8 +209,8 @@ function Dash({ kos, change, go }: Props) {
       <SummaryStrip
         figures={[
           { label: t("Pemasukan", "Income"), value: jt(income), note: t(`${settled} dari ${people} penghuni lunas`, `${settled} of ${people} tenants paid`) },
-          { label: t("Biaya gedung", "Building costs"), value: jt(costs), note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
-          { lead: true, label: t("Sisa bulan ini", "Left over this month"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya gedung", "Income minus bills"), tone: "good" },
+          { label: t("Biaya operasional", "Operating costs"), value: jt(costs), note: t(`${billsPaid} dari ${BILLS.length} lunas`, `${billsPaid} of ${BILLS.length} paid`) },
+          { lead: true, label: t("Sisa bulan ini", "Left over this month"), value: jt(income - costs), note: t("Pemasukan dikurangi biaya operasional", "Income minus bills"), tone: "good" },
           { label: t("Tunggakan", "Arrears"), value: jt(sum(open.filter((r) => r.late))), note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
         ]}
       />
@@ -613,7 +613,7 @@ function Bill({ kos, change }: Props) {
   const open = BILLS.filter((b) => !kos.bills.includes(b.id));
   return (
     <div className="space-y-3">
-      <Head pic="receipt" title={t("Biaya gedung", "Building costs")} note={t("Listrik, internet, air, dan gaji penjaga.", "Power, internet, water and the caretaker's pay.")} />
+      <Head pic="receipt" title={t("Biaya operasional", "Operating costs")} note={t("Listrik, internet, air, dan gaji penjaga.", "Power, internet, water and the caretaker's pay.")} />
       <BillHero
         nav={<p className="w-full py-1.5 text-center font-display text-base font-semibold">{t("Januari 2027", "January 2027")}</p>}
         paidTotal={sum(paid)}
@@ -994,7 +994,7 @@ export function DemoScreens() {
     { id: "dash", label: "Dashboard", pic: "panel", View: Dash },
     { id: "rooms", label: t("Kamar", "Rooms"), pic: "rooms", View: Rooms },
     { id: "pay", label: t("Pembayaran", "Payments"), short: t("Bayar", "Payments"), pic: "wallet", View: Pay },
-    { id: "bill", label: t("Biaya gedung", "Building costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
+    { id: "bill", label: t("Biaya operasional", "Operating costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
     { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs", View: Facilities },
     { id: "report", label: t("Laporan", "Reports"), pic: "profit", View: Report },
     { id: "kos", label: t("Kos Saya", "My Kos"), pic: "home", View: MyKos },

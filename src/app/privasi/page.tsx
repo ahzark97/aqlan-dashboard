@@ -67,7 +67,7 @@ function sections(t: T): LegalSection[] {
           t("Kos: nama, alamat, lokasi, harga kamar, rekening untuk pembayaran sewa, serta nama dan nomor penjaga.", "The kos: name, address, location, room prices, the account for rent payments, and the caretaker's name and number."),
           t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar.", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, and move-in and move-out dates."),
           t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),
-          t("Uang: tagihan, pembayaran, bukti transfer, deposit, dan biaya gedung.", "Money: bills, payments, transfer receipts, deposits and building costs."),
+          t("Uang: tagihan, pembayaran, bukti transfer, deposit, dan biaya operasional.", "Money: bills, payments, transfer receipts, deposits and operating costs."),
           t("Daftar tunggu: nama, email, nama kos, jumlah kamar, dan pertanyaan yang Anda tulis.", "Waitlist: name, email, kos name, number of rooms, and any question you write."),
         ],
       ],

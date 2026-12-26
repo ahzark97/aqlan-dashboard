@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { passwordProblem } from "@/lib/signup";
+import { tellPasswordChanged } from "@/lib/password-mail";
 import { cameFromResetLink, oldPasswordIsRight } from "@/lib/password-check";
 
 export type ResetRequestState = { error: string | null; sent: boolean; email: string };
@@ -89,5 +90,6 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
     };
   }
   await supabase.auth.signOut({ scope: "others" });
+  await tellPasswordChanged(typeof data.claims.email === "string" ? data.claims.email : "", t);
   redirect("/?sandi=baru");
 }

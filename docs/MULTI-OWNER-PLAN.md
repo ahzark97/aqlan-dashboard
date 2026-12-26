@@ -70,7 +70,7 @@ Later, only if owners ask for it (decided 2026-12-24): tenants paying online. Ea
      |---|---|---|
      | Rooms | 10 | No limit |
      | Staff | 0 | 3 (Juragan: no limit) |
-     | Building costs, reports, Excel/PDF files | No | Yes |
+     | Operating costs, reports, Excel/PDF files | No | Yes |
      | Facilities, repairs, late fees | No | Yes |
      | Morning alert email | No | Yes |
 

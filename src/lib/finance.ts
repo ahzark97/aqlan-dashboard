@@ -64,7 +64,7 @@ const BILL_LABEL: Record<string, string> = {
   air_pam: "Air PAM",
   gaji_penjaga: "Gaji penjaga",
   layanan_online: "Layanan online",
-  lainnya: "Biaya gedung lainnya",
+  lainnya: "Biaya operasional lainnya",
   komisi: "Komisi agen",
   perawatan: "Perawatan gedung",
 };
@@ -109,10 +109,10 @@ const CATEGORY_EN: Record<string, string> = {
   Internet: "Internet",
   "Air PAM": "Water (PAM)",
   "Gaji penjaga": "Caretaker's pay",
-  "Biaya gedung lainnya": "Other building cost",
+  "Biaya operasional lainnya": "Other operating cost",
   "Komisi agen": "Agent commission",
   "Layanan online": "Online services",
-  "Biaya gedung": "Building cost",
+  "Biaya operasional": "Operating cost",
   Perbaikan: "Repair",
   "Penggantian barang": "Item replacement",
   "Pembelian barang": "Item purchase",
@@ -194,7 +194,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       category: (() => {
         const c = b.cat as unknown as { name: string; builtin: string | null } | null;
         if (c && (!c.builtin || c.name !== DEFAULT_CAT[c.builtin])) return c.name;
-        return w(BILL_LABEL[b.category] ?? "Biaya gedung");
+        return w(BILL_LABEL[b.category] ?? "Biaya operasional");
       })(),
       description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
       room: null,

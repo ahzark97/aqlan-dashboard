@@ -61,7 +61,7 @@ export async function buildReport(supabase: SupabaseClient, kind: Kind, year: nu
       sections: [{
         name: "Ringkasan",
         title: "Per bulan",
-        cols: [text("Bulan", 18), money("Sewa dan biaya lain"), money("Potongan deposit"), money("Total masuk"), money("Biaya gedung dan komisi"), money("Perbaikan dan barang"), money("Total keluar"), money("Bersih")],
+        cols: [text("Bulan", 18), money("Sewa dan biaya lain"), money("Potongan deposit"), money("Total masuk"), money("Biaya operasional dan komisi"), money("Perbaikan dan barang"), money("Total keluar"), money("Bersih")],
         rows: months,
         total: ["Total", ...[1, 2, 3, 4, 5, 6, 7].map(sum)],
         empty: "",

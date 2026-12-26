@@ -18,7 +18,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
     new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" }).format(new Date()),
   );
 
-  // Unpaid building costs: past due, or due from today to a week ahead.
+  // Unpaid operating costs: past due, or due from today to a week ahead.
   const costs = () => supabase.from("expenses").select("id", { count: "exact", head: true }).is("paid_on", null);
 
   const [late, lateBills, bills, fixes, kos] = await Promise.all([
@@ -58,7 +58,7 @@ export async function Greeting({ owner }: { owner: boolean }) {
       href: "/bill",
       tone: costsLate ? "bg-red-100 text-red-800 ring-red-200" : "bg-cat-power text-cat-power-ink ring-gold-200",
       text:
-        t(`${costsOpen} biaya gedung${costsLate ? "" : " perlu dibayar"}`, `${costsOpen} building cost${costsOpen === 1 ? "" : "s"} to pay`) +
+        t(`${costsOpen} biaya operasional${costsLate ? "" : " perlu dibayar"}`, `${costsOpen} operating cost${costsOpen === 1 ? "" : "s"} to pay`) +
         (costsLate ? t(`, ${costsLate} telat`, `, ${costsLate} late`) : ""),
     },
     (fixes.count ?? 0) > 0 && {

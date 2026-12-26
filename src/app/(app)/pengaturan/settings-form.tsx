@@ -162,7 +162,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
       <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")}>
         <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Komisi agen", "Agent commission")}</legend>
-          <p className="clear-both text-xs text-stone-600">{t("Muncul di Biaya gedung sebagai belum dibayar saat penghuni baru check in. Tandai lunas setelah kamu bayar. Isi Rp0 untuk mematikan.", "Shows up in Building costs as unpaid when a new tenant checks in. Mark it paid once you've paid it. Enter Rp0 to turn it off.")}</p>
+          <p className="clear-both text-xs text-stone-600">{t("Muncul di Biaya operasional sebagai belum dibayar saat penghuni baru check in. Tandai lunas setelah kamu bayar. Isi Rp0 untuk mematikan.", "Shows up in Operating costs as unpaid when a new tenant checks in. Mark it paid once you've paid it. Enter Rp0 to turn it off.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Money name="agent_commission_amount" label={t("Komisi per penghuni", "Commission per tenant")} value={values.commission} state={state} />
           <Field label={t("Penerima", "Paid to")} htmlFor="agent_name" error={errorFor(state, "agent_name")}>
@@ -172,7 +172,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         </fieldset>
         <fieldset className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Penjaga kos", "Caretaker")}</legend>
-          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Biaya gedung.", "The pay is the same bill as Caretaker's pay in Building costs.")}</p>
+          <p className="clear-both text-xs text-stone-600">{t("Gaji sama dengan tagihan Gaji penjaga di Biaya operasional.", "The pay is the same bill as Caretaker's pay in Operating costs.")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Nama", "Name")} htmlFor="caretaker_name" error={errorFor(state, "caretaker_name")}>
             <input id="caretaker_name" name="caretaker_name" maxLength={80} defaultValue={values.caretakerName} placeholder={t("mis. Pak Budi", "e.g. Pak Budi")} className={inputClass} {...invalidProps(state, "caretaker_name")} />
@@ -237,7 +237,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
       </Section>
 
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau biaya gedung lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
+      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Sekali sehari di jam pilihan Anda, jika ada sewa telat lebih dari 3 hari atau biaya operasional lewat jatuh tempo.", "Once a day at the hour you pick, when rent is over 3 days late or a bill is overdue.")}>
         <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
           <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
             placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
