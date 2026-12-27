@@ -16,6 +16,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
 import { MeterNumber } from "./[code]/item-forms";
 import { todayJakarta, waLink } from "@/lib/invoices";
+import { Gable } from "@/components/house";
 import { ServiceAll } from "./ac-service";
 import { UpkeepPanel } from "./upkeep";
 
@@ -95,7 +96,8 @@ export default async function FacilitiesPage() {
 
   // Per room: count of items, issues, and the oldest "last checked" date.
   // A kontrakan has no shared area; what was noted there before still shows.
-  const shared = !(await isHouse()) || items.some((i) => !i.room);
+  const house = await isHouse();
+  const shared = !house || items.some((i) => !i.room);
   const groups = [...(rooms ?? []).map((r) => r.code), ...(shared ? [SHARED_CODE] : [])].map((code) => {
     const list = items.filter((i) => (i.room?.code ?? SHARED_CODE) === code);
     const unchecked = list.some((i) => !i.last_checked_on);
@@ -190,10 +192,11 @@ export default async function FacilitiesPage() {
         ) : (
           <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
             {groups.map((g) => (
-              <li key={g.code}>
+              <li key={g.code} className="flex flex-col">
+                {house && g.code !== SHARED_CODE && <Gable />}
                 <Link
                   href={`/fasilitas/${g.code}`}
-                  className={"flex h-full flex-col rounded-xl px-3 py-2.5 ring-1 hover:bg-stone-50 " + (g.issues > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-stone-200")}
+                  className={"flex flex-1 flex-col rounded-xl px-3 py-2.5 ring-1 hover:bg-stone-50 " + (house ? "rounded-t-none! " : "") + (g.issues > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-stone-200")}
                 >
                   <span className="font-display text-base font-semibold text-stone-900">{g.code === SHARED_CODE ? t("Bersama", "Shared") : g.code}</span>
                   <span className={"text-xs leading-snug " + (g.issues > 0 ? "font-semibold text-red-700" : "text-stone-600")}>

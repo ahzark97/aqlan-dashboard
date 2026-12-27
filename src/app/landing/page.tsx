@@ -124,7 +124,7 @@ async function Landing() {
                 </div>
                 <p className="mt-4 text-sm text-air-soft/85">
                   {open
-                    ? t("Gratis sampai 10 kamar atau rumah. Tanpa kartu kredit.", "Free up to 10 rooms or houses. No credit card.")
+                    ? t("Gratis sampai 10 kamar atau rumah. Daftar sekarang, akses dibuka bertahap.", "Free up to 10 rooms or houses. Sign up now, access opens step by step.")
                     : t("Gratis sampai 10 kamar atau rumah. Bisa dari HP atau komputer.", "Free up to 10 rooms or houses. Works on your phone or computer.")}
                 </p>
                 <p className="mt-7 flex items-center gap-3 font-semibold">

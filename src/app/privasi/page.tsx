@@ -53,8 +53,8 @@ function sections(t: T): LegalSection[] {
             "Tenant data: the kos owner is the data controller and decides what is asked for and why. Kozin processes it on the owner's instructions.",
           ),
           t(
-            "Data akun pemilik kos, staf, dan daftar tunggu: Kozin adalah pengendali data.",
-            "Account data of owners and staff, and the waitlist: Kozin is the data controller.",
+            "Data akun pemilik kos, staf, dan daftar tunggu: Kozin adalah pengendali data. Selama Anda menunggu akses dibuka, Kozin melihat nama, email, nama properti, dan jumlah kamar atau rumah Anda.",
+            "Account data of owners and staff, and the waitlist: Kozin is the data controller. While you wait for access, Kozin sees your name, email, property name and number of rooms or houses.",
           ),
         ],
       ],

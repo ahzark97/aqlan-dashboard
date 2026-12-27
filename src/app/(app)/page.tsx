@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
+import { isHouse } from "@/lib/house";
 import { Building, countByStatus, DueLegend } from "@/components/building";
 import { duesByTenancy, weekFrom, type RoomDues } from "@/lib/dues";
 import { PageHeader } from "@/components/page-header";
@@ -19,7 +20,7 @@ import { KosStrip } from "./kos-strip";
 import { StaffTasks } from "./staff-tasks";
 import { WeekMoves } from "./week-moves";
 import { getT, titled, pageT } from "@/lib/i18n";
-import { locale, named, type Lang } from "@/lib/i18n-shared";
+import { locale, named, costText, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
@@ -90,7 +91,7 @@ export default async function DashboardPage() {
 }
 
 async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
-  const [{ rooms, error }, { t, lang }] = await Promise.all([listRooms(), getT()]);
+  const [{ rooms, error }, { t, lang }, house] = await Promise.all([listRooms(), getT(), isHouse()]);
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -132,7 +133,7 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
         </Link>
       </div>
       <div className="space-y-4">
-        <Building rooms={rooms} size="sm" lang={lang} dues={dues} />
+        <Building street={house} rooms={rooms} size="sm" lang={lang} dues={dues} />
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
       </div>
       </div>
@@ -144,6 +145,7 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
 // Who to chase and the room map first, then this month's figures and the
 // operating costs due.
 async function MoneyPanel({ started }: { started: boolean }) {
+  const house = await isHouse();
   const supabase = await createClient();
   const { t, lang } = await getT();
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
@@ -267,7 +269,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
                           <BillIcon category={b.category} name={b.description} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-stone-900">
-                              {named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang)}
+                              {costText(named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang), b.category, house)}
                             </span>
                             <span className="block text-sm text-stone-600">{t("Jatuh tempo", "Due")} {formatDate(b.due_date, lang)}</span>
                           </span>

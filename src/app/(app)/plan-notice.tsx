@@ -11,6 +11,7 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
   if (!plan) return null;
   const { t } = await getT();
   const owner = profile?.role === "owner";
+  if (plan.waiting) return null; // waiting.tsx says so
   const left = trialDaysLeft(plan, todayJakarta());
   if (!plan.can_write) {
     return (

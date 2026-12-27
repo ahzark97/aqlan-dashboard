@@ -23,7 +23,7 @@ export function StartForm() {
     return (lang === "en" ? p?.limitsEn : p?.limitsId) ?? "";
   };
   const choices = [
-    { id: "pro" as const, title: t(`Coba Pro ${days} hari`, `Try Pro for ${days} days`), after: t("Setelah itu lanjut bayar atau pindah ke Free.", "After that, pay to continue or move to Free.") },
+    { id: "pro" as const, title: t(`Coba Pro ${days} hari`, `Try Pro for ${days} days`), after: t("Dihitung sejak akses dibuka. Setelah itu pilih bayar atau pindah ke Free.", "Counted from the day access opens. After that, pay or move to Free.") },
     { id: "free" as const, title: t("Mulai dengan Free", "Start with Free"), after: t("Gratis seterusnya. Bisa naik paket kapan saja.", "Free for good. Upgrade any time.") },
   ];
 
@@ -34,8 +34,8 @@ export function StartForm() {
         <input id="st-nama" name="nama" autoComplete="name" maxLength={60} required value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="st-kos" className="block text-sm font-medium text-stone-700">{t("Nama kos", "Kos name")}</label>
-        <input id="st-kos" name="kos" maxLength={60} required value={kos} onChange={(e) => setKos(e.target.value)} placeholder={t("Contoh: Kost Melati", "e.g. Kost Melati")} className={INPUT} />
+        <label htmlFor="st-kos" className="block text-sm font-medium text-stone-700">{t("Nama kos atau kontrakan", "Name of your kos or rental")}</label>
+        <input id="st-kos" name="kos" maxLength={60} required value={kos} onChange={(e) => setKos(e.target.value)} placeholder={t("Contoh: Kost Melati, Kontrakan Mawar", "e.g. Kost Melati, Kontrakan Mawar")} className={INPUT} />
       </div>
       <fieldset className="space-y-2">
         <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Mulai dengan", "Start with")}</legend>
@@ -55,7 +55,7 @@ export function StartForm() {
       </fieldset>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       <button type="submit" disabled={pending} className="key key-teal flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-base font-semibold">
-        {pending ? t("Menyiapkan…", "Setting up…") : t("Buat kos saya", "Create my kos")}
+        {pending ? t("Menyiapkan…", "Setting up…") : t("Lanjut ke setup", "Continue to setup")}
       </button>
     </form>
   );

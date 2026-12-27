@@ -7,6 +7,7 @@ import { logout } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { signupAllowed } from "@/lib/signup";
+import { WaitGate } from "./waiting";
 import { PlanNotice } from "./plan-notice";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -96,7 +97,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
   return (
     <>
       <PlanNotice user={user} />
-      {children}
+      {user.plan?.waiting ? <WaitGate>{children}</WaitGate> : children}
     </>
   );
 }

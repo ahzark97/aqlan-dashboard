@@ -2,7 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
 import { roomPrice, type RoomStays } from "@/lib/empty-rooms";
-import { named, type Lang } from "@/lib/i18n-shared";
+import { isHouse } from "@/lib/house";
+import { costText, named, type Lang } from "@/lib/i18n-shared";
 import type { PayMethod } from "@/lib/pay-methods";
 
 // Cash basis: money counts on the day it came in or went out.
@@ -122,6 +123,7 @@ const CATEGORY_EN: Record<string, string> = {
 // lang only changes the words on screen; the report files use Indonesian.
 export async function ledger(supabase: SupabaseClient, from: string, to: string, lang: Lang = "id"): Promise<LedgerLine[]> {
   const w = (id: string) => (lang === "en" ? CATEGORY_EN[id] ?? id : id);
+  const house = await isHouse();
   const [pay, kept, bills, repairs] = await Promise.all([
     supabase
       .from("payments")
@@ -196,7 +198,7 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
         if (c && (!c.builtin || c.name !== DEFAULT_CAT[c.builtin])) return c.name;
         return w(BILL_LABEL[b.category] ?? "Biaya operasional");
       })(),
-      description: named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang),
+      description: costText(named(b.description, (b.recurring as unknown as { name_en: string | null } | null)?.name_en, lang), b.category, house),
       room: null,
       amount: Number(b.amount ?? 0),
       kind: b.category,

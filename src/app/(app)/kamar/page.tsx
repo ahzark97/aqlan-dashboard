@@ -98,7 +98,7 @@ export default async function RoomsPage() {
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
         <div id={MAP_ID} className="house-map">
-          <Building rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} />
+          <Building street={house} rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} />
         </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
         <Legend counts={counts} couples={house ? 0 : rooms.filter((r) => r.has_couple_bed).length} lang={lang} />

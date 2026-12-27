@@ -79,13 +79,25 @@ try {
   step("tautan yang dibuka di perangkat lain diarahkan masuk, tidak pernah ke situs lain");
 
   assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Pro 14 hari.*Kamar atau rumah tanpa batas.*Mulai dengan Free.*10 kamar/);
-  assert.match((await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
-  const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "pro" });
+  assert.match((await press("/mulai", fresh, "Lanjut ke setup", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
+  const made = await press("/mulai", fresh, "Lanjut ke setup", { nama: "Dewi", kos: "Kos Mawar", paket: "pro" });
   assert.match(made.to ?? "", /\/setup$/, JSON.stringify(made).slice(0, 300));
   const me = await kosOf(NEW), first = await kosOf(OWNER);
   assert.equal(me.role, "owner");
   assert.notEqual(me.property_id, first.property_id);
   step("pemilik baru membuat kosnya sendiri dengan masa coba Pro");
+
+  // Waiting (0072): setup and invites work, everything else explains.
+  assert.match(await page("/setup", fresh), /Anda di daftar tunggu\. Siapkan semuanya dulu/);
+  assert.match(await page("/", fresh), /Anda di daftar tunggu.*Belum ada yang perlu dibayar/);
+  assert.match(await page("/langganan", fresh), /Akses dibuka bertahap/);
+  assert.match(await page("/akun", fresh), /Dewi Pemilik/);
+  assert.doesNotMatch(await page("/akun", fresh), /Antrean pendaftar|Langganan/);
+  assert.equal((await get("/akun/antrean", fresh)).status === 200 && /Kos Mawar.*Izinkan masuk/.test(await page("/akun/antrean", fresh)), false);
+  assert.match(await page("/akun/antrean", founder), /Menunggu \(1\).*Kos Mawar.*Setup belum selesai.*Izinkan masuk/);
+  await q("update subscriptions set let_in_at = now(), trial_until = (now() at time zone 'Asia/Jakarta')::date + 14 where property_id = $1", [me.property_id]);
+  assert.match(await page("/akun/antrean", founder), /Tidak ada yang menunggu/);
+  step("pendaftar menunggu setelah setup; hanya pemilik Kozin melihat antreannya");
 
   const setup = await page("/setup", fresh);
   assert.match(setup, /Masa coba: sisa 14 hari/);

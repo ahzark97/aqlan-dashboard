@@ -104,7 +104,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const bankDone = Boolean(data?.bank_name && data?.bank_account_number && data?.bank_account_holder);
   const steps: { label: string; done: boolean; href?: string }[] = [
     { label: t("Data kos", "Kos details"), done: Boolean(data?.property_address && (data?.kos_types ?? []).length > 0) },
-    { label: t("Kamar per lantai", "Rooms by floor"), done: roomCount > 0 },
+    { label: house ? t("Rumah per blok", "Houses by block") : t("Kamar per lantai", "Rooms by floor"), done: roomCount > 0 },
     { label: t("Harga sewa dan deposit", "Rent and deposit"), done: data?.rate_single != null || data?.rate_couple != null },
     { label: t("Rekening transfer", "Transfer account"), done: bankDone },
     { label: t("Staf (opsional)", "Staff (optional)"), done: false, href: "/setup/staf" },
@@ -112,7 +112,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const current = step === "selesai" ? 5 : step;
   const subtitles: Record<string, [string, string]> = {
     1: ["Langkah 1 dari 4 · kenalan dulu dengan kos Anda", "Step 1 of 4 · let's meet your kos"],
-    2: ["Langkah 2 dari 4 · kamar per lantai", "Step 2 of 4 · rooms by floor"],
+    2: house ? ["Langkah 2 dari 4 · deretan rumah", "Step 2 of 4 · your street"] : ["Langkah 2 dari 4 · kamar per lantai", "Step 2 of 4 · rooms by floor"],
     3: ["Langkah 3 dari 4 · harga sewa dan deposit", "Step 3 of 4 · rent and deposit"],
     4: ["Langkah 4 dari 4 · rekening transfer", "Step 4 of 4 · transfer account"],
     selesai: ["Selesai", "Done"],
@@ -167,9 +167,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               {t(`Data ${defaults.name || "kos"} tersimpan! Sekarang, kamarnya.`, `${defaults.name || "Kos"} details saved! Now, the rooms.`)}
             </p>
           )}
-          <h2 className="text-lg">{t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
+          <h2 className="text-lg">{house ? t("Berapa rumah di tiap blok?", "How many houses in each block?") : t("Berapa kamar di tiap lantai?", "How many rooms on each floor?")}</h2>
           <p className="mt-1 text-sm text-stone-600">
-            {t(
+            {house ? t("Pakai − dan + untuk jumlah rumahnya. Ketuk rumah untuk ganti nama atau hapus.", "Use − and + to set the number of houses. Tap a house to rename or delete it.") : t(
               "Pakai − dan + untuk jumlah kamarnya. Ketuk pintu untuk ganti kode atau hapus kamar.",
               "Use − and + to set the number of rooms. Tap a door to change its code or delete the room.",
             )}
@@ -180,9 +180,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </section>
       ) : step === 3 ? (
         <section className={card}>
-          <h2 className="text-lg">{finished ? t("Kamar dengan harga beda", "Rooms with a different price") : t("Harga sewa dan deposit", "Rent and deposit")}</h2>
+          <h2 className="text-lg">{finished ? (house ? t("Harga per rumah", "Price per house") : t("Kamar dengan harga beda", "Rooms with a different price")) : t("Harga sewa dan deposit", "Rent and deposit")}</h2>
           <p className="mt-1 text-sm text-stone-600" hidden={finished}>
-            {t("Dipakai saat penghuni baru masuk dan di tagihan bulanan.", "Used when a new tenant moves in and on monthly bills.")}
+            {house ? t("Dipakai saat penyewa baru masuk dan di tagihan tiap masa sewa.", "Used when a new tenant moves in and on the bill for each rent period.") : t("Dipakai saat penghuni baru masuk dan di tagihan bulanan.", "Used when a new tenant moves in and on monthly bills.")}
           </p>
           <div className="mt-6">
             <PricesStep
@@ -200,7 +200,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               rooms={roomPrices}
               extras={
                 <>
-                  <PrepayRulesForm rules={prepayRules} />
+                  {!house && <PrepayRulesForm rules={prepayRules} />}
                   {lateFee && (planHas(plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
                 </>
               }
@@ -224,21 +224,25 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         <section className={card + " space-y-4"}>
           <h2 className="text-2xl text-emerald-800 sm:text-3xl">{t("Setup selesai!", "Setup done!")}</h2>
           <ul className="space-y-1.5 text-stone-700">
-            <li>✓ {t(`${roomCount} kamar di ${floors.length} lantai`, `${roomCount} rooms on ${floors.length} floor${floors.length === 1 ? "" : "s"}`)}</li>
+            <li>✓ {house ? t(`${roomCount} rumah di ${floors.length} blok`, `${roomCount} house${roomCount === 1 ? "" : "s"} in ${floors.length} block${floors.length === 1 ? "" : "s"}`) : t(`${roomCount} kamar di ${floors.length} lantai`, `${roomCount} rooms on ${floors.length} floor${floors.length === 1 ? "" : "s"}`)}</li>
             <li>✓ {t("Harga sewa dan deposit tersimpan", "Rent and deposit saved")}</li>
             <li>✓ {bankDone ? `${data?.bank_name} ${data?.bank_account_number} a.n. ${data?.bank_account_holder}` : t("Rekening belum diisi", "No account yet")}</li>
           </ul>
           <p className="text-sm text-stone-600">
             {t("Semua bisa diubah lagi dari Kos Saya kapan saja.", "Everything can be changed again from My Kos any time.")}
           </p>
-          <div className="flex flex-wrap gap-2">
+          {plan?.waiting && <p className="text-stone-700">{t("Berikutnya, undang staf kalau ada. Setelah itu tinggal menunggu: kami kabari lewat email saat akses dibuka.", "Next, invite staff if you have any. Then just wait: we'll email you when access opens.")}</p>}
+          {plan?.waiting ? <div className="flex flex-wrap gap-2">
+            <Link href="/setup/staf" className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">{t("Undang staf", "Invite staff")}</Link>
+            <Link href="/" className="key key-plain key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">{t("Selesai", "Done")}</Link>
+          </div> : <div className="flex flex-wrap gap-2">
             <Link href="/kamar" className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
               {t("Lihat kamar", "See rooms")}
             </Link>
             <Link href="/" className="key key-plain key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
               {t("Ke Dashboard", "Go to Dashboard")}
             </Link>
-          </div>
+          </div>}
         </section>
       ) : saved ? (
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
@@ -252,7 +256,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </p>
             <div className="flex flex-wrap gap-2">
               <Link href="/setup?step=2" className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
-                {t("Lanjut: kamar per lantai", "Next: rooms by floor")}
+                {house ? t("Lanjut: deretan rumah", "Next: your street") : t("Lanjut: kamar per lantai", "Next: rooms by floor")}
               </Link>
               <Link href="/setup?step=1" className="key key-plain key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
                 {t("Ubah data kos", "Edit kos details")}

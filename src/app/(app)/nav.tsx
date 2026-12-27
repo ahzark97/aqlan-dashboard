@@ -5,7 +5,7 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useBlocked, useIsOwner, useSeesMoney, useT } from "@/components/lang-provider";
+import { useBlocked, useIsOwner, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -49,9 +49,10 @@ const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
 function useMenu() {
   const owner = useIsOwner();
   const money = useSeesMoney();
-  const all = MENU.filter((m) => (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
+  const waiting = useWaiting();
+  const all = MENU.filter((m) => (!waiting || m.href === "/" || m.href === "/setup") && (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
   const third = owner ? "/pembayaran" : "/fasilitas";
-  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (owner ? "/bill" : "/tugas"));
+  const bar = all.filter((m) => waiting || m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (owner ? "/bill" : "/tugas"));
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 

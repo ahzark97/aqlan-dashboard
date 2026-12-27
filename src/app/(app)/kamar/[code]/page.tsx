@@ -1,3 +1,4 @@
+import { blockLetter } from "@/lib/room-code";
 import { perTerm } from "@/lib/rent-term";
 import { defaultTerm, isHouse } from "@/lib/house";
 import { allowedOccupants } from "@/lib/kos-profile";
@@ -90,7 +91,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
             {word(STATUS_LABEL[room.status], lang)}
           </span>
         </div>
-        <p className="mt-1 text-sm text-stone-500">{t("Lantai", "Floor")} {room.floor}</p>
+        <p className="mt-1 text-sm text-stone-500">{house ? `${t("Blok", "Block")} ${blockLetter(room.floor)}` : `${t("Lantai", "Floor")} ${room.floor}`}</p>
       </div>
 
       <TenantPanel room={room} roomPart={roomPart} tab={tab === "tagihan" || tab === "kamar" ? tab : "penghuni"} />

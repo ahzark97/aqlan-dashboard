@@ -7,7 +7,7 @@ import { openDb, as, OWNER, STAFF, STRANGER as OTHER } from "./db.mjs";
 
 let db, tables;
 before(async () => {
-  db = await openDb();
+  db = await openDb(); await db.query("update private.signup_hold set hold = false");
   tables = (await as(db, "admin", (t) => t.q("select c.relname as n from pg_class c join pg_namespace s on s.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid and a.attname = 'property_id' where s.nspname = 'public' and c.relkind = 'r' order by 1"))).map((r) => r.n);
 });
 after(() => db.close());
@@ -121,7 +121,7 @@ test("pemilik lain tidak bisa mengubah, menghapus, atau menyusupkan data", () =>
     await tryIt("insert into profiles (id, full_name, role, property_id) values (gen_random_uuid(), 'x', 'owner', $1)", [kosA]);
     await tryIt("update profiles set property_id = $1", [kosA]);
     // Every app function that takes an id, called with the other kos's ids.
-    const byName = { p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF };
+    const byName = { p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF, p_property: kosA };
     await t.be("admin");
     const fns = await t.q(`select p.proname, p.proargnames[1:p.pronargs] as names, string_to_array(oidvectortypes(p.proargtypes), ', ') as types from pg_proc p
       where p.pronamespace = 'public'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute') and oidvectortypes(p.proargtypes) like '%uuid%' and prorettype <> 'trigger'::regtype and p.proname not like '%alert%'`);

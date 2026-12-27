@@ -18,8 +18,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     coba: [
       t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        `${open ? "Bisa." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit. Juragan dibuka setelah siap.`,
-        `${open ? "Yes." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card. Juragan opens once it's ready.`,
+        `${open ? "Bisa. Daftar dan siapkan properti Anda sekarang, lalu tunggu sebentar: aksesnya kami buka bertahap dan kami kabari lewat email." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit, dihitung sejak akses Anda dibuka. Selama menunggu tidak ada yang perlu dibayar. Juragan dibuka setelah siap.`,
+        `${open ? "Yes. Sign up and set up your property now, then wait a little: we open access step by step and email you." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card, counted from the day you get access. There's nothing to pay while you wait. Juragan opens once it's ready.`,
       ),
     ],
     potongan: [
@@ -109,8 +109,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kontrakan: [
       t("Bisa untuk kontrakan juga?", "Does it work for rental houses too?"),
       t(
-        "Bisa. Pilih Kontrakan saat menyiapkan akun. Sewanya bisa per 1 sampai 36 bulan, misalnya tahunan, dengan satu harga per rumah. Sebelum masa sewa habis, Dashboard mengingatkan Anda. Kondisi rumah, angka meteran, dan kunci bisa dicatat saat penyewa masuk dan keluar. Harga paketnya sama: 10 unit pertama gratis. Satu akun untuk satu jenis; kos dan kontrakan dalam satu akun menyusul di paket Juragan.",
-        "Yes. Choose House rental when you set up. Rent can cover 1 to 36 months, a year for example, with one price per house. The Dashboard reminds you before a rent period ends. You can note the condition, meter readings and keys when tenants move in and out. Plans cost the same: the first 10 units are free. One account holds one kind; a kos and houses together come with Juragan.",
+        "Bisa. Pilih Kontrakan saat menyiapkan akun, dan denahnya jadi deretan rumah per blok di pinggir jalan. Sewanya bisa per 1 sampai 36 bulan, misalnya tahunan, dan tiap rumah boleh punya harga sendiri. Sebelum masa sewa habis, Dashboard mengingatkan Anda. Kondisi rumah, angka meteran, dan kunci bisa dicatat saat penyewa masuk dan keluar. Harga paketnya sama: 10 unit pertama gratis. Satu akun untuk satu jenis; kos dan kontrakan dalam satu akun menyusul di paket Juragan.",
+        "Yes. Choose House rental when you set up, and your map becomes a street with blocks of houses. Rent can cover 1 to 36 months, a year for example, and each house can have its own price. The Dashboard reminds you before a rent period ends. You can note the condition, meter readings and keys when tenants move in and out. Plans cost the same: the first 10 units are free. One account holds one kind; a kos and houses together come with Juragan.",
       ),
     ],
     parkir: [

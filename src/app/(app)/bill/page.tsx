@@ -2,7 +2,8 @@ import { CopyButton } from "@/components/copy-button";
 import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
-import { named } from "@/lib/i18n-shared";
+import { isHouse } from "@/lib/house";
+import { costText, named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -42,7 +43,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.
   const supabase = await createClient();
-  const { t, lang } = await getT();
+  const [{ t, lang }, house] = await Promise.all([getT(), isHouse()]);
   const MONTH = new Intl.DateTimeFormat(locale(lang), {
     month: "long",
     year: "numeric",
@@ -151,11 +152,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     logo: brandLogo(r.category, (r.recurring as unknown as Rec)?.account_name, r.description),
     category: r.category,
     typeName: categories.find((c) => c.id === r.category_id && !c.builtin)?.name ?? "",
-    description: named(
-      r.description,
-      (r.recurring as unknown as { name_en: string | null } | null)?.name_en,
-      lang,
-    ),
+    description: costText(named(r.description, (r.recurring as unknown as { name_en: string | null } | null)?.name_en, lang), r.category, house),
     amount: r.amount == null ? null : Number(r.amount),
     dueDate: r.due_date,
     paidOn: r.paid_on,
@@ -389,7 +386,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                   <Link href={`/bill?bulan=${o.period_month.slice(0, 7)}#bills`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
                     <BillMark category={o.category} name={o.description} logo={brandLogo(o.category, rec?.account_name, o.description)} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-tight text-stone-900">{named(o.description, rec?.name_en, lang)}</span>
+                      <span className="block font-semibold leading-tight text-stone-900">{costText(named(o.description, rec?.name_en, lang), o.category, house)}</span>
                       <span className="mt-0.5 block text-sm text-stone-600">{MONTH.format(new Date(o.period_month + "T00:00:00Z"))}{o.due_date && ` · ${t("jatuh tempo", "due")} ${shortDate(o.due_date, lang)}`}</span>
                     </span>
                     {o.amount != null && <span className="shrink-0 font-semibold tabular-nums text-stone-900">{rupiah(Number(o.amount))}</span>}

@@ -23,7 +23,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Pesan kamar sebelum kosong", "Book a room before it's empty"), true, true, true],
       [t("Kendaraan penghuni, biaya dan batas parkir", "Tenants' vehicles, parking fees and limits"), true, true, true],
       [t("Riwayat penghuni lama dan cara bayarnya", "Past tenants and how they paid"), true, true, true],
-      [t("Kontrakan: sewa per 1–36 bulan, pengingat masa sewa, serah terima rumah", "Houses: rent per 1–36 months, renewal reminder, handover checklist"), true, true, true],
+      [t("Kontrakan: denah jalan per blok, sewa per 1–36 bulan, pengingat masa sewa, serah terima rumah", "Houses: a street map by block, rent per 1–36 months, renewal reminder, handover checklist"), true, true, true],
       [t("Diskon dan harga promo", "Discounts and promo prices"), true, true, true],
       [t("Info properti untuk calon penghuni", "Property info for new tenants"), "soon", "soon", "soon"],
       [t("Kalender kamar", "Room calendar"), false, "soon", "soon"],

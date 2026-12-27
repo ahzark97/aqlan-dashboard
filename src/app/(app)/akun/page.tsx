@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, KeyRound, LogOut, Signature, Sparkles } from "lucide-react";
+import { ChevronRight, DoorOpen, KeyRound, LogOut, Signature, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { NightSky } from "@/components/motion";
 import { MovingStreet } from "@/components/moving-street";
@@ -41,7 +41,9 @@ export default async function AccountPage() {
     ? t("Lihat paket dan pembayaran", "See plans and payments")
     : [
         PLANS.find((p) => p.id === plan.plan)?.name ?? plan.plan,
-        plan.comped
+        plan.waiting
+          ? t("menunggu akses dibuka", "waiting for access")
+          : plan.comped
           ? t("gratis untuk kos ini", "free of charge for this kos")
           : !plan.can_write
             ? t("sudah berakhir", "ended")
@@ -77,7 +79,19 @@ export default async function AccountPage() {
         </div>
       </div>
       <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
-        {owner && (
+        {plan?.kozin && (
+          <li>
+            <Link href="/akun/antrean" className={row}>
+              <DoorOpen className={icon} aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-stone-900">{t("Antrean pendaftar", "Sign-up queue")}</span>
+                <span className="block text-sm text-stone-600">{t("Pemilik baru yang menunggu akses", "New owners waiting for access")}</span>
+              </span>
+              {arrow}
+            </Link>
+          </li>
+        )}
+        {owner && !plan?.waiting && (
           <li>
             <Link href="/langganan" className={row}>
               <Sparkles className={icon} aria-hidden="true" />

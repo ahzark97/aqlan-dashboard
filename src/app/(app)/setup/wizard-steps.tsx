@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
-import { Door, Roof, Sky, Street } from "@/components/house";
+import { Door, Roof, Sky, Street, StreetSign, StreetTrees } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
-import { defaultRoomCode, isRoomCode } from "@/lib/room-code";
+import { blockLetter, isRoomCode, nextCode } from "@/lib/room-code";
 import { deleteRoom, saveBankStep, saveRooms, savePricesStep, type StepState } from "./wizard-actions";
 
 const initial: StepState = { ok: false, error: null };
@@ -25,26 +25,21 @@ type NewFloor = { floor: number; drafts: Draft[] };
 let keySeq = 1;
 const nextKey = () => keySeq++;
 
-// Highest "<floor>-<n>" number used on a floor, so suggestions continue after it.
-function highestNo(floor: number, codes: string[]): number {
-  let max = 0;
-  for (const c of codes) {
-    const m = c.match(/^(\d+)-(\d+)$/);
-    if (m && Number(m[1]) === floor) max = Math.max(max, Number(m[2]));
-  }
-  return max;
-}
-
 // ---- Step 2: rooms by floor, drawn as the front of the kos (top floor on
 // top). Every room is a door; tap one to change its code or delete it. A brand-new kos starts with floor 1
 // and one room; a new floor starts with one room.
+// A kontrakan is a street instead: rows of houses ("Blok A"), stored as floors.
+// It starts with one row of three.
 type Editing = { kind: "old"; id: string; confirm?: boolean } | { kind: "new"; key: number } | null;
 
 export function RoomsStep({ floors, kosName, finished = false }: { floors: FloorRooms[]; kosName: string; finished?: boolean }) {
   const t = useT();
+  const house = useHouse();
+  const rowName = (n: number) => (house ? t(`Blok ${blockLetter(n)}`, `Block ${blockLetter(n)}`) : t(`Lantai ${n}`, `Floor ${n}`));
+  const starter = (floor: number, n = 1): NewFloor => ({ floor, drafts: Array.from({ length: n }).reduce<Draft[]>((list) => [...list, { key: nextKey(), code: nextCode(floor, list.map((d) => d.code), house) }], []) });
   const [state, action, pending] = useActionState(saveRooms, initial);
   const hasRooms = floors.some((f) => f.rooms.length > 0);
-  const [plan, setPlan] = useState<NewFloor[]>(() => (hasRooms ? [] : [{ floor: 1, drafts: [{ key: nextKey(), code: defaultRoomCode(1, 1) }] }]));
+  const [plan, setPlan] = useState<NewFloor[]>(() => (hasRooms ? [] : [starter(1, house ? 3 : 1)]));
   const [renames, setRenames] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, startDelete] = useTransition();
@@ -70,8 +65,8 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
 
   const allFloors = useMemo(() => {
     const nums = new Set([...floors.map((f) => f.floor), ...plan.map((p) => p.floor)]);
-    return [...nums].sort((a, b) => b - a);
-  }, [floors, plan]);
+    return [...nums].sort((a, b) => (house ? a - b : b - a));
+  }, [floors, plan, house]);
 
   const oldCode = (id: string, code: string) => renames[id] ?? code;
   const finalCodes = [...floors.flatMap((f) => f.rooms.map((r) => oldCode(r.id, r.code).trim())), ...plan.flatMap((p) => p.drafts.map((d) => d.code.trim()))];
@@ -92,15 +87,14 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
       return list.map((p) => {
         if (p.floor !== floor) return p;
         const used = [...(floors.find((f) => f.floor === floor)?.rooms.map((r) => oldCode(r.id, r.code)) ?? []), ...p.drafts.map((d) => d.code)];
-        return { ...p, drafts: [...p.drafts, { key, code: defaultRoomCode(floor, highestNo(floor, used) + 1) }] };
+        return { ...p, drafts: [...p.drafts, { key, code: nextCode(floor, used, house) }] };
       });
     });
   }
   function addFloor() {
     const top = allFloors.length ? Math.max(...allFloors) : 0;
     if (top >= 30) return;
-    const floor = top + 1;
-    setPlan((prev) => [...prev, { floor, drafts: [{ key: nextKey(), code: defaultRoomCode(floor, 1) }] }]);
+    setPlan((prev) => [...prev, starter(top + 1)]);
   }
   const setDraft = (key: number, code: string) =>
     setPlan((prev) => prev.map((p) => ({ ...p, drafts: p.drafts.map((d) => (d.key === key ? { ...d, code } : d)) })));
@@ -157,22 +151,27 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
         <input type="hidden" name="renames" value={payloadRenames} />
 
         <Sky>
-          <div className="mx-auto w-[94%] max-w-3xl pt-4">
+          <div className="relative mx-auto w-[94%] max-w-3xl pt-4">
             <button type="button" onClick={addFloor}
               className="key key-gold key-small relative mx-auto flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold">
               <Plus className="h-4 w-4" aria-hidden="true" />
-              {allFloors.length ? t("Tambah lantai", "Add a floor") : t("Tambah lantai pertama", "Add the first floor")}
+              {house ? t("Tambah blok", "Add a block") : allFloors.length ? t("Tambah lantai", "Add a floor") : t("Tambah lantai pertama", "Add the first floor")}
             </button>
 
             {/* A new floor pushes the roof up, so the roof hops. */}
             <div key={allFloors.length} className="mt-2 motion-safe:animate-[house-hop_450ms_cubic-bezier(.2,1.4,.4,1)]">
-              <Roof
+              {house ? (
+                <p className="mx-auto mt-3 w-fit max-w-full rounded-xl border-2 border-map-ridge bg-map-facade px-4 py-1.5 text-center shadow-md">
+                  <span className="block truncate font-display text-sm font-bold leading-tight text-stone-900 sm:text-base">{kosName || t("Kontrakan", "Rental")}</span>
+                  <span className="block text-xs leading-tight text-stone-600">{t(`${allFloors.length} blok, ${finalCodes.length} rumah`, `${allFloors.length} block${allFloors.length === 1 ? "" : "s"}, ${finalCodes.length} house${finalCodes.length === 1 ? "" : "s"}`)}</span>
+                </p>
+              ) : <Roof
                 sign={kosName || "Kos"}
                 note={t(`${allFloors.length} lantai, ${finalCodes.length} kamar`, `${allFloors.length} floor${allFloors.length === 1 ? "" : "s"}, ${finalCodes.length} room${finalCodes.length === 1 ? "" : "s"}`)}
-              />
+              />}
             </div>
 
-            <div className="house-wall mx-[3%] border-x-2 border-map-facade-edge bg-map-facade">
+            <div className={house ? "" : "house-wall mx-[3%] border-x-2 border-map-facade-edge bg-map-facade"}>
               {allFloors.map((floor, i) => {
                 const old = floors.find((f) => f.floor === floor)?.rooms ?? [];
                 const drafts = plan.find((p) => p.floor === floor)?.drafts ?? [];
@@ -187,50 +186,51 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                 // saved room that isn't in use.
                 const free = last ? undefined : old.findLast((r) => !r.inUse);
                 return (
-                  <section key={floor} aria-label={t(`Lantai ${floor}`, `Floor ${floor}`)}
+                  <section key={floor} aria-label={rowName(floor)}
                     className={"px-2.5 pt-3 sm:px-5 " + (isNew ? "motion-safe:animate-[kos-pop_350ms_cubic-bezier(.2,1.4,.4,1)_both]" : "")}>
                     <div className="flex items-center gap-2">
                       <h3 className="min-w-0 flex-1 truncate font-display text-base font-bold text-stone-900">
-                        {t(`Lantai ${floor}`, `Floor ${floor}`)}
+                        {house ? <StreetSign>{rowName(floor)}</StreetSign> : rowName(floor)}
                         {drafts.length > 0 && <span className="ml-2 text-xs font-semibold text-gold-700">+{drafts.length} {t("baru", "new")}</span>}
                       </h3>
                       {isNew && allFloors.length > 1 && (
-                        <button type="button" onClick={() => removeFloor(floor)} aria-label={t(`Hapus lantai ${floor}`, `Remove floor ${floor}`)}
+                        <button type="button" onClick={() => removeFloor(floor)} aria-label={t(`Hapus ${rowName(floor)}`, `Remove ${rowName(floor)}`)}
                           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 hover:bg-white hover:text-red-700">
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
-                      <div role="group" aria-label={t(`Jumlah kamar di lantai ${floor}`, `Number of rooms on floor ${floor}`)} className="flex shrink-0 items-center rounded-full bg-white ring-1 ring-stone-200">
+                      <div role="group" aria-label={t(`Jumlah kamar di ${rowName(floor)}`, `Number of rooms in ${rowName(floor)}`)} className="flex shrink-0 items-center rounded-full bg-white ring-1 ring-stone-200">
                         <button type="button" disabled={!canRemove && !free} onClick={() => (last ? removeDraft(last.key) : free && setEditing({ kind: "old", id: free.id, confirm: true }))}
-                          aria-label={t(`Kurangi satu kamar di lantai ${floor}`, `Take away a room on floor ${floor}`)}
-                          title={canRemove || free ? undefined : last ? undefined : t("Semua kamar di lantai ini sudah dipakai.", "Every room on this floor is in use.")}
+                          aria-label={t(`Kurangi satu kamar di ${rowName(floor)}`, `Take away a room in ${rowName(floor)}`)}
+                          title={canRemove || free ? undefined : last ? undefined : house ? t("Semua rumah di blok ini sudah dipakai.", "Every house in this block is in use.") : t("Semua kamar di lantai ini sudah dipakai.", "Every room on this floor is in use.")}
                           className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent">
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <span key={total} aria-live="polite" className="min-w-7 text-center font-display text-lg font-bold tabular-nums text-stone-900 motion-safe:animate-[kos-pop_250ms_cubic-bezier(.2,1.4,.4,1)_both]">{total}</span>
-                        <button type="button" onClick={() => addRoom(floor)} aria-label={t(`Tambah kamar di lantai ${floor}`, `Add a room on floor ${floor}`)}
+                        <button type="button" onClick={() => addRoom(floor)} aria-label={t(`Tambah kamar di ${rowName(floor)}`, `Add a room in ${rowName(floor)}`)}
                           className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90">
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
-                    <ul className={"mt-1 grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] sm:grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] " + (ground ? "" : "house-rail")}>
+                    <ul className={house ? "street street-doors mt-1 grid grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]" : "mt-1 grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] sm:grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] " + (ground ? "" : "house-rail")}>
                       {old.map((r) => {
                         const code = oldCode(r.id, r.code);
                         const renamed = code.trim() !== r.code;
                         return (
-                          <Door key={r.id} code={code} tone={renamed ? "changed" : "saved"} bad={Boolean(problem(code))} open={editOld?.id === r.id}
+                          <Door key={r.id} house={house} code={code} tone={renamed ? "changed" : "saved"} bad={Boolean(problem(code))} open={editOld?.id === r.id}
                             note={renamed ? t(`, dulu ${r.code}`, `, was ${r.code}`) : ""}
                             label={t(`Ganti kode kamar ${code}`, `Change room ${code}'s code`)}
                             onClick={() => setEditing(editOld?.id === r.id ? null : { kind: "old", id: r.id })} />
                         );
                       })}
                       {drafts.map((d) => (
-                        <Door key={d.key} code={d.code} tone="new" bad={Boolean(problem(d.code))} open={editNew?.key === d.key}
+                        <Door key={d.key} house={house} code={d.code} tone="new" bad={Boolean(problem(d.code))} open={editNew?.key === d.key}
                           label={t(`Ganti kode kamar baru ${d.code}`, `Change new room ${d.code}'s code`)}
                           onClick={() => setEditing(editNew?.key === d.key ? null : { kind: "new", key: d.key })} />
                       ))}
+                      {house && <li aria-hidden="true" className="contents"><StreetTrees /></li>}
                     </ul>
                     {editOld && (
                       <div className="flex flex-col items-center gap-2 py-3">
@@ -258,13 +258,13 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                           onChange: (v) => setDraft(editNew.key, v), onDone: () => setEditing(null), onRemove: canRemove ? () => removeDraft(editNew.key) : undefined })}
                       </div>
                     )}
-                    <span aria-hidden="true" className={"-mx-2.5 block bg-map-slab sm:-mx-5 " + (ground ? "h-1" : "h-2")} />
+                    <span aria-hidden="true" hidden={house} className={"-mx-2.5 block bg-map-slab sm:-mx-5 " + (ground ? "h-1" : "h-2")} />
                   </section>
                 );
               })}
             </div>
           </div>
-          <Street />
+          {house ? <div aria-hidden="true" className="h-4 bg-map-grass" /> : <Street />}
         </Sky>
 
         <p className="mx-auto max-w-md text-center text-xs text-stone-500">
@@ -273,6 +273,7 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                 "Kode yang diganti ikut berubah di tagihan dan riwayat. Pesan WhatsApp yang sudah terkirim tetap memakai kode lama.",
                 "A changed code also changes on bills and history. WhatsApp messages already sent keep the old code.",
               )
+            : house ? t("Mulai dari 1 blok berisi 3 rumah. Tambah atau kurangi sesuai kontrakan Anda.", "You start with 1 block of 3 houses. Add or remove to match yours.")
             : t("Kos baru mulai dari 1 lantai dan 1 kamar. Tambah lantai atau kamar sesuai kos Anda.", "A new kos starts with 1 floor and 1 room. Add floors or rooms to match your kos.")}
         </p>
 
@@ -341,9 +342,18 @@ const REASONS: [string, string][] = [
   ["Ada jendela / balkon", "Window / balcony"],
   ["Dapur sendiri", "Own kitchenette"],
 ];
+const HOUSE_REASONS: [string, string][] = [
+  ["Lebih besar", "Bigger"],
+  ["Lebih kecil", "Smaller"],
+  ["Lebih banyak kamar tidur", "More bedrooms"],
+  ["Ada garasi", "Has a garage"],
+  ["Posisi pojok", "Corner house"],
+  ["Sudah berperabot", "Furnished"],
+];
 
 function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
   const t = useT();
+  const house = useHouse();
   const [value, setValue] = useState(initial ?? "");
   const parts = value.split(",").map((x) => x.trim()).filter(Boolean);
   const toggle = (label: string) => {
@@ -354,7 +364,7 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
     <div className="mt-3 space-y-2">
       <p className="text-xs font-semibold text-stone-700">{t("Kenapa harganya beda?", "Why a different price?")}</p>
       <div className="flex flex-wrap gap-1.5">
-        {REASONS.map(([id_, en]) => {
+        {(house ? HOUSE_REASONS : REASONS).map(([id_, en]) => {
           const on = parts.includes(id_);
           return (
             <button key={id_} type="button" onClick={() => toggle(id_)} aria-pressed={on}
@@ -365,7 +375,7 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
         })}
       </div>
       <input name={`room:${id}:reason`} value={value} onChange={(e) => setValue(e.target.value.slice(0, 80))} maxLength={80}
-        placeholder={t("Catatan lain, misalnya: dekat tangga", "Other note, e.g. next to the stairs")}
+        placeholder={house ? t("Catatan lain, misalnya: dekat jalan besar", "Other note, e.g. near the main road") : t("Catatan lain, misalnya: dekat tangga", "Other note, e.g. next to the stairs")}
         aria-label={t("Catatan alasan harga", "Price reason note")} className={inputClass + " py-2 text-sm"} />
       <p className="text-right text-[11px] text-stone-500">{value.length}/80</p>
     </div>
@@ -416,9 +426,9 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
         </fieldset>
 
         <fieldset className="space-y-3">
-          <legend className="font-semibold text-stone-900">{t("Biaya masuk dan tamu", "Move-in and guest fees")}</legend>
+          <legend className="font-semibold text-stone-900">{house ? t("Biaya masuk", "Move-in fees") : t("Biaya masuk dan tamu", "Move-in and guest fees")}</legend>
           <div className="grid gap-4 sm:grid-cols-3">
-            {money("booking_dp_amount", t("DP booking", "Booking down payment"), values.bookingDp, t("Masuk ke sewa bulan pertama.", "Goes toward month one's rent."))}
+            {money("booking_dp_amount", t("DP booking", "Booking down payment"), values.bookingDp, house ? t("Masuk ke sewa pertama.", "Goes toward the first rent.") : t("Masuk ke sewa bulan pertama.", "Goes toward month one's rent."))}
             {money("security_deposit_amount", "Deposit", values.deposit, t("Dikembalikan saat keluar. Isi 0 jika tidak ada.", "Returned at move-out. Enter 0 if none."))}
             {!house && money("guest_fee_per_night", t("Tamu menginap / malam", "Overnight guest / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
           </div>
@@ -426,29 +436,31 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
 
         {rooms.length > 0 && (
           <fieldset className="space-y-3">
-            <legend className={finished ? "sr-only" : "font-semibold text-stone-900"}>{t("Kamar dengan harga beda", "Rooms with a different price")}</legend>
+            <legend className={finished ? "sr-only" : "font-semibold text-stone-900"}>{house ? t("Harga per rumah", "Price per house") : t("Kamar dengan harga beda", "Rooms with a different price")}</legend>
             <p className="text-sm text-stone-600">
-              {t(
+              {house ? t("Isi rumah yang harganya beda, untuk satu masa sewa. Kosongkan untuk ikut harga di atas.", "Fill in the houses with another price, for one rent period. Leave blank to use the price above.") : t(
                 "Misalnya kamar lebih besar atau kamar mandi dalam. Nyalakan kamarnya, lalu isi harganya. Kosongkan untuk ikut harga umum.",
                 "For example a bigger room or one with its own bathroom. Switch the room on, then enter its price. Leave blank to use the standard price.",
               )}
             </p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {rooms.map((r) => {
-                const on = custom.has(r.id);
+                const special = custom.has(r.id);
+                const on = house || special; // a kontrakan: a price field for every house
                 const val = { putri: r.single, putra: r.putra, pasutri: r.couple };
                 return (
-                  <li key={r.id} className={"rounded-xl p-3 ring-1 transition-colors " + (on ? "bg-gold-50 ring-gold-300" : "bg-white ring-stone-200")}>
+                  <li key={r.id} className={"rounded-xl p-3 ring-1 transition-colors " + (special ? "bg-gold-50 ring-gold-300" : "bg-white ring-stone-200")}>
                     <input type="hidden" name="room_ids" value={r.id} />
                     <input type="hidden" name={`room:${r.id}:code`} value={r.code} />
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                    {house && <><input type="hidden" name={`room:${r.id}:custom`} value="on" /><p className="font-semibold tabular-nums text-stone-900">{t("Rumah", "House")} {r.code}</p></>}
+                    {!house && <label className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input type="checkbox" name={`room:${r.id}:custom`} checked={on} onChange={() => toggle(r.id)} className="peer sr-only" />
                       <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-600/30 " + (on ? "bg-emerald-600" : "bg-stone-300")}>
                         <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all " + (on ? "left-[1.375rem]" : "left-0.5")} />
                       </span>
                       <span className="font-semibold tabular-nums text-stone-900">{t("Kamar", "Room")} {r.code}</span>
                       <span className="text-xs text-stone-500">{on ? t("harga khusus", "special price") : t("harga umum", "standard price")}</span>
-                    </label>
+                    </label>}
                     {on && (
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         {values.occupants.map((o) => {
@@ -462,7 +474,12 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
                         })}
                       </div>
                     )}
-                    {on && <ReasonPicker id={r.id} initial={r.reason} />}
+                    {on && (house ? (
+                      <details className="mt-1" open={Boolean(r.reason)}>
+                        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-emerald-800">{t("+ Alasan harganya beda", "+ Why the price differs")}</summary>
+                        <ReasonPicker id={r.id} initial={r.reason} />
+                      </details>
+                    ) : <ReasonPicker id={r.id} initial={r.reason} />)}
                     {!on && r.reason && <p className="mt-1 text-xs text-stone-500">{r.reason}</p>}
                   </li>
                 );
@@ -476,7 +493,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
       {!finished && <details className="group rounded-2xl bg-stone-50 ring-1 ring-stone-200">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold text-stone-800">
           <Sparkles className="h-4 w-4 text-gold-600" aria-hidden="true" />
-          {t("Opsional: diskon bayar di muka & denda telat", "Optional: pay-ahead discount & late fee")}
+          {house ? t("Opsional: denda telat", "Optional: late fee") : t("Opsional: diskon bayar di muka & denda telat", "Optional: pay-ahead discount & late fee")}
           <span className="ml-auto text-xs font-normal text-stone-500 group-open:hidden">{t("bisa nanti di Pengaturan", "can wait, it's in Settings")}</span>
         </summary>
         <div className="space-y-6 px-4 pb-4">{extras}</div>

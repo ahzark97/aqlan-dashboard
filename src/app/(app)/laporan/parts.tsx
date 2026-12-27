@@ -93,7 +93,7 @@ export function LineList({ title, lines, empty, pic, lang = "id" }: { title: str
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-stone-900">{l.category}</span>
                 <span className="block text-sm text-stone-600">
-                  {l.room && /^\d-\d+$/.test(l.room) ? `${pageT(lang)("Kamar", "Room")} ${l.room}, ` : l.room ? `${l.room}, ` : ""}
+                  {l.room && /\d/.test(l.room) ? `${pageT(lang)("Kamar", "Room")} ${l.room}, ` : l.room ? `${l.room}, ` : ""}
                   {l.description}
                 </span>
               </span>

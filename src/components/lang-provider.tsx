@@ -11,12 +11,15 @@ const HouseContext = createContext(false);
 const FinanceContext = createContext(false);
 // Signed in without access to any kos: every page only explains that.
 const BlockedContext = createContext(false);
+// Signed up and still waiting for access (migration 0072).
+const WaitingContext = createContext(false);
 
 export function LangProvider({
   lang,
   role = null,
   finance = false,
   blocked = false,
+  waiting = false,
   house,
   children,
 }: {
@@ -24,6 +27,7 @@ export function LangProvider({
   role?: "owner" | "staff" | null;
   finance?: boolean;
   blocked?: boolean;
+  waiting?: boolean;
   // Whole houses instead of rooms. Left out on public pages.
   house?: boolean;
   children: ReactNode;
@@ -44,7 +48,9 @@ export function LangProvider({
     <LangContext.Provider value={lang}>
       <RoleContext.Provider value={role}>
         <FinanceContext.Provider value={finance}>
-          <BlockedContext.Provider value={blocked}>{children}</BlockedContext.Provider>
+          <BlockedContext.Provider value={blocked}>
+            <WaitingContext.Provider value={waiting}>{children}</WaitingContext.Provider>
+          </BlockedContext.Provider>
         </FinanceContext.Provider>
       </RoleContext.Provider>
     </LangContext.Provider>
@@ -70,6 +76,8 @@ export function useSeesMoney(): boolean {
 export function useBlocked(): boolean {
   return useContext(BlockedContext);
 }
+
+export const useWaiting = () => useContext(WaitingContext);
 
 // True only for owners.
 export function useIsOwner(): boolean {

@@ -8,7 +8,7 @@ import { LangProvider } from "./lang-provider";
 export async function WithLang({ children }: { children: ReactNode }) {
   const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
   return (
-    <LangProvider lang={lang} role={user.profile?.role ?? null} finance={user.profile?.finance ?? false} blocked={!user.profile} house={user.plan?.category === "kontrakan"}>
+    <LangProvider lang={lang} role={user.profile?.role ?? null} finance={user.profile?.finance ?? false} blocked={!user.profile} waiting={user.plan?.waiting === true} house={user.plan?.category === "kontrakan"}>
       {children}
     </LangProvider>
   );

@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import {
   BadgePercent, BedDouble, Bell, Bike, Building2, CalendarPlus, Crown, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
-import { useT } from "@/components/lang-provider";
+import { useHouse, useT } from "@/components/lang-provider";
 
 type Tab = "harga" | "kos" | "tim" | "email" | "langganan";
 type Entry = { tab: Tab; id: string; to?: string; title: [string, string]; words: string; Icon: LucideIcon; tone: string };
@@ -22,7 +22,7 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "s-monthly-fees", title: ["Biaya bulanan penghuni", "Monthly fees for tenants"], words: "biaya bulanan air parkir wifi internet listrik motor mobil water monthly fee", Icon: CalendarPlus, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "harga", id: "s-parking", title: ["Parkir dan kendaraan", "Parking and vehicles"], words: "parkir kendaraan motor mobil sepeda plat nomor tempat batas biaya parking vehicle car bike plate limit", Icon: Bike, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "kos", id: "", to: "/setup", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "kos", id: "", to: "/setup?step=2", title: ["Kamar per lantai", "Rooms by floor"], words: "kamar tambah hapus lantai kode nomor room add delete floor", Icon: BedDouble, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "", to: "/setup?step=2", title: ["Kamar per lantai", "Rooms by floor"], words: "kamar rumah blok tambah hapus lantai kode nomor room add delete floor", Icon: BedDouble, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "harga", id: "", to: "/setup?step=3", title: ["Harga per kamar", "Room prices"], words: "harga kamar beda khusus room price special different", Icon: BadgePercent, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "kos", id: "dokumen", title: ["Dokumen penghuni", "Tenant documents"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "kos", id: "s-contract", title: ["Kontrak dan peraturan kos", "Contract and house rules"], words: "kontrak digital perjanjian sewa peraturan tata tertib tanda tangan contract agreement house rules sign", Icon: FileSignature, tone: "bg-cat-online text-cat-online-ink" },
@@ -53,9 +53,11 @@ export function SettingsSearch() {
   const t = useT();
   const id = useId();
   const [q, setQ] = useState("");
+  const house = useHouse();
   const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const hits = terms.length
     ? ENTRIES.filter((e) => {
+        if (house && e.id === "bayar-di-muka") return false; // not for a kontrakan
         const hay = `${e.title[0]} ${e.title[1]} ${e.words}`.toLowerCase();
         return terms.every((w) => hay.includes(w));
       })

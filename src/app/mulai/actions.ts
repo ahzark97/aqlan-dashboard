@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { sendNotices } from "@/lib/notices";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
@@ -18,5 +20,6 @@ export async function createKos(_prev: StartState, form: FormData): Promise<Star
     p_trial: form.get("paket") !== "free",
   });
   if (error) return { error: await friendlyError(error.message, t("Kos belum bisa dibuat. Coba lagi.", "The kos couldn't be created. Try again.")) };
+  after(() => sendNotices()); // tells Kozin someone new is setting up
   redirect("/setup");
 }

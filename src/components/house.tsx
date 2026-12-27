@@ -104,13 +104,56 @@ function Motorbike({ className }: { className: string }) {
   );
 }
 
+// ---- A kontrakan: houses along a road (.street in globals.css).
+
+// The roof of one house in the row, with a round window that is lit when
+// someone lives there.
+export function Gable({ size = "lg", lit = false }: { size?: "sm" | "lg"; lit?: boolean }) {
+  const small = size === "sm";
+  return (
+    <span aria-hidden="true" className={"relative block shrink-0 " + (small ? "-mx-0.5" : "-mx-1")}>
+      <span className={"absolute right-[20%] rounded-t-[2px] bg-map-tank-line " + (small ? "top-0.5 h-3 w-1.5" : "top-1 h-6 w-2.5 sm:h-8")} />
+      <span className={"house-tiles relative block [clip-path:polygon(50%_0,100%_100%,0_100%)] " + (small ? "house-tiles-small h-5" : "h-9 sm:h-12")} />
+      <span className={"absolute left-1/2 -translate-x-1/2 rounded-full border-map-door-frame " + (lit ? "bg-map-lamp" : "bg-map-glass") + (small ? " bottom-1.5 h-1.5 w-1.5" : " bottom-2.5 h-3 w-3 border-2 sm:bottom-3 sm:h-4 sm:w-4")} />
+      <span className={"relative block rounded-sm bg-map-ridge " + (small ? "h-0.5" : "h-1")} />
+    </span>
+  );
+}
+
+// The name of a row, on a street sign.
+export function StreetSign({ children }: { children: ReactNode }) {
+  return <span className="inline-block rounded-md border-2 border-map-ridge bg-map-roof px-2 py-0.5 font-display text-xs font-bold leading-tight text-snow">{children}</span>;
+}
+
+// Trees behind the last houses of a row.
+export function StreetTrees({ small = false }: { small?: boolean }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(var(--road)+0.3rem)] right-0 -z-[1] flex items-end gap-1">
+      <Tree className={small ? "h-9 w-6" : "h-16 w-11 sm:h-24 sm:w-16"} />
+      <Tree className={small ? "h-6 w-4" : "h-11 w-8 sm:h-16 sm:w-11"} />
+    </span>
+  );
+}
+function Tree({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 40 60" className={className}>
+      <path d="M18 34h4l1.5 26h-7z" className="fill-map-tank-line" />
+      <circle cx="20" cy="18" r="16" className="fill-map-grass" />
+      <circle cx="10" cy="27" r="10" className="fill-map-grass" />
+      <circle cx="30" cy="27" r="10" className="fill-map-grass" />
+    </svg>
+  );
+}
+
 // One room on the front of the kos: its code, a door and a window. Tapping it
-// swings the door open and lights the window.
-export function Door({ code, tone, bad, open, note = "", label, onClick }: { code: string; tone: "saved" | "new" | "changed"; bad: boolean; open: boolean; note?: string; label: string; onClick: () => void }) {
+// swings the door open and lights the window. "house": a whole house on the
+// street, with its own roof and walls.
+export function Door({ house = false, code, tone, bad, open, note = "", label, onClick }: { house?: boolean; code: string; tone: "saved" | "new" | "changed"; bad: boolean; open: boolean; note?: string; label: string; onClick: () => void }) {
   const plate = bad ? "bg-red-50 text-red-700 ring-2 ring-red-400" : tone === "saved" ? "bg-white text-stone-900 ring-1 ring-stone-200" : "bg-gold-100 text-stone-900 ring-2 ring-gold-400";
   return (
-    <li className={tone === "new" ? "motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both]" : ""}>
-      <button type="button" onClick={onClick} aria-label={label + note} aria-expanded={open} data-open={open || undefined} data-tone={tone} className="house-door group">
+    <li className={(house ? "street-lot " : "") + (tone === "new" ? "motion-safe:animate-[kos-pop_300ms_cubic-bezier(.2,1.4,.4,1)_both]" : "")}>
+      {house && <Gable lit={open} />}
+      <button type="button" onClick={onClick} aria-label={label + note} aria-expanded={open} data-open={open || undefined} data-tone={tone} className={"house-door group" + (house ? " rounded-none! rounded-b-md! border-x-2 border-b-2 border-map-facade-edge bg-map-facade" : "")}>
         <span className={"max-w-full truncate rounded-md px-1.5 font-display text-sm font-bold leading-6 tabular-nums " + plate}>{code || "…"}</span>
         <span aria-hidden="true" className="flex items-end gap-1.5">
           <span className="house-doorway">

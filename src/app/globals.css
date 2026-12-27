@@ -160,6 +160,7 @@
   --color-map-door-frame: #c9a258;
   --color-map-pavement: #cbcbc5;
   --color-map-grass: #7fa36b;
+  --color-map-road: #a5adaa;
   --color-tile-occupied: #0e4b50;
   --color-tile-occupied-ink: #f6f0e5;
   --color-tile-empty: #ffffff;
@@ -306,6 +307,8 @@
     --color-map-door-frame: #e3c287;
     --color-map-pavement: #26302f;
     --color-map-grass: #2a4a37;
+    --color-map-road: #1c2726;
+    --roof-lift: 1.5;
     --color-tile-occupied: #1f7a73;
     --color-tile-occupied-ink: #f3f6f5;
     --color-tile-empty: #10211f;
@@ -448,6 +451,8 @@
       --color-map-door-frame: #e3c287;
       --color-map-pavement: #26302f;
       --color-map-grass: #2a4a37;
+    --color-map-road: #1c2726;
+    --roof-lift: 1.5;
       --color-tile-occupied: #1f7a73;
       --color-tile-occupied-ink: #f3f6f5;
       --color-tile-empty: #10211f;
@@ -965,6 +970,18 @@
   repeating-linear-gradient(90deg, var(--color-map-ridge) 0 2px, transparent 2px 0.6rem);
   mask: linear-gradient(transparent calc(100% - 1.25rem), #000 0) 0 0 / 100% var(--row); }
 @media (width >= 40rem) { .house-rail { --row: 7rem; } }
+
+/* A kontrakan's map: houses along a road, one road under every line of houses
+   (the lots all have the same height, so the road can repeat with them). */
+.street { --lot: 9rem; --road: 1.35rem; position: relative; isolation: isolate; }
+.street::before { content: ""; position: absolute; inset: 0 -5rem; z-index: -1; background: linear-gradient(transparent calc(100% - var(--road) - 0.95rem), var(--color-map-grass) 0 calc(100% - var(--road) - 0.3rem), var(--color-map-pavement) 0 calc(100% - var(--road)), var(--color-map-road) 0) 0 0 / 100% var(--lot); }
+.street::after { content: ""; position: absolute; inset: 0 -5rem; z-index: -1; background: repeating-linear-gradient(90deg, var(--color-map-ridge) 0 0.8rem, transparent 0 1.7rem); mask: linear-gradient(transparent calc(100% - var(--road) / 2 - 1px), #000 0 calc(100% - var(--road) / 2 + 1px), transparent 0) 0 0 / 100% var(--lot); opacity: 0.75; }
+.street .house-tiles { filter: brightness(var(--roof-lift, 1)); }
+.street-small { --lot: 5.25rem; --road: 0.8rem; }
+.street-doors { --lot: 10.75rem; --road: 1.5rem; }
+@media (width >= 40rem) { .street { --lot: 12.25rem; --road: 1.8rem; } .street-small { --lot: 5.5rem; --road: 0.85rem; } .street-doors { --lot: 12rem; } }
+.street-lot { display: flex; height: var(--lot); flex-direction: column; padding: 0.35rem 0.3rem calc(var(--road) + 0.15rem); }
+.street-lot > :last-child { min-height: 0; flex: 1; }
 
 /* Room map: a tapped colour in the key dims the other rooms. */
 .house-map[data-only] [data-status] { opacity: 0.2; }

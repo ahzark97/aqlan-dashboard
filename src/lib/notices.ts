@@ -12,7 +12,7 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type Notice = {
   id: string;
-  kind: "ending7" | "ending1" | "paid" | "staff" | "contract";
+  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in";
   kos: string;
   plan: string;
   emails: string[];
@@ -21,6 +21,7 @@ export type Notice = {
   trial: boolean;
   order: { id: string; plan: string; months: number; amount: number; method: string | null; paid_on: string; covers_until: string } | null;
   staff: { name: string; finance: boolean } | null;
+  newcomer?: string | null; // whose sign-up this is about
   contract?: { tenant: string; room: string; signed_on: string } | null;
 };
 
@@ -58,6 +59,22 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
       link: `${home}/setup/staf`,
     };
   }
+  if (n.kind === "signup") {
+    return {
+      subject: `Pendaftar baru: ${n.newcomer ?? "tanpa nama"}`,
+      lines: ["Ada pemilik baru yang mendaftar di Kozin dan sedang menyiapkan propertinya.", "Buka antreannya untuk melihat siapa dan memberi izin masuk."],
+      button: "Buka antrean",
+      link: `${home}/akun/antrean`,
+    };
+  }
+  if (n.kind === "let_in") {
+    return {
+      subject: "Akses Kozin Anda sudah dibuka",
+      lines: [`${n.kos} sekarang bisa memakai semua halaman Kozin.`, ...(n.trial && n.until ? [`Masa coba Pro berlaku sampai ${formatDate(n.until)}. Belum ada yang perlu dibayar.`] : []), "Mulai dengan menambahkan penghuni yang sudah tinggal."],
+      button: "Buka Kozin",
+      link: `${home}/`,
+    };
+  }
   if (n.kind === "contract" && n.contract) {
     const c = n.contract;
     return {
@@ -89,7 +106,7 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
 export function noticeMail(n: Notice, home: string) {
   const c = content(n, home);
   if (!c) return null;
-  const foot = n.kind === "paid" || n.kind === "contract" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di menu Pesan & email.";
+  const foot = ["paid", "contract", "signup", "let_in"].includes(n.kind) ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di menu Pesan & email.";
   return {
     subject: c.subject,
     replyTo: SITE.email,

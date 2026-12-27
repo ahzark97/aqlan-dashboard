@@ -4,7 +4,8 @@ import { shortDate } from "@/lib/format";
 import type { RoomRow, RoomStatus } from "@/lib/rooms";
 import type { RoomDue, RoomDues } from "@/lib/dues";
 import { word, type Lang } from "@/lib/i18n-shared";
-import { Roof, Sky, Street } from "@/components/house";
+import { Gable, Roof, Sky, Street, StreetSign, StreetTrees } from "@/components/house";
+import { blockLetter } from "@/lib/room-code";
 import { VehicleIcon } from "@/components/vehicle-icon";
 
 // The kos drawn as a house: floor 3 on top, floor 1 at the bottom, one tile
@@ -50,7 +51,34 @@ export function DueMark({ late, className = "" }: { late: boolean; className?: s
 
 // dues: only passed for the owner; staff see the map without money marks.
 // vehicles: the kinds each stay (tenancy id) has here, for the big map.
-export function Building({ rooms, size = "lg", lang = "id", dues, vehicles }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> }) {
+// street: a kontrakan, drawn as houses along a road.
+export function Building({ street = false, ...map }: MapProps & { street?: boolean }) {
+  return street ? <StreetMap {...map} /> : <KosBuilding {...map} />;
+}
+type MapProps = { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> };
+
+function StreetMap({ rooms, size = "lg", lang = "id", dues, vehicles }: MapProps) {
+  const rows = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b);
+  const large = size === "lg";
+  const street = (
+    <div className={large ? "relative px-3 pt-6 sm:px-5 sm:pt-8" : "overflow-hidden rounded-2xl px-3"}>
+      {rows.map((row) => (
+        <section key={row} aria-label={(lang === "en" ? "Block " : "Blok ") + blockLetter(row)}>
+          {rows.length > 1 && <StreetSign>{(lang === "en" ? "Block " : "Blok ") + blockLetter(row)}</StreetSign>}
+          <ul className={"street grid " + (large ? "grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))]" : "street-small grid-cols-[repeat(auto-fill,minmax(3.1rem,1fr))]")}>
+            {rooms.filter((r) => r.floor === row).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })).map((room) =>
+              large ? <BigTile key={room.id} house room={room} lang={lang} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} house room={room} lang={lang} due={dueOf(room, dues)} />,
+            )}
+            <li aria-hidden="true" className="contents"><StreetTrees small={!large} /></li>
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+  return large ? <Sky>{street}<div aria-hidden="true" className="h-3 bg-map-grass sm:h-4" /></Sky> : <div className="house-sky overflow-hidden rounded-2xl pt-2">{street}<div aria-hidden="true" className="h-1.5 bg-map-grass" /></div>;
+}
+
+function KosBuilding({ rooms, size = "lg", lang = "id", dues, vehicles }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> }) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
   const ground = floors[floors.length - 1];
@@ -157,13 +185,15 @@ function WallWindow({ large }: { large: boolean }) {
   );
 }
 
-function BigTile({ room, lang, due, vehicles }: { room: RoomRow; lang: Lang; due?: RoomDue; vehicles?: string[] }) {
+function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue; vehicles?: string[] }) {
   return (
-    <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className="transition duration-300">
+    <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className={"transition duration-300" + (house ? " street-lot" : "")}>
+      {house && <Gable lit={room.status === "terisi"} />}
       <Link
         href={`/kamar/${room.code}`}
         className={
           "group relative flex h-full min-h-16 flex-col justify-between rounded-lg p-2 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-28 sm:rounded-xl sm:p-2.5 " +
+          (house ? "min-h-0! rounded-t-none! hover:translate-y-0! " : "") +
           TILE_STYLE[room.status]
         }
       >
@@ -216,16 +246,18 @@ function BigTile({ room, lang, due, vehicles }: { room: RoomRow; lang: Lang; due
   );
 }
 
-function SmallTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue }) {
+function SmallTile({ room, lang, due, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue }) {
   const what = due ? dueText(due, lang) : word(STATUS_TEXT[room.status], lang);
   return (
-    <li>
+    <li className={house ? "street-lot" : undefined}>
+      {house && <Gable size="sm" lit={room.status === "terisi"} />}
       <Link
         href={`/kamar/${room.code}`}
         prefetch={false}
         title={`${room.code}: ${what}`}
         className={
           "relative flex h-9 items-center justify-center rounded-lg font-display text-xs font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-10 " +
+          (house ? "h-auto! rounded-t-none! " : "") +
           TILE_STYLE[room.status]
         }
       >

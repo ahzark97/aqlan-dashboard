@@ -11,6 +11,8 @@ export type KosPlan = {
   paid_until: string | null;
   can_write: boolean;
   category?: "kos" | "kontrakan"; // since 0071
+  waiting?: boolean; // signed up, not let in yet (0072)
+  kozin?: boolean; // the owner of Kozin's own kos
 };
 
 const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
