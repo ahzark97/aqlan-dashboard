@@ -4,6 +4,7 @@
 // Nothing here reaches the internet, Supabase or real data.
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { supabase } from "./fakes.mjs";
 import { OWNER, STRANGER as NEW } from "./db.mjs";
 
@@ -148,6 +149,30 @@ try {
   assert.deepEqual(await cron("Bearer cron-uji"), [200, { sent: 0, quiet: 2, failed: 0 }]);
   assert.deepEqual(await cron("Bearer cron-uji"), [200, { sent: 0, quiet: 0, failed: 0 }]);
   step("email harian: tiap kos sekali, dan yang gagal tidak menahan kos lain");
+
+  // The owner's signature goes on receipts only: a bill is just a request to pay.
+  const rent = await sb.db.transaction(async (tx) => {
+    const one = async (sql, v = []) => Object.values((await tx.query(sql, v)).rows[0])[0];
+    await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [OWNER]);
+    const who = await one("insert into tenants (full_name, whatsapp) values ('Penghuni Uji', '6281200000000') returning id");
+    await tx.query("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', 'uji/ktp.jpg', $2, now())", [who, OWNER]);
+    const stay = await one("select start_tenancy($1, (select id from rooms where code = '1-1' and property_id = $2), 'single', null, (now() at time zone 'Asia/Jakarta')::date, 1000000, null, 0::smallint, 500000, false)", [who, first.property_id]);
+    const bill = await one("select id from invoices where tenancy_id = $1 and kind = 'rent'", [stay]);
+    await tx.query("select record_payment($1, 1000, (now() at time zone 'Asia/Jakarta')::date)", [bill]);
+    return bill;
+  });
+  const [{ id: paidId }] = await q("select id from payments where invoice_id = $1", [rent]);
+  const pictures = async (query = "") => {
+    const r = await get(`/pembayaran/${rent}/pdf${query}`, founder);
+    assert.equal(r.status, 200);
+    return Buffer.from(await r.arrayBuffer()).toString("latin1").match(/\/Subtype \/Image/g)?.length ?? 0;
+  };
+  const [bill, receipt] = [await pictures(), await pictures(`?bayar=${paidId}`)];
+  const ink = await sharp({ create: { width: 300, height: 120, channels: 4, background: "#123" } }).png().toBuffer();
+  await fetch(`http://localhost:4999/storage/v1/object/payment-proofs/ttd/${OWNER}.png`, { method: "POST", body: ink, headers: { authorization: "Bearer x.ownerownerow" } });
+  assert.ok((await pictures(`?bayar=${paidId}`)) > receipt, "kwitansi tanpa tanda tangan");
+  assert.equal(await pictures(), bill, "tagihan ikut bertanda tangan");
+  step("tanda tangan hanya di kwitansi, tidak di tagihan");
 
   // The same person as staff: money hidden, then allowed to look, then stopped.
   await q("update profiles set role = 'staff' where id = $1", [NEW]);
