@@ -6,7 +6,7 @@ import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 import { FaqTopics, type FaqRoom } from "./faq-topics";
-import { SECTION, SectionHead, Title } from "./section-head";
+import { SECTION, SectionHead, SlowWords, Title } from "./section-head";
 import { Glow } from "./decor";
 import { Pic } from "@/components/pic";
 
@@ -200,7 +200,11 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
     (open
       ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos dan kontrakan lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
       : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos dan kontrakan lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
-  const box = "rounded-xl bg-air-ink/8 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12 ";
+  // Enters once, like the 4 steps: the card, the photo coming into focus, the
+  // words, then the ways to get in touch.
+  const at = (i: number) => ({ "--i": i }) as CSSProperties;
+  const hello = t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`);
+  const box = "reveal reveal-pop rounded-xl bg-air-ink/8 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12 ";
   const half = box + "flex flex-col gap-2 px-3 sm:flex-row sm:items-center sm:gap-3 lg:max-xl:flex-col lg:max-xl:items-start"; // two on one line
   return (
     <section id="tentang" className={SECTION}>
@@ -208,11 +212,11 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         <SectionHead move="focus" title={t("Kenalan dengan pembuatnya.", "Meet the maker.")} />
         <div className="relative isolate">
         <Glow warm />
-        <div className="slab slab-glass grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1.15fr]">
+        <div className="reveal reveal-soft slab slab-glass grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col justify-center bg-brand-panel/65 p-6 text-air-ink sm:p-8">
             <div className="flex items-center gap-5">
               {/* a little zoomed in: there is a sign in the corner of the photo */}
-              <span className="block h-28 w-28 shrink-0 overflow-hidden rounded-3xl ring-2 ring-gold-400 sm:h-36 sm:w-36">
+              <span style={at(1)} className="reveal reveal-focus block h-28 w-28 shrink-0 overflow-hidden rounded-3xl ring-2 ring-gold-400 sm:h-36 sm:w-36">
                 <Image
                   src="/about/ahza-3.jpg"
                   alt={t(`Foto ${SITE.founder}`, `Photo of ${SITE.founder}`)}
@@ -222,21 +226,21 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                 />
               </span>
               <div>
-                <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{t(`Halo, saya ${SITE.founder}.`, `Hi, I'm ${SITE.founder}.`)}</p>
-                <p className="mt-1 text-air-soft">{t("Pendiri Kozin", "Founder of Kozin")}</p>
+                <p className="font-display text-2xl font-bold leading-tight sm:text-3xl"><SlowWords reveal="soft" from={8}>{hello}</SlowWords></p>
+                <p style={at(13)} className="reveal reveal-soft mt-1 text-air-soft">{t("Pendiri Kozin", "Founder of Kozin")}</p>
               </div>
             </div>
-            <p className="mt-5 leading-relaxed text-air-soft">{about}</p>
+            <p style={at(16)} className="reveal reveal-soft mt-5 leading-relaxed text-air-soft">{about}</p>
             <div className="mt-6 space-y-3">
               <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]">
-                <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" className={half}>
+                <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" style={at(8)} className={half}>
                   <span aria-hidden="true" className="key key-green key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl"><WhatsAppLogo className="h-5 w-5" /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold">WhatsApp</span>
                     <span className="block whitespace-nowrap text-xs text-air-soft sm:text-sm">{SITE.whatsappText}</span>
                   </span>
                 </a>
-                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className={half}>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" style={at(9)} className={half}>
                   <span aria-hidden="true" className="key key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl" style={LINKEDIN}><LinkedInLogo className="h-5 w-5" /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold">LinkedIn</span>
@@ -244,7 +248,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   </span>
                 </a>
               </div>
-              <a href={`mailto:${SITE.email}`} className={box + "flex items-center gap-3 px-3"}>
+              <a href={`mailto:${SITE.email}`} style={at(10)} className={box + "flex items-center gap-3 px-3"}>
                 <Pic name="mail" className="h-11 w-11 shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-semibold">Email</span>
