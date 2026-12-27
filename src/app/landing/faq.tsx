@@ -179,8 +179,8 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
         <SectionHead title={t("Kenalan dengan pembuatnya.", "Meet the maker.")} />
         <div className="relative isolate">
         <Glow warm />
-        <div className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex flex-col justify-center bg-brand-panel p-6 text-air-ink sm:p-8">
+        <div className="slab slab-glass grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1.15fr]">
+          <div className="flex flex-col justify-center bg-brand-panel/65 p-6 text-air-ink sm:p-8">
             <div className="flex items-center gap-5">
               {/* a little zoomed in: there is a sign in the corner of the photo */}
               <span className="block h-28 w-28 shrink-0 overflow-hidden rounded-3xl ring-2 ring-gold-400 sm:h-36 sm:w-36">

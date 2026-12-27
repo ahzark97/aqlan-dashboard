@@ -607,7 +607,9 @@
 .meet { animation: meet 0.6s ease-out 0.75s backwards; }
 .made { animation: made 0.6s ease-out 1.25s backwards; }
 @keyframes word { from { opacity: 0; transform: translateY(0.45em); } }
-@keyframes word-in { from { opacity: 0.05; transform: translateY(0.3em); } }
+/* While scrolling each word lights up: blurred, then gold, then its own ink. */
+@keyframes word-in { from { opacity: 0.04; filter: blur(9px); transform: translateY(0.55em) rotate(2deg); color: var(--color-gold-500); } 62% { opacity: 1; filter: blur(0); transform: none; color: var(--color-gold-500); } }
+@keyframes stroke-in { from { background-size: 0 0.16em; } }
 @keyframes meet { from { opacity: 0; transform: translateX(var(--from)); } }
 @keyframes made { from { opacity: 0; transform: scale(0.6); } }
 @keyframes rise { from { opacity: 0.2; translate: 0 1.25rem; } }
@@ -617,7 +619,7 @@
 /* The lamp under the mouse (LampLight in motion.tsx). */
 @media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(22rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 6%, transparent), transparent); } }
 /* Light from windows, sliding over the wall (wall-light.tsx). */
-.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; filter: blur(9px); opacity: 0.16; animation: window-light 46s linear infinite; }
+.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; top: 3.25rem; filter: blur(6px); opacity: 0.34; animation: window-light 46s linear infinite; }
 .window-light i { position: absolute; inset: 0; background: linear-gradient(120deg, #ffd98a, var(--color-gold-500)); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%), linear-gradient(#000 31%, transparent 31% 35%, #000 35% 65%, transparent 65% 69%, #000 69%); mask-composite: intersect; }
 /* Fireflies by night, motes in the sun by day (wall-light.tsx). The dot wanders,
    the light in it comes and goes. */
@@ -642,11 +644,12 @@
 .demo-note { animation: demo-note 3.2s ease-out both; }
 @keyframes demo-note { 0% { opacity: 0; transform: translate(-50%, 1rem) scale(0.9); } 9%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; visibility: hidden; transform: translate(-50%, 0.5rem); } }
 @supports (animation-timeline: view()) {
-  .word-scroll { animation: word-in ease-out both; animation-timeline: view(); animation-range: cover calc(6% + var(--i) * 3.5%) cover calc(28% + var(--i) * 3.5%); }
+  .word-scroll { animation: word-in ease-out both; animation-timeline: view(); animation-range: cover calc(9% + var(--i) * 4%) cover calc(33% + var(--i) * 4%); }
+  .drawn { animation: stroke-in ease-out both; animation-timeline: view(); animation-range: cover 22% cover 46%; }
   .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
 }
-@media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light { animation: none !important; } .tap-light { display: none; } .demo-note { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .word, .drawn, .meet, .made, .rise, .fade-away, .tap-light { animation: none !important; } .tap-light { display: none; } .demo-note { animation: none; } }
 @keyframes bob {
   0%, 100% { transform: translateY(-5px); }
   50% { transform: translateY(5px); }
@@ -696,62 +699,72 @@
    the wall, the windows) and from lamps (warm: the house, the
    street lamps). Cards are a step lighter than the wall behind them, lines are
    a step lighter than the cards, and the sample app is a lit window. */
-.lit { --field: #ffffff; --field-line: #8b8e86; --moon: 0; --wash-warm: var(--color-gold-500); --fly-core: rgb(200 146 58 / 0.75); --fly-glow: rgb(214 166 83 / 0.26); }
+.lit { --field: #ffffff; --field-line: #8b8e86; --moon: 0; --wash-warm: var(--color-gold-500); --wash-cool: color-mix(in oklab, var(--color-sky-glow) 46%, transparent); --wash-gold: color-mix(in oklab, var(--color-gold-500) 25%, transparent); --fly-core: rgb(200 146 58 / 0.75); --fly-glow: rgb(214 166 83 / 0.26); }
 .lit form :is(input, textarea) { background: var(--field); }
 .lit form :is(input, textarea):not(:focus, [aria-invalid="true"]) { border-color: var(--field-line); }
 .lit .in-app { background-color: var(--color-stone-50); }
-.page-wash { background: linear-gradient(transparent, var(--color-dusk)); }
+/* The colours of the first screen go on to the end of the page: cool and warm
+   light by turns, left and right, on a ground that slowly turns to dusk. */
+.page-wash, .foot-wash {
+  background-image:
+    radial-gradient(54rem 46rem at 106% 13%, var(--wash-cool), transparent 70%), radial-gradient(48rem 42rem at -6% 25%, var(--wash-gold), transparent 70%),
+    radial-gradient(54rem 46rem at -6% 40%, var(--wash-cool), transparent 70%), radial-gradient(48rem 42rem at 106% 52%, var(--wash-gold), transparent 70%),
+    radial-gradient(54rem 46rem at 106% 66%, var(--wash-cool), transparent 70%), radial-gradient(48rem 42rem at -6% 77%, var(--wash-gold), transparent 70%),
+    radial-gradient(54rem 46rem at -6% 91%, var(--wash-cool), transparent 70%), radial-gradient(52rem 40rem at 104% 96%, var(--wash-gold), transparent 70%),
+    linear-gradient(transparent, var(--color-dusk));
+}
+.foot-wash { --wash-cool: rgb(31 122 115 / 0.42); --wash-gold: rgb(206 134 76 / 0.16); background-image: radial-gradient(56rem 26rem at 92% 108%, var(--wash-cool), transparent 72%), radial-gradient(46rem 24rem at 0% 0%, var(--wash-gold), transparent 72%); }
 .lamp-pool { opacity: var(--moon); }
 /* Glass, only where something passes behind it: the bar at the top, the strip the
    road runs under, the two boxes in front of the street. "--glass" is its tint. */
 .glass {
-  --glass-rim: rgb(255 255 255 / 0.9); --glass-line: rgb(14 75 80 / 0.12); --glass-sheen: rgb(255 255 255 / 0.5);
+  --glass-rim: rgb(255 255 255 / 0.9); --glass-line: rgb(14 75 80 / 0.12); --glass-sheen: rgb(255 255 255 / 0.5); --glass-shine: rgb(255 255 255 / 0.95);
   background: linear-gradient(112deg, var(--glass-sheen), transparent 26% 74%, var(--glass-sheen)), color-mix(in srgb, var(--glass, var(--color-white)) var(--glass-solid, 32%), transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
   box-shadow: inset 0 1px 0 var(--glass-rim), 0 0 0 1px var(--glass-line), 0 14px 30px -18px rgb(6 40 42 / 0.45);
 }
-/* The main buttons of the landing page open a door: a small one, like the gold
-   door in the logo, swings open at the end of the button and light falls out.
-   The plain ones get light under the door: their lower edge turns warm. */
-.doors .key-gold:not(.in-app *) { --door: 12px 19px; --door-w: 12px; --door-h: 19px; --door-at: 0.45rem; isolation: isolate; }
-.doors .key-gold.key-small { --door: 8px 13px; --door-w: 8px; --door-h: 13px; --door-at: 0.2rem; }
-.doors .key-gold:not(.in-app *)::before, .doors .key-gold:not(.in-app *)::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }
-.doors .key-gold:not(.in-app *)::before {
-  inset: 0; z-index: -1; border-radius: inherit; transition: opacity 0.3s ease-out;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 19' preserveAspectRatio='none'%3E%3Cpath d='M0 19V6a6 6 0 0 1 12 0v13z' fill='%23fff7dc'/%3E%3C/svg%3E") right var(--door-at) center / var(--door) no-repeat,
-    radial-gradient(8rem 3.4rem at calc(100% - var(--door-at) - 6px) 58%, rgb(255 247 220 / 0.85), rgb(255 240 200 / 0.3) 45%, transparent 72%);
+/* Under the mouse a glass catches the light and leans a little towards it. */
+@media (hover: hover) {
+  .glass:hover { background: radial-gradient(13rem circle at var(--lx, 50%) var(--ly, 0px), var(--glass-shine), transparent), linear-gradient(112deg, var(--glass-sheen), transparent 26% 74%, var(--glass-sheen)), color-mix(in srgb, var(--glass, var(--color-white)) var(--glass-solid, 32%), transparent); }
 }
-.doors .key-gold:not(.in-app *)::after {
-  right: var(--door-at); top: calc(50% - var(--door-h) / 2); width: var(--door-w); height: var(--door-h);
-  border-radius: 99px 99px 0 0; background: radial-gradient(circle at 24% 58%, #f0cd85 0 1.3px, transparent 1.6px), #0e4b50;
-  transform-origin: 100% 50%; transform: perspective(60px) rotateY(0deg); transition: opacity 0.14s ease-out, transform 0.45s cubic-bezier(0.3, 1.25, 0.5, 1);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-tilt { transition: transform 0.25s ease-out; }
+  .glass-tilt:hover { transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 5deg)); }
 }
-.doors .key-gold:is(:hover, :focus-visible):not(:disabled, .in-app *)::before { opacity: 1; transition-delay: 0.1s; }
-.doors .key-gold:is(:hover, :focus-visible):not(:disabled, .in-app *)::after { opacity: 1; transform: perspective(60px) rotateY(72deg); transition-delay: 0s, 0.1s; }
-@media (hover: hover) { .doors .key-plain:hover:not(:disabled, .key-down, .in-app *) { --key-side: var(--color-gold-500); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--key) 84%, white), 0 0 0 1px var(--ring), 0 var(--lip) 0 0 var(--key-side), 0 9px 16px -6px rgb(230 172 82 / 0.5); } }
-@media (hover: none) { .doors .key-gold:not(:active)::before, .doors .key-gold:not(:active)::after { opacity: 0 !important; } }
-[data-theme="dark"] .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
+/* The price cards: panes the window light behind them shows through. */
+.slab-glass { background-color: color-mix(in srgb, var(--glass, var(--color-white)) 66%, transparent); }
+@media (width >= 64rem) { .slab-glass { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } }
+/* The bead of glass on the main buttons (landing/bead.tsx). */
+.bead { position: fixed; left: 0; top: 0; z-index: 60; width: 3.5rem; height: 3.5rem; border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; scale: 0.3; transition: opacity 0.16s ease-out, scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.bead[data-on] { opacity: 1; scale: 1; }
+.bead > div { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; transform-origin: 0 0; }
+.bead::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at 32% 22%, rgb(255 255 255 / 0.75), transparent 34%), radial-gradient(circle at 50% 50%, transparent 58%, rgb(255 255 255 / 0.3) 82%, rgb(60 38 6 / 0.28));
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85), inset 0 -7px 12px -6px rgb(60 38 6 / 0.55);
+}
+/* Two small drawings under words: a spelling squiggle and a pen stroke. */
+.typo { text-decoration: underline wavy #d6493c 1.5px; text-underline-offset: 0.28em; }
+.drawn { background: linear-gradient(var(--color-gold-400), var(--color-gold-400)) 0 100% / 100% 0.16em no-repeat; padding-bottom: 0.08em; }
+[data-theme="dark"] .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
 [data-theme="dark"] .lit .in-app { --color-stone-50: #111c1b; --color-white: #1a2826; --color-stone-100: #263533; --color-stone-200: #32433f; --color-stone-300: #42544f; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
 [data-theme="dark"] .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
 [data-theme="dark"] .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
 [data-theme="dark"] .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
 [data-theme="dark"] .by-road { filter: brightness(0.74) saturate(0.92); }
-[data-theme="dark"] .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); }
-[data-theme="dark"] .lit .window-light { opacity: 0.1; }
+[data-theme="dark"] .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
+[data-theme="dark"] .lit .window-light { opacity: 0.24; }
 [data-theme="dark"] .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
-[data-theme="dark"] .lit .page-wash { background: radial-gradient(46rem 44rem at 104% 24%, rgb(31 122 115 / 0.3), transparent 70%), radial-gradient(44rem 40rem at -6% 41%, rgb(206 134 76 / 0.13), transparent 70%), radial-gradient(50rem 46rem at 104% 57%, rgb(31 122 115 / 0.28), transparent 70%), radial-gradient(46rem 42rem at -4% 76%, rgb(31 122 115 / 0.3), transparent 70%), linear-gradient(transparent, var(--color-dusk)); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
+  :root:not([data-theme="light"]) .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
   :root:not([data-theme="light"]) .lit .in-app { --color-stone-50: #111c1b; --color-white: #1a2826; --color-stone-100: #263533; --color-stone-200: #32433f; --color-stone-300: #42544f; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
   :root:not([data-theme="light"]) .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
   :root:not([data-theme="light"]) .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
   :root:not([data-theme="light"]) .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
   :root:not([data-theme="light"]) .by-road { filter: brightness(0.74) saturate(0.92); }
-  :root:not([data-theme="light"]) .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); }
-  :root:not([data-theme="light"]) .lit .window-light { opacity: 0.1; }
+  :root:not([data-theme="light"]) .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
+  :root:not([data-theme="light"]) .lit .window-light { opacity: 0.24; }
   :root:not([data-theme="light"]) .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
-  :root:not([data-theme="light"]) .lit .page-wash { background: radial-gradient(46rem 44rem at 104% 24%, rgb(31 122 115 / 0.3), transparent 70%), radial-gradient(44rem 40rem at -6% 41%, rgb(206 134 76 / 0.13), transparent 70%), radial-gradient(50rem 46rem at 104% 57%, rgb(31 122 115 / 0.28), transparent 70%), radial-gradient(46rem 42rem at -4% 76%, rgb(31 122 115 / 0.3), transparent 70%), linear-gradient(transparent, var(--color-dusk)); }
 }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }

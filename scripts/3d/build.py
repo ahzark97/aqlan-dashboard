@@ -354,7 +354,7 @@ def still(sun, name, draw):
     step = name in icons.STEPS
     size = 600 if step else 240 if road else 144 if name in icons.SMALL else 224
     wide = icons.STEP_SHAPE if step else 1.0  # width against height
-    with kit.at(turn=-24 if name in ("road-scooter", "road-house", "road-bicycle") else -16 if road else -14 if step else -20):
+    with kit.at(turn=-24 if name in ("road-scooter", "road-house", "road-bicycle", "road-cart") else -16 if road else -14 if step else -20):
         draw()
     light(sun, False)
     corners = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]

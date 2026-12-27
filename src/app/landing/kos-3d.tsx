@@ -170,9 +170,10 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
 
   return (
     <div className="fade-away">
+      <div className={css.twitch + " moves relative"}>
       <div
         ref={box}
-        className={"relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
+        className={css.shiver + " relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
         style={{ aspectRatio: kos.view.aspect }}
       >
         <div aria-hidden="true" className={css.poster + " " + css.kos + " absolute inset-0 transition-opacity duration-300 " + (live ? "opacity-0 delay-300" : "")} />
@@ -215,11 +216,22 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
           ))}
         </ul>
       </div>
+      {/* a loose wire: sparks at the roof lights, in step with the twitch */}
+      {SPARKS.map(([left, top]) => (
+        <svg key={left} aria-hidden="true" viewBox="-20 -20 40 40" className={css.spark + " moves"} style={{ left, top, animationDelay: left === SPARKS[0][0] ? "0s" : "-9s" }}>
+          <path d="M-3-6l-4-9M5-5l8-7M7 2l10 1M4 7l5 8M-5 6l-6 7M-7-1l-10-2" />
+          <circle r="3.4" />
+        </svg>
+      ))}
+      </div>
       <p className="mb-3 text-center text-xs text-air-soft/85">
         {live ? t("Ketuk kamar, atau geser untuk memutar. Data contoh.", "Tap a room, or drag to turn. Sample data.") : t("Ketuk kamar mana saja. Data contoh.", "Tap any room. Sample data.")}
       </p>
     </div>
   );
 }
+
+// where the roof lights end: left and right corner of the roof
+const SPARKS = [["9%", "31%"], ["88%", "29%"]];
 
 const HOME_PICK = "2-1"; // the room DemoHouse starts with

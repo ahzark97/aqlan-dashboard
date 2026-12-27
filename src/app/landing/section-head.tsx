@@ -22,7 +22,7 @@ export function SectionHead({ title, center, children }: { title: string; center
   return (
     <div className={"mb-7 sm:mb-10 " + (center ? "mx-auto max-w-3xl sm:text-center" : "lg:grid lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12")}>
       <h2 className="text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl"><Words scroll>{title}</Words></h2>
-      {children && <p className={"mt-3 max-w-2xl text-pretty opacity-80 sm:mt-4 sm:text-lg " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{children}</p>}
+      {children && <p className={"mt-3 max-w-2xl text-pretty text-air-soft sm:mt-4 sm:text-lg [&_strong]:font-bold " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{children}</p>}
     </div>
   );
 }

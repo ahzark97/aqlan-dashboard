@@ -10,7 +10,7 @@ export function GetKozin({ t, open }: { t: T; open: boolean }) {
     { Icon: Globe, name: t("Daftar di web", "Sign up on the web"), href: open ? "/daftar" : "", soon: t("Segera dibuka", "Opening soon"), now: t("HP dan komputer", "Phone and computer") },
     { Icon: Play, name: "Google Play", href: SITE.playStore, soon: t("Segera hadir", "Coming soon"), now: t("Unduh gratis", "Free download") },
   ];
-  const box = "glass flex min-h-14 items-center gap-3 rounded-xl px-4 py-2 ";
+  const box = "glass glass-tilt flex min-h-14 items-center gap-3 rounded-xl px-4 py-2 ";
   return (
     <ul className="mx-auto grid max-w-md grid-cols-2 gap-3 text-left">
       {places.map(({ Icon, name, href, soon, now }) => {

@@ -20,7 +20,7 @@ export function Proof() {
     return (
       // a div, not a section: the road (road.tsx) bends once per section
       <div id="cerita" className="px-4 pb-10 sm:px-6 sm:pb-16">
-        <div className="mx-auto grid max-w-6xl glass rounded-2xl max-sm:divide-y sm:grid-cols-2 sm:divide-x divide-air-ink/12">
+        <div className="mx-auto grid max-w-6xl glass glass-tilt rounded-2xl max-sm:divide-y sm:grid-cols-2 sm:divide-x divide-air-ink/12">
           <div className={half}>
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
             <p>

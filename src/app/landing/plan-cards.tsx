@@ -49,8 +49,8 @@ export function PlanCards({ open }: { open: boolean }) {
               "slab slab-lift rise relative h-full cursor-pointer flex-col rounded-2xl p-6 lg:flex " +
               (on ? "flex " : "hidden ") +
               (on
-                ? "slab-on bg-air-pick text-air-ink"
-                : "bg-white")
+                ? "slab-on slab-glass [--glass:var(--color-air-pick)] text-air-ink"
+                : "slab-glass")
             }
           >
             {p.badgeId && !p.soon && (

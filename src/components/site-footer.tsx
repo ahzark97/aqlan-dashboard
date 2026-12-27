@@ -30,7 +30,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
   ];
   const title = "font-display font-bold text-cream";
   return (
-    <footer className="bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
+    <footer className="foot-wash bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
           <div className="col-span-2 md:col-span-1">

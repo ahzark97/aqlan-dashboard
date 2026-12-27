@@ -86,11 +86,14 @@ export function LampLight() {
     let frame = 0, last: PointerEvent;
     const shine = () => {
       frame = 0;
-      const card = (last.target as Element).closest<HTMLElement>(".slab");
+      const card = (last.target as Element).closest<HTMLElement>(".slab, .glass");
       if (!card) return;
       const r = card.getBoundingClientRect();
       card.style.setProperty("--lx", `${last.clientX - r.left}px`);
       card.style.setProperty("--ly", `${last.clientY - r.top}px`);
+      // -0.5 to 0.5 from the middle: how far a glass tilts
+      card.style.setProperty("--tx", String((last.clientX - r.left) / r.width - 0.5));
+      card.style.setProperty("--ty", String((last.clientY - r.top) / r.height - 0.5));
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;

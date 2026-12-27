@@ -2,7 +2,7 @@
 # function draws one object on the ground at 0,0, facing the viewer.
 import math
 from steps import STEPS, STEP_SHAPE
-from kit import at, arch, ball, bicycle, box, cat, cyl, gallon, lathe, laundry, mailbox, path, person, pot, rack, rod, scooter, signpost, slab, street_lamp, tree, tube
+from kit import at, arch, ball, bench, bicycle, box, cart, cat, cyl, gallon, gas, lathe, laundry, mailbox, path, person, pot, rack, rod, scooter, signpost, slab, street_lamp, tree, tube
 
 
 def rooms():
@@ -243,6 +243,6 @@ def house():
 
 
 FEATURES = dict(rooms=rooms, bills=bills, prices=prices, profit=profit, repairs=repairs, safe=safe)
-ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house, bicycle=bicycle, rack=rack, gallon=gallon, pot=lambda: pot("leaf", 0.5, "gold"), cat=cat)
+ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house, bicycle=bicycle, rack=rack, gallon=gallon, pot=lambda: pot("leaf", 0.5, "gold"), cat=cat, cart=cart, bench=bench, gas=gas)
 SMALL = dict(panel=panel, wallet=wallet, receipt=receipt, home=house, key=key, calendar=calendar, door=door, discount=discount, piggy=piggy, shield=shield, mail=mail, gear=gear, person=tenant)
 ALL = {**FEATURES, **SMALL, **STEPS, **{"road-" + k: v for k, v in ROADSIDE.items()}}

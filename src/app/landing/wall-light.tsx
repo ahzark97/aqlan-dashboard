@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 // What moves on the wall behind the page, and only here:
 //   beside the sample app    fireflies by night, motes in the sun by day
-//   prices, meet the maker   light from a kos's windows, sliding slowly by
+//   middle of the prices,    light from a kos's windows, sliding slowly by;
+//   middle of the maker      the cards there are glass, so it shows through
 //   above the street         fireflies again, where the page ends
 // Everywhere else only the road. Put WallLight directly inside the element
 // holding the sections, like the road.
@@ -28,9 +29,9 @@ function Fireflies({ list, style }: { list: Fly[]; style: CSSProperties }) {
 }
 
 // Two windows in one row, half a round apart: always one in sight, never two close.
-function Windows({ style }: { style: CSSProperties }) {
+function Windows({ of }: { of: { top: number; height: number } }) {
   return (
-    <div className="window-wall absolute inset-x-0 overflow-hidden [mask-image:linear-gradient(transparent,black_5rem,black_calc(100%-8rem),transparent)]" style={style}>
+    <div className="window-wall absolute inset-x-0 overflow-hidden [mask-image:linear-gradient(transparent,black_5rem,black_calc(100%-8rem),transparent)]" style={{ top: of.top + Math.round(of.height / 2) - 230, height: 460 }}>
       {[6, 29].map((ahead) => <span key={ahead} className="moves window-light" style={{ animationDelay: `-${ahead}s` }}><i /></span>)}
     </div>
   );
@@ -68,8 +69,8 @@ export function WallLight() {
   return (
     <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <Fireflies list={BESIDE} style={at.demo} />
-      <Windows style={{ top: at.prices.top, height: Math.min(at.prices.height, 520) }} />
-      <Windows style={{ top: at.maker.top, height: Math.min(at.maker.height, 520) }} />
+      <Windows of={at.prices} />
+      <Windows of={at.maker} />
       <Fireflies list={ABOVE} style={{ top: end - 40, height: Math.max(0, at.height - end - 60) }} />
     </div>
   );

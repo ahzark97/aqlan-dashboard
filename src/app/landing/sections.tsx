@@ -1,3 +1,6 @@
+import { LogoMark } from "@/components/logo";
+import { WhatsAppLogo } from "@/components/wa-chat";
+import { GoldWords } from "./gold-words";
 import Link from "next/link";
 import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
@@ -11,7 +14,7 @@ export function Features({ t }: { t: T }) {
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Kerjanya otomatis, aturannya dari Anda.", "It works automatically, by your rules.")}>
-          {t("Ketuk kata berwarna emas, hasilnya langsung ikut berubah.", "Tap the gold words and watch the result change.")}
+          {t("Ketuk", "Tap the")} <GoldWords>{t("kata berwarna emas", "gold words")}</GoldWords>{t(", hasilnya langsung ikut berubah.", " and watch the result change.")}
         </SectionHead>
         <Rules />
       </div>
@@ -28,29 +31,29 @@ export function Steps({ t }: { t: T }) {
     [
       t("Atur kos Anda", "Set up your kos"),
       t(
-        "Isi nama kos, lantai dan kamar, harga sewa, dan rekening Anda.",
-        "Add your kos name, floors and rooms, rent prices and bank account.",
+        "Nama kos, kamar, harga sewa, dan rekening Anda.",
+        "Your kos name, rooms, rent prices and bank account.",
       ),
     ],
     [
       t("Masukkan penghuni", "Add your tenants"),
       t(
-        "Ketuk kamarnya, isi nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa.",
-        "Tap a room and add the name, KTP photo, move-in date and deposit. Current tenants too.",
+        "Nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa.",
+        "Name, KTP photo, move-in date and deposit. Current tenants too.",
       ),
     ],
     [
       t("Kirim tagihannya", "Send the bills"),
       t(
-        "Tagihan sewa muncul tiap bulan. Kirim lewat WhatsApp, tandai lunas saat dibayar.",
-        "Rent bills appear every month. Send them on WhatsApp, mark them paid when the money comes in.",
+        "Muncul sendiri tiap bulan. Kirim lewat WhatsApp, tandai lunas.",
+        "They appear every month. Send them on WhatsApp, mark them paid.",
       ),
     ],
     [
       t("Urus sisanya di sini", "Run the rest from here"),
       t(
-        "Catat biaya operasional, perbaikan, tamu menginap, dan penghuni keluar. Untung bersihnya terhitung sendiri.",
-        "Record operating costs, repairs, overnight guests and move-outs. Your net profit adds itself up.",
+        "Biaya, perbaikan, dan tamu menginap. Untung bersihnya terhitung sendiri.",
+        "Costs, repairs and overnight guests. Your net profit adds itself up.",
       ),
     ],
   ];
@@ -58,7 +61,8 @@ export function Steps({ t }: { t: T }) {
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
-          {t("Bisa pakai WhatsApp? Berarti bisa pakai Kozin. Salah isi? Ubah saja kapan pun.", "If you can use WhatsApp, you can use Kozin. Typed something wrong? Fix it anytime.")}
+          <span className="block">{t("Bisa pakai", "If you can use")} <span className="whitespace-nowrap"><WhatsAppLogo className="mb-1 mr-1 inline h-5 w-5 text-[#1f9d57]" /><strong>WhatsApp</strong>{t("?", ",")}</span> {t("Berarti bisa pakai", "you can use")} <span className="whitespace-nowrap"><LogoMark inverted="auto" className="mb-1 mr-1 inline h-5 w-5" /><strong>Kozin</strong>.</span></span>
+          <span className="mt-1.5 block"><span className="typo">{t("Salah isi", "Typed it wrong")}</span>? <strong className="drawn">{t("Ubah saja kapan pun.", "Fix it anytime.")}</strong></span>
         </SectionHead>
         {/* one sheet, so the road passes behind the words, not through them */}
         <ol className="slab grid gap-px overflow-hidden rounded-2xl bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
