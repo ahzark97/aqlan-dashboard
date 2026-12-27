@@ -2,6 +2,7 @@
 export const THEME_KEY = "theme";
 
 // Runs before the body paints, so the theme applies without a flash.
-// A saved "light" or "dark" wins. Anything else (nothing saved, "system", no
-// storage) follows the phone or computer: globals.css does that by itself.
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// The page starts dark (data-theme on <html> in the root layout). A saved
+// "light" changes that; a saved "system" takes it off, so globals.css follows
+// the phone or computer.
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}");var d=document.documentElement.dataset;if(t==="light")d.theme=t;else if(t==="system")delete d.theme}catch(e){}`;

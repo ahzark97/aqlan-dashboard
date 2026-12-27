@@ -29,7 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Lets Next.js turn smooth scrolling off during page changes.
       data-scroll-behavior="smooth"
       className={`${text.variable} ${display.variable} h-full antialiased`}
-      // THEME_SCRIPT may add data-theme before React loads.
+      // Dark until the person picks; THEME_SCRIPT may change it before React loads.
+      data-theme="dark"
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">

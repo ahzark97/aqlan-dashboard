@@ -8,8 +8,8 @@
  *   brand      button fill (with text-cream)    chrome  sidebar / login
  *   danger     destructive button (text-snow)   tile    picture background
  *   snow       always white (overlays on chrome)
- * The theme follows the phone (prefers-color-scheme) until the person picks
- * one; THEME_SCRIPT then sets data-theme="light" or "dark" on <html>. So every
+ * The theme is dark (data-theme="dark" on <html>) until the person picks light
+ * or "follow the phone" (no data-theme, so prefers-color-scheme). So every
  * dark rule stands here twice: once for each way in. Keep the two the same.
  */
 @theme {

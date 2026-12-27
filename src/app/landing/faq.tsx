@@ -32,8 +32,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     pindah: [
       t("Saya masih pakai buku atau Excel. Susah pindahnya?", "I still use a notebook or Excel. Is it hard to switch?"),
       t(
-        "Tidak, tapi datanya Anda isi sendiri; impor dari Excel belum ada. Buat kamarnya per lantai, lalu tambahkan penghuni yang sudah tinggal dengan tanggal masuk dan yang sudah dibayar. Tagihan berikutnya berjalan dari situ, jadi catatan lama tidak perlu disalin semua.",
-        "No, but you enter the data yourself; there's no Excel import yet. Set up your rooms floor by floor, then add the tenants who already live there with their move-in date and what they've paid. The next bills carry on from there, so you don't need to copy all your old notes.",
+        "Tidak, tapi datanya Anda isi sendiri; impor dari Excel belum ada. Buat kamarnya per lantai, lalu tambahkan penghuni yang sudah tinggal dengan tanggal masuknya. Sewa yang sudah jatuh tempo otomatis dicatat lunas dan tagihan berikutnya berjalan dari situ, jadi catatan lama tidak perlu disalin semua.",
+        "No, but you enter the data yourself; there's no Excel import yet. Set up your rooms floor by floor, then add the tenants who already live there with their move-in date. Rent already due is recorded as paid and the next bills carry on from there, so you don't need to copy all your old notes.",
       ),
     ],
     aman: [
@@ -81,8 +81,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     hilang: [
       t("HP saya hilang atau ganti baru. Datanya ikut hilang?", "I lost or changed my phone. Is my data gone?"),
       t(
-        "Tidak. Datanya tersimpan online, bukan di HP. Masuk dengan akun yang sama di HP baru dan semuanya ada. Kalau HP hilang, ganti kata sandi Anda; perangkat lain otomatis dikeluarkan.",
-        "No. Your data is stored online, not on your phone. Sign in with the same account on the new one and it's all there. If your phone is lost, change your password; other devices are signed out automatically.",
+        "Tidak. Datanya tersimpan online, bukan di HP. Masuk dengan akun yang sama di HP baru dan semuanya ada. Kalau HP hilang, ganti kata sandi Anda; perangkat lain otomatis dikeluarkan, paling lama sekitar 1 jam kemudian.",
+        "No. Your data is stored online, not on your phone. Sign in with the same account on the new one and it's all there. If your phone is lost, change your password; other devices are signed out automatically, within about an hour.",
       ),
     ],
     blokir: [

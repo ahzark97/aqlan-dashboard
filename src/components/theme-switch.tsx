@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useT } from "./lang-provider";
 import { THEME_KEY } from "@/lib/theme";
 
-// Light / dark / follow the phone, which is the start until the person picks. The choice
+// Light / dark / follow the phone. Dark until the person picks. The choice
 // lives in this browser (localStorage "theme") and is put on <html data-theme> by THEME_SCRIPT in
 // the root layout before the page paints, so there's no white flash.
 export type Theme = "system" | "light" | "dark";
@@ -14,10 +14,10 @@ const EVENT = "themechange";
 function read(): Theme {
   try {
     const v = localStorage.getItem(KEY);
-    // Nothing saved = follow the phone (same rule as THEME_SCRIPT).
-    return v === "light" || v === "dark" ? v : "system";
+    // Nothing saved = dark (same rule as THEME_SCRIPT).
+    return v === "light" || v === "system" ? v : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
@@ -58,7 +58,7 @@ const ICON: Record<Theme, React.ReactNode> = {
 // page; tone "card" sits on a white surface (the phone's More menu).
 export function ThemeSwitch({ tone = "chrome" }: { tone?: "chrome" | "card" }) {
   const chrome = tone === "chrome";
-  const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
+  const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
   const t = useT();
   const label: Record<Theme, string> = {
     system: t("Ikuti HP", "Follow phone"),
