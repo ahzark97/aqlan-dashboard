@@ -12,14 +12,17 @@ export const SECTION = "scroll-mt-10! px-4 py-10 sm:scroll-mt-4! sm:px-6 sm:py-1
 export type Move = "tidy" | "light" | "focus";
 const CROOKED = [[-1.6, 0.7, -9], [1.2, -0.9, 7], [-0.8, 1.1, 12], [1.7, 0.5, -11], [-1.3, -0.8, 8]]; // em, em, degrees
 
+// *otomatis* in a title is orange; in the notebook's title it runs from white to
+// orange (.word-mark in globals.css). Marks go around the word, not its comma.
 // Without "move" the words land one after another when the page opens (.word).
 export function Words({ children, move, from = 0 }: { children: string; move?: Move; from?: number }) {
   return children.split(" ").map((word, i) => {
+    const [before, mark, after] = word.split("*");
     const [x, y, r] = CROOKED[i % CROOKED.length];
     return (
       <span key={i}>
         {i > 0 && " "}
-        <span className={move ? `word word-scroll word-${move}` : "word"} style={{ "--i": i + from, "--x": `${x}em`, "--y": `${y}em`, "--r": `${r}deg` } as CSSProperties}>{word}</span>
+        <span className={move ? `word word-scroll word-${move}` : "word"} style={{ "--i": i + from, "--x": `${x}em`, "--y": `${y}em`, "--r": `${r}deg` } as CSSProperties}>{before}{mark && <span className="word-mark">{mark}</span>}{after}</span>
       </span>
     );
   });

@@ -109,7 +109,7 @@ export function Notebook() {
     <section id="catatan" className={SECTION + " overflow-x-clip"}>
       <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-7 lg:grid-cols-[1fr_25rem]">
         <div>
-          <Title move="tidy">{t("Dari buku catatan, jadi rapi.", "From scribbles to sorted.")}</Title>
+          <Title move="tidy">{t("Dari buku catatan, jadi *rapi*.", "From scribbles to *sorted*.")}</Title>
           <div aria-live="polite" className="mt-3 flex min-h-12 items-center sm:mt-5">
             {tidy ? (
               <p key="answer" className={css.answer + " flex items-center gap-2.5 text-lg font-semibold sm:text-xl"}>

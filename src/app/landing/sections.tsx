@@ -11,7 +11,7 @@ export function Features({ t }: { t: T }) {
   return (
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead move="light" title={t("Kerjanya otomatis, aturannya dari Anda.", "It works automatically, by your rules.")}>
+        <SectionHead move="light" title={t("Kerjanya *otomatis*, aturannya dari Anda.", "It works *automatically*, by your rules.")}>
           {t("Ketuk", "Tap the")} <GoldWords>{t("kata berwarna emas", "gold words")}</GoldWords>{t(", hasilnya langsung ikut berubah.", " and watch the result change.")}
         </SectionHead>
         <Rules />
