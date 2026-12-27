@@ -59,7 +59,7 @@ export default async function AccountPage() {
     {/* Little on this page, so the space around it gets the whole kampung. */}
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <Road />
-      <NightSky toggle={false} />
+      <NightSky toggle={false} meteors />
     </div>
     <div className="pointer-events-none tab-fade fixed inset-x-3 bottom-[4.25rem] md:inset-x-0 md:bottom-0 [&_button]:pointer-events-auto">
       <MovingStreet />

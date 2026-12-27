@@ -224,7 +224,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
               </a>
             </div>
           </div>
-          <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">
+          <div id="kontak" className="scroll-mt-18! p-6 sm:p-8">
             {/* until sign-up opens this is the end of the page, so it answers the headline at the top */}
             {open ? <h3 className="text-lg">{t("Kirim pertanyaan", "Send a question")}</h3> : <h3 className="text-3xl tracking-[-0.02em] sm:text-4xl">{t("Siap check-in?", "Ready to check in?")}</h3>}
             <p className="mb-5 mt-1.5 text-sm text-stone-600">

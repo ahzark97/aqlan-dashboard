@@ -1061,7 +1061,7 @@ export function DemoScreens() {
         role="tablist"
         aria-label={t("Tampilan aplikasi", "App views")}
         onKeyDown={arrows}
-        className="mx-auto flex max-w-5xl scroll-mt-24 flex-wrap justify-center gap-x-1.5 gap-y-2.5 sm:gap-2"
+        className="mx-auto flex max-w-5xl scroll-mt-24! flex-wrap justify-center gap-x-1.5 gap-y-2.5 sm:gap-2"
       >
         {tabs.map((x) => (
           <button

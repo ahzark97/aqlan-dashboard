@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Lock, Plus } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
@@ -90,6 +90,10 @@ export function ContactForm({ open }: { open: boolean }) {
       <button type="submit" disabled={pending} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-5 font-semibold disabled:opacity-60">
         {pending ? t("Mengirim…", "Sending…") : open ? t("Kirim pertanyaan", "Send question") : t("Gabung daftar tunggu", "Join the waitlist")}
       </button>
+      <p className="flex items-start justify-center gap-2 text-sm font-medium text-stone-700">
+        <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+        {t("Foto KTP penghuni hanya bisa dibuka akun pemilik, staf tidak bisa.", "Only the owner's account can open tenants' KTP photos, staff can't.")}
+      </p>
       <p className="text-center text-xs text-stone-600">
         {t("Hanya untuk menghubungi Anda soal Kozin.", "Only used to contact you about Kozin.")}{" "}
         <Link href="/privasi" className="font-semibold underline">

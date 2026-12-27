@@ -49,7 +49,7 @@ function draw(page: HTMLElement): Drawn {
   const size = phone ? 0.45 : 0.62;
   const spots: Spot[] = gaps.map((y) => {
     const right = cross.indexOf(y) % 2 === 0; // it leans to the right here
-    return { x: mid + (right ? 1 : -1) * (w / 2 + 34 * size), y: y + (phone ? 16 : 24), size };
+    return { x: mid + (right ? 1 : -1) * (w / 2 + 34 * size), y: y + (phone ? 32 : 42), size };
   });
   return { w, d, spots };
 }

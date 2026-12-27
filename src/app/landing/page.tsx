@@ -19,7 +19,7 @@ import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
 import { PalmShade, WallLight } from "./wall-light";
-import { LampLight, NightSky, ShootingStars } from "@/components/motion";
+import { LampLight, NightSky } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
 import { GetKozin } from "./get-kozin";
@@ -105,9 +105,11 @@ async function Landing() {
                   <span className="made inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
                 </p>
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
+                  {/* what it is, in plain words, before what it does */}
+                  <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kos.", "Kozin is an app for running your kos.")}</strong>{" "}
                   {t(
-                    "Tagihan kos dibuat otomatis tiap bulan dan untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
-                    "Your kos's rent bills are made automatically every month, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
+                    "Tagihan dibuat otomatis tiap bulan, untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
+                    "Rent bills are made automatically every month, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">
@@ -139,7 +141,6 @@ async function Landing() {
         <div className="page-wash relative isolate">
         <WindingRoad />
         <WallLight />
-        <ShootingStars />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
             <SectionHead center title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
@@ -148,6 +149,13 @@ async function Landing() {
             <div className="relative isolate">
               <Glow />
               <DemoScreens />
+            </div>
+            {/* whoever just tried it is the most curious they will be */}
+            <div className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-3 sm:flex-row">
+              <p className="font-display text-xl font-bold">{t("Mau ini untuk kos Anda?", "Want this for your kos?")}</p>
+              <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 items-center justify-center rounded-xl px-6 font-semibold max-sm:w-full">
+                {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
+              </a>
             </div>
           </div>
         </section>
