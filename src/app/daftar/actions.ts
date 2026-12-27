@@ -18,7 +18,9 @@ export async function signUp(_prev: SignUpState, form: FormData): Promise<SignUp
   const code = inviteCode(form.get("kode"));
   const fail = (error: string): SignUpState => ({ error, sent: false, email });
 
-  if (!(await signupAllowed())) return fail(t("Pendaftaran belum dibuka.", "Sign-up isn't open yet."));
+  // A valid staff invite works before sign-up opens: an owner made it.
+  const invited = async () => Boolean(code && (await (await createClient()).rpc("staff_invite_info", { p_token: code })).data);
+  if (!(await signupAllowed()) && !(await invited())) return fail(t("Pendaftaran belum dibuka.", "Sign-up isn't open yet."));
   if (String(form.get("website") ?? "")) return { error: null, sent: true, email }; // bot
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(t("Tulis alamat email yang benar.", "Enter a valid email address."));
   const weak = passwordProblem(password, t);

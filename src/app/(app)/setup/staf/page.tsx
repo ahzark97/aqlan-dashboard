@@ -8,7 +8,6 @@ import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import { planHas, staffLimit } from "@/lib/plan";
 import { setupFinished } from "@/lib/kos-profile";
-import { signupOpen } from "@/lib/signup";
 import { createClient } from "@/lib/supabase/server";
 import { KosTabs } from "../kos-tabs";
 import { FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
@@ -70,7 +69,7 @@ export default async function StaffPage() {
       </Panel>
       {!planHas(user.plan, "pro") ? (
         <NeedsPlan what={["Akun staf", "Staff accounts"]} />
-      ) : signupOpen() ? (
+      ) : (
         <section aria-labelledby="undang" className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <h2 id="undang" className="text-lg">{t("Undang staf", "Invite staff")}</h2>
           {limit && used >= limit ? (
@@ -79,8 +78,6 @@ export default async function StaffPage() {
             <InviteForm kos={kosName} />
           )}
         </section>
-      ) : (
-        <p className="slab rounded-2xl bg-white p-5 text-sm text-stone-700">{t("Undangan staf dibuka bersama pendaftaran.", "Staff invites open together with sign-up.")}</p>
       )}
     </div>
   );
