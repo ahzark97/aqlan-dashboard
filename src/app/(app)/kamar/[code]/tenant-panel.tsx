@@ -1,3 +1,4 @@
+import { EmptyDoor } from "./empty-door";
 import { loadDocRules } from "@/lib/doc-rules";
 import { BlurredAmount } from "@/components/money-blur";
 import { getT } from "@/lib/i18n";
@@ -98,18 +99,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
     return (
       <div className="space-y-6">
       <Shell title={title}>
-        <p className="text-sm text-stone-600">
-          {tr(
-            "Kamar kosong dan siap disewakan.",
-            "The room is empty and ready to rent.",
-          )}
-        </p>
-        <Link
-          href={`/kamar/${room.code}/penghuni-baru`}
-          className="key key-teal key-small mt-4 inline-flex min-h-11 items-center rounded-lg px-5 py-2.5 text-sm font-semibold"
-        >
-          {tr("Tambah penghuni", "Add tenant")}
-        </Link>
+        <EmptyDoor code={room.code} />
       </Shell>
       {roomPart}
       </div>

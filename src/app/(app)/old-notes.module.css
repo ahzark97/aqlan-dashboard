@@ -1,0 +1,34 @@
+/* The owner's old notebook, turning over into where each note goes in Kozin
+   (old-notes.tsx). */
+.scene { perspective: 1400px; }
+.book { position: relative; display: grid; transform-style: preserve-3d; transform: rotate(-1.5deg); transition: transform 0.8s ease-in-out; }
+.book[data-tidy] { transform: rotateY(180deg); }
+.face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.front { transform: translateZ(8px); }
+.back { transform: rotateY(180deg) translateZ(8px); }
+.sheet { position: absolute; inset: 1px; border-radius: 1.4rem; background: #e9dfc0; transform: translateZ(var(--z)); }
+.sheet:nth-child(even) { background: #cfc29b; }
+
+/* Ruled paper, the same by day and by night. */
+.paper {
+  position: relative; overflow: hidden; color: #2f3d55; border-radius: 1.4rem;
+  background:
+    linear-gradient(90deg, transparent 3.1rem, rgb(190 80 70 / 0.4) 3.1rem calc(3.1rem + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(2.2rem - 1px), rgb(70 110 140 / 0.22) calc(2.2rem - 1px) 2.2rem),
+    linear-gradient(115deg, #fffaf0, #f7eed6);
+  box-shadow: 0 34px 50px -30px rgb(0 0 0 / 0.6);
+}
+.coffee { position: absolute; right: -2.2rem; top: 38%; width: 8.5rem; height: 8.5rem; border-radius: 50%; background: radial-gradient(closest-side, transparent 78%, rgb(140 88 40 / 0.26) 81% 88%, rgb(140 88 40 / 0.1) 90%, transparent 94%); }
+.rings { position: absolute; z-index: 1; left: -0.7rem; top: 1.4rem; bottom: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; transform: translateZ(10px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rings i { width: 1.9rem; height: 0.55rem; border-radius: 1rem; background: linear-gradient(#f4f4f2, #8f9795 55%, #5e6664); box-shadow: 0 2px 2px rgb(0 0 0 / 0.25); }
+.sticky { position: absolute; right: -0.9rem; bottom: 1.6rem; padding: 1.1rem 1rem 1.3rem; color: #5a4410; background: linear-gradient(160deg, #ffe48a, #f6cf5b); box-shadow: 0 14px 18px -10px rgb(0 0 0 / 0.5); transform: translateZ(30px) rotate(5deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.red { color: #b8392c; }
+.ring { position: relative; white-space: nowrap; }
+.ring svg { position: absolute; inset: -0.3rem -0.55rem; width: calc(100% + 1.1rem); height: calc(100% + 0.6rem); overflow: visible; }
+
+/* Each note starts where it was scribbled and settles into its row. */
+
+.row { opacity: 0; transform: translateY(0.75rem); }
+.book[data-tidy] .row { opacity: 1; transform: none; transition: transform 0.4s ease-out, opacity 0.4s; transition-delay: calc(0.45s + var(--i) * 0.08s); }
+@media (prefers-reduced-motion: reduce) { .book, .book[data-tidy] .row { transition: none; } }
+@media (max-width: 639px) { .rings { left: -0.55rem; } .sticky { right: 0.5rem; } }

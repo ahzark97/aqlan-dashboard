@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, ClipboardCheck, Wind, Wrench, type LucideIcon } from "lucide-react";
 import { EmptyState, Panel } from "@/components/ledger";
+import { Friends } from "@/components/friends";
 import { getCurrentUser } from "@/lib/auth";
 import { AC_NAME, addMonths, conditionLabel, lastService, METER_NAME, SHARED_CODE, type Condition, type EventType } from "@/lib/facilities";
 import { shortDate } from "@/lib/format";
@@ -128,7 +129,10 @@ export async function StaffTasks() {
   return (
     <Panel title={t("Yang perlu dikerjakan", "To do")} id="tugas">
       {tasks.length === 0 ? (
-        <EmptyState pic="shield">{t("Semua beres. Tidak ada barang rusak, servis AC, atau kamar yang perlu dicek.", "All done. No repairs, AC services or rooms to check.")}</EmptyState>
+        <>
+        <Friends of="tasks" />
+        <EmptyState small pic="shield">{t("Semua beres. Tidak ada barang rusak, servis AC, atau kamar yang perlu dicek.", "All done. No repairs, AC services or rooms to check.")}</EmptyState>
+        </>
       ) : (
         <ul className="divide-y divide-stone-100">
           {tasks.map((x) => (

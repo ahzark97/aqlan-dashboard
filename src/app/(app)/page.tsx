@@ -24,6 +24,8 @@ import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
 import { ShortcutsEditor } from "./shortcuts-editor";
+import { OldNotes } from "./old-notes";
+import { Friends } from "@/components/friends";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
@@ -55,12 +57,13 @@ export default async function DashboardPage() {
 
       {/* Staff (cleaning) see rooms and facilities, never money. */}
       {owner && !started && <SetupChecklist />}
+      {owner && !started && <OldNotes />}
 
       <Suspense fallback={null}>
         <WeekMoves />
       </Suspense>
 
-      {owner ? <MoneyPanel /> : <StaffTasks />}
+      {owner ? <MoneyPanel started={started} /> : <StaffTasks />}
 
       {started && <SetupChecklist />}
 
@@ -135,7 +138,7 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
 
 // Who to chase and the room map first, then this month's figures and the
 // operating costs due.
-async function MoneyPanel() {
+async function MoneyPanel({ started }: { started: boolean }) {
   const supabase = await createClient();
   const { t, lang } = await getT();
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
@@ -219,7 +222,10 @@ async function MoneyPanel() {
               action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
             >
               {chase.length === 0 ? (
+                <>
+                {started && <Friends of="bills" />}
                 <EmptyState small pic="calendar">{t("Tidak ada yang terlambat atau jatuh tempo dalam 7 hari.", "Nothing is late or due in the next 7 days.")}</EmptyState>
+                </>
               ) : (
                 <ul className="divide-y divide-stone-100">
                   {chase.slice(0, CHASE_ROWS).map((r) => (

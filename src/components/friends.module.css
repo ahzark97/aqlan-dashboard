@@ -1,0 +1,6 @@
+/* The speech bubbles of the house and the cat (friends.tsx). */
+.pop { animation: pop 0.3s ease-out; }
+.dot { animation: dot 1s ease-in-out infinite; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+@keyframes dot { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pop, .dot { animation: none; } }

@@ -1,8 +1,8 @@
 # Makes Kozin's 3D pictures with Blender, from code only:
 #
 #   blender -b -P scripts/3d/build.py -- kos <out>       the kos for the live viewer
-#   blender -b -P scripts/3d/build.py -- home <out>      the house beside the FAQ
-#   blender -b -P scripts/3d/build.py -- cat <out>       the cat beside the FAQ
+#   blender -b -P scripts/3d/build.py -- home <out>      the house on the Dashboard
+#   blender -b -P scripts/3d/build.py -- cat <out>       the cat on the Dashboard
 #   blender -b -P scripts/3d/build.py -- icons <out>     icons, roadside things, the four steps
 #
 # Add "fast" for a rough draft, "look" to stop after the stills. Each of the first three writes model.glb

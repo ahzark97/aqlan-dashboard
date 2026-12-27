@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // Light from a kos's windows sliding slowly over the wall behind the sections:
-// from the middle of Features down to "Meet the maker", fading at both ends.
+// from the middle of the prices down to "Meet the maker", fading at both ends.
 // It belongs directly inside the element holding the sections, like the road.
 const EVERY = 620; // px between two windows
 
@@ -13,7 +13,7 @@ export function WindowLight() {
   useEffect(() => {
     const page = box.current!.parentElement!;
     const place = () => {
-      const from = page.querySelector<HTMLElement>("#fitur")!, to = page.querySelector<HTMLElement>("#tentang")!;
+      const from = page.querySelector<HTMLElement>("#harga")!, to = page.querySelector<HTMLElement>("#tentang")!;
       const zero = page.getBoundingClientRect().top, a = from.getBoundingClientRect();
       const top = Math.round(a.top - zero + a.height / 2);
       if (page.offsetWidth) setAt({ top, height: Math.round(to.getBoundingClientRect().top - zero + 240 - top) });

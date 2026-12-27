@@ -1,7 +1,7 @@
 # The company beside the questions on the landing page: a little house that
 # asks, and a cat that answers. Each stands on its own round base. What moves
 # on the page is a "part", often hanging on another part: an ear on the head,
-# the head on the body (see src/app/landing/faq-friends.tsx).
+# the head on the body (see src/components/friend-3d.tsx).
 import math
 from kit import arch, at, ball, box, cyl, lamp, lathe, part, person, pot, rod, slab, tube
 
