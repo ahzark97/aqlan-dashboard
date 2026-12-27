@@ -690,7 +690,7 @@ function Facilities({ kos, change }: Props) {
           return (
             <li key={x.id} className="slab flex flex-col overflow-hidden rounded-2xl bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static product shots */}
-              <img src={`/facilities/${x.photo}.webp`} alt="" loading="lazy" className="aspect-[8/5] w-full bg-[#ecebe7] object-cover" />
+              <img src={`/facilities/${x.photo}.webp`} alt="" loading="lazy" className="facility-photo aspect-[8/5] w-full bg-[#ecebe7] object-cover" />
               <div className="flex flex-1 flex-col p-3">
                 <p className="text-sm font-semibold leading-tight">{name}</p>
                 <p className="mb-2 mt-0.5 text-xs text-stone-600">{now === (START.conditions[x.id] ?? "tersedia") ? t(x.note[0], x.note[1]) : t("Baru saja diubah", "Just updated")}</p>

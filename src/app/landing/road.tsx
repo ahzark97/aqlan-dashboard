@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import css from "./3d/stage.module.css";
 
 // One wide road winding down the middle of the landing page, behind the
 // sections, so both sides of the page stay calm. It never runs straight: it
@@ -56,12 +55,17 @@ function draw(page: HTMLElement): Drawn {
 }
 
 // A street lamp standing on the ground at x,y (made in Blender: scripts/3d).
+// At night it is on: a soft halo and a pool of light on the road (.lamp-pool).
 function Lamp({ x, y, size }: Spot) {
   const s = LAMP * size;
   return (
     <g transform={`translate(${x} ${y})`}>
+      <g className="lamp-pool">
+        <ellipse cx={-s * 0.1} cy={s * 0.02} rx={s * 1.25} ry={s * 0.42} fill="url(#lamp-pool)" />
+        <circle cx={-s * 0.08} cy={-s * 0.84} r={s * 0.72} fill="url(#lamp-pool)" />
+      </g>
       <circle cx={-s * 0.08} cy={-s * 0.86} r={s * 0.24} className="moves twinkle fill-street-light" fillOpacity=".25" />
-      <image href="/landing/3d/road-lamp.webp" x={-s / 2} y={-s} width={s} height={s} className={css.thing} />
+      <image href="/landing/3d/road-lamp.webp" x={-s / 2} y={-s} width={s} height={s} />
     </g>
   );
 }
@@ -82,6 +86,11 @@ export function WindingRoad() {
     <svg ref={svg} aria-hidden="true" fill="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(transparent,black_10rem)]">
       {road && (
         <>
+          <radialGradient id="lamp-pool">
+            <stop offset="0" stopColor="#ffc978" stopOpacity=".42" />
+            <stop offset=".5" stopColor="#ffb75e" stopOpacity=".13" />
+            <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
+          </radialGradient>
           <path d={road.d} strokeWidth={road.w + 8} className="stroke-lane-edge" />
           <path d={road.d} strokeWidth={road.w} className="stroke-lane" />
           <path d={road.d} strokeWidth={road.w / 24} strokeDasharray={`${road.w * 0.3} ${road.w * 0.36}`} strokeLinecap="round" className="stroke-lane-dash" />

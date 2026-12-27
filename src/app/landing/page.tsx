@@ -101,7 +101,7 @@ async function Landing() {
                 </h1>
                 {/* where the name comes from: the two words meet and make the logo */}
                 <p className="mb-6 mt-4 flex items-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
-                  <span className="meet" style={{ "--from": "-1.5rem" } as CSSProperties}>cozy</span><span aria-hidden="true" className="opacity-60">+</span><span className="meet" style={{ "--from": "1.5rem" } as CSSProperties}>check-in</span><span aria-hidden="true" className="opacity-60">=</span>
+                  <span className="meet" style={{ "--from": "-1.5rem" } as CSSProperties}>cozy</span><span aria-hidden="true" className="opacity-75">+</span><span className="meet" style={{ "--from": "1.5rem" } as CSSProperties}>check-in</span><span aria-hidden="true" className="opacity-75">=</span>
                   <span className="made inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
                 </p>
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
@@ -136,7 +136,7 @@ async function Landing() {
         </section>
 
         {/* One surface for everything in between, slowly turning to dusk. */}
-        <div className="relative isolate bg-linear-to-b from-transparent to-dusk">
+        <div className="page-wash relative isolate">
         <WindingRoad />
         <WallLight />
         <ShootingStars />

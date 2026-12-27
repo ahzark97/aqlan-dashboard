@@ -168,7 +168,7 @@
   --color-tile-repair-edge: #f1b8ae;
   --color-tile-repair-ink: #a33a2e;
   --color-tile-family: #e0e0dc;
-  --color-tile-family-ink: #6e706b;
+  --color-tile-family-ink: #60625d;
   --color-tile-couple: #c9a258;
 }
 
@@ -235,19 +235,19 @@
     --color-air-soft: #d3e7e5;
     --color-air-gold: #e0b56b;
     --color-logo-house: #0e4b50;
-    --color-dusk: #10211f;
+    --color-dusk: #122c2a;
     --color-star: #f6f0e5;
-    --color-lane: rgb(0 0 0 / 0.16);
-    --color-lane-edge: rgb(169 207 203 / 0.08);
-    --color-lane-dash: rgb(200 160 90 / 0.2);
+    --color-lane: rgb(169 207 203 / 0.045);
+    --color-lane-edge: rgb(169 207 203 / 0.1);
+    --color-lane-dash: rgb(224 181 107 / 0.42);
     --color-key: #213130;
     --color-key-side: #0e1716;
     --color-seg: #0f1716;
     --color-slab-side: #101a19;
     --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
-    --color-street-near: #1d3b39;
-    --color-street-far: #162c2a;
+    --color-street-near: #22474a;
+    --color-street-far: #1b3a39;
     --color-tree: #17392f;
     --color-tree-top: #1f4a3d;
     --color-tree-trunk: #33423d;
@@ -374,19 +374,19 @@
     --color-air-soft: #d3e7e5;
     --color-air-gold: #e0b56b;
     --color-logo-house: #0e4b50;
-    --color-dusk: #10211f;
+    --color-dusk: #122c2a;
     --color-star: #f6f0e5;
-    --color-lane: rgb(0 0 0 / 0.16);
-    --color-lane-edge: rgb(169 207 203 / 0.08);
-    --color-lane-dash: rgb(200 160 90 / 0.2);
+    --color-lane: rgb(169 207 203 / 0.045);
+    --color-lane-edge: rgb(169 207 203 / 0.1);
+    --color-lane-dash: rgb(224 181 107 / 0.42);
     --color-key: #213130;
     --color-key-side: #0e1716;
     --color-seg: #0f1716;
     --color-slab-side: #101a19;
     --color-slab-lit: rgb(255 255 255 / 0.09);
     --color-brand-panel: #10302e;
-    --color-street-near: #1d3b39;
-    --color-street-far: #162c2a;
+    --color-street-near: #22474a;
+    --color-street-far: #1b3a39;
     --color-tree: #17392f;
     --color-tree-top: #1f4a3d;
     --color-tree-trunk: #33423d;
@@ -676,15 +676,34 @@
 /* A word in a sentence you can change (rules.tsx): gold, but quieter than a
    button that takes you somewhere. */
 .key-pick { --key: var(--color-gold-100); --key-side: var(--color-gold-300); --key-ink: var(--color-gold-700); --ring: var(--color-gold-300); }
-/* At night the landing page's cards are a step lighter than the wall behind
-   them, and lit paper is dimmed. The sample app keeps the app's own colours. */
-[data-theme="dark"] .lit { --color-white: #1f2e2b; }
-[data-theme="dark"] .lit .in-app { --color-white: #162120; }
+/* The landing page (.lit). Its form fields show their edges in both themes.
+   By night it isn't the day turned down: the light comes from the moon (cool:
+   the wall, the palms, the windows) and from lamps (warm: the house, the
+   street lamps). Cards are a step lighter than the wall behind them, lines are
+   a step lighter than the cards, and the sample app is a lit window. */
+.lit { --field: #ffffff; --field-line: #8b8e86; --moon: 0; --wash-warm: var(--color-gold-500); }
+.lit form :is(input, textarea) { background: var(--field); }
+.lit form :is(input, textarea):not(:focus, [aria-invalid="true"]) { border-color: var(--field-line); }
+.lit .in-app { background-color: var(--color-stone-50); }
+.page-wash { background: linear-gradient(transparent, var(--color-dusk)); }
+.lamp-pool { opacity: var(--moon); }
+[data-theme="dark"] .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); }
+[data-theme="dark"] .lit .in-app { --color-stone-50: #111c1b; --color-white: #1a2826; --color-stone-100: #263533; --color-stone-200: #32433f; --color-stone-300: #42544f; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
+[data-theme="dark"] .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
 [data-theme="dark"] .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
+[data-theme="dark"] .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
+[data-theme="dark"] .lit .window-light { opacity: 0.1; }
+[data-theme="dark"] .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
+[data-theme="dark"] .lit .page-wash { background: radial-gradient(46rem 44rem at 104% 24%, rgb(31 122 115 / 0.3), transparent 70%), radial-gradient(44rem 40rem at -6% 41%, rgb(206 134 76 / 0.13), transparent 70%), radial-gradient(50rem 46rem at 104% 57%, rgb(31 122 115 / 0.28), transparent 70%), radial-gradient(46rem 42rem at -4% 76%, rgb(31 122 115 / 0.3), transparent 70%), linear-gradient(transparent, var(--color-dusk)); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lit { --color-white: #1f2e2b; }
-  :root:not([data-theme="light"]) .lit .in-app { --color-white: #162120; }
+  :root:not([data-theme="light"]) .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); }
+  :root:not([data-theme="light"]) .lit .in-app { --color-stone-50: #111c1b; --color-white: #1a2826; --color-stone-100: #263533; --color-stone-200: #32433f; --color-stone-300: #42544f; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
+  :root:not([data-theme="light"]) .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
   :root:not([data-theme="light"]) .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
+  :root:not([data-theme="light"]) .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
+  :root:not([data-theme="light"]) .lit .window-light { opacity: 0.1; }
+  :root:not([data-theme="light"]) .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
+  :root:not([data-theme="light"]) .lit .page-wash { background: radial-gradient(46rem 44rem at 104% 24%, rgb(31 122 115 / 0.3), transparent 70%), radial-gradient(44rem 40rem at -6% 41%, rgb(206 134 76 / 0.13), transparent 70%), radial-gradient(50rem 46rem at 104% 57%, rgb(31 122 115 / 0.28), transparent 70%), radial-gradient(46rem 42rem at -4% 76%, rgb(31 122 115 / 0.3), transparent 70%), linear-gradient(transparent, var(--color-dusk)); }
 }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }
@@ -733,12 +752,12 @@
   --house: 50% 50rem; --horizon: 82rem;
   position: absolute; inset: 0 0 auto; height: 150rem; z-index: -10; pointer-events: none;
   background:
-    radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--color-gold-500) 44%, transparent), transparent 70%),
+    radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--wash-warm) 44%, transparent), transparent 70%),
     radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--color-sky-glow) 62%, transparent), transparent 70%),
     radial-gradient(44rem 30rem at 100% 8rem, color-mix(in oklab, var(--color-sky-glow) 40%, transparent), transparent 70%),
-    radial-gradient(80rem 34rem at 35% var(--horizon), color-mix(in oklab, var(--color-gold-500) 24%, transparent), transparent 70%),
+    radial-gradient(80rem 34rem at 35% var(--horizon), color-mix(in oklab, var(--wash-warm) 24%, transparent), transparent 70%),
     radial-gradient(52rem 34rem at 0% calc(var(--horizon) + 24rem), color-mix(in oklab, var(--color-sky-glow) 34%, transparent), transparent 70%),
-    radial-gradient(52rem 34rem at 100% calc(var(--horizon) + 44rem), color-mix(in oklab, var(--color-gold-500) 22%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 100% calc(var(--horizon) + 44rem), color-mix(in oklab, var(--wash-warm) 22%, transparent), transparent 70%),
     linear-gradient(var(--color-sky-top), transparent 62rem);
 }
 @media (width >= 64rem) { .dusk-wash { --house: 27% 24rem; --horizon: 56rem; } }

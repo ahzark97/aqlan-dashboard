@@ -93,11 +93,11 @@ export function PlanTable({ t }: { t: T }) {
           </thead>
           {groups.map(([name, rows]) => (
             <tbody key={name}>
-              <tr><th scope="rowgroup" colSpan={4} className="rounded-lg bg-stone-50 px-2.5 py-2 text-left font-display font-bold text-stone-900">{name}</th></tr>
+              <tr><th scope="rowgroup" colSpan={4} className="rounded-lg bg-air-ink/7 px-2.5 py-2 text-left font-display font-bold text-stone-900">{name}</th></tr>
               {rows.map(([what, ...cells]) => (
                 <tr key={what} className="border-b border-stone-200 last:border-0">
                   <th scope="row" className="px-2.5 py-3 text-left font-normal leading-snug text-stone-800">{what}</th>
-                  {cells.map((v, i) => <td key={i} className={"px-1 py-3 text-center " + (PLANS[i].featured ? "bg-gold-50" : "")}>{cell(v)}</td>)}
+                  {cells.map((v, i) => <td key={i} className={"px-1 py-3 text-center " + (PLANS[i].featured ? "bg-air-pick" : "")}>{cell(v)}</td>)}
                 </tr>
               ))}
             </tbody>

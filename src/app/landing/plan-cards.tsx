@@ -78,7 +78,7 @@ export function PlanCards({ open }: { open: boolean }) {
                   ? <Num value={p.price} />
                   : t("Tanya harga", "Ask for price")}
               {p.price ? (
-                <span className="text-base font-semibold opacity-70">
+                <span className={"text-base font-semibold " + (on ? "text-air-soft" : "text-stone-600")}>
                   {" "}
                   /{t("bulan", "month")}
                 </span>
