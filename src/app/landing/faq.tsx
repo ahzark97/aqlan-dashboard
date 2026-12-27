@@ -6,7 +6,7 @@ import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 import { FaqTopics, type FaqRoom } from "./faq-topics";
-import { SECTION, SectionHead, Words } from "./section-head";
+import { SECTION, SectionHead, Title } from "./section-head";
 import { Glow } from "./decor";
 import { Pic } from "@/components/pic";
 
@@ -147,7 +147,7 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <FaqTopics rooms={rooms}>
-          <h2 className="mb-7 text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl"><Words scroll>{t("Pertanyaan yang sering muncul.", "Questions owners ask.")}</Words></h2>
+          <div className="mb-7"><Title>{t("Pertanyaan yang sering muncul.", "Questions owners ask.")}</Title></div>
         </FaqTopics>
       </div>
     </section>
@@ -176,7 +176,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
     <section id="tentang" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Kenalan dengan pembuatnya.", "Meet the maker.")} />
+        <SectionHead move="focus" title={t("Kenalan dengan pembuatnya.", "Meet the maker.")} />
         <div className="relative isolate">
         <Glow warm />
         <div className="slab slab-glass grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1.15fr]">

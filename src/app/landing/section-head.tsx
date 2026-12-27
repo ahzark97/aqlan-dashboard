@@ -4,24 +4,38 @@ import type { CSSProperties, ReactNode } from "react";
 // its content and between blocks, 5 between cards, 6 inside a card.
 export const SECTION = "scroll-mt-10! px-4 py-10 sm:scroll-mt-4! sm:px-6 sm:py-16";
 
-// A headline whose words land one after another: on opening the page, or with
-// "scroll" while it scrolls into view (globals.css, .word).
-export function Words({ children, scroll, from = 0 }: { children: string; scroll?: boolean; from?: number }) {
-  return children.split(" ").map((word, i) => (
-    <span key={i}>
-      {i > 0 && " "}
-      <span className={scroll ? "word word-scroll" : "word"} style={{ "--i": i + from } as CSSProperties}>{word}</span>
-    </span>
-  ));
+// Three titles arrive word by word while they scroll into view, each in a way
+// that suits what it says; the others simply stand there (globals.css, .word-*):
+//   tidy    scattered and crooked, then straight        (the notebook)
+//   light   dim, then switched on in gold, one by one   (works by itself)
+//   focus   out of focus, then sharp                    (meet the maker)
+export type Move = "tidy" | "light" | "focus";
+const CROOKED = [[-1.6, 0.7, -9], [1.2, -0.9, 7], [-0.8, 1.1, 12], [1.7, 0.5, -11], [-1.3, -0.8, 8]]; // em, em, degrees
+
+// Without "move" the words land one after another when the page opens (.word).
+export function Words({ children, move, from = 0 }: { children: string; move?: Move; from?: number }) {
+  return children.split(" ").map((word, i) => {
+    const [x, y, r] = CROOKED[i % CROOKED.length];
+    return (
+      <span key={i}>
+        {i > 0 && " "}
+        <span className={move ? `word word-scroll word-${move}` : "word"} style={{ "--i": i + from, "--x": `${x}em`, "--y": `${y}em`, "--r": `${r}deg` } as CSSProperties}>{word}</span>
+      </span>
+    );
+  });
+}
+
+export function Title({ children, move }: { children: string; move?: Move }) {
+  return <h2 className="text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl">{move ? <Words move={move}>{children}</Words> : children}</h2>;
 }
 
 // How a section starts. On a phone always from the left, like the text below
 // it. On a computer the title stands left with its line beside it; "center" is
 // for the two sections that show one thing in the middle (demo and prices).
-export function SectionHead({ title, center, children }: { title: string; center?: boolean; children?: ReactNode }) {
+export function SectionHead({ title, move, center, children }: { title: string; move?: Move; center?: boolean; children?: ReactNode }) {
   return (
     <div className={"mb-7 sm:mb-10 " + (center ? "mx-auto max-w-3xl sm:text-center" : "lg:grid lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12")}>
-      <h2 className="text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl"><Words scroll>{title}</Words></h2>
+      <Title move={move}>{title}</Title>
       {children && <p className={"mt-3 max-w-2xl text-pretty text-air-soft sm:mt-4 sm:text-lg [&_strong]:font-bold " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{children}</p>}
     </div>
   );

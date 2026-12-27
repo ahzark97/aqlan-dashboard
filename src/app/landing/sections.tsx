@@ -1,5 +1,3 @@
-import { LogoMark } from "@/components/logo";
-import { WhatsAppLogo } from "@/components/wa-chat";
 import { GoldWords } from "./gold-words";
 import Link from "next/link";
 import type { T } from "@/lib/i18n-shared";
@@ -13,7 +11,7 @@ export function Features({ t }: { t: T }) {
   return (
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Kerjanya otomatis, aturannya dari Anda.", "It works automatically, by your rules.")}>
+        <SectionHead move="light" title={t("Kerjanya otomatis, aturannya dari Anda.", "It works automatically, by your rules.")}>
           {t("Ketuk", "Tap the")} <GoldWords>{t("kata berwarna emas", "gold words")}</GoldWords>{t(", hasilnya langsung ikut berubah.", " and watch the result change.")}
         </SectionHead>
         <Rules />
@@ -60,10 +58,7 @@ export function Steps({ t }: { t: T }) {
   return (
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
-          <span className="block">{t("Bisa pakai", "If you can use")} <span className="whitespace-nowrap"><WhatsAppLogo className="mb-1 mr-1 inline h-5 w-5 text-[#1f9d57]" /><strong>WhatsApp</strong>{t("?", ",")}</span> {t("Berarti bisa pakai", "you can use")} <span className="whitespace-nowrap"><LogoMark inverted="auto" className="mb-1 mr-1 inline h-5 w-5" /><strong>Kozin</strong>.</span></span>
-          <span className="mt-1.5 block"><span className="typo">{t("Salah isi", "Typed it wrong")}</span>? <strong className="drawn">{t("Ubah saja kapan pun.", "Fix it anytime.")}</strong></span>
-        </SectionHead>
+        <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")} />
         {/* one sheet, so the road passes behind the words, not through them */}
         <ol className="slab grid gap-px overflow-hidden rounded-2xl bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, body], i) => (

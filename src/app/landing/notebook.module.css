@@ -1,0 +1,58 @@
+/* The notebook that turns over into Kozin. A real thickness (a stack of
+   sheets between the two sides), a messy rest pose on the notebook side and a
+   straight one on Kozin's. */
+.scene { position: relative; perspective: 1400px; touch-action: pan-y; cursor: grab; }
+.scene:active { cursor: grabbing; }
+.tilt, .hint, .peek, .book { transform-style: preserve-3d; }
+.tilt { transform: rotateX(calc(var(--lie) + var(--rx, 0deg))) rotateY(var(--ry, 0deg)) rotateZ(var(--roll)); --lie: 6deg; --roll: -2deg; transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.tidy .tilt { --lie: 0deg; --roll: 0deg; }
+.book { position: relative; display: grid; transform: rotateY(var(--turn)); transition: transform 0.9s cubic-bezier(0.3, 1.15, 0.45, 1); }
+.book[data-drag] { transition: none; }
+.peek { animation: peek 1.3s ease-in-out 0.3s; }
+@keyframes peek { 35% { transform: rotateY(-24deg); } 70% { transform: rotateY(5deg); } }
+
+.face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.front { transform: translateZ(8px); }
+.back { transform: rotateY(180deg) translateZ(8px); }
+.sheet { position: absolute; inset: 1px; border-radius: 1.4rem; background: #e9dfc0; transform: translateZ(var(--z)); }
+.sheet:nth-child(even) { background: #cfc29b; }
+
+/* Ruled paper, the same by day and by night. */
+.paper {
+  position: relative; overflow: hidden; color: #2f3d55; border-radius: 1.4rem;
+  background:
+    linear-gradient(90deg, transparent 3.1rem, rgb(190 80 70 / 0.4) 3.1rem calc(3.1rem + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(2.2rem - 1px), rgb(70 110 140 / 0.22) calc(2.2rem - 1px) 2.2rem),
+    linear-gradient(115deg, #fffaf0, #f7eed6);
+  box-shadow: 0 34px 50px -30px rgb(0 0 0 / 0.6);
+}
+.coffee { position: absolute; right: -1.8rem; top: 22%; width: 7.5rem; height: 7.5rem; border-radius: 50%; background: radial-gradient(closest-side, transparent 78%, rgb(140 88 40 / 0.26) 81% 88%, rgb(140 88 40 / 0.1) 90%, transparent 94%); }
+.rings { position: absolute; z-index: 1; left: -0.7rem; top: 1.4rem; bottom: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; transform: translateZ(10px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rings i { width: 1.9rem; height: 0.55rem; border-radius: 1rem; background: linear-gradient(#f4f4f2, #8f9795 55%, #5e6664); box-shadow: 0 2px 2px rgb(0 0 0 / 0.25); }
+.sticky { position: absolute; right: -0.8rem; bottom: -0.9rem; padding: 0.8rem 0.8rem 0.95rem; color: #5a4410; background: linear-gradient(160deg, #ffe48a, #f6cf5b); box-shadow: 0 14px 18px -10px rgb(0 0 0 / 0.5); transform: translateZ(30px) rotate(5deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.red { color: #b8392c; }
+.ring { position: relative; white-space: nowrap; }
+.ring svg { position: absolute; inset: -0.3rem -0.55rem; width: calc(100% + 1.1rem); height: calc(100% + 0.6rem); overflow: visible; }
+
+/* Each note starts where it was scribbled and settles into its row. */
+.row { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.85); transition: transform 0.3s, opacity 0.2s; }
+.tidy .row { opacity: 1; transform: none; transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.35s; transition-delay: calc(0.35s + var(--i) * 0.09s); }
+
+/* The line under the title: a worry in pen, its answer in print. */
+.worry { rotate: -1.5deg; transform-origin: 0 50%; animation: write 0.5s ease-out; }
+.answer { animation: land 0.4s ease-out 0.35s backwards; }
+@keyframes write { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+@keyframes land { from { opacity: 0; transform: translateY(0.6rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt, .book, .row, .tidy .row { transition: none; }
+  .peek, .worry, .answer { animation: none; }
+}
+
+/* On a phone the page nearly fills the screen: nothing may stick out. */
+@media (max-width: 639px) {
+  .scene { width: auto; margin-inline: 0.5rem; }
+  .tilt { --roll: -1.5deg; }
+  .rings { left: -0.55rem; }
+  .sticky { right: 0.5rem; }
+}

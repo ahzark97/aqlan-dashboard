@@ -19,8 +19,7 @@ import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
 import { WallLight } from "./wall-light";
-import { GlassBead } from "./bead";
-import { OldNotebook } from "./old-notebook";
+import { Notebook } from "./notebook";
 import { LampLight, NightSky } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
@@ -70,10 +69,9 @@ async function Landing() {
   return (
     <LangProvider lang={lang}>
       {/* A bar floating over the page; the hero starts underneath it. */}
-      <header className="pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
+      <header className="glass-keys pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
         {/* what scrolls past above the bar goes soft instead of peeking out */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
-        <LampLight />
         <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl py-2.5 pl-3.5 pr-2.5 glass [--glass-solid:72%] [--glass:var(--color-air-bar)]">
           <Link href="/" aria-label="Kozin">
             <Logo tone="auto" />
@@ -88,9 +86,8 @@ async function Landing() {
         </div>
       </header>
 
-      <main className="lit relative isolate flex-1">
+      <main className="lit glass-keys relative isolate flex-1">
         <LampLight />
-        <GlassBead />
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
@@ -144,15 +141,7 @@ async function Landing() {
         <div className="page-wash relative isolate">
         <WindingRoad />
         <WallLight />
-        {/* what owners use today, and the same notes in Kozin */}
-        <section id="catatan" className={SECTION}>
-          <div className="mx-auto max-w-6xl">
-            <SectionHead title={t("Dari buku catatan, jadi rapi.", "From the notebook to tidy.")}>
-              {t("Geser kacanya. Catatan di baliknya sudah rapi di Kozin.", "Move the glass. The note under it is already tidy in Kozin.")}
-            </SectionHead>
-            <OldNotebook />
-          </div>
-        </section>
+        <Notebook />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
             <SectionHead center title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
@@ -183,7 +172,7 @@ async function Landing() {
         <section className="px-4 pb-6 text-center sm:px-6">
           {open && (
             <>
-              <h2 className="mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl"><Words scroll>{t("Siap check-in?", "Ready to check in?")}</Words></h2>
+              <h2 className="mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
               <p className="mb-8 mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
             </>
           )}
