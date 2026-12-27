@@ -52,8 +52,8 @@ export function Steps({ t }: { t: T }) {
     [
       t("Urus sisanya di sini", "Run the rest from here"),
       t(
-        "Biaya, perbaikan, dan tamu menginap. Untung bersihnya terhitung sendiri.",
-        "Costs, repairs and overnight guests. Your net profit adds itself up.",
+        "Tamu menginap dan deposit. Di paket Pro juga biaya, perbaikan, dan untung bersih.",
+        "Overnight guests and deposits. On the Pro plan also costs, repairs and net profit.",
       ),
     ],
   ];
@@ -93,6 +93,7 @@ export function Pricing({ t, open }: { t: T; open: boolean }) {
             `Lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
             `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
           )}
+          {open && t(" Setelah daftar, akses dibuka dalam 1–3 hari kerja, dan masa coba baru dihitung sejak akses Anda dibuka.", " After you sign up, you get access within 1–3 working days, and the trial only starts once you're in.")}
         </SectionHead>
         <PlanCards open={open} />
         <PlanTable t={t} />
