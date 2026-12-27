@@ -1,7 +1,7 @@
 // The small things standing between the houses of the moving street. Each is
 // drawn on the ground at 0,0, about 60 to 95 tall, in the street's own colours.
 // (The road on the landing page has 3D pictures of the same things.)
-export type ThingKind = "tree" | "lamp" | "scooter" | "laundry" | "sign" | "mailbox" | "house";
+export type ThingKind = "tree" | "lamp" | "scooter" | "laundry" | "sign" | "mailbox" | "house" | "pot" | "gallon" | "cat" | "tank" | "antenna" | "ac";
 
 const DRAWN: Record<ThingKind, React.ReactNode> = {
   tree: (
@@ -56,6 +56,43 @@ const DRAWN: Record<ThingKind, React.ReactNode> = {
       <path d="M-22-34V-48A12 12 0 0 1 2-48V-34Z" className="fill-tree" />
       <path d="M-15-46H-5" className="stroke-street-light" strokeWidth="3" strokeLinecap="round" />
       <path d="M16-50V-76H28V-67H20" className="fill-gold-500 stroke-gold-500" strokeWidth="2" strokeLinejoin="round" />
+    </>
+  ),
+  pot: (
+    <>
+      <path d="M-9-13H9L6 0H-6Z" className="fill-gold-500" />
+      <path d="M0-13Q-14-20-11-33Q-1-28 0-13Q-3-34 4-41Q9-28 0-13Q3-26 14-28Q13-16 0-13Z" className="fill-tree-top" />
+    </>
+  ),
+  gallon: (
+    <>
+      <path d="M-9 0V-19Q-9-24-4-25V-30H4V-25Q9-24 9-19V0Z" className="fill-tree-top" />
+      <path d="M-9-15H9M-9-8H9" className="stroke-tree" strokeWidth="2" />
+      <rect x="-5" y="-34" width="10" height="5" rx="1.5" className="fill-gold-500" />
+    </>
+  ),
+  cat: (
+    <>
+      <path d="M-11 0Q-13-14-3-17L-4-28 1-24H6L11-28 10-15Q12-6 9 0Z" className="fill-tree-trunk" />
+      <path d="M-10-2Q-24-1-21-13" className="stroke-tree-trunk" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <path d="M1-19h.01M7-19h.01" className="stroke-street-light" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  // On the roof: a water tank, an antenna. On the wall: an AC unit.
+  tank: (
+    <>
+      <path d="M-13 0V-9M13 0V-9" className="stroke-tree-trunk" strokeWidth="3" />
+      <rect x="-15" y="-34" width="30" height="26" rx="4" className="fill-tree" />
+      <path d="M-15-25H15M-15-17H15" className="stroke-tree-top" strokeWidth="2" />
+      <path d="M-9-34Q0-41 9-34Z" className="fill-tree" />
+    </>
+  ),
+  antenna: <path d="M0 0V-34M-14-34H14M-10-28H10M-6-22H6" className="stroke-tree-trunk" strokeWidth="2.5" strokeLinecap="round" />,
+  ac: (
+    <>
+      <rect x="-12" y="-16" width="24" height="16" rx="2.5" className="fill-tree-top" />
+      <circle cx="-3" cy="-8" r="5" className="fill-tree" />
+      <path d="M6-12H9M6-8H9M6-4H9" className="stroke-tree" strokeWidth="1.5" strokeLinecap="round" />
     </>
   ),
   house: (

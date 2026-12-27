@@ -4,6 +4,7 @@ import { logout } from "@/app/login/actions";
 import { NightSky } from "@/components/motion";
 import { MovingStreet } from "@/components/moving-street";
 import { PageHeader } from "@/components/page-header";
+import { LampLight, RoadThing, type RoadSpot } from "@/components/road-thing";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
@@ -21,12 +22,31 @@ const ROADS: [box: string, w: number, d: string, show: string][] = [
   ["390 844", 40, "M110-150C110-30 322-40 322 90C322 240 66 190 66 340C66 490 324 420 324 570C324 700 120 680 120 880", "md:hidden"],
   ["992 900", 64, "M640-120C640 30 908 20 908 190C908 350 696 320 696 480C696 640 908 610 908 770C908 890 780 880 780 980", "hidden md:block"],
 ];
+// Beside the road on a computer; on a phone the cards leave no room for them.
+const SPOTS: RoadSpot[] = [
+  { kind: "tree", x: 968, y: 292, size: 84 }, { kind: "lamp", x: 792, y: 298, size: 100 }, { kind: "mailbox", x: 738, y: 312, size: 52 },
+  { kind: "rack", x: 908, y: 408, size: 86 }, { kind: "cat", x: 834, y: 412, size: 36 }, { kind: "gallon", x: 972, y: 414, size: 31 },
+  { kind: "cart", x: 928, y: 526, size: 105 }, { kind: "pot", x: 846, y: 504, size: 38 }, { kind: "gas", x: 982, y: 534, size: 28 },
+  { kind: "sign", x: 822, y: 584, size: 65 }, { kind: "bench", x: 934, y: 616, size: 67 }, { kind: "bicycle", x: 752, y: 652, size: 79 },
+];
+const GRASS = [[838, 232], [770, 318], [886, 318], [866, 356], [806, 436], [872, 452], [958, 442], [784, 520], [884, 548], [960, 560], [852, 612], [790, 664]];
+const STONES = [[858, 246], [788, 330], [934, 352], [820, 470], [900, 468], [796, 548], [976, 582], [874, 598], [806, 622]];
 function Road() {
   return ROADS.map(([box, w, d, show]) => (
     <svg key={box} aria-hidden="true" viewBox={`0 0 ${box}`} preserveAspectRatio="xMaxYMid slice" fill="none" className={"absolute inset-0 h-full w-full " + show}>
       <path d={d} strokeWidth={w + 7} className="stroke-lane-edge" />
       <path d={d} strokeWidth={w} className="stroke-lane" />
       <path d={d} strokeWidth="2" strokeDasharray="12 14" strokeLinecap="round" className="stroke-lane-dash" />
+      {/* road studs, one in every fourth space between the dashes */}
+      <path d={d} strokeWidth="4.5" strokeDasharray="0 104" strokeDashoffset="-19" strokeLinecap="round" className="stroke-lane-stud" />
+      {w > 50 && (
+        <>
+          <LampLight />
+          <path d={GRASS.map(([x, y]) => `M${x - 3} ${y}l-3-6M${x} ${y}v-9M${x + 3} ${y}l3-6`).join("")} strokeWidth="1.6" strokeLinecap="round" className="stroke-lane-grass" />
+          <path d={STONES.map(([x, y]) => `M${x} ${y}h.01m6 3h.01`).join("")} strokeWidth="5" strokeLinecap="round" className="stroke-lane-edge" />
+          {SPOTS.map((s) => <RoadThing key={s.kind} {...s} />)}
+        </>
+      )}
     </svg>
   ));
 }
@@ -67,7 +87,7 @@ export default async function AccountPage() {
       <NightSky toggle={false} meteors />
     </div>
     <div className="pointer-events-none tab-fade fixed inset-x-3 bottom-[4.25rem] md:inset-x-0 md:bottom-0 [&_button]:pointer-events-auto">
-      <MovingStreet />
+      <MovingStreet busy />
     </div>
     <div className="relative z-10 max-w-xl space-y-6">
       <PageHeader pic="person" title={t("Akun saya", "My account")} />

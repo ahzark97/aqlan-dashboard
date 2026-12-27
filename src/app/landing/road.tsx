@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LampLight, RoadThing, type RoadKind, type RoadSpot } from "@/components/road-thing";
 
 // One wide road winding down the middle of the landing page, behind the
 // sections, so both sides of the page stay calm. It never runs straight: it
@@ -11,8 +12,8 @@ import { useEffect, useRef, useState } from "react";
 // It measures the page and is redrawn when the page changes size (a question
 // opening, a phone turning). It belongs directly inside the element holding
 // the sections.
-type Kind = "lamp" | "bicycle" | "rack" | "scooter" | "mailbox" | "tree" | "gallon" | "pot" | "cat" | "cart" | "gas" | "bench" | "sign";
-type Spot = { kind: Kind; x: number; y: number; size: number };
+type Kind = RoadKind;
+type Spot = RoadSpot;
 type Drawn = { w: number; d: string; grass: string; stones: string; holes: { x: number; y: number }[]; crossing: string; spots: Spot[]; quiet: [number, number] };
 
 const TALL = 128; // how tall a street lamp stands
@@ -96,26 +97,6 @@ function draw(page: HTMLElement): Drawn {
   return { quiet, w, d, grass, stones, holes, crossing, spots };
 }
 
-// Made in Blender (scripts/3d). At night the lamp is on: a soft halo and a pool
-// of light on the ground (.lamp-pool), and the rest stands a little darker.
-function Thing({ kind, x, y, size: s }: Spot) {
-  const picture = <image href={`/landing/3d/road-${kind}.webp`} x={-s / 2} y={-s} width={s} height={s} className={kind === "lamp" ? undefined : "by-road"} />;
-  return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-      {kind === "lamp" ? (
-        <>
-          <g className="lamp-pool">
-            <ellipse cx={-s * 0.1} cy={s * 0.02} rx={s * 1.25} ry={s * 0.42} fill="url(#lamp-pool)" />
-            <circle cx={-s * 0.08} cy={-s * 0.84} r={s * 0.72} fill="url(#lamp-pool)" />
-          </g>
-          <circle cx={-s * 0.08} cy={-s * 0.86} r={s * 0.24} className="moves twinkle fill-street-light" fillOpacity=".25" />
-        </>
-      ) : <ellipse cy={-s * 0.03} rx={s * 0.46} ry={s * 0.07} className="ground-shade" />}
-      {picture}
-    </g>
-  );
-}
-
 export function WindingRoad() {
   const svg = useRef<SVGSVGElement>(null);
   const [road, setRoad] = useState<Drawn | null>(null);
@@ -134,11 +115,7 @@ export function WindingRoad() {
       style={road ? { maskImage: `linear-gradient(transparent, #000 10rem, #000 ${road.quiet[0]}px, rgb(0 0 0 / 0.3) ${road.quiet[0] + 70}px, rgb(0 0 0 / 0.3) ${road.quiet[1] - 70}px, #000 ${road.quiet[1]}px)` } : undefined}>
       {road && (
         <>
-          <radialGradient id="lamp-pool">
-            <stop offset="0" stopColor="#ffc978" stopOpacity=".42" />
-            <stop offset=".5" stopColor="#ffb75e" stopOpacity=".13" />
-            <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
-          </radialGradient>
+          <LampLight />
           <path d={road.grass} strokeWidth="1.6" strokeLinecap="round" className="stroke-lane-grass" />
           <path d={road.stones} strokeWidth="5" strokeLinecap="round" className="stroke-lane-edge" />
           <path d={road.d} strokeWidth={w + 8} className="stroke-lane-edge" />
@@ -153,7 +130,7 @@ export function WindingRoad() {
               {[-2, -1, 0, 1, 2].map((k) => <rect key={k} x={(k * w) / 5.6 - w / 22} y={-w * 0.2} width={w / 11} height={w * 0.4} rx="1.5" />)}
             </g>
           )}
-          {road.spots.map((s, i) => <Thing key={i} {...s} />)}
+          {road.spots.map((s, i) => <RoadThing key={i} {...s} />)}
         </>
       )}
     </svg>
