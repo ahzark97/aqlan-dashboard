@@ -1,0 +1,273 @@
+import { defaultTerm, isHouse, renewDays } from "@/lib/house";
+import { ServicesForm } from "./services-form";
+import { SectionHighlight, SettingsSearch } from "./settings-search";
+import { SERVICE_COLUMNS, type Service } from "@/lib/services";
+import Link from "next/link";
+import { Building2, ChevronRight, UserPlus, type LucideIcon } from "lucide-react";
+import { formatWhatsapp } from "@/lib/phone";
+import { NoAccessPage } from "@/components/no-access";
+import { getT } from "@/lib/i18n";
+import { getCurrentUser, isOwner } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { TabBar } from "@/components/tab-bar";
+import { PageHeader } from "@/components/page-header";
+import { SAVE_SLOT, SettingsForm } from "./settings-form";
+import { TestEmailButton } from "./test-email";
+import { emailSetupMissing } from "@/lib/alerts";
+import { SITE } from "@/lib/site";
+import { formatDate } from "@/lib/format";
+import { allowedOccupants } from "@/lib/kos-profile";
+import { loadDocRules } from "@/lib/doc-rules";
+import { DocRulesForm } from "./doc-rules-form";
+import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
+import { PayoutForm } from "./payout-form";
+import { TemplatesForm } from "./templates-form";
+import { loadTemplates } from "@/lib/templates";
+import { MonthlyFeesForm } from "./monthly-fees-form";
+import { stampRule } from "@/lib/contract";
+import { ContractForm } from "./contract-form";
+import { bodyText, rulesText } from "@/lib/contract";
+import { ParkingForm } from "./parking-form";
+import { loadParking } from "@/lib/vehicles";
+import { listPayouts } from "@/lib/payout";
+import { NeedsPlan } from "@/components/needs-plan";
+import { planHas } from "@/lib/plan";
+import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
+
+// Pengaturan, one part at a time; "email" is the page Pesan & email (/pesan).
+// Runs inside the layout's <Suspense> + AccountGate, so the user is active here.
+export const TABS = ["harga", "kos", "tim", "email"] as const;
+export type Tab = (typeof TABS)[number];
+// Settings sections (settings-form ids) shown on each tab.
+const SHOW: Record<Tab, string[]> = {
+  harga: ["s-rent", "s-fees", "s-bank"],
+  kos: [],
+  tim: ["s-commission", "s-ac"],
+  email: ["s-email"],
+};
+
+// A way to something that is changed on another page.
+function LinkRow({ href, Icon, title, note }: { href: string; Icon: LucideIcon; title: string; note: string }) {
+  return (
+    <Link href={href} className="slab flex min-h-16 items-center gap-3 rounded-2xl bg-white px-4 py-3 hover:bg-stone-50 sm:px-5">
+      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cat-net text-cat-net-ink">
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-stone-600">{note}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />
+    </Link>
+  );
+}
+
+export async function SettingsParts({ tab }: { tab: Tab }) {
+  const mail = tab === "email";
+  if (!(await isOwner())) return <NoAccessPage title={mail ? ["Pesan & email", "Messages & email"] : ["Pengaturan", "Settings"]} />;
+  const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
+  const supabase = await createClient();
+  const canEdit = user.profile?.role === "owner";
+  const prices = canEdit && tab === "harga";
+  const skip = { data: null };
+  // Everything at once: each extra wait is a trip to the database and back.
+  const [
+    { data: serviceRows },
+    { data },
+    { data: payBill },
+    docRules,
+    { data: prepayRows },
+    payouts,
+    savedTemplates,
+    { data: feeRows },
+    { data: feeRoomRows },
+    { data: roomRows },
+    { data: emailRow },
+    parking,
+    { data: vehicleRows },
+    { data: contractText },
+    { data: stampRow },
+  ] = await Promise.all([
+    tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
+    supabase
+      .from("property_settings")
+      .select(
+        "property_name, alert_hour, ac_service_months, ac_technician_name, ac_technician_phone, bank_name, bank_account_number, bank_account_holder, alert_emails, rate_single, rate_couple, rate_putra, booking_dp_amount, security_deposit_amount, guest_fee_per_night, agent_commission_amount, agent_name, caretaker_name, caretaker_phone, kos_types, late_fee_kind, late_fee_amount, late_fee_cap, late_fee_since, overdue_grace_days, evict_warn_days",
+      )
+      .maybeSingle(),
+    // The caretaker's pay is the monthly "gaji penjaga" bill, edited from here too.
+    supabase.from("recurring_bills").select("default_amount, due_day").eq("category", "gaji_penjaga").eq("is_active", true).limit(1).maybeSingle(),
+    canEdit ? loadDocRules(supabase) : null,
+    canEdit ? supabase.from("prepay_rules").select("months, kind, value") : skip,
+    prices ? listPayouts(supabase) : [],
+    canEdit && tab === "email" ? loadTemplates(supabase) : {},
+    prices ? supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at") : skip,
+    prices ? supabase.from("monthly_fee_rooms").select("fee_id, room_id") : skip,
+    prices ? supabase.from("rooms").select("id, code").order("code") : skip,
+    // Asked for apart: until 0063 is in the database this one just fails and
+    // the switches aren't shown.
+    tab === "email" ? supabase.from("property_settings").select("email_off").maybeSingle() : skip,
+    // null until 0065 is in the database: the section isn't shown then.
+    prices ? loadParking(supabase) : null,
+    prices ? supabase.from("tenant_vehicles").select("type_id, tenant:tenants!inner(tenancies!inner(status))").eq("tenant.tenancies.status", "active") : skip,
+    // No row until 0066 is in the database.
+    canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_body, house_rules").maybeSingle() : skip,
+    // Asked for apart: until 0067 is in the database the choice isn't shown.
+    canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_stamp").maybeSingle() : skip,
+  ]);
+  const parked: Record<string, number> = {};
+  for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
+  const services = (serviceRows ?? []) as Service[];
+  const monthlyFees = (feeRows ?? []).map((f) => ({
+    id: f.id as string,
+    name: f.name as string,
+    amount: Number(f.amount),
+    allRooms: Boolean(f.all_rooms),
+    active: Boolean(f.active),
+    rooms: (feeRoomRows ?? []).filter((x) => x.fee_id === f.id).map((x) => x.room_id as string),
+  }));
+  const prepayRules: PrepayRule[] = (prepayRows ?? []).map((r) => ({ months: Number(r.months), kind: r.kind as PrepayRule["kind"], value: Number(r.value) }));
+  const fee = canEdit ? data : null;
+  const lateFee: LateFeeRule | null = fee
+    ? {
+        kind: fee.late_fee_kind as LateFeeRule["kind"],
+        amount: Number(fee.late_fee_amount),
+        cap: fee.late_fee_cap == null ? null : Number(fee.late_fee_cap),
+        since: fee.late_fee_since,
+        grace: Number(fee.overdue_grace_days ?? 3),
+        warn: Number(fee.evict_warn_days ?? 7),
+      }
+    : null;
+  const house = await isHouse();
+  const types = (data?.kos_types ?? []) as string[];
+  const couplesAllowed = types.length === 0 || types.includes("pasutri");
+
+  return (
+    <div className="space-y-5">
+      <PageHeader pic={mail ? "mail" : "gear"}
+        title={mail ? t("Pesan & email", "Messages & email") : t("Pengaturan", "Settings")}
+        subtitle={
+          mail
+            ? t("Kata-kata WhatsApp ke penghuni, dan email untuk Anda.", "The wording of WhatsApp messages to tenants, and the emails you get.")
+            : canEdit
+            ? t("Harga, dokumen, dan aturan. Kamar dan staf ada di Kos Saya.", "Prices, documents and rules. Rooms and staff are in My Kos.")
+            : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
+        }
+      >
+        {canEdit && !mail && <SettingsSearch />}
+      </PageHeader>
+      <SectionHighlight />
+      {!mail && <TabBar
+        label={t("Bagian pengaturan", "Settings parts")}
+        tabs={[
+          { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), short: t("Harga", "Prices"), on: tab === "harga" },
+          { href: "/pengaturan?tab=kos", label: t("Dokumen", "Documents"), short: t("Dokumen", "Docs"), on: tab === "kos" },
+          { href: "/pengaturan?tab=tim", label: t("Staf & servis", "Staff & service"), short: t("Staf", "Staff"), on: tab === "tim" },
+          ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription"), short: t("Paket", "Plan") }] : []),
+        ]}
+      />}
+      {tab === "tim" && canEdit && (
+        <LinkRow href="/setup/staf" Icon={UserPlus} title={t("Akun staf", "Staff accounts")} note={t("Undang staf dan atur siapa yang bisa melihat uang.", "Invite staff and choose who sees the money.")} />
+      )}
+      {tab === "kos" && canEdit && (
+        <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Kos Saya.", "Name, address, logo and rooms are changed in My Kos.")} />
+      )}
+      {tab === "tim" && canEdit && <ServicesForm services={services} />}
+      {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
+      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
+      {SHOW[tab].length > 0 && <SettingsForm
+        canEdit={canEdit}
+        show={SHOW[tab]}
+        extra={canEdit && tab === "email" ? <EmailStatus /> : null}
+        values={{
+          propertyName: data?.property_name ?? "",
+          acMonths: data?.ac_service_months ?? 6,
+          acTechName: data?.ac_technician_name ?? "",
+          acTechPhone: data?.ac_technician_phone ? formatWhatsapp(data.ac_technician_phone) : "",
+          bankName: data?.bank_name ?? "",
+          bankAccountNumber: data?.bank_account_number ?? "",
+          bankAccountHolder: data?.bank_account_holder ?? "",
+          alertEmails: data?.alert_emails ?? [],
+          alertHour: Number(data?.alert_hour ?? 7),
+          emailOff: (emailRow?.email_off as string[] | undefined) ?? null,
+          rateSingle: data?.rate_single ?? null,
+          rateCouple: data?.rate_couple ?? null,
+          ratePutra: data?.rate_putra ?? null,
+          occupants: allowedOccupants(types, house),
+          rentMonths: house ? await defaultTerm() : null,
+          renewDays: house ? await renewDays() : null,
+          bookingDp: data?.booking_dp_amount ?? null,
+          deposit: data?.security_deposit_amount ?? null,
+          guestFee: data?.guest_fee_per_night ?? null,
+          commission: data?.agent_commission_amount ?? null,
+          agentName: data?.agent_name ?? "",
+          caretakerName: data?.caretaker_name ?? "",
+          caretakerPhone: data?.caretaker_phone ? formatWhatsapp(data.caretaker_phone) : "",
+          caretakerPay: payBill?.default_amount ?? null,
+          caretakerPayDay: payBill?.due_day ?? null,
+        }}
+      />}
+      {tab === "email" && canEdit && <TemplatesForm saved={savedTemplates} />}
+      {/* Prices & bills, in the order money happens: rent, fees and bank
+          (above), other ways to pay, then discounts, late fees and monthly fees. */}
+      {tab === "harga" && canEdit && (
+        <PayoutForm
+          payouts={payouts}
+          mainLine={data?.bank_name && data?.bank_account_number ? `${data.bank_name} ${data.bank_account_number}${data.bank_account_holder ? ` a.n. ${data.bank_account_holder}` : ""}` : null}
+        />
+      )}
+      {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
+      {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
+      {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
+      {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
+      {SHOW[tab].length > 0 && canEdit && (
+        <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
+      )}
+    </div>
+  );
+}
+
+// Owner only: is the daily email set up, and when did it last go out.
+async function EmailStatus() {
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlan what={["Email harian", "Daily emails"]} plan="Pro" />;
+  const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
+  const { data: last } = await supabase
+    .from("alert_log")
+    .select("day, sent_at, recipients, items")
+    .not("sent_at", "is", null)
+    .order("day", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const missing = emailSetupMissing();
+  // The names are for whoever runs the server, not for kos owners.
+  if (missing.length) console.warn("daily email: not set on this server:", missing.join(", "));
+  return (
+    <section className="slab space-y-3 rounded-2xl bg-white p-5">
+      <div>
+        <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
+        <p className="mt-1 text-xs text-stone-600">
+          {t("Dikirim sekali sehari, di jam yang Anda pilih.", "Sent once a day, at the hour you pick.")}
+        </p>
+      </div>
+      <div className="space-y-3 text-sm">
+        {missing.length > 0 ? (
+          <p className="rounded-xl bg-gold-50 px-4 py-3 text-stone-800 ring-1 ring-gold-200">
+            {t("Email harian belum aktif. Hubungi Kozin:", "Daily emails aren't active yet. Contact Kozin:")}{" "}
+            <a href={`mailto:${SITE.email}`} className="font-semibold text-emerald-800 underline">{SITE.email}</a>
+          </p>
+        ) : (
+          <p className="text-emerald-800">{t("Siap mengirim.", "Ready to send.")}</p>
+        )}
+        <p className="text-stone-600">
+          {last?.sent_at
+            ? t(
+                `Terakhir terkirim ${formatDate(last.day, lang)} ke ${last.recipients} alamat (${last.items} item).`,
+                `Last sent ${formatDate(last.day, lang)} to ${last.recipients} address${last.recipients === 1 ? "" : "es"} (${last.items} item${last.items === 1 ? "" : "s"}).`,
+              )
+            : t("Belum pernah terkirim.", "Not sent yet.")}
+        </p>
+        <TestEmailButton ready={!missing.includes("RESEND_API_KEY")} />
+      </div>
+    </section>
+  );
+}

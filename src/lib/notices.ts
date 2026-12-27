@@ -89,7 +89,7 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
 export function noticeMail(n: Notice, home: string) {
   const c = content(n, home);
   if (!c) return null;
-  const foot = n.kind === "paid" || n.kind === "contract" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di Pengaturan, bagian Pesan & email.";
+  const foot = n.kind === "paid" || n.kind === "contract" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di menu Pesan & email.";
   return {
     subject: c.subject,
     replyTo: SITE.email,

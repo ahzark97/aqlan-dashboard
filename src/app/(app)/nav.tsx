@@ -4,7 +4,7 @@ import { ThemeSwitch } from "@/components/theme-switch";
 import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useBlocked, useIsOwner, useSeesMoney, useT } from "@/components/lang-provider";
 import {
   BedDouble,
@@ -14,6 +14,7 @@ import {
   LogOut,
   House,
   Menu,
+  MessageSquareText,
   ReceiptText,
   Settings,
   UserRound,
@@ -33,6 +34,7 @@ export const MENU = [
   // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
   // rooms, renaming rooms and per-room prices live there. Owners only.
   { href: "/setup", label: ["Kos Saya", "My Kos"], short: ["Kos Saya", "My Kos"], icon: House },
+  { href: "/pesan", label: ["Pesan & email", "Messages & email"], short: ["Pesan", "Messages"], icon: MessageSquareText },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
 
@@ -40,7 +42,7 @@ export const MENU = [
 // their menu. On phones the daily pages (with Biaya, when
 // the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday pages are Fasilitas and Tugas, so they take the money spots.
-const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
+const OWNER_ONLY = new Set<string>(["/setup", "/pesan", "/pengaturan"]);
 // Staff open these only when the owner allows it (Kos Saya → Staf).
 const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
 
@@ -70,30 +72,32 @@ export function MenuList({ pathname }: { pathname: string | null }) {
   const t = useT();
   const { all } = useMenu();
   return (
-    <nav aria-label={t("Menu utama", "Main menu")}>
-      <ul className="flex flex-col gap-1 [@media(max-height:800px)]:gap-0.5 [@media(max-height:620px)]:gap-0">
+    <nav aria-label={t("Menu utama", "Main menu")} className="h-full">
+      {/* The rows share the height there is: roomy on a tall screen, closer on a
+          short laptop, so the last one is in view without scrolling. */}
+      <ul className="flex h-full flex-col">
         {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
           // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
           // up) sit apart under a small "Atur kos" label.
           const groupStart = item.href === "/setup";
           return (
-            <li key={item.href}>
-              {groupStart && (
-                <p className="mt-5 px-3 pb-1.5 [@media(max-height:800px)]:mt-2 [@media(max-height:800px)]:pb-0.5 [@media(max-height:620px)]:mt-1 [@media(max-height:620px)]:pb-0 text-xs font-semibold tracking-wide text-chrome-ink/50">{t("Atur kos", "Set up")}</p>
-              )}
+            <Fragment key={item.href}>
+              {groupStart && <li aria-hidden="true" className="shrink-0 px-3 pb-1 pt-3 text-xs font-semibold tracking-wide text-chrome-ink/50 [@media(max-height:700px)]:my-1 [@media(max-height:700px)]:h-px [@media(max-height:700px)]:overflow-hidden [@media(max-height:700px)]:bg-snow/10 [@media(max-height:700px)]:p-0 [@media(min-height:860px)]:pt-5">{t("Atur kos", "Set up")}</li>}
+              <li className="flex max-h-[3.25rem] min-h-9 flex-1 flex-col py-[3px]">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 [@media(max-height:800px)]:min-h-9 [@media(max-height:620px)]:min-h-8 text-sm font-medium transition-colors " +
+                  "flex flex-1 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors " +
                   (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >
                 <item.icon aria-hidden="true" className={"h-5 w-5 shrink-0 " + (active ? "text-gold-600" : "text-chrome-ink/60")} />
                 {t(item.label[0], item.label[1])}
               </Link>
-            </li>
+              </li>
+            </Fragment>
           );
         })}
       </ul>

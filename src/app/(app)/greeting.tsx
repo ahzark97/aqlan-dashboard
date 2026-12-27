@@ -135,7 +135,7 @@ export async function DailyTip({ owner }: { owner: boolean }) {
         ["Ketuk \"Atur\" di Jalan pintas untuk menyusun tombol favorit Anda.", "Tap \"Customize\" on Shortcuts to arrange your favourite buttons."],
         ["Air, parkir, atau wifi ditagih tiap bulan? Tambahkan di Pengaturan → Biaya bulanan.", "Water, parking or wifi every month? Add it under Settings → Monthly fees."],
         ["Penghuni mau bayar di muka? Atur diskon 2–12 bulan di Pengaturan.", "Tenants paying ahead? Set 2–12 month discounts in Settings."],
-        ["Kata-kata pesan WhatsApp bisa diubah sesuai gaya kos Anda, di Pengaturan → Pesan.", "WhatsApp wording can match your kos's style: Settings → Messages."],
+        ["Kata-kata pesan WhatsApp bisa diubah sesuai gaya kos Anda, di menu Pesan & email.", "WhatsApp wording can match your kos's style, under Messages & email."],
         ["Bayar lewat DANA atau QRIS? Pilih cara bayar saat menandai lunas.", "Paid by DANA or QRIS? Pick how when you mark a bill paid."],
         ["Email harian bisa dikirim di jam yang Anda pilih.", "The daily email can go out at the hour you choose."],
         ["Barang kamar hilang? Tandai kondisinya \"Hilang\" di Fasilitas.", "Something missing from a room? Mark it \"Missing\" in Facilities."],

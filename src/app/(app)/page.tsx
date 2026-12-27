@@ -245,6 +245,8 @@ async function MoneyPanel({ started }: { started: boolean }) {
                   )}
                 </ul>
               )}
+              {/* almost done: the house and the cat come out for the last two */}
+              {chase.length > 0 && chase.length <= FRIENDS_AT && <div className="border-t border-stone-100 pb-3"><Friends of="bills" left={chase.length} /></div>}
             </Panel>
           </div>
           <div className="order-3">
@@ -316,6 +318,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
 
 // The dashboard shows the first few; the rest are on Pembayaran.
 const CHASE_ROWS = 6;
+const FRIENDS_AT = 2; // bills left when the house and the cat show up
 
 // One line per bill: who, how much, how late, and the WhatsApp message to
 // send. Tap the name to mark it paid. From the owner's forced move-out days
@@ -437,7 +440,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
   const late: Shortcut = { href: "/pembayaran#late", label: t("Sewa telat", "Overdue rent"), note: t("Siapa yang belum bayar", "Who hasn't paid yet"), icon: AlarmClock };
   const tenants: Shortcut = { href: "/kamar#penghuni", label: t("Daftar penghuni", "Tenant list"), note: t("Kontak dan masa sewa", "Contacts and lease dates"), icon: Users };
-  const messages: Shortcut = { href: "/pengaturan?tab=email", label: t("Ubah pesan WhatsApp", "Edit WhatsApp messages"), note: t("Pengingat, kwitansi, teknisi", "Reminders, receipts, technician"), icon: MessageSquareText };
+  const messages: Shortcut = { href: "/pesan#s-templates", label: t("Ubah pesan WhatsApp", "Edit WhatsApp messages"), note: t("Pengingat, kwitansi, teknisi", "Reminders, receipts, technician"), icon: MessageSquareText };
   // Each user's own picks (Atur), or the built-in set: owners lead with
   // money, staff with daily jobs. Staff never get money pages.
   const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };

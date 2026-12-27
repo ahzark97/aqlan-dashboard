@@ -8,14 +8,15 @@ import css from "./friends.module.css";
 
 const Friend3D = dynamic(() => import("./friend-3d"), { ssr: false });
 
-// A kos house and its cat, for the moments when there is nothing left to do:
+// A kos house and its cat, for the moments when there is nothing (or hardly anything) left to do:
 // the house asks, the cat answers. Two still pictures until someone points at
 // or taps them; only then does the 3D load, so the Dashboard stays fast. The
 // first line must be true wherever this is shown.
 const ASPECT = { home: 1.1, cat: 1.1 }; // as in 3d/home.json and cat.json
 const TYPING = 1100, PURR = 1600; // ms
 
-export function Friends({ of }: { of: "bills" | "tasks" }) {
+// left: how many bills are still open; none unless said.
+export function Friends({ of, left = 0 }: { of: "bills" | "tasks"; left?: number }) {
   const t = useT();
   const [n, setN] = useState(0);
   const [awake, setAwake] = useState(false);
@@ -23,7 +24,9 @@ export function Friends({ of }: { of: "bills" | "tasks" }) {
   const [pets, setPets] = useState(0);
   const chats: [string, string][] = of === "bills"
     ? [
-        [t("Ada yang belum bayar minggu ini?", "Anyone left to collect from this week?"), t("Tidak ada. Aku tidur dulu.", "Nobody. I'm off for a nap.")],
+        left > 0
+          ? [t("Masih banyak yang perlu ditagih?", "Many left to collect?"), t(`Tinggal ${left} tagihan. Habis itu aku tidur.`, `Just ${left} bill${left === 1 ? "" : "s"}. Then I'll nap.`)]
+          : [t("Ada yang belum bayar minggu ini?", "Anyone left to collect from this week?"), t("Tidak ada. Aku tidur dulu.", "Nobody. I'm off for a nap.")],
         [t("Bulan ini untungnya berapa?", "How much did we make this month?"), t("Lihat angka Sisa di bawah.", "Look for Left over, further down.")],
         [t("Kamar mana yang kosong?", "Which rooms are empty?"), t("Cek peta kamar. Satu buatku?", "Check the room map. One for me?")],
       ]

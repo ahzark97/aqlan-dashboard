@@ -27,7 +27,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t("Staf", "Staff");
   const iconBtn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-chrome-ink/70 hover:bg-snow/10 hover:text-snow";
   return (
-    <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10">
+    <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10 [@media(max-height:760px)]:p-2">
       <div className="flex items-center gap-3">
         <Link href="/akun" title={t("Akun saya", "My account")} className="-m-1 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:bg-snow/10">
           <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold">
@@ -44,7 +44,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
           </button>
         </form>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-snow/10 pt-3">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-snow/10 pt-3 [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:pt-1.5">
         <ThemeSwitch />
         <LangSwitch />
       </div>

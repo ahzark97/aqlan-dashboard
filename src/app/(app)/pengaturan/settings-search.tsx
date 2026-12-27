@@ -60,7 +60,7 @@ export function SettingsSearch() {
         return terms.every((w) => hay.includes(w));
       })
     : [];
-  const href = (e: Entry) => e.to ?? (e.tab === "langganan" ? "/langganan" : `/pengaturan?tab=${e.tab}#${e.id}`);
+  const href = (e: Entry) => e.to ?? (e.tab === "langganan" ? "/langganan" : e.tab === "email" ? `/pesan#${e.id}` : `/pengaturan?tab=${e.tab}#${e.id}`);
 
   return (
     <div className="w-full sm:w-72">
