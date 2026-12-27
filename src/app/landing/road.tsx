@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import css from "./3d/stage.module.css";
 
-// One wide road winding down the landing page, behind the sections. It never
-// runs straight: it bends beside the middle of a section and sweeps across in
-// the gap before the next one (tall sections get extra bends). Cards may cover
-// it: it is a single smooth curve, so it comes out where the eye expects it.
+// One wide road winding down the middle of the landing page, behind the
+// sections, so both sides of the page stay calm. It never runs straight: it
+// bends a little left and right of the middle, and leans the most in the gaps
+// between two sections, where it is seen. Cards may cover it: it is a single
+// smooth curve, so it comes out where the eye expects it. Before the prices it
+// turns off to the last card and ends under it (phones show one card).
 // It measures the page and is redrawn when the page changes size (a question
 // opening, a phone turning). It belongs directly inside the element holding
-// the sections. It ends under the last price card (phones show one).
+// the sections.
 type Spot = { x: number; y: number; size: number };
 type Drawn = { w: number; d: string; spots: Spot[] };
 
@@ -24,11 +26,10 @@ function draw(page: HTMLElement): Drawn {
   const H = all[last].getBoundingClientRect().top - box.top;
   const end = { x: card.left - box.left + card.width / 2, y: card.top - box.top + 70 };
   const parts = all.slice(0, last).map((s) => ({ top: s.getBoundingClientRect().top - box.top, h: s.getBoundingClientRect().height }));
-  const margin = Math.max(phone ? 16 : 24, (W - 1152) / 2); // beside the 1152px of content
   const w = Math.min(84, Math.max(44, W * 0.058));
-  const side = Math.max(w / 2 + 10, Math.min(margin - 44, W * 0.07)); // middle of the road in a bend
+  const mid = W / 2, sway = phone ? W * 0.2 : Math.min(190, W * 0.13); // how far it bends from the middle
 
-  // where it crosses: between two sections, and inside the tall ones
+  // where it crosses the middle: between two sections, and inside the tall ones
   const gaps = parts.slice(1).map((p) => p.top);
   const cross = [0, ...gaps];
   for (const p of parts) {
@@ -36,19 +37,21 @@ function draw(page: HTMLElement): Drawn {
     for (let k = 1; k < n; k++) cross.push(p.top + (p.h * k) / n);
   }
   cross.sort((a, b) => a - b);
-  const onRight = (y: number) => cross.filter((c) => c < y).length % 2 === 1;
 
-  let x = side, d = `M${x} ${-cross[1] / 2}`;
+  let side = -1, d = `M${mid - sway} ${-cross[1] / 2}`;
   cross.forEach((y, i) => {
-    const bend = (y + (cross[i + 1] ?? H)) / 2;
-    d += `C${x} ${y} ${W - x} ${y} ${W - x} ${bend}`;
-    x = W - x;
-    if (i === cross.length - 1) d += `C${x} ${(bend + end.y) / 2} ${end.x} ${(bend + end.y) / 2} ${end.x} ${end.y}`;
+    const from = mid + side * sway, to = mid - side * sway, bend = (y + (cross[i + 1] ?? H)) / 2;
+    d += `C${from} ${y} ${to} ${y} ${to} ${bend}`;
+    side = -side;
+    if (i === cross.length - 1) d += `C${to} ${(bend + end.y) / 2} ${end.x} ${(bend + end.y) / 2} ${end.x} ${end.y}`;
   });
 
-  // on the side the road is heading for: it is still far below there
-  const near = phone ? 40 : Math.max(margin + 40, 66);
-  const spots: Spot[] = gaps.map((y) => ({ x: onRight(y + 1) ? W - near : near, y: y + (phone ? 28 : 34), size: phone ? 0.5 : 0.8 }));
+  // Beside the road in each gap, on the side it comes from.
+  const size = phone ? 0.45 : 0.62;
+  const spots: Spot[] = gaps.map((y) => {
+    const right = cross.indexOf(y) % 2 === 0; // it leans to the right here
+    return { x: mid + (right ? 1 : -1) * (w / 2 + 34 * size), y: y + (phone ? 16 : 24), size };
+  });
   return { w, d, spots };
 }
 

@@ -1,19 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { Play, Quote } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { SITE } from "@/lib/site";
 import { SECTION, SectionHead } from "./section-head";
 
-// The video and the owners' own words, side by side. Until SITE.video has a
-// YouTube id and SITE.testimonials a real quote (with the owner's OK), each side
-// says it is still coming. YouTube loads only once someone taps play. Never
-// write a sample quote here.
+// The video and the owners' own words. While SITE.video has no YouTube id and
+// SITE.testimonials no real quote (with the owner's OK), this is one slim strip
+// under the steps: nothing to show doesn't deserve a headline. Once there is
+// one, it becomes a section of its own. YouTube loads only once someone taps
+// play. Never write a sample quote here.
 export function Proof() {
   const t = useT();
   const [on, setOn] = useState(false);
   const said = SITE.testimonials;
+  if (!SITE.video && !said.length) {
+    const half = "flex items-center gap-4 p-5 sm:px-6";
+    return (
+      // a div, not a section: the road (road.tsx) bends once per section
+      <div id="cerita" className="px-4 pb-10 sm:px-6 sm:pb-16">
+        <div className="mx-auto grid max-w-6xl rounded-2xl bg-page/70 ring-1 ring-air-ink/12 max-sm:divide-y sm:grid-cols-2 sm:divide-x divide-air-ink/12">
+          <div className={half}>
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
+            <p>
+              <span className="block font-semibold text-stone-900">{t("Kozin dalam satu menit", "Kozin in one minute")}</span>
+              <span className="block text-sm text-stone-600">{t("Videonya segera tayang.", "The video is coming soon.")}</span>
+            </p>
+          </div>
+          <div className={half}>
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Quote className="h-4 w-4 fill-current" /></span>
+            <p>
+              <span className="block font-semibold text-stone-900">{t("Cerita pemilik kos, segera", "Kos owners' stories, soon")}</span>
+              <span className="block text-sm text-stone-600">
+                {t("Hanya cerita asli. Sudah mencoba Kozin? ", "Real ones only. Tried Kozin? ")}
+                <a href="#kontak" className="font-semibold text-emerald-800 underline">{t("Kirim cerita Anda", "Send yours")}</a>
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const poster = (
     <>
       <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-cream/12 ring-1 ring-cream/35"><Play className="ml-0.5 h-6 w-6 fill-current" /></span>
@@ -25,7 +53,7 @@ export function Proof() {
   return (
     <section id="cerita" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={said.length ? t("Kata pemilik kos lain.", "What other kos owners say.") : t("Video dan cerita pemilik, segera.", "A video and owners' stories, soon.")} />
+        <SectionHead title={said.length ? t("Kata pemilik kos lain.", "What other kos owners say.") : t("Kozin dalam satu menit.", "Kozin in one minute.")} />
         <div className="grid gap-5 lg:grid-cols-2">
           {on && SITE.video ? (
             <iframe

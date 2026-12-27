@@ -14,11 +14,11 @@ import { signupOpen } from "@/lib/signup";
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead, Words } from "./section-head";
-import { Glow, Sparks } from "./decor";
+import { Glow } from "./decor";
 import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
-import { WindowLight } from "./window-light";
+import { PalmShade, WallLight } from "./wall-light";
 import { LampLight, NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
@@ -69,7 +69,9 @@ async function Landing() {
     <LangProvider lang={lang}>
       {/* A bar floating over the page; the hero starts underneath it. */}
       <header className="pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
-        <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl bg-air-bar/90 py-2.5 pl-3.5 pr-2.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.4)] ring-1 ring-air-ink/10 backdrop-blur-md">
+        {/* what scrolls past above the bar goes soft instead of peeking out */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
+        <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl bg-air-bar/95 py-2.5 pl-3.5 pr-2.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.4)] ring-1 ring-air-ink/10">
           <Link href="/" aria-label="Kozin">
             <Logo tone="auto" />
           </Link>
@@ -88,6 +90,7 @@ async function Landing() {
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
+          <PalmShade flip className="-top-6" />
           <div className="relative mx-auto max-w-6xl">
             {/* the house left, everything to read beside it; on phones the words come first */}
             <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
@@ -126,7 +129,6 @@ async function Landing() {
                 </p>
               </div>
               <div className="relative flex justify-center self-start lg:justify-start">
-                <Sparks />
                 <DemoHouse />
               </div>
             </div>
@@ -136,11 +138,11 @@ async function Landing() {
         {/* One surface for everything in between, slowly turning to dusk. */}
         <div className="relative isolate bg-linear-to-b from-transparent to-dusk">
         <WindingRoad />
-        <WindowLight />
+        <WallLight />
         <ShootingStars />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
-            <SectionHead title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
+            <SectionHead center title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
               {t("Ketuk tab di bawah untuk melihat-lihat.", "Tap the tabs below to look around.")}
             </SectionHead>
             <div className="relative isolate">
@@ -153,17 +155,18 @@ async function Landing() {
         <Features t={t} />
         <Steps t={t} />
         <Proof />
-        <Pricing t={t} lang={lang} open={open} />
+        <Pricing t={t} open={open} />
         <Faq t={t} open={open} />
         <About t={t} lang={lang} open={open} />
-        {/* The ending answers the headline at the top. */}
-        <section className="px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-20">
-          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl"><Words scroll>{t("Siap check-in?", "Ready to check in?")}</Words></h2>
-          <p className="mt-7">
-            <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">
-              {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
-            </a>
-          </p>
+        {/* Once sign-up is open the page ends with the way in; until then the
+            waitlist form right above (About) already is the ending. */}
+        <section className="px-4 pb-6 text-center sm:px-6">
+          {open && (
+            <>
+              <h2 className="mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl"><Words scroll>{t("Siap check-in?", "Ready to check in?")}</Words></h2>
+              <p className="mb-8 mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
+            </>
+          )}
           <GetKozin t={t} open={open} />
         </section>
         <MovingStreet />

@@ -9,8 +9,8 @@ export function Sky({ children, className = "" }: { children: ReactNode; classNa
   return (
     <div className={"house-sky relative overflow-hidden rounded-3xl " + className}>
       <span aria-hidden="true" className="absolute right-[9%] top-4 h-8 w-8 rounded-full bg-map-sun sm:h-11 sm:w-11" />
-      <span aria-hidden="true" className="house-cloud left-[6%] top-6" />
-      <span aria-hidden="true" className="house-cloud house-cloud-far left-[66%] top-12" />
+      <span aria-hidden="true" className="moves house-cloud left-[6%] top-6" />
+      <span aria-hidden="true" className="moves house-cloud house-cloud-far left-[66%] top-12" />
       {children}
     </div>
   );

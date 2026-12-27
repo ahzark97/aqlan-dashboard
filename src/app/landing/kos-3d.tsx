@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CheckCheck } from "lucide-react";
+import { Check, CheckCheck } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import type { RoomStatus } from "@/lib/rooms";
@@ -15,6 +15,18 @@ import css from "./3d/stage.module.css";
 // ordinary buttons laid over the picture, so a keyboard and a screen reader
 // work too.
 type Room = { code: string; status: RoomStatus; late?: boolean; label: string };
+
+// What Kozin did today: a small note above a room now and then, until someone
+// taps a room themselves. Only things the app really does by itself or in one
+// tap, and in step with ROOMS in demo.tsx.
+const NEWS: [string, string, string][] = [
+  ["3-2", "Tagihan Laras dibuat", "Laras's bill is made"],
+  ["1-1", "Putri sudah lunas", "Putri has paid"],
+  ["2-1", "Draf pengingat siap", "Reminder is drafted"],
+  ["3-4", "Nadia masuk 1 Feb", "Nadia moves in 1 Feb"],
+  ["2-4", "Tamu 2 malam dicatat", "2 guest nights logged"],
+];
+const NEWS_EVERY = 4500; // ms
 
 const HOME: Look = { turn: kos.view.turn, rise: kos.view.rise };
 const people = kos.parts.map((p) => p.name).filter((n) => /^[pq]\d|^cat/.test(n));
@@ -41,6 +53,8 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<SVGPolygonElement>(null);
   const [live, setLive] = useState(false);
+  const [news, setNews] = useState(-1); // which note shows; -1 is none
+  const [tapped, setTapped] = useState(false);
   const now = useRef<{ look: Look; pick: string; hop: (code: string) => void }>({ look: { ...HOME }, pick, hop: () => {} });
 
   // the gold frame jumps to the picked room, from wherever the house is turned
@@ -52,20 +66,17 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
   useEffect(() => {
     const el = box.current!, state = now.current;
     const buttons = [...el.querySelectorAll<HTMLElement>("[data-room]")];
-    const held = { ...HOME }, mouse = { x: 0, y: 0 }, hops = new Map<string, number>();
+    const held = { ...HOME }, hops = new Map<string, number>();
     let clock = 0;
     let grip: { id: number; x: number; y: number; from: Look; moved: boolean } | null = null, dragged = false;
 
     const scene = runScene({
       box: el, canvas: canvas.current!, name: "kos", model: kos, live: setLive,
-      frame({ dt, clock: time, still }) {
+      frame({ dt, clock: time }) {
         clock = time;
-        const goal = {
-          turn: clamp(held.turn + mouse.x * 9 + (still ? 0 : Math.sin(clock * 0.35) * 6), -40, 40),
-          rise: clamp(held.rise + mouse.y * 4 + (still ? 0 : Math.sin(clock * 0.3) * 1.5), 3, 25),
-        };
+        // the house stands still until someone turns it; the life is inside
         const ease = 1 - Math.exp(-dt * (grip?.moved ? 18 : 5));
-        const step = { turn: (goal.turn - state.look.turn) * ease, rise: (goal.rise - state.look.rise) * ease };
+        const step = { turn: (held.turn - state.look.turn) * ease, rise: (held.rise - state.look.rise) * ease };
         const far = Math.abs(step.turn) + Math.abs(step.rise);
         state.look = { turn: state.look.turn + step.turn, rise: state.look.rise + step.rise };
         if (far > 0.0005) {
@@ -89,7 +100,7 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
           const wide = 1 / Math.sqrt(tall);
           poses[name] = { ...poses[name], sx: wide, sy: tall, sz: wide };
         });
-        return { look: state.look, poses, moving: !!grip || far > 0.001, busy: !!grip || !!hops.size || !!mouse.x };
+        return { look: state.look, poses, moving: !!grip || far > 0.001, busy: !!grip || !!hops.size };
       },
     });
     const { wake, isStill } = scene;
@@ -109,22 +120,13 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
         if (!grip.moved && Math.abs(dx) < 7) return;
         if (!grip.moved) el.setPointerCapture(e.pointerId);
         grip.moved = dragged = true;
-        mouse.x = mouse.y = 0;
         held.turn = clamp(grip.from.turn - dx * 0.16, -38, 38);
         if (e.pointerType === "mouse") held.rise = clamp(grip.from.rise + dy * 0.08, 3, 24);
-      } else if (e.pointerType === "mouse" && !isStill()) {
-        const r = el.getBoundingClientRect();
-        mouse.x = (e.clientX - r.left) / r.width - 0.5;
-        mouse.y = (e.clientY - r.top) / r.height - 0.5;
       }
-      wake();
+      if (grip) wake();
     };
     const up = () => {
       grip = null;
-      wake();
-    };
-    const out = () => {
-      mouse.x = mouse.y = 0;
       wake();
     };
     // letting go after a drag is not a tap
@@ -138,7 +140,6 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
     el.addEventListener("pointermove", go);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
-    el.addEventListener("pointerleave", out);
     el.addEventListener("click", click, true);
     return () => {
       scene.stop();
@@ -146,7 +147,6 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
       el.removeEventListener("pointermove", go);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
-      el.removeEventListener("pointerleave", out);
       el.removeEventListener("click", click, true);
     };
   }, []);
@@ -154,6 +154,19 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
   useEffect(() => {
     if (sent) now.current.hop(pick);
   }, [sent, pick]);
+
+  // One note after another, only while the house can be seen and may move.
+  useEffect(() => {
+    if (!live || tapped) return;
+    const root = document.documentElement, calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const next = setInterval(() => {
+      if (calm.matches || root.hasAttribute("data-still")) return setNews(-1);
+      const r = box.current!.getBoundingClientRect();
+      if (!document.hidden && r.bottom > 80 && r.top < innerHeight) setNews((n) => (n + 1) % NEWS.length);
+    }, NEWS_EVERY);
+    return () => clearInterval(next);
+  }, [live, tapped]);
+  const note = tapped ? undefined : NEWS[news];
 
   return (
     <div className="fade-away">
@@ -176,16 +189,22 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
                 aria-pressed={pick === r.code}
                 aria-label={`${t("Kamar", "Room")} ${r.code}, ${r.label}`}
                 onClick={() => {
+                  setTapped(true);
                   onPick(r.code);
                   now.current.hop(r.code);
                 }}
                 style={button(r.code, HOME)}
-                className="group absolute cursor-pointer rounded-md after:absolute after:-inset-y-[5%] after:inset-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                className={"group absolute cursor-pointer rounded-md " + (note?.[0] === r.code ? "z-10 " : "") + "after:absolute after:-inset-y-[5%] after:inset-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"}
               >
                 <span className={"absolute left-[2%] top-[3%] rounded-md px-1 text-[10px] font-bold leading-4 shadow transition-transform group-hover:scale-110 sm:left-[4%] sm:top-[6%] sm:px-1.5 sm:text-xs sm:leading-[1.15rem] " + TILE_STYLE[r.status]}>
                   {r.code}
                   {r.late && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-snow" />}
                 </span>
+                {note?.[0] === r.code && (
+                  <span aria-hidden="true" className={css.news + " pointer-events-none absolute bottom-[calc(100%-0.35rem)] inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-2 py-1.5 text-[11px] font-semibold leading-none text-stone-900 shadow-lg ring-1 ring-stone-200 sm:text-xs " + (r.code.endsWith("-1") ? "left-0" : r.code.endsWith("-4") ? "right-0" : "left-1/2 -translate-x-1/2")}>
+                    <Check className="h-3.5 w-3.5 text-emerald-700" strokeWidth={3} />{t(note[1], note[2])}
+                  </span>
+                )}
                 {sent && pick === r.code && (
                   <span className={css.bubble + " absolute right-[6%] top-[8%] rounded-lg rounded-br-none bg-[#1f7a4d] p-1 text-snow shadow"}>
                     <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />

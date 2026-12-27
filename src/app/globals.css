@@ -569,10 +569,6 @@
   0%, 100% { opacity: 0.25; }
   50% { opacity: 1; }
 }
-@keyframes sparkle {
-  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1) rotate(45deg); }
-}
 @keyframes house-shake {
   0%, 90%, 100% { transform: none; }
   92% { transform: rotate(-1.1deg); }
@@ -583,20 +579,16 @@
 @keyframes street {
   to { transform: translateX(-25%); }
 }
-@keyframes drift {
-  from { transform: translate3d(-6%, -4%, 0) scale(1); }
-  to { transform: translate3d(8%, 7%, 0) scale(1.18); }
-}
 @keyframes shooting-star {
   0% { opacity: 0; transform: rotate(-32deg) translateX(4rem); }
   3%, 13% { opacity: 0.65; }
   18%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-34rem); }
 }
-.drift-a { animation: drift 16s ease-in-out infinite alternate; }
-.drift-b { animation: drift 22s ease-in-out infinite alternate-reverse; }
 .shooting-star { position: absolute; width: 8rem; height: 1.5px; opacity: 0; background: linear-gradient(to right, var(--color-star), transparent); animation: shooting-star 9s linear infinite; }
+/* By day there are no stars: there it read as a scratch over the words. */
+[data-theme="light"] .shooting-star { display: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .shooting-star { display: none; } }
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
-.sparkle { animation: sparkle 4s ease-in-out infinite; }
 .house-shake { transform-origin: 50% 100%; animation: house-shake 9s ease-in-out infinite; }
 /* Landing headlines: words land one after another, once on opening. With
    .word-scroll, and .rise for cards, the scroll itself plays it; browsers
@@ -614,12 +606,17 @@
 @keyframes fade-away { to { opacity: 0; scale: 0.88; } }
 /* The lamp under the mouse (LampLight in motion.tsx). */
 @media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(22rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 6%, transparent), transparent); } }
-/* Light from windows, sliding over the wall (window-light.tsx). */
+/* Light from windows, sliding over the wall (wall-light.tsx). */
 .window-light { position: absolute; left: 0; width: 26rem; height: 22rem; filter: blur(9px); opacity: 0.16; animation: window-light 46s linear infinite; }
 .window-light i { position: absolute; inset: 0; background: linear-gradient(120deg, #ffd98a, var(--color-gold-500)); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%), linear-gradient(#000 31%, transparent 31% 35%, #000 35% 65%, transparent 65% 69%, #000 69%); mask-composite: intersect; }
+/* Palm leaves outside: their shadow by day, the glow of the garden at night. */
+.palm-shade { position: absolute; width: min(30rem, 78vw); aspect-ratio: 1; fill: var(--color-chrome); filter: blur(3.5px); opacity: 0.17; will-change: transform; animation: palm-sway 13s ease-in-out infinite alternate; }
+@keyframes palm-sway { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg) translateY(6px); } }
+[data-theme="dark"] .palm-shade { fill: #7fd1c4; opacity: 0.13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .palm-shade { fill: #7fd1c4; opacity: 0.13; } }
 @keyframes window-light { from { transform: translateX(-34rem) skewX(-22deg); } to { transform: translateX(calc(100vw + 10rem)) skewX(-22deg); } }
 /* The sample app answers a tap: its screen comes in piece by piece, light
-   spreads from the finger, runs over the screen, and a note says what changed. */
+   spreads from the finger, and a note says what changed. */
 .demo-in > * { animation: demo-in 0.45s ease-out backwards; }
 .demo-in > :nth-child(2) { animation-delay: 60ms; }
 .demo-in > :nth-child(3) { animation-delay: 120ms; }
@@ -627,8 +624,6 @@
 @keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
 .tap-light { position: absolute; z-index: 2; width: 26rem; height: 26rem; margin: -13rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 214 130 / 0.22), transparent); animation: tap-light 0.7s ease-out both; }
 @keyframes tap-light { from { opacity: 1; transform: scale(0.1); } to { opacity: 0; transform: scale(1); } }
-.light-run { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 220 150 / 0.16) 50%, transparent 60%) 100% 0 / 260% 100% no-repeat; animation: light-run 1s ease-out both; }
-@keyframes light-run { to { background-position: 0 0; } }
 .demo-note { animation: demo-note 3.2s ease-out both; }
 @keyframes demo-note { 0% { opacity: 0; transform: translate(-50%, 1rem) scale(0.9); } 9%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; visibility: hidden; transform: translate(-50%, 0.5rem); } }
 @supports (animation-timeline: view()) {
@@ -636,7 +631,7 @@
   .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
 }
-@media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light, .light-run { animation: none !important; } .tap-light, .light-run { display: none; } .demo-note { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light { animation: none !important; } .tap-light { display: none; } .demo-note { animation: none; } }
 @keyframes bob {
   0%, 100% { transform: translateY(-5px); }
   50% { transform: translateY(5px); }
@@ -678,14 +673,9 @@
 .key-soft { --key: var(--color-emerald-100); --key-side: var(--color-emerald-200); --key-ink: var(--color-emerald-800); }
 .key-red { --key: #b3311f; --key-side: #8d2517; --key-ink: var(--color-snow); }
 @media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { background: color-mix(in oklab, var(--key) 93%, var(--key-ink)); transform: translateY(-1px); } }
-/* A glint runs over a button on the public pages when the mouse comes to it. */
-.key::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / var(--glint, 0.28)) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
-}
-.key-plain { --glint: 0.5; }
-[data-theme="dark"] .key-plain { --glint: 0.12; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .key-plain { --glint: 0.12; } }
+/* A word in a sentence you can change (rules.tsx): gold, but quieter than a
+   button that takes you somewhere. */
+.key-pick { --key: var(--color-gold-100); --key-side: var(--color-gold-300); --key-ink: var(--color-gold-700); --ring: var(--color-gold-300); }
 /* At night the landing page's cards are a step lighter than the wall behind
    them, and lit paper is dimmed. The sample app keeps the app's own colours. */
 [data-theme="dark"] .lit { --color-white: #1f2e2b; }
@@ -696,8 +686,6 @@
   :root:not([data-theme="light"]) .lit .in-app { --color-white: #162120; }
   :root:not([data-theme="light"]) .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
 }
-.in-app .key::after { content: none; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .key:hover:not(:disabled)::after { background-position: 0 0; transition: background-position 0.75s ease-out; } }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }
 /* the room counts in the form: the chosen one stays down */
@@ -762,7 +750,7 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 @keyframes lamp-on { from { filter: brightness(0.86); } }
-@keyframes lamp-icon { 35% { transform: translateY(-4px) rotate(-10deg) scale(1.18); } 70% { transform: rotate(6deg); } }
+@keyframes lamp-icon { 40% { transform: translateY(-3px); } }
 [data-still] :is(.lamp-tab, .lamp-tab img, .lamp-stage) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .key, .lamp-stage, .slab-lift { transition: none; }
@@ -828,6 +816,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .house-cloud { animation: house-drift 26s ease-in-out infinite alternate; }
   .house-cloud-far { animation-duration: 38s; animation-direction: alternate-reverse; }
+  /* In a tab that isn't open: unseen, yet it kept a slow phone fully busy. */
+  .invisible .house-cloud { animation: none; }
 }
 @keyframes house-drift { to { transform: translateX(3.5rem); } }
 @keyframes house-hop { 0% { transform: translateY(1.5rem); } 60% { transform: translateY(-0.5rem); } 100% { transform: none; } }

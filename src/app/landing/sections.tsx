@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { Lang, T } from "@/lib/i18n-shared";
-import { PLANS, SITE } from "@/lib/site";
+import type { T } from "@/lib/i18n-shared";
+import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { Rules } from "./rules";
 import { PlanTable } from "./plan-table";
@@ -60,13 +60,14 @@ export function Steps({ t }: { t: T }) {
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
           {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
-        <ol className="grid gap-5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+        {/* one sheet, so the road passes behind the words, not through them */}
+        <ol className="slab grid gap-px overflow-hidden rounded-2xl bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, body], i) => (
-            <li key={title} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-t border-stone-300 pt-5">
-              <span className="font-display text-2xl font-bold leading-tight text-gold-700">{i + 1}</span>
+            <li key={title} className="grid grid-cols-[1.75rem_1fr] gap-x-3 bg-white p-5 sm:block sm:p-6">
+              <span className="font-display text-2xl font-bold leading-tight text-gold-700 sm:text-4xl">{i + 1}</span>
               <div>
-                <h3 className="text-lg leading-tight">{title}</h3>
-                <p className="mt-1.5 text-sm text-stone-600 sm:text-base">{body}</p>
+                <h3 className="text-lg leading-tight sm:mt-5">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{body}</p>
               </div>
             </li>
           ))}
@@ -76,11 +77,11 @@ export function Steps({ t }: { t: T }) {
   );
 }
 
-export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
+export function Pricing({ t, open }: { t: T; open: boolean }) {
   return (
     <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
+        <SectionHead center title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
           {t(
             `Kamar lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
             `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
@@ -88,7 +89,8 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
         </SectionHead>
         <PlanCards open={open} />
         <PlanTable t={t} />
-        <p className="mt-6 text-center text-sm text-stone-600">
+        <p className="mx-auto mt-6 max-w-3xl text-balance text-center text-sm leading-relaxed text-stone-600">
+          {t("Segera = sedang direncanakan, belum ada tanggal, dan belum termasuk di harga sekarang. ", "Soon = planned, with no date yet, and not part of today's price. ")}
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
           {t(" dan ", " and the ")}

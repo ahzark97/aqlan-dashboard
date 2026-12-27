@@ -45,7 +45,7 @@ function Pick({ options, at, onPick }: { options: string[]; at: number; onPick: 
       type="button"
       onClick={() => onPick((at + 1) % options.length)}
       aria-label={t(`${options[at]}, ketuk untuk mengganti`, `${options[at]}, tap to change`)}
-      className="key key-gold key-small mx-0.5 my-0.5 inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 align-middle text-lg font-bold leading-none"
+      className="key key-pick key-small mx-0.5 my-0.5 inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 align-middle text-lg font-bold leading-none"
     >
       {options[at]}
       <span aria-hidden="true" className="flex flex-col gap-0.5">

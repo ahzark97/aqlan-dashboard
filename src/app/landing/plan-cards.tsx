@@ -7,7 +7,7 @@ import { PLANS, waLink } from "@/lib/site";
 import { Num } from "./num";
 
 // Features marked "Segera:" / "Coming soon:" are planned: listed in one
-// line under the ticked ones, with a clock, and the note below the cards says what that means.
+// line under the ticked ones, with a clock; the note under the prices (sections.tsx) says what that means.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
@@ -28,10 +28,10 @@ export function PlanCards({ open }: { open: boolean }) {
           type="button"
           aria-pressed={p.id === picked}
           onClick={() => setPicked(p.id)}
-          className={"key flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-semibold " + (p.id === picked ? "key-gold key-down" : "key-plain")}
+          className={"key flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-semibold " + (p.id === picked ? "key-teal key-down" : "key-plain")}
         >
           {p.name}
-          <span className="text-xs font-medium tabular-nums opacity-80">{p.price ? `${p.price / 1000}${t("rb", "k")}` : "Rp0"}</span>
+          <span className="text-xs font-medium tabular-nums">{p.price ? `${p.price / 1000}${t("rb", "k")}` : "Rp0"}</span>
         </button>
       ))}
     </div>
@@ -150,9 +150,6 @@ export function PlanCards({ open }: { open: boolean }) {
       <a href={waLink(t("Halo, saya punya lebih dari 8 kos dan mau tanya soal Kozin.", "Hi, I run more than 8 kos and have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">
         {t("Ngobrol dengan Kozin", "Talk to Kozin")}
       </a>
-    </p>
-    <p className="mt-2 text-center text-sm text-stone-600">
-      {t("Segera = sedang direncanakan, belum ada tanggal, dan belum termasuk di harga sekarang.", "Soon = planned, with no date yet, and not part of today's price.")}
     </p>
     </>
   );

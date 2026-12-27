@@ -6,7 +6,7 @@ import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 import { FaqTopics, type FaqRoom } from "./faq-topics";
-import { SECTION, SectionHead } from "./section-head";
+import { SECTION, SectionHead, Words } from "./section-head";
 import { Glow } from "./decor";
 import { Pic } from "@/components/pic";
 
@@ -145,11 +145,10 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
   ];
   return (
     <section id="faq" className={SECTION}>
-      <div className="mx-auto max-w-3xl">
-        <SectionHead title={t("Pertanyaan yang sering muncul.", "Questions owners ask.")}>
-          {t("Pilih topiknya, lalu ketuk pertanyaannya.", "Pick a topic, then tap a question.")}
-        </SectionHead>
-        <FaqTopics rooms={rooms} />
+      <div className="mx-auto max-w-6xl">
+        <FaqTopics rooms={rooms}>
+          <h2 className="mb-7 text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl"><Words scroll>{t("Pertanyaan yang sering muncul.", "Questions owners ask.")}</Words></h2>
+        </FaqTopics>
       </div>
     </section>
   );
@@ -226,8 +225,9 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
             </div>
           </div>
           <div id="kontak" className="scroll-mt-24 p-6 sm:p-8">
-            <h3 className="text-lg">{open ? t("Kirim pertanyaan", "Send a question") : t("Jadi yang pertama tahu", "Be the first to know")}</h3>
-            <p className="mb-5 mt-1 text-sm text-stone-600">
+            {/* until sign-up opens this is the end of the page, so it answers the headline at the top */}
+            {open ? <h3 className="text-lg">{t("Kirim pertanyaan", "Send a question")}</h3> : <h3 className="text-3xl tracking-[-0.02em] sm:text-4xl">{t("Siap check-in?", "Ready to check in?")}</h3>}
+            <p className="mb-5 mt-1.5 text-sm text-stone-600">
               {open ? t("Saya balas lewat email atau WhatsApp.", "I'll reply by email or WhatsApp.") : t("Tinggalkan email, saya kabari begitu pendaftaran dibuka.", "Leave your email and I'll tell you when sign-up opens.")}
             </p>
             <ContactForm open={open} />

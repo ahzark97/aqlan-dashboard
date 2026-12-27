@@ -213,7 +213,7 @@ function Dash({ kos, change, go }: Props) {
           { label: t("Tunggakan", "Arrears"), value: jt(sum(open.filter((r) => r.late))), note: late ? t(`${late} orang terlambat`, `${late} tenant late`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late ? "alert" : "plain" },
         ]}
       />
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <ul className="hidden gap-2 sm:grid sm:grid-cols-2 md:grid-cols-4">
         {shortcuts.map(({ to, label, Icon }, i) => (
           <li key={to}>
             <button type="button" onClick={() => go(to)} className="slab slab-lift flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-white px-3 text-left text-sm font-semibold">
@@ -1023,7 +1023,7 @@ export function DemoScreens() {
     return () => sized.disconnect();
   });
 
-  // Every change in the sample answers: light runs over the screen and a note says what happened.
+  // Every change in the sample answers: a note says what happened.
   const change = (patch: Partial<Sample>) => {
     setKos({ ...kos, ...patch });
     const text =
@@ -1096,7 +1096,6 @@ export function DemoScreens() {
           className="in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200">
           <span className="lamp-light" aria-hidden="true" />
           {tap.n > 0 && <span key={"tap" + tap.n} aria-hidden="true" className="tap-light" style={{ left: tap.x, top: tap.y }} />}
-          {did.n > 0 && <span key={"did" + did.n} aria-hidden="true" className="light-run" />}
           {/* The app's teal menu, narrowed to its icons; the tabs above do the work. */}
           <div aria-hidden="true" className="my-2.5 ml-2.5 hidden w-14 shrink-0 flex-col items-center gap-1.5 rounded-[1.25rem] bg-chrome py-4 ring-1 ring-snow/10 sm:flex">
             <LogoMark className="mb-3 h-8 w-8" />

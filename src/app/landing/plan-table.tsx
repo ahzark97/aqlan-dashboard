@@ -70,7 +70,7 @@ export function PlanTable({ t }: { t: T }) {
       <span className="text-xs font-semibold leading-tight text-stone-800 sm:text-sm">{v}</span>
     );
   return (
-    <details className="group mt-8">
+    <details className="group mt-5">
       <summary className="key key-plain mx-auto flex min-h-12 w-full max-w-sm cursor-pointer list-none items-center justify-center gap-2 rounded-xl px-5 font-semibold">
         {t("Bandingkan semua fitur", "Compare every feature")}
         <ChevronDown aria-hidden="true" className="h-5 w-5 transition-transform group-open:rotate-180" />

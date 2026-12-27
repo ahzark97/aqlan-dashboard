@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { WaBubble, WaChat } from "@/components/wa-chat";
@@ -51,137 +52,20 @@ export function DemoHouse() {
     keluarga: t("Keluarga", "Family"),
   };
 
-  // The tapped room, like the room page in the app. Every room is also drawn
-  // hidden (reminder sent) in the same grid cell, so the card always has the
-  // tallest room's height and never jumps when another room is tapped.
-  const card = (r: DemoRoom, done: boolean) => (
-    <div className="slab flex h-full flex-col rounded-2xl bg-white p-4 text-stone-900">
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-bold">
-          {t("Kamar", "Room")} {r.code}
-        </p>
-        <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[r.status]}>{label[r.status]}</span>
-      </div>
-      {r.tenant ? (
-        <>
-          <p className="mt-1 text-sm text-stone-600">
-            {r.tenant}
-            {r.couple && ` · ${t("pasutri, buku nikah tersimpan", "couple, marriage book on file")}`}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm">
-              <span className="font-semibold tabular-nums">{rp(r.rent!)}</span>
-              <span className="text-stone-600">
-                {" · "}
-                {r.late
-                  ? t(`telat ${r.late} hari`, `${r.late} days late`)
-                  : r.status === "dipesan"
-                    ? t(`masuk ${r.due}`, `moves in ${r.due}`)
-                    : t(`jatuh tempo ${r.due}`, `due ${r.due}`)}
-              </span>
-            </p>
-            {r.status === "terisi" && !done && (
-              <button
-                type="button"
-                onClick={() => setSent(true)}
-                className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
-              >
-                {t("Kirim pengingat", "Send reminder")}
-              </button>
-            )}
-          </div>
-          {r.note && <p className="mt-3 rounded-lg bg-gold-50 px-3 py-2 text-sm text-gold-700 ring-1 ring-gold-200">{t(r.note[0], r.note[1])}</p>}
-          {r.status === "dipesan" && (
-            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              {[
-                [t("DP", "Down payment"), "Rp600.000", t("diterima 14 Des", "received 14 Dec"), "text-emerald-700"],
-                [t("Deposit", "Deposit"), "Rp500.000", t("dibayar saat masuk", "due at move-in"), "text-gold-700"],
-                [t("Sisa bulan pertama", "Rest of first month"), "Rp1.200.000", t("jatuh tempo 1 Feb", "due 1 Feb"), "text-stone-600"],
-                [t("Kunci", "Keys"), t("Pintu + safe", "Door + safe"), t("diserahkan saat masuk", "handed over at move-in"), "text-stone-600"],
-              ].map(([k, v, note, tone]) => (
-                <div key={k} className="rounded-lg bg-stone-50 p-2 ring-1 ring-stone-100">
-                  <dt className="text-xs text-stone-500">{k}</dt>
-                  <dd className="font-semibold tabular-nums">{v}</dd>
-                  <dd className={"text-xs font-semibold " + tone}>{note}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {r.status === "terisi" && (
-            <WaChat
-              name={r.tenant!}
-              status={done ? t("Terkirim lewat WhatsApp", "Sent on WhatsApp") : t("Draf siap, tinggal Anda kirim", "Draft ready for you to send")}
-              className="mt-3 flex-1"
-            >
-              <WaBubble time="09.41" foot={done ? undefined : t("Draf", "Draft")} className={done ? "wa-sent" : ""}>
-                {t(`Halo Kak ${r.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${r.code} sebesar `, `Hi ${r.tenant!.split(" ")[0]}, a reminder for room ${r.code} rent of `)}
-                {rp(r.rent!)}
-                {t(`, jatuh tempo ${r.due}. Terima kasih 🙏`, `, due ${r.due}. Thank you 🙏`)}
-              </WaBubble>
-              {done && (
-                <WaBubble reply time="09.43" className="wa-reply">
-                  {t("Baik Kak, saya transfer hari ini 👍", "Okay, I'll transfer it today 👍")}
-                </WaBubble>
-              )}
-            </WaChat>
-          )}
-        </>
-      ) : (
-        <div className="mt-1 text-sm text-stone-600">
-          {r.status === "kosong" ? (
-            <>
-              <p>{t("Siap disewakan. Tambah penghuni langsung dari sini:", "Ready to rent. Add a tenant right from here:")}</p>
-              <div aria-hidden="true" className="mt-3 space-y-2">
-                {[
-                  [t("Nama penghuni", "Tenant name"), t("Contoh: Intan", "e.g. Intan")],
-                  [t("Mulai sewa", "Starts"), "10 Jan 2027"],
-                  [t("Sewa / DP / deposit", "Rent / down payment / deposit"), "Rp1.800.000 · Rp600.000 · Rp500.000"],
-                ].map(([k, v]) => (
-                  <div key={k} className="rounded-lg px-3 py-1.5 ring-1 ring-stone-200">
-                    <span className="block text-xs text-stone-500">{k}</span>
-                    <span className="text-stone-400">{v}</span>
-                  </div>
-                ))}
-                <span className="key key-teal key-small inline-flex min-h-10 items-center rounded-lg px-4 font-semibold">{t("+ Tambah penghuni", "+ Add tenant")}</span>
-              </div>
-            </>
-          ) : r.status === "perbaikan" ? (
-            <>
-              <p>{t("Sedang diperbaiki, tidak ditawarkan dulu.", "Under repair, not offered for now.")}</p>
-              <ul className="mt-3 space-y-2">
-                {[
-                  [t("Shower bocor", "Leaking shower"), t("Dilaporkan petugas kebersihan, 2 Jan", "Reported by the cleaner, 2 Jan"), "bg-red-50 text-red-700"],
-                  [t("Tukang dijadwalkan", "Plumber booked"), t("6 Jan · biaya dicatat setelah selesai", "6 Jan · cost recorded when done"), "bg-gold-50 text-gold-700"],
-                  [t("Biaya masuk laporan", "Cost goes to the report"), t("Tercatat di Fasilitas dan Laporan", "Logged in Facilities and the report"), "bg-stone-100 text-stone-700"],
-                ].map(([k, v, tone]) => (
-                  <li key={k} className={"rounded-lg px-3 py-2 " + tone}>
-                    <span className="block font-semibold">{k}</span>
-                    <span className="text-xs">{v}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <p>{t("Dipakai keluarga, tidak disewakan.", "Used by family, not for rent.")}</p>
-              <ul className="mt-3 space-y-2">
-                {[
-                  t("Tidak dibuatkan tagihan sewa.", "No rent bills are made."),
-                  t("Tidak dihitung di tingkat hunian.", "Not counted in occupancy."),
-                  t("Fasilitas dan kunci tetap tercatat.", "Facilities and keys are still tracked."),
-                  t("Bisa dibuka untuk disewakan lagi kapan saja.", "Can be opened for rent again at any time."),
-                ].map((x) => (
-                  <li key={x} className="rounded-lg bg-stone-50 px-3 py-2 ring-1 ring-stone-100">
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  // The tapped room in two lines and one button, the same shape for every room,
+  // so tapping around never moves the page. Only sending a reminder opens more:
+  // the chat it went into.
+  const [who, what] = {
+    terisi: () => [
+      <>{room.tenant} · {rp(room.rent!)} · {room.late ? <span className="font-semibold text-red-700">{t(`telat ${room.late} hari`, `${room.late} days late`)}</span> : t(`jatuh tempo ${room.due}`, `due ${room.due}`)}</>,
+      room.note ? t(room.note[0], room.note[1]) : t("Pasutri, buku nikah tersimpan.", "A couple, marriage book on file."),
+    ],
+    dipesan: () => [<>{room.tenant} · {t(`masuk ${room.due}`, `moves in ${room.due}`)}</>, t("DP Rp600.000 diterima. Deposit dibayar saat masuk.", "Rp600.000 down payment received. Deposit due at move-in.")],
+    kosong: () => [t("Siap disewakan", "Ready to rent"), t("Tambah penghuni langsung dari sini, lengkap dengan DP dan deposit.", "Add a tenant right from here, down payment and deposit included.")],
+    perbaikan: () => [t("Shower bocor, tukang datang 6 Jan", "Leaking shower, plumber comes 6 Jan"), t("Tidak ditawarkan dulu. Biayanya nanti masuk ke Laporan.", "Not offered for now. The cost goes into Reports.")],
+    keluarga: () => [t("Dipakai keluarga", "Used by family"), t("Tidak ditagih dan tidak dihitung di tingkat hunian.", "No rent bills, and not counted in occupancy.")],
+  }[room.status]();
+  const button = "key key-small inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold sm:w-auto ";
 
   return (
     <div className="w-full max-w-md lg:max-w-lg">
@@ -194,16 +78,37 @@ export function DemoHouse() {
           setSent(false);
         }}
       />
-
-      <div className="grid">
-        {ROOMS.map((r) => (
-          <div key={r.code} aria-hidden="true" className="invisible [grid-area:1/1]">
-            {card(r, true)}
-          </div>
-        ))}
-        <div aria-live="polite" className="[grid-area:1/1]">
-          {card(room, sent)}
+      <div aria-live="polite" className="slab rounded-2xl bg-white p-4 text-stone-900 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-display text-lg font-bold">{t("Kamar", "Room")} {room.code}</p>
+          <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[room.status]}>{label[room.status]}</span>
         </div>
+        <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+          <p className="text-sm leading-snug max-[359px]:min-h-[calc(4lh+0.25rem)]">
+            <span className="block tabular-nums">{who}</span>
+            <span className="mt-1 block min-h-[2lh] text-stone-600">{what}</span>
+          </p>
+          {room.status !== "terisi" ? (
+            <a href="#lihat" className={button + "shrink-0 key-plain"}>{t("Lihat di demo", "See it in the demo")}</a>
+          ) : (
+            <button type="button" disabled={sent} onClick={() => setSent(true)} className={button + "shrink-0 key-green" + (sent ? " key-down" : "")}>
+              {sent && <Check aria-hidden="true" className="h-4 w-4" />}
+              {sent ? t("Terkirim", "Sent") : t("Kirim pengingat", "Send reminder")}
+            </button>
+          )}
+        </div>
+        {sent && (
+          <WaChat name={room.tenant!} status={t("Terkirim lewat WhatsApp", "Sent on WhatsApp")} className="mt-4">
+            <WaBubble time="09.41" className="wa-sent">
+              {t(`Halo Kak ${room.tenant!.split(" ")[0]}, ini pengingat sewa kamar ${room.code} sebesar `, `Hi ${room.tenant!.split(" ")[0]}, a reminder for room ${room.code} rent of `)}
+              {rp(room.rent!)}
+              {t(`, jatuh tempo ${room.due}. Terima kasih 🙏`, `, due ${room.due}. Thank you 🙏`)}
+            </WaBubble>
+            <WaBubble reply time="09.43" className="wa-reply">
+              {t("Baik Kak, saya transfer hari ini 👍", "Okay, I'll transfer it today 👍")}
+            </WaBubble>
+          </WaChat>
+        )}
       </div>
     </div>
   );
