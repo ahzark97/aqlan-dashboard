@@ -1,3 +1,5 @@
+import { addMonths } from "@/lib/rent-term";
+import { rentTerms } from "@/lib/house";
 import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { EditSettingLink } from "@/components/edit-setting-link";
 import { isOwner, seesMoney } from "@/lib/auth";
@@ -310,13 +312,6 @@ async function History({ owner }: { owner: boolean }) {
   );
 }
 
-// Months after an ISO date, clamped to the month's last day (like Postgres).
-function addMonths(iso: string, n: number): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
-}
-
 type Stay = {
   id: string;
   status: "active" | "booked";
@@ -331,6 +326,7 @@ type Stay = {
 // bills has two rows, because each is paid on its own.
 async function Tenants({ late, upcoming, stays, rents, bank, owner }: { late: InvoiceRow[]; upcoming: InvoiceRow[]; stays: Stay[]; rents: { tenancy_id: string; period_index: number | null; status: string }[]; bank: Bank; owner: boolean }) {
   const { t, lang } = await getT();
+  const terms = await rentTerms();
   const booked = new Set(stays.filter((s) => s.status === "booked").map((s) => s.id));
   const owing = new Set([...late, ...upcoming].map((r) => r.tenancy_id));
   const clear = stays
@@ -338,7 +334,7 @@ async function Tenants({ late, upcoming, stays, rents, bank, owner }: { late: In
     .sort((a, b) => a.room.code.localeCompare(b.room.code, undefined, { numeric: true }))
     .map((s) => {
       const covered = Math.max(0, ...rents.filter((r) => r.tenancy_id === s.id && (r.status === "paid" || r.status === "void")).map((r) => r.period_index ?? 0));
-      return { s, next: addMonths(s.billing_start ?? s.start_date, covered) };
+      return { s, next: addMonths(s.billing_start ?? s.start_date, covered * (terms.get(s.id)?.months ?? 1)) };
     });
   const bills = [
     { id: "late", title: t("Terlambat", "Late"), rows: late },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "@/components/lang-provider";
+import { useHouse, useT } from "@/components/lang-provider";
 import { useActionState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { updateRoom, type RoomFormState } from "./actions";
@@ -30,6 +30,7 @@ const OPTIONS: { value: Values["availability"]; label: [string, string]; hint: [
 export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant: boolean; values: Values }) {
   const [state, formAction, pending] = useActionState(updateRoom.bind(null, code), initialState);
   const t = useT();
+  const house = useHouse();
 
   return (
     <form onSubmit={keepOnError(formAction)} className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
@@ -69,7 +70,8 @@ export function RoomForm({ code, hasTenant, values }: { code: string; hasTenant:
         )}
       </fieldset>
 
-      <label className="flex items-center gap-3 text-sm text-stone-800">
+      {/* Sent along unchanged in a kontrakan. */}
+      <label hidden={house} className="flex [&[hidden]]:hidden items-center gap-3 text-sm text-stone-800">
         <input
           type="checkbox"
           name="has_couple_bed"

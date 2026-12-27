@@ -25,10 +25,10 @@ export function ContactForm({ open }: { open: boolean }) {
   // 1-10 is Free, 11 and up Pro, 2+ kos Juragan.
   // [value, on the button, read aloud]
   const bands: [string, string, string][] = [
-    ["1-10", "1–10", t("1–10 kamar", "1–10 rooms")],
-    ["11-30", "11–30", t("11–30 kamar", "11–30 rooms")],
-    ["30+", "30+", t("Lebih dari 30 kamar", "More than 30 rooms")],
-    ["multi", t("2+ kos", "2+ kos"), t("Lebih dari 1 lokasi", "More than 1 location")],
+    ["1-10", "1–10", t("1–10 kamar atau rumah", "1–10 rooms or houses")],
+    ["11-30", "11–30", t("11–30 kamar atau rumah", "11–30 rooms or houses")],
+    ["30+", "30+", t("Lebih dari 30 kamar atau rumah", "More than 30 rooms or houses")],
+    ["multi", t("2+ properti", "2+ properties"), t("Lebih dari 1 lokasi", "More than 1 location")],
   ];
   const label = "block text-sm font-semibold text-stone-800";
   const optional = <span className="font-normal text-stone-500">{t("(opsional)", "(optional)")}</span>;
@@ -55,7 +55,7 @@ export function ContactForm({ open }: { open: boolean }) {
         </label>
       </div>
       <fieldset>
-        <legend className={label}>{t("Jumlah kamar", "Number of rooms")} {optional}</legend>
+        <legend className={label}>{t("Jumlah kamar atau rumah", "Number of rooms or houses")} {optional}</legend>
         <div className="mt-1.5 grid grid-cols-4 gap-1.5">
           {bands.map(([v, short, long]) => (
             <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
@@ -69,16 +69,16 @@ export function ContactForm({ open }: { open: boolean }) {
       <details className="group" open={open}>
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-emerald-800">
           <Plus className="h-4 w-4 transition-transform group-open:rotate-45" aria-hidden="true" />
-          {t("Tambah nama kos atau pertanyaan", "Add your kos name or a question")}
+          {t("Tambah nama properti atau pertanyaan", "Add your property's name or a question")}
         </summary>
         <div className="mt-2 space-y-4">
           <label className={label}>
-            {t("Nama kos", "Kos name")} {optional}
+            {t("Nama kos atau kontrakan", "Name of your kos or rental")} {optional}
             <input name="kos" maxLength={80} className={inputClass + " mt-1.5"} />
           </label>
           <label className={label}>
             {t("Pertanyaan", "Question")} {optional}
-            <textarea name="message" rows={3} maxLength={2000} className={inputClass + " mt-1.5"} placeholder={t("mis. Bisa untuk kos campur?", "e.g. Does it work for a mixed kos?")} />
+            <textarea name="message" rows={3} maxLength={2000} className={inputClass + " mt-1.5"} placeholder={t("mis. Bisa untuk kos dan kontrakan?", "e.g. Does it work for a kos and houses?")} />
           </label>
         </div>
       </details>

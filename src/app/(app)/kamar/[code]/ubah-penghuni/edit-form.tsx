@@ -1,5 +1,7 @@
 "use client";
 
+import type { Term } from "@/lib/house";
+import { perTerm } from "@/lib/rent-term";
 import { useIsOwner, useT } from "@/components/lang-provider";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { formatWhatsapp, normalizeWhatsapp } from "@/lib/phone";
@@ -28,6 +30,7 @@ export type EditValues = {
   introRate: number | null;
   introMonths: number;
   notes: string;
+  term: Term | null; // kontrakan only
 };
 
 export function EditTenantForm({
@@ -176,7 +179,7 @@ export function EditTenantForm({
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label={t("Sewa per bulan", "Rent per month")}
+                label={t("Sewa", "Rent") + " " + perTerm(values.term?.months ?? 1, t)}
                 htmlFor="monthly_rate"
                 error={errorFor(state, "monthly_rate")}
               >
@@ -187,6 +190,11 @@ export function EditTenantForm({
                   invalid={invalidProps(state, "monthly_rate")}
                 />
               </Field>
+              {values.term && (
+                <Field label={t("Jumlah orang yang tinggal (opsional)", "People living there (optional)")} htmlFor="household" error={errorFor(state, "household")}>
+                  <input id="household" name="household" type="number" inputMode="numeric" min={1} max={30} defaultValue={values.term.household ?? ""} className={input} {...invalidProps(state, "household")} />
+                </Field>
+              )}
             </div>
             <p className="text-sm text-stone-600">
               {t(

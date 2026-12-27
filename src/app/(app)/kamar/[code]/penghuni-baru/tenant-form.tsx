@@ -1,5 +1,6 @@
 "use client";
 
+import { TermField } from "@/components/term-field";
 import { useT } from "@/components/lang-provider";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { shrinkImage } from "@/lib/shrink-image";
@@ -9,10 +10,11 @@ import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidP
 import { addTenant, type TenantFormState } from "./actions";
 import { VehicleFields } from "@/components/vehicle-fields";
 import type { Parking } from "@/lib/vehicles";
+import { perTerm } from "@/lib/rent-term";
 import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
 type Who = "putri" | "putra" | "pasutri";
-type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; docRules: DocRules; from: string | null; parking: Parking | null };
+type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; term: number | null; docRules: DocRules; from: string | null; parking: Parking | null };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book", "other_doc"] as const;
 
@@ -22,6 +24,10 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const state = localState ?? serverState;
   const [who, setWho] = useState<Who>(defaults.occupants[0] ?? "putri");
   const couple = who === "pasutri";
+  // Kontrakan: how long one rent period is; null in a kos (a month).
+  const [term, setTerm] = useState(defaults.term ?? 1);
+  const house = defaults.term !== null;
+  const rent = who === "pasutri" ? defaults.rateCouple : who === "putra" ? defaults.ratePutra : defaults.rateSingle;
   const [hasIntro, setHasIntro] = useState(false);
   const [entry, setEntry] = useState<"new" | "existing" | null>(defaults.from ? "new" : null);
   const [preparing, setPreparing] = useState(false);
@@ -191,16 +197,23 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
                   defaultValue={entry === "new" ? (defaults.from ?? defaults.today) : undefined}
                   invalid={invalidProps(state, "start_date")} />
               </Field>
-              <Field label={t("Sewa per bulan", "Rent per month")} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
-                <MoneyInput key={who} id="monthly_rate" name="monthly_rate"
-                  defaultValue={who === "pasutri" ? defaults.rateCouple : who === "putra" ? defaults.ratePutra : defaults.rateSingle} placeholder={t("contoh 1.500.000", "e.g. 1.500.000")} invalid={invalidProps(state, "monthly_rate")} />
+              <Field label={t("Sewa", "Rent") + " " + perTerm(term, t)} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
+                <MoneyInput key={who + term} id="monthly_rate" name="monthly_rate"
+                  defaultValue={rent === null ? null : Math.round((rent * term) / (defaults.term ?? 1) / 1000) * 1000} placeholder={t("contoh 1.500.000", "e.g. 1.500.000")} invalid={invalidProps(state, "monthly_rate")} />
               </Field>
               <Field label="Deposit" htmlFor="deposit" error={errorFor(state, "deposit")}>
                 <MoneyInput id="deposit" name="deposit" defaultValue={defaults.deposit} placeholder={t("contoh 500.000, atau 0", "e.g. 500.000, or 0")} invalid={invalidProps(state, "deposit")} />
               </Field>
             </div>
 
-            {entry === "existing" ? (
+            {house ? (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <TermField value={term} onChange={setTerm} />
+                <Field label={t("Jumlah orang yang tinggal (opsional)", "People living there (optional)")} htmlFor="household" error={errorFor(state, "household")}>
+                  <input id="household" name="household" type="number" inputMode="numeric" min={1} max={30} className={inputClass} {...invalidProps(state, "household")} />
+                </Field>
+              </div>
+            ) : entry === "existing" ? (
               <p className="text-sm text-stone-600">
                 {t(
                   "Harga promo bulan pertama hanya untuk penghuni baru. Untuk penghuni lama, tambahkan potongan sewa (misalnya promo Ramadan) dari halaman kamar setelah disimpan.",

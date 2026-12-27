@@ -37,38 +37,38 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     aman: [
-      t("Data kos dan foto KTP penghuni aman?", "Is my kos data safe, and my tenants' KTP photos?"),
+      t("Data saya dan foto KTP penghuni aman?", "Is my data safe, and my tenants' KTP photos?"),
       t(
-        "Di aplikasi, data kos Anda hanya bisa dibuka akun Anda dan staf yang Anda undang, terpisah dari kos lain. Foto KTP, KK, dan buku nikah hanya bisa dilihat akun pemilik: disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard.",
-        "In the app, only you and the staff you invite can open your kos's data, kept apart from every other kos. KTP, family card and marriage book photos are for owner accounts only: they sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard.",
+        "Di aplikasi, data Anda hanya bisa dibuka akun Anda dan staf yang Anda undang, terpisah dari pemilik lain. Foto KTP, KK, dan buku nikah hanya bisa dilihat akun pemilik: disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard.",
+        "In the app, only you and the staff you invite can open your data, kept apart from every other owner's. KTP, family card and marriage book photos are for owner accounts only: they sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard.",
       ),
     ],
     penjaga: [
-      t("Bisa dipakai penjaga kos tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
+      t("Bisa dipakai penjaga tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Angka uang disembunyikan. Kalau ada staf yang Anda percaya, nyalakan izin lihat keuangan untuk orang itu; tetap hanya Anda yang bisa mengubahnya. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, sampai 3 orang.",
-        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. Money figures are hidden. For someone you trust, switch on access to the money; only you can change anything there. You invite them with a link that works for 7 days. Staff accounts come with Pro, for up to 3 people.",
+        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Anda juga bisa memberi tugas, sekali atau rutin, dan melihat foto hasilnya. Angka uang disembunyikan. Kalau ada staf yang Anda percaya, nyalakan izin lihat keuangan untuk orang itu; tetap hanya Anda yang bisa mengubahnya. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, sampai 3 orang.",
+        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. You can give tasks too, once or repeating, and see a photo of the result. Money figures are hidden. For someone you trust, switch on access to the money; only you can change anything there. You invite them with a link that works for 7 days. Staff accounts come with Pro, for up to 3 people.",
       ),
     ],
     berhenti: [
       t("Kalau saya berhenti berlangganan, data hilang?", "If I stop paying, do I lose my data?"),
       t(
-        "Tidak. Semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar).",
-        "No. You can still see everything, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms).",
+        "Tidak. Semua data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah sampai Anda berlangganan lagi atau pindah ke Free (maks. 10 kamar atau rumah).",
+        "No. You can still see everything, but you can't add or change anything until you subscribe again or move to Free (up to 10 rooms or houses).",
       ),
     ],
     banyak: [
-      t("Satu akun bisa untuk beberapa kos?", "Can one account run several kos?"),
+      t("Satu akun bisa untuk beberapa properti?", "Can one account run several properties?"),
       t(
-        "Segera, dengan paket Juragan: 2–8 kos dalam satu akun, ringkasannya di satu layar. Belum ada tanggal. Untuk sekarang, satu akun untuk satu kos, jadi buat akun terpisah untuk tiap kos.",
-        "Soon, with the Juragan plan: 2–8 kos in one account, all on one screen. There's no date yet. For now, one account runs one kos, so create a separate account for each.",
+        "Segera, dengan paket Juragan: 2–8 kos atau kontrakan dalam satu akun, ringkasannya di satu layar. Belum ada tanggal. Untuk sekarang, satu akun untuk satu properti, jadi buat akun terpisah untuk masing-masing.",
+        "Soon, with the Juragan plan: 2–8 properties in one account, all on one screen. There's no date yet. For now, one account runs one property, so create a separate account for each.",
       ),
     ],
     akun: [
       t("Penghuni perlu punya akun?", "Do my tenants need an account?"),
       t(
-        "Tidak. Mereka cukup menerima pesan WhatsApp dari Anda, seperti biasa. Halaman khusus penghuni direncanakan, belum ada tanggal.",
-        "No. They just get your WhatsApp messages, as usual. A page for tenants is planned, with no date yet.",
+        "Tidak. Mereka cukup menerima pesan WhatsApp dari Anda, seperti biasa. Kontrak ditandatangani lewat tautan, dan kerusakan bisa dilaporkan lewat QR di kamar kalau Anda menyalakannya, semua tanpa akun. Halaman khusus penghuni direncanakan, belum ada tanggal.",
+        "No. They just get your WhatsApp messages, as usual. Contracts are signed from a link, and if you switch it on they can report damage from a QR code in the room, all without an account. A page for tenants is planned, with no date yet.",
       ),
     ],
     pasang: [
@@ -102,8 +102,22 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kontrak: [
       t("Kontraknya bisa ditandatangani dari HP?", "Can tenants sign the contract on their phone?"),
       t(
-        "Bisa, mulai paket Pro. Isi kontrak dan peraturan kos Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat. Perlu e-meterai? Tempel lewat layanan resmi Peruri, lalu unggah hasilnya ke Kozin.",
+        "Bisa, mulai paket Pro. Isi kontrak dan peraturan Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat. Perlu e-meterai? Tempel lewat layanan resmi Peruri, lalu unggah hasilnya ke Kozin.",
         "Yes, from Pro up. You write your own contract and house rules, starting from an example. Send the link on WhatsApp; the tenant reads, agrees and signs with a finger, no account needed, and you can both save the PDF. It is a simple electronic signature, without a certificate. Need e-meterai (digital stamp duty)? Add it at an official Peruri service, then upload the result to Kozin.",
+      ),
+    ],
+    kontrakan: [
+      t("Bisa untuk kontrakan juga?", "Does it work for rental houses too?"),
+      t(
+        "Bisa. Pilih Kontrakan saat menyiapkan akun. Sewanya bisa per 1 sampai 36 bulan, misalnya tahunan, dengan satu harga per rumah. Sebelum masa sewa habis, Dashboard mengingatkan Anda. Kondisi rumah, angka meteran, dan kunci bisa dicatat saat penyewa masuk dan keluar. Harga paketnya sama: 10 unit pertama gratis. Satu akun untuk satu jenis; kos dan kontrakan dalam satu akun menyusul di paket Juragan.",
+        "Yes. Choose House rental when you set up. Rent can cover 1 to 36 months, a year for example, with one price per house. The Dashboard reminds you before a rent period ends. You can note the condition, meter readings and keys when tenants move in and out. Plans cost the same: the first 10 units are free. One account holds one kind; a kos and houses together come with Juragan.",
+      ),
+    ],
+    parkir: [
+      t("Biaya parkir bisa ikut tagihan?", "Can parking go on the bill?"),
+      t(
+        "Bisa, di semua paket. Tentukan jenis kendaraan, biayanya, dan berapa yang muat. Catat kendaraan tiap penghuni, lalu biayanya masuk ke tagihan sewanya. Kendaraan yang gratis tetap bisa dicatat.",
+        "Yes, on every plan. Set the kinds of vehicle, what each costs and how many fit. Note each tenant's vehicles and the fee goes on their rent bill. Free ones can be noted too.",
       ),
     ],
     pasutri: [
@@ -123,8 +137,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kwitansi: [
       t("Bisa kirim kwitansi resmi?", "Can I send a proper receipt?"),
       t(
-        "Bisa, di semua paket. Kwitansi dan tagihan jadi PDF dengan logo kos Anda, dan kwitansinya memakai tanda tangan yang Anda pasang di halaman Akun saya. Di HP yang mendukung, PDF-nya langsung dibagikan ke WhatsApp. Di komputer, PDF-nya terunduh dulu, lalu Anda lampirkan di chat.",
-        "Yes, on every plan. Receipts and bills are PDFs with your kos's logo, and receipts carry the signature you add under My account. On a phone that supports it, you share the PDF straight to WhatsApp. On a computer it downloads first, then you attach it in the chat.",
+        "Bisa, di semua paket. Kwitansi dan tagihan jadi PDF dengan logo Anda, dan kwitansinya memakai tanda tangan yang Anda pasang di halaman Akun saya. Di HP yang mendukung, PDF-nya langsung dibagikan ke WhatsApp. Di komputer, PDF-nya terunduh dulu, lalu Anda lampirkan di chat.",
+        "Yes, on every plan. Receipts and bills are PDFs with your logo, and receipts carry the signature you add under My account. On a phone that supports it, you share the PDF straight to WhatsApp. On a computer it downloads first, then you attach it in the chat.",
       ),
     ],
     kata: [
@@ -143,11 +157,11 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     ],
   } satisfies Record<string, [string, string]>;
   const rooms: FaqRoom[] = [
-    { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.pindah, qa.pasang] },
+    { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.kontrakan, qa.pindah, qa.pasang] },
     { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
     { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh] },
     { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
-    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.pasutri, qa.kode] },
+    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.parkir, qa.pasutri, qa.kode] },
     { id: "tim", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
   ];
   return (
@@ -176,8 +190,8 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
     (open
-      ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
-      : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
+      ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos dan kontrakan lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
+      : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos dan kontrakan lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
   const box = "rounded-xl bg-air-ink/8 py-3 ring-1 ring-air-ink/10 hover:bg-air-ink/12 ";
   const half = box + "flex flex-col gap-2 px-3 sm:flex-row sm:items-center sm:gap-3 lg:max-xl:flex-col lg:max-xl:items-start"; // two on one line
   return (

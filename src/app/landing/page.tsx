@@ -30,8 +30,8 @@ import { Proof } from "./proof";
 // "/" here); the app itself stays behind /login.
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
-  ...(await titled("Aplikasi Manajemen Kos Otomatis & Praktis", "Aplikasi Manajemen Kos Otomatis & Praktis")),
-  description: "Penghuni check-in, Anda tetap cozy. Kozin adalah aplikasi manajemen kos: tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
+  ...(await titled("Aplikasi Manajemen Kos & Kontrakan Otomatis", "Aplikasi Manajemen Kos & Kontrakan Otomatis")),
+  description: "Penghuni check-in, Anda tetap cozy. Kozin adalah aplikasi manajemen kos dan kontrakan: tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
@@ -106,10 +106,10 @@ async function Landing() {
                 </p>
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
                   {/* what it is, in plain words, before what it does */}
-                  <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kos.", "Kozin is an app for running your kos.")}</strong>{" "}
+                  <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kos dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
                   {t(
-                    "Tagihan dibuat otomatis tiap bulan, untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
-                    "Rent bills are made automatically every month, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
+                    "Tagihan sewa dibuat otomatis, untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
+                    "Rent bills are made automatically, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">
@@ -122,8 +122,8 @@ async function Landing() {
                 </div>
                 <p className="mt-4 text-sm text-air-soft/85">
                   {open
-                    ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
-                    : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
+                    ? t("Gratis sampai 10 kamar atau rumah. Tanpa kartu kredit.", "Free up to 10 rooms or houses. No credit card.")
+                    : t("Gratis sampai 10 kamar atau rumah. Bisa dari HP atau komputer.", "Free up to 10 rooms or houses. Works on your phone or computer.")}
                 </p>
                 <p className="mt-7 flex items-center gap-3 font-semibold">
                   <Pic name="home" className="h-11 w-11 shrink-0" />
@@ -144,7 +144,7 @@ async function Landing() {
         <Notebook />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
-            <SectionHead center title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
+            <SectionHead center title={t("Semua urusan sewa, satu tempat.", "Everything about renting out, in one place.")}>
               {t("Ketuk tab di bawah untuk melihat-lihat.", "Tap the tabs below to look around.")}
             </SectionHead>
             <div className="relative isolate">
@@ -153,7 +153,7 @@ async function Landing() {
             </div>
             {/* whoever just tried it is the most curious they will be */}
             <div className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-3 sm:flex-row">
-              <p className="font-display text-xl font-bold">{t("Mau ini untuk kos Anda?", "Want this for your kos?")}</p>
+              <p className="font-display text-xl font-bold">{t("Mau ini untuk kos atau kontrakan Anda?", "Want this for your kos or houses?")}</p>
               <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 items-center justify-center rounded-xl px-6 font-semibold max-sm:w-full">
                 {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
               </a>

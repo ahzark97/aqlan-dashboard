@@ -1,5 +1,8 @@
 "use server";
 
+import { isHouse } from "@/lib/house";
+import { RENT_MAX, isRentMonths } from "@/lib/rent-term";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n";
@@ -126,11 +129,15 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
     security_deposit_amount: "Deposit",
     guest_fee_per_night: t("Biaya tamu per malam", "Guest fee per night"),
   };
-  const update: Partial<Record<PriceField, number>> = {};
+  const house = await isHouse();
+  const update: Partial<Record<PriceField | "rent_months", number>> = {};
+  const months = Number(formData.get("rent_months"));
+  if (house && isRentMonths(months)) update.rent_months = months;
   // Only the fields this kos shows are sent; the rest stay as they are.
   for (const name of Object.keys(PRICE_LIMITS) as PriceField[]) {
     if (!formData.has(name)) continue;
-    const [min, max] = PRICE_LIMITS[name];
+    const [min, most] = PRICE_LIMITS[name];
+    const max = name === "rate_single" ? RENT_MAX(house) : most;
     const value = parseRupiah(formData.get(name));
     if (value == null) return { ok: false, error: t(`${labels[name]} belum diisi.`, `${labels[name]} is empty.`), field: name };
     if (value < min || value > max) {
@@ -166,8 +173,8 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
         if (!raw) continue;
         const v = parseRupiah(raw);
         const code = String(formData.get(`room:${id}:code`) ?? "");
-        if (v == null || v < 100_000 || v > 50_000_000) {
-          return { ok: false, error: t(`Harga kamar ${code} di luar batas wajar (Rp100.000–Rp50.000.000).`, `Room ${code}'s price is outside the sensible range (Rp100.000–Rp50.000.000).`), field: `room:${id}:${col}` };
+        if (v == null || v < 100_000 || v > RENT_MAX(house)) {
+          return { ok: false, error: t(`Harga kamar ${code} di luar batas wajar (Rp100.000–Rp${RENT_MAX(house).toLocaleString("id-ID")}).`, `Room ${code}'s price is outside the sensible range (Rp100.000–Rp${RENT_MAX(house).toLocaleString("id-ID")}).`), field: `room:${id}:${col}` };
         }
         row[col] = v;
       }

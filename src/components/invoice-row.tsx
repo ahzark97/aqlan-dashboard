@@ -1,8 +1,9 @@
+import { pageT } from "@/lib/i18n";
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { rupiah, shortDate } from "@/lib/format";
 import { invoiceKind, invoiceTitle, reminderText, waLink, type Bank, type InvoiceRow } from "@/lib/invoices";
-import { makeT, type Lang } from "@/lib/i18n-shared";
+import { type Lang } from "@/lib/i18n-shared";
 import { SendFile } from "@/components/send-file";
 import { RoomBadge, WhatsAppIcon, buttonQuiet, buttonSoft } from "@/components/ledger";
 
@@ -10,7 +11,7 @@ import { RoomBadge, WhatsAppIcon, buttonQuiet, buttonSoft } from "@/components/l
 // the things you do with it. Red only when it is late. view: look only, no
 // buttons (staff allowed to see the money).
 export function InvoiceRowItem({ inv, bank, booked = false, lang = "id", view = false }: { inv: InvoiceRow; bank: Bank; booked?: boolean; lang?: Lang; view?: boolean }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const late = inv.days_late > 0;
   // Rent says which month; a deposit needs no more than its name.
   const what =

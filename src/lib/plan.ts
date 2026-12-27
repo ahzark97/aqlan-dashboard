@@ -10,6 +10,7 @@ export type KosPlan = {
   trial_until: string | null;
   paid_until: string | null;
   can_write: boolean;
+  category?: "kos" | "kontrakan"; // since 0071
 };
 
 const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };

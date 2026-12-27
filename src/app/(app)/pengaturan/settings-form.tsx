@@ -1,6 +1,8 @@
 "use client";
 
-import { useT } from "@/components/lang-provider";
+import { TermField } from "@/components/term-field";
+import { useHouse, useT } from "@/components/lang-provider";
+import { perTerm } from "@/lib/rent-term";
 import { createContext, useActionState, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { focusField, keepOnError } from "@/lib/submit";
@@ -26,6 +28,9 @@ export type SettingsValues = {
   ratePutra: number | null;
   // Who the kos takes (from the kos types): decides which rent prices show.
   occupants: ("putri" | "putra" | "pasutri")[];
+  // Kontrakan only: months in one rent period for new tenants.
+  rentMonths: number | null;
+  renewDays: number | null;
   bookingDp: number | null;
   commission: number | null;
   agentName: string;
@@ -59,6 +64,8 @@ export function SettingsForm({ values, canEdit, extra, show }: { values: Setting
 function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode }) {
   const [state, formAction, pending] = useActionState(saveSettings, initialState);
   const [changed, setChanged] = useState(false);
+  const house = useHouse();
+  const [term, setTerm] = useState(values.rentMonths ?? 1);
   const form = useRef<HTMLFormElement>(null);
   const t = useT();
   // What the WhatsApp reminder will say, updated as the owner types.
@@ -134,11 +141,11 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
 
       <div className="grid gap-4 lg:grid-cols-2">
 
-      <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
+      <Section id="s-rent" icon="rent" title={house ? t("Harga sewa", "Rent") : t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Only the prices this kos uses; the others stay as they are. */}
           {values.occupants.includes("putri") ? (
-            <Money name="rate_single" label={t("Putri", "Women")} value={values.rateSingle} state={state} />
+            <Money name="rate_single" label={house ? t("Sewa", "Rent") + " " + perTerm(term, t) : t("Putri", "Women")} value={values.rateSingle} state={state} />
           ) : null}
           {values.occupants.includes("putra") && (
             <Money name="rate_putra" label={t("Putra", "Men")} value={values.ratePutra ?? values.rateSingle} state={state} />
@@ -146,14 +153,22 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
           {values.occupants.includes("pasutri") ? (
             <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
           ) : null}
+          {house && (
+            <TermField value={term} onChange={setTerm} />
+          )}
+          {house && (
+            <Field label={t("Ingatkan sebelum habis (hari)", "Remind before it ends (days)")} htmlFor="renew_days">
+              <input id="renew_days" name="renew_days" type="number" inputMode="numeric" min={7} max={180} defaultValue={values.renewDays ?? 60} className={inputClass} />
+            </Field>
+          )}
         </div>
       </Section>
 
-      <Section id="s-fees" icon="fees" title={t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP masuk ke sewa bulan pertama, hangus jika batal. Deposit kembali saat keluar.", "The down payment goes toward month one and is kept on cancelling. The deposit is returned at move-out.")}>
+      <Section id="s-fees" icon="fees" title={house ? t("Biaya masuk", "Move-in fees") : t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP masuk ke sewa bulan pertama, hangus jika batal. Deposit kembali saat keluar.", "The down payment goes toward month one and is kept on cancelling. The deposit is returned at move-out.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="booking_dp_amount" label={t("DP booking", "Booking down payment")} value={values.bookingDp} state={state} />
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
-          <Money name="guest_fee_per_night" label={t("Biaya tamu per malam", "Guest fee per night")} value={values.guestFee} state={state} />
+          {!house && <Money name="guest_fee_per_night" label={t("Biaya tamu per malam", "Guest fee per night")} value={values.guestFee} state={state} />}
         </div>
       </Section>
 
@@ -384,6 +399,7 @@ function Icon({ name, small }: { name: IconName; small?: boolean }) {
 // How the bank details read inside a tenant's WhatsApp reminder.
 function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; rent: number; bank: string; number: string; holder: string }) {
   const t = useT();
+  const house = useHouse();
   const money = rupiahText(rent);
   const transfer =
     bank && number
@@ -393,7 +409,7 @@ function WhatsAppPreview({ kos, rent, bank, number, holder }: { kos: string; ren
     <figure className="mt-2" aria-label={t("Contoh pesan pengingat WhatsApp", "Sample WhatsApp reminder")}>
       <WaChat name="Rina" status={t("Begini penghuni membacanya", "This is what tenants read")}>
         <WaBubble time="07.00">
-          Halo Kak Rina, ini pengingat sewa kamar 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
+          Halo Kak Rina, ini pengingat sewa {house ? "rumah" : "kamar"} 2-3 di {kos || "kos"} sebesar {money}, jatuh tempo 5 Jan 2027.
           {transfer} Terima kasih 🙏
         </WaBubble>
       </WaChat>

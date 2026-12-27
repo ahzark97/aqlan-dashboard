@@ -1,5 +1,7 @@
 "use server";
 
+import { isHouse } from "@/lib/house";
+import { RENT_MAX, isRentMonths } from "@/lib/rent-term";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
@@ -90,7 +92,16 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   // Only the prices this kos uses are sent. A rent can't be emptied; the other
   // amounts may stay empty (not used).
   const prices: Record<string, number | null> = {};
-  for (const [name, [labelId, labelEn], min, max] of PRICES) {
+  const house = await isHouse();
+  const months = Number(formData.get("rent_months"));
+  if (house && isRentMonths(months)) prices.rent_months = months;
+  if (house && formData.has("renew_days")) {
+    const days = Number(formData.get("renew_days"));
+    if (!Number.isInteger(days) || days < 7 || days > 180) return { ok: false, error: t("Pengingat 7–180 hari sebelum habis.", "Remind 7–180 days before it ends."), field: "renew_days" };
+    prices.renew_days = days;
+  }
+  for (const [name, [labelId, labelEn], min, most] of PRICES) {
+    const max = name === "rate_single" ? RENT_MAX(house) : most;
     if (!formData.has(name)) continue;
     const label = t(labelId, labelEn);
     const value = parseRupiah(formData.get(name));

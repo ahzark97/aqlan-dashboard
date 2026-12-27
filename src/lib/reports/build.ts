@@ -1,3 +1,4 @@
+import { defaultTerm, rentTerms } from "@/lib/house";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { emptyRooms } from "@/lib/empty-rooms";
@@ -73,7 +74,7 @@ export async function buildReport(supabase: SupabaseClient, kind: Kind, year: nu
   if (kind === "kamar") {
     const until = today < to ? today : to;
     const keys = Array.from({ length: Number(until.slice(5, 7)) }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}-01`);
-    const [income, rooms, lived] = await Promise.all([roomIncome(supabase, from, until), roomStays(supabase), occupancyByMonth(supabase, keys)]);
+    const [income, rooms, lived] = await Promise.all([roomIncome(supabase, from, until), roomStays(supabase, await rentTerms(), await defaultTerm()), occupancyByMonth(supabase, keys)]);
     const empty = emptyRooms(rooms, from, until);
     const lost = add(empty, (r) => r.lost), earned = [...income.values()].reduce((s, n) => s + n, 0);
     const off = rooms.filter((r) => r.offList).length;

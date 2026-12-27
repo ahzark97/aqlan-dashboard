@@ -31,7 +31,7 @@ export function Proof() {
           <div className={half}>
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Quote className="h-4 w-4 fill-current" /></span>
             <p>
-              <span className="block font-semibold text-stone-900">{t("Cerita pemilik kos, segera", "Kos owners' stories, soon")}</span>
+              <span className="block font-semibold text-stone-900">{t("Cerita pemilik properti, segera", "Owners' stories, soon")}</span>
               <span className="block text-sm text-stone-600">
                 {t("Hanya cerita asli. Sudah mencoba Kozin? ", "Real ones only. Tried Kozin? ")}
                 <a href="#kontak" className="font-semibold text-emerald-800 underline">{t("Kirim cerita Anda", "Send yours")}</a>
@@ -53,7 +53,7 @@ export function Proof() {
   return (
     <section id="cerita" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead title={said.length ? t("Kata pemilik kos lain.", "What other kos owners say.") : t("Kozin dalam satu menit.", "Kozin in one minute.")} />
+        <SectionHead title={said.length ? t("Kata pemilik lain.", "What other owners say.") : t("Kozin dalam satu menit.", "Kozin in one minute.")} />
         <div className="grid gap-5 lg:grid-cols-2">
           {on && SITE.video ? (
             <iframe

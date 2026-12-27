@@ -1,5 +1,6 @@
 "use client";
 
+import { VehicleIcon } from "@/components/vehicle-icon";
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BedDouble, ChartColumn, Check, CircleCheck, Download, FileText, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
@@ -35,6 +36,8 @@ const START: Sample = { paid: [], bills: ["penjaga"], conditions: { shower: "per
 type Props = { kos: Sample; change: (patch: Partial<Sample>) => void; go: (tab: Tab) => void };
 
 const TODAY = 5;
+// Whose vehicle is noted: a small picture on the map, like in the app.
+const PARKED: Record<string, string> = { "1-1": "Motor", "2-1": "Motor", "2-3": "Mobil", "3-1": "Motor" };
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 const sum = (list: readonly { amount?: number; rent?: number }[]) => list.reduce((n, x) => n + (x.amount ?? x.rent ?? 0), 0);
 
@@ -369,6 +372,7 @@ function Rooms({ kos, change, go }: Props) {
                         <span className="font-display text-sm font-bold tabular-nums md:text-base">{r.code}</span>
                         <span className="hidden w-full truncate text-center text-[11px] tracking-tight md:block">{r.tenant?.split(" ")[0] ?? label[r.status]}</span>
                         {mark && <DueMark late={mark.late} className="absolute -right-1 -top-1.5 ring-2 ring-map-facade" />}
+                        {r.status === "terisi" && PARKED[r.code] && <VehicleIcon kind={PARKED[r.code]} className="absolute bottom-0.5 right-1 h-3.5 w-3.5" />}
                       </button>
                     );
                   }}

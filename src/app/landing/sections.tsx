@@ -28,10 +28,10 @@ const trialNames = trialPlans.map((p) => p.name);
 export function Steps({ t }: { t: T }) {
   const steps: [string, string][] = [
     [
-      t("Atur kos Anda", "Set up your kos"),
+      t("Atur properti Anda", "Set up your property"),
       t(
-        "Nama kos, kamar, harga sewa, dan rekening Anda.",
-        "Your kos name, rooms, rent prices and bank account.",
+        "Kos atau kontrakan, kamar atau rumahnya, harga sewa, dan rekening Anda.",
+        "A kos or houses, its rooms or houses, rent prices and your bank account.",
       ),
     ],
     [
@@ -44,8 +44,8 @@ export function Steps({ t }: { t: T }) {
     [
       t("Kirim tagihannya", "Send the bills"),
       t(
-        "Muncul sendiri tiap bulan. Kirim lewat WhatsApp, tandai lunas.",
-        "They appear every month. Send them on WhatsApp, mark them paid.",
+        "Muncul sendiri sebelum jatuh tempo. Kirim lewat WhatsApp, tandai lunas.",
+        "They appear before they're due. Send them on WhatsApp, mark them paid.",
       ),
     ],
     [
@@ -87,9 +87,9 @@ export function Pricing({ t, open }: { t: T; open: boolean }) {
   return (
     <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead center title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
+        <SectionHead center title={t("Gratis sampai 10 kamar atau rumah.", "Free up to 10 rooms or houses.")}>
           {t(
-            `Kamar lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
+            `Lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
             `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
           )}
         </SectionHead>

@@ -17,7 +17,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 // waitlist itself is also saved, for launch news. Public, so it validates everything and
 // drops bots that fill the hidden "website" field.
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  const { t } = await getT();
+  const { t } = await getT(false);
   if (String(formData.get("website") ?? "")) return { ok: true }; // bot
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
   const email = String(formData.get("email") ?? "").trim().slice(0, 120);

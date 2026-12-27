@@ -42,7 +42,7 @@ async function Body() {
       lang={lang}
       back={back}
       title={t("Buat akun Kozin", "Create your Kozin account")}
-      intro={t(`Gratis untuk kos sampai 10 kamar, atau coba Pro ${days} hari. Tanpa kartu kredit.`, `Free for a kos of up to 10 rooms, or try Pro for ${days} days. No credit card.`)}
+      intro={t(`Gratis sampai 10 kamar atau rumah, atau coba Pro ${days} hari. Tanpa kartu kredit.`, `Free for up to 10 rooms or houses, or try Pro for ${days} days. No credit card.`)}
     >
       <SignUpForm />
       {(await googleOn()) && <GoogleButton />}

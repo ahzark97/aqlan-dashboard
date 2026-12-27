@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { makeT, type Lang } from "@/lib/i18n-shared";
+import { useRouter } from "next/navigation";
+import { HOUSE_COOKIE, makeT, type Lang } from "@/lib/i18n-shared";
 
 const LangContext = createContext<Lang>("id");
 // null while the page streams in: show only what every role may see.
 const RoleContext = createContext<"owner" | "staff" | null>(null);
+const HouseContext = createContext(false);
 const FinanceContext = createContext(false);
 // Signed in without access to any kos: every page only explains that.
 const BlockedContext = createContext(false);
@@ -15,18 +17,30 @@ export function LangProvider({
   role = null,
   finance = false,
   blocked = false,
+  house,
   children,
 }: {
   lang: Lang;
   role?: "owner" | "staff" | null;
   finance?: boolean;
   blocked?: boolean;
+  // Whole houses instead of rooms. Left out on public pages.
+  house?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  // Pages made on the server read the cookie; right after the choice changes
+  // (or another person signs in) it is behind once: fix it and ask again.
+  const router = useRouter();
+  useEffect(() => {
+    if (house === undefined || document.cookie.split("; ").includes(`${HOUSE_COOKIE}=1`) === house) return;
+    document.cookie = `${HOUSE_COOKIE}=${house ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }, [house, router]);
   return (
+    <HouseContext.Provider value={house ?? false}>
     <LangContext.Provider value={lang}>
       <RoleContext.Provider value={role}>
         <FinanceContext.Provider value={finance}>
@@ -34,6 +48,7 @@ export function LangProvider({
         </FinanceContext.Provider>
       </RoleContext.Provider>
     </LangContext.Provider>
+    </HouseContext.Provider>
   );
 }
 
@@ -42,8 +57,10 @@ export function useLang(): Lang {
 }
 
 export function useT() {
-  return makeT(useContext(LangContext));
+  return makeT(useContext(LangContext), useContext(HouseContext));
 }
+
+export const useHouse = () => useContext(HouseContext);
 
 // True for owners, and for staff the owner lets see the money.
 export function useSeesMoney(): boolean {

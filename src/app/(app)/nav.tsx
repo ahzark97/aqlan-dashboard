@@ -10,6 +10,7 @@ import {
   BedDouble,
   ChartColumn,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   House,
   Menu,
@@ -27,6 +28,7 @@ export const MENU = [
   { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
   { href: "/bill", label: ["Biaya operasional", "Operating costs"], short: ["Biaya", "Costs"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
+  { href: "/tugas", label: ["Tugas", "Tasks"], short: ["Tugas", "Tasks"], icon: ListChecks },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
   // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
   // rooms, renaming rooms and per-room prices live there. Owners only.
@@ -37,7 +39,7 @@ export const MENU = [
 // Pages staff can't open (they only show "no access") are left out of
 // their menu. On phones the daily pages (with Biaya, when
 // the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
-// Staff's everyday page is Fasilitas, so it takes the Pembayaran spot.
+// Staff's everyday pages are Fasilitas and Tugas, so they take the money spots.
 const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
 // Staff open these only when the owner allows it (Kos Saya → Staf).
 const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
@@ -47,7 +49,7 @@ function useMenu() {
   const money = useSeesMoney();
   const all = MENU.filter((m) => (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
   const third = owner ? "/pembayaran" : "/fasilitas";
-  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third || (owner && m.href === "/bill"));
+  const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (owner ? "/bill" : "/tugas"));
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 

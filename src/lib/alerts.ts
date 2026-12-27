@@ -1,5 +1,6 @@
 import "server-only";
 import { formatDate, rupiah } from "@/lib/format";
+import { houseWords } from "@/lib/i18n-shared";
 import { conditionLabel, type Condition } from "@/lib/facilities";
 
 // Slice 9: the daily email of late rent, late and upcoming operating costs, and repairs.
@@ -8,6 +9,7 @@ import { conditionLabel, type Condition } from "@/lib/facilities";
 export type Digest = {
   property?: string;
   kos: string;
+  category?: "kos" | "kontrakan"; // since 0071
   emails: string[];
   grace: number;
   today: string;
@@ -44,6 +46,12 @@ function rentTitle(r: Digest["rent"][number]): string {
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string } = {}) {
+  const mail = render(d, opts);
+  if (d.category !== "kontrakan") return mail;
+  return { ...mail, subject: houseWords(mail.subject), text: houseWords(mail.text), html: houseWords(mail.html) };
+}
+
+function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
   const rentTotal = d.rent.reduce((s, r) => s + Number(r.remaining), 0);
   const docs = d.docs ?? [];
   const tomorrow = d.tomorrow ?? [];

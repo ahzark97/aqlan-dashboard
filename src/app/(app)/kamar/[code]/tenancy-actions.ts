@@ -1,5 +1,8 @@
 "use server";
 
+import { isHouse } from "@/lib/house";
+import { RENT_MAX } from "@/lib/rent-term";
+
 import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
@@ -64,7 +67,7 @@ export async function moveRoom(code: string, tenancyId: string, _prev: ActionSta
   const newRate = rateRaw ? parseRupiah(rateRaw) : null;
   if (!CODE.test(target) || target === code) return { error: t("Pilih kamar tujuan.", "Choose the new room.") };
   if (!DATE.test(date)) return { error: t("Isi tanggal pindah.", "Enter the move date.") };
-  if (rateRaw && (!newRate || newRate < 100_000 || newRate > 50_000_000)) return { error: t("Harga sewa baru tidak valid.", "The new rent isn't valid.") };
+  if (rateRaw && (!newRate || newRate < 100_000 || newRate > RENT_MAX(await isHouse()))) return { error: t("Harga sewa baru tidak valid.", "The new rent isn't valid.") };
 
   const supabase = await createClient();
   const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", target).maybeSingle();

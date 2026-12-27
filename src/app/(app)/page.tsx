@@ -18,8 +18,8 @@ import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { StaffTasks } from "./staff-tasks";
 import { WeekMoves } from "./week-moves";
-import { getT, titled } from "@/lib/i18n";
-import { locale, makeT, named, type Lang } from "@/lib/i18n-shared";
+import { getT, titled, pageT } from "@/lib/i18n";
+import { locale, named, type Lang } from "@/lib/i18n-shared";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
@@ -75,6 +75,11 @@ export default async function DashboardPage() {
         </Suspense>
       )}
 
+      {owner && (
+        <Suspense fallback={null}>
+          <ReportNotice />
+        </Suspense>
+      )}
       {owner && <FacilityNotice />}
 
       {!owner && <OccupancyPanel />}
@@ -316,7 +321,7 @@ const CHASE_ROWS = 6;
 // send. Tap the name to mark it paid. From the owner's forced move-out days
 // on (warn), the message becomes a warning and the room page is offered.
 function ChaseRow({ inv, bank, lang, warn }: { inv: InvoiceRow; bank: Bank; lang: Lang; warn: boolean }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const late = inv.days_late > 0;
   const text = warn
     ? fillTemplate(bodyOf("peringatan", bank.templates), {
@@ -518,5 +523,20 @@ async function IdPhotoNotice() {
         ))}
       </ul>
     </section>
+  );
+}
+
+// Owner: reports tenants sent that nobody has started on yet.
+async function ReportNotice() {
+  const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
+  const { count } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("source", "report").eq("status", "open");
+  if (!count) return null;
+  return (
+    <Link href="/tugas" className="slab slab-lift flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 hover:bg-stone-50">
+      <span>
+        <span className="block font-semibold text-stone-900">{t(`${count} laporan penghuni belum dikerjakan`, `${count} tenant report${count === 1 ? "" : "s"} not started`)}</span>
+        <span className="block text-sm text-stone-600">{t("Buka Tugas", "Open Tasks")}</span>
+      </span>
+    </Link>
   );
 }

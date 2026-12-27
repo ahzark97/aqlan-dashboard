@@ -7,8 +7,19 @@ export type Lang = "id" | "en";
 export type T = (id: string, en: string) => string;
 
 export const LANG_COOKIE = "lang";
+// "1" while this browser is signed in to a kontrakan; kept right by LangProvider.
+export const HOUSE_COOKIE = "kozin-rumah";
 
-export function makeT(lang: Lang): T {
+// A kontrakan rents out houses, not rooms (docs/KONTRAKAN-SPEC.md): the same
+// texts, with those words changed. "Kamar mandi" and "kamar tidur" stay.
+const HOUSE_WORDS: Record<Lang, [RegExp, string][]> = {
+  id: [[/\bKamar\b(?! (?:mandi|tidur))/g, "Rumah"], [/\bkamar\b(?! (?:mandi|tidur))/g, "rumah"], [/\bKos Saya\b/g, "Kontrakan Saya"], [/\b([Pp])enjaga kos\b/g, "$1enjaga"], [/\bkos (Anda|ini)\b/g, "kontrakan $1"], [/\bKos ini\b/g, "Kontrakan ini"]],
+  en: [[/\bRoom(s?)\b/g, "House$1"], [/\broom(s?)\b/g, "house$1"], [/\bMy [Kk]os\b/g, "My Rentals"], [/\b([Yy]our|[Tt]his) kos\b/g, "$1 rental"]],
+};
+export const houseWords = (text: string, lang: Lang = "id") => HOUSE_WORDS[lang].reduce((s, [from, to]) => s.replace(from, to), text);
+
+export function makeT(lang: Lang, house = false): T {
+  if (house) return (id, en) => houseWords(lang === "en" ? en : id, lang);
   return lang === "en" ? (_id, en) => en : (id) => id;
 }
 

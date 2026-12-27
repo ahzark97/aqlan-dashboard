@@ -2,11 +2,11 @@
 
 import { useActionState, useRef, useState } from "react";
 import { FileSignature, RotateCcw } from "lucide-react";
-import { useT } from "@/components/lang-provider";
+import { useHouse, useT } from "@/components/lang-provider";
 import { ContractText } from "@/components/contract-text";
 import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
-import { BODY_MAX, DEFAULT_BODY, DEFAULT_RULES, FILLS, FILL_NAMES, RULES_MAX, SAMPLE, STAMP_RULES, fillContract, unknownContractFills, type StampRule } from "@/lib/contract";
+import { BODY_MAX, FILLS, FILL_NAMES, RULES_MAX, SAMPLE, STAMP_RULES, bodyText, fillContract, rulesText, unknownContractFills, type StampRule } from "@/lib/contract";
 import { saveContractText, type ContractTextState } from "./contract-actions";
 import { keepOnError } from "@/lib/submit";
 
@@ -15,6 +15,7 @@ type Part = "body" | "rules" | "look";
 // Owner only: the contract and house rules every new contract starts from.
 export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedStamp }: { body: string; rules: string; stamp: StampRule | null }) {
   const t = useT();
+  const house = useHouse();
   const [state, action, pending] = useActionState(saveContractText, { ok: null, error: null } as ContractTextState);
   const [text, setText] = useState({ body: savedBody, rules: savedRules });
   const [stamp, setStamp] = useState(savedStamp);
@@ -25,7 +26,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
   };
   const [part, setPart] = useState<Part>("body");
   const boxes = useRef<Record<"body" | "rules", HTMLTextAreaElement | null>>({ body: null, rules: null });
-  const start = { body: DEFAULT_BODY, rules: DEFAULT_RULES };
+  const start = { body: bodyText(null, house), rules: rulesText(null, house) };
   const tabs: [Part, string][] = [["body", t("Isi kontrak", "Contract")], ["rules", t("Peraturan kos", "House rules")], ["look", t("Lihat contoh", "Preview")]];
 
   function insert(name: string) {

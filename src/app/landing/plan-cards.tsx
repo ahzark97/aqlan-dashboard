@@ -146,8 +146,8 @@ export function PlanCards({ open }: { open: boolean }) {
       })}
     </ul>
     <p className="mt-8 text-center font-semibold">
-      {t("Punya lebih dari 8 kos? ", "Running more than 8 kos? ")}
-      <a href={waLink(t("Halo, saya punya lebih dari 8 kos dan mau tanya soal Kozin.", "Hi, I run more than 8 kos and have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">
+      {t("Punya lebih dari 8 properti? ", "Running more than 8 properties? ")}
+      <a href={waLink(t("Halo, saya punya lebih dari 8 properti dan mau tanya soal Kozin.", "Hi, I run more than 8 properties and have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">
         {t("Ngobrol dengan Kozin", "Talk to Kozin")}
       </a>
     </p>

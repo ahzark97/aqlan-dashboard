@@ -20,7 +20,7 @@ export default function EditorialPage() {
 }
 
 async function Body() {
-  const { t, lang } = await getT();
+  const { t, lang } = await getT(false);
   return (
     <LegalPage
       lang={lang}

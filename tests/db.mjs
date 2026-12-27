@@ -28,10 +28,11 @@ export const OWNER = "00000000-0000-0000-0000-00000000000a";
 export const STAFF = "00000000-0000-0000-0000-00000000000b";
 export const STRANGER = "00000000-0000-0000-0000-00000000000c"; // signed in, no profile
 
+// UPTO=0070: stop before that migration, to try the app on an older database.
 export async function openDb() {
   const db = new PGlite();
   await db.exec(SUPABASE);
-  for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql") && (!process.env.UPTO || f < process.env.UPTO)).sort()) {
     try {
       await db.exec(readFileSync(new URL(f, dir), "utf8"));
     } catch (e) {

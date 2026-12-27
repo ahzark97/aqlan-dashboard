@@ -1,3 +1,4 @@
+import { defaultTerm, isHouse } from "@/lib/house";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { getT, titled } from "@/lib/i18n";
 import { notFound, redirect } from "next/navigation";
@@ -49,7 +50,8 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   // Only a kos of type 'pasutri' takes couples (set in the setup guide).
   // An empty list means the setup guide isn't filled in yet: no limit.
   const types = (s?.kos_types ?? []) as string[];
-  const occupants = allowedOccupants(types);
+  const house = await isHouse();
+  const occupants = allowedOccupants(types, house);
   const couplesAllowed = occupants.includes("pasutri");
   const [docRules, parking] = await Promise.all([loadDocRules(supabase), loadParking(supabase)]);
 
@@ -83,6 +85,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           deposit: s?.security_deposit_amount ?? null,
           today,
           occupants,
+          term: house ? await defaultTerm() : null,
           docRules,
           from,
           parking,

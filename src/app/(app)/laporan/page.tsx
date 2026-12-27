@@ -1,3 +1,4 @@
+import { defaultTerm, rentTerms } from "@/lib/house";
 import { NoAccessPage } from "@/components/no-access";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { getCurrentUser, seesMoney } from "@/lib/auth";
@@ -51,7 +52,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
     roomIncome(supabase, `${year}-01-01`, lastDay(lastMonth)),
     supabase.from("rooms").select("code, floor, blocked_reason").order("code"),
     occupancyByMonth(supabase, monthKeys),
-    roomStays(supabase),
+    roomStays(supabase, await rentTerms(), await defaultTerm()),
     supabase.from("property_settings").select("property_name").maybeSingle(),
   ]);
   const roomTotals = (roomRows ?? []).map((r) => ({

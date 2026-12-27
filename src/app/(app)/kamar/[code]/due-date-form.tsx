@@ -46,8 +46,8 @@ export function DueDateForm({ code, tenancyId, current }: { code: string; tenanc
       <DateInput id={`due-${tenancyId}`} name="due" defaultValue={current} required />
       <p className="text-xs text-stone-500">
         {t(
-          "Tagihan yang belum dibayar ikut pindah ke tanggal ini, lalu setiap bulan di tanggal yang sama. Yang sudah lunas tidak berubah.",
-          "Unpaid bills move to this date, then the same day every month. Paid bills don't change.",
+          "Tagihan yang belum dibayar ikut pindah ke tanggal ini, dan tagihan sesudahnya mengikuti. Yang sudah lunas tidak berubah.",
+          "Unpaid bills move to this date and later ones follow. Paid bills don't change.",
         )}
       </p>
       {state.error && (

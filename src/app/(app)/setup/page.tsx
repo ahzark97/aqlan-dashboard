@@ -1,3 +1,4 @@
+import { defaultTerm, isHouse } from "@/lib/house";
 import Link from "next/link";
 import { NoAccessPage } from "@/components/no-access";
 import { PageHeader } from "@/components/page-header";
@@ -99,6 +100,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     logoUrl,
   };
 
+  const house = await isHouse();
   const bankDone = Boolean(data?.bank_name && data?.bank_account_number && data?.bank_account_holder);
   const steps: { label: string; done: boolean; href?: string }[] = [
     { label: t("Data kos", "Kos details"), done: Boolean(data?.property_address && (data?.kos_types ?? []).length > 0) },
@@ -186,7 +188,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <PricesStep
               finished={finished}
               values={{
-                occupants: allowedOccupants(data?.kos_types ?? []),
+                occupants: allowedOccupants(data?.kos_types ?? [], house),
+                rentMonths: house && (data?.rate_single != null) ? await defaultTerm() : null,
                 rateSingle: data?.rate_single ?? null,
                 ratePutra: data?.rate_putra ?? null,
                 rateCouple: data?.rate_couple ?? null,

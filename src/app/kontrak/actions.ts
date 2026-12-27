@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export type SignState = { error: string | null };
 
 export async function signContract(_prev: SignState, form: FormData): Promise<SignState> {
-  const { t } = await getT();
+  const { t } = await getT(false);
   const code = inviteCode(form.get("kode"));
   const again = { error: t("Tanda tangan belum terbaca. Coba lagi.", "The signature couldn't be read. Try again.") };
   if (!code) return { error: t("Tautan ini sudah tidak berlaku. Minta tautan baru ke pemilik kos.", "This link no longer works. Ask the kos owner for a new one.") };

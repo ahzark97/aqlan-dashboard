@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { houseWords } from "@/lib/i18n-shared";
 
 // WhatsApp wording the owner can change (migration 0052). A message without a
 // saved row uses the built-in wording below. Fill-ins look like {nama}.
 export type TemplateKey = "pengingat" | "tamu" | "layanan" | "peringatan" | "kwitansi" | "teknisi" | "vendor" | "kontrak";
-export type Templates = Partial<Record<TemplateKey, string>>;
+export type Templates = Partial<Record<TemplateKey, string>> & { house?: boolean };
 export const TEMPLATE_KEYS: TemplateKey[] = ["pengingat", "tamu", "layanan", "peringatan", "kwitansi", "teknisi", "vendor", "kontrak"];
 export const TEMPLATE_MAX = 600;
 
@@ -111,6 +112,11 @@ export function unknownFills(key: TemplateKey, body: string): string[] {
 }
 
 export async function loadTemplates(supabase: SupabaseClient): Promise<Templates> {
-  const { data } = await supabase.from("message_templates").select("key, body");
-  return Object.fromEntries((data ?? []).map((r) => [r.key, r.body])) as Templates;
+  const [{ data }, { data: kos }] = await Promise.all([
+    supabase.from("message_templates").select("key, body"),
+    supabase.from("property_settings").select("business_category").maybeSingle(),
+  ]);
+  const own = Object.fromEntries((data ?? []).map((r) => [r.key, r.body])) as Templates;
+  // A kontrakan's built-in wording says "rumah"; the owner's own stays as is.
+  return kos?.business_category === "kontrakan" ? { ...Object.fromEntries(TEMPLATE_KEYS.map((k) => [k, houseWords(TEMPLATES[k].body)])), ...own, house: true } : own;
 }

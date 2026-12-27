@@ -1,4 +1,4 @@
-import { word, type Lang } from "./i18n-shared";
+import { houseWords, word, type Lang } from "./i18n-shared";
 import { formatDate, rupiah } from "@/lib/format";
 import { TEMPLATES, bodyOf, fillTemplate, type Templates } from "@/lib/templates";
 
@@ -124,7 +124,7 @@ export function reminderText(inv: InvoiceRow, bank: Bank): string {
   const promo = parts.length ? ` (${parts.join(", ")})` : "";
   return fillTemplate(bodyOf("pengingat", bank.templates), {
     nama: firstName,
-    tagihan: what,
+    tagihan: bank.templates?.house ? houseWords(what) : what,
     kamar: inv.room_code,
     kos: bank.kos || "kos",
     jumlah: `${rupiah(inv.remaining)}${promo}`,

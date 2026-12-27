@@ -51,7 +51,7 @@ export async function loadKosCard(supabase: SupabaseClient): Promise<KosCardData
     name: data?.property_name ?? "",
     address: data?.property_address ?? "",
     category: data?.business_category === "kontrakan" ? "kontrakan" : "kos",
-    types: (data?.kos_types ?? []) as string[],
+    types: data?.business_category === "kontrakan" ? [] : ((data?.kos_types ?? []) as string[]), // any tenant
     opening: data?.opening_date ?? "",
     coords: data?.latitude != null && data?.longitude != null ? { lat: Number(data.latitude), lng: Number(data.longitude) } : null,
     logoUrl,
@@ -70,7 +70,9 @@ export function setupFinished(d: { property_address?: string | null; kos_types?:
 // takes single women and men. An empty list means setup isn't done yet: keep
 // the old behaviour (single women and couples).
 export type Occupant = "putri" | "putra" | "pasutri";
-export function allowedOccupants(types: string[]): Occupant[] {
+// A kontrakan has one kind of tenant and one price: it uses the first.
+export function allowedOccupants(types: string[], house = false): Occupant[] {
+  if (house) return ["putri"];
   if (types.length === 0) return ["putri", "pasutri"];
   const out: Occupant[] = [];
   if (types.includes("putri") || types.includes("campur")) out.push("putri");

@@ -1,3 +1,4 @@
+import { isHouse, termOf } from "@/lib/house";
 import { isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { notFound, redirect } from "next/navigation";
@@ -77,6 +78,7 @@ export default async function EditTenantPage({ params, searchParams }: PageProps
           introRate: owner ? t.intro_rate : null,
           introMonths: t.intro_months,
           notes: t.notes ?? "",
+          term: (await isHouse()) ? await termOf(t.id) : null,
         }}
       />
     </div>

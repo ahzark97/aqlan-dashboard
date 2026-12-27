@@ -85,7 +85,7 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
     };
     if (name.trim().length < 2) return fail(t("Isi nama kos.", "Enter the kos name."), "property_name");
     if (address.trim().length < 5) return fail(t("Isi alamat kos.", "Enter the kos address."), "property_address");
-    if (types.length === 0) return fail(t("Pilih minimal satu jenis kos.", "Choose at least one kos type."), "kos_types");
+    if (category === "kos" && types.length === 0) return fail(t("Pilih minimal satu jenis kos.", "Choose at least one kos type."), "kos_types");
     if (coordsText.trim() && !coords)
       return fail(t("Koordinat tidak terbaca. Contoh: -6.1617, 106.8452", "Couldn't read the coordinates. Example: -6.1617, 106.8452"), "coords");
     const logo = data.get("logo");
@@ -134,7 +134,7 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
             placeholder={t("Contoh: Kost Melati Kemayoran", "e.g. Kost Melati Kemayoran")} className={inputClass} {...invalidProps(state, "property_name")} />
         </Field>
 
-        <fieldset aria-describedby={errorFor(state, "kos_types") ? "kos_types-error" : undefined}>
+        {category === "kos" && <fieldset aria-describedby={errorFor(state, "kos_types") ? "kos_types-error" : undefined}>
           <legend className="text-sm font-medium text-stone-700">
             {t("Siapa yang boleh menyewa?", "Who can rent?")} <span className="font-normal text-stone-500">{t("Boleh pilih lebih dari satu.", "Pick as many as apply.")}</span>
           </legend>
@@ -160,7 +160,12 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
               )}
             </p>
           )}
-        </fieldset>
+        </fieldset>}
+        {category === "kontrakan" && (
+          <p className="rounded-xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-100">
+            {t("Tiap rumah punya satu harga dan satu penyewa. Sewanya bisa per bulan, 3 bulan, 6 bulan, atau per tahun; diatur di bagian harga.", "Each house has one price and one tenant. Rent can be per month, 3 months, 6 months or a year; you set it with the prices.")}
+          </p>
+        )}
 
         <Field label={t("Alamat", "Address")} htmlFor="property_address" error={errorFor(state, "property_address")}>
           <textarea id="property_address" name="property_address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} rows={3}

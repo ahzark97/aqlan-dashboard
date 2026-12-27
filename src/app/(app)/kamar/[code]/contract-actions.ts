@@ -1,5 +1,8 @@
 "use server";
 
+import { isHouse, termOf } from "@/lib/house";
+import { addMonths, termText } from "@/lib/rent-term";
+
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
@@ -42,6 +45,9 @@ export async function sendContract(tenancyId: string): Promise<ContractState> {
   if (!stay || !s) return { error: t("Belum bisa dikirim. Muat ulang halaman lalu coba lagi.", "Can't send it yet. Reload the page and try again.") };
   if (!signature) return { error: t("Pasang tanda tangan Anda dulu, supaya kontraknya sah dari kedua pihak.", "Add your own signature first, so both sides have signed."), needsSignature: true };
 
+  const house = await isHouse();
+  const { months } = await termOf(stay.id);
+  const id = (text: string) => text; // contracts are always in Indonesian
   const vars = {
     penghuni: stay.occupant_type === "married_couple" && stay.husband_name ? `${stay.tenant.full_name} dan ${stay.husband_name}` : stay.tenant.full_name,
     pemilik: user.profile.fullName,
@@ -51,12 +57,14 @@ export async function sendContract(tenancyId: string): Promise<ContractState> {
     mulai: formatDate(stay.start_date),
     sewa: rupiah(Number(stay.monthly_rate)),
     tanggal: String(Number((stay.billing_start ?? stay.start_date).slice(8, 10))),
+    lama: termText(months, id),
+    selesai: formatDate(new Date(Date.parse(addMonths(stay.billing_start ?? stay.start_date, months) + "T00:00:00Z") - 86_400_000).toISOString().slice(0, 10)),
     deposit: Number(stay.deposit_amount) > 0 ? rupiah(Number(stay.deposit_amount)) : "tidak ada",
   };
   const { data: code, error } = await supabase.rpc("send_contract", {
     p_tenancy_id: stay.id,
-    p_body: fillContract(bodyText(s.contract_body), vars),
-    p_rules: fillContract(rulesText(s.house_rules), vars),
+    p_body: fillContract(bodyText(s.contract_body, house), vars),
+    p_rules: fillContract(rulesText(s.house_rules, house), vars),
     p_signature: Buffer.from(signature).toString("base64"),
   });
   if (error || !code) return { error: await friendlyError(error?.message ?? "", t("Kontrak belum bisa dibuat. Coba lagi.", "The contract couldn't be made. Try again.")) };

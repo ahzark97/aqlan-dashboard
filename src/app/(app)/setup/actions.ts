@@ -24,7 +24,8 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
   const name = String(formData.get("property_name") ?? "").trim().replace(/\s+/g, " ");
   const address = String(formData.get("property_address") ?? "").trim().replace(/[ \t]+/g, " ");
   const category = String(formData.get("business_category") ?? "");
-  const types = [...new Set(formData.getAll("kos_types").map(String))].filter((x) => KOS_TYPES.includes(x));
+  // Kontrakan: any tenant, so the same as a mixed kos in the database.
+  const types = category === "kontrakan" ? ["campur"] : [...new Set(formData.getAll("kos_types").map(String))].filter((x) => KOS_TYPES.includes(x));
   const opening = String(formData.get("opening_date") ?? "").trim();
   const coordsRaw = String(formData.get("coords") ?? "").trim();
   const coords = coordsRaw ? parseCoords(coordsRaw) : null;
@@ -44,7 +45,7 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
     };
 
   const supabase = await createClient();
-  const { data: current } = await supabase.from("property_settings").select("logo_path").maybeSingle();
+  const { data: current } = await supabase.from("property_settings").select("logo_path, business_category, other_doc_label").maybeSingle();
   let logoPath: string | null = current?.logo_path ?? null;
   const oldLogo = logoPath;
 
@@ -76,6 +77,12 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
   if (error) {
     if (logoPath && logoPath !== oldLogo) await supabase.storage.from("kos-logo").remove([logoPath]);
     return { error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  }
+  // A kontrakan usually asks for the family card too: optional until the owner
+  // decides otherwise (Pengaturan → Dokumen).
+  if (category === "kontrakan" && current?.business_category !== "kontrakan" && !current?.other_doc_label) {
+    await supabase.from("property_settings").update({ other_doc_label: "Kartu Keluarga (KK)" }).eq("id", true);
+    await supabase.from("document_requirements").update({ level: "optional" }).eq("occupant_type", "single").eq("doc_key", "other").eq("level", "off");
   }
   // The old logo goes only once the new profile is saved.
   if (oldLogo && oldLogo !== logoPath) await supabase.storage.from("kos-logo").remove([oldLogo]);

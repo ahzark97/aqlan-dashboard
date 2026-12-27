@@ -12,7 +12,7 @@ export type SignUpState = { error: string | null; sent: boolean; email: string }
 // Creates the login only. The kos itself is made in /mulai (new owner) or
 // joined in /gabung (invited staff), once the person is signed in.
 export async function signUp(_prev: SignUpState, form: FormData): Promise<SignUpState> {
-  const { t } = await getT();
+  const { t } = await getT(false);
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const code = inviteCode(form.get("kode"));

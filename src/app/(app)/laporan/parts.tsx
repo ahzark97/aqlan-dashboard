@@ -1,4 +1,5 @@
-import { locale, makeT, type Lang } from "@/lib/i18n-shared";
+import { pageT } from "@/lib/i18n";
+import { locale, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { EmptyState, Panel } from "@/components/ledger";
 import { SendFile } from "@/components/send-file";
@@ -11,7 +12,7 @@ import { CHART, OCCUPANCY, shade, type LedgerLine, type MonthTotals } from "@/li
 // Paired bars per month (income, expenses), one shared scale. The numbers
 // sit next to the bars, so the chart doubles as its own table.
 export function MonthChart({ months, selected, lang = "id" }: { months: MonthTotals[]; selected: string; lang?: Lang }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
   const monthName = (m: string) => MONTH.format(new Date(m.slice(0, 7) + "-01T00:00:00Z"));
@@ -92,7 +93,7 @@ export function LineList({ title, lines, empty, pic, lang = "id" }: { title: str
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-stone-900">{l.category}</span>
                 <span className="block text-sm text-stone-600">
-                  {l.room && /^\d-\d+$/.test(l.room) ? `${lang === "en" ? "Room" : "Kamar"} ${l.room}, ` : l.room ? `${l.room}, ` : ""}
+                  {l.room && /^\d-\d+$/.test(l.room) ? `${pageT(lang)("Kamar", "Room")} ${l.room}, ` : l.room ? `${l.room}, ` : ""}
                   {l.description}
                 </span>
               </span>
@@ -120,7 +121,7 @@ const kindColor = (kind: string) => KIND_COLOR[kind] ?? "var(--color-stone-400)"
 
 // One bar split by kind (biggest first) with a legend of amounts.
 function Breakdown({ title, lines, lang }: { title: string; lines: LedgerLine[]; lang: Lang }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const groups = new Map<string, { label: string; kind: string; amount: number }>();
   for (const l of lines) {
     const g = groups.get(l.category) ?? { label: l.category, kind: l.kind, amount: 0 };
@@ -177,7 +178,7 @@ export function MonthHero({
   lang?: Lang;
   action?: React.ReactNode;
 }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const inc = cur.income + cur.depositKept;
   const out = cur.bills + cur.repairs;
   const delta = prev ? cur.net - prev.net : null;
@@ -287,7 +288,7 @@ export function Downloads({
 // This year's income per room, highest first: which rooms earn and which
 // sat empty. One series, so no legend; the amount sits beside each bar.
 export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; floor: number; amount: number; offList: boolean }[]; lang?: Lang }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const rented = rows.filter((r) => !r.offList);
   const sorted = [...rented].sort((a, b) => b.amount - a.amount || a.code.localeCompare(b.code));
   const max = Math.max(1, ...sorted.map((r) => r.amount));
@@ -334,7 +335,7 @@ export function RoomIncomeChart({ rows, lang = "id" }: { rows: { code: string; f
 // Rooms lived in each month out of the rooms for rent. Empty rooms are the
 // biggest lost income, so the gap to full is what this shows.
 export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month: string; occupied: number }[]; rentable: number; lang?: Lang }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
   const total = Math.max(1, rentable);
   if (rows.length === 0) return <EmptyState small pic="rooms">{t("Belum ada data.", "No data yet.")}</EmptyState>;
@@ -366,7 +367,7 @@ export function OccupancyChart({ rows, rentable, lang = "id" }: { rows: { month:
 // Which rooms stood empty, and when: one strip per room over the year, so a
 // long gap or a slow changeover is easy to spot. Biggest loss first.
 export function EmptyRoomsChart({ rows, from, to, off, lang = "id" }: { rows: EmptyRoom[]; from: string; to: string; off: string[]; lang?: Lang }) {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const lost = rows.reduce((s, r) => s + r.lost, 0), days = rows.reduce((s, r) => s + r.days, 0);
   const empty = rows.filter((r) => r.days > 0), full = rows.filter((r) => !r.days).map((r) => r.code).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const count = days.toLocaleString(locale(lang));
@@ -475,7 +476,7 @@ export function pictures({
   rooms: { code: string; amount: number; offList: boolean }[]; occupancy: { month: string; occupied: number }[]; rentable: number;
   empty: EmptyRoom[]; from: string; to: string; lang: Lang;
 }): Record<"months" | "month" | "rooms" | "occupancy" | "empty", Picture> {
-  const t = makeT(lang);
+  const t = pageT(lang);
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "short", timeZone: "UTC" });
   const month = (m: string) => SHORT.format(new Date(m + "T00:00:00Z"));
   const legend = [{ label: t("Pemasukan", "Income"), color: P.in }, { label: t("Pengeluaran", "Expenses"), color: P.out }];

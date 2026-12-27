@@ -1,9 +1,10 @@
 "use client";
 
+import { TermField } from "@/components/term-field";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
-import { useT } from "@/components/lang-provider";
+import { useHouse, useT } from "@/components/lang-provider";
 import { Door, Roof, Sky, Street } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
@@ -322,6 +323,7 @@ export type PriceValues = {
   rateSingle: number | null;
   ratePutra: number | null;
   rateCouple: number | null;
+  rentMonths: number | null;
   bookingDp: number | null;
   deposit: number | null;
   guestFee: number | null;
@@ -375,7 +377,9 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
   const t = useT();
   const [state, action, pending] = useActionState(savePricesStep, initial);
   const [custom, setCustom] = useState<Set<string>>(() => new Set(rooms.filter((r) => r.single != null || r.putra != null || r.couple != null).map((r) => r.id)));
-  const occLabel = { putri: t("Putri", "Women"), putra: t("Putra", "Men"), pasutri: t("Pasutri", "Married couple") };
+  const house = useHouse();
+  const [term, setTerm] = useState(values.rentMonths ?? 12);
+  const occLabel = { putri: house ? t("Sewa", "Rent") : t("Putri", "Women"), putra: t("Putra", "Men"), pasutri: t("Pasutri", "Married couple") };
   const kosPrice = { putri: values.rateSingle, putra: values.ratePutra ?? values.rateSingle, pasutri: values.rateCouple };
 
   const money = (name: string, label: string, value: number | null, hint?: string) => (
@@ -393,8 +397,8 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
       <form id="prices-form" onSubmit={keepOnError(action)} className="space-y-6">
         {finished && <input type="hidden" name="finished" value="1" />}
         {!finished && <><fieldset className="space-y-3">
-          <legend className="font-semibold text-stone-900">{t("Sewa per bulan (harga umum)", "Rent per month (standard price)")}</legend>
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-stone-600">
+          <legend className="font-semibold text-stone-900">{house ? t("Harga sewa", "Rent") : t("Sewa per bulan (harga umum)", "Rent per month (standard price)")}</legend>
+          <p hidden={house} className="flex flex-wrap items-center gap-1.5 text-sm text-stone-600 [&[hidden]]:hidden">
             {t("Sesuai jenis kos Anda:", "Based on your kos type:")}
             {values.occupants.map((o) => (
               <span key={o} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">{occLabel[o]}</span>
@@ -405,6 +409,9 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
             {values.occupants.map((o) => (
               <div key={o}>{money(OCC_COL[o], occLabel[o], kosPrice[o])}</div>
             ))}
+            {house && (
+              <TermField value={term} onChange={setTerm} />
+            )}
           </div>
         </fieldset>
 
@@ -413,7 +420,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
           <div className="grid gap-4 sm:grid-cols-3">
             {money("booking_dp_amount", t("DP booking", "Booking down payment"), values.bookingDp, t("Masuk ke sewa bulan pertama.", "Goes toward month one's rent."))}
             {money("security_deposit_amount", "Deposit", values.deposit, t("Dikembalikan saat keluar. Isi 0 jika tidak ada.", "Returned at move-out. Enter 0 if none."))}
-            {money("guest_fee_per_night", t("Tamu menginap / malam", "Overnight guest / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
+            {!house && money("guest_fee_per_night", t("Tamu menginap / malam", "Overnight guest / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
           </div>
         </fieldset></>}
 

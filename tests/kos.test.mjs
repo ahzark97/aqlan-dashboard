@@ -24,10 +24,13 @@ async function fill(t, who) {
   await t.q("insert into room_rates (room_id, rate_single) values ($1, 1500000)", [ids.room]);
   ids.tenant = await t.one("insert into tenants (full_name, whatsapp) values ('Rahasia', '6281200000000') returning id");
   ids.doc = await t.one("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', $2, $3, now()) returning id", [ids.tenant, `uji/${who}.jpg`, who]);
+  await t.q("insert into tasks (title, room_id) values ('Cek lampu', $1)", [ids.room]);
+  await t.q("select new_report_link($1)", [ids.room]);
   await t.q("select set_tenant_vehicles($1, jsonb_build_array(jsonb_build_object('type_id', (select id from vehicle_types limit 1), 'plate', 'B 1 A')))", [ids.tenant]);
   ids.fee = await t.one(`insert into monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, false, ${TODAY} - 60) returning id`);
   await t.q("insert into monthly_fee_rooms (fee_id, room_id) values ($1, $2)", [ids.fee, ids.room]);
   ids.tenancy = await t.one(`select start_tenancy($1, $2, 'single', null, ${TODAY}, 1000000, null, 0::smallint, 500000, false)`, [ids.tenant, ids.room]);
+  await t.q("insert into handovers (tenancy_id, moment, items) values ($1, 'in', '[{\"name\":\"Atap\",\"ok\":true}]')", [ids.tenancy]);
   await t.q("select send_contract($1, $2, '', 'iVBORw0KGgo=')", [ids.tenancy, "Perjanjian sewa kamar antara pemilik dan penghuni, dibayar per bulan."]);
   ids.discount = await t.one("insert into rent_discounts (tenancy_id, name, kind, value, from_period, to_period, source) values ($1, 'Promo', 'amount', 1000, 5, 6, 'manual') returning id", [ids.tenancy]);
   ids.invoice = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent'", [ids.tenancy]);

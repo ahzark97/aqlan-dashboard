@@ -1,3 +1,4 @@
+import { isHouse } from "@/lib/house";
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
@@ -92,7 +93,9 @@ export default async function FacilitiesPage() {
   const spent = (costs ?? []).reduce((s, c) => s + Number(c.cost), 0);
 
   // Per room: count of items, issues, and the oldest "last checked" date.
-  const groups = [...(rooms ?? []).map((r) => r.code), SHARED_CODE].map((code) => {
+  // A kontrakan has no shared area; what was noted there before still shows.
+  const shared = !(await isHouse()) || items.some((i) => !i.room);
+  const groups = [...(rooms ?? []).map((r) => r.code), ...(shared ? [SHARED_CODE] : [])].map((code) => {
     const list = items.filter((i) => (i.room?.code ?? SHARED_CODE) === code);
     const unchecked = list.some((i) => !i.last_checked_on);
     const oldest = list.reduce<string | null>((m, i) => (i.last_checked_on && (!m || i.last_checked_on < m) ? i.last_checked_on : m), null);
@@ -106,7 +109,7 @@ export default async function FacilitiesPage() {
     <div className="space-y-8">
       <PageHeader pic="repairs"
         title={t("Fasilitas & Inventaris", "Facilities & Inventory")}
-        subtitle={t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.")}
+        subtitle={shared ? t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.") : t("Barang di tiap kamar, kondisinya, dan biaya perbaikan.", "Items in each room, their condition, and repair costs.")}
       />
 
       <SummaryStrip

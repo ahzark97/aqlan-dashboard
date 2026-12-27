@@ -1,5 +1,8 @@
 "use server";
 
+import { isHouse } from "@/lib/house";
+import { RENT_MAX, isRentMonths } from "@/lib/rent-term";
+
 import { getT } from "@/lib/i18n";
 import { dbMessage, friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
@@ -75,7 +78,12 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const introRate = hasIntro ? parseRupiah(formData.get("intro_rate")) : null;
   const introMonths = hasIntro ? Number(formData.get("intro_months")) : 0;
 
-  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
+  const house = await isHouse();
+  const rentMonths = Number(formData.get("rent_months"));
+  const household = Number(formData.get("household")) || null;
+  if (house && !isRentMonths(rentMonths)) return { error: t("Pilih lama masa sewa.", "Choose the rent period."), field: "rent_months" };
+  if (household !== null && (!Number.isInteger(household) || household < 1 || household > 30)) return { error: t("Jumlah orang 1–30.", "People living there: 1–30."), field: "household" };
+  if (!monthlyRate || monthlyRate < 100_000 || monthlyRate > RENT_MAX(house)) return { error: t("Harga sewa tidak valid.", "The rent isn't valid."), field: "monthly_rate" };
   if (deposit > 50_000_000) return { error: t("Deposit tidak valid.", "The deposit isn't valid."), field: "deposit" };
   if (hasIntro) {
     if (!introRate || introRate < 100_000 || introRate > 50_000_000) return { error: t("Harga promo tidak valid.", "The promo rate isn't valid."), field: "intro_rate" };
@@ -126,7 +134,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   {
     // Only who the kos types allow (couples are checked in the database too).
     const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
-    const allowed = allowedOccupants((kos?.kos_types ?? []) as string[]);
+    const allowed = allowedOccupants((kos?.kos_types ?? []) as string[], house);
     if (!allowed.includes(who)) {
       return {
         error: couple
@@ -209,6 +217,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     p_intro_months: introMonths,
     p_deposit: deposit,
     p_existing: existing,
+    ...(house ? { p_rent_months: rentMonths, p_household: household } : {}), // 0071
   });
   if (rpcError) {
     await undo();
@@ -221,7 +230,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   }
 
   // Single tenants: remember woman or man (couples stay empty).
-  if (!couple) {
+  if (!couple && !house) {
     await supabase.from("tenancies").update({ tenant_gender: who === "putra" ? "male" : "female" }).eq("tenant_id", tenant.id).is("tenant_gender", null);
   }
 

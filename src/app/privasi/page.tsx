@@ -20,7 +20,7 @@ export default function PrivacyPage() {
 }
 
 async function Body() {
-  const { t, lang } = await getT();
+  const { t, lang } = await getT(false);
   return (
     <LegalPage
       lang={lang}
@@ -68,6 +68,8 @@ function sections(t: T): LegalSection[] {
           t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar, serta kendaraan dan nomor platnya (kalau dicatat).", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, move-in and move-out dates, and vehicles with their plate numbers (if noted)."),
           t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),
           t("Kontrak digital, kalau pemilik kos memakainya: isi kontrak, nama, tanda tangan kedua pihak, waktu tanda tangan, dan PDF bermeterai kalau diunggah.", "Digital contracts, if the owner uses them: the text, names, both signatures, when they were signed, and the PDF with e-meterai if uploaded."),
+          t("Laporan kerusakan dari penghuni lewat QR kamar, kalau pemilik menyalakannya: jenis masalah, tulisannya, dan foto kalau ada. Fotonya dihapus setelah tugasnya selesai lebih dari 90 hari, begitu ada tugas lain yang diperbarui.", "Damage reports tenants send from a room's QR code, if the owner switches this on: the kind of problem, what they wrote and a photo if they add one. Photos are removed once the task has been done for over 90 days, the next time any task is updated."),
+          t("Serah terima rumah (kontrakan): kondisi, angka meteran, jumlah kunci, dan jumlah orang yang tinggal.", "House handovers (rental houses): condition, meter readings, number of keys and how many people live there."),
           t("Uang: tagihan, pembayaran, bukti transfer, deposit, dan biaya operasional.", "Money: bills, payments, transfer receipts, deposits and operating costs."),
           t("Daftar tunggu: nama, email, nomor WhatsApp (kalau diisi), nama kos, jumlah kamar, dan pertanyaan yang Anda tulis.", "Waitlist: name, email, WhatsApp number (if given), kos name, number of rooms, and any question you write."),
         ],

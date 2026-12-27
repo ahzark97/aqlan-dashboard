@@ -9,7 +9,7 @@ import { signupAllowed } from "@/lib/signup";
 export type StartState = { error: string | null };
 
 export async function createKos(_prev: StartState, form: FormData): Promise<StartState> {
-  const { t } = await getT();
+  const { t } = await getT(false);
   if (!(await signupAllowed())) return { error: t("Pendaftaran belum dibuka.", "Sign-up isn't open yet.") };
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_kos", {

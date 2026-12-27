@@ -78,7 +78,7 @@ try {
   assert.equal((await get("/mulai")).headers.get("location"), "/login");
   step("tautan yang dibuka di perangkat lain diarahkan masuk, tidak pernah ke situs lain");
 
-  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Pro 14 hari.*Kamar tanpa batas.*Mulai dengan Free.*10 kamar/);
+  assert.match(await page("/mulai", fresh), /Selamat datang di Kozin.*Coba Pro 14 hari.*Kamar atau rumah tanpa batas.*Mulai dengan Free.*10 kamar/);
   assert.match((await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "K" })).body, /Isi nama kos/);
   const made = await press("/mulai", fresh, "Buat kos saya", { nama: "Dewi", kos: "Kos Mawar", paket: "pro" });
   assert.match(made.to ?? "", /\/setup$/, JSON.stringify(made).slice(0, 300));

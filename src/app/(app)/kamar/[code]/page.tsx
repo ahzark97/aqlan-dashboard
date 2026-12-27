@@ -1,3 +1,5 @@
+import { perTerm } from "@/lib/rent-term";
+import { defaultTerm, isHouse } from "@/lib/house";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { BackLink } from "@/components/back-link";
 import { BlurredAmount } from "@/components/money-blur";
@@ -28,9 +30,11 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
   ]);
   if (!room) notFound();
   const noAccess = <BlurredAmount />;
+  const house = await isHouse();
+  const term = await defaultTerm();
   // The prices this kos uses, the room's own one first (same order as the new tenant form).
-  const prices = allowedOccupants((settings?.kos_types ?? []) as string[]).map((who) => ({
-    putri: { label: t("Sewa putri", "Women's rent"), own: rr?.rate_single, value: rr?.rate_single ?? settings?.rate_single },
+  const prices = allowedOccupants((settings?.kos_types ?? []) as string[], house).map((who) => ({
+    putri: { label: house ? t("Sewa", "Rent") + " " + perTerm(term, t) : t("Sewa putri", "Women's rent"), own: rr?.rate_single, value: rr?.rate_single ?? settings?.rate_single },
     putra: { label: t("Sewa putra", "Men's rent"), own: rr?.rate_putra ?? rr?.rate_single, value: rr?.rate_putra ?? rr?.rate_single ?? settings?.rate_putra ?? settings?.rate_single },
     pasutri: { label: t("Sewa pasutri", "Couple rent"), own: rr?.rate_couple, value: rr?.rate_couple ?? settings?.rate_couple },
   })[who]);
@@ -40,7 +44,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
     <div className="space-y-6">
       <dl className="slab grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2 sm:gap-2 sm:p-2.5 lg:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
-        <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
+        {!house && <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />}
         {prices.map((p) => (
           <Info key={p.label} label={p.label + (p.own != null ? special : "")} value={money ? (p.value == null ? "–" : rupiah(p.value)) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
         ))}

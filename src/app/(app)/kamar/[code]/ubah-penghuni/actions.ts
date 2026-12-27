@@ -1,5 +1,8 @@
 "use server";
 
+import { isHouse } from "@/lib/house";
+import { RENT_MAX } from "@/lib/rent-term";
+
 import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -38,12 +41,15 @@ export async function updateTenant(
   const emergencyPhoneRaw = text(formData, "emergency_contact_phone", 30);
   const emergencyPhone = emergencyPhoneRaw ? normalizeWhatsapp(emergencyPhoneRaw) : null;
   const notes = text(formData, "notes", 500);
+  const house = await isHouse();
+  const household = Number(formData.get("household")) || null;
+  if (household !== null && (!Number.isInteger(household) || household < 1 || household > 30)) return { error: t("Jumlah orang 1–30.", "People living there: 1–30."), field: "household" };
   const monthlyRate = owner ? parseRupiah(formData.get("monthly_rate")) : null;
 
   if (fullName.length < 2) return { error: t("Isi nama lengkap penghuni.", "Enter the tenant's full name."), field: "full_name" };
   if (!whatsapp) return { error: t("Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.", "Invalid WhatsApp number. Example: 0812 3456 7890."), field: "whatsapp" };
   if (emergencyPhoneRaw && !emergencyPhone) return { error: t("Nomor kontak darurat tidak valid.", "Invalid emergency contact number."), field: "emergency_contact_phone" };
-  if (owner && (!monthlyRate || monthlyRate < 100_000 || monthlyRate > 50_000_000)) return { error: t("Harga sewa per bulan tidak valid.", "The monthly rent isn't valid."), field: "monthly_rate" };
+  if (owner && (!monthlyRate || monthlyRate < 100_000 || monthlyRate > RENT_MAX(house))) return { error: t("Harga sewa tidak valid.", "The rent isn't valid."), field: "monthly_rate" };
 
   const supabase = await createClient();
 
@@ -86,6 +92,7 @@ export async function updateTenant(
     .from("tenancies")
     .update({
       ...(owner && monthlyRate ? { monthly_rate: monthlyRate } : {}),
+      ...(house && owner ? { household } : {}),
       husband_name: couple ? husbandName : null,
       notes: notes || null,
     })

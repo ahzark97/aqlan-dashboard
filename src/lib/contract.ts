@@ -10,8 +10,10 @@ export const FILLS = {
   alamat: { id: "alamat kos", en: "kos address", sample: "Jl. Contoh No. 1, Jakarta" },
   kamar: { id: "kode kamar", en: "room code", sample: "2-3" },
   mulai: { id: "tanggal masuk", en: "move-in date", sample: "5 Jan 2027" },
-  sewa: { id: "sewa per bulan", en: "rent per month", sample: "Rp1.500.000" },
+  sewa: { id: "harga sewa tiap masa sewa", en: "rent per period", sample: "Rp1.500.000" },
   tanggal: { id: "tanggal jatuh tempo tiap bulan", en: "due day each month", sample: "5" },
+  lama: { id: "lama tiap masa sewa", en: "length of a rent period", sample: "1 bulan" },
+  selesai: { id: "akhir masa sewa pertama", en: "last day of the first period", sample: "4 Feb 2027" },
   deposit: { id: "jumlah deposit", en: "deposit", sample: "Rp500.000" },
 } satisfies Record<string, Fill>;
 export type FillName = keyof typeof FILLS;
@@ -45,6 +47,41 @@ Penghuni sudah membaca dan setuju mengikuti peraturan kos yang terlampir.
 8. Kalau ada masalah
 Kedua pihak menyelesaikannya dengan musyawarah lebih dulu.`;
 
+// Kontrakan: a whole house, for a fixed period.
+export const HOUSE_BODY = `PERJANJIAN SEWA RUMAH
+
+1. Para pihak
+{pemilik} (Pemilik) menyewakan rumah {kamar} di {kos}, {alamat}, kepada {penghuni} (Penyewa).
+
+2. Masa sewa
+Masa sewa {lama}, mulai {mulai} sampai {selesai}. Setelah itu sewa diperpanjang {lama} lagi kalau kedua pihak setuju. Penyewa memberi tahu Pemilik paling lambat 30 hari sebelum masa sewa habis.
+
+3. Sewa
+Sewa {sewa} untuk setiap {lama}, dibayar di awal masa sewa, kecuali Pemilik menyetujui cicilan.
+
+4. Deposit
+Deposit {deposit}. Deposit dikembalikan setelah Penyewa keluar, dikurangi sewa yang belum dibayar dan biaya memperbaiki kerusakan di luar pemakaian wajar.
+
+5. Pemakaian rumah
+Rumah dipakai untuk tempat tinggal Penyewa dan keluarganya, dan tidak boleh disewakan lagi ke orang lain. Listrik, air, dan iuran lingkungan dibayar Penyewa.
+
+6. Perawatan
+Penyewa menjaga rumah dan membayar perbaikan kecil sehari-hari. Kerusakan bangunan menjadi tanggungan Pemilik, kecuali karena kelalaian Penyewa.
+
+7. Akhir sewa
+Penyewa mengosongkan rumah, melunasi tagihan listrik dan air, dan mengembalikan semua kunci.
+
+8. Peraturan
+Penyewa sudah membaca dan setuju mengikuti peraturan yang terlampir.
+
+9. Kalau ada masalah
+Kedua pihak menyelesaikannya dengan musyawarah lebih dulu.`;
+export const HOUSE_RULES = `1. Jaga ketenangan setelah jam 22.00.
+2. Laporkan penghuni tetap ke RT setempat.
+3. Jaga kebersihan rumah dan halaman. Buang sampah di tempatnya.
+4. Dilarang membawa atau memakai narkoba dan barang terlarang lainnya.
+5. Mengubah bangunan harus dengan izin Pemilik.`;
+
 export const DEFAULT_RULES = `1. Jaga ketenangan setelah jam 22.00.
 2. Tamu menginap diberitahukan dulu ke pemilik atau penjaga.
 3. Jaga kebersihan kamar dan area bersama. Buang sampah di tempatnya.
@@ -52,9 +89,9 @@ export const DEFAULT_RULES = `1. Jaga ketenangan setelah jam 22.00.
 5. Matikan listrik, air, dan kompor setelah dipakai.
 6. Kunci pintu dan gerbang setiap kali keluar masuk.`;
 
-export const bodyText = (saved: string | null | undefined) => saved?.trim() || DEFAULT_BODY;
+export const bodyText = (saved: string | null | undefined, house = false) => saved?.trim() || (house ? HOUSE_BODY : DEFAULT_BODY);
 // '' is a choice: no house rules. Only null means nothing was written yet.
-export const rulesText = (saved: string | null | undefined) => saved ?? DEFAULT_RULES;
+export const rulesText = (saved: string | null | undefined, house = false) => saved ?? (house ? HOUSE_RULES : DEFAULT_RULES);
 
 export const fillContract = (text: string, vars: Record<FillName, string>) =>
   text.replace(/\{([a-z_]+)\}/g, (all, name: string) => vars[name as FillName] ?? all);

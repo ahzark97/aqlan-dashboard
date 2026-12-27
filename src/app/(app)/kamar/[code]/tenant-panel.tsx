@@ -1,8 +1,10 @@
+import { nextPeriod, perTerm, termText } from "@/lib/rent-term";
+import { isHouse, termOf } from "@/lib/house";
 import { EmptyDoor } from "./empty-door";
 import { loadDocRules } from "@/lib/doc-rules";
 import { BlurredAmount } from "@/components/money-blur";
-import { getT } from "@/lib/i18n";
-import { makeT, word, type Lang } from "@/lib/i18n-shared";
+import { getT, pageT } from "@/lib/i18n";
+import { word, type Lang } from "@/lib/i18n-shared";
 import Link from "next/link";
 import { GuestStays } from "./guest-stay";
 import { TenantServices } from "./tenant-services";
@@ -15,6 +17,7 @@ import { loadVehicles, type Vehicle } from "@/lib/vehicles";
 import { NextTenant } from "./next-tenant";
 import { ContractCard } from "./contract-card";
 import { bookableFrom, listRooms, type RoomRow } from "@/lib/rooms";
+import { Handover } from "./handover";
 import { DepositFix, EndEarly, TenancyActions } from "./tenancy-panel-actions";
 import { RoomTabs, type RoomTab } from "./room-tabs";
 import { DocumentManager } from "./document-manager";
@@ -118,7 +121,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
-  const mayMarry = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
+  const mayMarry = owner && !(await isHouse()) && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
   const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules, vehicles] =
     await Promise.all([
       listRooms(),
@@ -156,16 +159,13 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   // A single tenant who marries can become a couple here, if the kos takes couples.
   const kosTypes = (guestRate?.kos_types ?? []) as string[];
   const coupleRules = docRules && (kosTypes.length === 0 || kosTypes.includes("pasutri")) ? docRules.couple : null;
+  const house = await isHouse();
+  const term = await termOf(tenancy.id);
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
   // Next rent due: the first open rent bill, else the next date on the schedule.
   const anchor = tenancy.billing_start ?? tenancy.start_date;
   let nextRentDue = (openBills ?? []).find((b) => b.kind === "rent")?.due_date as string | undefined;
-  for (let k = 0; !nextRentDue && k < 240; k++) {
-    const [y, m, d] = anchor.split("-").map(Number);
-    const last = new Date(Date.UTC(y, m + k, 0)).getUTCDate();
-    const iso = new Date(Date.UTC(y, m - 1 + k, Math.min(d, last))).toISOString().slice(0, 10);
-    if (iso > today) nextRentDue = iso;
-  }
+  nextRentDue ??= nextPeriod(anchor, term.months, addDay(today));
 
   const actionProps = {
     code: room.code,
@@ -204,6 +204,8 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
                     `Pasutri, suami: ${tenancy.husband_name}`,
                     `Married couple, husband: ${tenancy.husband_name}`,
                   )
+                : house
+                  ? term.household ? tr(`${term.household} orang`, `${term.household} people`) : tr("Penyewa rumah", "House tenant")
                 : tenancy.tenant_gender === "male"
                   ? tr("Putra", "Man")
                   : tr("Putri", "Woman")}
@@ -233,6 +235,9 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             label={tenancy.status === "booked" ? tr("Mulai masuk", "Moves in") : tr("Masuk sejak", "Living here since")}
             value={formatDate(tenancy.start_date, lang)}
           />
+          {term.months > 1 && !room.end_date && (
+            <Row label={tr("Masa sewa sampai", "Rent period ends")} value={formatDate(dayBefore(nextPeriod(anchor, term.months, addDay(today))), lang)} />
+          )}
           {tenancy.status === "active" && room.end_date && (
             <Row label={tr("Rencana keluar", "Plans to leave")} value={formatDate(room.end_date, lang)} />
           )}
@@ -256,6 +261,8 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           tenancyId={tenancy.id}
           couple={couple}
         />
+
+        {house && <Handover code={room.code} tenancyId={tenancy.id} />}
 
         <ContractCard code={room.code} tenancyId={tenancy.id} name={t.full_name} whatsapp={t.whatsapp} />
 
@@ -282,16 +289,16 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           label={Number(tenancy.start_date.slice(8, 10)) === dueDay ? tr("Jatuh tempo", "Due day") : tr("Jatuh tempo (sudah digeser)", "Due day (moved)")}
           value={
             <>
-              {tr(`Tiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
+              {term.months > 1 ? tr(`${formatDate(nextRentDue, lang)}, lalu tiap ${termText(term.months, tr)}`, `${formatDate(nextRentDue, lang)}, then every ${termText(term.months, tr)}`) : tr(`Tiap tanggal ${dueDay}`, `Day ${dueDay} of each month`)}
               {owner && <DueDateForm code={room.code} tenancyId={tenancy.id} current={nextRentDue ?? today} />}
             </>
           }
         />
-        {!money && <Row label={tr("Sewa per bulan", "Rent per month")} value={<BlurredAmount />} />}
+        {!money && <Row label={tr("Sewa", "Rent") + " " + perTerm(term.months, tr)} value={<BlurredAmount />} />}
         {!money && <Row label="Deposit" value={<BlurredAmount sample="Rp000.000" />} />}
         {money && (
           <Row
-            label={tr("Sewa per bulan", "Rent per month")}
+            label={tr("Sewa", "Rent") + " " + perTerm(term.months, tr)}
             value={rupiah(tenancy.monthly_rate)}
           />
         )}
@@ -318,9 +325,9 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         )}
       </dl>
 
-      {owner && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
+      {owner && !house && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
 
-      {tenancy.status === "active" && (
+      {tenancy.status === "active" && !house && (
         <GuestStays
           code={room.code}
           tenancyId={tenancy.id}
@@ -350,6 +357,9 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   );
 }
 
+const dayBefore = (iso: string) => new Date(Date.parse(iso + "T00:00:00Z") - 86_400_000).toISOString().slice(0, 10);
+const addDay = (iso: string) => new Date(Date.parse(iso + "T00:00:00Z") + 86_400_000).toISOString().slice(0, 10);
+
 // "2026-01-31" + 1 month = "2026-02-28", like Postgres date + interval.
 function addMonths(iso: string, months: number): string {
   const [y, m, d] = iso.split("-").map(Number);
@@ -361,7 +371,7 @@ function addMonths(iso: string, months: number): string {
 
 // Owner only: rent discounts on this tenancy (migration 0028).
 async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenancy; lang: Lang }) {
-  const tr = makeT(lang);
+  const tr = pageT(lang);
   const supabase = await createClient();
   const [{ data: rows }, { data: bills }, { data: rules }] = await Promise.all([
     supabase
@@ -510,7 +520,7 @@ async function loadPapers(supabase: Awaited<ReturnType<typeof createClient>>, te
 }
 
 function OpenBills({ rows, papers, lang }: { rows: InvoiceRow[]; papers: Awaited<ReturnType<typeof loadPapers>>; lang: Lang }) {
-  const tr = makeT(lang);
+  const tr = pageT(lang);
   return (
     <div>
       <h3 className="text-base text-stone-700">

@@ -1,3 +1,5 @@
+import { nextPeriod, perTerm, termText } from "@/lib/rent-term";
+import { defaultTerm, isHouse, rentTerms } from "@/lib/house";
 import Link from "next/link";
 import { EditSettingLink } from "@/components/edit-setting-link";
 import { EmptyState, Panel, RoomBadge } from "@/components/ledger";
@@ -57,6 +59,7 @@ export default async function RoomsPage() {
   // Each tenant's due day = the day of the month they moved in (or the room
   // move date), unless the owner changed it. Sorted by day, so the month reads top to bottom.
   const today = todayJakarta();
+  const [house, terms, term] = await Promise.all([isHouse(), rentTerms(), defaultTerm()]);
   const dues = duesByTenancy(bills, weekFrom(today));
   const dueList = ((stays ?? []) as unknown as {
     id: string;
@@ -68,6 +71,7 @@ export default async function RoomsPage() {
   }[])
     .map((s) => {
       // A changed due date lives in billing_start.
+      const months = terms.get(s.id)?.months ?? 1;
       const day = Number((s.billing_start ?? s.start_date).slice(8, 10));
       return {
         id: s.id,
@@ -76,10 +80,11 @@ export default async function RoomsPage() {
         day,
         start: s.start_date,
         booked: s.status === "booked",
-        next: nextDue(today, day),
+        next: months > 1 ? nextPeriod(s.billing_start ?? s.start_date, months, today) : nextDue(today, day),
+        months,
       };
     })
-    .sort((a, b) => a.day - b.day || a.code.localeCompare(b.code));
+    .sort((a, b) => (house ? a.next.localeCompare(b.next) : a.day - b.day) || a.code.localeCompare(b.code));
 
   return (
     <div className="space-y-8">
@@ -93,10 +98,10 @@ export default async function RoomsPage() {
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
         <div id={MAP_ID} className="house-map">
-          <Building rooms={rooms} lang={lang} dues={dues} vehicles={vehicles} />
+          <Building rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} />
         </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
-        <Legend counts={counts} couples={rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
+        <Legend counts={counts} couples={house ? 0 : rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
       </section>
 
       <Panel
@@ -126,8 +131,8 @@ export default async function RoomsPage() {
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block text-xs text-stone-500">{t("Tiap tanggal", "Every month on")}</span>
-                    <span className="block font-display text-xl font-semibold tabular-nums text-stone-900">{d.day}</span>
+                    <span className="block text-xs text-stone-500">{d.months > 1 ? t("Tiap", "Every") : t("Tiap tanggal", "Every month on")}</span>
+                    <span className="block font-display text-xl font-semibold tabular-nums text-stone-900">{d.months > 1 ? termText(d.months, t) : d.day}</span>
                   </span>
                 </Link>
               </li>
@@ -139,9 +144,9 @@ export default async function RoomsPage() {
       {rates && (
         <section aria-label={t("Harga sewa", "Rent")} className="slab grid gap-1.5 rounded-2xl bg-white p-2 sm:grid-cols-2 sm:gap-2 sm:p-2.5">
           {/* Only the prices this kos uses, as in Pengaturan. */}
-          {allowedOccupants((rates.kos_types ?? []) as string[]).map((who) => {
+          {allowedOccupants((rates.kos_types ?? []) as string[], house).map((who) => {
             const [label, value] = {
-              putri: [t("Sewa putri per bulan", "Women's rent per month"), rates.rate_single],
+              putri: [house ? t("Sewa", "Rent") + " " + perTerm(term, t) : t("Sewa putri per bulan", "Women's rent per month"), rates.rate_single],
               putra: [t("Sewa putra per bulan", "Men's rent per month"), rates.rate_putra ?? rates.rate_single],
               pasutri: [t("Sewa pasutri per bulan", "Couple rent per month"), rates.rate_couple],
             }[who];

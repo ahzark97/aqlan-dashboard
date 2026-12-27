@@ -1,3 +1,4 @@
+import { defaultTerm, isHouse, renewDays } from "@/lib/house";
 import { ServicesForm } from "./services-form";
 import { SectionHighlight, SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
@@ -139,6 +140,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
         warn: Number(fee.evict_warn_days ?? 7),
       }
     : null;
+  const house = await isHouse();
   const types = (data?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
@@ -173,7 +175,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
-      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body)} rules={rulesText(contractText.house_rules)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
+      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
         show={SHOW[tab]}
@@ -192,7 +194,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
           rateSingle: data?.rate_single ?? null,
           rateCouple: data?.rate_couple ?? null,
           ratePutra: data?.rate_putra ?? null,
-          occupants: allowedOccupants(types),
+          occupants: allowedOccupants(types, house),
+          rentMonths: house ? await defaultTerm() : null,
+          renewDays: house ? await renewDays() : null,
           bookingDp: data?.booking_dp_amount ?? null,
           deposit: data?.security_deposit_amount ?? null,
           guestFee: data?.guest_fee_per_night ?? null,
