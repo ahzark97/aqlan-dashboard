@@ -16,7 +16,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
 import { MeterNumber } from "./[code]/item-forms";
 import { todayJakarta, waLink } from "@/lib/invoices";
-import { FacilityTabs } from "./facility-tabs";
+import { ServiceAll } from "./ac-service";
 import { UpkeepPanel } from "./upkeep";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
@@ -66,7 +66,7 @@ export default async function FacilitiesPage() {
     .map((a) => {
       const last = lastService(a.events ?? [], a.purchased_on);
       const next = last ? addMonths(last, months) : null;
-      return { place: a.room?.code ?? SHARED_CODE, last, next, due: !next || next <= today };
+      return { id: a.id, place: a.room?.code ?? SHARED_CODE, last, next, due: !next || next <= today };
     })
     .sort((a, b) => Number(b.due) - Number(a.due) || (a.next ?? "").localeCompare(b.next ?? "") || a.place.localeCompare(b.place));
   const dueAcs = acs.filter((a) => a.due);
@@ -112,7 +112,6 @@ export default async function FacilitiesPage() {
         title={t("Fasilitas & Inventaris", "Facilities & Inventory")}
         subtitle={shared ? t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.") : t("Barang di tiap kamar, kondisinya, dan biaya perbaikan.", "Items in each room, their condition, and repair costs.")}
       />
-      {owner && <FacilityTabs t={t} on="items" />}
 
       <SummaryStrip
         figures={[
@@ -228,17 +227,18 @@ export default async function FacilitiesPage() {
           {!settings?.ac_technician_phone &&
             t(" Isi kontak teknisi di Pengaturan untuk tombol WhatsApp.", " Add the technician's contact in Settings for a WhatsApp button.")}
         </p>
-        {techLink && (
-          <div className="px-3 pt-3 sm:px-4 sm:pt-4">
-            <a href={techLink} target="_blank" rel="noopener noreferrer" className="key key-green key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
+        {(techLink || (owner && acs.length > 0)) && (
+          <div className="flex flex-wrap gap-2 px-3 pt-3 sm:px-4 sm:pt-4">
+            {owner && acs.length > 0 && <ServiceAll acs={acs} today={today} />}
+            {techLink && <a href={techLink} target="_blank" rel="noopener noreferrer" className="key key-green key-small inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold">
               {t("Hubungi teknisi", "Contact technician")}
-            </a>
+            </a>}
           </div>
         )}
         {/* Compact tiles: 13 rooms fit on one phone screen. */}
         <ul className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4 sm:p-4 lg:grid-cols-6">
           {acs.map((a) => (
-            <li key={a.place}>
+            <li key={a.id}>
               <Link
                 href={`/fasilitas/${a.place}`}
                 className={

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
-import { CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
+import { AC_NAME, CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
 import { ROOM_CODE, isRoomCode } from "@/lib/rooms";
 
 export type FacilityState = { error: string | null; field?: string; ok?: string };
@@ -70,6 +70,33 @@ export async function recordEvent(code: string, itemId: string, _prev: FacilityS
     return { error: msg, field: /tanggal/i.test(msg) ? `${p}-date` : undefined };
   }
   return done(code, t("Tercatat di riwayat.", "Added to the history."));
+}
+
+// Owner only: the technician did several ACs at once. One service event per AC,
+// saved together or not at all; an AC noted as broken keeps that condition.
+export async function serviceAcs(_prev: FacilityState, formData: FormData): Promise<FacilityState> {
+  const { t } = await getT();
+  void _prev;
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh mengubah ini.", "Only an owner may change this.") };
+  const ids = [...new Set(formData.getAll("item").map(String))];
+  if (!ids.length || ids.length > 500 || !ids.every((id) => UUID.test(id))) return { error: t("Pilih AC-nya dulu.", "Choose the ACs first.") };
+  const date = String(formData.get("event_date") ?? "");
+  if (!DATE.test(date)) return { error: t("Isi tanggal.", "Enter the date."), field: "ac-date" };
+  const rawCost = String(formData.get("cost") ?? "").trim();
+  const cost = rawCost ? parseRupiah(rawCost) : 0;
+  if (cost == null || cost < 0) return { error: t("Biaya tidak valid.", "The cost isn't valid."), field: "ac-cost" };
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 200) || t("Servis AC", "AC service");
+
+  const supabase = await createClient();
+  const { data: acs } = await supabase.from("facility_items").select("id, type:facility_types!inner(name)").eq("type.name", AC_NAME).in("id", ids);
+  if (acs?.length !== ids.length) return { error: t("Daftar AC berubah. Muat ulang halaman.", "The list of ACs changed. Reload the page.") };
+  const { error } = await supabase
+    .from("facility_events")
+    .insert(ids.map((id) => ({ item_id: id, event_type: "perbaikan", event_date: date, cost, notes })));
+  if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  revalidatePath("/", "layout");
+  return { error: null, ok: t(`Servis ${ids.length} AC tercatat.`, `Service recorded for ${ids.length} AC${ids.length === 1 ? "" : "s"}.`) };
 }
 
 // "Sudah dicek semua": one check event per item, conditions unchanged.

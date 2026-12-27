@@ -41,22 +41,19 @@ export const MENU = [
 // the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday pages are Fasilitas and Tugas, so they take the money spots.
 const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
-// The owner finds Tugas as a tab inside Fasilitas, so their menu stays short.
-const STAFF_ONLY = new Set<string>(["/tugas"]);
 // Staff open these only when the owner allows it (Kos Saya → Staf).
 const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
 
 function useMenu() {
   const owner = useIsOwner();
   const money = useSeesMoney();
-  const all = MENU.filter((m) => (owner ? !STAFF_ONLY.has(m.href) : !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
+  const all = MENU.filter((m) => (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
   const third = owner ? "/pembayaran" : "/fasilitas";
   const bar = all.filter((m) => m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (owner ? "/bill" : "/tugas"));
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 
-function isActive(pathname: string, href: string, owner: boolean) {
-  if (owner && href === "/fasilitas" && isActive(pathname, "/tugas", false)) return true;
+function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
@@ -72,25 +69,24 @@ export function Nav() {
 export function MenuList({ pathname }: { pathname: string | null }) {
   const t = useT();
   const { all } = useMenu();
-  const owner = useIsOwner();
   return (
     <nav aria-label={t("Menu utama", "Main menu")}>
-      <ul className="flex flex-col gap-1 [@media(max-height:760px)]:gap-0.5">
+      <ul className="flex flex-col gap-1 [@media(max-height:800px)]:gap-0.5 [@media(max-height:620px)]:gap-0">
         {all.map((item) => {
-          const active = pathname !== null && isActive(pathname, item.href, owner);
+          const active = pathname !== null && isActive(pathname, item.href);
           // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
           // up) sit apart under a small "Atur kos" label.
           const groupStart = item.href === "/setup";
           return (
             <li key={item.href}>
               {groupStart && (
-                <p className="mt-5 px-3 pb-1.5 [@media(max-height:760px)]:mt-2 [@media(max-height:760px)]:pb-0.5 text-xs font-semibold tracking-wide text-chrome-ink/50">{t("Atur kos", "Set up")}</p>
+                <p className="mt-5 px-3 pb-1.5 [@media(max-height:800px)]:mt-2 [@media(max-height:800px)]:pb-0.5 [@media(max-height:620px)]:mt-1 [@media(max-height:620px)]:pb-0 text-xs font-semibold tracking-wide text-chrome-ink/50">{t("Atur kos", "Set up")}</p>
               )}
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 [@media(max-height:760px)]:min-h-9 text-sm font-medium transition-colors " +
+                  "flex min-h-11 items-center gap-3 rounded-xl px-3 [@media(max-height:800px)]:min-h-9 [@media(max-height:620px)]:min-h-8 text-sm font-medium transition-colors " +
                   (active ? "bg-cream text-on-gold" : "text-chrome-ink/80 hover:bg-snow/10 hover:text-snow")
                 }
               >
@@ -120,8 +116,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
   const setOpen = (v: boolean) => setOpenOn(v ? pathname : undefined);
   const sheet = useRef<HTMLDivElement>(null);
   const { bar: BAR, more: MORE } = useMenu();
-  const owner = useIsOwner();
-  const moreActive = pathname !== null && MORE.some((m) => isActive(pathname, m.href, owner));
+  const moreActive = pathname !== null && MORE.some((m) => isActive(pathname, m.href));
 
   // Escape closes the sheet.
   useEffect(() => {
@@ -142,7 +137,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
           <div ref={sheet} id="menu-lainnya" className="mb-2 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-stone-200">
             <ul className="grid grid-cols-2 gap-2">
               {MORE.map((item) => {
-                const active = pathname !== null && isActive(pathname, item.href, owner);
+                const active = pathname !== null && isActive(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -186,7 +181,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
         )}
         <ul className="flex rounded-3xl bg-chrome px-1 *:min-w-0 *:flex-1 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
           {BAR.map((item) => {
-            const active = pathname !== null && isActive(pathname, item.href, owner);
+            const active = pathname !== null && isActive(pathname, item.href);
             return (
               <li key={item.href}>
                 <Link

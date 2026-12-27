@@ -12,7 +12,6 @@ import { todayJakarta } from "@/lib/invoices";
 import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 import type { TaskRow } from "@/lib/tasks";
-import { FacilityTabs } from "../fasilitas/facility-tabs";
 import { AddTask, ReportsSwitch, TaskItem } from "./parts";
 
 export const generateMetadata = () => titled("Tugas", "Tasks");
@@ -55,7 +54,6 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
   return (
     <div className="space-y-6">
       <PageHeader pic="calendar" title={t("Tugas", "Tasks")} subtitle={t("Yang perlu dikerjakan di gedung, untuk pemilik dan staf. Tanpa nominal uang.", "What needs doing in the building, for owner and staff. No amounts shown.")} />
-      {owner && <FacilityTabs t={t} on="tasks" />}
       <TabBar
         label={t("Bagian tugas", "Task parts")}
         tabs={[
