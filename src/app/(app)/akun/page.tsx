@@ -87,7 +87,7 @@ export default async function AccountPage() {
       <NightSky toggle={false} meteors />
     </div>
     <div className="pointer-events-none tab-fade fixed inset-x-3 bottom-[4.25rem] md:inset-x-0 md:bottom-0 [&_button]:pointer-events-auto">
-      <MovingStreet busy />
+      <MovingStreet still />
     </div>
     <div className="relative z-10 max-w-xl space-y-6">
       <PageHeader pic="person" title={t("Akun saya", "My account")} />

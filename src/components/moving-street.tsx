@@ -58,20 +58,23 @@ function Row({ houses, things = [], behind, busy }: { houses: House[]; things?: 
   );
 }
 
-export function MovingStreet({ busy = false }: { busy?: boolean }) {
+// `still`: the houses stay where they are, with more small details (Akun; the
+// owner asked for no moving houses there, 27 Dec 2026).
+export function MovingStreet({ still = false }: { still?: boolean }) {
+  const drift = still ? "flex w-max" : "moves street-drift flex w-max";
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
 
   useEffect(() => {
     const el = box.current;
     const section = el?.parentElement;
-    if (!el || !section) return;
+    if (!el || !section || still) return;
     const move = (e: PointerEvent) => {
       if (e.pointerType === "mouse") el.style.setProperty("--mx", String(0.5 - e.clientX / window.innerWidth));
     };
     section.addEventListener("pointermove", move, { passive: true });
     return () => section.removeEventListener("pointermove", move);
-  }, []);
+  }, [still]);
 
   return (
     // The height is a little more than the drawing (200) at its two sizes
@@ -81,13 +84,13 @@ export function MovingStreet({ busy = false }: { busy?: boolean }) {
         {/* smaller houses on a phone, so the street stays in the background */}
         <div className="absolute inset-x-0 bottom-0 origin-bottom-left scale-75 sm:scale-125">
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "30px" } as React.CSSProperties}>
-          <div className="moves street-drift flex w-max" style={{ animationDuration: "150s" }}>
+          <div className={drift} style={{ animationDuration: "150s" }}>
             {[0, 1, 2, 3].map((n) => <Row key={n} houses={BEHIND} behind />)}
           </div>
         </div>
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "60px" } as React.CSSProperties}>
-          <div className="moves street-drift flex w-max" style={{ animationDuration: "90s" }}>
-            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} busy={busy} />)}
+          <div className={drift} style={{ animationDuration: "90s" }}>
+            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} busy={still} />)}
           </div>
         </div>
         </div>
