@@ -133,7 +133,7 @@ export function Notebook() {
                 <span key={z} aria-hidden="true" className={css.sheet} style={vars({ "--z": `${z}px` })} />
               ))}
 
-              <div aria-hidden={tidy} className={`${css.face} ${css.front} ${css.paper} ${pen.className} min-h-[27rem] pb-24 pl-[3.6rem] pr-2.5 sm:pl-[3.9rem] sm:pr-4 pt-4 text-[1.6rem] leading-[2.2rem]`}>
+              <div aria-hidden={tidy} className={`${css.face} ${css.front} ${css.paper} night-dim ${pen.className} min-h-[27rem] pb-24 pl-[3.6rem] pr-2.5 sm:pl-[3.9rem] sm:pr-4 pt-4 text-[1.6rem] leading-[2.2rem]`}>
                 <span aria-hidden="true" className={css.coffee} />
                 <p className="text-right text-xl opacity-70">{t("5 Januari", "5 January")}</p>
                 <ul className="mt-3 space-y-[1.1rem]">

@@ -230,7 +230,7 @@
     --color-app-bar: var(--color-stone-50);
     --color-tint-a: transparent;
     --color-air-bar: #09110f;
-    --color-air-pick: #09110f;
+    --color-air-pick: #123733;
     --color-air-ink: #f6f0e5;
     --color-air-soft: #d3e7e5;
     --color-air-gold: #e0b56b;
@@ -369,7 +369,7 @@
     --color-app-bar: var(--color-stone-50);
     --color-tint-a: transparent;
     --color-air-bar: #09110f;
-    --color-air-pick: #09110f;
+    --color-air-pick: #123733;
     --color-air-ink: #f6f0e5;
     --color-air-soft: #d3e7e5;
     --color-air-gold: #e0b56b;
@@ -609,11 +609,34 @@
 @keyframes made { from { opacity: 0; transform: scale(0.6); } }
 @keyframes rise { from { opacity: 0.2; translate: 0 1.25rem; } }
 .word-scroll { animation: none; }
+/* The house at the top: floats, and fades as it scrolls out of sight. */
+.floaty { animation: bob 7s ease-in-out infinite; }
+@keyframes fade-away { to { opacity: 0; scale: 0.88; } }
+/* The lamp under the mouse (LampLight in motion.tsx). */
+@media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(17rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 20%, transparent), transparent); } }
+/* Light from windows, sliding over the wall (WindowLight in decor.tsx). */
+.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; filter: blur(7px); opacity: 0.3; animation: window-light 46s linear infinite; }
+.window-light i { position: absolute; inset: 0; background: linear-gradient(120deg, #ffd98a, var(--color-gold-500)); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%), linear-gradient(#000 31%, transparent 31% 35%, #000 35% 65%, transparent 65% 69%, #000 69%); mask-composite: intersect; }
+@keyframes window-light { from { transform: translateX(-34rem) skewX(-22deg); } to { transform: translateX(calc(100vw + 10rem)) skewX(-22deg); } }
+/* The sample app answers a tap: its screen comes in piece by piece, light
+   spreads from the finger, runs over the screen, and a note says what changed. */
+.demo-in > * { animation: demo-in 0.45s ease-out backwards; }
+.demo-in > :nth-child(2) { animation-delay: 60ms; }
+.demo-in > :nth-child(3) { animation-delay: 120ms; }
+.demo-in > :nth-child(n + 4) { animation-delay: 180ms; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
+.tap-light { position: absolute; z-index: 2; width: 26rem; height: 26rem; margin: -13rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 214 130 / 0.55), transparent); animation: tap-light 0.7s ease-out both; }
+@keyframes tap-light { from { opacity: 1; transform: scale(0.1); } to { opacity: 0; transform: scale(1); } }
+.light-run { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 220 150 / 0.42) 50%, transparent 60%) 100% 0 / 260% 100% no-repeat; animation: light-run 1s ease-out both; }
+@keyframes light-run { to { background-position: 0 0; } }
+.demo-note { animation: demo-note 3.2s ease-out both; }
+@keyframes demo-note { 0% { opacity: 0; transform: translate(-50%, 1rem) scale(0.9); } 9%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; visibility: hidden; transform: translate(-50%, 0.5rem); } }
 @supports (animation-timeline: view()) {
   .word-scroll { animation: word linear both; animation-timeline: view(); animation-range: cover calc(var(--i) * 2%) cover calc(16% + var(--i) * 2%); }
+  .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
 }
-@media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light, .light-run { animation: none !important; } .tap-light, .light-run { display: none; } .demo-note { animation: none; } }
 @keyframes bob {
   0%, 100% { transform: translateY(-5px); }
   50% { transform: translateY(5px); }
@@ -655,6 +678,26 @@
 .key-soft { --key: var(--color-emerald-100); --key-side: var(--color-emerald-200); --key-ink: var(--color-emerald-800); }
 .key-red { --key: #b3311f; --key-side: #8d2517; --key-ink: var(--color-snow); }
 @media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { background: color-mix(in oklab, var(--key) 93%, var(--key-ink)); transform: translateY(-1px); } }
+/* A glint runs over a button on the public pages when the mouse comes to it. */
+.key::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / var(--glint, 0.5)) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
+}
+.key-plain { --glint: 0.7; }
+[data-theme="dark"] .key-plain { --glint: 0.22; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .key-plain { --glint: 0.22; } }
+/* At night the landing page's cards are a step lighter than the wall behind
+   them, and lit paper is dimmed. The sample app keeps the app's own colours. */
+[data-theme="dark"] .lit { --color-white: #1f2e2b; }
+[data-theme="dark"] .lit .in-app { --color-white: #162120; }
+[data-theme="dark"] .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lit { --color-white: #1f2e2b; }
+  :root:not([data-theme="light"]) .lit .in-app { --color-white: #162120; }
+  :root:not([data-theme="light"]) .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
+}
+.in-app .key::after { content: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .key:hover:not(:disabled)::after { background-position: 0 0; transition: background-position 0.75s ease-out; } }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }
 /* the room counts in the form: the chosen one stays down */
@@ -743,7 +786,7 @@
 .wa-bubble::after { content: ""; position: absolute; top: 0; width: 0.5rem; height: 0.625rem; background: var(--bubble); }
 .wa-out::after { left: calc(100% - 0.5px); clip-path: polygon(0 0, 100% 0, 0 100%); }
 .wa-in::after { right: calc(100% - 0.5px); clip-path: polygon(0 0, 100% 0, 100% 100%); }
-.wa-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; margin-top: 0.125rem; font-size: 0.6875rem; line-height: 1rem; color: color-mix(in srgb, var(--color-wa-ink) 70%, transparent); }
+.wa-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; margin-top: 0.125rem; font-size: 0.6875rem; line-height: 1rem; color: color-mix(in srgb, var(--color-wa-ink) 80%, transparent); }
 .wa-ticks { color: var(--color-wa-read); }
 /* not sent yet: readable, but clearly still a draft */
 .wa-draft { outline: 1.5px dashed color-mix(in srgb, var(--color-wa-ink) 42%, transparent); outline-offset: -1.5px; filter: none; }

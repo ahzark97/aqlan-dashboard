@@ -44,11 +44,23 @@ export function FloatingNotes({ t }: { t: T }) {
 const SPARKS = [[1, 9, 14, 0], [19, 2, 10, 1.6], [33, -3, 16, 2.7], [73, 1, 12, 0.8], [90, 5, 16, 3.3], [98, 19, 10, 2.1], [-2, 27, 10, 3.6], [101, 36, 13, 1.2], [3, 44, 12, 2.4]];
 export function Sparks() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
+    <div aria-hidden="true" className="fade-away pointer-events-none absolute inset-x-0 top-0 aspect-square">
       {SPARKS.map(([x, y, size, delay]) => (
         <svg key={x} viewBox="0 0 20 20" className="moves sparkle absolute text-gold-500" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `-${delay}s` }}>
           <path d="M10 0c.9 6 3.6 9.1 10 10-6.4.9-9.1 4-10 10-.9-6-3.6-9.1-10-10 6.4-.9 9.1-4 10-10Z" fill="currentColor" />
         </svg>
+      ))}
+    </div>
+  );
+}
+
+// Light from a kos's windows sliding slowly over the wall behind a section.
+// The section needs "relative isolate".
+export function WindowLight() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(transparent,black_18%,black_78%,transparent)]">
+      {[[6, 0], [38, 15], [64, 30]].map(([top, late]) => (
+        <span key={top} className="moves window-light" style={{ top: `${top}%`, animationDelay: `-${late}s` }}><i /></span>
       ))}
     </div>
   );

@@ -65,7 +65,6 @@ export type Plan = {
   // One line under the price, same spot on every card: rooms · kos · staff.
   limitsId: string;
   limitsEn: string;
-  // The few that decide it; the comparison table (plan-table.tsx) has them all.
   featuresId: string[];
   featuresEn: string[];
 };
@@ -88,8 +87,8 @@ export const PLANS: Plan[] = [
     forEn: "All the basics, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF", "Booking, DP, dan deposit"],
-    featuresEn: ["Spot empty rooms at a glance", "Automatic rent bills every month", "Send on WhatsApp in one tap", "PDF bills and receipts", "Bookings, down payments and deposits"],
+    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
+    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF bills and receipts with your logo, receipts signed", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: kos info to send to new tenants"],
   },
   {
     id: "pro",
@@ -105,8 +104,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar tanpa batas · 1 kos · 3 staf",
     limitsEn: "Unlimited rooms · 1 kos · 3 staff",
-    featuresId: ["Semua fitur Free", "Biaya operasional dan untung bersih otomatis", "Laporan Excel dan PDF", "Denda telat ikut aturan Anda", "Akun penjaga, Anda pilih siapa boleh lihat uang", "Perbaikan, servis AC, dan barang tiap kamar", "Segera: pengingat WhatsApp otomatis", "Segera: kontrak digital"],
-    featuresEn: ["Everything in Free", "Operating costs and automatic net profit", "Excel and PDF reports", "Late fees follow your rule", "A caretaker login, you choose who sees the money", "Repairs, AC service and each room's items", "Coming soon: automatic WhatsApp reminders", "Coming soon: digital contract"],
+    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: beri tugas ke penjaga", "Segera: kontrak digital, backup data ZIP"],
+    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: give your caretaker tasks", "Coming soon: digital contract, ZIP data backup"],
   },
   {
     id: "juragan",
@@ -118,8 +117,8 @@ export const PLANS: Plan[] = [
     forEn: "See all your kos at once.",
     limitsId: "2–8 kos · kamar dan staf tanpa batas",
     limitsEn: "2–8 kos · unlimited rooms and staff",
-    featuresId: ["Semua fitur Pro di tiap kos", "Semua kos di satu layar", "Bandingkan untung antar kos", "Akses staf per kos", "Pindah penghuni antar kos"],
-    featuresEn: ["Everything in Pro, for each kos", "All your kos on one screen", "Compare profit between kos", "Staff access per kos", "Move tenants between kos"],
+    featuresId: ["Semua fitur Pro di tiap kos", "Semua kos di satu layar, dengan satu laporan gabungan", "Bandingkan untung antar kos dan antar kamar", "Pindahkan penghuni ke kos Anda yang lain", "Akses staf per kos, dengan peran dan riwayat perubahan", "Foto bukti kerja dari penjaga", "Peringatan kalau tagihan listrik atau air tidak wajar", "Rekap bulanan untuk keluarga atau rekan usaha", "Bantuan setup langsung"],
+    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen, with one combined report", "Compare profit between kos and between rooms", "Move a tenant to another of your kos", "Staff access per kos, with roles and change history", "Photo proof of your caretaker's work", "A warning when a power or water bill looks unusual", "Monthly recap for family or business partners", "Hands-on setup help"],
   },
 ];
 

@@ -5,7 +5,7 @@ import { PlanCards } from "./plan-cards";
 import { Rules } from "./rules";
 import { PlanTable } from "./plan-table";
 import { SECTION, SectionHead } from "./section-head";
-import { Glow } from "./decor";
+import { WindowLight } from "./decor";
 import { StepPicture } from "./step-picture";
 
 export function Features({ t }: { t: T }) {
@@ -99,7 +99,8 @@ export function Steps({ t }: { t: T }) {
 
 export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
-    <section id="harga" className={SECTION}>
+    <section id="harga" className={SECTION + " relative isolate"}>
+      <WindowLight />
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
           {t(
@@ -107,10 +108,7 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
             `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
           )}
         </SectionHead>
-        <div className="relative isolate">
-          <Glow warm />
-          <PlanCards open={open} />
-        </div>
+        <PlanCards open={open} />
         <PlanTable t={t} />
         <p className="mt-6 text-center text-sm text-stone-600">
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}

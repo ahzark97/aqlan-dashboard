@@ -33,7 +33,7 @@ export function Film() {
             {/* the two bamboo poles */}
             <span aria-hidden="true" className="absolute -bottom-9 -left-2 -top-3 w-2 rounded-full bg-[#b98b45] sm:-left-4 sm:w-2.5" />
             <span aria-hidden="true" className="absolute -bottom-9 -right-2 -top-3 w-2 rounded-full bg-[#b98b45] sm:-right-4 sm:w-2.5" />
-            <div className={css.screen}>
+            <div className={css.screen + " night-dim"}>
               {n === 0 && SITE.video ? (
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${SITE.video}?autoplay=1&rel=0`}

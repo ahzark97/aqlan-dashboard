@@ -18,7 +18,7 @@ import { FloatingNotes, Glow, Sparks } from "./decor";
 import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
-import { NightSky, ShootingStars } from "@/components/motion";
+import { LampLight, NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
 import { GetKozin } from "./get-kozin";
@@ -84,7 +84,8 @@ async function Landing() {
         </div>
       </header>
 
-      <main className="relative isolate flex-1">
+      <main className="lit relative isolate flex-1">
+        <LampLight />
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />

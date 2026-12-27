@@ -99,3 +99,32 @@ export function NightSky({ toggle = true }: { toggle?: boolean }) {
     </>
   );
 }
+
+// A lamp under the mouse: the card it is over is lit where it points (.lit in
+// globals.css). Put it directly inside the element that has the class "lit".
+export function LampLight() {
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const page = mark.current!.parentElement!;
+    let frame = 0, last: PointerEvent;
+    const shine = () => {
+      frame = 0;
+      const card = (last.target as Element).closest<HTMLElement>(".slab");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--lx", `${last.clientX - r.left}px`);
+      card.style.setProperty("--ly", `${last.clientY - r.top}px`);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      last = e;
+      frame ||= requestAnimationFrame(shine);
+    };
+    page.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      page.removeEventListener("pointermove", move);
+    };
+  }, []);
+  return <span ref={mark} hidden />;
+}

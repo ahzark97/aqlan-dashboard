@@ -1001,6 +1001,8 @@ export function DemoScreens() {
   ];
   const [tab, setTab] = useState<Tab>("dash");
   const [kos, setKos] = useState(START);
+  const [did, setDid] = useState({ n: 0, text: "" }); // what the last tap changed
+  const [tap, setTap] = useState({ n: 0, x: 0, y: 0 }); // where the screen was tapped
   const [round, setRound] = useState(0); // "Start over" also empties each screen's own memory
   const list = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -1030,6 +1032,19 @@ export function DemoScreens() {
     window.addEventListener(OPEN_DEMO, open);
     return () => window.removeEventListener(OPEN_DEMO, open);
   }, []);
+
+  // Every change in the sample answers: light runs over the screen and a note says what happened.
+  const change = (patch: Partial<Sample>) => {
+    setKos({ ...kos, ...patch });
+    const text =
+      patch.paid ? (patch.paid.length > kos.paid.length ? t("Lunas. Pemasukan bertambah.", "Paid. Income went up.") : t("Kembali jadi belum lunas.", "Back to unpaid."))
+      : patch.bills ? (patch.bills.length > kos.bills.length ? t("Biaya dibayar. Untung dihitung ulang.", "Cost paid. Profit worked out again.") : t("Kembali jadi belum dibayar.", "Back to unpaid."))
+      : patch.conditions ? t("Kondisi barang diperbarui.", "Item condition updated.")
+      : patch.tenants ? t("Denah kamar ikut berubah.", "The room map changed too.")
+      : patch.chat ? t("Pesan WhatsApp sudah ditulis.", "The WhatsApp message is written.")
+      : "";
+    if (text) setDid({ n: did.n + 1, text });
+  };
 
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = tabs.findIndex((x) => x.id === tab);
@@ -1078,8 +1093,20 @@ export function DemoScreens() {
       </div>
 
       <div ref={stage} className="lamp-stage relative isolate mx-auto mt-7 max-w-3xl">
-        <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${tab}`} className="in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200">
+        {did.n > 0 && (
+          <p key={did.n} role="status" className="demo-note pointer-events-none fixed bottom-6 left-1/2 z-40 flex w-max max-w-[92%] items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-cream shadow-xl">
+            <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-400" />{did.text}
+          </p>
+        )}
+        <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${tab}`}
+          onPointerDown={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            if ((e.target as Element).closest("button")) setTap({ n: tap.n + 1, x: e.clientX - r.left, y: e.clientY - r.top });
+          }}
+          className="in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200">
           <span className="lamp-light" aria-hidden="true" />
+          {tap.n > 0 && <span key={"tap" + tap.n} aria-hidden="true" className="tap-light" style={{ left: tap.x, top: tap.y }} />}
+          {did.n > 0 && <span key={"did" + did.n} aria-hidden="true" className="light-run" />}
           {/* The app's teal menu, narrowed to its icons; the tabs above do the work. */}
           <div aria-hidden="true" className="my-2.5 ml-2.5 hidden w-14 shrink-0 flex-col items-center gap-1.5 rounded-[1.25rem] bg-chrome py-4 ring-1 ring-snow/10 sm:flex">
             <LogoMark className="mb-3 h-8 w-8" />
@@ -1093,8 +1120,8 @@ export function DemoScreens() {
               so the panel is always as tall as the tallest view and never jumps. */}
           <div key={round} className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] p-3.5 sm:p-5">
             {tabs.map(({ id, View }) => (
-              <div key={id} className={"[grid-area:1/1] " + (tab === id ? "" : "invisible")}>
-                <View kos={kos} change={(patch) => setKos({ ...kos, ...patch })} go={go} />
+              <div key={id} className={"[grid-area:1/1] " + (tab === id ? "demo-in" : "invisible")}>
+                <View kos={kos} change={change} go={go} />
               </div>
             ))}
           </div>
