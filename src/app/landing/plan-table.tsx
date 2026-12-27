@@ -25,6 +25,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Kalender kamar", "Room calendar"), false, "soon", "soon"],
       [t("Scan KTP", "ID scan"), false, "soon", "soon"],
       [t("Kontrak digital dan peraturan kos", "Digital contract and house rules"), false, false, "soon"],
+      [t("Pindah penghuni antar kos", "Move tenants between kos"), false, false, "soon"],
     ]],
     [t("Tagihan", "Bills"), [
       [t("Tagihan sewa otomatis tiap bulan", "Automatic rent bills every month"), true, true, true],
@@ -38,8 +39,10 @@ export function PlanTable({ t }: { t: T }) {
       [t("Biaya operasional dan biaya rutin", "Operating and recurring costs"), false, true, true],
       [t("Untung bersih otomatis", "Automatic net profit"), false, true, true],
       [t("Laporan Excel dan PDF", "Excel and PDF reports"), false, true, true],
-      [t("Ringkasan semua kos di satu layar", "All your kos on one screen"), false, false, "soon"],
-      [t("Bandingkan untung antar kos", "Compare profit between kos"), false, false, "soon"],
+      [t("Semua kos di satu layar, laporan gabungan", "All kos on one screen, combined report"), false, false, "soon"],
+      [t("Bandingkan untung antar kos dan kamar", "Compare profit between kos and rooms"), false, false, "soon"],
+      [t("Peringatan tagihan listrik atau air tidak wajar", "Unusual power or water bill warning"), false, false, "soon"],
+      [t("Rekap bulanan untuk keluarga atau rekan", "Monthly recap for family or partners"), false, false, "soon"],
     ]],
     [t("Fasilitas & staf", "Facilities & staff"), [
       [t("Barang tiap kamar dan perbaikan", "Room items and repairs"), false, true, true],
@@ -47,6 +50,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Daftar tugas otomatis untuk penjaga", "Automatic to-do list for the caretaker"), false, true, true],
       [t("Beri tugas ke penjaga", "Give the caretaker tasks"), false, "soon", "soon"],
       [t("Akses staf per kos, peran, dan riwayat", "Staff access per kos, roles and history"), false, false, "soon"],
+      [t("Foto bukti kerja penjaga", "Photo proof of the caretaker's work"), false, false, "soon"],
     ]],
     [t("Lainnya", "More"), [
       [t("Email harian", "Daily email"), false, true, true],

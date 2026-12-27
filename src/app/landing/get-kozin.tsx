@@ -12,7 +12,7 @@ export function GetKozin({ t, open }: { t: T; open: boolean }) {
   ];
   const box = "flex min-h-14 items-center gap-3 rounded-xl px-4 py-2 ring-1 ring-air-ink/15 ";
   return (
-    <ul className="mt-6 grid max-w-md grid-cols-2 gap-3">
+    <ul className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-3 text-left">
       {places.map(({ Icon, name, href, soon, now }) => {
         const inside = (
           <>

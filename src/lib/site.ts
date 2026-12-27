@@ -14,6 +14,11 @@ export const SITE = {
   // without a link. Paste the full address once the account exists.
   social: { youtube: "", instagram: "", tiktok: "", facebook: "" },
   playStore: "",
+  // The landing page's film: a YouTube id (the part after "v="). Empty = the
+  // screen says "Segera tayang". Name YouTube in /privasi before filling it in.
+  video: "",
+  // Real owners only, with their OK; the first three show. Empty = blank tags.
+  testimonials: [] as { quote: string; name: string; kos: string; area: string }[],
   // Pitch deck: a link anyone can open, or a file in public/ (this PDF is made
   // from the deck in the owner's Claude artifacts). Empty = not shown.
   deck: "/kozin-pitch-deck.pdf",
@@ -69,7 +74,7 @@ export type Plan = {
 // Free is 10 rooms on purpose: a kos with 11+ rooms is a business that pays.
 // 2026-12-25 (owner): three plans; Basic (Rp49k, 30 rooms) was folded into
 // Pro, which took over its features and 14-day trial. 2026-12-26 (owner): Pro is
-// one kos, Juragan 2-8 for Rp109k (two Pro accounts cost more than one Juragan).
+// one kos, Juragan 2-8 for Rp119k (two Pro accounts cost more than one Juragan).
 // One account still runs one kos, so Juragan stays "soon" until that is built.
 // These are what the landing page promises; migrations 0058 and 0061 enforce the
 // room and staff limits (docs/MULTI-OWNER-PLAN.md).
@@ -110,17 +115,17 @@ export const PLANS: Plan[] = [
   {
     id: "juragan",
     name: "Juragan",
-    price: 109000,
-    yearly: 1090000,
+    price: 119000,
+    yearly: 1190000,
     soon: true,
-    hookId: "Satu harga untuk 2 sampai 8 kos: kurang dari Rp14.000 per kos kalau punya 8.",
-    hookEn: "One price for 2 to 8 kos: under Rp14,000 per kos when you run 8.",
+    hookId: "Satu harga untuk 2 sampai 8 kos: kurang dari Rp15.000 per kos kalau punya 8.",
+    hookEn: "One price for 2 to 8 kos: under Rp15,000 per kos when you run 8.",
     forId: "Lihat semua kos Anda sekaligus.",
     forEn: "See all your kos at once.",
     limitsId: "2–8 kos · kamar dan staf tanpa batas",
     limitsEn: "2–8 kos · unlimited rooms and staff",
-    featuresId: ["Semua fitur Pro di tiap kos", "Ringkasan semua kos di satu layar", "Bandingkan untung antar kos", "Akses staf diatur per kos", "Peran staf dan riwayat perubahan", "Kontrak digital dan peraturan kos untuk penghuni", "Bantuan setup langsung"],
-    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen", "Compare profit between kos", "Staff access set per kos", "Staff roles and change history", "Digital contract and house rules for tenants", "Hands-on setup help"],
+    featuresId: ["Semua fitur Pro di tiap kos", "Semua kos di satu layar, dengan satu laporan gabungan", "Bandingkan untung antar kos dan antar kamar", "Pindahkan penghuni ke kos Anda yang lain", "Akses staf per kos, dengan peran dan riwayat perubahan", "Foto bukti kerja dari penjaga", "Kontrak digital dan peraturan kos untuk penghuni", "Peringatan kalau tagihan listrik atau air tidak wajar", "Rekap bulanan untuk keluarga atau rekan usaha", "Bantuan setup langsung"],
+    featuresEn: ["Everything in Pro, for each kos", "All kos on one screen, with one combined report", "Compare profit between kos and between rooms", "Move a tenant to another of your kos", "Staff access per kos, with roles and change history", "Photo proof of your caretaker's work", "Digital contract and house rules for tenants", "A warning when a power or water bill looks unusual", "Monthly recap for family or business partners", "Hands-on setup help"],
   },
 ];
 

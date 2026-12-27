@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { Suspense } from "react";
 import { MovingStreet } from "@/components/moving-street";
 import { SiteFooter } from "@/components/site-footer";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { Pic } from "@/components/pic";
 import { LangProvider } from "@/components/lang-provider";
 import { getLang, titled } from "@/lib/i18n";
@@ -23,13 +23,15 @@ import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
 import { GetKozin } from "./get-kozin";
 import { Notebook } from "./story";
+import { Film } from "./film";
+import { GuestBook } from "./guestbook";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi Manajemen Kos Otomatis & Praktis", "Aplikasi Manajemen Kos Otomatis & Praktis")),
-  description: "Aplikasi manajemen kos untuk pemilik kos profesional di Indonesia. Tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
+  description: "Penghuni check-in, Anda tetap cozy. Kozin adalah aplikasi manajemen kos: tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
@@ -86,42 +88,45 @@ async function Landing() {
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-air-ink/10 px-3 py-1.5 text-sm font-semibold text-air-gold ring-1 ring-air-ink/15">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gold-400" />
-                {t("Untuk pemilik kos profesional di Indonesia", "For professional kos owners in Indonesia")}
-              </p>
-              <h1 className="text-balance text-[2.4rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl">
-                {t("Kelola kos secara profesional, tanpa buku catatan.", "Run your kos like a pro, without the notebook.")}
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-air-soft">
-                {t(
-                  "Tagihan sewa dibuat otomatis dan untung bersih terhitung sendiri. Harga, denda, jenis biaya, sampai kata-kata WhatsApp, semua bisa Anda atur.",
-                  "Rent bills are made automatically and your net profit adds itself up. Prices, late fees, cost types and even the WhatsApp wording are yours to customize.",
-                )}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-x-3 gap-y-4">
-                <a href="#lihat" className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
-                  {t("Lihat demonya", "See the demo")}
-                </a>
-                <a id="gabung" href={open ? "/daftar" : "#kontak"} className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
-                  {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
-                </a>
+          <div className="relative mx-auto max-w-6xl">
+            <h1 className="mx-auto text-center text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
+              <span className="block">{t("Penghuni check-in.", "Tenants check in.")}</span>
+              <span className="block">{t("Anda tetap cozy.", "You stay cozy.")}</span>
+            </h1>
+            {/* where the name comes from */}
+            <p className="mt-5 flex items-center justify-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
+              <span>cozy</span><span aria-hidden="true" className="opacity-60">+</span><span>check-in</span><span aria-hidden="true" className="opacity-60">=</span>
+              <span className="inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
+            </p>
+            <div className="mt-9 grid gap-10 lg:mt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+              <div className="lg:order-last lg:pt-20">
+                <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
+                  {t(
+                    "Tagihan kos dibuat otomatis tiap bulan dan untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
+                    "Your kos's rent bills are made automatically every month, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
+                  )}
+                </p>
+                <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">
+                  <a id="gabung" href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
+                    {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
+                  </a>
+                  <a href="#lihat" className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
+                    {t("Lihat demonya", "See the demo")}
+                  </a>
+                </div>
+                <p className="mt-4 text-sm text-air-soft/85">
+                  {open
+                    ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
+                    : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
+                </p>
+                <p className="mt-7 flex items-center gap-3 font-semibold">
+                  <Pic name="home" className="h-11 w-11 shrink-0" />
+                  {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
+                </p>
               </div>
-              <p className="mt-4 text-sm text-air-soft/85">
-                {open
-                  ? t("Gratis sampai 10 kamar. Tanpa kartu kredit.", "Free up to 10 rooms. No credit card.")
-                  : t("Gratis sampai 10 kamar. Bisa dari HP atau komputer.", "Free up to 10 rooms. Works on your phone or computer.")}
-              </p>
-              <GetKozin t={t} open={open} />
-              <p className="mt-6 flex items-center gap-3 font-semibold">
-                <Pic name="home" className="h-11 w-11 shrink-0" />
-                {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
-              </p>
-            </div>
-            <div className="flex justify-center lg:justify-end">
-              <DemoHouse />
+              <div className="flex justify-center lg:justify-start">
+                <DemoHouse />
+              </div>
             </div>
           </div>
         </section>
@@ -144,19 +149,22 @@ async function Landing() {
           </div>
         </section>
 
+        <Film />
         <Features t={t} />
         <Steps t={t} />
+        <GuestBook t={t} />
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} open={open} />
         <About t={t} lang={lang} open={open} />
         {/* The ending answers the headline at the top. */}
         <section className="px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-20">
-          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Saatnya tutup buku.", "Time to close the notebook.")}</h2>
+          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
           <p className="mt-7">
             <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">
               {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
             </a>
           </p>
+          <GetKozin t={t} open={open} />
         </section>
         <MovingStreet />
         </div>
