@@ -50,26 +50,16 @@ const STARS = [[3, 9, 3], [15, 14, 2], [26, 7, 2], [34, 88, 2], [39, 13, 3], [49
 // Behind the first screen and Akun: still warm and teal light, and at night
 // faint stars. Phones get only the teal light, low down: there the text fills
 // the screen and the rest gets in its way.
-// The shooting stars: left %, top %, seconds between two passes, head start in seconds.
-type Star = [number, number, number, number];
-const SKY: Star[] = [[62, 4, 9, 0], [96, 20, 11, 3], [40, 2, 13, 7], [84, 44, 10, 5], [72, 28, 12, 9]];
-
-// toggle={false} when something else on the page brings the pause button.
-// meteors: a shooting star now and then, at night. Only on Akun: behind the
-// landing page's words it read as a scratch.
-export function NightSky({ toggle = true, meteors }: { toggle?: boolean; meteors?: boolean }) {
+export function NightSky({ toggle = true, glow = true }: { toggle?: boolean; glow?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
   return (
     <>
       <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(black_45%,transparent)]">
-        <div className="absolute hidden sm:block -right-48 -top-64 h-[56rem] w-[56rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold-500)_26%,transparent),transparent)]" />
-        <div className="absolute -bottom-96 -left-72 h-[60rem] w-[60rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-sky-glow)_45%,transparent),transparent)]" />
+        {glow && <><div className="absolute hidden sm:block -right-48 -top-64 h-[56rem] w-[56rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold-500)_26%,transparent),transparent)]" />
+        <div className="absolute -bottom-96 -left-72 h-[60rem] w-[60rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-sky-glow)_45%,transparent),transparent)]" /></>}
         {STARS.map(([x, y, size], i) => (
           <span key={x} className="moves twinkle absolute hidden rounded-full bg-cream/80 sm:block" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `-${(i * 1.7) % 5}s` }} />
-        ))}
-        {meteors && SKY.map(([x, y, every, start]) => (
-          <span key={y} className="moves shooting-star" style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${every}s`, animationDelay: `-${start}s` }} />
         ))}
       </div>
       {toggle && <MotionToggle />}

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronRight, DoorOpen, KeyRound, LogOut, ShieldCheck, Signature, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { NightSky } from "@/components/motion";
-import { MovingStreet } from "@/components/moving-street";
 import { PageHeader } from "@/components/page-header";
 import { LampLight, RoadThing, type RoadSpot } from "@/components/road-thing";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const generateMetadata = () => titled("Akun saya", "My account");
 
-// The road down to the street, sweeping right through the room beside the cards
+// The road, sweeping right through the room beside the cards
 // on a computer and below them on a phone. Colours as on the landing page.
 const ROADS: [box: string, w: number, d: string, show: string][] = [
   ["390 844", 40, "M110-150C110-30 322-40 322 90C322 240 66 190 66 340C66 490 324 420 324 570C324 700 120 680 120 880", "md:hidden"],
@@ -28,6 +27,7 @@ const SPOTS: RoadSpot[] = [
   { kind: "rack", x: 908, y: 408, size: 86 }, { kind: "cat", x: 834, y: 412, size: 36 }, { kind: "gallon", x: 972, y: 414, size: 31 },
   { kind: "cart", x: 928, y: 526, size: 105 }, { kind: "pot", x: 846, y: 504, size: 38 }, { kind: "gas", x: 982, y: 534, size: 28 },
   { kind: "sign", x: 822, y: 584, size: 65 }, { kind: "bench", x: 934, y: 616, size: 67 }, { kind: "bicycle", x: 752, y: 652, size: 79 },
+  { kind: "scooter", x: 806, y: 738, size: 74 },
 ];
 const GRASS = [[838, 232], [770, 318], [886, 318], [866, 356], [806, 436], [872, 452], [958, 442], [784, 520], [884, 548], [960, 560], [852, 612], [790, 664]];
 const STONES = [[858, 246], [788, 330], [934, 352], [820, 470], [900, 468], [796, 548], [976, 582], [874, 598], [806, 622]];
@@ -76,22 +76,21 @@ export default async function AccountPage() {
                 ? t(`aktif sampai ${formatDate(until, lang)}`, `active until ${formatDate(until, lang)}`)
                 : t("tanpa batas waktu", "no end date"),
       ].join(", ");
-  const row = "flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left hover:bg-stone-50 sm:px-5";
+  // Lower rows on phones and in short windows, so the page fits without scrolling.
+  const row = "flex min-h-13 w-full items-center gap-4 px-4 py-1.5 text-left hover:bg-stone-50 sm:px-5 md:[@media(min-height:761px)]:min-h-16 md:[@media(min-height:761px)]:py-3";
   const icon = "h-5 w-5 shrink-0 text-stone-500";
   const arrow = <ChevronRight className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />;
   return (
     <>
-    {/* Little on this page, so the space around it gets the whole kampung. */}
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    {/* Little on this page, so the space around it gets a road with things beside it. Nothing here moves (owner, 27 Dec 2026). */}
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden [&_.moves]:animate-none!">
+      <div className="akun-sky absolute inset-0" />
       <Road />
-      <NightSky toggle={false} meteors />
+      <NightSky toggle={false} glow={false} />
     </div>
-    <div className="pointer-events-none tab-fade fixed inset-x-3 bottom-[4.25rem] md:inset-x-0 md:bottom-0 [&_button]:pointer-events-auto">
-      <MovingStreet still />
-    </div>
-    <div className="relative z-10 max-w-xl space-y-6">
+    <div className="relative z-10 max-w-xl space-y-4 md:[@media(min-height:761px)]:space-y-6">
       <PageHeader pic="person" title={t("Akun saya", "My account")} />
-      <div className="slab flex items-center gap-4 rounded-2xl bg-white p-5">
+      <div className="slab flex items-center gap-4 rounded-2xl bg-white px-5 py-3 md:[@media(min-height:761px)]:py-5">
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-xl font-bold text-on-gold">
           {profile.fullName.trim().charAt(0).toUpperCase()}
         </span>

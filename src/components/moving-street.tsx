@@ -20,17 +20,11 @@ const BEHIND: House[] = [[20, 90, 3], [150, 120, 2], [310, 80, 4], [430, 130, 2]
 // what stands between the houses: x, size
 const THINGS: [ThingKind, number, number][] = [["lamp", 6, 1], ["tree", 210, 1.2], ["scooter", 470, 1.05], ["lamp", 668, 1.05], ["laundry", 950, 0.95], ["tree", 1166, 0.95]];
 
-// Small details for Akun, where there is little else to look at: x, height
-// above the ground, size. The first group stands behind the houses, on the roofs.
-const ROOFS: [ThingKind, number, number, number][] = [["antenna", 78, 74, 0.9], ["tank", 372, 104, 0.8], ["antenna", 612, 58, 0.8], ["tank", 760, 104, 0.85], ["antenna", 1090, 70, 0.9]];
-const DETAILS: [ThingKind, number, number, number][] = [["pot", 126, 0, 0.7], ["cat", 186, 0, 0.75], ["pot", 262, 0, 0.6], ["gallon", 408, 0, 0.7], ["mailbox", 508, 0, 0.6], ["pot", 632, 0, 0.7], ["ac", 878, 52, 0.75], ["gallon", 912, 0, 0.65], ["pot", 990, 0, 0.75], ["cat", 1064, 74, 0.7], ["sign", 1146, 0, 0.55]];
-
 const FLOOR = 38;
 
-function Row({ houses, things = [], behind, busy }: { houses: House[]; things?: typeof THINGS; behind?: boolean; busy?: boolean }) {
+function Row({ houses, things = [], behind }: { houses: House[]; things?: typeof THINGS; behind?: boolean }) {
   return (
     <svg viewBox={`0 0 ${TILE} 200`} width={TILE} height={200} className="block shrink-0">
-      {busy && ROOFS.map(([kind, x, up, size]) => <Thing key={x} kind={kind} x={x} y={200 - up} size={size} />)}
       {houses.map(([x, w, storeys], i) => {
         const h = storeys * FLOOR + 14;
         const top = 200 - h;
@@ -53,28 +47,24 @@ function Row({ houses, things = [], behind, busy }: { houses: House[]; things?: 
         );
       })}
       {things.map(([kind, x, size]) => <Thing key={x} kind={kind} x={x} y={200} size={size} />)}
-      {busy && DETAILS.map(([kind, x, up, size]) => <Thing key={x} kind={kind} x={x} y={200 - up} size={size} />)}
     </svg>
   );
 }
 
-// `still`: the houses stay where they are, with more small details (Akun; the
-// owner asked for no moving houses there, 27 Dec 2026).
-export function MovingStreet({ still = false }: { still?: boolean }) {
-  const drift = still ? "flex w-max" : "moves street-drift flex w-max";
+export function MovingStreet() {
   const box = useRef<HTMLDivElement>(null);
   useRestOffscreen(box);
 
   useEffect(() => {
     const el = box.current;
     const section = el?.parentElement;
-    if (!el || !section || still) return;
+    if (!el || !section) return;
     const move = (e: PointerEvent) => {
       if (e.pointerType === "mouse") el.style.setProperty("--mx", String(0.5 - e.clientX / window.innerWidth));
     };
     section.addEventListener("pointermove", move, { passive: true });
     return () => section.removeEventListener("pointermove", move);
-  }, [still]);
+  }, []);
 
   return (
     // The height is a little more than the drawing (200) at its two sizes
@@ -84,13 +74,13 @@ export function MovingStreet({ still = false }: { still?: boolean }) {
         {/* smaller houses on a phone, so the street stays in the background */}
         <div className="absolute inset-x-0 bottom-0 origin-bottom-left scale-75 sm:scale-125">
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "30px" } as React.CSSProperties}>
-          <div className={drift} style={{ animationDuration: "150s" }}>
+          <div className="moves street-drift flex w-max" style={{ animationDuration: "150s" }}>
             {[0, 1, 2, 3].map((n) => <Row key={n} houses={BEHIND} behind />)}
           </div>
         </div>
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "60px" } as React.CSSProperties}>
-          <div className={drift} style={{ animationDuration: "90s" }}>
-            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} busy={still} />)}
+          <div className="moves street-drift flex w-max" style={{ animationDuration: "90s" }}>
+            {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} />)}
           </div>
         </div>
         </div>
