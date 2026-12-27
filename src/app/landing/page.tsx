@@ -1,3 +1,4 @@
+import { RevealOnScroll } from "./reveal";
 import Link from "next/link";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site-url";
@@ -88,6 +89,7 @@ async function Landing() {
 
       <main className="lit glass-keys relative isolate flex-1">
         <LampLight />
+        <RevealOnScroll />
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />

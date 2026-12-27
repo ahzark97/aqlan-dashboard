@@ -28,18 +28,27 @@ export function Words({ children, move, from = 0 }: { children: string; move?: M
   });
 }
 
-export function Title({ children, move }: { children: string; move?: Move }) {
-  return <h2 className="text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl">{move ? <Words move={move}>{children}</Words> : children}</h2>;
+// Words that come in slowly, once, when they scroll into view (reveal.tsx):
+// "rise" from below, "soft" out of a blur. "from" continues an earlier row.
+export type Reveal = "rise" | "soft";
+export function SlowWords({ children, reveal, from = 0 }: { children: string; reveal: Reveal; from?: number }) {
+  return children.split(" ").map((word, i) => (
+    <span key={i}>{i > 0 && " "}<span className={`reveal reveal-${reveal} inline-block`} style={{ "--i": i + from } as CSSProperties}>{word}</span></span>
+  ));
+}
+
+export function Title({ children, move, reveal }: { children: string; move?: Move; reveal?: Reveal }) {
+  return <h2 className="text-balance text-[2rem] leading-[1.1] tracking-[-0.02em] sm:text-5xl">{move ? <Words move={move}>{children}</Words> : reveal ? <SlowWords reveal={reveal}>{children}</SlowWords> : children}</h2>;
 }
 
 // How a section starts. On a phone always from the left, like the text below
 // it. On a computer the title stands left with its line beside it; "center" is
 // for the two sections that show one thing in the middle (demo and prices).
-export function SectionHead({ title, move, center, children }: { title: string; move?: Move; center?: boolean; children?: ReactNode }) {
+export function SectionHead({ title, move, reveal, center, children }: { title: string; move?: Move; reveal?: Reveal; center?: boolean; children?: ReactNode }) {
   return (
     <div className={"mb-7 sm:mb-10 " + (center ? "mx-auto max-w-3xl sm:text-center" : "lg:grid lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12")}>
-      <Title move={move}>{title}</Title>
-      {children && <p className={"mt-3 max-w-2xl text-pretty text-air-soft sm:mt-4 sm:text-lg [&_strong]:font-bold " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{children}</p>}
+      <Title move={move} reveal={reveal}>{title}</Title>
+      {children && <p className={"mt-3 max-w-2xl text-pretty text-air-soft sm:mt-4 sm:text-lg [&_strong]:font-bold " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{reveal && typeof children === "string" ? <SlowWords reveal={reveal} from={title.split(" ").length + 2}>{children}</SlowWords> : children}</p>}
     </div>
   );
 }

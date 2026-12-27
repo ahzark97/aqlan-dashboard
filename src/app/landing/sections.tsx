@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { GoldWords } from "./gold-words";
 import Link from "next/link";
 import type { T } from "@/lib/i18n-shared";
@@ -59,12 +60,12 @@ export function Steps({ t }: { t: T }) {
   return (
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
-        <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")} />
+        <SectionHead reveal="rise" title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")} />
         {/* one sheet, so the road passes behind the words, not through them.
             Each step shows a small piece of the app it leads to. */}
-        <ol className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-4">
+        <ol className="reveal slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-4">
           {steps.map(([title, body], i) => (
-            <li key={title} className="group/step relative grid grid-cols-[7.5rem_1fr] items-center gap-x-4 p-4 max-lg:border-t max-lg:border-stone-200 max-lg:first:border-t-0 sm:grid-cols-[13rem_1fr] sm:gap-x-6 sm:p-5 lg:block lg:p-6">
+            <li key={title} style={{ "--i": i * 2 + 2 } as CSSProperties} className="reveal group/step relative grid grid-cols-[7.5rem_1fr] items-center gap-x-4 p-4 max-lg:border-t max-lg:border-stone-200 max-lg:first:border-t-0 sm:grid-cols-[13rem_1fr] sm:gap-x-6 sm:p-5 lg:block lg:p-6">
               <StepPicture step={i} t={t} />
               <div>
                 {/* a line through the numbers: these come one after another */}
@@ -87,7 +88,7 @@ export function Pricing({ t, open }: { t: T; open: boolean }) {
   return (
     <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead center title={t("Gratis sampai 10 kamar atau rumah.", "Free up to 10 rooms or houses.")}>
+        <SectionHead center reveal="soft" title={t("Gratis sampai 10 kamar atau rumah.", "Free up to 10 rooms or houses.")}>
           {t(
             `Lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
             `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 export type FaqRoom = { id: string; name: string; qa: [string, string][] };
 
@@ -14,8 +14,8 @@ export function FaqTopics({ rooms, children }: { rooms: FaqRoom[]; children: Rea
       <div>
         {children}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {rooms.map(({ id, name }) => (
-            <button key={id} type="button" aria-expanded={picked === id} aria-controls={`faq-${id}`} onClick={() => setPicked(id)} className={"key key-small min-h-11 rounded-xl px-4 text-sm font-semibold " + (picked === id ? "key-teal key-down" : "key-plain")}>
+          {rooms.map(({ id, name }, i) => (
+            <button key={id} type="button" aria-expanded={picked === id} aria-controls={`faq-${id}`} onClick={() => setPicked(id)} style={{ "--i": i } as CSSProperties} className={"reveal reveal-pop key key-small min-h-11 rounded-xl px-4 text-sm font-semibold " + (picked === id ? "key-teal key-down" : "key-plain")}>
               {name}
             </button>
           ))}
