@@ -56,9 +56,9 @@ export function ContactForm({ open }: { open: boolean }) {
       </div>
       <fieldset>
         <legend className={label}>{t("Jumlah kamar atau rumah", "Number of rooms or houses")} {optional}</legend>
-        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+        <div className="mt-1.5 grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5 sm:grid-cols-4">
           {bands.map(([v, short, long]) => (
-            <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
+            <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2 text-sm max-[22rem]:px-1 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
               <input type="radio" name="room_band" value={v} aria-label={long} className="sr-only" />
               {short}
             </label>

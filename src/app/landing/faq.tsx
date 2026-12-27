@@ -18,8 +18,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     coba: [
       t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        `${open ? "Bisa. Daftar dan siapkan properti Anda sekarang, lalu tunggu sebentar: aksesnya kami buka bertahap dan kami kabari lewat email." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit, dihitung sejak akses Anda dibuka. Selama menunggu tidak ada yang perlu dibayar. Juragan dibuka setelah siap.`,
-        `${open ? "Yes. Sign up and set up your property now, then wait a little: we open access step by step and email you." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card, counted from the day you get access. There's nothing to pay while you wait. Juragan opens once it's ready.`,
+        `${open ? "Bisa. Daftar dan siapkan properti Anda sekarang, lalu tunggu 1–3 hari kerja sampai aksesnya kami buka. Kami kabari lewat email." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit, dihitung sejak akses Anda dibuka. Selama menunggu tidak ada yang perlu dibayar. Juragan dibuka setelah siap.`,
+        `${open ? "Yes. Sign up and set up your property now, then wait 1–3 working days for us to open your access. We email you." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card, counted from the day you get access. There's nothing to pay while you wait. Juragan opens once it's ready.`,
       ),
     ],
     potongan: [

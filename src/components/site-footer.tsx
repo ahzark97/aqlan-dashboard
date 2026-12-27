@@ -39,7 +39,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
               {t("Penghuni check-in. Anda tetap cozy.", "Tenants check in. You stay cozy.")}
             </p>
             <p className="mt-2 max-w-xs leading-relaxed">
-              {t("Kozin mencatat kamar, sewa, dan biaya kos Anda, lalu menghitung untungnya. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit. Made by a kos owner in Jakarta.")}
+              {t("Kozin mencatat kamar, sewa, dan biaya kos Anda, lalu menghitung untungnya di paket Pro. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit on the Pro plan. Made by a kos owner in Jakarta.")}
             </p>
             <div className="mt-5 flex gap-2">
               <ThemeSwitch />
