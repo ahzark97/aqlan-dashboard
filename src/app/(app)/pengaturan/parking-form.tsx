@@ -8,7 +8,8 @@ import { Field, MoneyInput, inputClass } from "@/components/form-fields";
 import type { Parking } from "@/lib/vehicles";
 import { saveParking, type ParkingState } from "./parking-actions";
 
-type Row = { key: number; id: string; name: string; fee: number; places: number | null };
+type Row = { key: number; id: string; name: string; fee: number | null; places: string };
+const digits = (s: string) => s.replace(/\D/g, "");
 
 // Owner only: each kos decides if there is parking, for what, how many and
 // for how much. used: how many of each kind current tenants have.
@@ -16,8 +17,17 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
   const t = useT();
   const [state, action, pending] = useActionState(saveParking, { ok: null, error: null } as ParkingState);
   const [on, setOn] = useState(parking.on);
-  const [rows, setRows] = useState<Row[]>(() => parking.types.map((x, i) => ({ ...x, key: i })));
+  const [rows, setRows] = useState<Row[]>(() => parking.types.map((x, i) => ({ ...x, places: x.places === null ? "" : String(x.places), key: i })));
+  const [most, setMost] = useState(parking.perTenant === null ? "" : String(parking.perTenant));
   const [next, setNext] = useState(1000);
+  const set = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  // After a save the new kinds have an id: keep it, so saving again doesn't
+  // make them a second time.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state.ids) setRows((rs) => rs.map((r) => ({ ...r, id: state.ids![r.key] || r.id })));
+  }
   return (
     <section id="s-parking" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
       <div className="flex items-center gap-2.5">
@@ -27,7 +37,7 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
         <div className="min-w-0 flex-1">
           <h2 className="text-lg">{t("Parkir dan kendaraan", "Parking and vehicles")}</h2>
           <p className="text-xs text-stone-600">
-            {t("Biayanya masuk tagihan sewa penghuni yang punya kendaraan.", "The fee goes on the rent bill of tenants with a vehicle.")}
+            {t("Biayanya masuk tagihan sewa penghuni yang punya kendaraan.", "The fee goes on the rent bill of tenants with a vehicle.")}{on && <strong className="font-semibold text-stone-800">{t(" Semua kolom wajib diisi; tulis 0 kalau gratis.", " Every field is required; write 0 if it's free.")}</strong>}
           </p>
         </div>
       </div>
@@ -47,19 +57,19 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
               <input type="hidden" name={`id_${r.key}`} value={r.id} />
               <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
                 <div className="max-sm:col-span-2 max-sm:pr-12">
-                  <Field label={t("Jenis", "Kind")} htmlFor={`v-name-${r.key}`}>
-                    <input id={`v-name-${r.key}`} name={`name_${r.key}`} defaultValue={r.name} maxLength={30} placeholder={t("mis. Sepeda", "e.g. Bicycle")} className={inputClass} />
+                  <Field label={t("Jenis kendaraan", "Kind of vehicle")} htmlFor={`v-name-${r.key}`}>
+                    <input id={`v-name-${r.key}`} name={`name_${r.key}`} value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} required={on} maxLength={30} placeholder={t("mis. Sepeda", "e.g. Bicycle")} className={inputClass} />
                   </Field>
                 </div>
                 <Field label={t("Biaya per bulan", "Fee per month")} htmlFor={`v-fee-${r.key}`}>
-                  <MoneyInput id={`v-fee-${r.key}`} name={`fee_${r.key}`} defaultValue={r.fee || null} required={false} placeholder={t("gratis", "free")} />
+                  <div onInput={(e) => { const d = digits((e.target as HTMLInputElement).value); set(r.key, { fee: d ? Number(d) : null }); }}><MoneyInput id={`v-fee-${r.key}`} name={`fee_${r.key}`} defaultValue={r.fee} required={on} placeholder={t("mis. 50.000", "e.g. 50.000")} /></div>
                 </Field>
-                <Field label={t("Jumlah tempat", "Places")} htmlFor={`v-places-${r.key}`}>
-                  <input id={`v-places-${r.key}`} name={`places_${r.key}`} defaultValue={r.places ?? ""} inputMode="numeric" maxLength={3} placeholder={t("tanpa batas", "no limit")} className={inputClass} />
+                <Field label={r.name.trim() ? t(`Muat berapa ${r.name.trim().toLowerCase()}?`, `How many ${r.name.trim().toLowerCase()} fit?`) : t("Muat berapa kendaraan?", "How many fit?")} htmlFor={`v-places-${r.key}`}>
+                  <input id={`v-places-${r.key}`} name={`places_${r.key}`} value={r.places} onChange={(e) => set(r.key, { places: digits(e.target.value) })} required={on} inputMode="numeric" maxLength={3} placeholder={t("mis. 10", "e.g. 10")} className={inputClass} />
                 </Field>
                 {(used[r.id] ?? 0) > 0 && (
                   <p className="col-span-full text-xs text-stone-600">
-                    {r.places ? t(`${used[r.id]} dari ${r.places} tempat terpakai.`, `${used[r.id]} of ${r.places} places taken.`) : t(`${used[r.id]} tercatat sekarang.`, `${used[r.id]} noted now.`)}
+                    {r.places ? t(`Terisi ${used[r.id]} dari ${r.places}.`, `${used[r.id]} of ${r.places} taken.`) : t(`${used[r.id]} tercatat sekarang.`, `${used[r.id]} noted now.`)}
                   </p>
                 )}
               </div>
@@ -70,15 +80,15 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
             </div>
           ))}
           {rows.length < 8 && (
-            <button type="button" onClick={() => { setRows((rs) => [...rs, { key: next, id: "", name: "", fee: 0, places: null }]); setNext(next + 1); }}
+            <button type="button" onClick={() => { setRows((rs) => [...rs, { key: next, id: "", name: "", fee: null, places: "" }]); setNext(next + 1); }}
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 text-sm font-semibold text-stone-700 hover:border-brand hover:text-brand">
               <Plus className="h-4 w-4" aria-hidden="true" />
               {t("Tambah jenis kendaraan", "Add a kind of vehicle")}
             </button>
           )}
           <div className="sm:max-w-xs">
-            <Field label={t("Paling banyak per penghuni", "Most per tenant")} htmlFor="per_tenant">
-              <input id="per_tenant" name="per_tenant" defaultValue={parking.perTenant ?? ""} inputMode="numeric" maxLength={2} placeholder={t("tanpa batas", "no limit")} className={inputClass} />
+            <Field label={t("Maksimal kendaraan per penghuni", "Most vehicles per tenant")} htmlFor="per_tenant">
+              <input id="per_tenant" name="per_tenant" value={most} onChange={(e) => setMost(digits(e.target.value))} required={on} inputMode="numeric" maxLength={2} placeholder={t("mis. 1", "e.g. 1")} className={inputClass} />
             </Field>
           </div>
         </div>

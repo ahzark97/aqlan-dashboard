@@ -20,6 +20,13 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
   const [state, action, pending] = useActionState(saveMonthlyFees, { ok: null, error: null } as FeesState);
   const [rows, setRows] = useState<Row[]>(() => fees.map((f, i) => ({ ...f, key: i })));
   const set = (k: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === k ? { ...r, ...patch } : r)));
+  // New fees get their id after the first save, so the next save changes them
+  // instead of making them again.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state.ids) setRows((rs) => rs.map((r) => ({ ...r, id: state.ids![r.key] ?? r.id })));
+  }
   const chip = (on: boolean) =>
     "key key-small inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold " +
     (on ? "key-teal key-down" : "key-plain");
@@ -33,7 +40,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
         <div>
           <h2 className="text-lg">{t("Biaya bulanan penghuni", "Monthly fees for tenants")}</h2>
           <p className="text-xs text-stone-600">
-            {t("Mis. air, parkir motor, wifi. Ditambahkan ke tagihan sewa tiap bulan, tertulis di pesan WhatsApp. Air atau listrik per meteran: catat di Layanan.", "E.g. water, parking, wifi. Added to each month's rent bill and named in the WhatsApp message. Metered water or power: record it under Services.")}
+            {t("Mis. air, wifi, sampah. Ditambahkan ke tagihan sewa tiap bulan, tertulis di pesan WhatsApp. Parkir: atur di Parkir dan kendaraan di bawah. Air atau listrik per meteran: catat di Layanan.", "E.g. water, wifi, rubbish. Parking: set it under Parking and vehicles below. Added to each month's rent bill and named in the WhatsApp message. Metered water or power: record it under Services.")}
           </p>
         </div>
       </div>
@@ -48,7 +55,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
               <div className="grid flex-1 gap-2 sm:grid-cols-2">
                 <input name={`name_${r.key}`} value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} required maxLength={40}
                   aria-label={t("Nama biaya", "Fee name")} placeholder={t("mis. Air", "e.g. Water")} className={inputClass} />
-                <MoneyInput id={`fee-amount-${r.key}`} name={`amount_${r.key}`} defaultValue={r.amount || null} placeholder={t("contoh 50.000", "e.g. 50,000")} />
+                <div onInput={(e) => set(r.key, { amount: Number((e.target as HTMLInputElement).value.replace(/\D/g, "")) })}><MoneyInput id={`fee-amount-${r.key}`} name={`amount_${r.key}`} defaultValue={r.amount || null} placeholder={t("contoh 50.000", "e.g. 50,000")} /></div>
               </div>
               <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t(`Hapus ${r.name}`, `Remove ${r.name}`)}
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">

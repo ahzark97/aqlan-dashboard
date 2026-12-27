@@ -50,7 +50,7 @@ export function PlanCards({ open }: { open: boolean }) {
               (on ? "flex " : "hidden ") +
               (on
                 ? "slab-on slab-glass [--glass:var(--color-air-pick)] text-air-ink"
-                : "slab-glass")
+                : "slab-glass plan-quiet")
             }
           >
             {p.badgeId && !p.soon && (

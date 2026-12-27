@@ -5,6 +5,7 @@ import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { Rules } from "./rules";
 import { PlanTable } from "./plan-table";
+import { StepPicture } from "./step-pictures";
 import { SECTION, SectionHead } from "./section-head";
 
 export function Features({ t }: { t: T }) {
@@ -59,13 +60,19 @@ export function Steps({ t }: { t: T }) {
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")} />
-        {/* one sheet, so the road passes behind the words, not through them */}
-        <ol className="slab grid gap-px overflow-hidden rounded-2xl bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
+        {/* one sheet, so the road passes behind the words, not through them.
+            Each step shows a small piece of the app it leads to. */}
+        <ol className="slab grid overflow-hidden rounded-2xl bg-white lg:grid-cols-4">
           {steps.map(([title, body], i) => (
-            <li key={title} className="grid grid-cols-[1.75rem_1fr] gap-x-3 bg-white p-5 sm:block sm:p-6">
-              <span className="font-display text-2xl font-bold leading-tight text-gold-700 sm:text-4xl">{i + 1}</span>
+            <li key={title} className="group/step relative grid grid-cols-[7.5rem_1fr] items-center gap-x-4 p-4 max-lg:border-t max-lg:border-stone-200 max-lg:first:border-t-0 sm:grid-cols-[13rem_1fr] sm:gap-x-6 sm:p-5 lg:block lg:p-6">
+              <StepPicture step={i} t={t} />
               <div>
-                <h3 className="text-lg leading-tight sm:mt-5">{title}</h3>
+                {/* a line through the numbers: these come one after another */}
+                <div aria-hidden="true" className="relative hidden lg:mt-6 lg:block">
+                  <span className={"absolute top-1/2 h-px -translate-y-1/2 bg-gold-300 " + (i === 0 ? "left-0" : "-left-6") + " " + (i === steps.length - 1 ? "right-full mr-[-2.25rem]" : "-right-6")} />
+                  <span className="relative grid h-9 w-9 place-items-center rounded-full bg-gold-500 font-display text-base font-bold text-on-gold ring-4 ring-white">{i + 1}</span>
+                </div>
+                <h3 className="text-base leading-tight sm:text-lg lg:mt-4"><span className="text-gold-700 lg:sr-only">{i + 1}. </span>{title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{body}</p>
               </div>
             </li>

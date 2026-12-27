@@ -26,6 +26,9 @@ export async function loadVehicles(supabase: SupabaseClient, tenantId: string): 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// A vehicle that is noted has to be complete; "-" stands for no plate.
+export const vehiclesIncomplete = (rows: { plate: string; note: string }[] | null) => Boolean(rows?.some((r) => !r.plate || !r.note));
+
 // The form sends the vehicles as one JSON field. null: the form had none, so
 // leave what is saved alone.
 export function readVehicles(formData: FormData) {

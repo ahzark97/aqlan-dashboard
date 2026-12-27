@@ -6,7 +6,7 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 
-export type FeesState = { ok: string | null; error: string | null };
+export type FeesState = { ok: string | null; error: string | null; ids?: Record<string, string> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,9 +25,11 @@ export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Pro
   for (const [i, k] of keys.entries()) {
     const id = String(formData.get(`id_${k}`) ?? "");
     const name = String(formData.get(`name_${k}`) ?? "").trim().replace(/\s+/g, " ");
-    if (name.length < 2 || name.length > 40) return { ok: null, error: t("Nama biaya 2–40 huruf, mis. \"Air\" atau \"Parkir motor\".", "Fee names are 2–40 characters, e.g. \"Water\" or \"Motorbike parking\".") };
+    if (name.length < 2 || name.length > 40) return { ok: null, error: t("Nama biaya 2–40 huruf, mis. \"Air\" atau \"Wifi\".", "Fee names are 2–40 characters, e.g. \"Water\" or \"Wifi\".") };
     if (seen.has(name.toLowerCase())) return { ok: null, error: t(`"${name}" muncul dua kali.`, `"${name}" appears twice.`) };
     seen.add(name.toLowerCase());
+    // Parking has its own rules now; here it would be billed twice.
+    if (!UUID.test(id) && /\b(parkir|parking)\b/i.test(name)) return { ok: null, error: t("Biaya parkir diatur di bagian Parkir dan kendaraan, supaya tidak tertagih dua kali.", "Set parking fees under Parking and vehicles, so they aren't billed twice.") };
     const amount = parseRupiah(formData.get(`amount_${k}`));
     if (!amount || amount <= 0 || amount > 10_000_000) return { ok: null, error: t(`Isi nominal ${name} (sampai Rp10.000.000).`, `Enter the amount for ${name} (up to Rp10,000,000).`) };
     const allRooms = formData.get(`scope_${k}`) !== "rooms";
@@ -42,7 +44,8 @@ export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Pro
   const del = supabase.from("monthly_fees").delete();
   const { error: delErr } = keep.length ? await del.not("id", "in", `(${keep.join(",")})`) : await del.not("id", "is", null);
   if (delErr) return fail;
-  for (const r of rows) {
+  const ids: Record<string, string> = {};
+  for (const [i, r] of rows.entries()) {
     const fields = { name: r.name, amount: r.amount, all_rooms: r.all_rooms, active: r.active, sort_order: r.sort_order };
     let id = r.id;
     if (id) {
@@ -53,6 +56,7 @@ export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Pro
       if (error || !data) return fail;
       id = data.id as string;
     }
+    ids[keys[i]] = id;
     const { error: clearErr } = await supabase.from("monthly_fee_rooms").delete().eq("fee_id", id);
     if (clearErr) return fail;
     if (r.rooms.length) {
@@ -61,5 +65,5 @@ export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Pro
     }
   }
   revalidatePath("/", "layout");
-  return { ok: t("Biaya bulanan disimpan. Berlaku mulai tagihan sewa berikutnya.", "Monthly fees saved. They apply from the next rent bill."), error: null };
+  return { ids, ok: t("Biaya bulanan disimpan. Berlaku mulai tagihan sewa berikutnya.", "Monthly fees saved. They apply from the next rent bill."), error: null };
 }

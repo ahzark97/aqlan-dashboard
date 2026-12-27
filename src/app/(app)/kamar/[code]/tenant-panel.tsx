@@ -628,7 +628,7 @@ function Vehicles({ rows }: { rows: Vehicle[] }) {
     <>
       {rows.map((v) => (
         <span key={v.id} className="block">
-          {[v.kind, v.plate].filter(Boolean).join(" ")}
+          {[v.kind, v.plate === "-" ? "" : v.plate].filter(Boolean).join(" ")}
           {v.note && <span className="font-normal text-stone-600">, {v.note}</span>}
         </span>
       ))}

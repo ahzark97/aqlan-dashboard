@@ -43,8 +43,9 @@ async function Body({ searchParams }: { searchParams: Search }) {
     );
   }
   const signature = (png: string, alt: string) => (
-    <span className="grid h-24 place-items-center rounded-xl p-2 ring-1 ring-stone-200" style={{ background: "#fff" }}>
-      <Image unoptimized src={`data:image/png;base64,${png}`} alt={alt} width={240} height={96} className="h-full w-auto object-contain" />
+    // The picture fills a box of fixed size, whatever shape the signature has.
+    <span className="relative block h-28 max-w-72 overflow-hidden rounded-xl ring-1 ring-stone-200" style={{ background: "#fff" }}>
+      <Image unoptimized fill src={`data:image/png;base64,${png}`} alt={alt} className="object-contain p-3" />
     </span>
   );
   return (

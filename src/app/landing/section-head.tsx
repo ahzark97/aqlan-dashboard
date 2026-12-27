@@ -12,8 +12,8 @@ export const SECTION = "scroll-mt-10! px-4 py-10 sm:scroll-mt-4! sm:px-6 sm:py-1
 export type Move = "tidy" | "light" | "focus";
 const CROOKED = [[-1.6, 0.7, -9], [1.2, -0.9, 7], [-0.8, 1.1, 12], [1.7, 0.5, -11], [-1.3, -0.8, 8]]; // em, em, degrees
 
-// *otomatis* in a title is orange; in the notebook's title it runs from white to
-// orange (.word-mark in globals.css). Marks go around the word, not its comma.
+// *otomatis* in a title is in the main button's orange (.word-mark). Marks go
+// around the word, not its comma.
 // Without "move" the words land one after another when the page opens (.word).
 export function Words({ children, move, from = 0 }: { children: string; move?: Move; from?: number }) {
   return children.split(" ").map((word, i) => {
