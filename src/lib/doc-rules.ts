@@ -39,6 +39,10 @@ export async function loadDocRules(supabase: SupabaseClient): Promise<DocRules> 
   return rules;
 }
 
+// What a kontrakan asks: one tenant for the whole house, whose husband's KTP and
+// marriage book can be asked for too (there is no separate "couple" there).
+export const houseDocs = (r: DocRules) => ({ ktp: r.single.ktp_tenant, husband: r.couple.ktp_husband, proof: r.couple.marriage_proof, other: r.single.other });
+
 // Short Indonesian/English list of what's required, e.g. for hints.
 export function requiredSummary(rules: DocRules, couple: boolean, otherLabel: string): [string, string] {
   const r = couple ? rules.couple : rules.single;

@@ -173,7 +173,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
         <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Kos Saya.", "Name, address, logo and rooms are changed in My Kos.")} />
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
-      {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
+      {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}
       {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}

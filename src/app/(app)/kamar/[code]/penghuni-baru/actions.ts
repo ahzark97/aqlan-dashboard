@@ -11,7 +11,7 @@ import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
-import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
+import { houseDocs, loadDocRules, type DocLevel } from "@/lib/doc-rules";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { bookableFrom, getRoom, isRoomCode } from "@/lib/rooms";
 import { todayJakarta } from "@/lib/invoices";
@@ -95,7 +95,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const supabase = await createClient();
   const rules = await loadDocRules(supabase);
   const otherLabel = rules.otherLabel ?? t("dokumen lain", "the other document");
-  const lv: Record<"ktp" | "husband" | "proof" | "other", DocLevel> = couple
+  const lv: Record<"ktp" | "husband" | "proof" | "other", DocLevel> = house ? houseDocs(rules) : couple
     ? { ktp: rules.couple.ktp_tenant, husband: rules.couple.ktp_husband, proof: rules.couple.marriage_proof, other: rules.couple.other }
     : { ktp: rules.single.ktp_tenant, husband: "off", proof: "off", other: rules.single.other };
   const docs: { type: DocType; file: File; field: string }[] = [];

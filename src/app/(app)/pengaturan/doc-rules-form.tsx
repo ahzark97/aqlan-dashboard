@@ -23,7 +23,7 @@ const LEVEL_STYLE: Record<DocLevel, string> = {
 };
 
 // Owner only: which documents the tenant form asks for. Shown in Pengaturan.
-export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; couplesAllowed: boolean }) {
+export function DocRulesForm({ rules, couplesAllowed, house = false }: { rules: DocRules; couplesAllowed: boolean; house?: boolean }) {
   const [state, action, pending] = useActionState(saveDocRules, { ok: null, error: null } as DocRulesState);
   const t = useT();
   const [levels, setLevels] = useState<Record<string, DocLevel>>({
@@ -34,8 +34,10 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
     "married_couple.marriage_proof": rules.couple.marriage_proof,
     "married_couple.other": rules.couple.other,
   });
-  const otherUsed = levels["single.other"] !== "off" || levels["married_couple.other"] !== "off";
-  const noneRequired = Object.values(levels).every((l) => l !== "required");
+  const otherUsed = levels["single.other"] !== "off" || (!house && levels["married_couple.other"] !== "off");
+  // A kontrakan has one kind of tenant, so one column with every document.
+  const shown = house ? ["single.ktp_tenant", "married_couple.ktp_husband", "married_couple.marriage_proof", "single.other"] : Object.keys(levels);
+  const noneRequired = shown.every((k) => levels[k] !== "required");
   const short: Record<DocLevel, string> = { required: t("Wajib", "Must"), optional: t("Boleh", "Maybe"), off: t("Tidak", "No") };
 
   const NEXT: Record<DocLevel, DocLevel> = { required: "optional", optional: "off", off: "required" };
@@ -74,18 +76,18 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
             <thead>
               <tr className="text-left text-xs text-stone-500">
                 <th className="py-1 pr-2 font-medium">{t("Dokumen", "Document")}</th>
-                <th className="py-1 pr-2 font-medium">{t("Single", "Single")}</th>
+                <th className="py-1 pr-2 font-medium">{house ? t("Penyewa", "Tenant") : t("Single", "Single")}</th>
                 {couplesAllowed && <th className="py-1 font-medium">{t("Pasutri", "Couple")}</th>}
               </tr>
             </thead>
             <tbody>
               {ROWS.map((r) => {
-                const label = r.key === "other" && rules.otherLabel ? rules.otherLabel : t(r.label[0], r.label[1]);
+                const label = r.key === "other" && rules.otherLabel ? rules.otherLabel : house && r.key === "ktp_tenant" ? t("KTP penyewa", "Tenant's KTP") : house && r.key === "marriage_proof" ? t("Buku nikah", "Marriage book") : t(r.label[0], r.label[1]);
                 return (
                   <tr key={r.key} className="border-t border-stone-100">
                     <td className="py-1.5 pr-2 text-stone-800">{label}</td>
                     <td className="py-1.5 pr-2">
-                      {r.single ? pill(`single.${r.key}`, `${label} · single`) : <span className="text-stone-400">—</span>}
+                      {r.single ? pill(`single.${r.key}`, house ? label : `${label} · single`) : house ? pill(`married_couple.${r.key}`, label) : <span className="text-stone-400">—</span>}
                     </td>
                     {couplesAllowed && <td className="py-1.5">{pill(`married_couple.${r.key}`, `${label} · pasutri`)}</td>}
                   </tr>
@@ -95,7 +97,7 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
           </table>
         </div>
         {!couplesAllowed &&
-          ["ktp_tenant", "ktp_husband", "marriage_proof", "other"].map((k) => (
+          (house ? ["ktp_tenant", "other"] : ["ktp_tenant", "ktp_husband", "marriage_proof", "other"]).map((k) => (
             <input key={k} type="hidden" name={`married_couple.${k}`} value={levels[`married_couple.${k}`]} />
           ))}
         {otherUsed ? (

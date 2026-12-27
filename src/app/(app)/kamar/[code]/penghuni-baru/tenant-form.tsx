@@ -11,7 +11,7 @@ import { addTenant, type TenantFormState } from "./actions";
 import { VehicleFields } from "@/components/vehicle-fields";
 import type { Parking } from "@/lib/vehicles";
 import { perTerm } from "@/lib/rent-term";
-import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
+import { houseDocs, requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
 type Who = "putri" | "putra" | "pasutri";
 type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; term: number | null; docRules: DocRules; from: string | null; parking: Parking | null };
@@ -35,7 +35,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const t = useT();
   const rules = defaults.docRules;
   const otherLabel = rules.otherLabel ?? t("Dokumen lain", "Other document");
-  const lv = {
+  const lv = house ? houseDocs(rules) : {
     ktp: couple ? rules.couple.ktp_tenant : rules.single.ktp_tenant,
     husband: couple ? rules.couple.ktp_husband : ("off" as DocLevel),
     proof: couple ? rules.couple.marriage_proof : ("off" as DocLevel),
@@ -136,7 +136,11 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <FileField name="ktp_husband" required={lv.husband === "required"}
               label={opt(lv.husband, t("KTP suami", "Husband's KTP"))} error={errorFor(state, "ktp_husband")} />
           )}
-          {lv.proof !== "off" && (
+          {/* A kontrakan has a box of its own for the family card. */}
+          {lv.proof !== "off" && house && (
+            <FileField name="marriage_book" required={lv.proof === "required"} label={opt(lv.proof, t("Buku nikah", "Marriage book"))} error={errorFor(state, "marriage_book")} />
+          )}
+          {lv.proof !== "off" && !house && (
             <div className="space-y-2">
               <fieldset>
                 <legend className="text-sm font-medium text-stone-700">{opt(lv.proof, t("Bukti nikah", "Proof of marriage"))}</legend>

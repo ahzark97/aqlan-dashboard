@@ -260,6 +260,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           tenantId={t.id}
           tenancyId={tenancy.id}
           couple={couple}
+          house={house}
         />
 
         {house && <Handover code={room.code} tenancyId={tenancy.id} />}
@@ -447,11 +448,13 @@ async function Documents({
   tenantId,
   tenancyId,
   couple,
+  house,
 }: {
   code: string;
   tenantId: string;
   tenancyId: string;
   couple: boolean;
+  house: boolean;
 }) {
   const user = await getCurrentUser();
   if (user.profile?.role !== "owner") return null;
@@ -476,6 +479,7 @@ async function Documents({
       tenantId={tenantId}
       tenancyId={tenancyId}
       couple={couple}
+      house={house}
       docs={list.map((d, i) => ({
         id: d.id,
         type: d.doc_type,

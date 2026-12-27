@@ -22,12 +22,14 @@ export function DocumentManager({
   tenantId,
   tenancyId,
   couple,
+  house = false,
   docs,
 }: {
   code: string;
   tenantId: string;
   tenancyId: string;
   couple: boolean;
+  house?: boolean; // a kontrakan: a husband's papers can be added, never "missing"
   docs: DocItem[];
 }) {
   const [state, action, pending] = useActionState(saveDocument.bind(null, code, tenantId, tenancyId), { error: null } as DocState);
@@ -44,13 +46,13 @@ export function DocumentManager({
     if (preview?.url) URL.revokeObjectURL(preview.url);
   }, [preview]);
 
-  const types = ["ktp_tenant", ...(couple ? ["ktp_husband", "marriage_book"] : []), "kk", "other"];
+  const types = ["ktp_tenant", ...(couple || house ? ["ktp_husband", "marriage_book"] : []), "kk", "other"];
   const label = (t: string) =>
     t === "ktp_tenant" && couple ? tr("KTP istri", "Wife's KTP") : DOC_LABEL[t] ? tr(DOC_LABEL[t][0], DOC_LABEL[t][1]) : t;
   const replacing = type !== null && type !== "other" && docs.some((d) => d.type === type);
   // A couple's proof of marriage may be the marriage book or the KK.
   const missing = types.filter(
-    (t) => t !== "other" && t !== "kk" && !docs.some((d) => d.type === t) && !(t === "marriage_book" && docs.some((d) => d.type === "kk")),
+    (t) => t !== "other" && t !== "kk" && (couple || t === "ktp_tenant") && !docs.some((d) => d.type === t) && !(t === "marriage_book" && docs.some((d) => d.type === "kk")),
   );
 
   function open(t: string) {
