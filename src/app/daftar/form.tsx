@@ -22,9 +22,9 @@ export function SignUpForm({ code }: { code?: string }) {
     return (
       <div role="status" className="rounded-xl bg-emerald-50 px-4 py-5 text-center ring-1 ring-emerald-200">
         <MailCheck className="mx-auto h-8 w-8 text-emerald-700" aria-hidden="true" />
-        <p className="mt-2 font-semibold text-stone-900">{t("Buka email Anda", "Open your email")}</p>
+        <p className="mt-2 font-semibold text-stone-900">{t("Satu langkah lagi: buka email Anda", "One more step: open your email")}</p>
         <p className="mt-1 text-sm text-stone-600">
-          {t(`Ketuk tautan yang kami kirim ke ${state.email} untuk melanjutkan. Tidak ada? Cek folder Spam.`, `Tap the link we sent to ${state.email} to continue. Not there? Check Spam.`)}
+          {t(`Ketuk tautan yang kami kirim ke ${state.email}, lalu setup properti Anda langsung terbuka. Tidak ada? Cek folder Spam.`, `Tap the link we sent to ${state.email} and your setup opens right away. Not there? Check Spam.`)}
         </p>
         <p className="mt-3 text-sm text-stone-600">
           {t("Sudah pernah daftar dengan email ini? ", "Already signed up with this email? ")}

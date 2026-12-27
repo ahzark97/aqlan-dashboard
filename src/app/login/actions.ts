@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
@@ -17,6 +18,21 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+  // The right password, but the link in the sign-up email wasn't opened yet
+  // (Supabase checks the password first, so this gives nothing away). Send the
+  // link again; within a minute of the last one that is refused.
+  if (error?.code === "email_not_confirmed") {
+    const h = await headers();
+    const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+    const { error: again } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origin}/login/konfirmasi?next=%2Fmulai` } });
+    return {
+      error:
+        t("Email Anda belum dikonfirmasi. Buka email dari Kozin dan ketuk tautannya, lalu masuk lagi. Cek juga folder Spam.", "Your email isn't confirmed yet. Open the email from Kozin and tap the link, then sign in again. Check Spam too.") +
+        (again ? "" : t(" Tautan baru sudah kami kirim.", " We've sent a new link.")),
+      email,
+    };
+  }
 
   if (error) {
     const tooMany = error.status === 429 || /rate limit/i.test(error.message);

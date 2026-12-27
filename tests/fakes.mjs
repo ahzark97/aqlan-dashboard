@@ -26,6 +26,9 @@ export async function supabase(port) {
     const user = auth.endsWith(".ownerownerow") ? OWNER : auth.endsWith(".newnewnewnew") ? STRANGER : null;
     try {
       if (url.pathname === "/auth/v1/user") return user ? send(res, 200, { id: user, aud: "authenticated", role: "authenticated", email: user === OWNER ? "owner@example.test" : "x@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" }) : send(res, 401, {});
+      // Signing in here never works: an unconfirmed address, or a wrong password.
+      if (url.pathname === "/auth/v1/token") { const b = await read(req); return b.email === "baru@example.test" ? send(res, 400, { code: "email_not_confirmed", error_code: "email_not_confirmed", msg: "Email not confirmed" }) : send(res, 400, { code: "invalid_credentials", error_code: "invalid_credentials", msg: "Invalid login credentials" }); }
+      if (url.pathname === "/auth/v1/resend") { signups.push({ ...(await read(req)), redirect: url.searchParams.get("redirect_to") }); return send(res, 200, {}); }
       if (url.pathname === "/auth/v1/signup") { signups.push({ ...(await read(req)), redirect: url.searchParams.get("redirect_to") }); return send(res, 200, { id: STRANGER, aud: "authenticated", email: "x@example.test", identities: [], app_metadata: {}, user_metadata: {}, created_at: "2026-01-01", confirmation_sent_at: "2026-01-01" }); }
       if (url.pathname.startsWith("/storage/")) { const c = []; for await (const x of req) c.push(x); req.raw = Buffer.concat(c); }
       if (url.pathname.startsWith("/storage/v1/object/list/")) { const dir = `${url.pathname.split("/").pop()}/${JSON.parse(String(req.raw)).prefix}/`; return send(res, 200, user === OWNER ? [...files.keys()].filter((k) => k.startsWith(dir)).map((k) => ({ name: k.slice(dir.length), id: k })) : []); }

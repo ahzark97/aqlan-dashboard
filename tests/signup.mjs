@@ -67,9 +67,13 @@ try {
   for (const [bad, why] of [[{ email: "x" }, /alamat email yang benar/], [{ password: "pendek" }, /minimal 10 karakter/], [{ password: "tanpaangkabesar" }, /1 huruf besar/], [{ setuju: "" }, /Centang persetujuan/]])
     assert.match((await press("/daftar", "", "Buat akun", { ...good, ...bad })).body, why);
   assert.equal(sb.signups.length, 0);
-  assert.match((await press("/daftar", "", "Buat akun", good)).body, /Buka email Anda.*baru@example\.test/);
+  assert.match((await press("/daftar", "", "Buat akun", good)).body, /buka email Anda.*baru@example\.test/);
   assert.equal(sb.signups[0].email, "baru@example.test");
   assert.equal(sb.signups[0].redirect, `${APP}/login/konfirmasi?next=%2Fmulai`);
+  assert.match((await press("/login", "", "Kata sandi", { email: "baru@example.test", password: "Rahasia12345" })).body, /belum dikonfirmasi.*Tautan baru sudah kami kirim/);
+  assert.equal(sb.signups[1].type, "signup");
+  assert.equal(sb.signups[1].redirect, `${APP}/login/konfirmasi?next=%2Fmulai`);
+  assert.match((await press("/login", "", "Kata sandi", { email: "lain@example.test", password: "Salah12345" })).body, /Email atau kata sandi salah/);
   step("isian salah ditolak; akun dibuat dan email konfirmasi menuju langkah berikutnya");
 
   assert.equal((await get("/login/konfirmasi?next=/mulai")).headers.get("location"), `${APP}/login?email=terkonfirmasi`);
