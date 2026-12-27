@@ -148,6 +148,14 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
         "Yes, all 8 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
+    // The owner's promise (27 Dec 2026): 60 days' notice and a copy of the data.
+    tutup: [
+      t("Kalau Kozin tutup, data saya bagaimana?", "What happens to my data if Kozin shuts down?"),
+      t(
+        "Kami kabari Anda minimal 60 hari sebelumnya, dan Anda bisa minta salinan data Anda.",
+        "We'll tell you at least 60 days ahead, and you can ask for a copy of your data.",
+      ),
+    ],
     unduh: [
       t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
@@ -159,7 +167,7 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
   const rooms: FaqRoom[] = [
     { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.kontrakan, qa.pindah, qa.pasang] },
     { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
-    { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh] },
+    { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh, qa.tutup] },
     { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
     { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.parkir, qa.pasutri, qa.kode] },
     { id: "tim", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
