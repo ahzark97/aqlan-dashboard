@@ -12,7 +12,7 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type Notice = {
   id: string;
-  kind: "ending7" | "ending1" | "paid" | "staff";
+  kind: "ending7" | "ending1" | "paid" | "staff" | "contract";
   kos: string;
   plan: string;
   emails: string[];
@@ -21,6 +21,7 @@ export type Notice = {
   trial: boolean;
   order: { id: string; plan: string; months: number; amount: number; method: string | null; paid_on: string; covers_until: string } | null;
   staff: { name: string; finance: boolean } | null;
+  contract?: { tenant: string; room: string; signed_on: string } | null;
 };
 
 const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
@@ -57,6 +58,15 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
       link: `${home}/setup/staf`,
     };
   }
+  if (n.kind === "contract" && n.contract) {
+    const c = n.contract;
+    return {
+      subject: `${c.tenant} sudah menandatangani kontrak`,
+      lines: [`Kontrak kamar ${c.room} di ${n.kos} ditandatangani ${formatDate(c.signed_on)}. PDF-nya ada di halaman kamar.`],
+      button: "Buka kamar",
+      link: `${home}/kamar/${c.room}`,
+    };
+  }
   if ((n.kind === "ending7" || n.kind === "ending1") && n.until && n.days !== null) {
     const what = n.trial ? "Masa coba Kozin" : `Paket Kozin ${plan?.name ?? ""}`.trim();
     const when = n.days === 0 ? "hari ini" : n.days === 1 ? "besok" : `${n.days} hari lagi`;
@@ -79,7 +89,7 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
 export function noticeMail(n: Notice, home: string) {
   const c = content(n, home);
   if (!c) return null;
-  const foot = n.kind === "paid" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di Pengaturan, bagian Pesan & email.";
+  const foot = n.kind === "paid" || n.kind === "contract" ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di Pengaturan, bagian Pesan & email.";
   return {
     subject: c.subject,
     replyTo: SITE.email,

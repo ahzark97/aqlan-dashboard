@@ -99,6 +99,13 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
         "From the Subscription menu, through Midtrans: QRIS, GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically, you renew yourself.",
       ),
     ],
+    kontrak: [
+      t("Kontraknya bisa ditandatangani dari HP?", "Can tenants sign the contract on their phone?"),
+      t(
+        "Bisa, mulai paket Pro. Isi kontrak dan peraturan kos Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat dan tanpa e-meterai.",
+        "Yes, from Pro up. You write your own contract and house rules, starting from an example. Send the link on WhatsApp; the tenant reads, agrees and signs with a finger, no account needed, and you can both save the PDF. It is a simple electronic signature, without a certificate or e-meterai (digital stamp duty).",
+      ),
+    ],
     pasutri: [
       t("Bisa untuk pasutri?", "Does it work for couples?"),
       t(
@@ -123,8 +130,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa, ada 7 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, dan jadwal perawatan gedung. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
-        "Yes, all 7 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request and building upkeep booking. The name, room and amount fill themselves in, and you see a sample before saving.",
+        "Bisa, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
+        "Yes, all 8 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
     unduh: [
@@ -140,7 +147,7 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
     { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh] },
     { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
-    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.pasutri, qa.kode] },
+    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.pasutri, qa.kode] },
     { id: "tim", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
   ];
   return (

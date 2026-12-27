@@ -3,6 +3,7 @@ import { buttonQuiet } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import { getT } from "@/lib/i18n";
+import { ContractCard } from "./contract-card";
 import { CancelBooking } from "./tenancy-panel-actions";
 
 // Under the tenant who lives here: who has booked the room next, or the
@@ -29,6 +30,7 @@ export async function NextTenant({ code, isOwner, from, next }: { code: string; 
               <a href={`https://wa.me/${next.whatsapp}`} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>WhatsApp {formatWhatsapp(next.whatsapp)}</a>
             </div>
           </div>
+          <ContractCard code={code} tenancyId={next.id} name={next.name} whatsapp={next.whatsapp} />
           {isOwner && (
             <div className="mt-4">
               <CancelBooking code={code} tenancyId={next.id} tenantName={next.name} />

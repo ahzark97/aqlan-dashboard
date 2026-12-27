@@ -18,7 +18,13 @@ export function scrub(event: ErrorEvent): ErrorEvent | null {
     delete event.request.query_string;
     if (event.request.url) event.request.url = event.request.url.split("?")[0];
   }
-  return event;
+  return withoutCodes(event);
+}
+
+// Invite and contract links carry a secret code; it can also sit in the trail
+// of visited pages or in timing data.
+function withoutCodes<E>(event: E): E {
+  return JSON.parse(JSON.stringify(event).replace(/kode=[0-9a-f]{64}/g, "kode=-")) as E;
 }
 
 export const sharedOptions = {
@@ -29,4 +35,5 @@ export const sharedOptions = {
   // 10% of page loads get timing data; errors are always sent.
   tracesSampleRate: 0.1,
   beforeSend: scrub,
+  beforeSendSpan: withoutCodes,
 };

@@ -27,7 +27,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Info kos untuk calon penghuni", "Kos info for new tenants"), "soon", "soon", "soon"],
       [t("Kalender kamar", "Room calendar"), false, "soon", "soon"],
       [t("Scan KTP", "ID scan"), false, "soon", "soon"],
-      [t("Kontrak digital dan peraturan kos", "Digital contract and house rules"), false, "soon", "soon"],
+      [t("Kontrak digital dan peraturan kos", "Digital contract and house rules"), false, true, true],
       [t("Pindah penghuni antar kos", "Move tenants between kos"), false, false, "soon"],
     ]],
     [t("Tagihan", "Bills"), [

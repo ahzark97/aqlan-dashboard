@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // WhatsApp wording the owner can change (migration 0052). A message without a
 // saved row uses the built-in wording below. Fill-ins look like {nama}.
-export type TemplateKey = "pengingat" | "tamu" | "layanan" | "peringatan" | "kwitansi" | "teknisi" | "vendor";
+export type TemplateKey = "pengingat" | "tamu" | "layanan" | "peringatan" | "kwitansi" | "teknisi" | "vendor" | "kontrak";
 export type Templates = Partial<Record<TemplateKey, string>>;
-export const TEMPLATE_KEYS: TemplateKey[] = ["pengingat", "tamu", "layanan", "peringatan", "kwitansi", "teknisi", "vendor"];
+export const TEMPLATE_KEYS: TemplateKey[] = ["pengingat", "tamu", "layanan", "peringatan", "kwitansi", "teknisi", "vendor", "kontrak"];
 export const TEMPLATE_MAX = 600;
 
 type Fill = { id: string; en: string; sample: string };
@@ -27,6 +27,8 @@ const F = {
   tempat: { id: "kamar atau area AC", en: "rooms or areas with the AC", sample: "kamar 2-3, area bersama" },
   vendor: { id: "nama tukang / vendor", en: "vendor name", sample: "Pak Budi" },
   pekerjaan: { id: "nama pekerjaan", en: "the job", sample: "kuras toren" },
+  tautan: { id: "tautan kontrak", en: "link to the contract", sample: "https://kozin.id/kontrak?kode=…" },
+  batas: { id: "tautan berlaku sampai", en: "the link works until", sample: "19 Jan 2027" },
 } satisfies Record<string, Fill>;
 export type FillName = keyof typeof F;
 
@@ -72,6 +74,12 @@ export const TEMPLATES: Record<TemplateKey, { title: [string, string]; hint: [st
     hint: ["Tombol WhatsApp ke vendor perawatan gedung (kuras toren, pest control…).", "The WhatsApp button to an upkeep vendor (tank cleaning, pest control…)."],
     fills: ["vendor", "pekerjaan", "kos"],
     body: "Halo {vendor}, kami dari {kos} mau jadwalkan {pekerjaan}. Kapan bisa? Terima kasih 🙏",
+  },
+  kontrak: {
+    title: ["Kirim kontrak", "Send a contract"],
+    hint: ["Tombol Kirim kontrak di halaman kamar (paket Pro).", "The Send contract button on the room page (Pro)."],
+    fills: ["nama", "kamar", "kos", "tautan", "batas"],
+    body: "Halo Kak {nama}, ini kontrak sewa kamar {kamar} di {kos}. Mohon dibaca, lalu ditandatangani lewat tautan ini sebelum {batas}:\n{tautan}\nTerima kasih 🙏",
   },
 };
 

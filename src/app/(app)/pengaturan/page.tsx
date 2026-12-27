@@ -23,6 +23,8 @@ import { PayoutForm } from "./payout-form";
 import { TemplatesForm } from "./templates-form";
 import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
+import { ContractForm } from "./contract-form";
+import { bodyText, rulesText } from "@/lib/contract";
 import { ParkingForm } from "./parking-form";
 import { loadParking } from "@/lib/vehicles";
 import { listPayouts } from "@/lib/payout";
@@ -83,6 +85,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     { data: emailRow },
     parking,
     { data: vehicleRows },
+    { data: contractText },
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -106,6 +109,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     // null until 0065 is in the database: the section isn't shown then.
     prices ? loadParking(supabase) : null,
     prices ? supabase.from("tenant_vehicles").select("type_id, tenant:tenants!inner(tenancies!inner(status))").eq("tenant.tenancies.status", "active") : skip,
+    // No row until 0066 is in the database.
+    canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_body, house_rules").maybeSingle() : skip,
   ]);
   const parked: Record<string, number> = {};
   for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
@@ -164,6 +169,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed} />}
+      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body)} rules={rulesText(contractText.house_rules)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
         show={SHOW[tab]}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronDown, Search } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { EmptyState, RoomBadge, buttonQuiet } from "@/components/ledger";
+import { SendFile } from "@/components/send-file";
 import { PageHeader } from "@/components/page-header";
 import { seesMoney } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
@@ -39,6 +40,8 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
   const { data: payments } = bills?.length
     ? await supabase.from("payments").select("invoice_id, amount, paid_on, method, method_label, reference, invoice:invoices!inner(tenancy_id)").in("invoice.tenancy_id", ids).is("voided_at", null)
     : { data: [] };
+  // Owners only (RLS); empty until 0066 is in the database.
+  const { data: signed } = ids.length ? await supabase.from("contracts").select("id, tenancy_id").in("tenancy_id", ids).not("signed_at", "is", null) : { data: [] };
   const paidOf = (s: PastStay) => {
     const mine = ((bills ?? []) as BillRow[]).filter((b) => s.ids.includes(b.tenancy_id));
     const set = new Set(mine.map((b) => b.id));
@@ -73,7 +76,7 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
             </EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
-              {shown.map((s) => <Past key={s.id} s={s} paid={money ? paidOf(s) : null} t={t} lang={lang} />)}
+              {shown.map((s) => <Past key={s.id} s={s} paid={money ? paidOf(s) : null} contracts={(signed ?? []).filter((c) => s.ids.includes(c.tenancy_id)).map((c) => c.id as string)} t={t} lang={lang} />)}
             </ul>
           )}
         </div>
@@ -90,7 +93,7 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
   );
 }
 
-function Past({ s, paid, t, lang }: { s: PastStay; paid: HowPaid | null; t: T; lang: "id" | "en" }) {
+function Past({ s, paid, contracts, t, lang }: { s: PastStay; paid: HowPaid | null; contracts: string[]; t: T; lang: "id" | "en" }) {
   const counted = paid ? paid.onTime + paid.late : 0;
   // One line that answers "would I take them again?".
   const verdict = !paid ? null
@@ -127,7 +130,10 @@ function Past({ s, paid, t, lang }: { s: PastStay; paid: HowPaid | null; t: T; l
             )}
           </dl>
           {paid?.before && <p className="mt-3 text-xs text-stone-600">{t("Sebagian sewa dibayar sebelum aplikasi dipakai: masuk total, tidak dihitung tepat waktu atau telat.", "Some rent was paid before the app was used: it is in the total, but not counted as on time or late.")}</p>}
-          <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer" className={buttonQuiet + " mt-4"}>WhatsApp {formatWhatsapp(s.whatsapp)}</a>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>WhatsApp {formatWhatsapp(s.whatsapp)}</a>
+            {contracts.map((id) => <SendFile key={id} href={`/kamar/${s.rooms.at(-1)}/kontrak/${id}`} label={t("Kontrak PDF", "Contract PDF")} className={buttonQuiet} />)}
+          </div>
         </div>
       </details>
     </li>

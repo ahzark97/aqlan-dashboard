@@ -1,0 +1,84 @@
+// The digital contract (0066): who may send, read and sign.
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { openDb, as, OWNER, STAFF, STRANGER } from "./db.mjs";
+
+let db;
+before(async () => { db = await openDb(); });
+after(() => db.close());
+
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const BODY = "Perjanjian sewa kamar 9-1 antara pemilik dan Rina, mulai hari ini, dibayar per bulan.";
+const D = "(now() at time zone 'Asia/Jakarta')::date";
+const SEND = "select send_contract($1, $2, 'Tenang setelah jam 22.00.', $3)";
+async function setup(t) {
+  const room = await t.one("insert into rooms (code, floor) values ('9-1', 9) returning id");
+  const who = await t.one("insert into tenants (full_name, whatsapp) values ('Rina', '6281200000000') returning id");
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', 'uji/x.jpg', $2, now())", [who, OWNER]);
+  return t.one(`select start_tenancy($1, $2, 'single', null, ${D}, 1000000, null, 0::smallint, 0, false)`, [who, room]);
+}
+
+test("kirim, baca tanpa akun, tanda tangan sekali, lalu tidak bisa diubah", () =>
+  as(db, OWNER, async (t) => {
+    const stay = await setup(t);
+    const code = await t.one(SEND, [stay, BODY, PNG]);
+    assert.match(code, /^[0-9a-f]{64}$/);
+    await t.refused("select token_hash from contracts", [], /permission denied/);
+    await t.be(null);
+    const seen = await t.one("select contract_open($1)", [code]);
+    assert.equal(seen.body, BODY);
+    assert.equal(seen.signed_at, null);
+    assert.equal(await t.one("select contract_open($1)", ["0".repeat(64)]), null);
+    await t.refused("select * from contracts", [], /permission denied/);
+    await t.refused("select contract_sign($1, 'R', $2)", [code, PNG], /nama lengkap/);
+    await t.refused("select contract_sign($1, 'Rina Sari', '<svg>')", [code], /belum terbaca/);
+    await t.q("select contract_sign($1, ' Rina Sari ', $2)", [code, PNG]);
+    await t.refused("select contract_sign($1, 'Orang Lain', $2)", [code, PNG], /sudah ditandatangani/);
+    assert.equal((await t.one("select contract_open($1)", [code])).signed_name, "Rina Sari");
+    await t.be(OWNER);
+    await t.refused("update contracts set body = 'x'", [], /permission denied/);
+    await t.q("delete from contracts");
+    assert.equal(await t.one("select count(*)::int from contracts where signed_at is not null"), 1);
+    // A new one beside it, for a renewal; the signed one stays.
+    await t.q(SEND, [stay, BODY, PNG]);
+    assert.equal(await t.one("select count(*)::int from contracts"), 2);
+    await t.be("admin");
+    assert.equal(await t.one("select count(*)::int from private.notices where kind = 'contract'"), 1);
+  }));
+
+test("kirim ulang mematikan tautan lama; tautan mati setelah 14 hari atau pesanan batal", () =>
+  as(db, OWNER, async (t) => {
+    const stay = await setup(t);
+    const first = await t.one(SEND, [stay, BODY, PNG]);
+    const second = await t.one(SEND, [stay, BODY, PNG]);
+    assert.equal(await t.one("select contract_open($1)", [first]), null);
+    assert.ok(await t.one("select contract_open($1)", [second]));
+    await t.be("admin");
+    await t.q("update contracts set expires_at = now() - interval '1 minute'");
+    await t.be(null);
+    assert.equal(await t.one("select contract_open($1)", [second]), null);
+    await t.refused("select contract_sign($1, 'Rina', $2)", [second, PNG], /tidak berlaku/);
+    await t.be("admin");
+    await t.q("update contracts set expires_at = now() + interval '1 day'");
+    await t.q("update tenancies set status = 'ended', end_date = start_date + 1 where id = $1", [stay]);
+    await t.be(null);
+    assert.equal(await t.one("select contract_open($1)", [second]), null);
+  }));
+
+test("hanya pemilik dengan Pro yang bisa mengirim; staf dan orang lain tidak melihat apa pun", () =>
+  as(db, OWNER, async (t) => {
+    const stay = await setup(t);
+    await t.q(SEND, [stay, BODY, PNG]);
+    for (const who of [STAFF, STRANGER]) {
+      await t.be(who);
+      assert.equal(await t.one("select count(*)::int from contracts"), 0);
+      await t.refused(SEND, [stay, BODY, PNG], /Tidak diizinkan/);
+    }
+    await t.be(null);
+    await t.refused(SEND, [stay, BODY, PNG], /permission denied/);
+    await t.be("admin");
+    await t.q("update subscriptions set comped = false, plan = 'free'");
+    await t.be(OWNER);
+    await t.refused(SEND, [stay, BODY, PNG], /paket Pro/);
+    assert.equal(await t.one("select count(*)::int from contracts"), 1); // still readable
+  }));

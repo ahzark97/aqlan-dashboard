@@ -13,6 +13,7 @@ import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import { loadVehicles, type Vehicle } from "@/lib/vehicles";
 import { NextTenant } from "./next-tenant";
+import { ContractCard } from "./contract-card";
 import { bookableFrom, listRooms, type RoomRow } from "@/lib/rooms";
 import { DepositFix, EndEarly, TenancyActions } from "./tenancy-panel-actions";
 import { RoomTabs, type RoomTab } from "./room-tabs";
@@ -255,6 +256,8 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           tenancyId={tenancy.id}
           couple={couple}
         />
+
+        <ContractCard code={room.code} tenancyId={tenancy.id} name={t.full_name} whatsapp={t.whatsapp} />
 
         <TenancyActions {...actionProps} />
       </Shell>
