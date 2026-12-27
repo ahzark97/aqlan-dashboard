@@ -12,6 +12,7 @@ import { listRooms, rentableCount } from "@/lib/rooms";
 import { Building, countByStatus, DueLegend } from "@/components/building";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { duesByTenancy, weekFrom } from "@/lib/dues";
+import { allowedOccupants } from "@/lib/kos-profile";
 import { PageHeader } from "@/components/page-header";
 
 export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenants");
@@ -28,7 +29,7 @@ export default async function RoomsPage() {
   };
   const [{ rooms, error }, { data: rates }, { data: stays }, bills, { data: parked }] = await Promise.all([
     listRooms(),
-    supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
+    supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, kos_types").maybeSingle(),
     supabase
       .from("tenancies")
       .select("id, start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
@@ -137,8 +138,15 @@ export default async function RoomsPage() {
 
       {rates && (
         <section aria-label={t("Harga sewa", "Rent")} className="slab grid gap-1.5 rounded-2xl bg-white p-2 sm:grid-cols-2 sm:gap-2 sm:p-2.5">
-          <Price label={t("Sewa single per bulan", "Single rent per month")} value={money ? rupiah(rates.rate_single) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
-          <Price label={t("Sewa pasutri per bulan", "Couple rent per month")} value={money ? rupiah(rates.rate_couple) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />
+          {/* Only the prices this kos uses, as in Pengaturan. */}
+          {allowedOccupants((rates.kos_types ?? []) as string[]).map((who) => {
+            const [label, value] = {
+              putri: [t("Sewa putri per bulan", "Women's rent per month"), rates.rate_single],
+              putra: [t("Sewa putra per bulan", "Men's rent per month"), rates.rate_putra ?? rates.rate_single],
+              pasutri: [t("Sewa pasutri per bulan", "Couple rent per month"), rates.rate_couple],
+            }[who];
+            return <Price key={who} label={label} value={money ? (value == null ? "–" : rupiah(value)) : <BlurredAmount />} edit={owner} what={t("harga sewa", "rent")} />;
+          })}
         </section>
       )}
 

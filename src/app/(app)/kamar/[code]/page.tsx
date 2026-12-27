@@ -1,3 +1,4 @@
+import { allowedOccupants } from "@/lib/kos-profile";
 import { BackLink } from "@/components/back-link";
 import { BlurredAmount } from "@/components/money-blur";
 import { EditSettingLink } from "@/components/edit-setting-link";
@@ -21,14 +22,18 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
   const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
   const [room, { data: settings }, { data: rr }] = await Promise.all([
     getRoom(code),
-    supabase.from("property_settings").select("rate_single, rate_couple, room_size").maybeSingle(),
+    supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, room_size, kos_types").maybeSingle(),
     // Only for who may see the money (RLS): a room's own price, if it has one.
-    money ? supabase.from("room_rates").select("rate_single, rate_couple, reason, room:rooms!inner(code)").eq("room.code", code).maybeSingle() : { data: null },
+    money ? supabase.from("room_rates").select("rate_single, rate_putra, rate_couple, reason, room:rooms!inner(code)").eq("room.code", code).maybeSingle() : { data: null },
   ]);
   if (!room) notFound();
   const noAccess = <BlurredAmount />;
-  const single = rr?.rate_single ?? settings?.rate_single;
-  const couple = rr?.rate_couple ?? settings?.rate_couple;
+  // The prices this kos uses, the room's own one first (same order as the new tenant form).
+  const prices = allowedOccupants((settings?.kos_types ?? []) as string[]).map((who) => ({
+    putri: { label: t("Sewa putri", "Women's rent"), own: rr?.rate_single, value: rr?.rate_single ?? settings?.rate_single },
+    putra: { label: t("Sewa putra", "Men's rent"), own: rr?.rate_putra ?? rr?.rate_single, value: rr?.rate_putra ?? rr?.rate_single ?? settings?.rate_putra ?? settings?.rate_single },
+    pasutri: { label: t("Sewa pasutri", "Couple rent"), own: rr?.rate_couple, value: rr?.rate_couple ?? settings?.rate_couple },
+  })[who]);
   const special = rr?.reason ? ` (${rr.reason})` : t(" (harga kamar ini)", " (this room's price)");
 
   const roomPart = (
@@ -36,8 +41,9 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
       <dl className="slab grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2 sm:gap-2 sm:p-2.5 lg:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />
-        <Info label={t("Sewa single", "Single rent") + (rr?.rate_single != null ? special : "")} value={money ? rupiah(single) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
-        <Info label={t("Sewa pasutri", "Couple rent") + (rr?.rate_couple != null ? special : "")} value={money ? rupiah(couple) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
+        {prices.map((p) => (
+          <Info key={p.label} label={p.label + (p.own != null ? special : "")} value={money ? (p.value == null ? "–" : rupiah(p.value)) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
+        ))}
       </dl>
 
       {/* Straight to this room's meter number, AC and item list. */}

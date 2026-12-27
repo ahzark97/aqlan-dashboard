@@ -64,7 +64,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
   // What the WhatsApp reminder will say, updated as the owner types.
   const [live, setLive] = useState({
     kos: values.propertyName,
-    rent: values.rateSingle ?? 0,
+    rent: values.rateSingle ?? values.ratePutra ?? values.rateCouple ?? 0,
     bank: values.bankName,
     number: values.bankAccountNumber,
     holder: values.bankAccountHolder,
@@ -75,7 +75,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
     const text = (k: string) => String(d.get(k) ?? "").trim();
     setLive({
       kos: text("property_name"),
-      rent: Number(text("rate_single").replace(/\D/g, "")) || 0,
+      rent: Number((text("rate_single") || text("rate_putra") || text("rate_couple")).replace(/\D/g, "")) || 0,
       bank: text("bank_name"),
       number: text("bank_account_number"),
       holder: text("bank_account_holder"),
@@ -136,20 +136,16 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
 
       <Section id="s-rent" icon="rent" title={t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {/* Only the prices this kos uses; the others are sent unchanged. */}
+          {/* Only the prices this kos uses; the others stay as they are. */}
           {values.occupants.includes("putri") ? (
             <Money name="rate_single" label={t("Putri", "Women")} value={values.rateSingle} state={state} />
-          ) : (
-            <input type="hidden" name="rate_single" value={values.rateSingle ?? ""} />
-          )}
+          ) : null}
           {values.occupants.includes("putra") && (
             <Money name="rate_putra" label={t("Putra", "Men")} value={values.ratePutra ?? values.rateSingle} state={state} />
           )}
           {values.occupants.includes("pasutri") ? (
             <Money name="rate_couple" label={t("Pasutri", "Married couple")} value={values.rateCouple} state={state} />
-          ) : (
-            <input type="hidden" name="rate_couple" value={values.rateCouple ?? ""} />
-          )}
+          ) : null}
         </div>
       </Section>
 
@@ -433,7 +429,7 @@ function Section({ id, icon, title, hint, wide, children }: { id?: string; icon?
 function Money({ name, label, value, state }: { name: string; label: string; value: number | null; state: SettingsState }) {
   return (
     <Field label={label} htmlFor={name} error={errorFor(state, name)}>
-      <MoneyInput id={name} name={name} defaultValue={value} placeholder="0" invalid={invalidProps(state, name)} />
+      <MoneyInput id={name} name={name} required={value != null && name.startsWith("rate_")} defaultValue={value} placeholder="0" invalid={invalidProps(state, name)} />
     </Field>
   );
 }

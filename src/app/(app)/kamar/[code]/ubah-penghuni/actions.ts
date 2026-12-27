@@ -10,6 +10,7 @@ import { normalizeWhatsapp } from "@/lib/phone";
 import { isRoomCode } from "@/lib/rooms";
 import { friendlyError } from "@/lib/db-errors";
 import { readVehicles } from "@/lib/vehicles";
+import { refreshRentFees, repriceOpenRent } from "@/lib/open-rent";
 
 export type EditTenantState = { error: string | null; field?: string };
 
@@ -49,7 +50,7 @@ export async function updateTenant(
   // Load the tenancy and make sure it belongs to this room.
   const { data: tenancy } = await supabase
     .from("tenancies")
-    .select("id, tenant_id, occupant_type, monthly_rate, intro_months, rooms!inner(code)")
+    .select("id, tenant_id, occupant_type, monthly_rate, rooms!inner(code)")
     .eq("id", tenancyId)
     .eq("rooms.code", code)
     .in("status", ["active", "booked"])
@@ -65,6 +66,7 @@ export async function updateTenant(
   if (vehicles) {
     const { error } = await supabase.rpc("set_tenant_vehicles", { p_tenant_id: tenancy.tenant_id, p_rows: vehicles });
     if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan kendaraan. Coba lagi.", "Couldn't save the vehicles. Try again.")) };
+    await refreshRentFees(supabase, tenancy.id);
   }
 
   const { error: tenantError, data: tenantRows } = await supabase
@@ -92,17 +94,12 @@ export async function updateTenant(
   if (tenancyError || !tenancyRows?.length) return { error: t("Gagal menyimpan data sewa. Coba lagi.", "Couldn't save the stay. Try again.") };
 
   // A new rent also applies to bills that are already made but not yet due and
-  // not paid at all. Bills that are due, partly paid or in the promo months stay.
+  // not paid at all, with their fees and discount kept. Bills that are due or
+  // partly paid stay.
   if (owner && monthlyRate && monthlyRate !== tenancy.monthly_rate) {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-    await supabase
-      .from("invoices")
-      .update({ amount: monthlyRate })
-      .eq("tenancy_id", tenancy.id)
-      .eq("kind", "rent")
-      .eq("status", "unpaid")
-      .gt("due_date", today)
-      .gt("period_index", tenancy.intro_months);
+    if (!(await repriceOpenRent(supabase, tenancy.id, { dueAfter: today })))
+      return { error: t("Sewa baru tersimpan, tapi tagihan berikutnya gagal diperbarui. Cek di Pembayaran.", "The new rent is saved, but the next bill couldn't be updated. Check it in Payments.") };
   }
 
   revalidatePath("/", "layout");

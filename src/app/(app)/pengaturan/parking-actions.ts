@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { billsChanged, refreshRentFees } from "@/lib/open-rent";
 import { parseRupiah } from "@/lib/format";
 
 // ids: the saved kinds by form key, so a second save changes them instead of
@@ -50,6 +51,7 @@ export async function saveParking(_prev: ParkingState, formData: FormData): Prom
   const idOf = new Map((saved ?? []).map((x) => [String(x.name).toLowerCase(), x.id as string]));
   // A kind that was removed and added again gets its vehicles back.
   await Promise.all([...idOf].map(([name, id]) => supabase.from("tenant_vehicles").update({ type_id: id }).is("type_id", null).ilike("kind", name.replace(/[%_\\]/g, "\\$&"))));
+  const bills = await refreshRentFees(supabase);
   revalidatePath("/", "layout");
-  return { ids: Object.fromEntries(keys.map((k, i) => [k, idOf.get(types[i].name.toLowerCase()) ?? ""])), ok: t("Aturan parkir disimpan. Biaya berlaku mulai tagihan sewa berikutnya.", "Parking rules saved. Fees apply from the next rent bill."), error: null };
+  return { ids: Object.fromEntries(keys.map((k, i) => [k, idOf.get(types[i].name.toLowerCase()) ?? ""])), ok: t("Aturan parkir disimpan. Biaya berlaku mulai tagihan sewa berikutnya.", "Parking rules saved. Fees apply from the next rent bill.") + billsChanged(t, bills), error: null };
 }

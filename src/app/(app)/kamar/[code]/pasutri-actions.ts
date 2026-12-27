@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { repriceOpenRent } from "@/lib/open-rent";
 import { parseRupiah } from "@/lib/format";
 import { loadDocRules } from "@/lib/doc-rules";
 import { isRoomCode } from "@/lib/rooms";
@@ -138,15 +139,9 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
   }
 
   // 3. the new rent on rent bills from that date that nobody has paid yet
-  // (promo months keep their promo price)
-  await supabase
-    .from("invoices")
-    .update({ amount: rate })
-    .eq("tenancy_id", tenancy.id)
-    .eq("kind", "rent")
-    .eq("status", "unpaid")
-    .gte("period_start", date)
-    .gt("period_index", tenancy.intro_months);
+  // (fees, discounts and promo months are kept)
+  if (!(await repriceOpenRent(supabase, tenancy.id, { periodFrom: date })))
+    return { error: t("Tercatat sebagai pasutri, tapi tagihan berikutnya gagal diperbarui. Cek di Pembayaran.", "Recorded as a married couple, but the next bill couldn't be updated. Check it in Payments.") };
 
   revalidatePath("/", "layout");
   return { error: null, ok: t("Tercatat sebagai pasutri.", "Recorded as a married couple.") };

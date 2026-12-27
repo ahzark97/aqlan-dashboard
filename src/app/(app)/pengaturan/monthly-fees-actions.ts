@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getT } from "@/lib/i18n";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { billsChanged, refreshRentFees } from "@/lib/open-rent";
 import { parseRupiah } from "@/lib/format";
 
 export type FeesState = { ok: string | null; error: string | null; ids?: Record<string, string> };
@@ -64,6 +65,7 @@ export async function saveMonthlyFees(_prev: FeesState, formData: FormData): Pro
       if (error) return fail;
     }
   }
+  const bills = await refreshRentFees(supabase);
   revalidatePath("/", "layout");
-  return { ids, ok: t("Biaya bulanan disimpan. Berlaku mulai tagihan sewa berikutnya.", "Monthly fees saved. They apply from the next rent bill."), error: null };
+  return { ids, ok: t("Biaya bulanan disimpan. Berlaku mulai tagihan sewa berikutnya.", "Monthly fees saved. They apply from the next rent bill.") + billsChanged(t, bills), error: null };
 }

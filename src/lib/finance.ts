@@ -319,17 +319,18 @@ export async function roomStays(supabase: SupabaseClient): Promise<RoomStays[]> 
   const [{ data: rooms }, { data: stays }, { data: rates }, { data: kos }] = await Promise.all([
     supabase.from("rooms").select("id, code, created_at, blocked_reason").order("code"),
     supabase.from("tenancies").select("room_id, start_date, end_date, status, monthly_rate").in("status", ["active", "ended"]).order("start_date"),
-    supabase.from("room_rates").select("room_id, rate_single"),
-    supabase.from("property_settings").select("rate_single").maybeSingle(),
+    supabase.from("room_rates").select("room_id, rate_single, rate_putra"),
+    supabase.from("property_settings").select("rate_single, rate_putra").maybeSingle(),
   ]);
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" });
   return (rooms ?? []).map((r) => {
+    const rate = rates?.find((x) => x.room_id === r.id);
     const own = (stays ?? []).filter((s) => s.room_id === r.id);
     return {
       code: r.code as string,
       added: day.format(new Date(r.created_at as string)),
       offList: r.blocked_reason !== null,
-      price: roomPrice(own.findLast((s) => s.status === "active")?.monthly_rate, rates?.find((x) => x.room_id === r.id)?.rate_single, kos?.rate_single, own.at(-1)?.monthly_rate),
+      price: roomPrice(own.findLast((s) => s.status === "active")?.monthly_rate, rate?.rate_single ?? rate?.rate_putra, kos?.rate_single ?? kos?.rate_putra, own.at(-1)?.monthly_rate),
       // Someone who still lives there hasn't left, whatever date was planned.
       stays: own.map((s) => ({ from: s.start_date as string, to: s.status === "ended" ? ((s.end_date as string | null) ?? (s.start_date as string)) : null })),
     };

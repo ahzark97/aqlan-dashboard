@@ -220,3 +220,30 @@ owner("jenis biaya buatan pemilik: dipakai tagihan, ikut pindah ke tagihan lama,
   await t.q("delete from public.expense_categories where id = $1", [type]);
   assert.equal(await now(), "Lainnya");
 });
+
+owner("biaya bulanan dan parkir yang berubah ikut ke tagihan yang belum jatuh tempo, bukan yang lain", async (t) => {
+  const ten = await (await tenant(t, { start: `${TODAY} - 40`, existing: true })).start();
+  // The next bill, made ahead of time: due in a few days, nothing paid.
+  const next = await t.one(`insert into public.invoices (tenancy_id, kind, period_index, period_start, period_end, amount, due_date) values ($1, 'rent', 9, ${TODAY} + 5, ${TODAY} + 35, 1000000, ${TODAY} + 5) returning id`, [ten]);
+  const today = await t.one(`insert into public.invoices (tenancy_id, kind, period_index, period_start, period_end, amount, due_date) values ($1, 'rent', 10, ${TODAY}, ${TODAY} + 4, 1000000, ${TODAY}) returning id`, [ten]);
+  const row = async (id) => (await t.q("select amount::int a, fees_amount::int f, fees_label l from public.invoices where id = $1", [id]))[0];
+  const REFRESH = "select public.refresh_rent_fees()";
+  assert.equal(await t.one(REFRESH), 0);
+  await t.q("insert into public.monthly_fees (name, amount, all_rooms) values ('Air', 25000, true)");
+  assert.equal(await t.one(REFRESH), 1);
+  assert.deepEqual(await row(next), { a: 1025000, f: 25000, l: "Air Rp25.000" });
+  assert.deepEqual(await row(today), { a: 1000000, f: 0, l: null });
+  const motor = await t.one("select id from public.vehicle_types where name = 'Motor'");
+  await t.q("select public.set_parking(true, 2, $1)", [JSON.stringify([{ id: motor, name: "Motor", fee: 75000, places: 10 }])]);
+  await t.q("select public.set_tenant_vehicles((select tenant_id from public.tenancies where id = $1), $2)", [ten, JSON.stringify([{ type_id: motor }])]);
+  assert.equal(await t.one("select public.refresh_rent_fees($1)", [ten]), 1);
+  assert.deepEqual(await row(next), { a: 1100000, f: 100000, l: "Air Rp25.000, Parkir Motor Rp75.000" });
+  assert.equal(await t.one(REFRESH), 0);
+  // Something paid: the amount is settled.
+  await pay(t, next, 200000);
+  await t.q("delete from public.monthly_fees");
+  assert.equal(await t.one(REFRESH), 0);
+  assert.equal((await row(next)).a, 1100000);
+  await t.be(null);
+  await t.refused(REFRESH, [], /permission denied/);
+});

@@ -85,11 +85,21 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   const badEmail = emails.find((e) => !EMAIL.test(e));
   if (badEmail) return { ok: false, error: t(`Alamat email tidak valid: ${badEmail}`, `Invalid email address: ${badEmail}`), field: "alert_emails" };
 
-  const prices: Record<string, number> = {};
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle();
+  // Only the prices this kos uses are sent. A rent can't be emptied; the other
+  // amounts may stay empty (not used).
+  const prices: Record<string, number | null> = {};
   for (const [name, [labelId, labelEn], min, max] of PRICES) {
+    if (!formData.has(name)) continue;
     const label = t(labelId, labelEn);
     const value = parseRupiah(formData.get(name));
-    if (value == null) return { ok: false, error: t(`${label} belum diisi.`, `${label} is empty.`), field: name };
+    if (value == null) {
+      if (String(formData.get(name) ?? "").trim()) return { ok: false, error: t(`${label} tidak valid.`, `${label} isn't valid.`), field: name };
+      if (!name.startsWith("rate_")) prices[name] = null;
+      else if (old?.[name as "rate_single" | "rate_couple"] != null) return { ok: false, error: t(`${label} belum diisi.`, `${label} is empty.`), field: name };
+      continue;
+    }
     if (value < min || value > max) return { ok: false, error: t(
           `${label} di luar batas wajar (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`,
           `${label} is outside the sensible range (Rp${min.toLocaleString("id-ID")}–Rp${max.toLocaleString("id-ID")}).`,
@@ -105,7 +115,6 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     prices.rate_putra = value;
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("property_settings")
     .update({
@@ -137,7 +146,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (caretakerPay != null) {
     const { data: bill } = await supabase
       .from("recurring_bills")
-      .select("id")
+      .select("id, default_amount, due_day")
       .eq("category", "gaji_penjaga")
       .eq("is_active", true)
       .limit(1)
@@ -158,6 +167,20 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
         });
     if (billError) {
       return { ok: false, error: t("Pengaturan tersimpan, tapi gaji penjaga gagal disimpan. Coba lagi.", "Settings saved, but the caretaker's pay couldn't be saved. Try again."), field: "caretaker_pay" };
+    }
+    // This month's bill follows, as it does from Biaya operasional: unpaid only,
+    // and the date only moves to a day that is still ahead.
+    if (bill) {
+      const dayMoved = caretakerPayDay != null && caretakerPayDay !== bill.due_day;
+      if (Number(bill.default_amount) !== caretakerPay || dayMoved) {
+        const today = todayJakarta();
+        const { data: open } = await supabase.from("expenses").select("id, due_date").eq("recurring_bill_id", bill.id).eq("period_month", today.slice(0, 8) + "01").is("paid_on", null).maybeSingle();
+        const due = open?.due_date && dayMoved ? open.due_date.slice(0, 8) + String(caretakerPayDay).padStart(2, "0") : null;
+        if (open) {
+          const { error: e } = await supabase.from("expenses").update({ amount: caretakerPay, ...(due && due >= today ? { due_date: due } : {}) }).eq("id", open.id);
+          if (e) return { ok: false, error: t("Pengaturan tersimpan, tapi tagihan gaji bulan ini belum ikut berubah. Cek di Biaya operasional.", "Settings saved, but this month's pay bill didn't change. Check it in Operating costs."), field: "caretaker_pay" };
+        }
+      }
     }
   }
 
