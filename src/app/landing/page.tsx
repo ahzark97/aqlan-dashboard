@@ -31,7 +31,7 @@ import { Proof } from "./proof";
 // "/" here); the app itself stays behind /login.
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
-  ...(await titled("Aplikasi Manajemen Kos & Kontrakan Otomatis", "Aplikasi Manajemen Kos & Kontrakan Otomatis")),
+  ...(await titled("Aplikasi Kos & Kontrakan dengan Tagihan Otomatis", "Aplikasi Kos & Kontrakan dengan Tagihan Otomatis")),
   description: "Penghuni check-in, Anda tetap cozy. Kozin adalah aplikasi manajemen kos dan kontrakan: tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
