@@ -64,6 +64,7 @@ function sections(t: T): LegalSection[] {
       body: [
         [
           t("Pemilik kos dan staf: nama, email, kata sandi (disimpan dalam bentuk teracak, tidak bisa kami baca), peran, dan tanda tangan kalau pemilik menambahkannya untuk kwitansi.", "Owners and staff: name, email, password (stored scrambled; we can't read it), role, and a signature if the owner adds one for receipts."),
+          t("Login dua langkah, kalau dinyalakan: nama HP yang didaftarkan dan kunci untuk memeriksa kodenya.", "Two-step sign-in, if switched on: the name of each registered phone and the key used to check its codes."),
           t("Kos: nama, alamat, lokasi, harga kamar, rekening untuk pembayaran sewa, serta nama dan nomor penjaga.", "The kos: name, address, location, room prices, the account for rent payments, and the caretaker's name and number."),
           t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar, serta kendaraan dan nomor platnya (kalau dicatat).", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, move-in and move-out dates, and vehicles with their plate numbers (if noted)."),
           t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),

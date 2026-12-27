@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site-url";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -12,6 +13,10 @@ export const metadata: Metadata = {
   title: { template: "Kozin | %s", default: "Kozin | Aplikasi Manajemen Kos & Kontrakan Otomatis" },
   description: "Kozin: aplikasi manajemen kos dan kontrakan. Kelola kos jadi cozy.",
   applicationName: "Kozin",
+  // The picture and name WhatsApp and others show with a shared link. The title
+  // and description come from each page.
+  openGraph: { siteName: "Kozin", type: "website", locale: "id_ID", images: [{ url: `${SITE_URL}/kozin-share.jpg`, width: 1200, height: 630, alt: "Kozin, aplikasi untuk mengurus kos dan kontrakan" }] },
+  twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false }, // private tool: keep out of search engines
 };
 

@@ -30,7 +30,7 @@ export const SITE = {
   // where, shown on every public page. address: district only, because the
   // full one is a home address. final: true only after a lawyer's check; until
   // then both pages say "draft" and stay out of Google.
-  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-26", final: false,
+  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-27", final: false,
     // Business licence number (NIB) and PSE registration number; shown on every public page once filled in.
     nib: "", pse: "" },
   // Refund policy (/pengembalian-dana). days: full refund after a first

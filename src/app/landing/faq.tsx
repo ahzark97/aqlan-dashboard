@@ -39,8 +39,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     aman: [
       t("Data saya dan foto KTP penghuni aman?", "Is my data safe, and my tenants' KTP photos?"),
       t(
-        "Di aplikasi, data Anda hanya bisa dibuka akun Anda dan staf yang Anda undang, terpisah dari pemilik lain. Foto KTP, KK, dan buku nikah hanya bisa dilihat akun pemilik: disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard.",
-        "In the app, only you and the staff you invite can open your data, kept apart from every other owner's. KTP, family card and marriage book photos are for owner accounts only: they sit in private storage, and each viewing link expires after 5 minutes. Three months after a tenant moves out, their photos are deleted when you open the Dashboard.",
+        "Di aplikasi, data Anda hanya bisa dibuka akun Anda dan staf yang Anda undang, terpisah dari pemilik lain. Foto KTP, KK, dan buku nikah hanya bisa dilihat akun pemilik: disimpan di penyimpanan privat, dan tautan untuk melihatnya kedaluwarsa dalam 5 menit. Nyalakan login dua langkah kalau mau lebih aman: selain kata sandi, masuk juga butuh kode dari HP Anda. Setelah penghuni keluar, fotonya dihapus 3 bulan kemudian, saat Anda membuka Dashboard.",
+        "In the app, only you and the staff you invite can open your data, kept apart from every other owner's. KTP, family card and marriage book photos are for owner accounts only: they sit in private storage, and each viewing link expires after 5 minutes. For more protection, turn on two-step sign-in: besides the password, signing in then needs a code from your phone. Three months after a tenant moves out, their photos are deleted when you open the Dashboard.",
       ),
     ],
     penjaga: [
@@ -81,8 +81,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     hilang: [
       t("HP saya hilang atau ganti baru. Datanya ikut hilang?", "I lost or changed my phone. Is my data gone?"),
       t(
-        "Tidak. Datanya tersimpan online, bukan di HP. Masuk dengan akun yang sama di HP baru dan semuanya ada. Kalau HP hilang, ganti kata sandi Anda; perangkat lain otomatis dikeluarkan, paling lama sekitar 1 jam kemudian.",
-        "No. Your data is stored online, not on your phone. Sign in with the same account on the new one and it's all there. If your phone is lost, change your password; other devices are signed out automatically, within about an hour.",
+        "Tidak. Datanya tersimpan online, bukan di HP. Masuk dengan akun yang sama di HP baru dan semuanya ada. Kalau HP hilang, ganti kata sandi Anda; perangkat lain otomatis dikeluarkan, paling lama sekitar 1 jam kemudian. Memakai login dua langkah? Daftarkan HP cadangan sejak awal. Kalau semua HP Anda hilang, tulis ke " + SITE.email + ".",
+        "No. Your data is stored online, not on your phone. Sign in with the same account on the new one and it's all there. If your phone is lost, change your password; other devices are signed out automatically, within about an hour. Using two-step sign-in? Add a spare phone from the start. If you lose them all, write to " + SITE.email + ".",
       ),
     ],
     blokir: [
@@ -95,8 +95,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     bayar: [
       t("Bagaimana cara membayar Kozin?", "How do I pay for Kozin?"),
       t(
-        "Dari menu Langganan, lewat Midtrans: QRIS, GoPay, atau virtual account bank untuk jumlah besar. Bisa per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri.",
-        "From the Subscription menu, through Midtrans: QRIS, GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically, you renew yourself.",
+        "Dari menu Langganan, lewat Midtrans: QRIS, GoPay, atau virtual account bank untuk jumlah besar. Bisa per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri. Bayar saat masa coba? Sisa harinya ditambahkan ke paket Anda.",
+        "From the Subscription menu, through Midtrans: QRIS, GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically, you renew yourself. Paying during the trial? The days left are added to your plan.",
       ),
     ],
     kontrak: [
@@ -109,8 +109,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kontrakan: [
       t("Bisa untuk kontrakan juga?", "Does it work for rental houses too?"),
       t(
-        "Bisa. Pilih Kontrakan saat menyiapkan akun, dan denahnya jadi deretan rumah per blok di pinggir jalan. Sewanya bisa per 1 sampai 36 bulan, misalnya tahunan, dan tiap rumah boleh punya harga sendiri. Sebelum masa sewa habis, Dashboard mengingatkan Anda. Kondisi rumah, angka meteran, dan kunci bisa dicatat saat penyewa masuk dan keluar. Harga paketnya sama: 10 unit pertama gratis. Satu akun untuk satu jenis; kos dan kontrakan dalam satu akun menyusul di paket Juragan.",
-        "Yes. Choose House rental when you set up, and your map becomes a street with blocks of houses. Rent can cover 1 to 36 months, a year for example, and each house can have its own price. The Dashboard reminds you before a rent period ends. You can note the condition, meter readings and keys when tenants move in and out. Plans cost the same: the first 10 units are free. One account holds one kind; a kos and houses together come with Juragan.",
+        "Bisa. Pilih Kontrakan saat menyiapkan akun, dan denahnya jadi deretan rumah per blok di pinggir jalan. Sewanya bisa per 1 sampai 36 bulan, misalnya tahunan, dan tiap rumah boleh punya harga sendiri. Penyewa juga bisa membayar di muka, sampai 5 tahun, dengan potongan yang Anda tentukan. Sebelum masa sewa habis, Dashboard mengingatkan Anda. Kondisi rumah, angka meteran, dan kunci bisa dicatat saat penyewa masuk dan keluar. Harga paketnya sama: 10 unit pertama gratis. Satu akun untuk satu jenis, dan pilihannya tidak bisa diubah setelah disimpan; kos dan kontrakan dalam satu akun menyusul di paket Juragan.",
+        "Yes. Choose House rental when you set up, and your map becomes a street with blocks of houses. Rent can cover 1 to 36 months, a year for example, and each house can have its own price. Tenants can also pay ahead, up to 5 years, with a discount you set. The Dashboard reminds you before a rent period ends. You can note the condition, meter readings and keys when tenants move in and out. Plans cost the same: the first 10 units are free. One account holds one kind, and the choice can't be changed once saved; a kos and houses together come with Juragan.",
       ),
     ],
     parkir: [

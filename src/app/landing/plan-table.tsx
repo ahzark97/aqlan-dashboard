@@ -25,6 +25,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Riwayat penghuni lama dan cara bayarnya", "Past tenants and how they paid"), true, true, true],
       [t("Kontrakan: denah jalan per blok, sewa per 1–36 bulan, pengingat masa sewa, serah terima rumah", "Houses: a street map by block, rent per 1–36 months, renewal reminder, handover checklist"), true, true, true],
       [t("Diskon dan harga promo", "Discounts and promo prices"), true, true, true],
+      [t("Bayar di muka dengan potongan", "Paying ahead with a discount"), true, true, true],
       [t("Info properti untuk calon penghuni", "Property info for new tenants"), "soon", "soon", "soon"],
       [t("Kalender kamar", "Room calendar"), false, "soon", "soon"],
       [t("Scan KTP", "ID scan"), false, "soon", "soon"],
@@ -60,6 +61,7 @@ export function PlanTable({ t }: { t: T }) {
     ]],
     [t("Lainnya", "More"), [
       [t("Email harian", "Daily email"), false, true, true],
+      [t("Login dua langkah dengan kode dari HP", "Two-step sign-in with a code from your phone"), true, true, true],
       [t("Backup semua data (ZIP)", "Backup of all your data (ZIP)"), false, "soon", "soon"],
       [t("Bantuan didahulukan", "Priority help"), false, true, true],
       [t("Bantuan setup langsung", "Hands-on setup help"), false, false, true],
