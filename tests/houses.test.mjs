@@ -65,3 +65,24 @@ owner("lama sewa bebas 1–36 bulan, dan serah terima sekali untuk masuk dan sek
   await t.be(STRANGER);
   assert.equal(await t.one("select count(*)::int from handovers"), 0);
 });
+
+owner("kontrakan tahunan: bayar 2 tahun di muka, potongan dan tulisannya per tahun", async (t) => {
+  await t.q("insert into prepay_rules (months, kind, value) values (2, 'percent', 50), (24, 'percent', 5), (36, 'amount', 100000)");
+  const id = await stay(t, D, 12);
+  assert.deepEqual((await t.q("select total::bigint::text t, discount::int d, last_due = first_due + interval '1 year' y from prepay_quote($1, 2)", [id]))[0], { t: "114000000", d: 6000000, y: true });
+  assert.equal(await t.one("select discount::int from prepay_quote($1, 3)", [id]), 3600000); // Rp100.000 a month, 36 months
+  await t.refused("select * from prepay_quote($1, 6)", [id], /5 tahun/);
+  await t.q(`select record_prepayment($1, 2, ${D})`, [id]);
+  assert.deepEqual(await t.q("select discount_label l, status s from invoices where tenancy_id = $1 and kind = 'rent' order by period_index", [id]), [{ l: "Bayar 2 tahun di muka", s: "paid" }, { l: "Bayar 2 tahun di muka", s: "paid" }]);
+  assert.equal(await t.one("select count(*)::int from payments where reference = 'Bayar 2 tahun di muka'"), 2);
+});
+
+owner("kontrakan bulanan dan potongan sewa per tagihan", async (t) => {
+  const monthly = await stay(t, D, 1);
+  await t.q("insert into prepay_rules (months, kind, value) values (12, 'percent', 10)");
+  await t.q(`select record_prepayment($1, 12, ${D})`, [monthly]);
+  assert.equal(await t.one("select distinct discount_label from invoices where tenancy_id = $1 and kind = 'rent'", [monthly]), "Bayar 12 bulan di muka");
+  const yearly = await stay(t, D, 12, { room: "1-2" });
+  await t.q("select add_rent_discount($1, 'Penyewa setia', 'amount', 2000000, 1, 1)", [yearly]);
+  assert.equal(await t.one("select amount::int from invoices where tenancy_id = $1 and kind = 'rent'", [yearly]), 58000000);
+});

@@ -216,7 +216,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
           mainLine={data?.bank_name && data?.bank_account_number ? `${data.bank_name} ${data.bank_account_number}${data.bank_account_holder ? ` a.n. ${data.bank_account_holder}` : ""}` : null}
         />
       )}
-      {tab === "harga" && canEdit && !house && <PrepayRulesForm rules={prepayRules} />}
+      {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}

@@ -7,6 +7,8 @@ import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { ROOM_CODE } from "@/lib/rooms";
+import { isHouse, termOf } from "@/lib/house";
+import { RENT_MAX, termText } from "@/lib/rent-term";
 
 export type DiscountState = { error: string | null; ok?: string; field?: string };
 
@@ -36,7 +38,7 @@ export async function addDiscount(code: string, tenancyId: string, _prev: Discou
     if (!Number.isInteger(value) || value < 1 || value > 90) return { error: t("Persen potongan 1–90.", "Percent must be 1–90."), field: "percent" };
   } else {
     value = parseRupiah(formData.get("rupiah"));
-    if (!value || value < 1000 || value > 50_000_000) return { error: t("Isi jumlah rupiah yang valid.", "Enter a valid rupiah amount."), field: "rupiah" };
+    if (!value || value < 1000 || value > RENT_MAX(await isHouse())) return { error: t("Isi jumlah rupiah yang valid.", "Enter a valid rupiah amount."), field: "rupiah" };
   }
   if (!Number.isInteger(from) || from < 1) return { error: t("Pilih bulan mulai.", "Choose the first month."), field: "from" };
   if (!Number.isInteger(months) || months < 1 || months > 24) return { error: t("Lama potongan 1–24 bulan.", "The discount lasts 1–24 months."), field: "months" };
@@ -103,6 +105,8 @@ export async function recordPrepay(code: string, tenancyId: string, _prev: Prepa
   if (error) return { error: await friendlyError(error.message, t("Gagal mencatat. Coba lagi.", "Couldn't record it. Try again.")) };
   revalidatePath("/", "layout");
   const total = Number(data ?? 0);
+  const { months: term } = await termOf(tenancyId);
+  const long = term === 1 ? t(`${months} bulan`, `${months} months`) : termText(months * term, t);
   const rp = new Intl.NumberFormat("id-ID").format(total);
-  return { error: null, ok: t(`Tercatat: ${months} bulan lunas, total Rp${rp}.`, `Recorded: ${months} months paid, total Rp${rp}.`) };
+  return { error: null, ok: t(`Tercatat: ${long} lunas, total Rp${rp}.`, `Recorded: ${long} paid, total Rp${rp}.`) };
 }

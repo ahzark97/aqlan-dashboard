@@ -92,3 +92,8 @@ It isn't applied by itself: paste it in Supabase, Authentication → Emails →
 Confirm sign up. Subject: `Satu langkah lagi: konfirmasi email Kozin Anda`.
 Its link carries the one-time token itself, so it also works on another device
 than the one used to sign up.
+
+`supabase/templates/reset-password.html` is the new-password email, for "Reset password";
+subject: `Buat kata sandi baru Kozin`. Both files are made by
+`node scripts/email-templates.mjs`, in the same frame as every other Kozin
+email (`src/lib/email-look.ts`).

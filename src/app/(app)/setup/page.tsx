@@ -200,7 +200,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               rooms={roomPrices}
               extras={
                 <>
-                  {!house && <PrepayRulesForm rules={prepayRules} />}
+                  <PrepayRulesForm rules={prepayRules} house={house} />
                   {lateFee && (planHas(plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
                 </>
               }

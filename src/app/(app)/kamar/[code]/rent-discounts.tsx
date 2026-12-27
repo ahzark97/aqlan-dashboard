@@ -5,6 +5,7 @@ import { Plus, Tag, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { keepOnError } from "@/lib/submit";
 import { MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
+import { perTerm, termText } from "@/lib/rent-term";
 import { addDiscount, removeDiscount, type DiscountState } from "./discount-actions";
 
 export type DiscountItem = { id: string; name: string; summary: string; months: string };
@@ -24,7 +25,7 @@ const PRESETS: { label: [string, string]; draft: Draft }[] = [
 const EMPTY: Draft = { name: "", kind: "percent", value: 10, months: 1 };
 
 // Owner only: rent discounts on this tenant, shown as promo tickets.
-export function RentDiscounts({ code, tenancyId, items, periods }: { code: string; tenancyId: string; items: DiscountItem[]; periods: PeriodOption[] }) {
+export function RentDiscounts({ code, tenancyId, items, periods, term }: { code: string; tenancyId: string; items: DiscountItem[]; periods: PeriodOption[]; term: number }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -36,8 +37,11 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
   const saved = Boolean(state.ok) && state !== shownFor;
   const showForm = open && !saved;
 
+  // One bill can be a year in a kontrakan: `term` is its months, and the
+  // choices below count bills.
+  const counts = Array.from({ length: Math.min(12, Math.max(1, Math.floor(60 / term))) }, (_, i) => i + 1);
   function start(d: Draft) {
-    setDraft(d);
+    setDraft(term === 1 ? d : { ...d, months: 1 });
     setFormKey((k) => k + 1);
     setOpen(true);
     setShownFor(state);
@@ -141,15 +145,15 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
               </div>
             ) : (
               <MoneyInput id="rupiah" name="rupiah" defaultValue={draft.kind === "amount" ? draft.value : null}
-                placeholder={draft.kind === "amount" ? t("potongan / bulan", "off / month") : t("sewa promo / bulan", "promo rent / month")}
+                placeholder={draft.kind === "amount" ? (term === 1 ? t("potongan / bulan", "off / month") : t(`potongan ${perTerm(term, t)}`, `off ${perTerm(term, t)}`)) : term === 1 ? t("sewa promo / bulan", "promo rent / month") : t(`sewa promo ${perTerm(term, t)}`, `promo rent ${perTerm(term, t)}`)}
                 invalid={invalidProps(state, "rupiah")} />
             )}
             <select id="from" name="from" required aria-label={t("Mulai dari tagihan", "Starting bill")} className={inputClass} {...invalidProps(state, "from")}>
               {periods.map((p) => <option key={p.n} value={p.n}>{p.label}</option>)}
             </select>
-            <select id="months" name="months" defaultValue={draft.months} aria-label={t("Berapa bulan", "How many months")} className={inputClass}>
-              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>{t(`${n} bulan`, `${n} month${n === 1 ? "" : "s"}`)}</option>
+            <select id="months" name="months" defaultValue={draft.months} aria-label={t("Berapa lama", "For how long")} className={inputClass}>
+              {counts.map((n) => (
+                <option key={n} value={n}>{term === 1 ? t(`${n} bulan`, `${n} month${n === 1 ? "" : "s"}`) : termText(n * term, t)}</option>
               ))}
             </select>
           </div>
@@ -165,7 +169,7 @@ export function RentDiscounts({ code, tenancyId, items, periods }: { code: strin
             <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
               {t("Batal", "Cancel")}
             </button>
-            <span className="text-xs text-stone-500">{t("Dua potongan di bulan sama? Yang terbesar dipakai.", "Two in one month? The bigger one wins.")}</span>
+            <span className="text-xs text-stone-500">{t("Dua potongan di satu tagihan? Yang terbesar dipakai.", "Two on one bill? The bigger one wins.")}</span>
           </div>
         </form>
       )}

@@ -7,6 +7,9 @@ export const termText = (m: number, t: T) =>
   m % 12 === 0 ? t(`${m / 12} tahun`, `${m / 12} year${m === 12 ? "" : "s"}`) : t(`${m} bulan`, `${m} month${m === 1 ? "" : "s"}`);
 export const perTerm = (m: number, t: T) => (m === 12 ? t("per tahun", "per year") : m === 1 ? t("per bulan", "per month") : t(`per ${termText(m, t)}`, `per ${termText(m, t)}`));
 
+// Paying ahead covers at most five years (0073).
+export const AHEAD_MAX = 60;
+
 // Months after an ISO date, clamped to the month's last day (like Postgres).
 export function addMonths(iso: string, n: number): string {
   const [y, m, d] = iso.split("-").map(Number);

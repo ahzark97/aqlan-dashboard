@@ -6,13 +6,14 @@ import { useT, useLang } from "@/components/lang-provider";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, inputClass } from "@/components/form-fields";
 import { formatDate, rupiah } from "@/lib/format";
+import { AHEAD_MAX, termText } from "@/lib/rent-term";
 import { quotePrepay, recordPrepay, type PrepayState } from "./discount-actions";
 
 const initial: PrepayState = { error: null };
 
 // Owner only: tenant pays several months at once. Pick 2–12 months, see the
 // total as a receipt, then record it.
-export function PrepayForm({ code, tenancyId, today, rules }: { code: string; tenancyId: string; today: string; rules: string }) {
+export function PrepayForm({ code, tenancyId, today, rules, term }: { code: string; tenancyId: string; today: string; rules: string; term: number }) {
   const t = useT();
   const lang = useLang();
   const [open, setOpen] = useState(false);
@@ -23,6 +24,8 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
   const [shownFor, setShownFor] = useState<PrepayState | null>(null);
   const saved = Boolean(state.ok) && state !== shownFor;
 
+  // `months` counts bills; in a kontrakan one bill can be a year.
+  const long = (n: number) => (term === 1 ? t(`${n} bulan`, `${n} months`) : termText(n * term, t));
   function pick(n: number) {
     setMonths(n);
     setQuote(null);
@@ -62,8 +65,8 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
           onChange={(e) => e.target.value && pick(Number(e.target.value))}
           className={inputClass + " w-auto"}
         >
-          <option value="">{t("Pilih jumlah bulan…", "Choose months…")}</option>
-          {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{t(`${n} bulan`, `${n} months`)}</option>)}
+          <option value="">{term === 1 ? t("Pilih jumlah bulan…", "Choose months…") : t("Pilih lamanya…", "Choose how long…")}</option>
+          {Array.from({ length: 11 }, (_, i) => i + 2).filter((n) => n * term <= AHEAD_MAX).map((n) => <option key={n} value={n}>{long(n)}</option>)}
         </select>
       </div>
       <p className="text-xs text-stone-600">{rules}</p>
@@ -102,7 +105,7 @@ export function PrepayForm({ code, tenancyId, today, rules }: { code: string; te
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
-              {pending ? t("Menyimpan…", "Saving…") : t(`Catat lunas ${months} bulan`, `Record ${months} months paid`)}
+              {pending ? t("Menyimpan…", "Saving…") : t(`Catat lunas ${long(months)}`, `Record ${long(months)} paid`)}
             </button>
             <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
               {t("Batal", "Cancel")}

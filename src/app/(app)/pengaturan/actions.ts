@@ -1,7 +1,7 @@
 "use server";
 
 import { isHouse } from "@/lib/house";
-import { RENT_MAX, isRentMonths } from "@/lib/rent-term";
+import { AHEAD_MAX, RENT_MAX, isRentMonths } from "@/lib/rent-term";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
@@ -272,6 +272,8 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
 
+  const house = await isHouse();
+  const most = house ? AHEAD_MAX : 12;
   const monthsList = formData.getAll("months").map((v) => Number(v));
   const values = formData.getAll("value").map((v) => String(v).trim());
   const kinds = formData.getAll("kind").map((v) => String(v));
@@ -281,7 +283,7 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
     const months = monthsList[i];
     const kind = kinds[i] ?? "percent";
     const raw = values[i] ?? "";
-    if (!Number.isInteger(months) || months < 2 || months > 12) return { ok: null, error: t("Bayar di muka hanya untuk 2–12 bulan.", "Prepay is only for 2–12 months.") };
+    if (!Number.isInteger(months) || months < 2 || months > most) return { ok: null, error: house ? t("Bayar di muka paling lama 5 tahun.", "Paying ahead covers at most 5 years.") : t("Bayar di muka hanya untuk 2–12 bulan.", "Prepay is only for 2–12 months.") };
     if (seen.has(months)) return { ok: null, error: t(`${months} bulan muncul dua kali.`, `${months} months appears twice.`) };
     seen.add(months);
     if (!raw) continue;

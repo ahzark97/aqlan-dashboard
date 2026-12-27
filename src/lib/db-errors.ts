@@ -81,6 +81,7 @@ const EN: [RegExp, string][] = [
   [/^Tanggal transfer tidak boleh di masa depan\.$/, "The transfer date can't be in the future."],
   [/^Tidak ada tagihan deposit untuk dikoreksi\.$/, "There is no deposit bill to correct."],
   [/^Tidak diizinkan\.$/, "Not allowed."],
+  [/^Bayar di muka paling lama 5 tahun\.$/, "Paying ahead covers at most 5 years."],
   [/^Tulis alasan koreksi\.$/, "Write the reason for the correction."],
   [/^Tulis alasan pembatalan\.$/, "Write the reason for cancelling."],
   [/^Tulis alasan potongan deposit\.$/, "Write why part of the deposit is kept."],

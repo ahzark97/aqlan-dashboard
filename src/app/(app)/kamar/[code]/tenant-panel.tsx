@@ -1,4 +1,4 @@
-import { nextPeriod, perTerm, termText } from "@/lib/rent-term";
+import { AHEAD_MAX, nextPeriod, perTerm, termText } from "@/lib/rent-term";
 import { isHouse, termOf } from "@/lib/house";
 import { EmptyDoor } from "./empty-door";
 import { loadDocRules } from "@/lib/doc-rules";
@@ -325,7 +325,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         )}
       </dl>
 
-      {owner && !house && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
+      {owner && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
 
       {tenancy.status === "active" && !house && (
         <GuestStays
@@ -372,6 +372,7 @@ function addMonths(iso: string, months: number): string {
 // Owner only: rent discounts on this tenancy (migration 0028).
 async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenancy; lang: Lang }) {
   const tr = pageT(lang);
+  const [house, { months: term }] = await Promise.all([isHouse(), termOf(tenancy.id)]); // term: months per bill, 1 for a kos
   const supabase = await createClient();
   const [{ data: rows }, { data: bills }, { data: rules }] = await Promise.all([
     supabase
@@ -386,15 +387,16 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
       .eq("kind", "rent"),
     supabase.from("prepay_rules").select("months, kind, value").order("months"),
   ]);
+  const ahead = (m: number) => (house ? termText(m, tr) : tr(`${m} bulan`, `${m} months`));
   const rulesText = (rules ?? [])
     .map((r) =>
       r.kind === "percent"
-        ? tr(`${r.months} bulan −${r.value}%`, `${r.months} months −${r.value}%`)
-        : tr(`${r.months} bulan −${rupiah(Number(r.value))}/bulan`, `${r.months} months −${rupiah(Number(r.value))}/month`),
+        ? `${ahead(r.months)} −${r.value}%`
+        : tr(`${ahead(r.months)} −${rupiah(Number(r.value))}/bulan`, `${ahead(r.months)} −${rupiah(Number(r.value))}/month`),
     )
     .join(" · ");
   const anchor = tenancy.billing_start ?? tenancy.start_date;
-  const due = (n: number) => formatDate(addMonths(anchor, n - 1), lang);
+  const due = (n: number) => formatDate(addMonths(anchor, (n - 1) * term), lang);
   // Months already (partly) paid can't get a discount any more.
   const paidUpTo = Math.max(
     0,
@@ -402,7 +404,7 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
       .filter((b) => b.status === "paid" || b.status === "partial" || Number(b.paid_amount) > 0)
       .map((b) => Number(b.period_index)),
   );
-  const periods = Array.from({ length: 13 }, (_, i) => paidUpTo + 1 + i).map((n) => ({
+  const periods = Array.from({ length: Math.max(3, Math.ceil(13 / term)) }, (_, i) => paidUpTo + 1 + i).map((n) => ({
     n,
     label: tr(`Mulai ${due(n)}`, `From ${due(n)}`),
   }));
@@ -412,24 +414,25 @@ async function Discounts({ code, tenancy, lang }: { code: string; tenancy: Tenan
       d.kind === "percent"
         ? tr(`Diskon ${v}%`, `${v}% off`)
         : d.kind === "amount"
-          ? tr(`Potongan ${rupiah(v)}/bulan`, `${rupiah(v)} off per month`)
-          : tr(`Harga promo ${rupiah(v)}/bulan`, `Promo price ${rupiah(v)} per month`);
+          ? term === 1 ? tr(`Potongan ${rupiah(v)}/bulan`, `${rupiah(v)} off per month`) : tr(`Potongan ${rupiah(v)} ${perTerm(term, tr)}`, `${rupiah(v)} off ${perTerm(term, tr)}`)
+          : term === 1 ? tr(`Harga promo ${rupiah(v)}/bulan`, `Promo price ${rupiah(v)} per month`) : tr(`Harga promo ${rupiah(v)} ${perTerm(term, tr)}`, `Promo price ${rupiah(v)} ${perTerm(term, tr)}`);
     const count = d.to_period - d.from_period + 1;
     const months =
       count === 1
         ? tr(`tagihan ${due(d.from_period)}`, `bill due ${due(d.from_period)}`)
-        : tr(`${count} bulan, ${due(d.from_period)} – ${due(d.to_period)}`, `${count} months, ${due(d.from_period)} – ${due(d.to_period)}`);
+        : `${term === 1 ? tr(`${count} bulan`, `${count} months`) : termText(count * term, tr)}, ${due(d.from_period)} – ${due(d.to_period)}`;
     return { id: d.id as string, name: d.name as string, summary, months };
   });
   return (
     <>
-      <RentDiscounts code={code} tenancyId={tenancy.id} items={items} periods={periods} />
-      {tenancy.status === "active" && (
+      <RentDiscounts code={code} tenancyId={tenancy.id} items={items} periods={periods} term={term} />
+      {tenancy.status === "active" && 2 * term <= AHEAD_MAX && (
         <div className="mt-3">
           <PrepayForm
             code={code}
             tenancyId={tenancy.id}
             today={todayJakarta()}
+            term={term}
             rules={rulesText ? tr(`Potongan bayar di muka: ${rulesText}.`, `Prepay discounts: ${rulesText}.`) : tr("Belum ada potongan bayar di muka. Atur di Pengaturan.", "No prepay discounts yet. Set them in Settings.")}
           />
         </div>

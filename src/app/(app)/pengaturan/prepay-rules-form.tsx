@@ -5,19 +5,23 @@ import { CalendarCheck, Plus, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { savePrepayRules, type PrepayRulesState } from "./actions";
 import { keepOnError } from "@/lib/submit";
+import { termText } from "@/lib/rent-term";
 
 export type PrepayRule = { months: number; kind: "percent" | "amount"; value: number };
 
 // Owner only: "bayar N bulan sekaligus" discounts. One row per month count
 // (2–12); add or remove rows. An empty value means no discount.
 const START = [3, 6, 12];
+// A kontrakan is often paid by the year, up to five ahead.
+const HOUSE_START = [12, 24, 36];
+const HOUSE_MONTHS = [24, 36, 48, 60, 12, 6, 3, 2, 4, 5, 7, 8, 9, 10, 11, 18];
 let key = 0;
 
-export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
+export function PrepayRulesForm({ rules, house = false }: { rules: PrepayRule[]; house?: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState(savePrepayRules, { ok: null, error: null } as PrepayRulesState);
   const [rows, setRows] = useState(() =>
-    (rules.length ? [...rules].sort((a, b) => a.months - b.months) : START.map((m) => ({ months: m, kind: "percent" as const, value: 0 }))).map((r) => ({
+    (rules.length ? [...rules].sort((a, b) => a.months - b.months) : (house ? HOUSE_START : START).map((m) => ({ months: m, kind: "percent" as const, value: 0 }))).map((r) => ({
       id: ++key,
       months: r.months,
       kind: r.kind as string,
@@ -25,7 +29,8 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
     })),
   );
   const used = new Set(rows.map((r) => r.months));
-  const free = Array.from({ length: 11 }, (_, i) => i + 2).filter((m) => !used.has(m));
+  const long = (m: number) => (house ? termText(m, t) : t(`${m} bulan`, `${m} months`));
+  const free = (house ? HOUSE_MONTHS : Array.from({ length: 11 }, (_, i) => i + 2)).filter((m) => !used.has(m));
   const set = (id: number, patch: Partial<(typeof rows)[number]>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
   return (
@@ -36,7 +41,9 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
         </span>
         <div>
           <h2 className="text-lg">{t("Potongan bayar di muka", "Prepay discounts")}</h2>
-          <p className="text-xs text-stone-600">{t("Untuk 2 sampai 12 bulan. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For 2 to 12 months. Leave empty for none. Prepaid money isn't refunded.")}</p>
+          <p className="text-xs text-stone-600">{house
+            ? t("Untuk penyewa yang membayar beberapa masa sewa sekaligus. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For tenants who pay several rent periods at once. Leave empty for none. Prepaid money isn't refunded.")
+            : t("Untuk 2 sampai 12 bulan. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For 2 to 12 months. Leave empty for none. Prepaid money isn't refunded.")}</p>
         </div>
       </div>
       <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
@@ -48,17 +55,17 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                   name="months"
                   value={r.months}
                   onChange={(e) => set(r.id, { months: Number(e.target.value) })}
-                  aria-label={t("Jumlah bulan", "Number of months")}
+                  aria-label={t("Lama bayar di muka", "How long is paid ahead")}
                   className="min-h-10 flex-1 rounded-lg bg-white px-2 font-display text-base font-bold text-stone-900 ring-1 ring-stone-200"
                 >
                   {[r.months, ...free].sort((a, b) => a - b).map((m) => (
-                    <option key={m} value={m}>{t(`${m} bulan`, `${m} months`)}</option>
+                    <option key={m} value={m}>{long(m)}</option>
                   ))}
                 </select>
                 <button
                   type="button"
                   onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
-                  aria-label={t(`Hapus ${r.months} bulan`, `Remove ${r.months} months`)}
+                  aria-label={t(`Hapus ${long(r.months)}`, `Remove ${long(r.months)}`)}
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -72,7 +79,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                   value={r.value}
                   onChange={(e) => set(r.id, { value: e.target.value })}
                   placeholder={t("tidak ada", "none")}
-                  aria-label={t(`Potongan ${r.months} bulan`, `${r.months}-month discount`)}
+                  aria-label={t(`Potongan ${long(r.months)}`, `Discount for ${long(r.months)}`)}
                   className="min-h-10 w-full min-w-0 bg-transparent px-1 text-sm font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-stone-400"
                 />
               </div>
@@ -96,7 +103,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
                 className="flex h-full min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 text-sm font-semibold text-stone-600 hover:border-emerald-600 hover:text-emerald-800"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                {t("Tambah jumlah bulan", "Add a month count")}
+                {house ? t("Tambah pilihan lama", "Add another length") : t("Tambah jumlah bulan", "Add a month count")}
               </button>
             </li>
           )}
