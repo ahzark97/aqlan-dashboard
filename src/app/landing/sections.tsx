@@ -58,7 +58,7 @@ export function Steps({ t }: { t: T }) {
     <section className={SECTION}>
       <div className="relative mx-auto max-w-6xl">
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
-          {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
+          {t("Bisa pakai WhatsApp? Berarti bisa pakai Kozin. Salah isi? Ubah saja kapan pun.", "If you can use WhatsApp, you can use Kozin. Typed something wrong? Fix it anytime.")}
         </SectionHead>
         {/* one sheet, so the road passes behind the words, not through them */}
         <ol className="slab grid gap-px overflow-hidden rounded-2xl bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">

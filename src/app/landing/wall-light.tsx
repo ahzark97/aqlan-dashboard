@@ -1,43 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-// What moves on the wall behind the page. Around the first screen and the demo:
-// shadows of palm leaves, swaying. From the middle of the prices, past "Meet the
-// maker", down into the sky of the street whose houses hide the end: light from a
-// kos's windows, sliding slowly by. In between only the road, on purpose.
-// Put WallLight directly inside the element holding the sections, like the road.
-const TALL = 352; // the height of .window-light
-const APART = 270; // at least this much bare wall between two windows
+// What moves on the wall behind the page, and only here:
+//   beside the sample app    fireflies by night, motes in the sun by day
+//   prices, meet the maker   light from a kos's windows, sliding slowly by
+//   above the street         fireflies again, where the page ends
+// Everywhere else only the road. Put WallLight directly inside the element
+// holding the sections, like the road.
 
-// A palm leaf: a bent stem with thin leaflets, longest in the middle.
-const LEAF = (() => {
-  const at = (u: number) => [20 + 330 * u, 40 + 60 * u + 190 * u * u];
-  const p = (...n: number[]) => n.map((v) => Math.round(v)).join(" ");
-  let d = "";
-  for (let i = 1; i <= 26; i++) {
-    const u = i / 26, [x, y] = at(u), [x0, y0] = at(u - 0.02);
-    const stem = Math.atan2(y - y0, x - x0), long = 40 + 135 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.1));
-    for (const side of [-1, 1]) {
-      const a = stem + side * (1.12 - 0.62 * u), w = 5.5, half = [x + long * 0.45 * Math.cos(a), y + long * 0.45 * Math.sin(a)];
-      const tip = [x + long * Math.cos(a), y + long * Math.sin(a) + long * 0.16], [nx, ny] = [-Math.sin(a) * w, Math.cos(a) * w];
-      d += `M${p(x, y)}Q${p(half[0] + nx, half[1] + ny, ...tip)}Q${p(half[0] - nx, half[1] - ny, x, y)}`;
-    }
-  }
-  return d;
-})();
+// Each firefly: left %, top % of its place, size px, seconds for one round, way
+// it wanders. On a phone only those near the edges show, the rest is covered.
+type Fly = [number, number, number, number, 1 | 2 | 3];
+const BESIDE: Fly[] = [[5, 16, 4, 17, 1], [13, 30, 3, 21, 2], [8, 47, 5, 19, 3], [16, 63, 3, 23, 1], [4, 78, 4, 18, 2], [94, 12, 3, 20, 3], [86, 26, 5, 18, 1], [95, 41, 4, 22, 2], [88, 58, 3, 19, 3], [96, 72, 5, 21, 1], [85, 88, 4, 17, 2]];
+const ABOVE: Fly[] = [[8, 30, 4, 19, 2], [22, 62, 3, 17, 1], [34, 24, 3, 22, 3], [64, 56, 4, 20, 2], [77, 28, 5, 18, 1], [91, 58, 3, 21, 3]];
 
-// Hangs in from the left edge, or from the right with `flip`. The span sways,
-// not the drawing in it: that way a phone moves a finished picture.
-export function PalmShade({ className = "", flip, top, delay = 0 }: { className?: string; flip?: boolean; top?: number; delay?: number }) {
+function Fireflies({ list, style }: { list: Fly[]; style: CSSProperties }) {
   return (
-    <span aria-hidden="true" style={{ top, animationDelay: `-${delay}s` }} className={"moves palm-shade " + (flip ? "right-0 origin-[100%_10%] " : "left-0 origin-[0_10%] ") + className}>
-      <svg viewBox="0 0 420 420" className={"h-full w-full overflow-visible" + (flip ? " -scale-x-100" : "")}><path d={LEAF} /></svg>
-    </span>
+    <div className="absolute inset-x-0" style={style}>
+      {list.map(([x, y, size, every, way]) => (
+        <span key={x} className="moves firefly" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationName: `wander-${way}`, animationDuration: `${every}s`, animationDelay: `-${(x * 7) % every}s` }}>
+          <i className="moves" style={{ animationDuration: `${2.6 + (y % 5) * 0.5}s`, animationDelay: `-${(y * 3) % 5}s` }} />
+        </span>
+      ))}
+    </div>
   );
 }
 
-type Wall = { mid: number; height: number; demo: [number, number]; faq: number; maker: number };
+// Two windows in one row, half a round apart: always one in sight, never two close.
+function Windows({ style }: { style: CSSProperties }) {
+  return (
+    <div className="window-wall absolute inset-x-0 overflow-hidden [mask-image:linear-gradient(transparent,black_5rem,black_calc(100%-8rem),transparent)]" style={style}>
+      {[6, 29].map((ahead) => <span key={ahead} className="moves window-light" style={{ animationDelay: `-${ahead}s` }}><i /></span>)}
+    </div>
+  );
+}
+
+type Wall = Record<"demo" | "prices" | "maker", { top: number; height: number }> & { height: number };
 
 export function WallLight() {
   const box = useRef<HTMLDivElement>(null);
@@ -47,43 +46,31 @@ export function WallLight() {
     const place = () => {
       if (!page.offsetWidth) return;
       const zero = page.getBoundingClientRect().top;
-      const top = (el: Element) => Math.round(el.getBoundingClientRect().top - zero);
-      const [demo, prices, faq, maker] = ["#lihat", "#harga", "#faq", "#tentang"].map((id) => page.querySelector<HTMLElement>(id)!);
-      const mid = top(prices) + Math.round(prices.offsetHeight / 2);
-      setAt({ mid, height: page.offsetHeight - mid - 90, demo: [top(demo), demo.offsetHeight], faq: top(faq) - mid, maker: top(maker) - mid });
+      const [demo, prices, maker] = ["#lihat", "#harga", "#tentang"].map((id) => {
+        const r = page.querySelector(id)!.getBoundingClientRect();
+        return { top: Math.round(r.top - zero), height: Math.round(r.height) };
+      });
+      setAt({ demo, prices, maker, height: page.offsetHeight });
     };
     const sized = new ResizeObserver(place);
     sized.observe(page);
     return () => sized.disconnect();
   }, []);
-  // Spread evenly from the middle of the prices to below the last card. On a
-  // phone the cards fill the width, so there the windows go to the headings,
-  // where they can be seen. Neighbours are half a round apart: opposite sides.
-  const last = at ? at.height - TALL - 40 : 0, step = TALL + APART;
-  const rows = Math.max(1, Math.floor(last / step));
-  const tops = !at ? [] : at.maker - at.faq >= step ? [at.faq - 180, at.maker - 180, last] : Array.from({ length: rows + 1 }, (_, i) => Math.round(20 + ((last - 20) * i) / rows));
   const shown = !!at;
   // What is off the screen rests.
   useEffect(() => {
     const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin: "200px 900px" });
     for (const w of box.current!.querySelectorAll(".moves")) seen.observe(w);
     return () => seen.disconnect();
-  }, [shown, tops.length]);
+  }, [shown]);
+  if (!at) return <div ref={box} aria-hidden="true" />;
+  const end = at.maker.top + at.maker.height;
   return (
-    <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      {at && (
-        <>
-          <div className="palm-wall absolute inset-x-0 overflow-hidden" style={{ top: at.demo[0], height: at.demo[1] }}>
-            <PalmShade flip top={10} delay={3} />
-            <PalmShade top={Math.round(at.demo[1] * 0.42)} delay={9} />
-          </div>
-          <div className="window-wall absolute inset-x-0 overflow-hidden [mask-image:linear-gradient(transparent,black_16rem,black_calc(100%-7rem),transparent)]" style={{ top: at.mid, height: at.height }}>
-            {tops.map((top, i) => (
-              <span key={i} className="moves window-light" style={{ top, animationDelay: `-${(8 + i * 27) % 46}s` }}><i /></span>
-            ))}
-          </div>
-        </>
-      )}
+    <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <Fireflies list={BESIDE} style={at.demo} />
+      <Windows style={{ top: at.prices.top, height: Math.min(at.prices.height, 520) }} />
+      <Windows style={{ top: at.maker.top, height: Math.min(at.maker.height, 520) }} />
+      <Fireflies list={ABOVE} style={{ top: end - 40, height: Math.max(0, at.height - end - 60) }} />
     </div>
   );
 }

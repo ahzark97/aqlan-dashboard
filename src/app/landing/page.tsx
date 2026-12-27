@@ -18,7 +18,7 @@ import { Glow } from "./decor";
 import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
-import { PalmShade, WallLight } from "./wall-light";
+import { WallLight } from "./wall-light";
 import { LampLight, NightSky } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
@@ -68,10 +68,10 @@ async function Landing() {
   return (
     <LangProvider lang={lang}>
       {/* A bar floating over the page; the hero starts underneath it. */}
-      <header className="pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
+      <header className="doors pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
         {/* what scrolls past above the bar goes soft instead of peeking out */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
-        <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl bg-air-bar/95 py-2.5 pl-3.5 pr-2.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.4)] ring-1 ring-air-ink/10">
+        <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl py-2.5 pl-3.5 pr-2.5 glass [--glass-solid:72%] [--glass:var(--color-air-bar)]">
           <Link href="/" aria-label="Kozin">
             <Logo tone="auto" />
           </Link>
@@ -85,12 +85,11 @@ async function Landing() {
         </div>
       </header>
 
-      <main className="lit relative isolate flex-1">
+      <main className="lit doors relative isolate flex-1">
         <LampLight />
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
-          <PalmShade flip className="-top-6" />
           <div className="relative mx-auto max-w-6xl">
             {/* the house left, everything to read beside it; on phones the words come first */}
             <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">

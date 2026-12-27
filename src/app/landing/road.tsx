@@ -11,10 +11,21 @@ import { useEffect, useRef, useState } from "react";
 // It measures the page and is redrawn when the page changes size (a question
 // opening, a phone turning). It belongs directly inside the element holding
 // the sections.
-type Spot = { x: number; y: number; size: number };
-type Drawn = { w: number; d: string; spots: Spot[] };
+type Kind = "lamp" | "bicycle" | "rack" | "scooter" | "gallon" | "pot" | "cat";
+type Spot = { kind: Kind; x: number; y: number; size: number };
+type Drawn = { w: number; d: string; grass: string; stones: string; crossing: string; spots: Spot[] };
 
-const LAMP = 128; // how tall a street lamp stands
+const TALL = 128; // how tall a street lamp stands
+// The pictures are square and stand on their bottom edge: how big each is next to the lamp.
+const SIZE: Record<Kind, number> = { lamp: 1, bicycle: 0.82, rack: 0.84, scooter: 0.76, gallon: 0.3, pot: 0.36, cat: 0.34 };
+// What stands in each gap between two sections, from the top of the page down:
+// how far from the road's edge (- is left of it) and how much lower than the
+// lamp. Phones have less room, so they show the lamp and the first thing only.
+const GAPS: [Kind, number, number][][] = [
+  [["lamp", -34, 0], ["bicycle", -112, 10], ["pot", 46, 4]],
+  [["lamp", 34, 0], ["rack", -92, 10], ["gallon", 82, 6]],
+  [["lamp", -34, 0], ["scooter", 74, 10], ["cat", -84, 6]],
+];
 
 function draw(page: HTMLElement): Drawn {
   const box = page.getBoundingClientRect();
@@ -45,27 +56,51 @@ function draw(page: HTMLElement): Drawn {
     if (i === cross.length - 1) d += `C${to} ${(bend + end.y) / 2} ${end.x} ${(bend + end.y) / 2} ${end.x} ${end.y}`;
   });
 
-  // Beside the road in each gap, on the side it comes from.
-  const size = phone ? 0.45 : 0.62;
-  const spots: Spot[] = gaps.map((y) => {
-    const right = cross.indexOf(y) % 2 === 0; // it leans to the right here
-    return { x: mid + (right ? 1 : -1) * (w / 2 + 34 * size), y: y + (phone ? 32 : 42), size };
+  // Walk along it once: where it is at a height, and what grows on its edges.
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  line.setAttribute("d", d);
+  const steps: { x: number; y: number }[] = [];
+  for (let at = 0, long = line.getTotalLength(); at < long; at += 22) steps.push(line.getPointAtLength(at));
+  const xAt = (y: number) => (steps.find((p) => p.y >= y) ?? steps[steps.length - 1]).x;
+  const n = (v: number) => v.toFixed(1);
+  let grass = "", stones = "";
+  steps.forEach((p, i) => {
+    const q = steps[i + 1], luck = (Math.sin(i * 12.9898) * 43758.5453) % 1; // the same on every visit
+    if (!q || p.y < 0 || i % 3) return;
+    const l = Math.hypot(q.x - p.x, q.y - p.y), edge = (i % 2 ? 1 : -1) * (w / 2 + 7 + Math.abs(luck) * 9);
+    const x = p.x - ((q.y - p.y) / l) * edge, y = p.y + ((q.x - p.x) / l) * edge;
+    if (luck > 0.35) stones += `M${n(x)} ${n(y)}h.01`;
+    else grass += `M${n(x - 3)} ${n(y)}l-3-6M${n(x)} ${n(y)}v-9M${n(x + 3)} ${n(y)}l3-6`;
   });
-  return { w, d, spots };
+
+  // Things stand beside the road, wherever it runs at that height.
+  const unit = phone ? 0.45 : 0.7, foot = phone ? 32 : 46;
+  const spots = [...gaps, H].flatMap((gap, i) => (GAPS[i] ?? []).slice(0, phone ? 2 : 3).map(([kind, off, down]) => {
+    const y = gap + foot + down * unit;
+    return { kind, x: xAt(y) + Math.sign(off) * (w / 2) + off * (phone ? 0.5 : 0.8), y, size: TALL * unit * SIZE[kind] };
+  }));
+  // a zebra crossing in front of the last card (on a phone words stand there)
+  const y = end.y - 128, x = xAt(y), turn = Math.atan2(xAt(y + 40) - xAt(y - 40), 80);
+  const crossing = phone ? "" : `translate(${n(x)} ${n(y)}) rotate(${n((-turn * 180) / Math.PI)})`;
+  return { w, d, grass, stones, crossing, spots };
 }
 
-// A street lamp standing on the ground at x,y (made in Blender: scripts/3d).
-// At night it is on: a soft halo and a pool of light on the road (.lamp-pool).
-function Lamp({ x, y, size }: Spot) {
-  const s = LAMP * size;
+// Made in Blender (scripts/3d). At night the lamp is on: a soft halo and a pool
+// of light on the ground (.lamp-pool), and the rest stands a little darker.
+function Thing({ kind, x, y, size: s }: Spot) {
+  const picture = <image href={`/landing/3d/road-${kind}.webp`} x={-s / 2} y={-s} width={s} height={s} className={kind === "lamp" ? undefined : "by-road"} />;
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className="lamp-pool">
-        <ellipse cx={-s * 0.1} cy={s * 0.02} rx={s * 1.25} ry={s * 0.42} fill="url(#lamp-pool)" />
-        <circle cx={-s * 0.08} cy={-s * 0.84} r={s * 0.72} fill="url(#lamp-pool)" />
-      </g>
-      <circle cx={-s * 0.08} cy={-s * 0.86} r={s * 0.24} className="moves twinkle fill-street-light" fillOpacity=".25" />
-      <image href="/landing/3d/road-lamp.webp" x={-s / 2} y={-s} width={s} height={s} />
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+      {kind === "lamp" ? (
+        <>
+          <g className="lamp-pool">
+            <ellipse cx={-s * 0.1} cy={s * 0.02} rx={s * 1.25} ry={s * 0.42} fill="url(#lamp-pool)" />
+            <circle cx={-s * 0.08} cy={-s * 0.84} r={s * 0.72} fill="url(#lamp-pool)" />
+          </g>
+          <circle cx={-s * 0.08} cy={-s * 0.86} r={s * 0.24} className="moves twinkle fill-street-light" fillOpacity=".25" />
+        </>
+      ) : <ellipse cy={-s * 0.03} rx={s * 0.46} ry={s * 0.07} className="ground-shade" />}
+      {picture}
     </g>
   );
 }
@@ -82,6 +117,7 @@ export function WindingRoad() {
     seen.observe(page);
     return () => seen.disconnect();
   }, []);
+  const w = road?.w ?? 0, dash = w * 0.3, rest = w * 0.36;
   return (
     <svg ref={svg} aria-hidden="true" fill="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(transparent,black_10rem)]">
       {road && (
@@ -91,10 +127,20 @@ export function WindingRoad() {
             <stop offset=".5" stopColor="#ffb75e" stopOpacity=".13" />
             <stop offset="1" stopColor="#ffb75e" stopOpacity="0" />
           </radialGradient>
-          <path d={road.d} strokeWidth={road.w + 8} className="stroke-lane-edge" />
-          <path d={road.d} strokeWidth={road.w} className="stroke-lane" />
-          <path d={road.d} strokeWidth={road.w / 24} strokeDasharray={`${road.w * 0.3} ${road.w * 0.36}`} strokeLinecap="round" className="stroke-lane-dash" />
-          {road.spots.map((s, i) => <Lamp key={i} {...s} />)}
+          <path d={road.grass} strokeWidth="1.6" strokeLinecap="round" className="stroke-lane-grass" />
+          <path d={road.stones} strokeWidth="5" strokeLinecap="round" className="stroke-lane-edge" />
+          <path d={road.d} strokeWidth={w + 8} className="stroke-lane-edge" />
+          <path d={road.d} strokeWidth={w} className="stroke-lane" />
+          <path d={road.d} strokeWidth={w / 24} strokeDasharray={`${dash} ${rest}`} strokeLinecap="round" className="stroke-lane-dash" />
+          {/* road studs that light up, one in every fourth space between the dashes */}
+          <path d={road.d} strokeWidth={w * 0.2} strokeDasharray={`0 ${4 * (dash + rest)}`} strokeDashoffset={-(dash + rest / 2)} strokeLinecap="round" className="stroke-lane-stud" strokeOpacity=".16" />
+          <path d={road.d} strokeWidth={w * 0.075} strokeDasharray={`0 ${4 * (dash + rest)}`} strokeDashoffset={-(dash + rest / 2)} strokeLinecap="round" className="stroke-lane-stud" />
+          {road.crossing && (
+            <g transform={road.crossing} className="fill-lane-zebra">
+              {[-2, -1, 0, 1, 2].map((k) => <rect key={k} x={(k * w) / 5.6 - w / 22} y={-w * 0.2} width={w / 11} height={w * 0.4} rx="1.5" />)}
+            </g>
+          )}
+          {road.spots.map((s, i) => <Thing key={i} {...s} />)}
         </>
       )}
     </svg>
