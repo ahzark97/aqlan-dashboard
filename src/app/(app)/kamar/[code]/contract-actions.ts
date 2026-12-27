@@ -70,6 +70,26 @@ export async function sendContract(tenancyId: string): Promise<ContractState> {
   return { error: null, link, wa: waLink(text, stay.tenant.whatsapp) };
 }
 
+// The PDF that came back from an e-meterai service, or nothing to take it away.
+export async function saveStamped(id: string, form: FormData | null): Promise<ContractState> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengunggah kontrak.", "Only an owner can upload a contract.") };
+  if (!UUID.test(id)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  let pdf: string | null = null;
+  if (form) {
+    const file = form.get("pdf");
+    const bytes = file instanceof File && file.size > 0 && file.size <= 3_000_000 ? Buffer.from(await file.arrayBuffer()) : null;
+    if (!bytes || bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return { error: t("Berkasnya harus PDF, paling besar 3 MB.", "The file must be a PDF of at most 3 MB.") };
+    pdf = bytes.toString("base64");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_contract_stamped", { p_id: id, p_pdf: pdf });
+  if (error) return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
+  revalidatePath("/", "layout");
+  return { error: null };
+}
+
 export async function cancelContract(id: string): Promise<ContractState> {
   const { t } = await getT();
   await requireActiveUser();

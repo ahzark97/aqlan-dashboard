@@ -67,7 +67,7 @@ function sections(t: T): LegalSection[] {
           t("Kos: nama, alamat, lokasi, harga kamar, rekening untuk pembayaran sewa, serta nama dan nomor penjaga.", "The kos: name, address, location, room prices, the account for rent payments, and the caretaker's name and number."),
           t("Penghuni: nama, nomor WhatsApp, pekerjaan, kontak darurat, catatan, kamar, tanggal masuk dan keluar, serta kendaraan dan nomor platnya (kalau dicatat).", "Tenants: name, WhatsApp number, occupation, emergency contact, notes, room, move-in and move-out dates, and vehicles with their plate numbers (if noted)."),
           t("Dokumen penghuni yang diminta pemilik kos: foto KTP, dan untuk pasutri juga KTP suami serta buku nikah atau KK.", "Tenant documents the owner asks for: a KTP photo and, for couples, the husband's KTP and a marriage book or family card."),
-          t("Kontrak digital, kalau pemilik kos memakainya: isi kontrak, nama, tanda tangan kedua pihak, dan waktu tanda tangan.", "Digital contracts, if the owner uses them: the text, names, both signatures and when they were signed."),
+          t("Kontrak digital, kalau pemilik kos memakainya: isi kontrak, nama, tanda tangan kedua pihak, waktu tanda tangan, dan PDF bermeterai kalau diunggah.", "Digital contracts, if the owner uses them: the text, names, both signatures, when they were signed, and the PDF with e-meterai if uploaded."),
           t("Uang: tagihan, pembayaran, bukti transfer, deposit, dan biaya operasional.", "Money: bills, payments, transfer receipts, deposits and operating costs."),
           t("Daftar tunggu: nama, email, nomor WhatsApp (kalau diisi), nama kos, jumlah kamar, dan pertanyaan yang Anda tulis.", "Waitlist: name, email, WhatsApp number (if given), kos name, number of rooms, and any question you write."),
         ],
@@ -119,7 +119,7 @@ function sections(t: T): LegalSection[] {
       body: [
         [
           t("Foto KTP, KK, dan buku nikah: dijadwalkan terhapus 3 bulan setelah penghuni keluar. Penghapusan berjalan saat pemilik kos membuka Dashboard sesudah tanggal itu.", "KTP, family card and marriage book photos: scheduled for deletion 3 months after the tenant moves out. Deletion runs when the kos owner next opens the Dashboard after that date."),
-          t("Kontrak digital: disimpan bersama data sewa. Tautan untuk penghuni berlaku 14 hari, dan 30 hari setelah ditandatangani.", "Digital contracts: kept with the tenancy records. The tenant's link works for 14 days, and for 30 days after signing."),
+          t("Kontrak digital: disimpan bersama data sewa. Tautan untuk penghuni berlaku 14 hari, dan 30 hari setelah ditandatangani atau diberi e-meterai.", "Digital contracts: kept with the tenancy records. The tenant's link works for 14 days, and for 30 days after signing or adding e-meterai."),
           t("Data sewa dan pembayaran: selama akun kos aktif, untuk pembukuan.", "Tenancy and payment records: while the kos account is active, for bookkeeping."),
           t("Cadangan terenkripsi: bisa masih memuat data yang sudah dihapus dari aplikasi, sampai cadangan itu ikut dihapus.", "Encrypted backups: may still hold data already deleted from the app, until the backup itself is deleted."),
           t("Akun pemilik kos dan staf: selama akun aktif, lalu sampai Anda minta dihapus. Catatan pembayaran langganan bisa disimpan lebih lama untuk pembukuan dan pajak.", "Owner and staff accounts: while the account is active, then until you ask us to delete them. Subscription payment records may be kept longer for bookkeeping and tax."),

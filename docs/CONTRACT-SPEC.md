@@ -14,6 +14,11 @@ on their phone without an account. Approved by the owner on 2026-12-27.
 4. Both can open the PDF: the owner from the room page and Penghuni lama, the
    tenant from the same link for 30 days. The owner gets an email.
 
+5. E-meterai (optional, 0067): the owner downloads the signed PDF, puts the
+   stamp on it at an official Peruri service and uploads the result. Both then
+   download that version; the plain one stays available to the owner. Kozin
+   doesn't sell or check stamps.
+
 ## Data (migration 0066)
 - `property_settings.contract_body`, `house_rules`: null = built-in text.
 - `contracts`: one row per contract sent, with a copy of the text, both
@@ -29,5 +34,5 @@ on their phone without an account. Approved by the owner on 2026-12-27.
 - Stays available for reading after a plan ends; sending needs Pro.
 
 ## Not included
-Certified e-signature (PSrE) and e-meterai, a deposit receipt, ID checks at
+Certified e-signature (PSrE), buying e-meterai inside Kozin, a deposit receipt, ID checks at
 signing. The wording and its legal weight need a lawyer.

@@ -82,3 +82,31 @@ test("hanya pemilik dengan Pro yang bisa mengirim; staf dan orang lain tidak mel
     await t.refused(SEND, [stay, BODY, PNG], /paket Pro/);
     assert.equal(await t.one("select count(*)::int from contracts"), 1); // still readable
   }));
+
+test("versi bermeterai: hanya pemilik, hanya setelah ditandatangani, penghuni membukanya lewat tautan yang sama", () =>
+  as(db, OWNER, async (t) => {
+    const PDF = Buffer.from("%PDF-1.7 bermeterai").toString("base64");
+    const code = await t.one(SEND, [await setup(t), BODY, PNG]);
+    const id = await t.one("select id from contracts");
+    const STAMP = "select set_contract_stamped($1, $2)";
+    await t.refused(STAMP, [id, PDF], /sudah ditandatangani tidak ditemukan/);
+    await t.be(null);
+    await t.q("select contract_sign($1, 'Rina', $2)", [code, PNG]);
+    assert.equal(await t.one("select contract_stamped($1)", [code]), null);
+    await t.refused(STAMP, [id, PDF], /permission denied/);
+    for (const who of [STAFF, STRANGER]) {
+      await t.be(who);
+      await t.refused(STAMP, [id, PDF], /Tidak diizinkan/);
+    }
+    await t.be(OWNER);
+    await t.refused(STAMP, [id, PNG], /harus PDF/);
+    await t.q(STAMP, [id, PDF]);
+    await t.refused("update contracts set stamped_pdf = null", [], /permission denied/);
+    await t.be(null);
+    assert.equal(await t.one("select contract_stamped($1)", [code]), PDF);
+    assert.equal(await t.one("select contract_stamped($1)", ["0".repeat(64)]), null);
+    assert.ok((await t.one("select contract_open($1)", [code])).stamped_at);
+    await t.be(OWNER);
+    await t.q(STAMP, [id, null]);
+    assert.deepEqual((await t.q("select stamped_at, signed_name from contracts"))[0], { stamped_at: null, signed_name: "Rina" });
+  }));

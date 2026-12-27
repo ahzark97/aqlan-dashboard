@@ -50,6 +50,8 @@ const EN: [RegExp, string][] = [
   [/^Isi nama lengkap Anda\.$/, "Enter your full name."],
   [/^Tanda tangan belum terbaca\. Coba lagi\.$/, "The signature couldn't be read. Try again."],
   [/^Tautan ini sudah tidak berlaku\. Minta tautan baru ke pemilik kos\.$/, "This link no longer works. Ask the kos owner for a new one."],
+  [/^Berkasnya harus PDF, paling besar 3 MB\.$/, "The file must be a PDF of at most 3 MB."],
+  [/^Kontrak yang sudah ditandatangani tidak ditemukan\.$/, "No signed contract found."],
   [/^Kontrak ini sudah ditandatangani\.$/, "This contract is already signed."],
   [/^Pilih jenis kendaraan\.$/, "Choose the kind of vehicle."],
   [/^Tempat parkir (.+) sudah penuh \((.+)\)\.$/, "Parking for $1 is full ($2)."],

@@ -102,8 +102,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kontrak: [
       t("Kontraknya bisa ditandatangani dari HP?", "Can tenants sign the contract on their phone?"),
       t(
-        "Bisa, mulai paket Pro. Isi kontrak dan peraturan kos Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat dan tanpa e-meterai.",
-        "Yes, from Pro up. You write your own contract and house rules, starting from an example. Send the link on WhatsApp; the tenant reads, agrees and signs with a finger, no account needed, and you can both save the PDF. It is a simple electronic signature, without a certificate or e-meterai (digital stamp duty).",
+        "Bisa, mulai paket Pro. Isi kontrak dan peraturan kos Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat. Perlu e-meterai? Tempel lewat layanan resmi Peruri, lalu unggah hasilnya ke Kozin.",
+        "Yes, from Pro up. You write your own contract and house rules, starting from an example. Send the link on WhatsApp; the tenant reads, agrees and signs with a finger, no account needed, and you can both save the PDF. It is a simple electronic signature, without a certificate. Need e-meterai (digital stamp duty)? Add it at an official Peruri service, then upload the result to Kozin.",
       ),
     ],
     pasutri: [

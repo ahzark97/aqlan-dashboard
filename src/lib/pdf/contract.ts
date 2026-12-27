@@ -67,11 +67,11 @@ export async function contractPdf(c: Contract, logo: Uint8Array | null): Promise
   return kit.doc.save();
 }
 
-export const contractFile = (c: Contract, bytes: Uint8Array) =>
+export const contractFile = (c: Pick<Contract, "room">, bytes: Uint8Array, stamped = false) =>
   new Response(Buffer.from(bytes), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="Kontrak kamar ${c.room.replace(/[^A-Za-z0-9-]/g, "")}.pdf"`,
+      "Content-Disposition": `inline; filename="Kontrak kamar ${c.room.replace(/[^A-Za-z0-9-]/g, "")}${stamped ? " bermeterai" : ""}.pdf"`,
       "Cache-Control": "private, no-store",
       "Referrer-Policy": "no-referrer",
       "X-Robots-Tag": "noindex",

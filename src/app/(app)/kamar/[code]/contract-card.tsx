@@ -7,6 +7,7 @@ import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 import { SendFile } from "@/components/send-file";
 import { buttonQuiet } from "@/components/ledger";
+import { StampedPdf } from "./contract-stamp";
 import { ContractSend } from "./contract-send";
 
 // Owner only: this stay's contract, from "send" to the signed PDF.
@@ -15,6 +16,8 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
   if (user.profile?.role !== "owner") return null;
   const { data, error } = await supabase.from("contracts").select("id, created_at, expires_at, signed_at, signed_name").eq("tenancy_id", tenancyId).order("created_at", { ascending: false });
   if (error) return null; // until 0066 is in the database
+  // Asked for apart: fails until 0067 is in the database, and the e-meterai part stays away.
+  const { data: stamps } = await supabase.from("contracts").select("id, stamped_at").eq("tenancy_id", tenancyId);
   const signed = (data ?? []).filter((c) => c.signed_at);
   const waiting = (data ?? []).find((c) => !c.signed_at);
   const pro = planHas(user.plan, "pro");
@@ -24,9 +27,12 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
     <div className="mt-6 border-t border-stone-200 pt-5">
       <h3 className="flex items-center gap-2 text-base text-stone-900"><FileSignature className="h-4 w-4 text-stone-500" aria-hidden="true" />{t("Kontrak", "Contract")}</h3>
       {signed.map((c) => (
-        <div key={c.id} className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <div key={c.id} className="mt-2 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-emerald-800">{t(`Ditandatangani ${c.signed_name}, ${signedWhen(c.signed_at, lang)}`, `Signed by ${c.signed_name}, ${signedWhen(c.signed_at, lang)}`)}</p>
-          <SendFile href={`/kamar/${code}/kontrak/${c.id}`} label={t("Kontrak PDF", "Contract PDF")} chat={`https://wa.me/${whatsapp}`} className={buttonQuiet} />
+          <SendFile href={`/kamar/${code}/kontrak/${c.id}`} label={stamps?.some((x) => x.id === c.id && x.stamped_at) ? t("PDF bermeterai", "PDF with e-meterai") : t("Kontrak PDF", "Contract PDF")} chat={`https://wa.me/${whatsapp}`} className={buttonQuiet} />
+        </div>
+        {stamps && <StampedPdf id={c.id} plain={`/kamar/${code}/kontrak/${c.id}?asli=1`} stampedOn={stampedDay(stamps, c.id, lang)} canUpload={user.plan?.can_write !== false} />}
         </div>
       ))}
       {waiting && (
@@ -44,3 +50,8 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
     </div>
   );
 }
+
+const stampedDay = (stamps: { id: string; stamped_at: string | null }[], id: string, lang: "id" | "en") => {
+  const at = stamps.find((x) => x.id === id)?.stamped_at;
+  return at ? signedWhen(at, lang) : null;
+};

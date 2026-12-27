@@ -76,6 +76,7 @@ export type Contract = {
   signed_name: string | null;
   tenant_signature: string | null;
   signed_at: string | null;
+  stamped_at?: string | null; // there is a version with e-meterai (0067)
 };
 
 // "27 Des 2026, 14.05 WIB"
