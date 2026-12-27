@@ -88,8 +88,11 @@ export function fillInfo(name: FillName): Fill {
   return F[name];
 }
 
+// A kontrakan's built-in wording says "rumah".
+export const builtIn = (key: TemplateKey, house = false): string => (house ? houseWords(TEMPLATES[key].body) : TEMPLATES[key].body);
+
 export function bodyOf(key: TemplateKey, saved?: Templates): string {
-  return saved?.[key]?.trim() || TEMPLATES[key].body;
+  return saved?.[key]?.trim() || builtIn(key, saved?.house);
 }
 
 // Puts the values in; an empty fill-in leaves no double spaces behind.
@@ -101,8 +104,8 @@ export function fillTemplate(body: string, vars: Partial<Record<FillName, string
     .trim();
 }
 
-export function samples(key: TemplateKey): Partial<Record<FillName, string>> {
-  return Object.fromEntries(TEMPLATES[key].fills.map((n) => [n, F[n].sample]));
+export function samples(key: TemplateKey, house = false): Partial<Record<FillName, string>> {
+  return Object.fromEntries(TEMPLATES[key].fills.map((n) => [n, house ? houseWords(F[n].sample) : F[n].sample]));
 }
 
 // Fill-ins this message doesn't know, e.g. a typo like {nma}.
@@ -118,5 +121,5 @@ export async function loadTemplates(supabase: SupabaseClient): Promise<Templates
   ]);
   const own = Object.fromEntries((data ?? []).map((r) => [r.key, r.body])) as Templates;
   // A kontrakan's built-in wording says "rumah"; the owner's own stays as is.
-  return kos?.business_category === "kontrakan" ? { ...Object.fromEntries(TEMPLATE_KEYS.map((k) => [k, houseWords(TEMPLATES[k].body)])), ...own, house: true } : own;
+  return kos?.business_category === "kontrakan" ? { ...Object.fromEntries(TEMPLATE_KEYS.map((k) => [k, builtIn(k, true)])), ...own, house: true } : own;
 }

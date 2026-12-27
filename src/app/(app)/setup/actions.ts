@@ -15,7 +15,7 @@ const LOGO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "
 const MAX_LOGO = 1024 * 1024; // matches the 'kos-logo' bucket limit
 
 // Setup guide, step 1: the kos profile. Owner only. Stored in the single
-// property_settings row, and can be changed again any time.
+// property_settings row, and can be changed again any time, except kos or kontrakan.
 export async function saveKosDetails(_prev: KosState, formData: FormData): Promise<KosState> {
   const { t } = await getT();
   const user = await requireActiveUser();
@@ -45,7 +45,10 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
     };
 
   const supabase = await createClient();
-  const { data: current } = await supabase.from("property_settings").select("logo_path, business_category, other_doc_label").maybeSingle();
+  const { data: current } = await supabase.from("property_settings").select("logo_path, business_category, other_doc_label, property_address").maybeSingle();
+  // Chosen once, at the first save (the one that fills in the address).
+  if (current?.property_address && category !== current.business_category)
+    return { error: t("Kos dan kontrakan tidak bisa ditukar setelah disimpan.", "A boarding house and a house rental can't be swapped once saved."), field: "business_category" };
   let logoPath: string | null = current?.logo_path ?? null;
   const oldLogo = logoPath;
 
@@ -83,6 +86,10 @@ export async function saveKosDetails(_prev: KosState, formData: FormData): Promi
   if (category === "kontrakan" && current?.business_category !== "kontrakan" && !current?.other_doc_label) {
     await supabase.from("property_settings").update({ other_doc_label: "Kartu Keluarga (KK)" }).eq("id", true);
     await supabase.from("document_requirements").update({ level: "optional" }).eq("occupant_type", "single").eq("doc_key", "other").eq("level", "off");
+  }
+  // So are a couple's papers.
+  if (category === "kontrakan" && current?.business_category !== "kontrakan") {
+    await supabase.from("document_requirements").update({ level: "optional" }).eq("occupant_type", "married_couple").in("doc_key", ["ktp_husband", "marriage_proof"]).eq("level", "required");
   }
   // The old logo goes only once the new profile is saved.
   if (oldLogo && oldLogo !== logoPath) await supabase.storage.from("kos-logo").remove([oldLogo]);

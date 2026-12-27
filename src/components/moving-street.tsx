@@ -74,12 +74,12 @@ export function MovingStreet() {
         {/* smaller houses on a phone, so the street stays in the background */}
         <div className="absolute inset-x-0 bottom-0 origin-bottom-left scale-75 sm:scale-125">
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "30px" } as React.CSSProperties}>
-          <div className="moves street flex w-max" style={{ animationDuration: "150s" }}>
+          <div className="moves street-drift flex w-max" style={{ animationDuration: "150s" }}>
             {[0, 1, 2, 3].map((n) => <Row key={n} houses={BEHIND} behind />)}
           </div>
         </div>
         <div className="street-shift absolute bottom-0 left-0" style={{ "--far": "60px" } as React.CSSProperties}>
-          <div className="moves street flex w-max" style={{ animationDuration: "90s" }}>
+          <div className="moves street-drift flex w-max" style={{ animationDuration: "90s" }}>
             {[0, 1, 2, 3].map((n) => <Row key={n} houses={FRONT} things={THINGS} />)}
           </div>
         </div>

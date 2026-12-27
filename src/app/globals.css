@@ -675,7 +675,7 @@
   50% { transform: translateY(5px); }
 }
 .bob { animation: bob 6s ease-in-out infinite; }
-.street { animation: street 90s linear infinite; }
+.street-drift { animation: street 90s linear infinite; }
 .street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
 [data-still] .moves,
 [data-off] .moves,

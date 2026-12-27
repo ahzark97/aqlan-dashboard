@@ -27,7 +27,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
   const [part, setPart] = useState<Part>("body");
   const boxes = useRef<Record<"body" | "rules", HTMLTextAreaElement | null>>({ body: null, rules: null });
   const start = { body: bodyText(null, house), rules: rulesText(null, house) };
-  const tabs: [Part, string][] = [["body", t("Isi kontrak", "Contract")], ["rules", t("Peraturan kos", "House rules")], ["look", t("Lihat contoh", "Preview")]];
+  const tabs: [Part, string][] = [["body", t("Isi kontrak", "Contract")], ["rules", t("Peraturan properti", "House rules")], ["look", t("Lihat contoh", "Preview")]];
 
   function insert(name: string) {
     if (part === "look") return;
@@ -42,7 +42,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-online text-cat-online-ink"><FileSignature className="h-4 w-4" aria-hidden="true" /></span>
         <div>
-          <h2 className="text-lg">{t("Kontrak dan peraturan kos", "Contract and house rules")}</h2>
+          <h2 className="text-lg">{t("Kontrak dan peraturan properti", "Contract and house rules")}</h2>
           <p className="text-xs text-stone-600">
             {t("Dikirim dari halaman kamar dan ditandatangani penghuni di HP-nya. Isian dalam {kurung} terisi otomatis.", "Sent from the room page and signed by the tenant on their phone. Fill-ins in {braces} fill themselves in.")}
           </p>
@@ -72,7 +72,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
           return (
             <div key={k} hidden={part !== k} className="space-y-2">
               <textarea ref={(el) => { boxes.current[k] = el; }} name={k} value={text[k]} onChange={(e) => setText({ ...text, [k]: e.target.value })}
-                maxLength={k === "body" ? BODY_MAX : RULES_MAX} aria-label={k === "body" ? t("Isi kontrak", "Contract") : t("Peraturan kos", "House rules")}
+                maxLength={k === "body" ? BODY_MAX : RULES_MAX} aria-label={k === "body" ? t("Isi kontrak", "Contract") : t("Peraturan properti", "House rules")}
                 aria-invalid={bad.length > 0 || undefined} className={inputClass + " no-scrollbar [field-sizing:content] min-h-72 leading-relaxed"} rows={14} />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className={bad.length ? "font-semibold text-red-700" : "text-stone-500"}>
@@ -92,7 +92,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
             <ContractText text={fillContract(text.body, SAMPLE)} />
             {text.rules.trim() && (
               <div className="border-t border-stone-200 pt-4">
-                <h3 className="mb-2 font-bold text-stone-900">PERATURAN KOS</h3>
+                <h3 className="mb-2 font-bold text-stone-900">PERATURAN PROPERTI</h3>
                 <ContractText text={fillContract(text.rules, SAMPLE)} />
               </div>
             )}

@@ -7,7 +7,7 @@ import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import {
-  TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, bodyOf, fillInfo, fillTemplate, samples, unknownFills,
+  TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, bodyOf, builtIn, fillInfo, fillTemplate, samples, unknownFills,
   type TemplateKey, type Templates,
 } from "@/lib/templates";
 import { saveTemplates, type TemplatesState } from "./templates-actions";
@@ -64,7 +64,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
             className={"key key-small min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold " +
               (open === k ? "key-teal key-down" : "key-plain")}>
             {t(...TEMPLATES[k].title)}
-            {bodies[k] !== TEMPLATES[k].body && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
+            {bodies[k] !== builtIn(k, saved.house) && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
           </button>
         ))}
       </div>
@@ -93,8 +93,8 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
                     ? t(`Isian tidak dikenal: {${bad.join("}, {")}}`, `Unknown fill-in: {${bad.join("}, {")}}`)
                     : `${body.length}/${TEMPLATE_MAX}`}
                 </span>
-                {body !== TEMPLATES[k].body && (
-                  <button type="button" onClick={() => setBodies((b) => ({ ...b, [k]: TEMPLATES[k].body }))}
+                {body !== builtIn(k, saved.house) && (
+                  <button type="button" onClick={() => setBodies((b) => ({ ...b, [k]: builtIn(k, saved.house) }))}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold text-stone-700 hover:bg-stone-100">
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {t("Kembalikan ke bawaan", "Back to the original")}
                   </button>
@@ -109,7 +109,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
                 ))}
               </div>
               <WaChat name={t(...(TO[k] ?? ["Rina", "Rina"]))} status={t("Contoh yang terkirim", "What gets sent (example)")}>
-                <WaBubble time="07.00" className="whitespace-pre-line">{fillTemplate(body, samples(k))}</WaBubble>
+                <WaBubble time="07.00" className="whitespace-pre-line">{fillTemplate(body, samples(k, saved.house))}</WaBubble>
               </WaChat>
             </div>
           );

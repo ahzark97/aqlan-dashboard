@@ -71,7 +71,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
               <ContractText text={c.body} />
               {c.rules.trim() && (
                 <div className="mt-6 border-t border-stone-200 pt-5">
-                  <h3 className="mb-2 font-bold text-stone-900">PERATURAN KOS</h3>
+                  <h3 className="mb-2 font-bold text-stone-900">PERATURAN PROPERTI</h3>
                   <ContractText text={c.rules} />
                 </div>
               )}

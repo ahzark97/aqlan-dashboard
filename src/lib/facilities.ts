@@ -53,6 +53,18 @@ export function eventLabel(e: EventType, lang: "id" | "en" = "id"): string {
   return lang === "en" ? EVENT_EN[e] : EVENT_LABEL[e];
 }
 
+// Items most places have, offered in "Tambah barang" on top of the owner's own
+// list; choosing one adds it there. `room` false = shared areas.
+export const COMMON_ITEMS: { name: string; en: string; room: boolean; house?: boolean }[] = [
+  ...([["Tempat tidur", "Bed frame"], ["Kasur", "Mattress"], ["Bantal", "Pillow"], ["Guling", "Bolster"], ["Sprei", "Bed sheet"], ["Lemari", "Wardrobe"], ["Meja", "Desk"], ["Kursi", "Chair"], ["AC", "Air conditioner"], ["Meteran listrik token", "Prepaid electricity meter"], ["Shower", "Shower"], ["Toilet duduk", "Sitting toilet"], ["Rak tempat sabun", "Soap rack"], ["Jemuran handuk", "Towel rail"], ["Ember", "Bucket"], ["Gayung", "Water scoop"], ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Jendela", "Window"], ["Kunci pintu", "Door key"], ["Ruang jemur", "Drying area"]] as const).map(([name, en]) => ({ name, en, room: true })),
+  // A whole house has its own kitchen, water and living room.
+  ...([["Kulkas", "Fridge"], ["Kompor", "Stove"], ["Mesin cuci", "Washing machine"], ["Dispenser", "Water dispenser"], ["Sofa", "Sofa"], ["Rak sepatu", "Shoe rack"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"], ["Pagar", "Fence"]] as const).map(([name, en]) => ({ name, en, room: true, house: true })),
+  ...([["Kulkas bersama", "Shared fridge"], ["Router WiFi", "WiFi router"], ["CCTV", "CCTV"], ["Rak helm", "Helmet rack"], ["Dispenser", "Water dispenser"], ["Mesin cuci", "Washing machine"], ["Tempat sampah besar", "Large rubbish bin"], ["Rak sepatu", "Shoe rack"], ["Alat kebersihan", "Cleaning supplies"], ["Sofa", "Sofa"]] as const).map(([name, en]) => ({ name, en, room: false })),
+];
+// What the owner's list doesn't have yet; "Kasur rebonit" counts as "Kasur".
+export const missingItems = (names: string[], shared: boolean, house: boolean) =>
+  COMMON_ITEMS.filter((c) => c.room !== shared && (!c.house || house) && !names.some((n) => (n + " ").toLowerCase().startsWith(c.name.toLowerCase() + " ")));
+
 // The two item types with extra tools: the AC is serviced every few months
 // (Pengaturan → AC service), and each room's prepaid meter has a number for
 // topping up tokens.

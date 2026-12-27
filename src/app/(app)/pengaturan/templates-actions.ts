@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isHouse } from "@/lib/house";
 import { getT } from "@/lib/i18n";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, unknownFills } from "@/lib/templates";
+import { TEMPLATE_KEYS, TEMPLATE_MAX, TEMPLATES, builtIn, unknownFills } from "@/lib/templates";
 
 export type TemplatesState = { ok: string | null; error: string | null; key?: string };
 
@@ -16,6 +17,7 @@ export async function saveTemplates(_prev: TemplatesState, formData: FormData): 
   if (user.profile.role !== "owner") return { ok: null, error: t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.") };
 
   const supabase = await createClient();
+  const house = await isHouse();
   for (const key of TEMPLATE_KEYS) {
     const raw = formData.get(key);
     if (raw === null) continue;
@@ -24,7 +26,7 @@ export async function saveTemplates(_prev: TemplatesState, formData: FormData): 
     if (body.length > TEMPLATE_MAX) return { ok: null, key, error: t(`${titleId}: maksimal ${TEMPLATE_MAX} huruf.`, `${titleEn}: at most ${TEMPLATE_MAX} characters.`) };
     const bad = unknownFills(key, body);
     if (bad.length) return { ok: null, key, error: t(`${titleId}: isian {${bad[0]}} tidak dikenal. Pakai tombol isian di bawah kotak.`, `${titleEn}: the fill-in {${bad[0]}} isn't known. Use the fill-in buttons below the box.`) };
-    if (!body || body === TEMPLATES[key].body) {
+    if (!body || body === builtIn(key, house)) {
       const { error } = await supabase.from("message_templates").delete().eq("key", key);
       if (error) return { ok: null, error: t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
       continue;

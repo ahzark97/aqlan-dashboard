@@ -23,7 +23,7 @@ export function SignForm({ code, tenant }: { code: string; tenant: string }) {
     <div className="space-y-4">
       <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm text-stone-900 ring-1 ring-stone-300 has-checked:bg-emerald-50 has-checked:ring-2 has-checked:ring-emerald-600">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
-        {t("Saya sudah membaca kontrak dan peraturan kos di atas, dan saya setuju.", "I have read the contract and house rules above, and I agree.")}
+        {t("Saya sudah membaca kontrak dan peraturan properti di atas, dan saya setuju.", "I have read the contract and house rules above, and I agree.")}
       </label>
       <div className="space-y-1.5">
         <label htmlFor="ct-nama" className="block text-sm font-medium text-stone-700">{t("Nama lengkap", "Full name")}</label>

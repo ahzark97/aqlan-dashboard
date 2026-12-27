@@ -41,8 +41,8 @@ Penghuni memberi tahu Pemilik paling lambat 30 hari sebelum keluar, mengembalika
 6. Kamar dan barang
 Penghuni menjaga kamar dan barang di dalamnya, dan segera memberi tahu Pemilik kalau ada yang rusak. Kamar tidak boleh disewakan lagi ke orang lain.
 
-7. Peraturan kos
-Penghuni sudah membaca dan setuju mengikuti peraturan kos yang terlampir.
+7. Peraturan properti
+Penghuni sudah membaca dan setuju mengikuti peraturan properti yang terlampir.
 
 8. Kalau ada masalah
 Kedua pihak menyelesaikannya dengan musyawarah lebih dulu.`;

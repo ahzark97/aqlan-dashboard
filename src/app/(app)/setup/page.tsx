@@ -94,6 +94,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     name: data?.property_name ?? "",
     address: data?.property_address ?? "",
     category: data?.business_category ?? "kos",
+    locked: Boolean(data?.property_address), // the address is filled in by the first save
     types: (data?.kos_types ?? []) as KosDefaults["types"],
     opening: data?.opening_date ?? "",
     coords: data?.latitude != null && data?.longitude != null ? `${Number(data.latitude)}, ${Number(data.longitude)}` : "",

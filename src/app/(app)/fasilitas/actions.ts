@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
-import { AC_NAME, CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
+import { AC_NAME, COMMON_ITEMS, CONDITIONS, SHARED_CODE, type Condition } from "@/lib/facilities";
 import { ROOM_CODE, isRoomCode } from "@/lib/rooms";
 
 export type FacilityState = { error: string | null; field?: string; ok?: string };
@@ -121,7 +121,10 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
   if (!validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   let typeId = String(formData.get("type_id") ?? "");
-  const newName = String(formData.get("type_name") ?? "").trim().replace(/\s+/g, " ");
+  // One of the common items the owner's list doesn't have yet.
+  const common = typeId.startsWith("common:") ? COMMON_ITEMS.find((c) => c.name === typeId.slice(7) && c.room === (code !== SHARED_CODE)) : undefined;
+  if (common) typeId = "new";
+  const newName = common?.name ?? String(formData.get("type_name") ?? "").trim().replace(/\s+/g, " ");
   if (typeId === "new") {
     if (newName.length < 2 || newName.length > 60) return { error: t("Isi nama barang (2–60 huruf).", "Enter the item name (2–60 characters)."), field: "add-name" };
   } else if (!UUID.test(typeId)) return { error: t("Pilih jenis barang.", "Choose the item type."), field: "add-type" };
@@ -147,7 +150,7 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
     else {
       const { data: made, error: typeError } = await supabase
         .from("facility_types")
-        .insert({ name: newName, per_room: code !== SHARED_CODE, sort_order: 900 })
+        .insert({ name: newName, name_en: common?.en ?? null, per_room: code !== SHARED_CODE, sort_order: 900 })
         .select("id")
         .single();
       if (typeError || !made) return { error: await friendlyError(typeError?.message ?? "", t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };

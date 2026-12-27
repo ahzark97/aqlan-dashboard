@@ -22,7 +22,9 @@ import {
   technicianText,
   type Condition,
   type EventType,
+  missingItems,
 } from "@/lib/facilities";
+import { isHouse } from "@/lib/house";
 import { Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import {
   AddItem,
@@ -101,6 +103,7 @@ export default async function RoomFacilitiesPage({
     .select("property_name, ac_service_months, ac_technician_name, ac_technician_phone")
     .maybeSingle();
   const serviceMonths = settings?.ac_service_months ?? 6;
+  const house = await isHouse();
   const techBody = bodyOf("teknisi", await loadTemplates(supabase));
 
   let query = supabase
@@ -237,7 +240,8 @@ export default async function RoomFacilitiesPage({
           shared={shared}
           types={(types ?? [])
             .filter((t) => t.per_room !== shared)
-            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))}
+            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))
+            .concat(missingItems((types ?? []).map((t) => t.name), shared, house).map((c) => ({ id: "common:" + c.name, name: named(c.name, c.en, lang) })))}
         />
       )}
 

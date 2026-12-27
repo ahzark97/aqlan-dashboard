@@ -93,8 +93,8 @@ try {
 
   // Waiting (0072): setup and invites work, everything else explains.
   assert.match(await page("/setup", fresh), /Anda di daftar tunggu\. Siapkan semuanya dulu/);
-  assert.match(await page("/", fresh), /Anda di daftar tunggu.*Belum ada yang perlu dibayar/);
-  assert.match(await page("/langganan", fresh), /Akses dibuka bertahap/);
+  assert.match(await page("/", fresh), /Tinggal menunggu dibukakan.*Admin Kozin memeriksa.*Belum ada yang perlu dibayar/);
+  assert.match(await page("/langganan", fresh), /Admin Kozin memeriksa pendaftaran/);
   assert.match(await page("/akun", fresh), /Dewi Pemilik/);
   assert.doesNotMatch(await page("/akun", fresh), /Antrean pendaftar|Langganan/);
   assert.equal((await get("/akun/antrean", fresh)).status === 200 && /Kos Mawar.*Izinkan masuk/.test(await page("/akun/antrean", fresh)), false);

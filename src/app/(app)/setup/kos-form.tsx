@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useLang, useT } from "@/components/lang-provider";
 import { Field, FormError, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { focusField, keepOnError } from "@/lib/submit";
 import { parseCoords } from "@/lib/coords";
 import { saveKosDetails, type KosState } from "./actions";
+import { CategoryPopup } from "./category-popup";
 import { KosCard, type KosCardData } from "./kos-card";
 
 type KosType = "putri" | "putra" | "campur" | "pasutri";
@@ -15,6 +16,7 @@ export type KosDefaults = {
   name: string;
   address: string;
   category: Category;
+  locked: boolean; // saved once: kos or kontrakan stays
   types: KosType[];
   opening: string;
   coords: string;
@@ -33,6 +35,10 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
   const [name, setName] = useState(defaults.name);
   const [address, setAddress] = useState(defaults.address);
   const [category, setCategory] = useState<Category>(defaults.category);
+  // Asked once per choice: when picking the other one, or at the first save.
+  const form = useRef<HTMLFormElement>(null);
+  const [agreed, setAgreed] = useState<Category | null>(defaults.locked ? defaults.category : null);
+  const [asking, setAsking] = useState<{ category: Category; save: boolean } | null>(null);
   const [types, setTypes] = useState<KosType[]>(defaults.types);
   const [opening, setOpening] = useState(defaults.opening);
   const [coordsText, setCoordsText] = useState(defaults.coords);
@@ -90,6 +96,10 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
       return fail(t("Koordinat tidak terbaca. Contoh: -6.1617, 106.8452", "Couldn't read the coordinates. Example: -6.1617, 106.8452"), "coords");
     const logo = data.get("logo");
     if (logo instanceof File && logo.size > MAX_LOGO) return fail(t("Ukuran logo maksimal 1 MB.", "The logo can be at most 1 MB."), "logo");
+    if (agreed !== category) {
+      setAsking({ category, save: true });
+      return null;
+    }
     return data;
   }
 
@@ -104,11 +114,25 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <form onSubmit={keepOnError(formAction, check)} noValidate className="order-2 space-y-7 lg:order-1">
+      <form ref={form} onSubmit={keepOnError(formAction, check)} noValidate className="order-2 space-y-7 lg:order-1">
         {finished && <input type="hidden" name="finished" value="1" />}
         <input type="hidden" name="remove_logo" value={removeLogo ? "1" : "0"} />
 
-        <fieldset>
+        {asking && (
+          <CategoryPopup category={asking.category} onClose={() => setAsking(null)}
+            onYes={() => {
+              setAgreed(asking.category);
+              setCategory(asking.category);
+              if (asking.save) setTimeout(() => form.current?.requestSubmit()); // once "agreed" is in
+            }} />
+        )}
+        {defaults.locked ? (
+          <div>
+            <input type="hidden" name="business_category" value={category} />
+            <p className="text-sm font-medium text-stone-700">{t("Kategori usaha", "Business category")}</p>
+            <p className="mt-1 text-stone-900"><b>{category === "kos" ? t("Kos", "Boarding house") : t("Kontrakan", "House rental")}</b> <span className="text-sm text-stone-600">{t("(tidak bisa diubah)", "(can't be changed)")}</span></p>
+          </div>
+        ) : <fieldset>
           <legend className="text-sm font-medium text-stone-700">{t("Kategori usaha", "Business category")}</legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             {(
@@ -119,7 +143,7 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
             ).map(([v, l, h]) => (
               <label key={v} className="flex min-h-11 cursor-pointer gap-3 rounded-xl p-3 ring-1 ring-stone-200 transition has-checked:bg-emerald-50 has-checked:ring-2 has-checked:ring-emerald-600">
                 <input id={v === "kos" ? "business_category" : undefined} type="radio" name="business_category" value={v} checked={category === v}
-                  onChange={() => setCategory(v)} className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
+                  onChange={() => (agreed === v ? setCategory(v) : setAsking({ category: v, save: false }))} className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700" />
                 <span>
                   <span className="block text-sm font-semibold text-stone-900">{l}</span>
                   <span className="block text-xs text-stone-600">{h}</span>
@@ -127,7 +151,7 @@ export function KosForm({ defaults, today, finished = false }: { defaults: KosDe
               </label>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
 
         <Field label={category === "kos" ? t("Nama kos", "Kos name") : t("Nama kontrakan", "Rental name")} htmlFor="property_name" error={errorFor(state, "property_name")}>
           <input id="property_name" name="property_name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="organization"

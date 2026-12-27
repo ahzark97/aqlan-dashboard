@@ -41,7 +41,7 @@ export async function contractPdf(c: Contract, logo: Uint8Array | null): Promise
     room(60);
     s.rule(M, y - 8, R - M);
     y += 10;
-    write("PERATURAN KOS\n" + c.rules);
+    write("PERATURAN PROPERTI\n" + c.rules);
   }
 
   room(130); // both signatures stay together
