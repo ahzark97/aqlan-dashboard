@@ -2,7 +2,8 @@
 
 import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
-import { useT } from "@/components/lang-provider";
+import { useT, useWaiting } from "@/components/lang-provider";
+import { WaitingPopup } from "../../waiting-popup";
 import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, type InviteState } from "./actions";
 import { keepOnError } from "@/lib/submit";
 
@@ -52,8 +53,11 @@ export function InviteForm({ kos }: { kos: string }) {
   const [name, setName] = useState("");
   const [money, setMoney] = useState(false);
   const t = useT();
+  const waiting = useWaiting();
+  const [read, setRead] = useState<string | null>(null); // the link whose popup was closed
   return (
     <div className="space-y-4">
+      {waiting && state.link && state.link !== read && <WaitingPopup key={state.link} invited={state.name || t("staf", "your staff")} onClose={() => setRead(state.link ?? null)} />}
       <form action={action} onSubmit={keepOnError(action)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="sf-nama" className="block text-sm font-medium text-stone-700">{t("Nama staf", "Staff name")}</label>
@@ -82,6 +86,18 @@ export function InviteForm({ kos }: { kos: string }) {
       {state.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       {state.link && <LinkBox kos={kos} name={state.name ?? ""} link={state.link} />}
     </div>
+  );
+}
+
+// While waiting for access: nothing more to do here.
+export function DoneWaiting() {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="key key-teal inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">{t("Selesai", "Done")}</button>
+      {open && <WaitingPopup onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { sendEmail } from "@/lib/alerts";
+import { esc, facts, kozinMail } from "@/lib/email-look";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { normalizeWhatsapp } from "@/lib/phone";
@@ -10,7 +11,6 @@ import { SITE } from "@/lib/site";
 export type ContactState = { ok?: boolean; error?: string; field?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The landing page's waitlist form: one email to the founder, with the
 // visitor's address as reply-to and, if given, a link to their WhatsApp. The
@@ -37,7 +37,20 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const failed = await sendEmail([SITE.email], {
     subject: `${signupOpen() ? "Pertanyaan" : "Daftar tunggu"} Kozin: ${name}`,
     text: lines.join("\n"),
-    html: `<p><b>Nama:</b> ${esc(name)}<br><b>Email:</b> ${esc(email)}${whatsapp ? `<br><b>WhatsApp:</b> <a href="https://wa.me/${whatsapp}">+${whatsapp}</a>` : ""}${kos ? `<br><b>Kos:</b> ${esc(kos)}` : ""}${bandLabel ? `<br><b>Jumlah kamar:</b> ${esc(bandLabel)}` : ""}</p>${message ? `<p style="white-space:pre-wrap">${esc(message)}</p>` : ""}`,
+    html: kozinMail({
+      pic: "mail",
+      title: signupOpen() ? "Ada pertanyaan baru" : "Pendaftar daftar tunggu",
+      preview: esc(message || `${name}, ${email}`),
+      body:
+        facts([
+          ["Nama", esc(name)],
+          ["Email", esc(email)],
+          ...(whatsapp ? ([["WhatsApp", `<a href="https://wa.me/${whatsapp}" style="color:#0e4b50">+${whatsapp}</a>`]] as [string, string][]) : []),
+          ...(kos ? ([["Properti", esc(kos)]] as [string, string][]) : []),
+          ...(bandLabel ? ([["Jumlah kamar atau rumah", esc(bandLabel)]] as [string, string][]) : []),
+        ]) + (message ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f6f0e5;border-radius:14px;font-size:16px;line-height:25px;text-align:left;white-space:pre-wrap">${esc(message)}</p>` : ""),
+      foot: "Dari formulir di kozin.id. Balas email ini untuk menjawab langsung.",
+    }),
     replyTo: email,
   });
   if (failed) {

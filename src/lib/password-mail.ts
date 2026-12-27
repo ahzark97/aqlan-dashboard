@@ -1,5 +1,6 @@
 import "server-only";
 import { sendEmail } from "@/lib/alerts";
+import { P, kozinMail } from "@/lib/email-look";
 import { SITE_URL } from "@/lib/site-url";
 
 type T = (id: string, en: string) => string;
@@ -15,11 +16,15 @@ export function passwordMail(t: T, at: Date, home: string) {
   return {
     subject,
     text: [what, "", you, "", `${notYou} ${link}`].join("\n"),
-    html: `<!doctype html><html><body style="margin:0;background:#f6f0e5;font-family:Arial,sans-serif;color:#1c1917"><div style="max-width:480px;margin:0 auto;padding:24px 16px">
-  <h1 style="margin:0 0 12px;font-size:20px;color:#0e4b50">${subject}</h1>
-  <div style="background:#fff;border-radius:16px;padding:16px;font-size:14px;line-height:1.5"><p style="margin:0 0 12px">${what}</p><p style="margin:0 0 12px">${you}</p><p style="margin:0 0 12px"><b>${notYou}</b></p>
-  <a href="${link}" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700">${button}</a></div>
-</div></body></html>`,
+    html: kozinMail({
+      lang: t("id", "en"),
+      pic: "key",
+      title: subject,
+      preview: what,
+      body: P(what) + P(you) + P(`<b>${notYou}</b>`),
+      button: { label: button, href: link },
+      foot: t("Email keamanan, selalu dikirim saat kata sandi berubah.", "A security email, always sent when a password changes."),
+    }),
   };
 }
 

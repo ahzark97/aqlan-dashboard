@@ -1,6 +1,7 @@
 import "server-only";
 import { formatDate, rupiah } from "@/lib/format";
 import { houseWords } from "@/lib/i18n-shared";
+import { esc, kozinMail, list, small, P } from "@/lib/email-look";
 import { conditionLabel, type Condition } from "@/lib/facilities";
 
 // Slice 9: the daily email of late rent, late and upcoming operating costs, and repairs.
@@ -42,8 +43,6 @@ function rentTitle(r: Digest["rent"][number]): string {
   if (r.kind === "late_fee" && r.description) return r.description;
   return r.description ? `${kind}: ${r.description}` : kind;
 }
-
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function renderAlert(d: Digest, opts: { test?: boolean; appUrl?: string } = {}) {
   const mail = render(d, opts);
@@ -96,80 +95,35 @@ function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
     opts.appUrl ? `Buka Kozin: ${opts.appUrl}${page}` : "Buka Kozin untuk mengirim pengingat WhatsApp.",
   ].join("\n");
 
-  const row = (cells: string[]) =>
-    `<tr>${cells.map((c, i) => `<td style="padding:8px 10px;border-bottom:1px solid #e7e5e4;${i === cells.length - 1 ? "text-align:right;white-space:nowrap;font-weight:700" : ""}">${c}</td>`).join("")}</tr>`;
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f0e5;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
-<div style="max-width:560px;margin:0 auto;padding:24px">
-  <p style="margin:0 0 4px;font-size:13px;color:#865c22;font-weight:700">Kozin${opts.test ? " · email tes" : ""}</p>
-  <h1 style="margin:0 0 16px;font-size:20px;color:#0e4b50">Peringatan harian ${esc(d.kos)}</h1>
-  <p style="margin:0 0 16px;font-size:14px;color:#57534e">${esc(formatDate(d.today))}</p>
-  <div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">${d.rent.length ? `Sewa telat lebih dari ${d.grace} hari · ${esc(rupiah(rentTotal))}` : "Tidak ada sewa yang telat"}</h2>
-    ${
+  const html = kozinMail({
+    wide: true,
+    pic: count ? "bills" : "shield",
+    title: esc(d.kos),
+    preview: esc(count ? parts.join(", ") : "Tidak ada yang perlu diurus hari ini"),
+    body: [
+      P(`${opts.test ? "Email tes. " : ""}${count + repairs.length ? "Yang perlu diurus" : "Tidak ada yang perlu diurus"}, ${esc(formatDate(d.today))}`),
       d.rent.length
-        ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${d.rent
-            .map((r) =>
-              row([
-                `<b>${esc(r.room)}</b>`,
-                `${esc(r.tenant)}<br><span style="color:#78716c;font-size:12px">${esc(rentTitle(r))} · telat ${r.days_late} hari</span>`,
-                esc(rupiah(Number(r.remaining))),
-              ]),
-            )
-            .join("")}</table>`
-        : ""
-    }
-  </div>
-  ${
-    d.bills.length
-      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">Biaya operasional lewat jatuh tempo</h2>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${d.bills
-      .map((b) =>
-        row([
-          `${esc(b.description)}<br><span style="color:#78716c;font-size:12px">jatuh tempo ${esc(formatDate(b.due_date))}</span>`,
-          b.amount == null ? "belum diisi" : esc(rupiah(Number(b.amount))),
-        ]),
-      )
-      .join("")}</table>
-  </div>`
-      : ""
-  }
-  ${
-    tomorrow.length
-      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">Biaya operasional jatuh tempo besok</h2>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${tomorrow.map((b) => row([esc(b.description), esc(money(b))])).join("")}</table>
-  </div>`
-      : ""
-  }
-  ${
-    repairs.length
-      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">Perlu diperbaiki</h2>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${repairs
-      .map((r) => row([`<b>${esc(r.item)}</b><br><span style="color:#78716c;font-size:12px">${esc(state(r))}</span>`, `${esc(place(r))}${r.new ? `<br><span style="color:#b91c1c;font-size:12px">baru</span>` : ""}`]))
-      .join("")}</table>
-  </div>`
-      : ""
-  }
-  ${
-    docs.length
-      ? `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:16px">
-    <h2 style="margin:0 0 8px;font-size:15px">Foto KTP penghuni lama akan dihapus</h2>
-    <p style="margin:0 0 8px;font-size:13px;color:#57534e">Otomatis 3 bulan setelah keluar, saat pemilik membuka Kozin. Unduh dulu jika masih perlu.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${docs
-      .map((x) => row([`<b>${esc(x.room ?? "-")}</b>`, `${esc(x.tenant)}<br><span style="color:#78716c;font-size:12px">${x.files} foto</span>`, esc(formatDate(x.purge_on))]))
-      .join("")}</table>
-  </div>`
-      : ""
-  }
-  ${
-    opts.appUrl
-      ? `<p style="margin:0"><a href="${esc(opts.appUrl)}${page}" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px">${d.rent.length ? "Buka Pembayaran" : "Buka Kozin"}</a></p>`
-      : ""
-  }
-  <p style="margin:16px 0 0;font-size:12px;color:#78716c">Dikirim otomatis oleh Kozin, hanya kalau ada yang perlu diurus. Ubah penerima atau matikan di Pengaturan.</p>
-</div></body></html>`;
+        ? list(
+            `Sewa telat lebih dari ${d.grace} hari: ${esc(rupiah(rentTotal))}`,
+            d.rent.map((r) => [`<b style="white-space:nowrap">${esc(r.room)}</b>`, `${esc(r.tenant)}<br>${small(`${esc(rentTitle(r))}, telat ${r.days_late} hari`)}`, esc(rupiah(Number(r.remaining)))]),
+          )
+        : list("Tidak ada sewa yang telat", []),
+      d.bills.length
+        ? list("Biaya operasional lewat jatuh tempo", d.bills.map((b) => [`${esc(b.description)}<br>${small(`jatuh tempo ${esc(formatDate(b.due_date))}`)}`, b.amount == null ? "belum diisi" : esc(rupiah(Number(b.amount)))]))
+        : "",
+      tomorrow.length ? list("Biaya operasional jatuh tempo besok", tomorrow.map((b) => [esc(b.description), esc(money(b))])) : "",
+      repairs.length ? list("Perlu diperbaiki", repairs.map((r) => [`<b>${esc(r.item)}</b><br>${small(esc(state(r)))}`, `${esc(place(r))}${r.new ? `<br>${small("baru", "#b91c1c")}` : ""}`])) : "",
+      docs.length
+        ? list(
+            "Foto KTP penghuni lama akan dihapus",
+            docs.map((x) => [`<b style="white-space:nowrap">${esc(x.room ?? "-")}</b>`, `${esc(x.tenant)}<br>${small(`${x.files} foto`)}`, esc(formatDate(x.purge_on))]),
+            "Otomatis 3 bulan setelah keluar, saat pemilik membuka Kozin. Unduh dulu jika masih perlu.",
+          )
+        : "",
+    ].join(""),
+    button: opts.appUrl ? { label: d.rent.length ? "Buka Pembayaran" : "Buka Kozin", href: esc(opts.appUrl) + page } : undefined,
+    foot: "Dikirim otomatis oleh Kozin, hanya kalau ada yang perlu diurus.<br>Ubah penerima atau matikan di menu Pesan &amp; email.",
+  });
 
   return { subject, text, html, count };
 }

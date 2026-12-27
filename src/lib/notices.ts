@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { esc, sendEmail } from "@/lib/alerts";
+import { sendEmail } from "@/lib/alerts";
+import { P, esc, facts, kozinMail, type MailPic } from "@/lib/email-look";
 import { formatDate, rupiah } from "@/lib/format";
 import { PLANS, SITE } from "@/lib/site";
 import { SITE_URL } from "@/lib/site-url";
@@ -24,6 +25,8 @@ export type Notice = {
   newcomer?: string | null; // whose sign-up this is about
   contract?: { tenant: string; room: string; signed_on: string } | null;
 };
+
+const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door" };
 
 const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
 
@@ -111,14 +114,14 @@ export function noticeMail(n: Notice, home: string) {
     subject: c.subject,
     replyTo: SITE.email,
     text: [...c.lines, ...(c.rows ? ["", ...c.rows.map(([k, v]) => `${k}: ${v}`)] : []), "", `${c.button}: ${c.link}`, "", foot].join("\n"),
-    html: `<!doctype html><html lang="id"><body style="margin:0;background:#f6f0e5;font-family:Arial,Helvetica,sans-serif;color:#1c1917"><div style="max-width:480px;margin:0 auto;padding:24px 16px">
-  <p style="margin:0 0 4px;font-size:13px;color:#865c22;font-weight:700">Kozin</p>
-  <h1 style="margin:0 0 12px;font-size:20px;color:#0e4b50">${esc(c.subject)}</h1>
-  <div style="background:#fff;border-radius:16px;padding:16px;font-size:14px;line-height:1.5">${c.lines.map((l) => `<p style="margin:0 0 12px">${esc(l)}</p>`).join("")}
-  ${c.rows ? `<table style="width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px">${c.rows.map(([k, v]) => `<tr><td style="padding:8px 8px 8px 0;border-bottom:1px solid #e7e5e4;color:#57534e">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #e7e5e4;text-align:right;font-weight:700;word-break:break-word">${esc(v)}</td></tr>`).join("")}</table>` : ""}
-  <a href="${esc(c.link)}" style="display:inline-block;background:#0e4b50;color:#f6f0e5;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700">${esc(c.button)}</a></div>
-  <p style="margin:16px 0 0;font-size:12px;color:#78716c">${esc(foot)}</p>
-</div></body></html>`,
+    html: kozinMail({
+      pic: PIC[n.kind],
+      title: esc(c.subject),
+      preview: esc(c.lines[0]),
+      body: c.lines.map((l) => P(esc(l))).join("") + (c.rows ? facts(c.rows.map(([k, v]) => [esc(k), esc(v)])) : ""),
+      button: { label: esc(c.button), href: esc(c.link) },
+      foot: esc(foot),
+    }),
   };
 }
 

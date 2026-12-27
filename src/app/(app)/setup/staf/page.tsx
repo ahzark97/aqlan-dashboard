@@ -10,7 +10,7 @@ import { planHas, staffLimit } from "@/lib/plan";
 import { setupFinished } from "@/lib/kos-profile";
 import { createClient } from "@/lib/supabase/server";
 import { KosTabs } from "../kos-tabs";
-import { FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
+import { DoneWaiting, FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
 
 export const generateMetadata = () => titled("Staf", "Staff");
 
@@ -79,6 +79,7 @@ export default async function StaffPage() {
           )}
         </section>
       )}
+      {user.plan?.waiting && finished && <DoneWaiting />}
     </div>
   );
 }
