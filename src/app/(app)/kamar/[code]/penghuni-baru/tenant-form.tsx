@@ -7,10 +7,12 @@ import { normalizeWhatsapp } from "@/lib/phone";
 import { focusField, keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { addTenant, type TenantFormState } from "./actions";
+import { VehicleFields } from "@/components/vehicle-fields";
+import type { Parking } from "@/lib/vehicles";
 import { requiredSummary, type DocLevel, type DocRules } from "@/lib/doc-rules";
 
 type Who = "putri" | "putra" | "pasutri";
-type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; docRules: DocRules };
+type Defaults = { rateSingle: number | null; ratePutra: number | null; rateCouple: number | null; deposit: number | null; today: string; occupants: Who[]; docRules: DocRules; from: string | null; parking: Parking | null };
 
 const FILE_FIELDS = ["ktp_tenant", "ktp_husband", "marriage_book", "other_doc"] as const;
 
@@ -21,7 +23,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
   const [who, setWho] = useState<Who>(defaults.occupants[0] ?? "putri");
   const couple = who === "pasutri";
   const [hasIntro, setHasIntro] = useState(false);
-  const [entry, setEntry] = useState<"new" | "existing" | null>(null);
+  const [entry, setEntry] = useState<"new" | "existing" | null>(defaults.from ? "new" : null);
   const [preparing, setPreparing] = useState(false);
   const busy = pending || preparing;
   const t = useT();
@@ -108,6 +110,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <input id="husband_name" name="husband_name" required className={inputClass} {...invalidProps(state, "husband_name")} />
           </Field>
         )}
+        {defaults.parking && <VehicleFields parking={defaults.parking} />}
       </Panel>
 
       {anyDoc && (
@@ -160,6 +163,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
       )}
 
       <Panel title={t("Sewa", "Rent")}>
+        {defaults.from ? <input type="hidden" name="entry" value="new" /> : (
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-medium text-stone-700">{t("Penghuni ini…", "This tenant is…")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -174,6 +178,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
             <p className="text-sm font-medium text-red-700">{errorFor(state, "entry-new")}</p>
           )}
         </fieldset>
+        )}
 
         {entry && (
           <>
@@ -182,8 +187,8 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
                 htmlFor="start_date" error={errorFor(state, "start_date")}>
                 <DateInput key={entry} id="start_date" name="start_date" required
                   max={entry === "existing" ? defaults.today : undefined}
-                  min={entry === "new" ? defaults.today : undefined}
-                  defaultValue={entry === "new" ? defaults.today : undefined}
+                  min={entry === "new" ? (defaults.from ?? defaults.today) : undefined}
+                  defaultValue={entry === "new" ? (defaults.from ?? defaults.today) : undefined}
                   invalid={invalidProps(state, "start_date")} />
               </Field>
               <Field label={t("Sewa per bulan", "Rent per month")} htmlFor="monthly_rate" error={errorFor(state, "monthly_rate")}>
@@ -233,7 +238,7 @@ export function TenantForm({ code, defaults }: { code: string; defaults: Default
         disabled={busy}
         className="key key-teal min-h-12 w-full rounded-lg px-6 py-3 text-base font-semibold sm:w-auto"
       >
-        {preparing ? t("Menyiapkan foto…", "Preparing photo…") : pending ? t("Menyimpan…", "Saving…") : t("Simpan penghuni", "Save tenant")}
+        {preparing ? t("Menyiapkan foto…", "Preparing photo…") : pending ? t("Menyimpan…", "Saving…") : defaults.from ? t("Simpan pesanan", "Save booking") : t("Simpan penghuni", "Save tenant")}
       </button>
     </form>
   );

@@ -6,11 +6,9 @@
 export const SITE = {
   whatsapp: "6289524807894", // international format, no + or spaces
   whatsappText: "+62 895-2480-7894", // the same number, as people read it
-  // Where owners write to us: shown on every page and the reply address of our
-  // mails. Our own mails are sent FROM info@kozin.id (ALERT_FROM), which is also
-  // the address Midtrans and other companies have. Both are ImprovMX aliases;
-  // cs@ must exist there before this goes live.
-  email: "cs@kozin.id",
+  // The one address for everything: customers write here, our mails are sent
+  // from it (ALERT_FROM) and Midtrans has it. An ImprovMX alias receives it.
+  email: "info@kozin.id",
   founder: "Ahza",
   linkedin: "https://www.linkedin.com/in/ahzark",
   // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
@@ -87,8 +85,8 @@ export const PLANS: Plan[] = [
     forEn: "All the basics, free for good.",
     limitsId: "10 kamar · 1 kos · tanpa staf",
     limitsEn: "10 rooms · 1 kos · no staff",
-    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Booking, DP, deposit, tamu: tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
-    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF bills and receipts with your logo, receipts signed", "Bookings, DPs, deposits, guests: all tracked", "Coming soon: kos info to send to new tenants"],
+    featuresId: ["Kamar kosong langsung kelihatan", "Tagihan sewa dibuat otomatis tiap bulan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Kamar bisa dipesan sebelum kosong. DP, deposit, dan tamu tercatat rapi", "Segera: info kos siap kirim ke calon penghuni"],
+    featuresEn: ["Spot empty rooms at a glance", "Rent bills made for you every month", "Send on WhatsApp in one tap", "PDF bills and receipts with your logo, receipts signed", "Book a room before it's empty. DPs, deposits and guests all tracked", "Coming soon: kos info to send to new tenants"],
   },
   {
     id: "pro",

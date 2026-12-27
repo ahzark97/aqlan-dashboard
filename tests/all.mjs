@@ -25,7 +25,7 @@ const next = "node_modules/next/dist/bin/next";
 await run("page types", [next, "typegen"]);
 const [, , , built] = await Promise.all([
   run("TypeScript", ["node_modules/typescript/bin/tsc", "--noEmit"]),
-  run("database rules: access, money, subscriptions, two kos", ["--test", "tests/access.test.mjs", "tests/money.test.mjs", "tests/gateway.test.mjs", "tests/kos.test.mjs", "tests/papers.test.mjs", "tests/empty-rooms.test.mjs", "tests/notices.test.mjs", "tests/waitlist.test.mjs"]),
+  run("database rules: access, money, subscriptions, two kos", ["--test", "tests/access.test.mjs", "tests/money.test.mjs", "tests/gateway.test.mjs", "tests/kos.test.mjs", "tests/papers.test.mjs", "tests/empty-rooms.test.mjs", "tests/notices.test.mjs", "tests/waitlist.test.mjs", "tests/next-tenant.test.mjs", "tests/past-tenants.test.mjs"]),
   run("ESLint", ["node_modules/eslint/bin/eslint.js", "src", "tests", "--quiet"]),
   run("build", [next, "build"]),
 ]);

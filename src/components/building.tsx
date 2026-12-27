@@ -187,6 +187,13 @@ function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue
           {room.tenant_name && room.status === "terisi" && (
             <span className="block truncate text-xs opacity-80 sm:text-xs">{room.tenant_name}</span>
           )}
+          {room.status === "terisi" && (room.next_booking_start || room.end_date) && (
+            <span className="hidden truncate text-xs opacity-80 sm:block">
+              {room.next_booking_start
+                ? `${lang === "en" ? "Booked from" : "Dipesan mulai"} ${shortDate(room.next_booking_start, lang)}`
+                : `${lang === "en" ? "Leaves" : "Keluar"} ${shortDate(room.end_date!, lang)}`}
+            </span>
+          )}
           {room.status === "dipesan" && room.next_booking_start && (
             <span className="block truncate text-xs sm:text-xs">{lang === "en" ? "Moves in" : "Masuk"} {shortDate(room.next_booking_start, lang)}</span>
           )}

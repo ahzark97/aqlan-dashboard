@@ -57,6 +57,17 @@ export async function getRoom(code: string): Promise<RoomRow | null> {
   return (data as RoomRow | null) ?? null;
 }
 
+// A room someone still lives in can be booked once they have said when they
+// leave: the first day the next tenant may move in, else null. Never today,
+// because a stay that starts today is a move-in, not a booking.
+export function bookableFrom(room: RoomRow, today: string): string | null {
+  if (room.status !== "terisi" || !room.end_date || room.next_booking_start) return null;
+  if (room.end_date > today) return room.end_date;
+  const d = new Date(today + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 // Rooms that can be rented (not family use). Maintenance rooms still count:
 // they are rentable stock that is temporarily out.
 export function rentableCount(rooms: RoomRow[]): number {

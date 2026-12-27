@@ -1,16 +1,18 @@
 "use server";
 
 import { getT } from "@/lib/i18n";
-import { dbMessage } from "@/lib/db-errors";
+import { dbMessage, friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { parseRupiah } from "@/lib/format";
+import { formatDate, parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
 import { allowedOccupants } from "@/lib/kos-profile";
-import { isRoomCode } from "@/lib/rooms";
+import { bookableFrom, getRoom, isRoomCode } from "@/lib/rooms";
+import { todayJakarta } from "@/lib/invoices";
+import { readVehicles } from "@/lib/vehicles";
 
 export type TenantFormState = { error: string | null; field?: string };
 
@@ -113,9 +115,14 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
     return { error: t("Centang bahwa dokumen sudah dicocokkan dengan aslinya.", "Tick to confirm you checked the documents against the originals."), field: "docs_checked" };
   }
 
-  const { data: room } = await supabase.from("room_overview").select("id, status").eq("code", code).maybeSingle();
+  const room = await getRoom(code);
   if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
-  if (room.status !== "kosong") return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
+  // Someone still lives here: only a booking, from their planned move-out on.
+  const from = bookableFrom(room, todayJakarta());
+  if (room.status !== "kosong" && !from) return { error: t("Kamar ini tidak kosong. Muat ulang halaman.", "This room isn't empty. Reload the page.") };
+  if (from && (existing || startDate < from)) {
+    return { error: t(`Kamar ini baru bisa ditempati mulai ${formatDate(from)}.`, `This room is free from ${formatDate(from, "en")}.`), field: "start_date" };
+  }
   {
     // Only who the kos types allow (couples are checked in the database too).
     const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
@@ -177,6 +184,16 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   if (docError) {
     await undo();
     return { error: t("Gagal menyimpan data dokumen. Coba lagi.", "Couldn't save the documents. Try again.") };
+  }
+
+  // Vehicles first, so a parking fee is on the first rent bill.
+  const vehicles = readVehicles(formData);
+  if (vehicles?.length) {
+    const { error } = await supabase.rpc("set_tenant_vehicles", { p_tenant_id: tenant.id, p_rows: vehicles });
+    if (error) {
+      await undo();
+      return { error: await friendlyError(error.message, t("Gagal menyimpan kendaraan. Coba lagi.", "Couldn't save the vehicles. Try again.")) };
+    }
   }
 
   // 3. the tenancy itself (one transaction in the database, see 0004_start_tenancy.sql)

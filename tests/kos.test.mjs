@@ -24,6 +24,7 @@ async function fill(t, who) {
   await t.q("insert into room_rates (room_id, rate_single) values ($1, 1500000)", [ids.room]);
   ids.tenant = await t.one("insert into tenants (full_name, whatsapp) values ('Rahasia', '6281200000000') returning id");
   ids.doc = await t.one("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', $2, $3, now()) returning id", [ids.tenant, `uji/${who}.jpg`, who]);
+  await t.q("select set_tenant_vehicles($1, jsonb_build_array(jsonb_build_object('type_id', (select id from vehicle_types limit 1), 'plate', 'B 1 A')))", [ids.tenant]);
   ids.fee = await t.one(`insert into monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, false, ${TODAY} - 60) returning id`);
   await t.q("insert into monthly_fee_rooms (fee_id, room_id) values ($1, $2)", [ids.fee, ids.room]);
   ids.tenancy = await t.one(`select start_tenancy($1, $2, 'single', null, ${TODAY}, 1000000, null, 0::smallint, 500000, false)`, [ids.tenant, ids.room]);

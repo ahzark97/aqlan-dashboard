@@ -118,7 +118,7 @@ export async function planMoveOut(code: string, tenancyId: string, _prev: Action
     .eq("id", tenancyId)
     .eq("status", "active")
     .select("id");
-  if (error || !data?.length) return { error: error?.code === "23514" ? t("Tanggal keluar harus sesudah tanggal masuk.", "The move-out must be after the move-in date.") : t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.") };
+  if (error || !data?.length) return { error: error?.code === "23514" ? t("Tanggal keluar harus sesudah tanggal masuk.", "The move-out must be after the move-in date.") : await friendlyError(error?.message ?? "", t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
   done(code);
 }
 

@@ -139,7 +139,7 @@ function useConfirm(dispatch: (data: FormData) => void) {
   };
 }
 
-function CancelBooking({ code, tenancyId, tenantName }: Props) {
+export function CancelBooking({ code, tenancyId, tenantName }: Pick<Props, "code" | "tenancyId" | "tenantName">) {
   const [serverState, action, pending] = useActionState(cancelBooking.bind(null, code, tenancyId), initial);
   const [local, setLocal] = useState<string | null>(null);
   const confirm = useConfirm(action);
@@ -238,15 +238,15 @@ function PlanMoveOut({ code, tenancyId, today, plannedEnd }: Props) {
   const [state, action, pending] = useActionState(planMoveOut.bind(null, code, tenancyId), initial);
   const t = useT();
   return (
-    <Section title={plannedEnd ? t("Ubah rencana keluar", "Change the planned move-out") : t("Rencana keluar", "Planned move-out")}>
+    <Section title={plannedEnd ? t("Ubah rencana keluar", "Change the planned move-out") : t("Rencana keluar dan pesanan berikutnya", "Planned move-out and next booking")}>
       <form onSubmit={keepOnError(action)} className="space-y-3">
         <Field label={t("Penghuni bilang akan keluar tanggal", "The tenant says they'll leave on")} htmlFor="planned_date">
           <DateInput id="planned_date" name="planned_date" required min={today} defaultValue={plannedEnd ?? ""} />
         </Field>
         <p className="text-sm text-stone-600">
           {t(
-            "Muncul di Dashboard seminggu sebelumnya. Tagihan sewa sesudah tanggal ini tidak dibuat.",
-            "Shows on the Dashboard a week before. No rent bills are made after this date.",
+            "Muncul di Dashboard seminggu sebelumnya. Tagihan sewa sesudah tanggal ini tidak dibuat, dan kamar bisa dipesan untuk penghuni berikutnya.",
+            "Shows on the Dashboard a week before. No rent bills are made after this date, and the room can be booked for the next tenant.",
           )}
         </p>
         <div className="flex flex-wrap gap-2">

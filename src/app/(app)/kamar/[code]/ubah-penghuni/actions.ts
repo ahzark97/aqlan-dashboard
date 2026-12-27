@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { isRoomCode } from "@/lib/rooms";
+import { friendlyError } from "@/lib/db-errors";
+import { readVehicles } from "@/lib/vehicles";
 
 export type EditTenantState = { error: string | null; field?: string };
 
@@ -57,6 +59,13 @@ export async function updateTenant(
   const couple = tenancy.occupant_type === "married_couple";
   const husbandName = text(formData, "husband_name", 100);
   if (couple && husbandName.length < 2) return { error: t("Isi nama suami.", "Enter the husband's name."), field: "husband_name" };
+
+  // First, because the parking rules can refuse them.
+  const vehicles = readVehicles(formData);
+  if (vehicles) {
+    const { error } = await supabase.rpc("set_tenant_vehicles", { p_tenant_id: tenancy.tenant_id, p_rows: vehicles });
+    if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan kendaraan. Coba lagi.", "Couldn't save the vehicles. Try again.")) };
+  }
 
   const { error: tenantError, data: tenantRows } = await supabase
     .from("tenants")

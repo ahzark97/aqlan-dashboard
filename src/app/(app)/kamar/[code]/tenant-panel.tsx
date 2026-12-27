@@ -11,7 +11,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
-import { listRooms, type RoomRow } from "@/lib/rooms";
+import { loadVehicles, type Vehicle } from "@/lib/vehicles";
+import { NextTenant } from "./next-tenant";
+import { bookableFrom, listRooms, type RoomRow } from "@/lib/rooms";
 import { DepositFix, EndEarly, TenancyActions } from "./tenancy-panel-actions";
 import { RoomTabs, type RoomTab } from "./room-tabs";
 import { DocumentManager } from "./document-manager";
@@ -90,10 +92,11 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
     )
     .eq("room_id", room.id)
     .in("status", ["active", "booked"])
-    .order("start_date")
-    .limit(1)
-    .maybeSingle();
-  const tenancy = data as unknown as Tenancy | null;
+    .order("start_date");
+  // Someone living here comes first; who has booked the room next gets a card.
+  const stays = (data ?? []) as unknown as Tenancy[];
+  const tenancy = stays.find((s) => s.status === "active") ?? stays[0] ?? null;
+  const next = stays.find((s) => s.status === "booked" && s.id !== tenancy?.id) ?? null;
 
   if (!tenancy) {
     return (
@@ -115,7 +118,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const owner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
   const mayMarry = owner && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
-  const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules] =
+  const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules, vehicles] =
     await Promise.all([
       listRooms(),
       supabase
@@ -139,6 +142,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         .limit(6),
       supabase.from("property_settings").select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
       mayMarry ? loadDocRules(supabase) : null,
+      loadVehicles(supabase, t.id),
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -242,6 +246,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
               }
             />
           )}
+          {vehicles.length > 0 && <Row label={tr("Kendaraan", "Vehicles")} value={<Vehicles rows={vehicles} />} />}
         </dl>
 
         <Documents
@@ -253,6 +258,14 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
 
         <TenancyActions {...actionProps} />
       </Shell>
+      {tenancy.status === "active" && (
+        <NextTenant
+          code={room.code}
+          isOwner={owner}
+          from={bookableFrom(room, today)}
+          next={next && { id: next.id, name: next.tenant.full_name, whatsapp: next.tenant.whatsapp, start: next.start_date }}
+        />
+      )}
       <EndEarly {...actionProps} />
     </div>
   );
@@ -604,6 +617,19 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-stone-500">{label}</dt>
       <dd className="font-medium text-stone-900 sm:mt-0.5">{value}</dd>
     </div>
+  );
+}
+
+function Vehicles({ rows }: { rows: Vehicle[] }) {
+  return (
+    <>
+      {rows.map((v) => (
+        <span key={v.id} className="block">
+          {[v.kind, v.plate].filter(Boolean).join(" ")}
+          {v.note && <span className="font-normal text-stone-600">, {v.note}</span>}
+        </span>
+      ))}
+    </>
   );
 }
 

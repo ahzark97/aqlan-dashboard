@@ -12,6 +12,8 @@ import {
   inputClass as input,
   invalidProps,
 } from "@/components/form-fields";
+import { VehicleFields } from "@/components/vehicle-fields";
+import type { Parking, Vehicle } from "@/lib/vehicles";
 import { updateTenant, type EditTenantState } from "./actions";
 
 export type EditValues = {
@@ -32,10 +34,14 @@ export function EditTenantForm({
   code,
   tenancyId,
   values,
+  parking,
+  vehicles,
 }: {
   code: string;
   tenancyId: string;
   values: EditValues;
+  parking: Parking | null;
+  vehicles: Vehicle[];
 }) {
   const [serverState, formAction, pending] = useActionState(
     updateTenant.bind(null, code, tenancyId),
@@ -162,6 +168,7 @@ export function EditTenantForm({
             />
           </Field>
         </div>
+        {parking && <VehicleFields parking={parking} saved={vehicles} />}
       </Panel>
 
       <Panel title={owner ? t("Sewa", "Rent") : t("Catatan", "Notes")}>

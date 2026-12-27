@@ -5,12 +5,14 @@ import { getRoom } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/server";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
+import { loadParking, loadVehicles } from "@/lib/vehicles";
 import { EditTenantForm } from "./edit-form";
 
 export const generateMetadata = () => titled("Ubah penghuni", "Edit tenant");
 
 type Row = {
   id: string;
+  status: "active" | "booked";
   occupant_type: "single" | "married_couple";
   husband_name: string | null;
   monthly_rate: number;
@@ -18,6 +20,7 @@ type Row = {
   intro_months: number;
   notes: string | null;
   tenant: {
+    id: string;
     full_name: string;
     whatsapp: string;
     occupation: string | null;
@@ -26,8 +29,9 @@ type Row = {
   };
 };
 
-export default async function EditTenantPage({ params }: PageProps<"/kamar/[code]/ubah-penghuni">) {
-  const { code } = await params;
+// ?sewa=<id> edits the tenant who has booked the room next.
+export default async function EditTenantPage({ params, searchParams }: PageProps<"/kamar/[code]/ubah-penghuni">) {
+  const [{ code }, { sewa }] = await Promise.all([params, searchParams]);
   const [room, { t: tr }, owner] = await Promise.all([getRoom(code), getT(), isOwner()]);
   if (!room) notFound();
 
@@ -35,15 +39,15 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
   const { data } = await supabase
     .from("tenancies")
     .select(
-      "id, occupant_type, husband_name, monthly_rate, intro_rate, intro_months, notes, tenant:tenants(full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
+      "id, status, occupant_type, husband_name, monthly_rate, intro_rate, intro_months, notes, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
     )
     .eq("room_id", room.id)
     .in("status", ["active", "booked"])
-    .order("start_date")
-    .limit(1)
-    .maybeSingle();
-  const t = data as unknown as Row | null;
+    .order("start_date");
+  const rows = (data ?? []) as unknown as Row[];
+  const t = rows.find((r) => r.id === sewa) ?? rows.find((r) => r.status === "active") ?? rows[0];
   if (!t) redirect(`/kamar/${code}`);
+  const [parking, vehicles] = await Promise.all([loadParking(supabase), loadVehicles(supabase, t.tenant.id)]);
 
   return (
     <div className="space-y-8">
@@ -58,6 +62,8 @@ export default async function EditTenantPage({ params }: PageProps<"/kamar/[code
       <EditTenantForm
         code={room.code}
         tenancyId={t.id}
+        parking={parking}
+        vehicles={vehicles}
         values={{
           fullName: t.tenant.full_name,
           whatsapp: t.tenant.whatsapp,

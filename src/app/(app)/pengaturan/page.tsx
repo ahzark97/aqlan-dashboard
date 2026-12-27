@@ -23,6 +23,8 @@ import { PayoutForm } from "./payout-form";
 import { TemplatesForm } from "./templates-form";
 import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
+import { ParkingForm } from "./parking-form";
+import { loadParking } from "@/lib/vehicles";
 import { listPayouts } from "@/lib/payout";
 import { NeedsPlan } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
@@ -79,6 +81,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     { data: feeRoomRows },
     { data: roomRows },
     { data: emailRow },
+    parking,
+    { data: vehicleRows },
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -99,7 +103,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
     // Asked for apart: until 0063 is in the database this one just fails and
     // the switches aren't shown.
     tab === "email" ? supabase.from("property_settings").select("email_off").maybeSingle() : skip,
+    // null until 0065 is in the database: the section isn't shown then.
+    prices ? loadParking(supabase) : null,
+    prices ? supabase.from("tenant_vehicles").select("type_id, tenant:tenants!inner(tenancies!inner(status))").eq("tenant.tenancies.status", "active") : skip,
   ]);
+  const parked: Record<string, number> = {};
+  for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
   const services = (serviceRows ?? []) as Service[];
   const monthlyFees = (feeRows ?? []).map((f) => ({
     id: f.id as string,
@@ -197,6 +206,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
+      {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
       {SHOW[tab].length > 0 && canEdit && (
         <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />
       )}

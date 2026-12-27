@@ -31,7 +31,7 @@ export default async function RoomsPage() {
     supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
     supabase
       .from("tenancies")
-      .select("start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
+      .select("id, start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
       .in("status", ["active", "booked"]),
     unpaid(),
   ]);
@@ -52,6 +52,7 @@ export default async function RoomsPage() {
   const today = todayJakarta();
   const dues = duesByTenancy(bills, weekFrom(today));
   const dueList = ((stays ?? []) as unknown as {
+    id: string;
     start_date: string;
     billing_start: string | null;
     status: "active" | "booked";
@@ -62,6 +63,7 @@ export default async function RoomsPage() {
       // A changed due date lives in billing_start.
       const day = Number((s.billing_start ?? s.start_date).slice(8, 10));
       return {
+        id: s.id,
         code: s.room.code,
         name: s.tenant.full_name,
         day,
@@ -90,7 +92,11 @@ export default async function RoomsPage() {
         <Legend counts={counts} couples={rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
       </section>
 
-      <Panel title={t("Jatuh tempo sewa", "Rent due days")} id="due">
+      <Panel
+        title={t("Jatuh tempo sewa", "Rent due days")}
+        id="due"
+        action={<Link href="/kamar/riwayat" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">{t("Penghuni lama", "Past tenants")}</Link>}
+      >
         {dueList.length === 0 ? (
           <EmptyState
             pic="key"
@@ -101,7 +107,7 @@ export default async function RoomsPage() {
         ) : (
           <ul className="divide-y divide-stone-100">
             {dueList.map((d) => (
-              <li key={d.code}>
+              <li key={d.id}>
                 <Link href={`/kamar/${d.code}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
                   <RoomBadge code={d.code} />
                   <span className="min-w-0 flex-1">

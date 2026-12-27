@@ -8,14 +8,21 @@ import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { TenantForm } from "./tenant-form";
 import { loadDocRules } from "@/lib/doc-rules";
+import { bookableFrom } from "@/lib/rooms";
+import { loadParking } from "@/lib/vehicles";
+import { todayJakarta } from "@/lib/invoices";
+import { formatDate } from "@/lib/format";
 
 export const generateMetadata = () => titled("Tambah penghuni", "Add tenant");
 
 export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]/penghuni-baru">) {
   const { code } = await params;
-  const [user, room, { t }] = await Promise.all([getCurrentUser(), getRoom(code), getT()]);
+  const [user, room, { t, lang }] = await Promise.all([getCurrentUser(), getRoom(code), getT()]);
   if (!room) notFound();
-  if (room.status !== "kosong") redirect(`/kamar/${code}`);
+  const today = todayJakarta();
+  // Set when someone still lives here: this is then a booking for later.
+  const from = bookableFrom(room, today);
+  if (room.status !== "kosong" && !from) redirect(`/kamar/${code}`);
 
   if (user.profile?.role !== "owner") {
     return (
@@ -44,10 +51,7 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   const types = (s?.kos_types ?? []) as string[];
   const occupants = allowedOccupants(types);
   const couplesAllowed = occupants.includes("pasutri");
-  const docRules = await loadDocRules(supabase);
-
-  // Today's date in Jakarta, for the date picker limits.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const [docRules, parking] = await Promise.all([loadDocRules(supabase), loadParking(supabase)]);
 
   return (
     <div className="space-y-8">
@@ -57,9 +61,11 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
         </BackLink>
         <div className="mt-2">
           <PageHeader pic="person"
-            title={t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}
+            title={from ? t(`Pesan kamar ${room.code}`, `Book room ${room.code}`) : t(`Tambah penghuni di ${room.code}`, `Add a tenant to ${room.code}`)}
             subtitle={
-              !couplesAllowed
+              from
+                ? t(`${room.tenant_name} berencana keluar ${formatDate(room.end_date, lang)}. Penghuni berikutnya bisa masuk mulai ${formatDate(from, lang)}.`, `${room.tenant_name} plans to leave on ${formatDate(room.end_date, lang)}. The next tenant can move in from ${formatDate(from, lang)}.`)
+                : !couplesAllowed
                 ? undefined
                 : room.has_couple_bed
                   ? t("Kamar ini punya ranjang pasutri 200×160.", "This room has a 200×160 couple bed.")
@@ -78,6 +84,8 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
           today,
           occupants,
           docRules,
+          from,
+          parking,
         }}
       />
     </div>
