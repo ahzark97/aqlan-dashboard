@@ -51,7 +51,7 @@ try {
   const home = await pub("/");
   for (const w of [/Rp79\.000/, /Rp119\.000/, /Rupiah \(IDR\)/, /cs@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/, /href="\/kebijakan-editorial"/, /2–8 kos/]) assert.match(home, w);
   assert.match(home, /Bagaimana cara membayar Kozin/);
-  assert.match(home, /Segera tayang/); // no video yet
+  assert.match(home, /segera tayang/); // no video yet
   assert.doesNotMatch(home, /<blockquote/); // no testimonials yet: never a made-up one
   assert.doesNotMatch(home, /pembayaran online lewat Kozin/); // tenants pay their kos owner, never Kozin
   assert.match(await pub("/ketentuan"), /Rupiah \(IDR\)[\s\S]*id="pengaduan"[\s\S]*0853-1111-1010[\s\S]*Kontak/);

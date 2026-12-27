@@ -15,8 +15,10 @@ const INCOME = 21_600_000; // 12 rooms
 
 export function Rules() {
   const t = useT();
+  const [all, setAll] = useState(false); // phones start with three
   return (
-    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+    <>
+    <ul className={"grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5 " + (all ? "" : "max-md:[&>li:nth-child(n+4)]:hidden")}>
       <DueDay t={t} />
       <LateFee t={t} />
       <Message t={t} />
@@ -24,6 +26,12 @@ export function Rules() {
       <Prepay t={t} />
       <Staff t={t} />
     </ul>
+    {!all && (
+      <button type="button" onClick={() => setAll(true)} className="key key-plain mt-5 flex min-h-12 w-full items-center justify-center rounded-xl font-semibold md:hidden">
+        {t("Lihat 3 aturan lagi", "See 3 more rules")}
+      </button>
+    )}
+    </>
   );
 }
 
@@ -55,7 +63,7 @@ function Rule({ pic, title, children, result }: { pic: string; title: string; ch
       <h3 className="flex items-center gap-2.5 text-base text-stone-600"><Pic name={pic} className="h-9 w-9 shrink-0" />{title}</h3>
       <p className="mt-2 font-display text-xl font-bold leading-[1.8] text-stone-900">{children}</p>
       <div className="flex pt-4">
-        <div aria-live="polite" className="flex min-h-44 w-full flex-col rounded-2xl bg-emerald-50 p-4">
+        <div aria-live="polite" className="flex min-h-36 w-full flex-col rounded-2xl bg-emerald-50 p-4">
           <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-800"><Zap aria-hidden="true" className="h-4 w-4 fill-current" />{t("Otomatis", "Automatic")}</p>
           <div className="flex flex-1 flex-col justify-center pt-2">{result}</div>
         </div>

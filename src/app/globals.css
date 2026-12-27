@@ -601,21 +601,21 @@
 /* Landing headlines: words land one after another, once on opening. With
    .word-scroll, and .rise for cards, the scroll itself plays it; browsers
    without scroll timelines simply show everything in place. */
-.word { display: inline-block; animation: word 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(var(--i) * 90ms) backwards; }
+.word { display: inline-block; animation: word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 110ms) backwards; }
 .meet { animation: meet 0.6s ease-out 0.75s backwards; }
-.made { animation: made 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) 1.25s backwards; }
-@keyframes word { from { opacity: 0; transform: translateY(0.45em) rotate(4deg); } }
+.made { animation: made 0.6s ease-out 1.25s backwards; }
+@keyframes word { from { opacity: 0; transform: translateY(0.45em); } }
+@keyframes word-in { from { opacity: 0.05; transform: translateY(0.3em); } }
 @keyframes meet { from { opacity: 0; transform: translateX(var(--from)); } }
 @keyframes made { from { opacity: 0; transform: scale(0.6); } }
 @keyframes rise { from { opacity: 0.2; translate: 0 1.25rem; } }
 .word-scroll { animation: none; }
-/* The house at the top: floats, and fades as it scrolls out of sight. */
-.floaty { animation: bob 7s ease-in-out infinite; }
+/* The house at the top fades as it scrolls out of sight. */
 @keyframes fade-away { to { opacity: 0; scale: 0.88; } }
 /* The lamp under the mouse (LampLight in motion.tsx). */
-@media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(17rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 20%, transparent), transparent); } }
-/* Light from windows, sliding over the wall (WindowLight in decor.tsx). */
-.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; filter: blur(7px); opacity: 0.3; animation: window-light 46s linear infinite; }
+@media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(22rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 6%, transparent), transparent); } }
+/* Light from windows, sliding over the wall (window-light.tsx). */
+.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; filter: blur(9px); opacity: 0.16; animation: window-light 46s linear infinite; }
 .window-light i { position: absolute; inset: 0; background: linear-gradient(120deg, #ffd98a, var(--color-gold-500)); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%), linear-gradient(#000 31%, transparent 31% 35%, #000 35% 65%, transparent 65% 69%, #000 69%); mask-composite: intersect; }
 @keyframes window-light { from { transform: translateX(-34rem) skewX(-22deg); } to { transform: translateX(calc(100vw + 10rem)) skewX(-22deg); } }
 /* The sample app answers a tap: its screen comes in piece by piece, light
@@ -625,14 +625,14 @@
 .demo-in > :nth-child(3) { animation-delay: 120ms; }
 .demo-in > :nth-child(n + 4) { animation-delay: 180ms; }
 @keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
-.tap-light { position: absolute; z-index: 2; width: 26rem; height: 26rem; margin: -13rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 214 130 / 0.55), transparent); animation: tap-light 0.7s ease-out both; }
+.tap-light { position: absolute; z-index: 2; width: 26rem; height: 26rem; margin: -13rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 214 130 / 0.22), transparent); animation: tap-light 0.7s ease-out both; }
 @keyframes tap-light { from { opacity: 1; transform: scale(0.1); } to { opacity: 0; transform: scale(1); } }
-.light-run { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 220 150 / 0.42) 50%, transparent 60%) 100% 0 / 260% 100% no-repeat; animation: light-run 1s ease-out both; }
+.light-run { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 220 150 / 0.16) 50%, transparent 60%) 100% 0 / 260% 100% no-repeat; animation: light-run 1s ease-out both; }
 @keyframes light-run { to { background-position: 0 0; } }
 .demo-note { animation: demo-note 3.2s ease-out both; }
 @keyframes demo-note { 0% { opacity: 0; transform: translate(-50%, 1rem) scale(0.9); } 9%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; visibility: hidden; transform: translate(-50%, 0.5rem); } }
 @supports (animation-timeline: view()) {
-  .word-scroll { animation: word linear both; animation-timeline: view(); animation-range: cover calc(var(--i) * 2%) cover calc(16% + var(--i) * 2%); }
+  .word-scroll { animation: word-in ease-out both; animation-timeline: view(); animation-range: cover calc(6% + var(--i) * 3.5%) cover calc(28% + var(--i) * 3.5%); }
   .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
 }
@@ -681,11 +681,11 @@
 /* A glint runs over a button on the public pages when the mouse comes to it. */
 .key::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / var(--glint, 0.5)) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / var(--glint, 0.28)) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat;
 }
-.key-plain { --glint: 0.7; }
-[data-theme="dark"] .key-plain { --glint: 0.22; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .key-plain { --glint: 0.22; } }
+.key-plain { --glint: 0.5; }
+[data-theme="dark"] .key-plain { --glint: 0.12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .key-plain { --glint: 0.12; } }
 /* At night the landing page's cards are a step lighter than the wall behind
    them, and lit paper is dimmed. The sample app keeps the app's own colours. */
 [data-theme="dark"] .lit { --color-white: #1f2e2b; }

@@ -41,6 +41,7 @@ export function PlanCards({ open }: { open: boolean }) {
         return (
           <li
             key={p.id}
+            data-plan={p.id}
             onClick={() => setPicked(p.id)}
             onFocus={() => setPicked(p.id)}
             aria-current={on ? "true" : undefined}

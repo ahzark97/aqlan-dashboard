@@ -5,20 +5,8 @@ import { PlanCards } from "./plan-cards";
 import { Rules } from "./rules";
 import { PlanTable } from "./plan-table";
 import { SECTION, SectionHead } from "./section-head";
-import { WindowLight } from "./decor";
-import { StepPicture } from "./step-picture";
 
 export function Features({ t }: { t: T }) {
-  // What Kozin does besides the six rules. Only things that work today.
-  const more = [
-    t("Booking dan DP", "Bookings and down payments"),
-    t("Deposit terpisah dari sewa", "Deposits kept apart from rent"),
-    t("Biaya rutin muncul lagi tiap bulan", "Recurring costs come back every month"),
-    t("Perbaikan dan servis AC", "Repairs and AC service"),
-    t("Foto KTP dihapus 3 bulan setelah keluar", "ID photos deleted 3 months after move-out"),
-    t("Laporan Excel dan PDF", "Excel and PDF reports"),
-    t("Email harian kalau ada yang telat", "A daily email when someone is late"),
-  ];
   return (
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
@@ -26,12 +14,6 @@ export function Features({ t }: { t: T }) {
           {t("Ketuk kata berwarna emas, hasilnya langsung ikut berubah.", "Tap the gold words and watch the result change.")}
         </SectionHead>
         <Rules />
-        <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2">
-          {more.map((m) => <li key={m} className="rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-stone-800 ring-1 ring-stone-200">{m}</li>)}
-        </ul>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-stone-600">
-          {t("Berikutnya: pengingat WhatsApp yang terkirim sendiri. Segera, belum ada tanggal.", "Next: WhatsApp reminders that send themselves. Coming soon, no date yet.")}
-        </p>
       </div>
     </section>
   );
@@ -78,17 +60,14 @@ export function Steps({ t }: { t: T }) {
         <SectionHead title={t("Mulai dalam 4 langkah.", "Get started in 4 steps.")}>
           {t("Tidak perlu jago komputer. Semua bisa diubah lagi nanti.", "No tech skills needed. You can change everything later.")}
         </SectionHead>
-        {/* the numbers sit on the cards' top edge, joined by a dotted path;
-            on phones each step is one short row, picture left */}
-        <ol className="relative grid gap-3 sm:gap-x-5 sm:gap-y-10 sm:pt-5 before:absolute before:inset-x-[12.5%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
+        <ol className="grid gap-5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
           {steps.map(([title, body], i) => (
-            <li key={title} className="slab rise relative grid grid-cols-[6.5rem_1fr] gap-3.5 rounded-2xl bg-white p-3 sm:flex sm:flex-col sm:gap-0 sm:p-5 sm:pt-10 sm:text-center">
-              <span className="key key-gold key-small pointer-events-none absolute! left-1.5 top-1.5 z-20 inline-flex h-7 w-7 items-center justify-center rounded-full font-display text-sm font-bold sm:-top-5 sm:left-[calc(50%-1.25rem)] sm:h-10 sm:w-10 sm:text-lg">{i + 1}</span>
-              <div className="order-last self-center sm:order-none sm:self-auto">
+            <li key={title} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-t border-stone-300 pt-5">
+              <span className="font-display text-2xl font-bold leading-tight text-gold-700">{i + 1}</span>
+              <div>
                 <h3 className="text-lg leading-tight">{title}</h3>
-                <p className="mt-1 text-sm text-stone-600 sm:mb-6 sm:mt-2 sm:text-base">{body}</p>
+                <p className="mt-1.5 text-sm text-stone-600 sm:text-base">{body}</p>
               </div>
-              <StepPicture t={t} step={i} />
             </li>
           ))}
         </ol>
@@ -99,8 +78,7 @@ export function Steps({ t }: { t: T }) {
 
 export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   return (
-    <section id="harga" className={SECTION + " relative isolate"}>
-      <WindowLight />
+    <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead title={t("Gratis sampai 10 kamar.", "Free up to 10 rooms.")}>
           {t(

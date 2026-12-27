@@ -5,8 +5,7 @@ import type { CSSProperties } from "react";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
-import { FaqDoors, type FaqRoom } from "./faq-doors";
-import { FaqFriends } from "./faq-friends";
+import { FaqTopics, type FaqRoom } from "./faq-topics";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 import { Pic } from "@/components/pic";
@@ -14,7 +13,7 @@ import { Pic } from "@/components/pic";
 // Answers describe what Kozin does today. Keep them true when features change.
 export function Faq({ t, open }: { t: T; open: boolean }) {
   const trial = PLANS.filter((p) => p.trialDays);
-  // Each question belongs to one room below; see "rooms".
+  // Each question belongs to one topic below; see "rooms".
   const qa = {
     coba: [
       t("Bisa coba dulu?", "Can I try it first?"),
@@ -137,23 +136,20 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     ],
   } satisfies Record<string, [string, string]>;
   const rooms: FaqRoom[] = [
-    { id: "mulai", pic: "key", name: t("Mulai", "Starting"), qa: [qa.coba, qa.pindah, qa.pasang] },
-    { id: "uang", pic: "wallet", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
-    { id: "data", pic: "shield", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh] },
-    { id: "wa", pic: "mail", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
-    { id: "kamar", pic: "door", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.pasutri, qa.kode] },
-    { id: "tim", pic: "person", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
+    { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.pindah, qa.pasang] },
+    { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
+    { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh] },
+    { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
+    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.pasutri, qa.kode] },
+    { id: "tim", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
   ];
   return (
     <section id="faq" className={SECTION}>
       <div className="mx-auto max-w-3xl">
-        <SectionHead title={t("Ketuk pintunya, tanya apa saja.", "Knock on a door, ask away.")}>
-          {t("Tiap kamar menyimpan pertanyaan yang berbeda.", "Each room holds different questions.")}
+        <SectionHead title={t("Pertanyaan yang sering muncul.", "Questions owners ask.")}>
+          {t("Pilih topiknya, lalu ketuk pertanyaannya.", "Pick a topic, then tap a question.")}
         </SectionHead>
-        <div className="relative">
-          <FaqFriends />
-          <FaqDoors rooms={rooms} />
-        </div>
+        <FaqTopics rooms={rooms} />
       </div>
     </section>
   );

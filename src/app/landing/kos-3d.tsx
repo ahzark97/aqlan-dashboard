@@ -61,7 +61,7 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
       frame({ dt, clock: time, still }) {
         clock = time;
         const goal = {
-          turn: clamp(held.turn + mouse.x * 9 + (still ? 0 : Math.sin(clock * 0.42) * 9), -40, 40),
+          turn: clamp(held.turn + mouse.x * 9 + (still ? 0 : Math.sin(clock * 0.35) * 6), -40, 40),
           rise: clamp(held.rise + mouse.y * 4 + (still ? 0 : Math.sin(clock * 0.3) * 1.5), 3, 25),
         };
         const ease = 1 - Math.exp(-dt * (grip?.moved ? 18 : 5));
@@ -159,7 +159,7 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
     <div className="fade-away">
       <div
         ref={box}
-        className={"moves floaty relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
+        className={"relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
         style={{ aspectRatio: kos.view.aspect }}
       >
         <div aria-hidden="true" className={css.poster + " " + css.kos + " absolute inset-0 transition-opacity duration-300 " + (live ? "opacity-0 delay-300" : "")} />

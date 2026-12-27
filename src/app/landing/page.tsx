@@ -14,17 +14,16 @@ import { signupOpen } from "@/lib/signup";
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
 import { SECTION, SectionHead, Words } from "./section-head";
-import { FloatingNotes, Glow, Sparks } from "./decor";
+import { Glow, Sparks } from "./decor";
 import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
+import { WindowLight } from "./window-light";
 import { LampLight, NightSky, ShootingStars } from "@/components/motion";
 import { Features, Pricing, Steps } from "./sections";
 import { About, Faq } from "./faq";
 import { GetKozin } from "./get-kozin";
-import { Notebook } from "./story";
-import { Film } from "./film";
-import { GuestBook } from "./guestbook";
+import { Proof } from "./proof";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
@@ -137,8 +136,8 @@ async function Landing() {
         {/* One surface for everything in between, slowly turning to dusk. */}
         <div className="relative isolate bg-linear-to-b from-transparent to-dusk">
         <WindingRoad />
+        <WindowLight />
         <ShootingStars />
-        <Notebook />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
             <SectionHead title={t("Semua urusan kos, satu tempat.", "Everything about your kos, in one place.")}>
@@ -147,15 +146,13 @@ async function Landing() {
             <div className="relative isolate">
               <Glow />
               <DemoScreens />
-              <FloatingNotes t={t} />
             </div>
           </div>
         </section>
 
-        <Film />
         <Features t={t} />
         <Steps t={t} />
-        <GuestBook t={t} />
+        <Proof />
         <Pricing t={t} lang={lang} open={open} />
         <Faq t={t} open={open} />
         <About t={t} lang={lang} open={open} />

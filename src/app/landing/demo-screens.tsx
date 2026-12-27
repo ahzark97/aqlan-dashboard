@@ -20,7 +20,6 @@ import { ROOMS, rp, type DemoRoom } from "./demo";
 // memory: a rent marked paid under Payments is also paid on the Dashboard.
 // They use the app's own parts where they can, so they keep looking like it.
 
-export const OPEN_DEMO = "kozin:open-demo"; // the notebook above asks for one of these
 export type Tab = "dash" | "rooms" | "pay" | "bill" | "fac" | "report" | "kos";
 type Sample = {
   paid: string[]; // rooms whose January rent came in just now
@@ -1023,15 +1022,6 @@ export function DemoScreens() {
     sized.observe(el);
     return () => sized.disconnect();
   });
-
-  useEffect(() => {
-    const open = (e: Event) => {
-      setTab((e as CustomEvent<Tab>).detail);
-      list.current!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    };
-    window.addEventListener(OPEN_DEMO, open);
-    return () => window.removeEventListener(OPEN_DEMO, open);
-  }, []);
 
   // Every change in the sample answers: light runs over the screen and a note says what happened.
   const change = (patch: Partial<Sample>) => {
