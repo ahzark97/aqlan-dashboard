@@ -16,6 +16,7 @@ import { BlurredAmount } from "@/components/money-blur";
 import { CopyButton } from "@/components/copy-button";
 import { MeterNumber } from "./[code]/item-forms";
 import { todayJakarta, waLink } from "@/lib/invoices";
+import { FacilityTabs } from "./facility-tabs";
 import { UpkeepPanel } from "./upkeep";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
@@ -111,6 +112,7 @@ export default async function FacilitiesPage() {
         title={t("Fasilitas & Inventaris", "Facilities & Inventory")}
         subtitle={shared ? t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.") : t("Barang di tiap kamar, kondisinya, dan biaya perbaikan.", "Items in each room, their condition, and repair costs.")}
       />
+      {owner && <FacilityTabs t={t} on="items" />}
 
       <SummaryStrip
         figures={[

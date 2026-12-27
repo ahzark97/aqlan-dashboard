@@ -24,7 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="in-app flex min-h-full flex-1 flex-col md:flex-row">
       <aside className="menu-frame sticky top-0 z-20 bg-app-bar/85 backdrop-blur-md md:top-3 md:my-3 md:ml-3 md:flex md:h-[calc(100dvh-1.5rem)] md:w-66 md:shrink-0 md:flex-col md:rounded-3xl md:bg-chrome md:ring-1 md:ring-snow/10">
-        <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6 md:pb-5 md:pt-6">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6 md:pb-5 md:pt-6 md:[@media(max-height:760px)]:pb-3 md:[@media(max-height:760px)]:pt-4">
           <Link href="/" aria-label="Kozin, Dashboard" className="rounded-xl">
             <Logo
               tone="auto"

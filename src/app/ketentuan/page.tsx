@@ -196,8 +196,8 @@ function sections(t: T): LegalSection[] {
       title: t("Berhenti memakai Kozin", "Ending your use"),
       body: [
         t(
-          `Anda bisa berhenti kapan saja dan meminta salinan atau penghapusan data lewat ${SITE.email}. Kami bisa menutup akun yang melanggar ketentuan ini, dengan pemberitahuan dan kesempatan mengambil data, kecuali kalau hukum melarangnya.`,
-          `You can stop at any time and ask for a copy or deletion of your data at ${SITE.email}. We can close accounts that break these terms, with notice and a chance to take your data, unless the law forbids it.`,
+          `Anda bisa berhenti kapan saja dan meminta salinan atau penghapusan data lewat ${SITE.email}. Kami bisa menutup akun yang melanggar ketentuan ini, dengan pemberitahuan dan kesempatan mengambil data, kecuali kalau hukum melarangnya. Kalau Kozin tutup, kami kabari Anda minimal 60 hari sebelumnya, dan Anda bisa minta salinan data Anda.`,
+          `You can stop at any time and ask for a copy or deletion of your data at ${SITE.email}. We can close accounts that break these terms, with notice and a chance to take your data, unless the law forbids it. If Kozin shuts down, we'll tell you at least 60 days ahead, and you can ask for a copy of your data.`,
         ),
       ],
     },
