@@ -3,11 +3,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { T } from "@/lib/i18n-shared";
 
-// SIGNUP_OPEN=1 opens sign-up: /daftar, /mulai, /gabung and the buttons on
-// the landing page. Sign-ups must be allowed in Supabase too (docs/SETUP.md).
-export const signupOpen = () => process.env.SIGNUP_OPEN === "1";
+// Sign-up is open since 27 Dec 2026 (owner's decision): /daftar, /mulai, /gabung
+// and the buttons on the landing page. New owners set up, then wait to be let in
+// (migration 0072). SIGNUP_OPEN=0 closes it again.
+export const signupOpen = () => process.env.SIGNUP_OPEN !== "0";
 
-// Trying sign-up before it opens: /daftar/coba/<SIGNUP_PREVIEW_CODE> leaves
+// Trying sign-up while it is closed: /daftar/coba/<SIGNUP_PREVIEW_CODE> leaves
 // this cookie, and sign-up then works in that browser only. The landing page
 // stays closed for everyone. Codes under 24 characters are ignored.
 export const PREVIEW_COOKIE = "kozin-coba";

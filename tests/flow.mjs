@@ -12,7 +12,7 @@ import { OWNER } from "./db.mjs";
 
 const APP = "http://localhost:4103", PAGE = `${APP}/langganan`;
 const sb = await supabase(4999), mt = await midtrans(4998);
-const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, SIGNUP_OPEN: "", SIGNUP_PREVIEW_CODE: PREVIEW, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGN_KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", GATEWAY_SECRET: SECRET, SIGNUP_OPEN: "0", SIGNUP_PREVIEW_CODE: PREVIEW, MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGN_KEY, MIDTRANS_CLIENT_KEY: "SB-klien-palsu", MIDTRANS_TEST_URL: "http://localhost:4998", MIDTRANS_PRODUCTION: "", CRON_SECRET: "cron-uji", SENTRY_DSN: "" };
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "4103"], { env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
 const stop = async (code) => { app.kill(); mt.close(); await sb.close(); process.exit(code); };

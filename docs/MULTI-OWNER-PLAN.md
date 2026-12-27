@@ -22,7 +22,7 @@ Status (2026-12-24): **built and tested on this computer; not on the live databa
 5. Supabase → Authentication → Emails → SMTP: check that the Resend sender is on (kozin.id is verified in Resend, and its key "supabase-auth" was used on 2026-12-23). Limits: 30 emails per hour in Supabase unless raised, 100 per day on Resend's free plan.
 6. Supabase → Authentication → URL Configuration: `https://kozin.id/**` in the redirect list. Sign In / Providers: allow new sign-ups, keep "Confirm email" on, minimum password length 10.
    Private trial first: set `SIGNUP_PREVIEW_CODE` in Netlify (a random code, 24+ characters) and open `https://kozin.id/daftar/coba/<code>` once. `/daftar` and `/mulai` then work in that browser only, for 30 days. This hides the pages; while Supabase allows new sign-ups, someone technical could still create a login directly.
-7. Netlify: `SIGNUP_OPEN=1`, then redeploy. This also changes the buttons on the landing page.
+7. Open since 27 Dec 2026, with a queue (docs/SIGNUP-HOLD-SPEC.md). To close: `SIGNUP_OPEN=0` in Netlify, then redeploy. This also changes the buttons on the landing page.
 8. Sign up once with a second email of your own and check that you see an empty kos.
 
 Before step 7: the open points in LEGAL-REVIEW.md and a way to pay (Midtrans).
