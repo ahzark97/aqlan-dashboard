@@ -4,7 +4,7 @@ import { INK, LINE, MUTED, Sheet, TEAL, embed, newPdf, wrap } from "./kit";
 
 // The contract on A4: the text both sides saw, the house rules, both
 // signatures. Made from the frozen copy each time, never stored.
-const W = 595, H = 842, M = 56, R = W - M, BOTTOM = H - 64;
+const W = 595, H = 842, M = 56, R = W - M, BOTTOM = H - 50;
 
 export async function contractPdf(c: Contract, logo: Uint8Array | null): Promise<Uint8Array> {
   const kit = await newPdf(`Kontrak kamar ${c.room}, ${c.tenant}`, c.kos);
