@@ -66,6 +66,7 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   if (!data?.claims) {
     return { error: t("Tautan sudah tidak berlaku. Minta tautan baru.", "This link has expired. Ask for a new one.") };
   }
+  if ((await supabase.rpc("needs_code")).data === true) redirect("/login/kode?ke=sandi");
   if (!cameFromResetLink(data.claims)) {
     const email = typeof data.claims.email === "string" ? data.claims.email : "";
     const current = String(formData.get("current") ?? "");

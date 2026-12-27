@@ -21,8 +21,9 @@ export default function NewPasswordPage() {
 // signed-in user who wants to change their password.
 async function Body() {
   const supabase = await createClient();
-  const [{ data }, lang] = await Promise.all([supabase.auth.getClaims(), getLang()]);
+  const [{ data }, { data: needsCode }, lang] = await Promise.all([supabase.auth.getClaims(), supabase.rpc("needs_code"), getLang()]);
   if (!data?.claims) redirect("/login/lupa?tautan=kedaluwarsa");
+  if (needsCode === true) redirect("/login/kode?ke=sandi"); // the email alone isn't enough either
   const t = makeT(lang);
   const email = typeof data.claims.email === "string" ? data.claims.email : "";
   const askCurrent = !cameFromResetLink(data.claims);

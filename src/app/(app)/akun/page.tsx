@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, DoorOpen, KeyRound, LogOut, Signature, Sparkles } from "lucide-react";
+import { ChevronRight, DoorOpen, KeyRound, LogOut, ShieldCheck, Signature, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { NightSky } from "@/components/motion";
 import { MovingStreet } from "@/components/moving-street";
@@ -9,7 +9,9 @@ import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
 import { trialDaysLeft } from "@/lib/plan";
+import { devices } from "@/lib/second-step";
 import { PLANS } from "@/lib/site";
+import { createClient } from "@/lib/supabase/server";
 
 export const generateMetadata = () => titled("Akun saya", "My account");
 
@@ -35,6 +37,7 @@ export default async function AccountPage() {
   if (!user.profile) return null; // the layout explains why
   const { plan, profile } = user;
   const owner = profile.role === "owner";
+  const phones = (await devices(await createClient())).length;
   const left = trialDaysLeft(plan, todayJakarta());
   const until = plan?.paid_until ?? plan?.trial_until;
   const planLine = !plan
@@ -115,6 +118,16 @@ export default async function AccountPage() {
             </Link>
           </li>
         )}
+        <li>
+          <Link href="/akun/dua-langkah" className={row}>
+            <ShieldCheck className={icon} aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-stone-900">{t("Login dua langkah", "Two-step sign-in")}</span>
+              <span className={"block text-sm " + (phones ? "text-emerald-800" : "text-stone-600")}>{phones ? t("Menyala", "On") : t("Belum menyala. Disarankan.", "Off. Recommended.")}</span>
+            </span>
+            {arrow}
+          </Link>
+        </li>
         <li>
           <Link href="/login/atur-sandi" className={row}>
             <KeyRound className={icon} aria-hidden="true" />

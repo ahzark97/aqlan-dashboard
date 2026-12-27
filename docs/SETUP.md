@@ -97,3 +97,10 @@ than the one used to sign up.
 subject: `Buat kata sandi baru Kozin`. Both files are made by
 `node scripts/email-templates.mjs`, in the same frame as every other Kozin
 email (`src/lib/email-look.ts`).
+
+## Two-step sign-in (0075)
+
+Anyone can turn it on under Akun saya > Login dua langkah. It uses Supabase's
+app-authenticator codes, which are on by default. Someone who lost every phone
+can't get in: after checking who they are, delete their MFA factor in Supabase
+(Authentication > Users > the person). Then the password alone works again.

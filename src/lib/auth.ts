@@ -27,10 +27,14 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const claims = data?.claims;
   if (!claims?.sub) redirect("/login");
 
-  const [{ data: row }, { data: plan }] = await Promise.all([
+  const [{ data: row }, { data: plan }, { data: needsCode }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", claims.sub).maybeSingle(),
     supabase.rpc("my_plan"),
+    supabase.rpc("needs_code"),
   ]);
+  // Two-step sign-in: the password was right, the code is still missing. The
+  // database gives nothing until then (0075).
+  if (needsCode === true) redirect("/login/kode");
   const profile = row?.active === false ? null : row;
 
   return {

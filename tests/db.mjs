@@ -16,6 +16,10 @@ const SUPABASE = `
   create table auth.users (id uuid primary key default gen_random_uuid(), email text);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  -- "test.aal" stands for the level in the session token.
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select jsonb_build_object('sub', nullif(current_setting('request.jwt.claim.sub', true), ''), 'aal', coalesce(nullif(current_setting('test.aal', true), ''), 'aal1')) $$;
+  create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id) on delete cascade, friendly_name text, factor_type text default 'totp', status text default 'unverified', created_at timestamptz default now());
   create schema storage; grant usage on schema storage to anon, authenticated, service_role;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
