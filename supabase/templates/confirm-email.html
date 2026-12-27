@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#f6f0e5;font-family:'Red Hat Text',Arial,Helvetica,sans-serif;color:#1c1917">
+<div style="display:none;max-height:0;overflow:hidden">Ketuk tombolnya untuk melanjutkan pendaftaran Anda.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f0e5"><tr><td align="center" style="padding:28px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+  <tr><td bgcolor="#0e4b50" style="background:#0e4b50;border-radius:20px 20px 0 0;padding:20px 24px">
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td width="40" height="40" align="center" bgcolor="#f6f0e5" style="background:#f6f0e5;border-radius:10px;font-size:24px;line-height:40px;font-weight:800;color:#0e4b50">K</td>
+      <td style="padding-left:12px"><div style="font-size:20px;line-height:24px;font-weight:700;color:#f6f0e5">Kozin</div><div style="font-size:13px;line-height:18px;color:#d9b26a">Kelola kos jadi cozy.</div></td>
+    </tr></table>
+  </td></tr>
+  <tr><td bgcolor="#ffffff" align="center" style="background:#ffffff;border-radius:0 0 20px 20px;padding:28px 24px 32px">
+    <img src="https://kozin.id/landing/3d/door.webp" width="96" height="96" alt="" style="display:block;border:0;margin:0 auto 12px">
+    <h1 style="margin:0 0 12px;font-size:26px;line-height:32px;color:#0e4b50">Satu langkah lagi</h1>
+    <p style="margin:0 0 24px;font-size:16px;line-height:25px;color:#44403c">Ketuk tombol ini untuk mengonfirmasi email Anda. Setelah itu Anda langsung lanjut di Kozin.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" bgcolor="#c8923a" style="background:#c8923a;border-radius:14px">
+      <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:15px 30px;font-size:17px;line-height:22px;font-weight:700;color:#1f1604;text-decoration:none">Konfirmasi email saya</a>
+    </td></tr></table>
+    <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#78716c">Tombolnya tidak jalan? Salin alamat ini ke browser:<br><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="color:#0e4b50;word-break:break-all">{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email</a></p>
+  </td></tr>
+  <tr><td align="center" style="padding:18px 12px;font-size:12px;line-height:19px;color:#78716c">Tidak merasa mendaftar di Kozin? Abaikan saja email ini, akunnya tidak akan aktif.<br>Ada pertanyaan? Tulis ke <a href="mailto:info@kozin.id" style="color:#0e4b50">info@kozin.id</a></td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>

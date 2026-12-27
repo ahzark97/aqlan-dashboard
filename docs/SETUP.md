@@ -84,3 +84,11 @@ The button appears by itself on /login, /daftar and staff invites within about a
 5. Audience → Publish app, or only the listed test users can sign in.
 
 An existing account with the same email stays one account. A new person with no kos goes to /mulai, or sees "not activated yet" while sign-up is closed.
+
+## Sign-up email
+
+`supabase/templates/confirm-email.html` is the text of the confirmation email.
+It isn't applied by itself: paste it in Supabase, Authentication → Emails →
+Confirm sign up. Subject: `Satu langkah lagi: konfirmasi email Kozin Anda`.
+Its link carries the one-time token itself, so it also works on another device
+than the one used to sign up.
