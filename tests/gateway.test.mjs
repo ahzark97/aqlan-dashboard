@@ -123,3 +123,21 @@ test("kos milik Kozin gratis dan tidak bisa ditagih", () => as(db, OWNER, async 
   assert.deepEqual((await t.q("select plan, comped from public.subscriptions"))[0], { plan: "pro", comped: true });
   await t.refused("select public.subscription_start($1, 'pro', 1, 79000, false)", [SECRET], /gratis/);
 }));
+
+open("bayar saat masa coba: sisa hari masa coba tidak hangus", async (t) => {
+  const trial = async (days) => {
+    await t.be("admin");
+    await t.q("update public.subscriptions set plan = 'pro', monthly_rate = null, paid_until = null, trial_until = (now() at time zone 'Asia/Jakarta')::date + $1::int", [days]);
+  };
+  await trial(10);
+  await buy(t, "pro", 1, 79000);
+  const s = await sub(t, 1, 10);
+  assert.equal(s.plan, "pro");
+  assert.ok(Math.abs(s.off) <= 1, `selisih ${s.off} hari`);
+  await trial(10);
+  await buy(t, "juragan", 1, 119000);
+  assert.ok(Math.abs((await sub(t, 1, 10)).off) <= 1);
+  await trial(-3); // already over: starts today
+  await buy(t, "pro", 1, 79000);
+  assert.deepEqual(await sub(t, 1), { plan: "pro", off: 0 });
+});
