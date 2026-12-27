@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, ChevronDown, Heart, LogOut, type LucideIcon } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { locale, type Lang } from "@/lib/i18n-shared";
-import { startTransition, useActionState, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { keepOnError } from "@/lib/submit";
 import { parseRupiahClient, rupiahText } from "@/lib/money-client";
 import { DateInput, Field, FormError, MoneyInput, inputClass } from "@/components/form-fields";
@@ -52,23 +52,46 @@ export function TenancyActions(p: Props) {
   return (
     <div className="mt-6 border-t border-stone-200 pt-5">
       <h3 className="mb-3 text-base text-stone-900">{t("Tindakan", "Actions")}</h3>
-      <div className="space-y-3">
-        {booked ? (
-          <>
-            <CheckIn {...p} />
-          </>
-        ) : (
-          <>
-            <MoveRoom {...p} />
-            {p.pasutri && <BecomeCouple {...p} />}
-            <PlanMoveOut key={p.plannedEnd} {...p} />
-            <MoveOut {...p} />
-          </>
-        )}
-      </div>
+      {booked ? <CheckIn {...p} /> : <ActionTabs {...p} />}
     </div>
   );
 }
+
+// One row of buttons; the chosen one opens its form below, one at a time.
+function ActionTabs(p: Props) {
+  const t = useT();
+  const [open, setOpen] = useState<string | null>(null);
+  const all: { id: string; label: string; Icon: LucideIcon; body: ReactNode }[] = [
+    { id: "move", label: t("Pindah kamar", "Move room"), Icon: ArrowLeftRight, body: <MoveRoom {...p} /> },
+    ...(p.pasutri ? [{ id: "couple", label: t("Jadi pasutri", "Now a couple"), Icon: Heart, body: <BecomeCouple {...p} /> }] : []),
+    { id: "plan", label: t("Rencana keluar", "Plan to leave"), Icon: CalendarClock, body: <PlanMoveOut key={p.plannedEnd} {...p} /> },
+    { id: "out", label: t("Keluar kos", "Move out"), Icon: LogOut, body: <MoveOut {...p} /> },
+  ];
+  return (
+    <Bare.Provider value>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {all.map(({ id, label, Icon }) => (
+          <button key={id} type="button" aria-expanded={open === id} aria-controls={`act-${id}`} onClick={() => setOpen(open === id ? null : id)}
+            className={"key key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-semibold sm:gap-2 sm:px-4 " + (open === id ? "key-teal key-down" : "key-plain")}>
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+      {all.map(({ id, label, body }) => (
+        <div key={id} id={`act-${id}`} role="group" aria-label={label} hidden={open !== id} className="mt-3 rounded-xl p-4 ring-1 ring-stone-200">{body}</div>
+      ))}
+    </Bare.Provider>
+  );
+}
+
+// True inside ActionTabs: a Section then shows only its contents.
+const Bare = createContext(false);
+
+// The dashboard links here for rent that is far too late: open it then.
+const openIfLinked = (el: HTMLDetailsElement | null) => {
+  if (el && window.location.hash === "#keluar-paksa") el.open = true;
+};
 
 // Owner only, in its own red-edged card under the everyday actions: ending a
 // stay for not paying, or cancelling a booking.
@@ -77,17 +100,22 @@ export function EndEarly(p: Props) {
   if (!p.isOwner) return null;
   const booked = p.status === "booked";
   return (
-    <section id="keluar-paksa-section" aria-labelledby="keluar-paksa" className="jump-target scroll-mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
-      <h3 id="keluar-paksa" className="text-base text-red-800">
-        {booked ? t("Tidak jadi masuk?", "Not moving in after all?") : t("Sewa tidak dibayar?", "Rent not being paid?")}
-      </h3>
-      <p className="mb-3 mt-1 text-sm text-stone-700">
+    <details ref={openIfLinked} id="keluar-paksa-section" className="group jump-target scroll-mt-6 rounded-2xl border border-red-200 bg-red-50">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center px-5 sm:px-6">
+        <h3 id="keluar-paksa" className="text-base text-red-800">
+          {booked ? t("Tidak jadi masuk? Batalkan pesanan", "Not moving in? Cancel the booking") : t("Sewa tidak dibayar? Keluar paksa", "Rent not paid? Forced move-out")}
+        </h3>
+        <ChevronDown aria-hidden="true" className="ml-auto h-5 w-5 shrink-0 text-red-700 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-5 pb-5 sm:px-6">
+      <p className="mb-3 text-sm text-stone-700">
         {booked
           ? t("Pesanan yang sudah dibatalkan tidak bisa dikembalikan dari aplikasi.", "A cancelled booking can't be brought back in the app.")
           : t("Pakai ini hanya jika penghuni harus keluar karena tidak membayar. Tidak bisa dibatalkan dari aplikasi.", "Only for a tenant who has to leave because they didn't pay. It can't be undone in the app.")}
       </p>
-      {booked ? <CancelBooking {...p} /> : <ForceMoveOut {...p} />}
-    </section>
+      <Bare.Provider value>{booked ? <CancelBooking {...p} /> : <ForceMoveOut {...p} />}</Bare.Provider>
+      </div>
+    </details>
   );
 }
 
@@ -632,6 +660,7 @@ function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes:
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  if (useContext(Bare)) return children;
   return (
     <details className="group rounded-2xl bg-white ring-1 ring-stone-200 open:bg-stone-50">
       <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 text-sm font-semibold text-stone-800">

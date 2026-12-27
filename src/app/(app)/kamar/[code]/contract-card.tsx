@@ -17,7 +17,11 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
   const { data, error } = await supabase.from("contracts").select("id, created_at, expires_at, signed_at, signed_name").eq("tenancy_id", tenancyId).order("created_at", { ascending: false });
   if (error) return null; // until 0066 is in the database
   // Asked for apart: fails until 0067 is in the database, and the e-meterai part stays away.
-  const { data: stamps } = await supabase.from("contracts").select("id, stamped_at").eq("tenancy_id", tenancyId);
+  const [{ data: stamps }, { data: rule }] = await Promise.all([
+    supabase.from("contracts").select("id, stamped_at, needs_stamp").eq("tenancy_id", tenancyId),
+    supabase.from("property_settings").select("contract_stamp").maybeSingle(),
+  ]);
+  const stampOf = (id: string) => stamps?.find((x) => x.id === id);
   const signed = (data ?? []).filter((c) => c.signed_at);
   const waiting = (data ?? []).find((c) => !c.signed_at);
   const pro = planHas(user.plan, "pro");
@@ -30,9 +34,9 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
         <div key={c.id} className="mt-2 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-emerald-800">{t(`Ditandatangani ${c.signed_name}, ${signedWhen(c.signed_at, lang)}`, `Signed by ${c.signed_name}, ${signedWhen(c.signed_at, lang)}`)}</p>
-          <SendFile href={`/kamar/${code}/kontrak/${c.id}`} label={stamps?.some((x) => x.id === c.id && x.stamped_at) ? t("PDF bermeterai", "PDF with e-meterai") : t("Kontrak PDF", "Contract PDF")} chat={`https://wa.me/${whatsapp}`} className={buttonQuiet} />
+          <SendFile href={`/kamar/${code}/kontrak/${c.id}`} label={stampOf(c.id)?.stamped_at ? t("PDF bermeterai", "PDF with e-meterai") : t("Kontrak PDF", "Contract PDF")} chat={`https://wa.me/${whatsapp}`} className={buttonQuiet} />
         </div>
-        {stamps && <StampedPdf id={c.id} plain={`/kamar/${code}/kontrak/${c.id}?asli=1`} stampedOn={stampedDay(stamps, c.id, lang)} canUpload={user.plan?.can_write !== false} />}
+        {(stampOf(c.id)?.stamped_at || stampOf(c.id)?.needs_stamp || (stamps && rule?.contract_stamp !== "off")) && <StampedPdf required={Boolean(stampOf(c.id)?.needs_stamp)} id={c.id} plain={`/kamar/${code}/kontrak/${c.id}?asli=1`} stampedOn={stampedDay(stamps ?? [], c.id, lang)} canUpload={user.plan?.can_write !== false} />}
         </div>
       ))}
       {waiting && (

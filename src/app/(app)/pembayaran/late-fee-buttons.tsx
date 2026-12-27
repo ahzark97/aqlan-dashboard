@@ -5,6 +5,7 @@ import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import { rupiah } from "@/lib/format";
 import { chargeLateFee, waiveLateFee, type FeeState } from "./late-fee-actions";
+import { keepOnError } from "@/lib/submit";
 
 export function ChargeFeeButton({ rentInvoiceId, amount, refresh }: { rentInvoiceId: string; amount: number; refresh: boolean }) {
   const t = useT();
@@ -39,7 +40,7 @@ export function WaiveFee({ feeId }: { feeId: string }) {
     );
   }
   return (
-    <form action={action} className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+    <form action={action} onSubmit={keepOnError(action)} className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
       <label className="block text-sm font-semibold text-stone-800">
         {t("Alasan denda dihapus", "Why the fee is removed")}
         <input name="reason" required maxLength={200} className={inputClass + " mt-1"} placeholder={t("mis. transfer sudah dikirim, bank telat", "e.g. transfer was sent, the bank was slow")} />

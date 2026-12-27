@@ -12,7 +12,7 @@ import { saveStamped } from "./contract-actions";
 const SHOP = "https://e-meterai.co.id/";
 const CHECK = "https://verification.peruri.co.id/";
 
-export function StampedPdf({ id, plain, stampedOn, canUpload }: { id: string; plain: string; stampedOn: string | null; canUpload: boolean }) {
+export function StampedPdf({ id, plain, stampedOn, required, canUpload }: { id: string; required: boolean; plain: string; stampedOn: string | null; canUpload: boolean }) {
   const t = useT();
   const [busy, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -32,11 +32,12 @@ export function StampedPdf({ id, plain, stampedOn, canUpload }: { id: string; pl
     </label>
   );
 
+  const missing = required && !stampedOn;
   return (
-    <details className="group/stamp rounded-xl ring-1 ring-stone-200">
+    <details className={"group/stamp rounded-xl ring-1 " + (missing ? "bg-gold-50 ring-gold-200" : "ring-stone-200")}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-semibold text-stone-700">
         <Stamp className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />
-        <span className="flex-1">{stampedOn ? t(`Versi bermeterai diunggah ${stampedOn}`, `Version with e-meterai uploaded ${stampedOn}`) : t("Mau pakai e-meterai?", "Want e-meterai on it?")}</span>
+        <span className="flex-1">{stampedOn ? t(`Versi bermeterai diunggah ${stampedOn}`, `Version with e-meterai uploaded ${stampedOn}`) : missing ? t("E-meterai wajib, belum diunggah", "E-meterai required, not uploaded yet") : t("Mau pakai e-meterai?", "Want e-meterai on it?")}</span>
         <ChevronDown className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-open/stamp:rotate-180" aria-hidden="true" />
       </summary>
       <div className="space-y-3 border-t border-stone-200 p-3 text-sm text-stone-700">

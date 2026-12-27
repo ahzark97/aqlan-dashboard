@@ -9,6 +9,7 @@ import { ServiceIcon } from "@/components/service-look";
 import { rupiahText } from "@/lib/money-client";
 import { TENANT_PRESETS, UPKEEP_PRESETS, type Service, type ServiceKind } from "@/lib/services";
 import { deleteService, saveService, setServiceActive, type ServiceState } from "../services-actions";
+import { keepOnError } from "@/lib/submit";
 
 const quiet = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100";
 
@@ -133,7 +134,7 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
     (on ? "key-teal key-down" : "key-plain");
 
   return (
-    <form action={action} className="space-y-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <form action={action} onSubmit={keepOnError(action)} className="space-y-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       <input type="hidden" name="kind" value={kind} />
       {service && <input type="hidden" name="id" value={service.id} />}
       {!service && (

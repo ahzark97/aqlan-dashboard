@@ -110,3 +110,27 @@ test("versi bermeterai: hanya pemilik, hanya setelah ditandatangani, penghuni me
     await t.q(STAMP, [id, null]);
     assert.deepEqual((await t.q("select stamped_at, signed_name from contracts"))[0], { stamped_at: null, signed_name: "Rina" });
   }));
+
+test("aturan e-meterai: kontrak ikut aturan saat dikirim, bukan aturan sesudahnya", () =>
+  as(db, OWNER, async (t) => {
+    const first = await setup(t);
+    await t.refused("update property_settings set contract_stamp = 'kadang'", [], /check constraint/);
+    await t.q("update property_settings set contract_stamp = 'required'");
+    const code = await t.one(SEND, [first, BODY, PNG]);
+    await t.q("update property_settings set contract_stamp = 'optional'");
+    assert.equal(await t.one("select needs_stamp from contracts"), true);
+    await t.refused("update contracts set needs_stamp = false", [], /permission denied/);
+    await t.be(null);
+    assert.equal((await t.one("select contract_open($1)", [code])).needs_stamp, true);
+    await t.be(OWNER);
+    await t.q(SEND, [first, BODY, PNG]);
+    assert.equal(await t.one("select needs_stamp from contracts"), false);
+  }));
+
+test("pengunjung tanpa akun tidak punya hak atas tabel apa pun", () =>
+  as(db, OWNER, async (t) => {
+    const left = await t.q("select distinct table_name || ' ' || privilege_type as r from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public'");
+    // Only the survey may be answered (granted per column here, whole on Supabase).
+    assert.deepEqual(left.map((x) => x.r).filter((r) => r !== "waitlist_survey INSERT"), []);
+    assert.equal((await t.q("select 1 from information_schema.role_table_grants where grantee = 'authenticated' and table_schema = 'public' and privilege_type = 'TRUNCATE'")).length, 0);
+  }));

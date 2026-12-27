@@ -9,6 +9,7 @@ import { inputClass } from "@/components/form-fields";
 import { EWALLETS } from "@/lib/pay-methods";
 import { payoutLine, type Payout, type PayoutKind } from "@/lib/payout";
 import { savePayouts, type PayoutState } from "./payout-actions";
+import { keepOnError } from "@/lib/submit";
 
 type Row = Omit<Payout, "id"> & { key: number };
 // Keys for rows added by hand. The saved rows use their place in the list: a
@@ -58,7 +59,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
         </div>
       </div>
 
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {rows.map((r) => (
           <span key={r.key} hidden>
             <input name="kind" value={r.kind} readOnly />

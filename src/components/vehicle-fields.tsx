@@ -32,9 +32,9 @@ export function VehicleFields({ parking, saved = [] }: { parking: Parking; saved
                   {r.typeId === null && <option value="">{r.kind}</option>}
                   {parking.types.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                 </select></label>
-                <label className="block space-y-1 text-xs font-medium text-stone-600">{t("Nomor plat (- kalau tidak ada)", "Plate (- if none)")}<input aria-label={t("Nomor plat", "Plate number")} required placeholder="B 1234 XYZ" maxLength={15} autoComplete="off"
+                <label className="block space-y-1 text-xs font-medium text-stone-600">{t("Nomor plat (opsional)", "Plate (optional)")}<input aria-label={t("Nomor plat", "Plate number")} placeholder="B 1234 XYZ" maxLength={15} autoComplete="off"
                   value={r.plate} onChange={(e) => set(r.key, { plate: e.target.value })} className={inputClass + " uppercase"} /></label>
-                <label className="block space-y-1 text-xs font-medium text-stone-600">{t("Merek dan warna", "Make and colour")}<input aria-label={t("Merek dan warna", "Make and colour")} required placeholder={t("Honda Beat hitam", "Black Honda Beat")} maxLength={60} autoComplete="off"
+                <label className="block space-y-1 text-xs font-medium text-stone-600">{t("Merek dan warna (opsional)", "Make and colour (optional)")}<input aria-label={t("Merek dan warna", "Make and colour")} placeholder={t("Honda Beat hitam", "Black Honda Beat")} maxLength={60} autoComplete="off"
                   value={r.note} onChange={(e) => set(r.key, { note: e.target.value })} className={inputClass} /></label>
               </div>
               <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t(`Hapus kendaraan ${r.plate}`, `Remove vehicle ${r.plate}`)}

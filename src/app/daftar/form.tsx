@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail, MailCheck } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { signUp, type SignUpState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 const INPUT =
   "block w-full rounded-xl border border-stone-300 bg-white py-3 pl-11 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
@@ -34,7 +35,7 @@ export function SignUpForm({ code }: { code?: string }) {
   }
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={keepOnError(action)} className="space-y-4" noValidate>
       {code && <input type="hidden" name="kode" value={code} />}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="space-y-1.5">

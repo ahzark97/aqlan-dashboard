@@ -4,6 +4,7 @@ import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useT } from "@/components/lang-provider";
 import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, type InviteState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 const START: InviteState = { error: null };
 
@@ -53,7 +54,7 @@ export function InviteForm({ kos }: { kos: string }) {
   const t = useT();
   return (
     <div className="space-y-4">
-      <form action={action} className="space-y-4" noValidate>
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="sf-nama" className="block text-sm font-medium text-stone-700">{t("Nama staf", "Staff name")}</label>
           <input

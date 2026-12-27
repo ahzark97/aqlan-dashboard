@@ -63,6 +63,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
               <div role="status" className="mb-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
                 <p className="flex items-center gap-2 font-semibold"><CircleCheck className="h-5 w-5 shrink-0" aria-hidden="true" />{t("Sudah ditandatangani. Terima kasih!", "Signed. Thank you!")}</p>
                 <p className="mb-3 mt-1">{t("Pemilik kos sudah menerima salinannya. Simpan PDF Anda juga; tautan ini berlaku 30 hari.", "The kos owner has their copy. Save your PDF too; this link works for 30 days.")}</p>
+                {c.needs_stamp && !c.stamped_at && <p className="mb-3">{t("Pemilik masih akan menempelkan e-meterai. Buka tautan ini lagi nanti untuk versi bermeterai.", "The owner still has to add e-meterai. Open this link again later for that version.")}</p>}
                 <SendFile href={`/kontrak/pdf?kode=${code}`} label={c.stamped_at ? t("Simpan PDF bermeterai", "Save the PDF with e-meterai") : t("Simpan PDF", "Save the PDF")} className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold" />
               </div>
             )}

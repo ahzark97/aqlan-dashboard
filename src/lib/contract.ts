@@ -77,6 +77,7 @@ export type Contract = {
   tenant_signature: string | null;
   signed_at: string | null;
   stamped_at?: string | null; // there is a version with e-meterai (0067)
+  needs_stamp?: boolean; // sent while the owner requires e-meterai (0067)
 };
 
 // "27 Des 2026, 14.05 WIB"
@@ -94,3 +95,8 @@ export function contractParts(text: string): { head: "title" | "point" | null; t
     return { head: title ? "title" : point ? "point" : null, text: line };
   });
 }
+
+// The owner's rule for e-meterai on contracts (property_settings.contract_stamp).
+export const STAMP_RULES = ["off", "optional", "required"] as const;
+export type StampRule = (typeof STAMP_RULES)[number];
+export const stampRule = (v: unknown): StampRule | null => STAMP_RULES.find((x) => x === v) ?? null;

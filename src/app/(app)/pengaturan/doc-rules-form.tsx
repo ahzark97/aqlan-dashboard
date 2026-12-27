@@ -6,6 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
 import type { DocLevel, DocRules } from "@/lib/doc-rules";
 import { saveDocRules, type DocRulesState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 // One row per document; a column per tenant type. "—" = doesn't apply.
 const ROWS: { key: string; label: [string, string]; single: boolean }[] = [
@@ -67,7 +68,7 @@ export function DocRulesForm({ rules, couplesAllowed }: { rules: DocRules; coupl
           <p className="text-xs text-stone-600">{t("Ketuk untuk ganti: Wajib, Boleh (opsional), Tidak.", "Tap to change: Must, Maybe (optional), No.")}</p>
         </div>
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         <div>
           <table className="w-full text-sm">
             <thead>

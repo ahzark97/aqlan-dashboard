@@ -6,6 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { MoneyInput, inputClass } from "@/components/form-fields";
 import { formatDate, rupiah } from "@/lib/format";
 import { saveLateFee, type LateFeeState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 export type LateFeeRule = {
   kind: "none" | "once" | "daily";
@@ -54,7 +55,7 @@ export function LateFeeForm({ rule }: { rule: LateFeeRule }) {
           </p>
         </div>
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         <div role="radiogroup" aria-label={t("Bentuk denda", "Fee type")} className="flex gap-1 rounded-2xl bg-seg p-1">
           {kinds.map(([k, label]) => (
             <label key={k} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-stone-600 hover:text-stone-900 has-checked:bg-key has-checked:text-emerald-800 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">

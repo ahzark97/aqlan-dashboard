@@ -10,6 +10,7 @@ import { ServiceIcon } from "@/components/service-look";
 import { rupiahText } from "@/lib/money-client";
 import { locale } from "@/lib/i18n-shared";
 import { deleteServiceJob, recordUpkeep, type ServiceState } from "../services-actions";
+import { keepOnError } from "@/lib/submit";
 
 export type UpkeepTile = {
   id: string;
@@ -92,7 +93,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
       </ul>
 
       {open && tile && (
-        <form key={tile.id} action={action} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+        <form key={tile.id} action={action} onSubmit={keepOnError(action)} className="space-y-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <input type="hidden" name="service_id" value={tile.id} />
           <p className="flex items-center gap-2 font-semibold text-stone-900">
             <ServiceIcon name={tile.name} kind="upkeep" size="sm" />

@@ -3,13 +3,14 @@
 import { useActionState, useState } from "react";
 import { useT } from "@/components/lang-provider";
 import { joinKos, type JoinState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 export function JoinForm({ code, name: invited }: { code: string; name: string }) {
   const [state, action, pending] = useActionState<JoinState, FormData>(joinKos, { error: null });
   const [name, setName] = useState(invited);
   const t = useT();
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={keepOnError(action)} className="space-y-4" noValidate>
       <input type="hidden" name="kode" value={code} />
       <div className="space-y-1.5">
         <label htmlFor="jn-nama" className="block text-sm font-medium text-stone-700">{t("Nama Anda", "Your name")}</label>

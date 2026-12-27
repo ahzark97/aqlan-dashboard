@@ -9,7 +9,7 @@ import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
 import { isRoomCode } from "@/lib/rooms";
 import { friendlyError } from "@/lib/db-errors";
-import { readVehicles, vehiclesIncomplete } from "@/lib/vehicles";
+import { readVehicles } from "@/lib/vehicles";
 
 export type EditTenantState = { error: string | null; field?: string };
 
@@ -62,7 +62,6 @@ export async function updateTenant(
 
   // First, because the parking rules can refuse them.
   const vehicles = readVehicles(formData);
-  if (vehiclesIncomplete(vehicles)) return { error: t("Isi nomor plat, merek, dan warna tiap kendaraan. Tulis - kalau tidak ada plat.", "Enter the plate, make and colour of each vehicle. Write - if there is no plate."), field: "vehicles" };
   if (vehicles) {
     const { error } = await supabase.rpc("set_tenant_vehicles", { p_tenant_id: tenancy.tenant_id, p_rows: vehicles });
     if (error) return { error: await friendlyError(error.message, t("Gagal menyimpan kendaraan. Coba lagi.", "Couldn't save the vehicles. Try again.")) };

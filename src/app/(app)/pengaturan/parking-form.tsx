@@ -7,6 +7,7 @@ import { SaveButton } from "@/components/save-button";
 import { Field, MoneyInput, inputClass } from "@/components/form-fields";
 import type { Parking } from "@/lib/vehicles";
 import { saveParking, type ParkingState } from "./parking-actions";
+import { keepOnError } from "@/lib/submit";
 
 type Row = { key: number; id: string; name: string; fee: number | null; places: string };
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -41,7 +42,7 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
           </p>
         </div>
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {on && <input type="hidden" name="on" value="on" />}
         <button type="button" role="switch" aria-checked={on} onClick={() => setOn(!on)} className="-ml-2 inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">
           <span className={"relative h-6 w-11 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>

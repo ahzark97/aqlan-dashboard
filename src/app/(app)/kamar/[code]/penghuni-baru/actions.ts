@@ -12,7 +12,7 @@ import { loadDocRules, type DocLevel } from "@/lib/doc-rules";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { bookableFrom, getRoom, isRoomCode } from "@/lib/rooms";
 import { todayJakarta } from "@/lib/invoices";
-import { readVehicles, vehiclesIncomplete } from "@/lib/vehicles";
+import { readVehicles } from "@/lib/vehicles";
 
 export type TenantFormState = { error: string | null; field?: string };
 
@@ -139,7 +139,6 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   }
 
   const vehicles = readVehicles(formData);
-  if (vehiclesIncomplete(vehicles)) return { error: t("Isi nomor plat, merek, dan warna tiap kendaraan. Tulis - kalau tidak ada plat.", "Enter the plate, make and colour of each vehicle. Write - if there is no plate."), field: "vehicles" };
 
   // 1. tenant row
   const { data: tenant, error: tenantError } = await supabase

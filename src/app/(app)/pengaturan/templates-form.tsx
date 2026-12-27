@@ -11,6 +11,7 @@ import {
   type TemplateKey, type Templates,
 } from "@/lib/templates";
 import { saveTemplates, type TemplatesState } from "./templates-actions";
+import { keepOnError } from "@/lib/submit";
 
 // Who the sample message goes to; everything else goes to a tenant.
 const TO: Partial<Record<TemplateKey, [string, string]>> = {
@@ -68,7 +69,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
         ))}
       </div>
 
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {TEMPLATE_KEYS.map((k) => {
           const body = bodies[k];
           const bad = unknownFills(k, body);

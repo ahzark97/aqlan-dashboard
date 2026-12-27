@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { CalendarCheck, Plus, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { savePrepayRules, type PrepayRulesState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 export type PrepayRule = { months: number; kind: "percent" | "amount"; value: number };
 
@@ -38,7 +39,7 @@ export function PrepayRulesForm({ rules }: { rules: PrepayRule[] }) {
           <p className="text-xs text-stone-600">{t("Untuk 2 sampai 12 bulan. Kosongkan kalau tidak ada. Uang di muka tidak dikembalikan.", "For 2 to 12 months. Leave empty for none. Prepaid money isn't refunded.")}</p>
         </div>
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((r) => (
             <li key={r.id} className="space-y-2 rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">

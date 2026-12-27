@@ -6,16 +6,23 @@ import { useT } from "@/components/lang-provider";
 import { ContractText } from "@/components/contract-text";
 import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
-import { BODY_MAX, DEFAULT_BODY, DEFAULT_RULES, FILLS, FILL_NAMES, RULES_MAX, SAMPLE, fillContract, unknownContractFills } from "@/lib/contract";
+import { BODY_MAX, DEFAULT_BODY, DEFAULT_RULES, FILLS, FILL_NAMES, RULES_MAX, SAMPLE, STAMP_RULES, fillContract, unknownContractFills, type StampRule } from "@/lib/contract";
 import { saveContractText, type ContractTextState } from "./contract-actions";
+import { keepOnError } from "@/lib/submit";
 
 type Part = "body" | "rules" | "look";
 
 // Owner only: the contract and house rules every new contract starts from.
-export function ContractForm({ body: savedBody, rules: savedRules }: { body: string; rules: string }) {
+export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedStamp }: { body: string; rules: string; stamp: StampRule | null }) {
   const t = useT();
   const [state, action, pending] = useActionState(saveContractText, { ok: null, error: null } as ContractTextState);
   const [text, setText] = useState({ body: savedBody, rules: savedRules });
+  const [stamp, setStamp] = useState(savedStamp);
+  const stampText: Record<StampRule, [string, string]> = {
+    off: [t("Tidak dipakai", "Not used"), t("Bagian e-meterai tidak ditampilkan.", "The e-meterai part isn't shown.")],
+    optional: [t("Opsional", "Optional"), t("Panduan dan tempat unggah tersedia di halaman kamar.", "A guide and upload are on the room page.")],
+    required: [t("Wajib", "Required"), t("Kontrak ditandai belum lengkap sampai versi bermeterai diunggah.", "A contract counts as incomplete until the version with e-meterai is uploaded.")],
+  };
   const [part, setPart] = useState<Part>("body");
   const boxes = useRef<Record<"body" | "rules", HTMLTextAreaElement | null>>({ body: null, rules: null });
   const start = { body: DEFAULT_BODY, rules: DEFAULT_RULES };
@@ -51,7 +58,7 @@ export function ContractForm({ body: savedBody, rules: savedRules }: { body: str
           </button>
         ))}
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {part !== "look" && (
           <div role="group" aria-label={t("Tambah isian", "Add a fill-in")} className="flex flex-wrap gap-1.5">
             {FILL_NAMES.map((n) => (
@@ -89,6 +96,20 @@ export function ContractForm({ body: savedBody, rules: savedRules }: { body: str
               </div>
             )}
           </div>
+        )}
+        {stamp && (
+          <fieldset className="space-y-1.5 border-t border-stone-200 pt-3">
+            <legend className="float-left mb-1.5 w-full text-sm font-semibold text-stone-800">{t("E-meterai di kontrak", "E-meterai on contracts")}</legend>
+            <div className="clear-both flex gap-1 rounded-2xl bg-seg p-1">
+              {STAMP_RULES.map((k) => (
+                <label key={k} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-sm font-semibold text-stone-600 hover:text-stone-900 has-checked:bg-key has-checked:text-emerald-800 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">
+                  <input type="radio" name="contract_stamp" value={k} checked={stamp === k} onChange={() => setStamp(k)} className="sr-only" />
+                  {stampText[k][0]}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-stone-600">{stampText[stamp][1]} {t("Berlaku untuk kontrak berikutnya.", "Applies to the next contracts.")}</p>
+          </fieldset>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <SaveButton pending={pending} state={state} />

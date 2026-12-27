@@ -17,7 +17,8 @@ on their phone without an account. Approved by the owner on 2026-12-27.
 5. E-meterai (optional, 0067): the owner downloads the signed PDF, puts the
    stamp on it at an official Peruri service and uploads the result. Both then
    download that version; the plain one stays available to the owner. Kozin
-   doesn't sell or check stamps.
+   doesn't sell or check stamps. The owner sets it to not used, optional or
+   required (Pengaturan → Dokumen); a contract keeps the rule it was sent under.
 
 ## Data (migration 0066)
 - `property_settings.contract_body`, `house_rules`: null = built-in text.

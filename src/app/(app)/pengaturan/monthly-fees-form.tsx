@@ -6,6 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { SaveButton } from "@/components/save-button";
 import { MoneyInput, inputClass } from "@/components/form-fields";
 import { saveMonthlyFees, type FeesState } from "./monthly-fees-actions";
+import { keepOnError } from "@/lib/submit";
 
 export type FeeRow = { id: string; name: string; amount: number; allRooms: boolean; active: boolean; rooms: string[] };
 type Row = FeeRow & { key: number };
@@ -44,7 +45,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
           </p>
         </div>
       </div>
-      <form action={action} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {rows.map((r) => (
           <fieldset key={r.key} className={"space-y-2.5 rounded-xl p-3 ring-1 ring-stone-200 " + (r.active ? "" : "bg-stone-50")}>
             <input type="hidden" name="key" value={r.key} />

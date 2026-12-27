@@ -5,6 +5,7 @@ import type { RoomRow, RoomStatus } from "@/lib/rooms";
 import type { RoomDue, RoomDues } from "@/lib/dues";
 import { word, type Lang } from "@/lib/i18n-shared";
 import { Roof, Sky, Street } from "@/components/house";
+import { VehicleIcon } from "@/components/vehicle-icon";
 
 // The kos drawn as a house: floor 3 on top, floor 1 at the bottom, one tile
 // per room, coloured by status. Used big on /kamar and small on the Dashboard.
@@ -48,7 +49,8 @@ export function DueMark({ late, className = "" }: { late: boolean; className?: s
 }
 
 // dues: only passed for the owner; staff see the map without money marks.
-export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues }) {
+// vehicles: the kinds each stay (tenancy id) has here, for the big map.
+export function Building({ rooms, size = "lg", lang = "id", dues, vehicles }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> }) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
   const ground = floors[floors.length - 1];
@@ -89,7 +91,7 @@ export function Building({ rooms, size = "lg", lang = "id", dues }: { rooms: Roo
                     style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                   >
                     {onFloor.map((room) =>
-                      large ? <BigTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} /> : <SmallTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} />,
+                      large ? <BigTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} />,
                     )}
                     {Array.from({ length: spare }, (_, k) =>
                       isGround && k === 0 ? (
@@ -155,13 +157,13 @@ function WallWindow({ large }: { large: boolean }) {
   );
 }
 
-function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue }) {
+function BigTile({ room, lang, due, vehicles }: { room: RoomRow; lang: Lang; due?: RoomDue; vehicles?: string[] }) {
   return (
     <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className="transition duration-300">
       <Link
         href={`/kamar/${room.code}`}
         className={
-          "group flex h-full min-h-16 flex-col justify-between rounded-lg p-2 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-28 sm:rounded-xl sm:p-2.5 " +
+          "group relative flex h-full min-h-16 flex-col justify-between rounded-lg p-2 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-28 sm:rounded-xl sm:p-2.5 " +
           TILE_STYLE[room.status]
         }
       >
@@ -174,7 +176,7 @@ function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue
         <span className="sr-only">, </span>
         {/* Phones only have space for the sign; the words are read out below. */}
         {due && <DueMark late={due.late} className="mt-1.5 sm:hidden" />}
-        <span className="mt-2 block max-sm:sr-only">
+        <span className={"mt-2 block max-sm:sr-only" + (vehicles ? (vehicles.length > 1 ? " sm:[&>*:not(:first-child)]:pr-12" : " sm:[&>*:not(:first-child)]:pr-6") : "")}>
           {due ? (
             <span className={"mb-1 inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold " + (due.late ? DUE_STYLE.late : DUE_STYLE.soon)}>
               {/* The same sign as in the legend, so the two can be matched. */}
@@ -203,6 +205,12 @@ function BigTile({ room, lang, due }: { room: RoomRow; lang: Lang; due?: RoomDue
             </span>
           )}
         </span>
+        {vehicles && (
+          <span title={vehicles.join(", ")} className="absolute bottom-1.5 right-1.5 flex flex-col items-end gap-0.5 sm:bottom-2.5 sm:right-2.5 sm:flex-row sm:gap-1">
+            <span className="sr-only">, {vehicles.join(", ")}</span>
+            {vehicles.slice(0, 2).map((k) => <VehicleIcon key={k} kind={k} className="h-3.5 w-3.5 sm:h-5 sm:w-5" />)}
+          </span>
+        )}
       </Link>
     </li>
   );

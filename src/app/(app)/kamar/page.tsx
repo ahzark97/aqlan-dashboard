@@ -26,7 +26,7 @@ export default async function RoomsPage() {
     const { data } = await supabase.from("invoice_overview").select("tenancy_id, due_date, days_late").in("status", ["unpaid", "partial"]);
     return data ?? [];
   };
-  const [{ rooms, error }, { data: rates }, { data: stays }, bills] = await Promise.all([
+  const [{ rooms, error }, { data: rates }, { data: stays }, bills, { data: parked }] = await Promise.all([
     listRooms(),
     supabase.from("property_settings").select("rate_single, rate_couple").maybeSingle(),
     supabase
@@ -34,7 +34,13 @@ export default async function RoomsPage() {
       .select("id, start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
       .in("status", ["active", "booked"]),
     unpaid(),
+    supabase.from("tenancies").select("id, tenant:tenants!inner(tenant_vehicles(kind))").eq("status", "active"),
   ]);
+  const vehicles: Record<string, string[]> = {};
+  for (const s of (parked ?? []) as unknown as { id: string; tenant: { tenant_vehicles: { kind: string }[] } }[]) {
+    const kinds = [...new Set(s.tenant.tenant_vehicles.map((v) => v.kind))];
+    if (kinds.length) vehicles[s.id] = kinds;
+  }
 
   if (error) {
     return (
@@ -86,7 +92,7 @@ export default async function RoomsPage() {
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
         <div id={MAP_ID} className="house-map">
-          <Building rooms={rooms} lang={lang} dues={dues} />
+          <Building rooms={rooms} lang={lang} dues={dues} vehicles={vehicles} />
         </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
         <Legend counts={counts} couples={rooms.filter((r) => r.has_couple_bed).length} lang={lang} />

@@ -323,9 +323,14 @@ export type CostType = CategoryOption & { hidden: boolean; auto: boolean };
 // delete your own.
 export function CostTypes({ types }: { types: CostType[] }) {
   const t = useT();
-  const [state, add, adding] = useActionState(saveCategory.bind(null, null), initial);
   const [openId, setOpenId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  // Empty again once it is added; a refused name stays to be corrected.
+  const [state, add, adding] = useActionState(async (prev: BillState, data: FormData) => {
+    const r = await saveCategory(null, prev, data);
+    if (!r.error) setName("");
+    return r;
+  }, initial);
   const chosen = types.find((c) => c.id === openId);
   return (
     <div className="space-y-3 px-4 py-4 sm:px-5">
@@ -342,10 +347,10 @@ export function CostTypes({ types }: { types: CostType[] }) {
       {chosen ? (
         <CostTypeEditor key={chosen.id + chosen.label + chosen.hidden} type={chosen} onClose={() => setOpenId(null)} />
       ) : (
-        <form action={add} className="space-y-2">
+        <form action={add} onSubmit={keepOnError(add)} className="space-y-2">
           <div className="flex max-w-md items-center gap-2">
             {name.trim() && <TypeIcon label={name} builtin={null} />}
-            <input id="type-new" name="name" onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={40} aria-label={t("Jenis baru", "New type")} placeholder={t("Jenis baru", "New type")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "type-new")} />
+            <input id="type-new" name="name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={40} aria-label={t("Jenis baru", "New type")} placeholder={t("Jenis baru", "New type")} className={inputClass + " min-w-0 flex-1"} {...invalidProps(state, "type-new")} />
             <button type="submit" disabled={adding} className={soft + " shrink-0"}>{adding ? t("Menyimpan…", "Saving…") : t("Tambah", "Add")}</button>
           </div>
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
@@ -382,7 +387,7 @@ function CostTypeEditor({ type, onClose }: { type: CostType; onClose: () => void
           </div>
         </div>
       ) : (
-        <form action={save} className="flex flex-wrap items-center gap-2">
+        <form action={save} onSubmit={keepOnError(save)} className="flex flex-wrap items-center gap-2">
           <input id={id} name="name" required minLength={2} maxLength={40} defaultValue={type.label} aria-label={t("Nama jenis", "Type name")} className={inputClass + " min-w-48 flex-1 sm:max-w-xs"} {...invalidProps(state, id)} />
           <button type="submit" disabled={saving} className={soft}>{saving ? t("Menyimpan…", "Saving…") : t("Simpan nama", "Save name")}</button>
           {type.builtin === null ? (

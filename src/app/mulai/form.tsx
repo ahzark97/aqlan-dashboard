@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useLang, useT } from "@/components/lang-provider";
 import { PLANS } from "@/lib/site";
 import { createKos, type StartState } from "./actions";
+import { keepOnError } from "@/lib/submit";
 
 const INPUT =
   "block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
@@ -27,7 +28,7 @@ export function StartForm() {
   ];
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} onSubmit={keepOnError(action)} className="space-y-5" noValidate>
       <div className="space-y-1.5">
         <label htmlFor="st-nama" className="block text-sm font-medium text-stone-700">{t("Nama Anda", "Your name")}</label>
         <input id="st-nama" name="nama" autoComplete="name" maxLength={60} required value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
