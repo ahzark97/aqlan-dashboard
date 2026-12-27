@@ -33,9 +33,15 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
     <footer className="bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
-          <div className="col-span-2 flex flex-wrap items-center justify-between gap-4 md:col-span-1 md:block">
+          <div className="col-span-2 md:col-span-1">
             <Logo tone="light" />
-            <div className="flex gap-2 md:mt-5">
+            <p className="mt-5 max-w-xs font-display text-xl font-bold leading-snug text-cream">
+              {t("Penghuni check-in. Anda tetap cozy.", "Tenants check in. You stay cozy.")}
+            </p>
+            <p className="mt-2 max-w-xs leading-relaxed">
+              {t("Kozin mencatat kamar, sewa, dan biaya kos Anda, lalu menghitung untungnya. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit. Made by a kos owner in Jakarta.")}
+            </p>
+            <div className="mt-5 flex gap-2">
               <ThemeSwitch />
               <LangSwitch />
             </div>

@@ -2,13 +2,11 @@ import Link from "next/link";
 import type { Lang, T } from "@/lib/i18n-shared";
 import { PLANS, SITE } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
-import { LogoMark } from "@/components/logo";
 import { Rules } from "./rules";
 import { PlanTable } from "./plan-table";
 import { SECTION, SectionHead } from "./section-head";
 import { Glow } from "./decor";
 import { StepPicture } from "./step-picture";
-import { Pic } from "@/components/pic";
 
 export function Features({ t }: { t: T }) {
   // What Kozin does besides the six rules. Only things that work today.
@@ -84,7 +82,7 @@ export function Steps({ t }: { t: T }) {
             on phones each step is one short row, picture left */}
         <ol className="relative grid gap-3 sm:gap-x-5 sm:gap-y-10 sm:pt-5 before:absolute before:inset-x-[12.5%] before:top-5 before:z-10 before:hidden before:border-t-4 before:border-dotted before:border-gold-500 before:-translate-y-1/2 sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
           {steps.map(([title, body], i) => (
-            <li key={title} className="slab relative grid grid-cols-[6.5rem_1fr] gap-3.5 rounded-2xl bg-white p-3 sm:flex sm:flex-col sm:gap-0 sm:p-5 sm:pt-10 sm:text-center">
+            <li key={title} className="slab rise relative grid grid-cols-[6.5rem_1fr] gap-3.5 rounded-2xl bg-white p-3 sm:flex sm:flex-col sm:gap-0 sm:p-5 sm:pt-10 sm:text-center">
               <span className="key key-gold key-small pointer-events-none absolute! left-1.5 top-1.5 z-20 inline-flex h-7 w-7 items-center justify-center rounded-full font-display text-sm font-bold sm:-top-5 sm:left-[calc(50%-1.25rem)] sm:h-10 sm:w-10 sm:text-lg">{i + 1}</span>
               <div className="order-last self-center sm:order-none sm:self-auto">
                 <h3 className="text-lg leading-tight">{title}</h3>
@@ -114,7 +112,6 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
           <PlanCards open={open} />
         </div>
         <PlanTable t={t} />
-        <EveryPlan t={t} />
         <p className="mt-6 text-center text-sm text-stone-600">
           {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
@@ -123,28 +120,5 @@ export function Pricing({ t, lang, open }: { t: T; lang: Lang; open: boolean }) 
         </p>
       </div>
     </section>
-  );
-}
-
-// What makes Kozin different, in every plan, so the cards can stay short.
-function EveryPlan({ t }: { t: T }) {
-  const items: [string, string][] = [
-    ["calendar", t("Tagih sesuai tanggal masuk tiap penghuni", "Bill on each tenant's own move-in day")],
-    ["discount", t("Booking diatur sesuka Anda: harga, DP, promo, diskon", "Bookings your way: set the price, down payment, promo and discount")],
-    ["piggy", t("Deposit dicatat terpisah dari uang sewa", "Deposits kept separate from rent")],
-    ["shield", t("Foto KTP dihapus 3 bulan setelah penghuni keluar", "ID photos deleted 3 months after move-out")],
-  ];
-  return (
-    <div className="slab mt-8 rounded-2xl bg-white p-6">
-      <h3 className="flex items-center gap-3 text-lg"><LogoMark className="h-9 w-9 shrink-0" />{t("Di semua paket, termasuk Free", "In every plan, including Free")}</h3>
-      <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(([icon, label]) => (
-          <li key={label} className="flex items-center gap-3 text-sm leading-snug text-stone-800">
-            <Pic name={icon} className="h-12 w-12 shrink-0" />
-            {label}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

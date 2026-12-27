@@ -29,7 +29,7 @@ export function GuestBook({ t }: { t: T }) {
             return (
               <li key={topic} className={"relative origin-top transition-transform duration-300 motion-reduce:transition-none sm:hover:rotate-0 " + tilt[i] + (i && !s ? " hidden sm:block" : "")}>
                 <span aria-hidden="true" className="absolute -top-6 left-1/2 h-11 w-1 -translate-x-1/2 rounded-full bg-stone-400" />
-                <div className={"flex h-full min-h-60 flex-col rounded-[2rem] bg-white p-6 pt-5 " + (s ? "slab" : "border-2 border-dashed border-stone-300")}>
+                <div className={"flex h-full min-h-60 flex-col rounded-2xl bg-white p-6 pt-5 " + (s ? "slab" : "border-2 border-dashed border-stone-300")}>
                   <span aria-hidden="true" className="mx-auto h-5 w-5 rounded-full bg-stone-200 ring-4 ring-gold-500" />
                   {s ? (
                     <>

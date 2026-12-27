@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site-url";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { MovingStreet } from "@/components/moving-street";
 import { SiteFooter } from "@/components/site-footer";
 import { Logo, LogoMark } from "@/components/logo";
@@ -13,8 +13,8 @@ import { signupOpen } from "@/lib/signup";
 
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
-import { SECTION, SectionHead } from "./section-head";
-import { FloatingNotes, Glow } from "./decor";
+import { SECTION, SectionHead, Words } from "./section-head";
+import { FloatingNotes, Glow, Sparks } from "./decor";
 import { HeaderActions } from "./header-actions";
 import { SectionNav } from "./section-nav";
 import { WindingRoad } from "./road";
@@ -89,17 +89,18 @@ async function Landing() {
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
           <div className="relative mx-auto max-w-6xl">
-            <h1 className="mx-auto text-center text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
-              <span className="block">{t("Penghuni check-in.", "Tenants check in.")}</span>
-              <span className="block">{t("Anda tetap cozy.", "You stay cozy.")}</span>
-            </h1>
-            {/* where the name comes from */}
-            <p className="mt-5 flex items-center justify-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
-              <span>cozy</span><span aria-hidden="true" className="opacity-60">+</span><span>check-in</span><span aria-hidden="true" className="opacity-60">=</span>
-              <span className="inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
-            </p>
-            <div className="mt-9 grid gap-10 lg:mt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-              <div className="lg:order-last lg:pt-20">
+            {/* the house left, everything to read beside it; on phones the words come first */}
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+              <div className="self-start lg:sticky lg:top-24 lg:order-last lg:pt-14">
+                <h1 className="text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl xl:text-[4rem]">
+                  <span className="block"><Words>{t("Penghuni check-in.", "Tenants check in.")}</Words></span>
+                  <span className="block"><Words from={3}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
+                </h1>
+                {/* where the name comes from: the two words meet and make the logo */}
+                <p className="mb-6 mt-4 flex items-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
+                  <span className="meet" style={{ "--from": "-1.5rem" } as CSSProperties}>cozy</span><span aria-hidden="true" className="opacity-60">+</span><span className="meet" style={{ "--from": "1.5rem" } as CSSProperties}>check-in</span><span aria-hidden="true" className="opacity-60">=</span>
+                  <span className="made inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
+                </p>
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
                   {t(
                     "Tagihan kos dibuat otomatis tiap bulan dan untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
@@ -124,7 +125,8 @@ async function Landing() {
                   {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
                 </p>
               </div>
-              <div className="flex justify-center lg:justify-start">
+              <div className="relative flex justify-center self-start lg:justify-start">
+                <Sparks />
                 <DemoHouse />
               </div>
             </div>
@@ -158,7 +160,7 @@ async function Landing() {
         <About t={t} lang={lang} open={open} />
         {/* The ending answers the headline at the top. */}
         <section className="px-4 pb-4 pt-12 text-center sm:px-6 sm:pt-20">
-          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
+          <h2 className="mx-auto max-w-3xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl"><Words scroll>{t("Siap check-in?", "Ready to check in?")}</Words></h2>
           <p className="mt-7">
             <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">
               {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}

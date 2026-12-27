@@ -24,7 +24,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Info kos untuk calon penghuni", "Kos info for new tenants"), "soon", "soon", "soon"],
       [t("Kalender kamar", "Room calendar"), false, "soon", "soon"],
       [t("Scan KTP", "ID scan"), false, "soon", "soon"],
-      [t("Kontrak digital dan peraturan kos", "Digital contract and house rules"), false, false, "soon"],
+      [t("Kontrak digital dan peraturan kos", "Digital contract and house rules"), false, "soon", "soon"],
       [t("Pindah penghuni antar kos", "Move tenants between kos"), false, false, "soon"],
     ]],
     [t("Tagihan", "Bills"), [
@@ -75,7 +75,7 @@ export function PlanTable({ t }: { t: T }) {
         {t("Bandingkan semua fitur", "Compare every feature")}
         <ChevronDown aria-hidden="true" className="h-5 w-5 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="slab mt-6 rounded-3xl bg-white px-3 pb-4 pt-2 sm:px-7">
+      <div className="slab mt-6 rounded-2xl bg-white px-3 pb-4 pt-2 sm:px-7">
         <table className="w-full table-fixed text-sm">
           <caption className="sr-only">{t("Perbandingan fitur tiap paket", "What each plan includes")}</caption>
           <colgroup><col className="w-[43%] sm:w-[49%]" /><col /><col /><col /></colgroup>

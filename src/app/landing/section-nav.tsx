@@ -1,21 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// The links in the header; the section now in the middle of the screen is lit.
+// The links in the header. The section you are reading is lit; a tapped link
+// lights up at once and stays lit while the page glides there.
 export function SectionNav({ items, label }: { items: string[][]; label: string }) {
   const [now, setNow] = useState("");
+  const gliding = useRef(0); // until when a tapped link keeps the light
   const ids = items.map(([href]) => href).join(" ");
   useEffect(() => {
-    const seen = new IntersectionObserver(
-      (list) => list.forEach((e) => setNow((cur) => (e.isIntersecting ? "#" + e.target.id : cur === "#" + e.target.id ? "" : cur))),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    ids.split(" ").forEach((id) => {
-      const el = document.querySelector(id);
-      if (el) seen.observe(el);
-    });
-    return () => seen.disconnect();
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      if (performance.now() < gliding.current) return;
+      const past = ids.split(" ").filter((id) => (document.querySelector(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.4);
+      setNow(past.at(-1) ?? "");
+    };
+    const soon = () => { frame ||= requestAnimationFrame(look); };
+    const landed = () => { gliding.current = 0; soon(); };
+    soon();
+    addEventListener("scroll", soon, { passive: true });
+    addEventListener("scrollend", landed);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", soon);
+      removeEventListener("scrollend", landed);
+    };
   }, [ids]);
   return (
     <nav aria-label={label} className="ml-auto hidden gap-1 lg:flex">
@@ -23,8 +33,9 @@ export function SectionNav({ items, label }: { items: string[][]; label: string 
         <a
           key={href}
           href={href}
+          onClick={() => { gliding.current = performance.now() + 1500; setNow(href); }}
           aria-current={now === href ? "true" : undefined}
-          className={"inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors " + (now === href ? "bg-air-ink/10 text-air-ink" : "text-air-soft hover:text-air-ink")}
+          className={"inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors " + (now === href ? "bg-air-ink/12 text-air-ink shadow-[inset_0_-3px_0_var(--color-gold-500)]" : "text-air-soft hover:text-air-ink")}
         >
           {name}
         </a>

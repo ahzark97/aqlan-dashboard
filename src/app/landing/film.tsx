@@ -28,7 +28,7 @@ export function Film() {
         <SectionHead title={t("Layar tancap Kozin.", "Movie night at Kozin.")}>
           {t("Sebulan mengurus kos, diringkas jadi sekitar satu menit.", "A month of running a kos, in about a minute.")}
         </SectionHead>
-        <div className="relative isolate overflow-hidden rounded-3xl bg-[linear-gradient(#0a2f3a,#0e4b50_62%,#123f35_62%,#0c2f28)] px-4 pb-20 pt-6 sm:px-10 sm:pb-24 sm:pt-10">
+        <div className="relative isolate overflow-hidden rounded-2xl bg-[linear-gradient(#0a2f3a,#0e4b50_62%,#123f35_62%,#0c2f28)] px-4 pb-20 pt-6 sm:px-10 sm:pb-24 sm:pt-10">
           <div className="relative mx-auto max-w-2xl">
             {/* the two bamboo poles */}
             <span aria-hidden="true" className="absolute -bottom-9 -left-2 -top-3 w-2 rounded-full bg-[#b98b45] sm:-left-4 sm:w-2.5" />
