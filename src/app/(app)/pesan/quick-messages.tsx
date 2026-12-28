@@ -14,6 +14,7 @@ import { rupiah } from "@/lib/format";
 import { listMessages, type FillKey, type SavedMessage } from "@/lib/wa-library";
 import { loadTemplates } from "@/lib/templates";
 import { TemplatesForm } from "../pengaturan/templates-form";
+import { loadPhotosSafe } from "./load-photos";
 import { loadSecrets } from "./load-secrets";
 import { MessageSender } from "./message-sender";
 
@@ -24,11 +25,12 @@ export async function QuickMessages({ room }: { room?: string }) {
   const { data: saved, error } = await supabase.from("quick_messages").select("key, audience, title, body, uses, pinned");
   if (error) return null; // until 0079 is in the database
   const id = (a: string) => a; // messages are in Indonesian
-  const [{ lang }, house, term, { rooms }, { data: s }, secrets, templates, payouts, { data: items }, { data: people }, docs, daily, dayRates] = await Promise.all([
+  const [{ lang }, house, term, { rooms }, { data: s }, secrets, templates, photos, payouts, { data: items }, { data: people }, docs, daily, dayRates] = await Promise.all([
     getT(), isHouse(), defaultTerm(), listRooms(),
     supabase.from("property_settings").select("property_name, property_address, latitude, longitude, kos_types, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder, caretaker_name, caretaker_phone, house_rules").maybeSingle(),
     loadSecrets(supabase),
     loadTemplates(supabase),
+    loadPhotosSafe(supabase),
     listPayouts(supabase),
     supabase.from("facility_items").select("room_id, type:facility_types!inner(name, name_en)"),
     supabase.from("tenancies").select("id, room:rooms!inner(code, floor), tenant:tenants!inner(full_name, whatsapp)").in("status", ["active", "booked"]),
@@ -79,6 +81,7 @@ export async function QuickMessages({ room }: { room?: string }) {
     penjaga: s?.caretaker_name ?? "",
     no_penjaga: s?.caretaker_phone ? formatWhatsapp(s.caretaker_phone) : "",
     kode_gerbang: secrets?.gateCode ?? "",
+    grup: secrets?.group ?? "",
   };
   const tenants = ((people ?? []) as unknown as { id: string; room: { code: string; floor: number }; tenant: { full_name: string; whatsapp: string } }[])
     .map((p) => ({ id: p.id, room: p.room.code, floor: Number(p.room.floor), name: p.tenant.full_name, phone: p.tenant.whatsapp }))
@@ -92,6 +95,7 @@ export async function QuickMessages({ room }: { room?: string }) {
       vacant={free.length > 0}
       room={tenants.some((x) => x.room === room) ? room : undefined}
       secrets={secrets}
+      photos={photos}
       house={house}
       buttons={<TemplatesForm saved={templates} />}
       lang={lang}

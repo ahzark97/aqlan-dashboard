@@ -18,7 +18,7 @@ import { PrepayRulesForm, type PrepayRule } from "../pengaturan/prepay-rules-for
 import { LateFeeForm, type LateFeeRule } from "../pengaturan/late-fee-form";
 import { CheckCircle2 } from "lucide-react";
 
-export const generateMetadata = () => titled("Kos Saya", "My Kos");
+export const generateMetadata = () => titled("Data Kos", "Kos Details");
 
 // The setup guide: 1 kos details, 2 rooms by floor, 3 rent and deposit,
 // 4 transfer account. Step 5 (staff invites) waits for multi-owner sign-up.
@@ -28,7 +28,7 @@ type Step = 1 | 2 | 3 | 4 | "selesai";
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ saved?: string; step?: string; kos?: string }> }) {
   const { profile, plan } = await getCurrentUser();
-  if (profile?.role !== "owner") return <NoAccessPage title={["Kos Saya", "My Kos"]} />;
+  if (profile?.role !== "owner") return <NoAccessPage title={["Data Kos", "Kos Details"]} />;
   const [{ t, lang }, { saved, step: stepParam, kos: kosParam }] = await Promise.all([getT(), searchParams]);
   const step: Step = stepParam === "selesai" ? "selesai" : (["2", "3", "4"].includes(stepParam ?? "") ? (Number(stepParam) as 2 | 3 | 4) : 1);
   const supabase = await createClient();
@@ -123,7 +123,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader pic="home" title={t("Kos Saya", "My Kos")} subtitle={finished ? <KosSubtitle t={t} /> : t(sub[0], sub[1])} />
+      <PageHeader pic="home" title={t("Data Kos", "Kos Details")} subtitle={finished ? <KosSubtitle t={t} /> : t(sub[0], sub[1])} />
 
       {finished ? <KosTabs t={t} on={step === 2 ? "kamar" : step === 3 ? "harga" : "kos"} /> : <ol className="grid grid-cols-5 gap-1.5" aria-label={t("Langkah setup", "Setup steps")}>
         {steps.map((s, i) => {
@@ -230,7 +230,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <li>✓ {bankDone ? `${data?.bank_name} ${data?.bank_account_number} a.n. ${data?.bank_account_holder}` : t("Rekening belum diisi", "No account yet")}</li>
           </ul>
           <p className="text-sm text-stone-600">
-            {t("Semua bisa diubah lagi dari Kos Saya kapan saja.", "Everything can be changed again from My Kos any time.")}
+            {t("Semua bisa diubah lagi dari Data Kos kapan saja.", "Everything can be changed again from Kos Details any time.")}
           </p>
           {plan?.waiting && <p className="text-stone-700">{t("Berikutnya, undang staf kalau ada. Setelah itu tinggal menunggu: kami kabari lewat email saat akses dibuka.", "Next, invite staff if you have any. Then just wait: we'll email you when access opens.")}</p>}
           {plan?.waiting ? <div className="flex flex-wrap gap-2">
@@ -251,8 +251,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <h2 className="text-2xl text-emerald-800 sm:text-3xl">{t("Kartu kos jadi!", "Your kos card is ready!")}</h2>
             <p className="text-stone-700">
               {t(
-                "Semua data ini bisa diubah kapan saja dari Kos Saya.",
-                "You can change all of this any time from My Kos.",
+                "Semua data ini bisa diubah kapan saja dari Data Kos.",
+                "You can change all of this any time from Kos Details.",
               )}
             </p>
             <div className="flex flex-wrap gap-2">

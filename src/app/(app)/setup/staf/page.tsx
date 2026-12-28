@@ -37,7 +37,7 @@ export default async function StaffPage() {
   return (
     <div className="space-y-8">
       <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Anda yang memilih siapa boleh lihat keuangan. Foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. You choose who may see the money. KTP photos stay with owners only.")}>
-        {!finished && <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Kos Saya", "Back to My Kos")}</Link>}
+        {!finished && <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Data Kos", "Back to Kos Details")}</Link>}
       </PageHeader>
       {finished && <KosTabs t={t} on="staf" />}
       <Panel title={t("Staf sekarang", "Current staff")} id="staf" action={limit ? <span className="text-sm text-stone-600">{t(`${used} dari ${limit} staf`, `${used} of ${limit} staff`)}</span> : undefined}>

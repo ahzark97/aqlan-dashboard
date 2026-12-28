@@ -152,7 +152,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
           mail
             ? t("Pesan WhatsApp siap kirim, dan email untuk Anda.", "WhatsApp messages ready to send, and the emails you get.")
             : canEdit
-            ? t("Harga, dokumen, dan aturan. Kamar dan staf ada di Kos Saya.", "Prices, documents and rules. Rooms and staff are in My Kos.")
+            ? t("Harga, dokumen, dan aturan. Kamar dan staf ada di Data Kos.", "Prices, documents and rules. Rooms and staff are in Kos Details.")
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
         }
       >
@@ -173,7 +173,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         <LinkRow href="/setup/staf" Icon={UserPlus} title={t("Akun staf", "Staff accounts")} note={t("Undang staf dan atur siapa yang bisa melihat uang.", "Invite staff and choose who sees the money.")} />
       )}
       {tab === "kos" && canEdit && (
-        <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Kos Saya.", "Name, address, logo and rooms are changed in My Kos.")} />
+        <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Data Kos.", "Name, address, logo and rooms are changed in Kos Details.")} />
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}

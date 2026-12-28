@@ -69,7 +69,7 @@ export async function isOwner(): Promise<boolean> {
   return user.profile?.role === "owner";
 }
 
-// Looking at the money: owners, and staff the owner allowed (Kos Saya → Staf,
+// Looking at the money: owners, and staff the owner allowed (Data Kos → Staf,
 // migration 0061). The database applies the same rule.
 export async function seesMoney(): Promise<boolean> {
   const user = await getCurrentUser();

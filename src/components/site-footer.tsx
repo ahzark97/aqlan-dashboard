@@ -16,6 +16,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
   const link = "inline-flex min-h-11 items-center gap-2.5 text-chrome-ink/85 hover:text-snow hover:underline md:min-h-9";
   const groups: [string, [string, string][]][] = [
     [t("Jelajahi", "Explore"), [
+      [`${home}#lihat`, "Demo"],
       [`${home}#fitur`, t("Fitur", "Features")],
       [`${home}#harga`, t("Harga", "Pricing")],
       [`${home}#faq`, "FAQ"],

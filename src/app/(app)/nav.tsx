@@ -26,14 +26,14 @@ import {
 export const MENU = [
   { href: "/", label: ["Dashboard", "Dashboard"], short: ["Dashboard", "Dashboard"], icon: LayoutDashboard },
   { href: "/kamar", label: ["Kamar & Penghuni", "Rooms & Tenants"], short: ["Kamar", "Rooms"], icon: BedDouble },
-  { href: "/pembayaran", label: ["Pembayaran", "Payments"], short: ["Bayar", "Payments"], icon: Wallet },
+  { href: "/pembayaran", label: ["Tagihan", "Bills"], short: ["Tagihan", "Bills"], icon: Wallet },
   { href: "/bill", label: ["Biaya operasional", "Operating costs"], short: ["Biaya", "Costs"], icon: ReceiptText },
   { href: "/fasilitas", label: ["Fasilitas", "Facilities"], short: ["Fasilitas", "Facilities"], icon: Wrench },
   { href: "/tugas", label: ["Tugas", "Tasks"], short: ["Tugas", "Tasks"], icon: ListChecks },
   { href: "/laporan", label: ["Laporan", "Reports"], short: ["Laporan", "Reports"], icon: ChartColumn },
-  // "Kos Saya" (the setup guide at /setup) isn't one-off: adding floors and
+  // "Data Kos" (the setup guide at /setup) isn't one-off: adding floors and
   // rooms, renaming rooms and per-room prices live there. Owners only.
-  { href: "/setup", label: ["Kos Saya", "My Kos"], short: ["Kos Saya", "My Kos"], icon: House },
+  { href: "/setup", label: ["Data Kos", "Kos Details"], short: ["Data Kos", "Kos Details"], icon: House },
   { href: "/pesan", label: ["Pesan & email", "Messages & email"], short: ["Pesan", "Messages"], icon: MessageSquareText },
   { href: "/pengaturan", label: ["Pengaturan", "Settings"], short: ["Pengaturan", "Settings"], icon: Settings },
 ] as const;
@@ -43,7 +43,7 @@ export const MENU = [
 // the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday pages are Fasilitas and Tugas, so they take the money spots.
 const OWNER_ONLY = new Set<string>(["/setup", "/pesan", "/pengaturan"]);
-// Staff open these only when the owner allows it (Kos Saya → Staf).
+// Staff open these only when the owner allows it (Data Kos → Staf).
 const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
 
 function useMenu() {
@@ -79,7 +79,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
       <ul className="flex h-full flex-col">
         {all.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
-          // Daily pages first; "Kos Saya" and Pengaturan (how the kos is set
+          // Daily pages first; "Data Kos" and Pengaturan (how the kos is set
           // up) sit apart under a small "Atur kos" label.
           const groupStart = item.href === "/setup";
           return (

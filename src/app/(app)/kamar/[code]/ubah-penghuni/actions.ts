@@ -106,7 +106,7 @@ export async function updateTenant(
   if (owner && monthlyRate && monthlyRate !== tenancy.monthly_rate) {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
     if (!(await repriceOpenRent(supabase, tenancy.id, { dueAfter: today })))
-      return { error: t("Sewa baru tersimpan, tapi tagihan berikutnya gagal diperbarui. Cek di Pembayaran.", "The new rent is saved, but the next bill couldn't be updated. Check it in Payments.") };
+      return { error: t("Sewa baru tersimpan, tapi tagihan berikutnya gagal diperbarui. Cek di Tagihan.", "The new rent is saved, but the next bill couldn't be updated. Check it in Bills.") };
   }
 
   revalidatePath("/", "layout");

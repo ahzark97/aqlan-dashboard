@@ -11,10 +11,10 @@ import type { Wifi } from "@/lib/wa-library";
 import { saveSecrets, type MessageState } from "./actions";
 
 // more: null until 0081 is in the database, then one WiFi is all there is.
-export type SecretValues = { wifiName: string; wifiPassword: string; gateCode: string; more: Wifi[] | null; floors: number[] };
+export type SecretValues = { wifiName: string; wifiPassword: string; gateCode: string; group: string | null; more: Wifi[] | null; floors: number[] };
 
 // WiFi and the gate code: one record, filled in here or in Fasilitas.
-export function SecretsForm({ wifiName, wifiPassword, gateCode, more, floors }: SecretValues) {
+export function SecretsForm({ wifiName, wifiPassword, gateCode, group, more, floors }: SecretValues) {
   const t = useT();
   const house = useHouse();
   const [state, action, pending] = useActionState(saveSecrets, { error: null } as MessageState);
@@ -28,6 +28,7 @@ export function SecretsForm({ wifiName, wifiPassword, gateCode, more, floors }: 
         <Field label={rows.length ? t("WiFi umum", "General WiFi") : t("Nama WiFi", "WiFi name")} htmlFor="wifi_name"><input id="wifi_name" name="wifi_name" defaultValue={wifiName} maxLength={60} autoComplete="off" className={inputClass} /></Field>
         <Field label={t("Kata sandi WiFi", "WiFi password")} htmlFor="wifi_password"><input id="wifi_password" name="wifi_password" defaultValue={wifiPassword} maxLength={80} autoComplete="off" className={inputClass} /></Field>
         <Field label={t("Kode gerbang", "Gate code")} htmlFor="gate_code"><input id="gate_code" name="gate_code" defaultValue={gateCode} maxLength={60} autoComplete="off" className={inputClass} /></Field>
+        {group !== null && <div className="max-sm:col-span-2 sm:col-span-3"><Field label={t("Tautan grup WhatsApp (opsional)", "WhatsApp group link (optional)")} htmlFor="group_link"><input id="group_link" name="group_link" type="url" inputMode="url" defaultValue={group} maxLength={90} autoComplete="off" placeholder="https://chat.whatsapp.com/…" className={inputClass} /></Field></div>}
       </div>
       {more && (
         <>

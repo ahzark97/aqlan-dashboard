@@ -162,8 +162,8 @@ export default async function RoomsPage() {
 
       <p className="text-sm text-stone-500">
         {t(
-          "Ketuk kamar kosong untuk menambah penghuni. Tagihan dan pengingat WhatsApp ada di menu Pembayaran.",
-          "Tap an empty room to add a tenant. Bills and WhatsApp reminders are in Payments.",
+          "Ketuk kamar kosong untuk menambah penghuni. Tagihan dan pengingat WhatsApp ada di menu Tagihan.",
+          "Tap an empty room to add a tenant. Bills and WhatsApp reminders are in Bills.",
         )}
       </p>
     </div>

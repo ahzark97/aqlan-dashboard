@@ -9,7 +9,7 @@ export type Audience = "calon" | "penghuni";
 export type FillKey =
   | "nama" | "kamar" | "tanggal" | "jam" | "catatan"
   | "kos" | "alamat" | "maps" | "harga" | "kamar_kosong" | "fasilitas" | "aturan" | "syarat" | "rekening" | "dp" | "deposit" | "tarif_tamu" | "penjaga" | "no_penjaga"
-  | "wifi" | "kode_gerbang";
+  | "wifi" | "kode_gerbang" | "grup";
 
 // ask: filled in per message; the rest comes from the kos's own data.
 // where: the page that value is changed on.
@@ -35,6 +35,7 @@ export const FILLS: Record<FillKey, { id: string; en: string; ask?: boolean; whe
   no_penjaga: { id: "Nomor penjaga", en: "Caretaker's number", where: "/pengaturan?tab=tim#s-commission" },
   wifi: { id: "WiFi", en: "WiFi", private: true },
   kode_gerbang: { id: "Kode gerbang", en: "Gate code", private: true },
+  grup: { id: "Tautan grup WhatsApp", en: "WhatsApp group link", private: true },
 };
 export const FILL_KEYS = Object.keys(FILLS) as FillKey[];
 // WiFi and the gate code are for people who live there.
@@ -50,7 +51,7 @@ const IN: Record<string, string> = {
   survei: "survei survei_besok tindak_lanjut",
   booking: "syarat tata_tertib dp konfirmasi",
   tolak: "penuh tidak_cocok",
-  baru: "selamat_datang wifi gerbang penjaga",
+  baru: "selamat_datang wifi gerbang penjaga grup",
   kabar: "air_listrik masuk_kamar token harga_naik libur hari_raya",
   aturan: "tamu berisik kebersihan",
   sewa: "perpanjang keluar ulasan",
@@ -84,6 +85,7 @@ export const LIBRARY: QuickMessage[] = [
   m("calon", "tidak_cocok", "Menolak dengan sopan", "Decline politely", "Halo Kak {nama}, terima kasih sudah tertarik dengan {kos}. Mohon maaf, kali ini belum bisa kami terima. Semoga segera dapat tempat yang cocok 🙏"),
 
   m("penghuni", "selamat_datang", "Selamat datang", "Welcome", "Selamat datang di {kos}, Kak {nama}! 🎉\n\n🚪 Kamar: {kamar}\n📶 WiFi: {wifi}\n🔑 Kode gerbang: {kode_gerbang}\n🙋 Penjaga: {penjaga} ({no_penjaga})\n\nAda yang kurang di kamar? Kabari saja. Semoga betah ya 😊"),
+  m("penghuni", "grup", "Undang ke grup", "Invite to the group", "Halo Kak {nama}, gabung ke grup WhatsApp {kos} ya, info penting saya kirim di sana:\n{grup}"),
   m("penghuni", "wifi", "Info WiFi", "WiFi details", "Halo Kak {nama}, ini WiFi {kos}:\n📶 {wifi}\n\nMohon tidak dibagikan ke luar ya 🙏"),
   m("penghuni", "gerbang", "Kode gerbang", "Gate code", "Halo Kak {nama}, kode gerbang {kos}: {kode_gerbang}\n\nMohon jangan dibagikan ke siapa pun, dan pastikan gerbang tertutup lagi ya 🔒"),
   m("penghuni", "penjaga", "Kontak penjaga", "Caretaker's contact", "Halo Kak {nama}, kalau perlu bantuan di {kos}, hubungi {penjaga} di {no_penjaga} ya 🙋"),
@@ -117,6 +119,22 @@ export function readWifis(v: unknown): Wifi[] {
   const text = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
   const list = v.slice(0, 10).map((w) => ({ floor: Number(w?.floor), name: text(w?.name, 60), password: text(w?.password, 80) })).filter((w) => Number.isInteger(w.floor) && w.name);
   return list.filter((w, i) => list.findIndex((x) => x.floor === w.floor) === i);
+}
+
+export const PHOTO_MAX = 24;
+export const GROUP_LINK = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]{10,60}$/;
+
+// A message to a whole group greets everyone and names nobody.
+export const forGroup = (body: string) => body.replace(/\b(Halo|Hai) Kak \{nama\}/g, "$1 semua").replace(/, Kak \{nama\}/g, "").replace(/Kak \{nama\}/g, "semua");
+
+// The other way round from fillBody: the text as it was changed by hand, with
+// what Kozin filled in turned back into fill-ins, so it can be kept.
+export function unfill(text: string, body: string, values: Partial<Record<FillKey, string>>): string {
+  let out = text;
+  const used = usedFills(body).map((k) => [k, values[k]?.trim() ?? ""] as const);
+  if (body.includes("Kak {nama}") && !values.nama?.trim()) out = out.replace(/\bKak(?=[,!.\s])/, "Kak {nama}");
+  for (const [k, v] of used.filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length)) out = out.split(v).join(`{${k}}`);
+  return out;
 }
 
 export const TOP = 6; // in "Sering dipakai"

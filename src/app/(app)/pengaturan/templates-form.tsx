@@ -21,7 +21,7 @@ const TO: Partial<Record<TemplateKey, [string, string]>> = {
 
 // The page whose button writes it.
 const PLACE: Record<TemplateKey, [string, string]> = {
-  pengingat: ["di Pembayaran", "in Payments"], kwitansi: ["di Pembayaran", "in Payments"], tamu: ["di halaman kamar", "on a room's page"], layanan: ["di halaman kamar", "on a room's page"],
+  pengingat: ["di Tagihan", "in Bills"], kwitansi: ["di Tagihan", "in Bills"], tamu: ["di halaman kamar", "on a room's page"], layanan: ["di halaman kamar", "on a room's page"],
   kontrak: ["di halaman kamar", "on a room's page"], peringatan: ["di Dashboard", "on the Dashboard"], teknisi: ["di Fasilitas", "in Facilities"], vendor: ["di Fasilitas", "in Facilities"],
 };
 

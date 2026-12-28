@@ -12,7 +12,7 @@ const EN: [RegExp, string][] = [
   [/^Masa paket sudah habis\. Perpanjang di menu Langganan\.$/, "Your plan has ended. Renew it under Subscription."],
   [/^Paket Anda masih aktif sampai (.+)\.$/, "Your plan is still active until $1."],
   [/^Kos Anda punya (.+) kamar\. Paket Free paling banyak 10 kamar\.$/, "Your kos has $1 rooms. Free holds at most 10."],
-  [/^Paket Free tidak memuat akun staf\. Hentikan dulu aksesnya di Kos Saya\.$/, "Free doesn't include staff accounts. Stop their access first."],
+  [/^Paket Free tidak memuat akun staf\. Hentikan dulu aksesnya di Data Kos\.$/, "Free doesn't include staff accounts. Stop their access first."],
   [/^Isi nama kos \(2 sampai 60 huruf\)\.$/, "Enter the kos name (2 to 60 letters)."],
   [/^Isi nama Anda \(2 sampai 60 huruf\)\.$/, "Enter your name (2 to 60 letters)."],
   [/^Isi nama staf \(2 sampai 60 huruf\)\.$/, "Enter the staff member's name (2 to 60 letters)."],

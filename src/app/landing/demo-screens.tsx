@@ -27,7 +27,7 @@ type Sample = {
   paid: string[]; // rooms whose January rent came in just now
   bills: string[]; // building bills paid
   conditions: Record<string, Condition>; // things in room 2-3
-  added: string[]; // rooms added under My Kos
+  added: string[]; // rooms added under Kos Details
   removed: string[]; // sample rooms deleted there
   chat: string; // the tenant whose WhatsApp message is open under Payments
   tenants: Record<string, string>; // people moved in under Rooms
@@ -496,7 +496,7 @@ function Pay({ kos, change }: Props) {
   const isSent = !receipt && sent.includes(chat);
   return (
     <div className="space-y-3">
-      <Head pic="wallet" title={t("Pembayaran", "Payments")} note={t("Tandai lunas, kirim pengingat WhatsApp.", "Mark rent paid, send WhatsApp reminders.")} />
+      <Head pic="wallet" title={t("Tagihan", "Bills")} note={t("Tandai lunas, kirim pengingat WhatsApp.", "Mark rent paid, send WhatsApp reminders.")} />
       <SummaryStrip
         figures={[
           { label: t("Terlambat", "Late"), value: total(late), note: late.length ? t(`${late.length} orang`, `${late.length} tenant`) : t("Tidak ada yang terlambat", "Nothing is late"), tone: late.length ? "alert" : "plain" },
@@ -873,7 +873,7 @@ function MyKos({ kos, change }: Props) {
   const round = "inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent";
   return (
     <div className="space-y-3">
-      <Head pic="home" title={t("Kos Saya", "My Kos")} note={t("Atur jumlah kamar dengan − dan +. Ketuk pintu untuk membukanya.", "Set the number of rooms with − and +. Tap a door to open it.")} />
+      <Head pic="home" title={t("Data Kos", "Kos Details")} note={t("Atur jumlah kamar dengan − dan +. Ketuk pintu untuk membukanya.", "Set the number of rooms with − and +. Tap a door to open it.")} />
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((label, i) => (
           <li key={label}>
@@ -997,11 +997,11 @@ export function DemoScreens() {
   const tabs: { id: Tab; label: string; short?: string; pic: string; View: (p: Props) => ReactNode }[] = [
     { id: "dash", label: "Dashboard", pic: "panel", View: Dash },
     { id: "rooms", label: t("Kamar", "Rooms"), pic: "rooms", View: Rooms },
-    { id: "pay", label: t("Pembayaran", "Payments"), short: t("Bayar", "Payments"), pic: "wallet", View: Pay },
+    { id: "pay", label: t("Tagihan", "Bills"), pic: "wallet", View: Pay },
     { id: "bill", label: t("Biaya operasional", "Operating costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
     { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs", View: Facilities },
     { id: "report", label: t("Laporan", "Reports"), pic: "profit", View: Report },
-    { id: "kos", label: t("Kos Saya", "My Kos"), pic: "home", View: MyKos },
+    { id: "kos", label: t("Data Kos", "Kos Details"), pic: "home", View: MyKos },
   ];
   const [tab, setTab] = useState<Tab>("dash");
   const [kos, setKos] = useState(START);

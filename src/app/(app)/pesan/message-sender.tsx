@@ -2,7 +2,7 @@
 
 import { Select } from "@/components/select";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Ban, CalendarDays, ChevronDown, DoorOpen, House, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { CopyButton } from "@/components/copy-button";
@@ -10,8 +10,11 @@ import { Field, inputClass } from "@/components/form-fields";
 import { WhatsAppLogo } from "@/components/wa-chat";
 import { normalizeWhatsapp } from "@/lib/phone";
 import type { Lang } from "@/lib/i18n-shared";
-import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, fillsFor, groupOfMessage, usedFills, wifiText, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
+import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, unfill, fillsFor, forGroup, groupOfMessage, usedFills, wifiText, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
 import { countMessage, resetMessage, saveMessage, starMessage, type MessageState } from "./actions";
+import type { KosPhoto } from "./load-photos";
+import { Photos } from "./photos";
+import { SendAll, SendGroup, SendPhotos } from "./send-buttons";
 import { SecretsForm, type SecretValues } from "./secrets-form";
 
 type Tenant = { id: string; room: string; floor: number; name: string; phone: string };
@@ -23,13 +26,14 @@ const ICON: Record<string, LucideIcon> = { top: Star, info: House, survei: Calen
 
 // Pick a message, see it filled in, send it on WhatsApp. The ones used most
 // have the first tab; the rest is sorted by moment.
-export function MessageSender({ messages, values, tenants, vacant, room, secrets, house, buttons, lang }: {
+export function MessageSender({ messages, values, tenants, vacant, room, secrets, photos, house, buttons, lang }: {
   messages: ListedMessage[];
   values: Partial<Record<FillKey, string>>;
   tenants: Tenant[];
   vacant: boolean; // a room is empty now
   room?: string;
   secrets: SecretValues | null;
+  photos: KosPhoto[];
   house: boolean;
   buttons: ReactNode; // the wording behind Kozin's own WhatsApp buttons
   lang: Lang;
@@ -52,6 +56,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const [phone, setPhone] = useState("");
   const [own, setOwn] = useState<{ from: string; text: string } | null>(null); // the text changed by hand, for this one time
   const [editing, setEditing] = useState<"no" | "edit" | "new">("no");
+  const [draft, setDraft] = useState<string | null>(null); // a change by hand, on its way to being kept
+  const [picked, setPicked] = useState<string[]>([]); // photos to send along
   const [note, setNote] = useState<MessageState | null>(null);
   const [, start] = useTransition();
   const [ask, popup] = useAsk();
@@ -64,13 +70,17 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const message = list.find((m) => m.key === key) ?? list[0];
   const tenant = audience === "penghuni" ? tenants.find((x) => x.id === who) : undefined;
   const used = usedFills(message.body);
-  const wifi = secrets ? wifiText({ name: secrets.wifiName, password: secrets.wifiPassword }, secrets.more ?? [], tenant?.floor ?? null, house) : "";
-  const filled: Partial<Record<FillKey, string>> = { ...values, wifi, ...asked, ...(tenant ? { nama: tenant.name.split(" ")[0], kamar: tenant.room } : {}) };
+  const wifiOf = (floor: number | null) => (secrets ? wifiText({ name: secrets.wifiName, password: secrets.wifiPassword }, secrets.more ?? [], floor, house) : "");
+  const filled: Partial<Record<FillKey, string>> = { ...values, wifi: wifiOf(tenant?.floor ?? null), ...asked, ...(tenant ? { nama: tenant.name.split(" ")[0], kamar: tenant.room } : {}) };
   // A "nama" nobody filled in shouldn't show as a gap: "Halo Kak, …".
-  const made = fillBody(filled.nama?.trim() ? message.body : message.body.replace(/ \{nama\}/g, ""), filled);
-  const text = own?.from === made ? own.text : made;
-  const missing = used.filter((k) => k !== "nama" && !filled[k]?.trim());
-  const toFill = used.filter((k) => FILLS[k].ask && !(tenant && (k === "nama" || k === "kamar")));
+  const write = (v: Partial<Record<FillKey, string>>) => fillBody(v.nama?.trim() ? message.body : message.body.replace(/ \{nama\}/g, ""), v);
+  const everyone = audience === "penghuni" && who === "all", toGroup = audience === "penghuni" && who === "group";
+  const people = everyone ? tenants.map((x) => ({ ...x, text: write({ ...values, ...asked, nama: x.name.split(" ")[0], kamar: x.room, wifi: wifiOf(x.floor) }) })) : [];
+  const made = toGroup ? fillBody(forGroup(message.body), filled) : everyone ? (people[0]?.text ?? "") : write(filled);
+  const text = own?.from === made && !everyone ? own.text : made;
+  const send = photos.filter((p) => picked.includes(p.name));
+  const missing = used.filter((k) => k !== "nama" && !(everyone && k === "kamar") && !filled[k]?.trim());
+  const toFill = used.filter((k) => FILLS[k].ask && !((tenant || everyone) && (k === "nama" || k === "kamar")) && !(toGroup && k === "nama"));
   const noData = missing.filter((k) => !FILLS[k].ask);
   const typed = phone.trim() ? normalizeWhatsapp(phone) : null;
   const to = tenant?.phone ?? typed ?? "";
@@ -166,7 +176,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
       {note?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{note.error}</p>}
 
       {editing !== "no" ? (
-        <Editor key={editing + message.key} message={editing === "edit" ? message : null} audience={audience} group={group} onDone={(s) => { setEditing("no"); setNote(s); if (s?.key) { setKey(s.key); setFind(null); setGroup(groupOfMessage(s.key)); } }} />
+        <Editor key={editing + message.key} message={editing === "edit" ? message : null} audience={audience} group={group} draft={draft} onDone={(s) => { setEditing("no"); setDraft(null); if (s) setOwn(null); setNote(s); if (s?.key) { setKey(s.key); setFind(null); setGroup(groupOfMessage(s.key)); } }} />
       ) : (
         <div className="grid gap-4 border-t border-stone-200 pt-4 lg:grid-cols-2 lg:items-start">
           <div className="grid grid-cols-2 gap-3">
@@ -175,6 +185,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                 <Field label={t("Kirim ke", "Send to")} htmlFor="wa-tenant">
                   <Select id="wa-tenant" value={who} onChange={(e) => setWho(e.target.value)} className={inputClass}>
                     <option value="">{t("Pilih penghuni…", "Choose a tenant…")}</option>
+                    {tenants.length > 1 && <option value="all">{t(`Semua penghuni (${tenants.length}), satu per satu`, `Every tenant (${tenants.length}), one by one`)}</option>}
+                    <option value="group">{t("Grup WhatsApp", "A WhatsApp group")}</option>
                     {tenants.map((x) => <option key={x.id} value={x.id}>{x.room} · {x.name}</option>)}
                   </Select>
                 </Field>
@@ -219,22 +231,43 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
               </span>
             </div>
             <div className="wa-wall rounded-xl p-3">
-              <textarea aria-label={t("Isi pesan, bisa diubah sebelum dikirim", "The message, can be changed before sending")} value={text} onChange={(e) => setOwn({ from: made, text: e.target.value })}
+              <textarea aria-label={t("Isi pesan, bisa diubah sebelum dikirim", "The message, can be changed before sending")} value={text} readOnly={everyone} onChange={(e) => setOwn({ from: made, text: e.target.value })}
                 className="wa-bubble wa-out field-sizing-content block min-h-24 w-full resize-none text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand" />
             </div>
             {text.includes("…") && missing.length > 0 && <p className="text-xs font-semibold text-gold-700">{t("Masih ada yang kosong (…). Isi dulu, atau ubah langsung di pesannya.", "Something is still missing (…). Fill it in, or change it in the message itself.")}</p>}
+            {text !== made && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2 ring-1 ring-stone-200">
+                <p className="min-w-0 flex-1 text-xs text-stone-600">{t("Perubahan ini hanya untuk sekali kirim.", "This change is for this one time only.")}</p>
+                <button type="button" onClick={() => { setDraft(unfill(text, message.body, filled)); setEditing("edit"); setNote(null); }} className="key key-soft key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold">{t("Simpan perubahan", "Keep the change")}</button>
+              </div>
+            )}
             <div className="flex flex-wrap items-start gap-2">
-              <a href={`https://wa.me/${to}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={sent} className="key key-green key-small inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold sm:flex-none">
-                <WhatsAppLogo className="h-4 w-4" />{to ? t("Kirim di WhatsApp", "Send on WhatsApp") : t("Buka WhatsApp, pilih kontak", "Open WhatsApp, pick a contact")}
-              </a>
-              <span onClick={sent}><CopyButton text={text} label={t("Salin", "Copy")} className={quiet} /></span>
+              {everyone ? (
+                <SendAll key={message.key} people={people} onSent={sent} />
+              ) : (
+                <>
+                  {send.length > 0 ? <SendPhotos key={send.map((p) => p.name).join()} photos={send} text={text} to={to} onSent={sent} />
+                  : toGroup ? <SendGroup text={text} link={secrets?.group ?? ""} onSent={sent} />
+                  : (
+                    <a href={`https://wa.me/${to}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={sent} className="key key-green key-small inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold sm:flex-none">
+                      <WhatsAppLogo className="h-4 w-4" />{to ? t("Kirim di WhatsApp", "Send on WhatsApp") : t("Buka WhatsApp, pilih kontak", "Open WhatsApp, pick a contact")}
+                    </a>
+                  )}
+                  <span onClick={sent}><CopyButton text={text} label={t("Salin", "Copy")} className={quiet} /></span>
+                </>
+              )}
             </div>
           </div>
         </div>
       )}
+      {!everyone && (
+        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
+          <Photos photos={photos} picked={picked} onPick={setPicked} />
+        </Extra>
+      )}
       {audience === "penghuni" && secrets && (
-          <Extra id="wa-rahasia" Icon={KeyRound} title={t("WiFi dan kode gerbang", "WiFi and gate code")} open={noData.some((k) => FILLS[k].private)}>
-            <SecretsForm key={JSON.stringify(secrets)} {...secrets} />
+          <Extra id="wa-rahasia" Icon={KeyRound} title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} open={noData.some((k) => FILLS[k].private)}>
+            <SecretsForm {...secrets} />
           </Extra>
       )}
       </div>
@@ -243,11 +276,11 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   );
 }
 
-function Editor({ message, audience, group, onDone }: { message: ListedMessage | null; audience: Audience; group: string; onDone: (s: MessageState | null) => void }) {
+function Editor({ message, audience, group, draft, onDone }: { message: ListedMessage | null; audience: Audience; group: string; draft: string | null; onDone: (s: MessageState | null) => void }) {
   const t = useT();
   const [title, setTitle] = useState(message?.title[0] ?? "");
   const [cat, setCat] = useState(() => { const g = message ? groupOfMessage(message.key) : group; return g in GROUPS[audience] ? g : ""; });
-  const [body, setBody] = useState(message?.body ?? "Halo Kak {nama}, ");
+  const [body, setBody] = useState((message && draft) ?? message?.body ?? "Halo Kak {nama}, ");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [removing, remove] = useTransition();

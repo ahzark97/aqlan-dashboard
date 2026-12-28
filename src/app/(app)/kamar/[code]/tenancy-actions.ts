@@ -188,7 +188,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   if (bill && (how === "cash" || how === "transfer") && (await ownerOnly())) {
     const { error: payError } = await supabase.rpc("record_payment", { p_invoice_id: String(invoiceId), p_amount: toInvoice(bill).amount, p_paid_on: todayJakarta(), p_method: how });
     paid = !payError;
-    if (payError) return { error: t("Tamunya sudah tercatat, tapi pembayarannya belum. Tandai lunas di Pembayaran.", "The guest is recorded, but the payment isn't. Mark it paid in Payments.") };
+    if (payError) return { error: t("Tamunya sudah tercatat, tapi pembayarannya belum. Tandai lunas di Tagihan.", "The guest is recorded, but the payment isn't. Mark it paid in Bills.") };
   }
   if (bill && !paid) {
     const inv = toInvoice(bill);
@@ -212,7 +212,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
       (other
         ? t(`Kerabat di kamar ${room}: ${people} orang, ${nights} hari. `, `Relatives in room ${room}: ${people} ${people === 1 ? "person" : "people"}, ${nights} day${nights === 1 ? "" : "s"}. `)
         : t(`Tamu ${people} orang, ${nights} malam tercatat. `, `${people} guest${people === 1 ? "" : "s"} recorded for ${nights} night${nights === 1 ? "" : "s"}. `)) +
-      (paid ? t("Lunas, kwitansinya ada di Pembayaran.", "Paid; the receipt is in Payments.") : t("Bayar sebelum menginap.", "Payment is due before the stay.")),
+      (paid ? t("Lunas, kwitansinya ada di Tagihan.", "Paid; the receipt is in Bills.") : t("Bayar sebelum menginap.", "Payment is due before the stay.")),
     wa,
   };
 }

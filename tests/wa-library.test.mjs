@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { createJiti } = createRequire(import.meta.url)("jiti");
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
-const { GROUPS, LIBRARY, TOP, fillBody, groupOfMessage, listMessages, ownKey, readWifis, usedFills, wifiText, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
+const { GROUPS, GROUP_LINK, LIBRARY, TOP, fillBody, forGroup, groupOfMessage, listMessages, ownKey, readWifis, unfill, usedFills, wifiText, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
 
 test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => {
   assert.equal(new Set(LIBRARY.map((m) => m.key)).size, LIBRARY.length);
@@ -53,4 +53,17 @@ test("WiFi: per lantai kalau ada, kalau tidak yang umum", () => {
   assert.equal(wifiText({ name: "", password: "" }, [], 1), "");
   assert.deepEqual(readWifis([{ floor: 1, name: " A ", password: 5 }, { floor: 1, name: "B" }, { floor: "x", name: "C" }, { floor: 2, name: "" }]), [{ floor: 1, name: "A", password: "" }]);
   assert.deepEqual(readWifis("x"), []);
+});
+
+test("ke grup: menyapa semua, tanpa nama siapa pun", () => {
+  for (const m of LIBRARY.filter((m) => m.audience === "penghuni")) assert.ok(!forGroup(m.body).includes("{nama}"), m.key);
+  assert.equal(forGroup("Halo Kak {nama}, air mati"), "Halo semua, air mati");
+  assert.match("https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv", GROUP_LINK);
+  assert.doesNotMatch("https://evil.example/chat.whatsapp.com/AbCdEfGhIjKl", GROUP_LINK);
+});
+
+test("perubahan yang disimpan memakai isian lagi, bukan data satu orang", () => {
+  const body = "Halo Kak {nama}, kamar {kamar} di {kos}.", v = { nama: "Rina", kamar: "2-1", kos: "Kos Melati" };
+  assert.equal(unfill("Hai Kak Rina! Kamar 2-1 di Kos Melati ya.", body, v), "Hai Kak {nama}! Kamar {kamar} di {kos} ya.");
+  assert.equal(unfill("Halo Kak, kamar 2-1 siap", body, { kamar: "2-1" }), "Halo Kak {nama}, kamar {kamar} siap");
 });

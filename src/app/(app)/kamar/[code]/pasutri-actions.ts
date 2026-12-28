@@ -56,7 +56,7 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
   const { data: kos } = await supabase.from("property_settings").select("kos_types").maybeSingle();
   const types = (kos?.kos_types ?? []) as string[];
   if (types.length > 0 && !types.includes("pasutri")) {
-    return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Kos Saya.", "This kos doesn't take married couples. Change the kos type in My kos.") };
+    return { error: t("Kos ini tidak menerima pasutri. Ubah jenis kos di Data Kos.", "This kos doesn't take married couples. Change the kos type in Kos Details.") };
   }
 
   // Documents the owner's rules ask for from a couple.
@@ -141,7 +141,7 @@ export async function becomeCouple(code: string, tenancyId: string, _prev: Pasut
   // 3. the new rent on rent bills from that date that nobody has paid yet
   // (fees, discounts and promo months are kept)
   if (!(await repriceOpenRent(supabase, tenancy.id, { periodFrom: date })))
-    return { error: t("Tercatat sebagai pasutri, tapi tagihan berikutnya gagal diperbarui. Cek di Pembayaran.", "Recorded as a married couple, but the next bill couldn't be updated. Check it in Payments.") };
+    return { error: t("Tercatat sebagai pasutri, tapi tagihan berikutnya gagal diperbarui. Cek di Tagihan.", "Recorded as a married couple, but the next bill couldn't be updated. Check it in Bills.") };
 
   revalidatePath("/", "layout");
   return { error: null, ok: t("Tercatat sebagai pasutri.", "Recorded as a married couple.") };

@@ -130,8 +130,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     pasutri: [
       t("Bisa untuk pasutri?", "Does it work for couples?"),
       t(
-        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum mereka masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Jenis kos (putri, putra, Texas, atau pasutri) dipilih di menu Kos Saya. Kalau kos Anda tidak menerima pasutri, pilihan itu tidak muncul.",
-        "Yes. A couple's room records both people, and Kozin asks for the documents you choose before they move in, by default both KTPs plus a marriage book or family card. Pick your kos type (women, men, mixed or couples) in My Kos. If you don't take couples, the option stays hidden.",
+        "Bisa. Kamar pasutri mencatat dua penghuni, dan Kozin meminta dokumen yang Anda tentukan sebelum mereka masuk, awalnya KTP suami dan istri plus buku nikah atau KK. Jenis kos (putri, putra, Texas, atau pasutri) dipilih di menu Data Kos. Kalau kos Anda tidak menerima pasutri, pilihan itu tidak muncul.",
+        "Yes. A couple's room records both people, and Kozin asks for the documents you choose before they move in, by default both KTPs plus a marriage book or family card. Pick your kos type (women, men, mixed or couples) in Kos Details. If you don't take couples, the option stays hidden.",
       ),
     ],
     kode: [
@@ -151,8 +151,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
-        "Yes. There are 30 ready-made messages for prospects and tenants, to change or add to. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
+        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
     // The owner's promise (27 Dec 2026): 60 days' notice and a copy of the data.

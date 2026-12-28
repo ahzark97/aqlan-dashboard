@@ -123,7 +123,7 @@ function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
           )
         : "",
     ].join(""),
-    button: opts.appUrl ? { label: d.rent.length ? "Buka Pembayaran" : "Buka Kozin", href: esc(opts.appUrl) + page } : undefined,
+    button: opts.appUrl ? { label: d.rent.length ? "Buka Tagihan" : "Buka Kozin", href: esc(opts.appUrl) + page } : undefined,
     foot: "Dikirim otomatis oleh Kozin, hanya kalau ada yang perlu diurus.<br>Ubah penerima atau matikan di menu Pesan &amp; email.",
   });
 

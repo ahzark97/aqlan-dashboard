@@ -19,7 +19,7 @@ export function OldNotes() {
   const red = (words: string) => <span className={css.red}>{words}</span>;
   const notes: { note: ReactNode; pic: string; href: string; title: string; line: string }[] = [
     { note: <>{t("Ayu masuk tgl ", "Ayu moved in on the ")}<s className={css.red}>7</s> 17?</>, pic: "rooms", href: "/kamar", title: t("Penghuni, tanggal masuk", "Tenants, move-in dates"), line: t("Kamar: ketuk kamarnya", "Rooms: tap the room") },
-    { note: <>Sari 2-1, {red(t("sudah transfer??", "paid yet??"))}</>, pic: "wallet", href: "/pembayaran", title: t("Siapa yang sudah bayar", "Who has paid"), line: t("Pembayaran: tagihan otomatis", "Payments: automatic bills") },
+    { note: <>Sari 2-1, {red(t("sudah transfer??", "paid yet??"))}</>, pic: "wallet", href: "/pembayaran", title: t("Siapa yang sudah bayar", "Who has paid"), line: t("Tagihan: tagihan otomatis", "Payments: automatic bills") },
     { note: t("internet bayar tgl brp ya", "internet bill, due when?"), pic: "receipt", href: "/bill", title: t("Listrik, internet, gaji", "Power, internet, wages"), line: t("Biaya operasional", "Operating costs") },
     { note: <>{t("shower bocor, ", "shower leaking, ")}{red(t("telp tukang!!", "call plumber!!"))}</>, pic: "repairs", href: "/fasilitas", title: t("Barang rusak, servis AC", "Repairs, AC service"), line: t("Fasilitas", "Facilities") },
     { note: t("untung bln ini… kira2 aja", "profit this month… roughly?"), pic: "profit", href: "/laporan", title: t("Untung bersih", "Net profit"), line: t("Laporan: terhitung sendiri", "Reports: adds itself up") },

@@ -23,10 +23,10 @@ import { listPayouts, payoutLine } from "@/lib/payout";
 import { Celebrate } from "@/components/celebrate";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 
-export const generateMetadata = () => titled("Pembayaran", "Payments");
+export const generateMetadata = () => titled("Tagihan", "Bills");
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/pembayaran">) {
-  if (!(await seesMoney())) return <NoAccessPage title={["Pembayaran", "Payments"]} />;
+  if (!(await seesMoney())) return <NoAccessPage title={["Tagihan", "Bills"]} />;
   const { tab } = await searchParams;
   const history = tab === "riwayat";
   const { t } = await getT();
@@ -35,13 +35,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
   return (
     <div className="space-y-6">
       <PageHeader pic="wallet"
-        title={t("Pembayaran", "Payments")}
+        title={t("Tagihan", "Bills")}
         subtitle={!owner ? t("Tagihan sewa dan deposit.", "Rent and deposit bills.") : t("Tagihan sewa dan deposit, tandai lunas, kirim pengingat, tagihan, dan kwitansi PDF.", "Rent and deposit bills: mark them paid, send reminders, PDF bills and receipts.")}
       />
       <TabBar
         label={t("Tampilan", "View")}
         tabs={[
-          { href: "/pembayaran", label: t("Tagihan", "Bills"), on: !history },
+          { href: "/pembayaran", label: t("Belum lunas", "Unpaid"), on: !history },
           { href: "/pembayaran?tab=riwayat", label: t("Riwayat & kwitansi", "History & receipts"), on: history },
         ]}
       />
