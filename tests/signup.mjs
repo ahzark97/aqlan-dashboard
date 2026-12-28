@@ -136,9 +136,16 @@ try {
   assert.doesNotMatch(await page("/setup", fresh), /sudah habis/);
   step("masa coba habis: hanya-baca, lalu lanjut dengan Free");
 
-  for (const p of ["/bill", "/laporan", "/fasilitas"]) assert.match(await page(p, fresh), /ada di paket Pro ke atas/, p);
+  // Free owners see a sample of a Pro page, never the page itself.
+  for (const p of ["/bill", "/laporan", "/fasilitas", "/tugas"]) {
+    const text = await page(p, fresh);
+    assert.match(text, /Ada di paket Pro ke atas/, p);
+    assert.match(text, /Data buatan\. Boleh diketuk/, p);
+  }
   assert.match((await get("/laporan/unduh?format=pdf", fresh)).headers.get("location"), /\/langganan$/);
-  assert.match(await page("/setup/staf", fresh), /Akun staf ada di paket Pro ke atas/);
+  const staffPage = await page("/setup/staf", fresh);
+  assert.match(staffPage, /Penjaga masuk dengan akunnya sendiri/);
+  assert.doesNotMatch(staffPage, /id="undang"/); // the invite form
   step("fitur Pro terkunci di Free dengan penjelasan");
 
   // Two kos with an overdue bill in the same hour; sending fails (no email key).

@@ -1037,6 +1037,13 @@ const RAIL: { id: Tab; Icon: LucideIcon }[] = [
   { id: "kos", Icon: House },
 ];
 
+// One screen by itself, for a Free owner who opens a Pro page in the app.
+export function DemoPreview({ id }: { id: "bill" | "fac" | "report" }) {
+  const [kos, setKos] = useState(START);
+  const View = { bill: Bill, fac: Facilities, report: Report }[id];
+  return <View kos={kos} change={(patch) => setKos({ ...kos, ...patch })} go={() => {}} />;
+}
+
 export function DemoScreens() {
   const t = useT();
   const tabs: { id: Tab; label: string; short?: string; pic: string; View: (p: Props) => ReactNode }[] = [

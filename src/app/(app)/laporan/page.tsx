@@ -30,7 +30,7 @@ const lastDay = (m: string) => {
 
 export default async function ReportPage({ searchParams }: PageProps<"/laporan">) {
   if (!(await seesMoney())) return <NoAccessPage title={["Laporan Keuangan", "Financial Report"]} />;
-  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Laporan Keuangan", "Financial Report"]} />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="report" />;
   const { tahun, bulan } = await searchParams;
   const supabase = await createClient();
   const { t: tr, lang } = await getT();

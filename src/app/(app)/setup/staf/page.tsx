@@ -68,7 +68,7 @@ export default async function StaffPage() {
         )}
       </Panel>
       {!planHas(user.plan, "pro") ? (
-        <NeedsPlan what={["Akun staf", "Staff accounts"]} />
+        <NeedsPlan what={["Akun staf", "Staff accounts"]} about={["Penjaga masuk dengan akunnya sendiri, dan Anda pilih siapa yang boleh melihat uang.", "Your caretaker signs in with their own account, and you choose who sees the money."]} />
       ) : (
         <section aria-labelledby="undang" className="slab space-y-4 rounded-2xl bg-white p-5 sm:p-6">
           <h2 id="undang" className="text-lg">{t("Undang staf", "Invite staff")}</h2>

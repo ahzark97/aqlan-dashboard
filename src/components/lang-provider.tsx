@@ -13,6 +13,8 @@ const FinanceContext = createContext(false);
 const BlockedContext = createContext(false);
 // Signed up and still waiting for access (migration 0072).
 const WaitingContext = createContext(false);
+// On the Free plan: what comes with Pro gets a tag.
+const FreeContext = createContext(false);
 
 export function LangProvider({
   lang,
@@ -20,6 +22,7 @@ export function LangProvider({
   finance = false,
   blocked = false,
   waiting = false,
+  free = false,
   house,
   children,
 }: {
@@ -28,6 +31,7 @@ export function LangProvider({
   finance?: boolean;
   blocked?: boolean;
   waiting?: boolean;
+  free?: boolean;
   // Whole houses instead of rooms. Left out on public pages.
   house?: boolean;
   children: ReactNode;
@@ -49,7 +53,7 @@ export function LangProvider({
       <RoleContext.Provider value={role}>
         <FinanceContext.Provider value={finance}>
           <BlockedContext.Provider value={blocked}>
-            <WaitingContext.Provider value={waiting}>{children}</WaitingContext.Provider>
+            <WaitingContext.Provider value={waiting}><FreeContext.Provider value={free}>{children}</FreeContext.Provider></WaitingContext.Provider>
           </BlockedContext.Provider>
         </FinanceContext.Provider>
       </RoleContext.Provider>
@@ -78,6 +82,8 @@ export function useBlocked(): boolean {
 }
 
 export const useWaiting = () => useContext(WaitingContext);
+
+export const useFree = () => useContext(FreeContext);
 
 // True only for owners.
 export function useIsOwner(): boolean {

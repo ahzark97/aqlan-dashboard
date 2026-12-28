@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getLang } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
+import { planHas } from "@/lib/plan";
 import { LangProvider } from "./lang-provider";
 
 // Reads the saved language (a cookie, so request-time: keep inside <Suspense>)
@@ -8,7 +9,7 @@ import { LangProvider } from "./lang-provider";
 export async function WithLang({ children }: { children: ReactNode }) {
   const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
   return (
-    <LangProvider lang={lang} role={user.profile?.role ?? null} finance={user.profile?.finance ?? false} blocked={!user.profile} waiting={user.plan?.waiting === true} house={user.plan?.category === "kontrakan"}>
+    <LangProvider lang={lang} role={user.profile?.role ?? null} finance={user.profile?.finance ?? false} blocked={!user.profile} waiting={user.plan?.waiting === true} free={!planHas(user.plan, "pro")} house={user.plan?.category === "kontrakan"}>
       {children}
     </LangProvider>
   );

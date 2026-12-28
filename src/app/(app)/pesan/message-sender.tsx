@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProTag } from "@/components/pro-tag";
 import { Select } from "@/components/select";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { Ban, CalendarDays, ChevronDown, DoorOpen, House, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
@@ -265,7 +266,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
         </div>
       )}
       {!everyone && (
-        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : !pro ? "Pro" : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
+        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : !pro ? <ProTag /> : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
           {pro ? <Photos photos={photos} picked={picked} onPick={setPicked} /> : (
             <div className="p-3 sm:p-4"><ProNote>{t("Foto kos di pesan ada di paket Pro ke atas.", "Photos of the kos in a message come with Pro and up.")}{photos.length > 0 && t(" Foto yang sudah Anda simpan tidak hilang.", " The photos you saved are kept.")}</ProNote></div>
           )}
@@ -354,7 +355,7 @@ function Editor({ message, audience, group, draft, onDone }: { message: ListedMe
 }
 
 // A folded part under the messages. A link to it (#id) opens it.
-function Extra({ id, Icon, title, note, open, children }: { id: string; Icon: LucideIcon; title: string; note?: string; open?: boolean; children: ReactNode }) {
+function Extra({ id, Icon, title, note, open, children }: { id: string; Icon: LucideIcon; title: string; note?: ReactNode; open?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const go = () => { if (location.hash === "#" + id && box.current) box.current.open = true; };

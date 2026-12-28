@@ -24,7 +24,7 @@ const COLUMNS = "id, source, kind, title, note, due_on, repeat, status, created_
 
 export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
   const [{ t }, user, supabase, { tab: raw }] = await Promise.all([getT(), getCurrentUser(), createClient(), searchParams]);
-  if (!planHas(user.plan, "pro")) return <NeedsPlanPage title={["Tugas", "Tasks"]} />;
+  if (!planHas(user.plan, "pro")) return <NeedsPlanPage page="tasks" />;
   const tab = raw === "nanti" || raw === "selesai" ? raw : "sekarang";
   const owner = user.profile?.role === "owner";
   const month = new Date(new Date().getTime() - 30 * 86_400_000).toISOString();

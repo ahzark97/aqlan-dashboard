@@ -20,6 +20,11 @@ const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
 // null = not known (the database isn't migrated yet): lock nothing.
 export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.comped || RANK[plan.plan] >= RANK[needs];
 
+// Whole pages that come with Pro. Free owners see them in the menu with a
+// "Pro" tag, and a sample inside.
+const PRO_PAGES = ["/bill", "/fasilitas", "/tugas", "/laporan"];
+export const isProPage = (href: string) => PRO_PAGES.includes(href.split(/[?#]/)[0]);
+
 // How many staff the plan holds (migration 0061 enforces it); null = no limit.
 export const staffLimit = (plan: KosPlan | null): number | null => (!plan || plan.comped || plan.plan === "juragan" ? null : plan.plan === "pro" ? 3 : 0);
 

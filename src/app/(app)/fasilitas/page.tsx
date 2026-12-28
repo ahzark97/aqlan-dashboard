@@ -38,7 +38,7 @@ type Row = {
 const YEAR = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" });
 
 export default async function FacilitiesPage() {
-  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Fasilitas", "Facilities"]} />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="fac" />;
   const supabase = await createClient();
   const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;

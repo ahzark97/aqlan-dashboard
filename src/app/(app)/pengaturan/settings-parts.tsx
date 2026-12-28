@@ -177,7 +177,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}
-      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contracts"]} />)}
+      {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contract"]} about={["Penghuni membaca dan menandatangani kontrak Anda di HP-nya, tanpa akun.", "Tenants read and sign your contract on their phone, no account needed."]} />)}
       {SHOW[tab].length > 0 && <SettingsForm
         canEdit={canEdit}
         show={SHOW[tab]}
@@ -221,7 +221,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         />
       )}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
-      {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} />)}
+      {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} about={["Denda mengikuti aturan Anda dan ditagih sekali ketuk.", "Fees follow your own rule and are charged in one tap."]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
       {SHOW[tab].length > 0 && canEdit && (
@@ -233,7 +233,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
 
 // Owner only: is the daily email set up, and when did it last go out.
 async function EmailStatus() {
-  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlan what={["Email harian", "Daily emails"]} plan="Pro" />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlan what={["Email harian", "Daily emails"]} about={["Email pagi berisi yang harus diurus, rekap malam berisi yang terjadi hari itu. Dikirim mulai paket Pro.", "A morning email with what needs doing, an evening recap of what happened. Sent from Pro up."]} />;
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const { data: last } = await supabase
     .from("alert_log")

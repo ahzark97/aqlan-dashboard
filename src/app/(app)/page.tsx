@@ -19,6 +19,9 @@ import { ShieldCheck } from "lucide-react";
 import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { StaffTasks } from "./staff-tasks";
+import { ProTag } from "@/components/pro-tag";
+import { getCurrentUser } from "@/lib/auth";
+import { isProPage, planHas } from "@/lib/plan";
 import { WeekMoves } from "./week-moves";
 import { getT, titled, pageT } from "@/lib/i18n";
 import { locale, named, costText, type Lang } from "@/lib/i18n-shared";
@@ -183,6 +186,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
     listPayouts(supabase),
     loadTemplates(supabase),
   ]);
+  const free = !planHas((await getCurrentUser()).plan, "pro");
   const expenses = (spent ?? []).reduce((s, e) => s + Number(e.amount ?? 0), 0);
   if (paidErr || openErr) {
     return (
@@ -257,7 +261,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
             <Panel
               title={t("Biaya operasional", "Operating costs")}
               id="bills"
-              action={<Link href="/bill" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Buka Biaya operasional", "Open Operating costs")}</Link>}
+              action={<span className="flex items-center gap-2">{free && <ProTag />}<Link href="/bill" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Buka Biaya operasional", "Open Operating costs")}</Link></span>}
             >
               {due.length === 0 ? (
                 <EmptyState small pic="bills">{t("Tidak ada biaya operasional yang jatuh tempo dalam 7 hari.", "No operating costs due in the next 7 days.")}</EmptyState>
@@ -451,6 +455,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const all: Record<ShortcutKey, Shortcut> = { rent, late, report, tenant, tenants, upkeep, repairs, bills, token, ac, rooms, chat: chatTile, messages };
   const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner);
   const links = picked.map((k) => all[k]);
+  const free = !planHas((await getCurrentUser()).plan, "pro");
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";
   return (
     <section aria-labelledby="pintas">
@@ -470,7 +475,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
                 <l.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block font-semibold leading-tight text-stone-900">{l.label}</span>
+                <span className="block font-semibold leading-tight text-stone-900">{l.label}{free && !l.external && isProPage(l.href) && <ProTag className="ml-1.5 align-middle" />}</span>
                 <span className="mt-0.5 block text-xs leading-snug text-stone-600">{l.note}</span>
               </span>
               </>

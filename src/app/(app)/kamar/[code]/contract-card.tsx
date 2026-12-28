@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProTag } from "@/components/pro-tag";
 import { FileSignature } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { signedWhen } from "@/lib/contract";
@@ -25,11 +26,10 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
   const signed = (data ?? []).filter((c) => c.signed_at);
   const waiting = (data ?? []).find((c) => !c.signed_at);
   const pro = planHas(user.plan, "pro");
-  if (!pro && !signed.length) return null;
   const late = waiting ? new Date(waiting.expires_at) < new Date() : false;
   return (
     <div className="mt-6 border-t border-stone-200 pt-5">
-      <h3 className="flex items-center gap-2 text-base text-stone-900"><FileSignature className="h-4 w-4 text-stone-500" aria-hidden="true" />{t("Kontrak", "Contract")}</h3>
+      <h3 className="flex items-center gap-2 text-base text-stone-900"><FileSignature className="h-4 w-4 text-stone-500" aria-hidden="true" />{t("Kontrak", "Contract")}{!pro && <ProTag />}</h3>
       {signed.map((c) => (
         <div key={c.id} className="mt-2 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -47,7 +47,8 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
       {!data?.length && (
         <p className="mt-1 text-sm text-stone-600">
           {t("Penghuni membaca dan menandatangani di HP-nya, tanpa akun.", "The tenant reads and signs on their phone, no account needed.")}{" "}
-          <Link href="/pengaturan?tab=kos#s-contract" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Lihat atau ubah isinya", "See or change the text")}</Link>
+          {pro ? <Link href="/pengaturan?tab=kos#s-contract" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Lihat atau ubah isinya", "See or change the text")}</Link>
+          : user.profile?.role === "owner" && <Link href="/langganan" className="key key-teal key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Lihat paket", "See plans")}</Link>}
         </p>
       )}
       {pro && <ContractSend tenancyId={tenancyId} waitingId={waiting?.id ?? null} signed={signed.length > 0} />}

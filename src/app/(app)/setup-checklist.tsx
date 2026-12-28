@@ -57,7 +57,7 @@ export async function SetupChecklist() {
       hint: t("Siapa saja yang menerima daftar penghuni yang telat bayar.", "Who gets the list of tenants who are late."),
       href: "/pengaturan",
     },
-    {
+    planHas(plan, "pro") && {
       done: (billsMissingDueDay ?? 0) === 0,
       label: t("Isi nominal & jatuh tempo biaya operasional bulanan", "Enter monthly bill amounts and due days"),
       hint: t("Setelah satu bulan berjalan: listrik, internet, air, gaji penjaga.", "After the first month: electricity, internet, water, caretaker's pay."),

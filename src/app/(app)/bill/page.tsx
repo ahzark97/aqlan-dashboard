@@ -38,7 +38,7 @@ function shiftMonth(month: string, by: number): string {
 export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   if (!(await seesMoney()))
     return <NoAccessPage title={["Biaya operasional", "Operating costs"]} />;
-  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage title={["Biaya operasional", "Operating costs"]} />;
+  if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="bill" />;
   const { bulan } = await searchParams;
   // Open the session first: it marks the page as request-time, so reading
   // today's date below is allowed.

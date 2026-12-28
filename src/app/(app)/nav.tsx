@@ -5,7 +5,9 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useBlocked, useIsOwner, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
+import { ProTag } from "@/components/pro-tag";
+import { isProPage } from "@/lib/plan";
+import { useBlocked, useFree, useIsOwner, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -71,6 +73,7 @@ export function Nav() {
 
 export function MenuList({ pathname }: { pathname: string | null }) {
   const t = useT();
+  const free = useFree();
   const { all } = useMenu();
   return (
     <nav aria-label={t("Menu utama", "Main menu")} className="h-full">
@@ -96,6 +99,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
               >
                 <item.icon aria-hidden="true" className={"h-5 w-5 shrink-0 " + (active ? "text-gold-600" : "text-chrome-ink/60")} />
                 {t(item.label[0], item.label[1])}
+                {free && isProPage(item.href) && <ProTag className="ml-auto" />}
               </Link>
               </li>
             </Fragment>
@@ -114,6 +118,7 @@ export function BottomNav() {
 
 export function BottomBar({ pathname }: { pathname: string | null }) {
   const t = useT();
+  const free = useFree();
   // Remember which page the sheet was opened on, so moving to another page
   // closes it without an extra render.
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
@@ -155,6 +160,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                     >
                       <item.icon aria-hidden="true" className={"h-5 w-5 " + (active ? "text-emerald-700" : "text-stone-500")} />
                       {t(item.label[0], item.label[1])}
+                      {free && isProPage(item.href) && <ProTag className="ml-auto" />}
                     </Link>
                   </li>
                 );
@@ -194,8 +200,9 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                   aria-current={active ? "page" : undefined}
                   className={"flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold min-[23rem]:text-xs " + (active ? "text-cream" : "text-chrome-ink/75")}
                 >
-                  <span aria-hidden="true" className={"flex h-7 w-12 items-center justify-center rounded-full " + (active ? "bg-gold-500/20" : "")}>
+                  <span aria-hidden="true" className={"relative flex h-7 w-12 items-center justify-center rounded-full " + (active ? "bg-gold-500/20" : "")}>
                     <item.icon className={"h-5 w-5 " + (active ? "text-gold-400" : "")} />
+                    {free && isProPage(item.href) && <ProTag className="absolute -right-1.5 -top-0.5" />}
                   </span>
                   {t(item.short[0], item.short[1])}
                 </Link>
