@@ -233,6 +233,11 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             >
               WhatsApp {formatWhatsapp(t.whatsapp)}
             </a>
+            {owner && (
+              <Link href={`/pesan?kamar=${room.code}#kirim`} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold">
+                {tr("Pesan siap kirim", "Ready-made messages")}
+              </Link>
+            )}
           </div>
         </div>
 

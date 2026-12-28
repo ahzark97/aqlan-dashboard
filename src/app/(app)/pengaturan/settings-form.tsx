@@ -24,6 +24,7 @@ export type SettingsValues = {
   alertHour: number;
   // Emails switched off; null = the database can't store it yet, or another tab.
   emailOff: string[] | null;
+  paymentMail: boolean; // false until 0079 is in the database
   rateSingle: number | null;
   rateCouple: number | null;
   ratePutra: number | null;
@@ -275,7 +276,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
             ))}
           </select>
         </Field>
-        {values.emailOff && <EmailSwitches off={values.emailOff} />}
+        {values.emailOff && <EmailSwitches off={values.emailOff} payments={values.paymentMail} />}
       </Section>
       {extra}
 
@@ -325,10 +326,11 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
 
 // Which emails Kozin sends. The first two sit inside the daily email; the last
 // two go to the owner's own login address.
-function EmailSwitches({ off }: { off: string[] }) {
+function EmailSwitches({ off, payments }: { off: string[]; payments: boolean }) {
   const t = useT();
   const rows: [string, string, string][] = [
     ["daily", t("Email harian", "Daily email"), t("Sewa dan biaya yang telat", "Late rent and costs")],
+    ...(payments ? [["payments", t("Penghuni membayar", "A tenant paid"), t("Langsung, ke alamat di atas", "At once, to the addresses above")] as [string, string, string]] : []),
     ["tomorrow", t("Biaya jatuh tempo besok", "Costs due tomorrow"), t("Di email harian", "In the daily email")],
     ["repairs", t("Barang yang rusak", "Things to repair"), t("Di email harian", "In the daily email")],
     ["staff", t("Staf baru bergabung", "A staff member joined"), t("Ke email akun Anda", "To your account's email")],
@@ -338,6 +340,7 @@ function EmailSwitches({ off }: { off: string[] }) {
     <fieldset>
       <legend className="text-sm font-medium text-stone-700">{t("Email yang dikirim", "Emails to send")}</legend>
       <input type="hidden" name="email_switches" value="1" />
+      {payments && <input type="hidden" name="email_payments" value="1" />}
       <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
         {rows.map(([key, label, note]) => (
           <label key={key} className="flex min-h-11 items-center gap-3 py-1.5 text-sm text-stone-900">

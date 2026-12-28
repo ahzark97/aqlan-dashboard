@@ -3,6 +3,7 @@ import { defaultTerm, isHouse, renewDays } from "@/lib/house";
 import { ServicesForm } from "./services-form";
 import { SectionHighlight, SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Building2, ChevronRight, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
@@ -63,7 +64,7 @@ function LinkRow({ href, Icon, title, note }: { href: string; Icon: LucideIcon; 
   );
 }
 
-export async function SettingsParts({ tab }: { tab: Tab }) {
+export async function SettingsParts({ tab, children }: { tab: Tab; children?: ReactNode }) {
   const mail = tab === "email";
   if (!(await isOwner())) return <NoAccessPage title={mail ? ["Pesan & email", "Messages & email"] : ["Pengaturan", "Settings"]} />;
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
@@ -142,6 +143,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
       }
     : null;
   const house = await isHouse();
+  const paymentMail = mail && !(await supabase.from("kos_secrets").select("property_id").limit(1)).error;
   const types = (data?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
@@ -151,7 +153,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
         title={mail ? t("Pesan & email", "Messages & email") : t("Pengaturan", "Settings")}
         subtitle={
           mail
-            ? t("Kata-kata WhatsApp ke penghuni, dan email untuk Anda.", "The wording of WhatsApp messages to tenants, and the emails you get.")
+            ? t("Pesan WhatsApp siap kirim, dan email untuk Anda.", "WhatsApp messages ready to send, and the emails you get.")
             : canEdit
             ? t("Harga, dokumen, dan aturan. Kamar dan staf ada di Kos Saya.", "Prices, documents and rules. Rooms and staff are in My Kos.")
             : t("Hanya pemilik yang bisa mengubah pengaturan. Ini nilai yang berlaku sekarang.", "Only an owner can change settings. These are the current values.")
@@ -160,6 +162,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
         {canEdit && !mail && <SettingsSearch />}
       </PageHeader>
       <SectionHighlight />
+      {children}
       {!mail && <TabBar
         label={t("Bagian pengaturan", "Settings parts")}
         tabs={[
@@ -193,6 +196,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
           alertEmails: data?.alert_emails ?? [],
           alertHour: Number(data?.alert_hour ?? 7),
           emailOff: (emailRow?.email_off as string[] | undefined) ?? null,
+          paymentMail,
           rateSingle: data?.rate_single ?? null,
           rateCouple: data?.rate_couple ?? null,
           ratePutra: data?.rate_putra ?? null,

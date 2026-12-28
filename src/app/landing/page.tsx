@@ -174,8 +174,8 @@ async function Landing() {
         <section className="px-4 pb-6 text-center sm:px-6">
           {open && (
             <>
-              <h2 className="mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
-              <p className="mb-8 mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
+              <h2 className="reveal mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
+              <p style={{ "--i": 2 } as CSSProperties} className="reveal mb-8 mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
             </>
           )}
           <GetKozin t={t} open={open} />

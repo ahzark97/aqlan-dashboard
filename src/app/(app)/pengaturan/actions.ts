@@ -29,7 +29,7 @@ const PRICES = [
 ] as const;
 
 // Emails an owner can switch off (migration 0063).
-const EMAILS = ["daily", "repairs", "tomorrow", "staff", "ending"];
+const EMAILS = ["daily", "repairs", "tomorrow", "staff", "ending", "payments"];
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const { t } = await getT();
@@ -140,7 +140,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
       alert_hour: alertHour,
-      ...(formData.has("email_switches") ? { email_off: EMAILS.filter((k) => !formData.getAll("email_on").includes(k)) } : {}),
+      ...(formData.has("email_switches") ? { email_off: EMAILS.filter((k) => !formData.getAll("email_on").includes(k) && (k !== "payments" || formData.has("email_payments"))) } : {}),
       agent_name: agentName,
       caretaker_name: caretakerName || null,
       caretaker_phone: caretakerPhone,

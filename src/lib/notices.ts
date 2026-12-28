@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/alerts";
 import { P, esc, facts, kozinMail, type MailPic } from "@/lib/email-look";
 import { formatDate, rupiah } from "@/lib/format";
+import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
+import { methodName } from "@/lib/pay-methods";
 import { PLANS, SITE } from "@/lib/site";
 import { SITE_URL } from "@/lib/site-url";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
@@ -13,7 +15,7 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type Notice = {
   id: string;
-  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in";
+  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in" | "rent";
   kos: string;
   plan: string;
   emails: string[];
@@ -24,9 +26,10 @@ export type Notice = {
   staff: { name: string; finance: boolean } | null;
   newcomer?: string | null; // whose sign-up this is about
   contract?: { tenant: string; room: string; signed_on: string } | null;
+  payment?: (Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & { invoice: string; tenant: string; room: string; amount: number; paid_on: string; method: string; method_label: string | null; left: number }) | null;
 };
 
-const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door" };
+const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door", rent: "receipt" };
 
 const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
 
@@ -76,6 +79,24 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
       lines: [`${n.kos} sekarang bisa memakai semua halaman Kozin.`, ...(n.trial && n.until ? [`Masa coba Pro berlaku sampai ${formatDate(n.until)}. Belum ada yang perlu dibayar.`] : []), "Mulai dengan menambahkan penghuni yang sudah tinggal."],
       button: "Buka Kozin",
       link: `${home}/`,
+    };
+  }
+  if (n.kind === "rent" && n.payment) {
+    const p = n.payment;
+    const left = Number(p.left);
+    return {
+      subject: `${p.tenant} membayar ${rupiah(Number(p.amount))}`,
+      lines: [left > 0 ? `Pembayaran dari kamar ${p.room} sudah tercatat, masih kurang ${rupiah(left)}.` : `Pembayaran dari kamar ${p.room} sudah tercatat, dan tagihannya lunas.`],
+      rows: [
+        ["Penghuni", `${p.tenant}, kamar ${p.room}`],
+        ["Untuk", invoiceTitle(p)],
+        ["Jumlah", rupiah(Number(p.amount))],
+        ["Cara bayar", methodName(p.method, p.method_label, (id) => id)],
+        ["Tanggal bayar", formatDate(p.paid_on)],
+        ["Status", left > 0 ? `Kurang ${rupiah(left)}` : "Lunas"],
+      ],
+      button: "Lihat pembayaran",
+      link: `${home}/pembayaran/${p.invoice}`,
     };
   }
   if (n.kind === "contract" && n.contract) {

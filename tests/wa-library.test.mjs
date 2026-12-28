@@ -1,0 +1,32 @@
+// The ready-made WhatsApp messages. Run: npm test
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const { createJiti } = createRequire(import.meta.url)("jiti");
+const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
+const { LIBRARY, TOP, fillBody, listMessages, usedFills, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
+
+test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => {
+  assert.equal(new Set(LIBRARY.map((m) => m.key)).size, LIBRARY.length);
+  for (const m of LIBRARY) {
+    assert.deepEqual(wrongFills(m.body, m.audience), [], m.key);
+    assert.ok(m.key.match(/^[a-z0-9_-]{2,60}$/), m.key);
+  }
+  for (const a of ["calon", "penghuni"]) assert.ok(LIBRARY.filter((m) => m.audience === a).length > TOP);
+});
+
+test("WiFi dan kode gerbang tidak pernah untuk calon penyewa", () => {
+  for (const m of LIBRARY.filter((m) => m.audience === "calon")) assert.ok(!usedFills(m.body).some((k) => k === "wifi" || k === "kode_gerbang"), m.key);
+  assert.deepEqual(wrongFills("Kode {kode_gerbang}", "calon"), ["kode_gerbang"]);
+  assert.deepEqual(wrongFills("Kode {kode_gerbang}", "penghuni"), []);
+});
+
+test("urutan: disematkan, paling sering dikirim, lalu bawaan; kata-kata pemilik dipakai", () => {
+  const s = (key, o) => ({ key, audience: "calon", title: null, body: null, uses: 0, pinned: false, ...o });
+  const list = listMessages([s("lokasi", { uses: 3 }), s("penuh", { pinned: true }), s("harga", { body: "Harga baru" }), s("own-1", { title: "Parkir", body: "Info parkir", uses: 9 })]).filter((m) => m.audience === "calon");
+  assert.deepEqual(list.slice(0, 4).map((m) => m.key), ["penuh", "own-1", "lokasi", "perkenalan"]);
+  assert.equal(list.find((m) => m.key === "harga").body, "Harga baru");
+});
+
+test("isian yang kosong terlihat", () => assert.equal(fillBody("Jam {jam} di {kos}", { kos: "Melati" }), "Jam … di Melati"));

@@ -53,6 +53,8 @@ async function fill(t, who) {
   await t.q("insert into prepay_rules (months, kind, value) values (3, 'percent', 5)");
   await t.q("insert into message_templates (key, body) values ('pengingat', 'Halo {nama} {jumlah}')");
   await t.q("insert into doc_purge_log (tenant_name, files) values ('Rahasia', 1)");
+  await t.q("select count_quick_message('harga', 'calon')");
+  await t.q("insert into kos_secrets (wifi_name, gate_code) values ('Kos', '1234')");
   await t.q("select create_staff_invite('Budi')");
   await t.be("admin");
   await t.q("insert into alert_log (property_id, day) select property_id, '2026-01-01' from profiles where id = $1", [who]);

@@ -444,7 +444,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   const ac: Shortcut = { href: "/fasilitas#ac", label: t("Servis AC", "AC service"), note: t("Jadwal dan kontak teknisi", "Schedule and technician"), icon: Wind };
   const late: Shortcut = { href: "/pembayaran#late", label: t("Sewa telat", "Overdue rent"), note: t("Siapa yang belum bayar", "Who hasn't paid yet"), icon: AlarmClock };
   const tenants: Shortcut = { href: "/kamar#penghuni", label: t("Daftar penghuni", "Tenant list"), note: t("Kontak dan masa sewa", "Contacts and lease dates"), icon: Users };
-  const messages: Shortcut = { href: "/pesan#s-templates", label: t("Ubah pesan WhatsApp", "Edit WhatsApp messages"), note: t("Pengingat, kwitansi, teknisi", "Reminders, receipts, technician"), icon: MessageSquareText };
+  const messages: Shortcut = { href: "/pesan#kirim", label: t("Kirim pesan WhatsApp", "Send a WhatsApp message"), note: t("Calon penyewa dan penghuni", "Prospects and tenants"), icon: MessageSquareText };
   // Each user's own picks (Atur), or the built-in set: owners lead with
   // money, staff with daily jobs. Staff never get money pages.
   const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };

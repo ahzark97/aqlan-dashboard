@@ -141,3 +141,40 @@ test("rencana keluar: tidak ada tagihan sewa sesudahnya", () => as(db, OWNER, as
   await t.q("select generate_due_invoices(40)");
   assert.equal(await n(), 2);
 }));
+
+test("penghuni membayar: satu email ke alamat email harian, bisa dimatikan, tidak untuk yang lama atau dibatalkan", () => as(db, OWNER, async (t) => {
+  const D = "(now() at time zone 'Asia/Jakarta')::date";
+  const room = await t.one("insert into rooms (code, floor) values ('9-1', 9) returning id");
+  const who = await t.one("insert into tenants (full_name, whatsapp) values ('Rina Uji', '6281200000000') returning id");
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', 'uji/x.jpg', $2, now())", [who, OWNER]);
+  const stay = await t.one(`select start_tenancy($1, $2, 'single', null, ${D}, 1000000, null, 0::smallint, 500000, false)`, [who, room]);
+  await t.be("admin");
+  await t.q("update tenancies set created_at = now() - interval '1 day'"); // one test is one moment
+  await t.q("update property_settings set alert_emails = array['ayah@example.test', 'saya@example.test']");
+  await t.q("update subscriptions set comped = true, plan = 'pro'");
+  await t.be(OWNER);
+  const bill = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent' limit 1", [stay]);
+  await t.q(`select record_payment($1, 400000, ${D} - 30)`, [bill]); // typed in late
+  await t.be(null);
+  assert.equal(await claim(t), null);
+  await t.be(OWNER);
+  await t.q(`select record_payment($1, 100000, ${D})`, [bill]);
+  await t.be(null);
+  const n = await claim(t);
+  assert.deepEqual([n.kind, n.emails, n.payment.tenant, n.payment.room, n.payment.amount, n.payment.left, n.payment.method], ["rent", ["ayah@example.test", "saya@example.test"], "Rina Uji", "9-1", 100000, 500000, "transfer"]);
+  await done(t, n);
+  assert.equal(await claim(t), null);
+  await off(t, ["payments"]);
+  await t.be(OWNER);
+  await t.q(`select record_payment($1, 100000, ${D})`, [bill]);
+  await t.be(null);
+  assert.equal(await claim(t), null);
+  await off(t, []);
+  await t.be(OWNER);
+  const wrong = await t.one(`select record_payment($1, 100000, ${D})`, [bill]);
+  await t.q("select void_payment($1, 'salah catat')", [wrong]);
+  await t.be("admin");
+  await t.q("delete from private.notices where key <> $1", [wrong]);
+  await t.be(null);
+  assert.equal(await claim(t), null); // undone before the email went out
+}));

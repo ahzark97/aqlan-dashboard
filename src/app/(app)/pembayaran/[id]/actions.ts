@@ -4,6 +4,8 @@ import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendNotices } from "@/lib/notices";
 import { requireActiveUser, kosFile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
@@ -59,6 +61,7 @@ export async function recordPayment(invoiceId: string, _prev: PayState, formData
     return { error: msg, field: /jumlah|sisa/i.test(msg) ? "amount" : /tanggal/i.test(msg) ? "paid_on" : undefined };
   }
 
+  after(() => sendNotices().catch((e) => console.error("notices:", e))); // the email that someone paid
   revalidatePath("/", "layout");
   redirect(`/pembayaran/${invoiceId}?dicatat=${paymentId}`);
 }
