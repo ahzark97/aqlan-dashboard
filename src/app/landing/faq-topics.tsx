@@ -1,14 +1,19 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export type FaqRoom = { id: string; name: string; qa: [string, string][] };
 
 // The FAQ by topic: title and topics on the left, the questions beside them
 // (under them on a phone). One topic open at a time, its first answer already
-// showing. All answers are in the page, for search engines.
+// showing (not on phones). All answers are in the page, for search engines.
 export function FaqTopics({ rooms, children }: { rooms: FaqRoom[]; children: ReactNode }) {
   const [picked, setPicked] = useState(rooms[0].id);
+  // phones start with every answer closed: an open one fills half the screen
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia("(width < 40rem)").matches) list.current?.querySelectorAll("details").forEach((d) => { d.open = false; });
+  }, []);
   return (
     <div className="lg:grid lg:grid-cols-[1fr_1.55fr] lg:items-start lg:gap-14">
       <div>
@@ -21,7 +26,7 @@ export function FaqTopics({ rooms, children }: { rooms: FaqRoom[]; children: Rea
           ))}
         </div>
       </div>
-      <div className="max-lg:mt-6">
+      <div ref={list} className="max-lg:mt-6">
         {rooms.map(({ id, name, qa }) => (
           <div key={id} id={`faq-${id}`} role="region" aria-label={name} hidden={picked !== id} className="slab divide-y divide-stone-200 rounded-2xl bg-white">
             {qa.map(([q, a], i) => (

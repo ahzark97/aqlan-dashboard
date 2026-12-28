@@ -6,6 +6,7 @@ import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
 import { Rules } from "./rules";
+import { MoreOnPhones } from "./more-on-phones";
 import { PlanTable } from "./plan-table";
 import { StepPicture } from "./step-pictures";
 import { SECTION, SectionHead } from "./section-head";
@@ -95,7 +96,7 @@ function Reassurance({ t }: { t: T }) {
     { Icon: House, title: t("Kost dan kontrakan", "Kos and rental houses"), body: t("Per kamar tiap bulan, atau per rumah sampai 36 bulan.", "By the room each month, or by the house for up to 36 months.") },
   ];
   return (
-    <ul className="mt-8 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6">
+    <MoreOnPhones className="mt-8 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6" short="max-md:[&>li:nth-child(n+2)]:hidden" label={t("Lihat 3 alasan lagi", "See 3 more reasons")}>
       {facts.map(({ Icon, title, body }) => (
         <li key={title} className="flex items-start gap-4">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Icon className="h-5 w-5" /></span>
@@ -105,7 +106,7 @@ function Reassurance({ t }: { t: T }) {
           </p>
         </li>
       ))}
-    </ul>
+    </MoreOnPhones>
   );
 }
 

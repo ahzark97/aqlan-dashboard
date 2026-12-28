@@ -35,13 +35,13 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
   return (
     <footer className="foot-wash bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-[1.6fr_0.8fr_1.2fr_1fr_1.3fr]">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-[1.6fr_0.8fr_1.2fr_1fr_1.3fr]">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Logo tone="light" />
             <p className="mt-5 max-w-xs font-display text-xl font-bold leading-snug text-cream">
               {t("Tagihan kos siap otomatis. Anda tetap cozy.", "Rent bills make themselves. You stay cozy.")}
             </p>
-            <p className="mt-2 max-w-xs leading-relaxed">
+            <p className="mt-2 max-w-xs leading-relaxed max-md:hidden">
               {t("Kozin mencatat kamar, sewa, dan biaya kost Anda, lalu menghitung untungnya di paket Pro. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit on the Pro plan. Made by a kos owner in Jakarta.")}
             </p>
             <div className="mt-5 flex gap-2">
@@ -66,14 +66,14 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
               </ul>
             </nav>
           ))}
-          <address className="not-italic max-md:col-span-2">
+          <address className="not-italic">
             <p className={title}>{t("Hubungi kami", "Contact us")}</p>
             <ul className="mt-1.5">
               <li>
                 <a href={waLink(t("Halo, saya mau tanya soal Kozin.", "Hi, I have a question about Kozin."))} target="_blank" rel="noopener noreferrer" className={link}>
                   <MessageCircle className="h-4 w-4 shrink-0 text-brass-light" aria-hidden="true" />
                   <span className="sr-only">WhatsApp</span>
-                  {SITE.whatsappText}
+                  <span className="whitespace-nowrap">{SITE.whatsappText}</span>
                 </a>
               </li>
               <li>

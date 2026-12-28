@@ -150,10 +150,14 @@ function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
                   {/* what it is, in plain words, before what it does */}
                   <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kost dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
-                  {t(
-                    "Kamar, penghuni, deposit, dan tagihan tercatat di satu tempat, dan tagihannya tinggal Anda kirim lewat WhatsApp. Paket Pro menambah fasilitas dan perbaikan, akun penjaga, biaya, sampai untung bersih.",
-                    "Rooms, tenants, deposits and bills live in one place, and you just send the bills on WhatsApp. The Pro plan adds facilities and repairs, a caretaker's login, costs and net profit.",
-                  )}
+                  {t("Tagihannya tinggal Anda kirim lewat WhatsApp.", "You just send the bills on WhatsApp.")}
+                  {/* phones: short, so the house comes sooner; the prices list the rest */}
+                  <span className="max-sm:hidden">{" "}
+                    {t(
+                      "Kamar, penghuni, dan deposit tercatat di satu tempat. Paket Pro menambah fasilitas dan perbaikan, akun penjaga, biaya, sampai untung bersih.",
+                      "Rooms, tenants and deposits live in one place. The Pro plan adds facilities and repairs, a caretaker's login, costs and net profit.",
+                    )}
+                  </span>
                 </p>
                 <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">
                   <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">

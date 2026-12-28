@@ -2,6 +2,7 @@
 
 import { PlanTag } from "@/components/plan-tag";
 import { useState, type ReactNode } from "react";
+import { MoreOnPhones } from "./more-on-phones";
 import { Zap } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { Pic } from "@/components/pic";
@@ -16,24 +17,16 @@ const INCOME = 21_600_000; // 12 rooms
 
 export function Rules() {
   const t = useT();
-  const [all, setAll] = useState(false); // phones start with three
   return (
-    <>
-    <ul className={"grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5 " + (all ? "" : "max-md:[&>li:nth-child(n+4)]:hidden")}>
-      {/* phones show the first three: a bill, the profit and the caretaker, not three about bills */}
+    <MoreOnPhones className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" short="max-md:[&>li:nth-child(n+3)]:hidden" label={t("Lihat 4 aturan lagi", "See 4 more rules")}>
+      {/* phones show the first two: a bill and the profit, not two about bills */}
       <DueDay t={t} />
       <Profit t={t} />
       <Staff t={t} />
       <Message t={t} />
       <LateFee t={t} />
       <Prepay t={t} />
-    </ul>
-    {!all && (
-      <button type="button" onClick={() => setAll(true)} className="key key-plain mt-5 flex min-h-12 w-full items-center justify-center rounded-xl font-semibold md:hidden">
-        {t("Lihat 3 aturan lagi", "See 3 more rules")}
-      </button>
-    )}
-    </>
+    </MoreOnPhones>
   );
 }
 
