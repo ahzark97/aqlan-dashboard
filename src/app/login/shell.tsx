@@ -13,12 +13,11 @@ import { makeT, type Lang } from "@/lib/i18n-shared";
 export function AuthShell({ lang, title, intro, children, back, home = false }: { lang: Lang; title: string; intro: string; children: ReactNode; back?: { href: string; label: string }; home?: boolean }) {
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 pb-12 pt-20">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
         <AuthBackdrop />
-        {home && <HomeLink t={makeT(lang)} />}
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
-            <Logo size="lg" tone="light" />
+            {home ? <Link href="/"><Logo size="lg" tone="light" /></Link> : <Logo size="lg" tone="light" />}
           </div>
           <div className="slab rounded-2xl bg-white p-6 sm:p-7">
             <h1 className="text-xl text-stone-900">{title}</h1>
@@ -32,7 +31,8 @@ export function AuthShell({ lang, title, intro, children, back, home = false }: 
               </Link>
             </p>
           )}
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {home && <HomeLink t={makeT(lang)} />}
             <ThemeSwitch />
             <LangSwitch />
           </div>

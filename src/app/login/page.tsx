@@ -32,13 +32,12 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 pb-12 pt-20">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
         <AuthBackdrop />
-        <HomeLink t={t} />
 
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
-            <Logo size="lg" tone="light" />
+            <Link href="/"><Logo size="lg" tone="light" /></Link>
             <p className="mt-6 text-sm text-chrome-ink/80">
               {t("Masuk untuk mengelola kos.", "Sign in to manage the kos.")}
             </p>
@@ -67,9 +66,10 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
               {signupOpen() ? t("Belum punya akun? Daftar", "No account yet? Sign up") : t("Belum pakai Kozin? Lihat apa itu Kozin", "New to Kozin? See what it does")}
             </Link>
           </p>
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <HomeLink t={t} />
             <ThemeSwitch />
-          <LangSwitch />
+            <LangSwitch />
           </div>
         </div>
       </main>
