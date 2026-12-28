@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanName } from "@/components/plan-tag";
 import { useState } from "react";
 import { Check, ChevronDown, Clock } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
@@ -69,7 +70,7 @@ export function PlanCards({ open }: { open: boolean }) {
                 {t("Segera hadir", "Coming soon")}
               </span>
             )}
-            <h3 className="text-lg">{p.name}</h3>
+            <h3 className="flex min-h-9 items-center text-lg"><PlanName id={p.id} name={p.name} /></h3>
             <p
               className={
                 "mt-1 text-sm lg:min-h-[2lh] " + (on ? "text-air-soft" : "text-stone-600")

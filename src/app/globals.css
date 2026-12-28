@@ -1048,3 +1048,15 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @keyframes pop-number { from { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .pop-number { animation: none; } }
+
+/* Plan tags (components/plan-tag.tsx). Same colours by day and by night: they
+   are things, not text. Everything is in em, so one size sets it all. */
+.plan-tag { display: inline-flex; flex-shrink: 0; align-items: center; font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: 0.01em; white-space: nowrap; vertical-align: middle; }
+.plan-tag-sm { font-size: 0.6875rem; }
+.plan-tag-md { font-size: 0.875rem; }
+.plan-tag-lg { font-size: 1.125rem; }
+@media (max-width: 639px) { table .plan-tag-md { font-size: 0.6875rem; } }
+/* a brass key tag: pointed end, with the hole for the ring */
+.plan-tag-pro { padding: 0.3em 0.6em 0.3em 1.45em; border-radius: 0 0.35em 0.35em 0; color: #2b1c05; background: linear-gradient(#efc981, #c8923a 60%, #b27f2c); clip-path: polygon(0.6em 0, 100% 0, 100% 100%, 0.6em 100%, 0 68%, 0 32%); mask: radial-gradient(circle at 0.85em 50%, #0000 0.2em, #000 0.25em); }
+/* three golden roofs in a row over a teal wall */
+.plan-tag-juragan { padding: 0.72em 0.6em 0.3em; border-radius: 0 0 0.3em 0.3em; color: #fbf3df; background: linear-gradient(#efc981, #c8923a 0.48em, #0f5a5c 0.48em, #0b4146); clip-path: polygon(0 0.48em, 16.67% 0, 33.33% 0.48em, 50% 0, 66.67% 0.48em, 83.33% 0, 100% 0.48em, 100% 100%, 0 100%); }

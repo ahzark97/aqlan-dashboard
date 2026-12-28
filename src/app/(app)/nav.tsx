@@ -5,7 +5,7 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ProTag } from "@/components/pro-tag";
+import { ProTag } from "@/components/plan-tag";
 import { isProPage } from "@/lib/plan";
 import { useBlocked, useFree, useIsOwner, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
 import {
@@ -154,13 +154,13 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={
-                        "flex min-h-14 items-center gap-3 rounded-2xl px-3.5 text-[0.9375rem] font-semibold ring-1 " +
+                        "relative flex min-h-14 items-center gap-3 rounded-2xl px-3.5 text-[0.9375rem] font-semibold ring-1 " +
                         (active ? "bg-emerald-50 text-emerald-900 ring-emerald-200" : "bg-stone-50 text-stone-800 ring-stone-200 hover:bg-stone-100")
                       }
                     >
                       <item.icon aria-hidden="true" className={"h-5 w-5 " + (active ? "text-emerald-700" : "text-stone-500")} />
                       {t(item.label[0], item.label[1])}
-                      {free && isProPage(item.href) && <ProTag className="ml-auto" />}
+                      {free && isProPage(item.href) && <ProTag className="absolute right-2 top-1.5" />}
                     </Link>
                   </li>
                 );

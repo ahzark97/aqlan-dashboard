@@ -1,3 +1,4 @@
+import { PlanName } from "@/components/plan-tag";
 import { Check, ChevronDown, Clock, X } from "lucide-react";
 import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
@@ -99,7 +100,7 @@ export function PlanTable({ t }: { t: T }) {
               <td />
               {PLANS.map((p) => (
                 <th key={p.id} scope="col" className="px-1 py-3 text-center align-top font-display text-sm font-bold text-stone-900 sm:text-lg">
-                  {p.name}
+                  <span className="flex min-h-7 items-center justify-center"><PlanName id={p.id} name={p.name} size="md" /></span>
                   <span className="block font-sans text-xs font-medium tabular-nums text-stone-600">{p.price ? `Rp${p.price / 1000}${t("rb", "k")}` : "Rp0"}</span>
                   {p.soon && <span className="block font-sans text-xs font-semibold text-gold-700">{t("Segera hadir", "Coming soon")}</span>}
                 </th>

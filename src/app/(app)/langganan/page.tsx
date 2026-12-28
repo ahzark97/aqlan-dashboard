@@ -1,3 +1,4 @@
+import { PlanName } from "@/components/plan-tag";
 import { NoAccessPage } from "@/components/no-access";
 import { EmptyState, Panel } from "@/components/ledger";
 import { PageHeader } from "@/components/page-header";
@@ -76,7 +77,7 @@ export default async function SubscriptionPage() {
       <section aria-labelledby="paket" className="slab rounded-2xl bg-white p-5 sm:p-6">
         <h2 id="paket" className="text-sm text-stone-600">{t("Paket sekarang", "Current plan")}</h2>
         <p className="mt-1 font-display text-2xl font-semibold text-stone-900">
-          {planName(sub.plan)}
+          <PlanName id={sub.plan} name={planName(sub.plan)} />
           {trial && <span className="ml-2 align-middle text-sm font-medium text-stone-600">{t("masa coba", "trial")}</span>}
         </p>
         <p className={"mt-1 text-sm " + (over && !sub.comped ? "text-red-700" : "text-stone-600")}>

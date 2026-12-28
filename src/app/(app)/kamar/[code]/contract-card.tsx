@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProTag } from "@/components/pro-tag";
+import { ProTag } from "@/components/plan-tag";
 import { FileSignature } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { signedWhen } from "@/lib/contract";

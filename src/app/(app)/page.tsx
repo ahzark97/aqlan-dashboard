@@ -19,7 +19,7 @@ import { ShieldCheck } from "lucide-react";
 import { DailyTip, Greeting } from "./greeting";
 import { KosStrip } from "./kos-strip";
 import { StaffTasks } from "./staff-tasks";
-import { ProTag } from "@/components/pro-tag";
+import { ProTag } from "@/components/plan-tag";
 import { getCurrentUser } from "@/lib/auth";
 import { isProPage, planHas } from "@/lib/plan";
 import { WeekMoves } from "./week-moves";

@@ -1,3 +1,4 @@
+import { PlanTag } from "@/components/plan-tag";
 import Link from "next/link";
 import { ChevronRight, DoorOpen, KeyRound, LogOut, ShieldCheck, Signature, Sparkles } from "lucide-react";
 import { logout } from "@/app/login/actions";
@@ -121,6 +122,7 @@ export default async function AccountPage() {
                 <span className="block font-medium text-stone-900">{t("Langganan", "Subscription")}</span>
                 <span className="block text-sm text-stone-600">{planLine}</span>
               </span>
+              {plan && plan.plan !== "free" && <PlanTag plan={plan.plan} size="md" />}
               {arrow}
             </Link>
           </li>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanTag } from "@/components/plan-tag";
 import { useState, type ReactNode } from "react";
 import { Zap } from "lucide-react";
 import { useT } from "@/components/lang-provider";
@@ -63,7 +64,7 @@ function Rule({ pic, title, children, result, pro, label }: { pic: string; title
   return (
     <li className="slab rise row-span-3 grid grid-rows-subgrid gap-y-0 rounded-2xl bg-white p-5 sm:p-6">
       <h3 className="flex items-center gap-2.5 text-base text-stone-600"><Pic name={pic} className="h-9 w-9 shrink-0" />{title}
-        {pro && <span className="ml-auto shrink-0 rounded-full bg-gold-500 px-2.5 py-0.5 text-xs font-bold text-on-gold">{t("Paket Pro", "Pro plan")}</span>}
+        {pro && <PlanTag plan="pro" size="md" className="ml-auto" />}
       </h3>
       <p className="mt-2 font-display text-xl font-bold leading-[1.8] text-stone-900">{children}</p>
       <div className="flex pt-4">

@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { getT } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { ProPreview, type Preview } from "@/components/pro-preview";
-import { ProTag } from "@/components/pro-tag";
+import { ProTag } from "@/components/plan-tag";
 import { isOwner } from "@/lib/auth";
 
 // Shown instead of a feature the kos's plan doesn't include. about: one line on

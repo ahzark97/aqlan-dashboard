@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanName } from "@/components/plan-tag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -106,7 +107,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
             >
               <input type="radio" name="pilihan" value={p.id} checked={on} disabled={p.soon} onChange={() => setPicked(p.id)} className="sr-only" />
               <span className="flex items-center justify-between gap-2">
-                <span className="font-display text-lg font-bold text-stone-900">{p.name}</span>
+                <span className="flex min-h-8 items-center font-display text-lg font-bold text-stone-900"><PlanName id={p.id} name={p.name} /></span>
                 {p.soon ? (
                   <span className="text-sm text-stone-600">{t("Segera hadir", "Coming soon")}</span>
                 ) : (
