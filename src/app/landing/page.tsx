@@ -151,8 +151,8 @@ function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?
                   {/* what it is, in plain words, before what it does */}
                   <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kost dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
                   {t(
-                    "Tagihannya muncul sebelum jatuh tempo, Anda tinggal kirim lewat WhatsApp. Harga sampai kata-katanya ikut aturan Anda. Dengan paket Pro, denda dan untung bersih juga terhitung sendiri.",
-                    "Bills appear before they're due, and you just send them on WhatsApp. Prices and even the wording follow your rules. With the Pro plan, late fees and net profit add themselves up too.",
+                    "Kamar, penghuni, deposit, dan tagihan tercatat di satu tempat, dan tagihannya tinggal Anda kirim lewat WhatsApp. Paket Pro menambah fasilitas dan perbaikan, akun penjaga, biaya, sampai untung bersih.",
+                    "Rooms, tenants, deposits and bills live in one place, and you just send the bills on WhatsApp. The Pro plan adds facilities and repairs, a caretaker's login, costs and net profit.",
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">

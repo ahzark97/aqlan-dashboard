@@ -19,12 +19,13 @@ export function Rules() {
   return (
     <>
     <ul className={"grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5 " + (all ? "" : "max-md:[&>li:nth-child(n+4)]:hidden")}>
+      {/* phones show the first three: a bill, the profit and the caretaker, not three about bills */}
       <DueDay t={t} />
-      <LateFee t={t} />
-      <Message t={t} />
       <Profit t={t} />
-      <Prepay t={t} />
       <Staff t={t} />
+      <Message t={t} />
+      <LateFee t={t} />
+      <Prepay t={t} />
     </ul>
     {!all && (
       <button type="button" onClick={() => setAll(true)} className="key key-plain mt-5 flex min-h-12 w-full items-center justify-center rounded-xl font-semibold md:hidden">

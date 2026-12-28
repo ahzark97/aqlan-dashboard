@@ -2,7 +2,7 @@
 
 import { Select } from "@/components/select";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { CopyButton } from "@/components/copy-button";
@@ -36,6 +36,14 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
 }) {
   const t = useT();
   const [audience, setAudience] = useState<Audience>(!room && vacant ? "calon" : "penghuni") // someone may be asking about the empty room;
+  const [mode, setMode] = useState<"kirim" | "tombol">("kirim");
+  // A link to the wording (#s-templates, from the search in Pengaturan) opens that part.
+  useEffect(() => {
+    const go = () => { if (location.hash !== "#s-templates") return; setMode("tombol"); requestAnimationFrame(() => document.getElementById("kirim")?.scrollIntoView({ block: "start" })); };
+    go();
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
   const [key, setKey] = useState<string | null>(null);
   const [group, setGroup] = useState("top");
   const [find, setFind] = useState<string | null>(null); // null: the search field is closed
@@ -80,19 +88,47 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h2 className="flex items-center gap-2.5 text-lg">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#1f7a4d] text-snow"><WhatsAppLogo className="h-5 w-5" /></span>
-          {t("Pesan siap kirim", "Ready-made messages")}
+          {t("Pesan WhatsApp", "WhatsApp messages")}
         </h2>
-        <div className="flex items-center gap-3 max-sm:w-full">
-          <span id="wa-untuk" className="shrink-0 text-sm font-medium text-stone-600">{t("Untuk siapa?", "For whom?")}</span>
-          <div role="radiogroup" aria-labelledby="wa-untuk" className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-seg p-1">
-            {([["calon", t("Calon", "Prospect"), UserSearch], ["penghuni", t("Penghuni", "Tenant"), Users]] as const).map(([v, text, Icon]) => (
-              <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setGroup("top"); setFind(null); setEditing("no"); setNote(null); }}
-                className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold sm:px-4 " + (audience === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{text}{v === "calon" && lang === "id" && <span className="max-sm:sr-only"> penyewa</span>}</span>
-              </button>
-            ))}
-          </div>
+        <div role="tablist" aria-label={t("Pesan WhatsApp", "WhatsApp messages")} className="grid grid-cols-2 gap-1 rounded-xl bg-seg p-1 max-sm:w-full">
+          {([["kirim", t("Kirim pesan", "Send a message"), Send], ["tombol", t("Teks tombol", "Button texts"), SlidersHorizontal]] as const).map(([v, text, Icon]) => (
+            <button key={v} type="button" role="tab" aria-selected={mode === v} onClick={() => setMode(v)}
+              className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold sm:px-4 " + (mode === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{text}
+            </button>
+          ))}
         </div>
+      </div>
+
+      <div hidden={mode !== "tombol"} id="s-templates" className="jump-target scroll-mt-6">{buttons}</div>
+      <div hidden={mode !== "kirim"} className="space-y-4">
+      <p className="text-sm text-stone-600">{t("Pilih pesan, isi yang kosong, lalu kirim dari sini.", "Pick a message, fill in the blanks and send it from here.")}</p>
+      <div className="flex items-center gap-2">
+        {find === null ? (
+          <>
+            <span id="wa-untuk" className="shrink-0 text-sm font-medium text-stone-600">{t("Untuk", "For")}</span>
+            <div role="radiogroup" aria-labelledby="wa-untuk" className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-seg p-1 sm:max-w-88">
+              {([["calon", t("Calon", "Prospect"), UserSearch], ["penghuni", t("Penghuni", "Tenant"), Users]] as const).map(([v, text, Icon]) => (
+                <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setGroup("top"); setEditing("no"); setNote(null); }}
+                  className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold sm:px-4 " + (audience === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
+                  <Icon className="h-4 w-4 shrink-0 max-sm:hidden" aria-hidden="true" /><span className="whitespace-nowrap">{text}{v === "calon" && lang === "id" && <span className="max-sm:sr-only"> penyewa</span>}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <label className="relative block flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
+            <span className="sr-only">{t("Cari pesan", "Find a message")}</span>
+            <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("Cari di semua pesan…", "Search every message…")} className={inputClass + " pl-10"} />
+          </label>
+        )}
+        <button type="button" onClick={() => setFind(find === null ? "" : null)} aria-label={find === null ? t("Cari pesan", "Find a message") : t("Tutup pencarian", "Close search")} title={find === null ? t("Cari pesan", "Find a message") : undefined} className="key key-plain key-small grid h-11 w-11 shrink-0 place-items-center rounded-lg sm:ml-auto">
+          {find === null ? <Search className="h-4 w-4" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <button type="button" onClick={() => { setFind(null); setEditing("new"); setNote(null); }} aria-label={t("Buat pesan", "New message")} title={t("Buat pesan", "New message")} className="key key-soft key-small inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold sm:px-3">
+          <Plus className="h-4 w-4" aria-hidden="true" /><span className="max-sm:sr-only">{t("Buat pesan", "New message")}</span>
+        </button>
       </div>
 
       {/* Groups: tabs with a picture, on one line. */}
@@ -111,25 +147,6 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          {find === null ? (
-            <p className="min-w-0 flex-1 text-sm text-stone-600">{group === "top" ? t("Bintang dan paling sering dikirim", "Starred and most sent") : t("Pilih pesannya", "Pick a message")}</p>
-          ) : (
-            <label className="relative block flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
-              <span className="sr-only">{t("Cari pesan", "Find a message")}</span>
-              <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("Cari di semua pesan…", "Search every message…")} className={inputClass + " pl-10"} />
-            </label>
-          )}
-          <button type="button" onClick={() => setFind(find === null ? "" : null)} aria-label={find === null ? t("Cari pesan", "Find a message") : t("Tutup pencarian", "Close search")} title={find === null ? t("Cari pesan", "Find a message") : undefined} className="key key-plain key-small grid h-11 w-11 shrink-0 place-items-center rounded-lg">
-            {find === null ? <Search className="h-4 w-4" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
-          </button>
-          {find === null && (
-            <button type="button" onClick={() => { setEditing("new"); setNote(null); }} className="key key-soft key-small inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold">
-              <Plus className="h-4 w-4" aria-hidden="true" />{t("Buat pesan", "New message")}
-            </button>
-          )}
-        </div>
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
           {shown.map((m) => {
             const on = message.key === m.key && editing !== "new";
@@ -215,13 +232,11 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
           </div>
         </div>
       )}
-      <div className="space-y-2">
-        {audience === "penghuni" && secrets && (
+      {audience === "penghuni" && secrets && (
           <Extra id="wa-rahasia" Icon={KeyRound} title={t("WiFi dan kode gerbang", "WiFi and gate code")} open={noData.some((k) => FILLS[k].private)}>
             <SecretsForm key={JSON.stringify(secrets)} {...secrets} />
           </Extra>
-        )}
-        <Extra id="s-templates" Icon={Pencil} title={t("Kata-kata di tombol WhatsApp", "Wording behind the WhatsApp buttons")} note={t("Ingatkan, Kwitansi, Teknisi…", "Remind, Receipt, Technician…")}>{buttons}</Extra>
+      )}
       </div>
       {popup}
     </section>

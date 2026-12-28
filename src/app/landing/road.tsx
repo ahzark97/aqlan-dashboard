@@ -16,7 +16,7 @@ type Kind = RoadKind;
 type Spot = RoadSpot;
 type Drawn = { w: number; d: string; grass: string; stones: string; holes: { x: number; y: number }[]; crossing: string; spots: Spot[]; quiet: [number, number][] };
 
-const FADE = 56; // how long the road takes to step back
+const FADE = 64; // how long the road takes to go away
 const TALL = 128; // how tall a street lamp stands
 // The pictures are square and stand on their bottom edge: how big each is next to the lamp.
 const SIZE: Record<Kind, number> = { lamp: 1, bicycle: 0.82, rack: 0.84, scooter: 0.76, mailbox: 0.52, tree: 0.9, gallon: 0.3, pot: 0.36, cat: 0.34, cart: 0.98, gas: 0.28, bench: 0.62, sign: 0.66 };
@@ -92,7 +92,7 @@ function draw(page: HTMLElement): Drawn {
   // a zebra crossing in front of the card (on a phone words stand there)
   const y = end.y - 128, x = xAt(y), turn = Math.atan2(xAt(y + 40) - xAt(y - 40), 80);
   const crossing = phone ? "" : `translate(${n(x)} ${n(y)}) rotate(${n((-turn * 180) / Math.PI)})`;
-  // The road steps back behind words that stand on the page itself: every
+  // The road goes away behind words that stand on the page itself: every
   // section's heading, whatever is marked data-quiet, and all of the prices.
   const band = (el: Element, pad: number): [number, number] => {
     const r = el.getBoundingClientRect();
@@ -100,7 +100,7 @@ function draw(page: HTMLElement): Drawn {
   };
   const quiet: [number, number][] = [];
   [
-    ...all.slice(0, last + 1).flatMap((s) => [...s.querySelectorAll("h2")].map((h) => band(h.parentElement!, 8))),
+    ...all.slice(0, last + 1).flatMap((s) => [...s.querySelectorAll("h2")].map((h) => band(h.parentElement!, 20))),
     ...[...page.querySelectorAll("[data-quiet]")].map((el) => band(el, 8)),
     band(page.querySelector("#harga")!, -70),
   ].sort((a, b) => a[0] - b[0]).forEach(([from, to]) => {
@@ -124,8 +124,7 @@ export function WindingRoad() {
     return () => seen.disconnect();
   }, []);
   const w = road?.w ?? 0, dash = w * 0.3, rest = w * 0.36;
-  const faint = "rgb(0 0 0 / 0.14)";
-  const mask = road?.quiet.map(([from, to]) => `#000 ${from - FADE}px, ${faint} ${from}px, ${faint} ${to}px, #000 ${to + FADE}px`).join(", ");
+  const mask = road?.quiet.map(([from, to]) => `#000 ${from - FADE}px, transparent ${from}px, transparent ${to}px, #000 ${to + FADE}px`).join(", ");
   const layer = "pointer-events-none absolute inset-0 -z-10 h-full w-full";
   return (
     <>

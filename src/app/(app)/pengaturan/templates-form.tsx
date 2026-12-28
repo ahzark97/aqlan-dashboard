@@ -19,6 +19,12 @@ const TO: Partial<Record<TemplateKey, [string, string]>> = {
   vendor: ["Pak Budi", "Pak Budi"],
 };
 
+// The page whose button writes it.
+const PLACE: Record<TemplateKey, [string, string]> = {
+  pengingat: ["di Pembayaran", "in Payments"], kwitansi: ["di Pembayaran", "in Payments"], tamu: ["di halaman kamar", "on a room's page"], layanan: ["di halaman kamar", "on a room's page"],
+  kontrak: ["di halaman kamar", "on a room's page"], peringatan: ["di Dashboard", "on the Dashboard"], teknisi: ["di Fasilitas", "in Facilities"], vendor: ["di Fasilitas", "in Facilities"],
+};
+
 // Owner only: the wording of the WhatsApp messages to tenants, with
 // fill-in buttons, a live preview with sample data and a reset per message.
 export function TemplatesForm({ saved }: { saved: Templates }) {
@@ -45,17 +51,18 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
   }
 
   return (
-    <div className="space-y-3 p-3 sm:p-4">
-      <p className="text-xs text-stone-600">
-        {t("Pesan yang dibuat tombol di Pembayaran, Kamar, dan Fasilitas. Isian dalam {kurung} diganti otomatis.", "What the buttons in Payments, Rooms and Facilities write. Fill-ins in {braces} are replaced automatically.")}
+    <div className="space-y-4">
+      <p className="text-sm text-stone-600">
+        {t("Teks yang muncul saat Anda menekan tombol WhatsApp di halaman lain. Di sini hanya mengubah teksnya, tidak mengirim.", "What gets written when you press a WhatsApp button on another page. Here you only change the text; nothing is sent.")}
       </p>
       <div role="tablist" aria-label={t("Pesan", "Messages")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {TEMPLATE_KEYS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={open === k} onClick={() => setOpen(k)}
             className={"key key-small min-h-11 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " +
               (open === k ? "key-teal key-down" : "key-plain")}>
-            {t(...TEMPLATES[k].title)}
-            {bodies[k] !== builtIn(k, saved.house) && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
+            <span className="block">{t(...TEMPLATES[k].title)}</span>
+            <span className="block text-xs font-medium opacity-75">{t(...PLACE[k])}</span>
+            {bodies[k] !== builtIn(k, saved.house) && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-gold-500" aria-label={t("diubah", "changed")} />}
           </button>
         ))}
       </div>
@@ -65,7 +72,8 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
           const body = bodies[k];
           const bad = unknownFills(k, body);
           return (
-            <div key={k} role="tabpanel" hidden={open !== k} className="space-y-3">
+            <div key={k} role="tabpanel" hidden={open !== k} className={open === k ? "grid gap-4 lg:grid-cols-2 lg:items-start" : ""}>
+              <div className="space-y-3">
               <p className="text-xs text-stone-600">{t(...TEMPLATES[k].hint)}</p>
               <textarea
                 ref={(el) => { boxes.current[k] = el; }}
@@ -98,6 +106,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
                     {`{${name}}`}
                   </button>
                 ))}
+              </div>
               </div>
               <WaChat name={t(...(TO[k] ?? ["Rina", "Rina"]))} status={t("Contoh yang terkirim", "What gets sent (example)")}>
                 <WaBubble time="07.00" className="whitespace-pre-line">{fillTemplate(body, samples(k, saved.house))}</WaBubble>

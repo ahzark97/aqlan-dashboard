@@ -238,18 +238,6 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
               </div>
             </div>
             <p style={at(16)} className="reveal reveal-soft mt-5 leading-relaxed text-air-soft">{about}</p>
-            {/* the kos itself, inside only: nothing that shows where it is */}
-            <figure style={at(17)} className="reveal reveal-soft mt-5">
-              <Image
-                src="/about/kos-lorong.jpg"
-                alt={t("Lorong kos yang terang, pintu dan jendela kamar di kiri, dinding roster di kanan", "Bright kos corridor with room doors and windows on the left and a breeze-block wall on the right")}
-                width={1088}
-                height={612}
-                sizes="(min-width: 1024px) 32rem, 100vw"
-                className="h-auto w-full rounded-xl ring-1 ring-air-ink/10"
-              />
-              <figcaption className="mt-2 text-sm text-air-soft">{t(`Kos ${SITE.ownRooms} kamar milik ${SITE.founder}, dikelola dengan Kozin.`, `${SITE.founder}'s own ${SITE.ownRooms}-room kos, run with Kozin.`)}</figcaption>
-            </figure>
             <div className="mt-6 space-y-3">
               <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]">
                 <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" style={at(8)} className={half}>
