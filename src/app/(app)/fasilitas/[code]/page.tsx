@@ -1,3 +1,4 @@
+import { pickableTypes } from "../item-types";
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { ChevronDown, ChevronRight, History } from "lucide-react";
@@ -22,9 +23,7 @@ import {
   technicianText,
   type Condition,
   type EventType,
-  missingItems,
   groupOf,
-  isOwnItem,
   itemAnchor,
 } from "@/lib/facilities";
 import { Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
@@ -103,7 +102,7 @@ export default async function RoomFacilitiesPage({
       "id, facility_type_id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
     );
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
-  const [{ data: rawItems, error }, user, { data: types }, { data: everyItem }] = await Promise.all([
+  const [{ data: rawItems, error }, user, { data: types }, { data: everyItem }, { count: roomCount }, { data: living }] = await Promise.all([
     query,
     getCurrentUser(),
     supabase
@@ -111,6 +110,8 @@ export default async function RoomFacilitiesPage({
       .select("id, name, name_en, per_room, sort_order")
       .order("sort_order"),
     supabase.from("facility_items").select("facility_type_id, room_id"),
+    supabase.from("rooms").select("id", { count: "exact", head: true }),
+    supabase.from("tenancies").select("room_id").eq("status", "active"),
   ]);
   // How many rooms have each kind of item, for "delete in all rooms".
   const roomsWith = new Map<string, Set<string>>();
@@ -241,12 +242,8 @@ export default async function RoomFacilitiesPage({
         <AddItem
           code={code}
           shared={shared}
-          types={(types ?? [])
-            .filter((t) => inUse.has(t.id) || !isOwnItem(t))
-            .map((t) => ({ id: t.id as string, key: t.name as string, name: named(t.name, t.name_en, lang) }))
-            .concat(missingItems((types ?? []).map((t) => t.name)).map((c) => ({ id: "common:" + c.name, key: c.name, name: named(c.name, c.en, lang) })))
-            .map(({ id, key, name }) => ({ id, name, group: tr(groupOf(key).id, groupOf(key).en), order: groupOf(key).order }))
-            .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))}
+          types={pickableTypes((types ?? []) as { id: string; name: string; name_en: string | null; sort_order: number }[], inUse, tr, lang)}
+          rooms={{ all: roomCount ?? 0, occupied: new Set((living ?? []).map((x) => x.room_id)).size }}
         />
       )}
 

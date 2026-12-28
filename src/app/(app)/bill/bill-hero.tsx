@@ -152,21 +152,21 @@ export function BillHero({
               gold marker, each due day has a numbered pin. */}
           <div className="relative mx-4 mt-14" style={{ marginBottom: 24 + drop }} aria-hidden="true">
             <div className="h-2 rounded-full bg-stone-100" />
-            {todayDay !== null && <div className="strip-grow absolute left-0 top-0 h-2 rounded-full bg-gold-300" style={{ width: `${at(todayDay)}%` }} />}
+            {todayDay !== null && <div className="strip-grow absolute left-0 top-0 h-2 rounded-full bg-gold-300" style={{ width: `${at(todayDay)}%`, "--at": at(todayDay) / 100 } as CSSProperties} />}
             {todayDay !== null && (
-              <div className="strip-today absolute -top-12 bottom-0 w-0" style={{ left: `${at(todayDay)}%` }}>
+              <div className="strip-today absolute -top-12 bottom-0 w-0" style={{ left: `${at(todayDay)}%`, "--at": at(todayDay) / 100 } as CSSProperties}>
                 <span className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-on-gold" style={{ transform: `translateX(-${Math.min(92, Math.max(8, at(todayDay)))}%)` }}>{t(`Hari ini · ${todayDay}`, `Today · ${todayDay}`)}</span>
                 <span className="absolute bottom-0 left-0 top-5 w-0.5 -translate-x-1/2 bg-gold-500" />
               </div>
             )}
-            {[...days.entries()].map(([day, list], i) => {
+            {[...days.entries()].map(([day, list]) => {
               const worst = list.some((b) => tone(b) === "late") ? "late" : list.every((b) => tone(b) === "paid") ? "paid" : "open";
               const row = rowOf.get(day)!;
               const color = worst === "paid" ? "bg-emerald-600" : worst === "late" ? "bg-red-600" : "bg-stone-400";
               return (
                 <Fragment key={day}>
                   {row > 0 && (
-                    <span className="strip-pin absolute top-0 w-0.5 -translate-x-1/2 bg-stone-300" style={{ left: `${at(day)}%`, height: row * ROW, "--i": i } as CSSProperties}>
+                    <span className="strip-pin absolute top-0 w-0.5 -translate-x-1/2 bg-stone-300" style={{ left: `${at(day)}%`, height: row * ROW, "--at": at(day) / 100 } as CSSProperties}>
                       <span className={"absolute -left-[3px] top-0 h-2 w-2 rounded-full " + color} />
                     </span>
                   )}
@@ -176,7 +176,7 @@ export function BillHero({
                       "strip-pin absolute z-10 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
                       (worst === "paid" ? "bg-emerald-600 text-snow ring-white" : worst === "late" ? "bg-red-600 text-snow ring-white" : "bg-white text-stone-900 ring-stone-400")
                     }
-                    style={{ left: `${at(day)}%`, top: 4 + row * ROW, "--i": i } as CSSProperties}
+                    style={{ left: `${at(day)}%`, top: 4 + row * ROW, "--at": at(day) / 100 } as CSSProperties}
                   >
                     {day}
                   </span>

@@ -115,11 +115,12 @@ export async function checkAll(code: string, itemIds: string[], _prev: FacilityS
 }
 
 // Owner only: add an extra item (e.g. a second chair, a new shared fridge).
-export async function addItem(code: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
+// code null: no room in particular, so "where" says which ones.
+export async function addItem(code: string | null, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
-  if (!validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
+  if (code !== null && !validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   let typeId = String(formData.get("type_id") ?? "");
   // One of the common items the owner's list doesn't have yet.
   const common = typeId.startsWith("common:") ? COMMON_ITEMS.find((c) => c.name === typeId.slice(7)) : undefined;
@@ -131,15 +132,17 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
   const location = String(formData.get("location") ?? "").trim().slice(0, 80);
 
-  const everywhere = code !== SHARED_CODE && formData.get("where") === "all";
+  const where = formData.get("where");
+  const everywhere = code !== SHARED_CODE && (where === "all" || where === "occupied");
+  if (code === null && !everywhere) return { error: t("Pilih kamarnya.", "Choose the rooms.") };
 
   const supabase = await createClient();
   let roomId: string | null = null;
-  if (code !== SHARED_CODE) {
+  if (code !== null && code !== SHARED_CODE) {
     const { data: room } = await supabase.from("rooms").select("id").eq("code", code).maybeSingle();
     if (!room) return { error: t("Kamar tidak ditemukan.", "Room not found.") };
     roomId = room.id;
-  } else if (!location) {
+  } else if (code !== null && !location) {
     return { error: t("Isi lokasinya (mis. dapur, lantai 2).", "Enter the location (e.g. kitchen, floor 2)."), field: "add-location" };
   }
   if (typeId === "new") {
@@ -158,15 +161,19 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
     }
   }
   if (everywhere) {
-    // Every room that doesn't have this item yet gets one.
-    const [{ data: rooms }, { data: have }] = await Promise.all([
+    // Every room (or every occupied one) that doesn't have this item yet gets one.
+    const [{ data: every }, { data: living }, { data: have }] = await Promise.all([
       supabase.from("rooms").select("id"),
+      supabase.from("tenancies").select("room_id").eq("status", "active"),
       supabase.from("facility_items").select("room_id").eq("facility_type_id", typeId).not("room_id", "is", null),
     ]);
-    if (!rooms || !have) return { error: t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.") };
+    if (!every || !living || !have) return { error: t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.") };
+    const lived = new Set(living.map((x) => x.room_id));
+    const rooms = where === "occupied" ? every.filter((r) => lived.has(r.id)) : every;
+    if (!rooms.length) return { error: t("Belum ada kamar yang terisi.", "No room is occupied yet.") };
     const has = new Set(have.map((x) => x.room_id));
     const missing = rooms.filter((r) => !has.has(r.id));
-    if (!missing.length) return { error: t("Semua kamar sudah punya barang ini.", "Every room already has this item."), field: "add-type" };
+    if (!missing.length) return { error: where === "occupied" ? t("Semua kamar terisi sudah punya barang ini.", "Every occupied room already has this item.") : t("Semua kamar sudah punya barang ini.", "Every room already has this item."), field: "add-type" };
     const { error } = await supabase
       .from("facility_items")
       .insert(missing.map((r) => ({ facility_type_id: typeId, room_id: r.id, notes: notes || null })));
@@ -174,7 +181,7 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
     revalidatePath("/fasilitas/[code]", "page");
     const skipped = rooms.length - missing.length;
     return done(
-      code,
+      code ?? "",
       t(`Ditambahkan ke ${missing.length} kamar.`, `Added to ${missing.length} rooms.`) +
         (skipped ? " " + t(`${skipped} kamar sudah punya.`, `${skipped} already had it.`) : ""),
     );
@@ -183,7 +190,7 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
     .from("facility_items")
     .insert({ facility_type_id: typeId, room_id: roomId, location_note: roomId ? null : location, notes: notes || null });
   if (error) return { error: await friendlyError(error.message, t("Gagal menambah barang. Coba lagi.", "Couldn't add the item. Try again.")) };
-  return done(code, t("Barang ditambahkan.", "Item added."));
+  return done(code ?? "", t("Barang ditambahkan.", "Item added."));
 }
 
 // Owner only: delete an item here, or the same kind of item in every room.

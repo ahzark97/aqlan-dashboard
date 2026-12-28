@@ -559,13 +559,15 @@
 }
 /* Biaya operasional opens: the ring fills, the month runs up to today, the due
    days pop up one by one. */
-.ring-fill { animation: ring-fill 0.9s ease-out backwards; }
+.ring-fill { animation: ring-fill 2s ease-in-out backwards; }
 @keyframes ring-fill { from { stroke-dashoffset: 213.7; } }
-.strip-grow { transform-origin: left; animation: strip-grow 0.9s 0.15s ease-out backwards; }
+/* --at: how far along the month (0-1). A whole month takes 3 seconds, and each
+   day pops up as the line reaches it. */
+.strip-grow { transform-origin: left; animation: strip-grow calc(var(--at, 1) * 3s) 0.3s linear backwards; }
 @keyframes strip-grow { from { transform: scaleX(0); } }
-.strip-today { animation: strip-today 0.5s 0.85s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
+.strip-today { animation: strip-today 0.7s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; animation-delay: calc(0.3s + var(--at, 1) * 3s); }
 @keyframes strip-today { from { opacity: 0; transform: translateY(-14px); } }
-.strip-pin { animation: strip-pin 0.45s cubic-bezier(0.3, 1.7, 0.6, 1) backwards; animation-delay: calc(0.3s + var(--i, 0) * 90ms); }
+.strip-pin { animation: strip-pin 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) backwards; animation-delay: calc(0.2s + var(--at, 0) * 3s); }
 @keyframes strip-pin { from { opacity: 0; scale: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .jump-now {

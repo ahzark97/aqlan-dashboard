@@ -151,22 +151,24 @@ export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] })
   );
 }
 
-export function AddItem({ code, types, shared }: { code: string; types: { id: string; name: string; group: string }[]; shared: boolean }) {
+// code null: from the Fasilitas page itself, so only for several rooms at once.
+export function AddItem({ code, types, shared, rooms }: { code: string | null; types: { id: string; name: string; group: string }[]; shared: boolean; rooms: { all: number; occupied: number } }) {
   const [state, action, pending] = useActionState(addItem.bind(null, code), initial);
+  const first = code !== null ? "one" : rooms.occupied ? "occupied" : "all";
   const t = useT();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<FacilityState | null>(null);
   const [custom, setCustom] = useState(false);
   const [own, setOwn] = useState("");
-  const [where, setWhere] = useState<"one" | "all">("one");
+  const [where, setWhere] = useState<"one" | "occupied" | "all">(first);
   const [noting, setNoting] = useState(false);
   const closed = Boolean(state.ok) && state !== opened;
   if (!open || closed) {
     return (
       <div className="space-y-1">
         {closed && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-        <button type="button" onClick={() => { setOpen(true); setOpened(state); setCustom(false); setOwn(""); setWhere("one"); setNoting(false); }} className={quiet + " text-emerald-800"}>
-          + {t("Tambah barang", "Add item")}
+        <button type="button" onClick={() => { setOpen(true); setOpened(state); setCustom(false); setOwn(""); setWhere(first); setNoting(false); }} className={quiet + " text-emerald-800"}>
+          + {code === null ? t("Tambah barang ke banyak kamar", "Add an item to several rooms") : t("Tambah barang", "Add item")}
         </button>
       </div>
     );
@@ -210,17 +212,18 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
             <input id="add-location" name="location" required maxLength={80} className={inputClass} {...invalidProps(state, "add-location")} />
           </Field>
         ) : (
-          <fieldset className="grid grid-cols-2 gap-2">
+          <fieldset className="flex flex-wrap gap-2 *:flex-1">
             <legend className="sr-only">{t("Tambahkan ke", "Add to")}</legend>
             {(
               [
-                ["one", t(`Kamar ${code} saja`, `Room ${code} only`)],
-                ["all", t("Semua kamar", "All rooms")],
-              ] as const
+                ...(code !== null ? [["one", t(`Kamar ${code} saja`, `Room ${code} only`)] as const] : []),
+                ...(rooms.occupied ? [["occupied", t(`Kamar terisi (${rooms.occupied})`, `Occupied rooms (${rooms.occupied})`)] as const] : []),
+                ["all", t(`Semua kamar (${rooms.all})`, `All rooms (${rooms.all})`)] as const,
+              ]
             ).map(([value, label]) => (
               <label
                 key={value}
-                className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-white px-3 text-center text-sm font-semibold text-stone-700 ring-1 ring-stone-300 has-checked:bg-emerald-50 has-checked:text-emerald-900 has-checked:ring-2 has-checked:ring-emerald-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+                className="flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-white px-3 text-center text-sm font-semibold text-stone-700 ring-1 ring-stone-300 has-checked:bg-emerald-50 has-checked:text-emerald-900 has-checked:ring-2 has-checked:ring-emerald-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
               >
                 <input type="radio" name="where" value={value} checked={where === value} onChange={() => setWhere(value)} className="sr-only" />
                 {label}
@@ -229,7 +232,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
           </fieldset>
         )}
       </div>
-      {!shared && where === "all" && <p className="text-xs text-stone-600">{t("Kamar yang sudah punya barang ini dilewati.", "Rooms that already have this item are skipped.")}</p>}
+      {!shared && where !== "one" && <p className="text-xs text-stone-600">{t("Kamar yang sudah punya barang ini dilewati.", "Rooms that already have this item are skipped.")}</p>}
       {noting && (
         <Field label={t("Catatan", "Notes")} htmlFor="add-notes">
           <input id="add-notes" name="notes" autoFocus maxLength={200} className={inputClass} />

@@ -1,3 +1,5 @@
+import { AddItem } from "./[code]/item-forms";
+import { pickableTypes } from "./item-types";
 import { Wind, Wifi, Zap } from "lucide-react";
 import { isHouse } from "@/lib/house";
 import { named } from "@/lib/i18n-shared";
@@ -43,7 +45,7 @@ export default async function FacilitiesPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
-  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates] = await Promise.all([
+  const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates, { data: types }, { data: used }, { data: living }] = await Promise.all([
     supabase
       .from("facility_items")
       .select("id, condition, last_checked_on, location_note, notes, photo_path, type:facility_types!inner(name, name_en), room:rooms(code)"),
@@ -57,6 +59,9 @@ export default async function FacilitiesPage() {
     supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
     supabase.from("building_meters").select("id, label, meter_no").order("sort_order"),
     loadTemplates(supabase),
+    supabase.from("facility_types").select("id, name, name_en, sort_order").order("sort_order"),
+    supabase.from("facility_items").select("facility_type_id"),
+    supabase.from("tenancies").select("room_id").eq("status", "active"),
   ]);
   const techBody = bodyOf("teknisi", templates);
   const keys = owner ? await loadSecrets(supabase) : null;
@@ -187,6 +192,11 @@ export default async function FacilitiesPage() {
             })}
           </ul>
         </Panel>
+      )}
+
+      {owner && (rooms ?? []).length > 1 && (
+        <AddItem code={null} shared={false} rooms={{ all: rooms!.length, occupied: new Set((living ?? []).map((x) => x.room_id)).size }}
+          types={pickableTypes((types ?? []) as { id: string; name: string; name_en: string | null; sort_order: number }[], new Set((used ?? []).map((x) => x.facility_type_id as string)), t, lang)} />
       )}
 
       {/* The page's main job: pick a place, then check it or report a problem. */}
