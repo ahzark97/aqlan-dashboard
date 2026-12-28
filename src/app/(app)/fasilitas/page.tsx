@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
-import { AC_NAME, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
+import { AC_NAME, itemAnchor, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
 import { getCurrentUser, isOwner, seesMoney } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
@@ -124,11 +124,13 @@ export default async function FacilitiesPage() {
               ? t("Barang rusak atau perlu diperbaiki", "Items broken or needing repair")
               : t("Semua barang dalam kondisi baik", "Every item is in good condition"),
             tone: issues.length ? "alert" : "plain",
+            href: issues.length ? "/fasilitas#issues" : undefined,
           },
           {
             label: t("Belum pernah dicek", "Never checked"),
             value: t(`${neverChecked} lokasi`, `${neverChecked} place${neverChecked === 1 ? "" : "s"}`),
             note: t("Cek saat penghuni keluar dan masuk", "Check when tenants move out and in"),
+            href: neverChecked ? "/fasilitas#rooms" : undefined,
           },
           {
             label: `${t("Biaya", "Costs")} ${YEAR.format(new Date())}`,
@@ -146,7 +148,7 @@ export default async function FacilitiesPage() {
               const tone = CONDITION_TONE[i.condition];
               return (
                 <li key={i.id}>
-                  <Link href={`/fasilitas/${code}`} className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
+                  <Link href={`/fasilitas/${code}#${itemAnchor(i)}`} className="flex items-center gap-3 px-4 py-4 hover:bg-stone-50 sm:px-5">
                     <span
                       className={
                         "flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-emerald-800 ring-1 ring-stone-200 " +

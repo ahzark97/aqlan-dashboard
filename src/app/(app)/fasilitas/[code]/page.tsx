@@ -23,6 +23,9 @@ import {
   type Condition,
   type EventType,
   missingItems,
+  groupOf,
+  isOwnItem,
+  itemAnchor,
 } from "@/lib/facilities";
 import { isHouse } from "@/lib/house";
 import { Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
@@ -42,16 +45,6 @@ import { waLink } from "@/lib/invoices";
 import { isRoomCode } from "@/lib/rooms";
 
 export const generateMetadata = () => titled("Fasilitas kamar", "Room facilities");
-
-const GROUP: Record<number, [string, string]> = {
-  1: ["Tempat tidur dan lemari", "Bed and wardrobe"],
-  2: ["Meja dan kursi", "Desk and chair"],
-  3: ["Listrik dan AC", "Electrical and AC"],
-  4: ["Kamar mandi", "Bathroom"],
-  5: ["Perlengkapan", "Supplies"],
-  6: ["Jendela", "Windows"],
-  9: ["Area bersama", "Shared area"],
-};
 
 type Item = {
   id: string;
@@ -112,18 +105,19 @@ export default async function RoomFacilitiesPage({
       "id, facility_type_id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
     );
   query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
-  const [{ data: rawItems, error }, user, { data: types }, { data: inRooms }] = await Promise.all([
+  const [{ data: rawItems, error }, user, { data: types }, { data: everyItem }] = await Promise.all([
     query,
     getCurrentUser(),
     supabase
       .from("facility_types")
       .select("id, name, name_en, per_room, sort_order")
       .order("sort_order"),
-    supabase.from("facility_items").select("facility_type_id, room_id").not("room_id", "is", null),
+    supabase.from("facility_items").select("facility_type_id, room_id"),
   ]);
   // How many rooms have each kind of item, for "delete in all rooms".
   const roomsWith = new Map<string, Set<string>>();
-  for (const x of inRooms ?? []) roomsWith.set(x.facility_type_id, (roomsWith.get(x.facility_type_id) ?? new Set<string>()).add(x.room_id));
+  const inUse = new Set((everyItem ?? []).map((x) => x.facility_type_id));
+  for (const x of everyItem ?? []) if (x.room_id) roomsWith.set(x.facility_type_id, (roomsWith.get(x.facility_type_id) ?? new Set<string>()).add(x.room_id));
   if (error) {
     return (
       <p
@@ -136,6 +130,7 @@ export default async function RoomFacilitiesPage({
   }
   const items = ((rawItems ?? []) as unknown as Item[]).sort(
     (a, b) =>
+      (shared ? 0 : groupOf(a.type.name).order - groupOf(b.type.name).order) ||
       a.type.sort_order - b.type.sort_order ||
       a.type.name.localeCompare(b.type.name),
   );
@@ -163,18 +158,18 @@ export default async function RoomFacilitiesPage({
     (signed ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]),
   );
 
-  // Group by area, using the tens of the type's sort order.
   const groups = new Map<string, Item[]>();
   for (const i of items) {
-    const pair = GROUP[Math.floor(i.type.sort_order / 10)];
-    const g = pair ? tr(pair[0], pair[1]) : tr("Lainnya", "Other");
+    const part = groupOf(i.type.name);
+    const g = shared ? tr("Area bersama", "Shared area") : tr(part.id, part.en);
     groups.set(g, [...(groups.get(g) ?? []), i]);
   }
   const isOwner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
   const today = todayJakarta();
 
-  const issues = items.filter((i) => i.condition !== "tersedia").length;
+  const broken = items.filter((i) => i.condition !== "tersedia");
+  const issues = broken.length;
   const lastCheck = items.reduce<string | null>(
     (m, i) =>
       i.last_checked_on && (!m || i.last_checked_on > m)
@@ -211,6 +206,7 @@ export default async function RoomFacilitiesPage({
             value: String(issues),
             note: tr(`dari ${items.length} barang`, `of ${items.length} items`),
             tone: issues ? "alert" : "plain",
+            href: broken[0] && `/fasilitas/${code}#${itemAnchor(broken[0])}`,
           },
           {
             label: tr("Terakhir dicek", "Last checked"),
@@ -239,7 +235,7 @@ export default async function RoomFacilitiesPage({
           code={code}
           shared={shared}
           types={(types ?? [])
-            .filter((t) => t.per_room !== shared)
+            .filter((t) => t.per_room !== shared && (inUse.has(t.id) || !isOwnItem(t)))
             .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))
             .concat(missingItems((types ?? []).map((t) => t.name), shared, house).map((c) => ({ id: "common:" + c.name, name: named(c.name, c.en, lang) })))}
         />
@@ -281,7 +277,7 @@ export default async function RoomFacilitiesPage({
                 <li key={i.id}>
                   {/* One short row; everything you can change waits behind a tap. */}
                   <details
-                    id={isMeter ? "meter" : isAc ? "ac" : `item-${i.id}`}
+                    id={itemAnchor(i)}
                     className={"jump-target group/item scroll-mt-6 " + (bad ? "bg-gold-50" : "")}
                   >
                     <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-stone-50 sm:px-4">

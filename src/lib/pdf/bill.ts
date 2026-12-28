@@ -136,7 +136,9 @@ export async function billPdf(inv: InvoiceRow, from: Issuer, today: string): Pro
   }
   // Only after the grace days in Pengaturan (3 unless the owner changed them),
   // so a tenant who is a day behind doesn't get a red stamp.
+  // Until then it simply says the bill is open.
   if (inv.needs_alert) stamp(kit, s, "TERLAMBAT", RED, 82);
+  else if (inv.remaining > 0) stamp(kit, s, inv.paid_amount > 0 ? "BELUM LUNAS" : "BELUM DIBAYAR", GOLD, 82);
   // Only a request to pay, so no signature: that belongs on the receipt.
   s.text(`Dibuat ${formatDate(today)}`, R, s.h - 24, { font: kit.font, size: 7.5, color: MUTED, align: "right" });
   foot(kit, s);

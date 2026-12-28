@@ -142,6 +142,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
             label: tr("Deposit dipegang", "Deposits held"),
             value: rupiah(heldTotal),
             note: tr("Uang penghuni, bukan pendapatan", "Tenants' money, not income"),
+            href: heldTotal > 0 ? `/laporan?tahun=${year}#deposits` : undefined,
           },
         ]}
       />

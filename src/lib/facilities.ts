@@ -98,3 +98,27 @@ export function addMonths(iso: string, months: number): string {
 export function technicianText(kos: string, places: string[], body: string = TEMPLATES.teknisi.body): string {
   return fillTemplate(body, { kos, tempat: places.join(", ") });
 }
+
+// The part of the room an item belongs to, read from its name, so it is right
+// for the owner's own items too. In this order on the page; the first match wins.
+const GROUPS: [RegExp, string, string][] = [
+  [/\b(jendela|gorden|gordyn|tirai|vitrase|kunci pintu|pintu|gembok|windows?|curtains?|doors?)\b/i, "Jendela dan pintu", "Windows and door"],
+  [/\b(shower|toilet|kloset|closet|wc|wastafel|keran|kran|sabun|handuk|ember|gayung|water heater|pemanas air|bak mandi|sikat|kamar mandi|towels?|bucket|bathroom)\b/i, "Kamar mandi", "Bathroom"],
+  [/\b(tempat tidur|ranjang|dipan|kasur|springbed|spring bed|matras|bantal|guling|sprei|seprai|selimut|bed ?cover|lemari|safe|brankas|gantungan baju|hanger|bed|mattress|pillow|blanket|wardrobe)\b/i, "Tempat tidur dan lemari", "Bed and wardrobe"],
+  [/\b(kulkas|kompor|dispenser|galon|mesin cuci|rice cooker|penanak|microwave|panci|gas|pompa|toren|tangki|fridge|stove|washing machine|pump|tank)\b/i, "Dapur, cuci dan air", "Kitchen, laundry and water"],
+  [/\b(ac|kipas|kipas angin|meteran|listrik|lampu|stop ?kontak|saklar|colokan|tv|televisi|router|wifi|modem|cctv|setrika|fan|lamp|light|electric)\b/i, "Listrik dan AC", "Electrical and AC"],
+  [/\b(meja|kursi|bangku|sofa|bean ?bag|rak buku|karpet|cermin|kaca rias|desk|table|chair|carpet|mirror)\b/i, "Meja dan kursi", "Desk and chair"],
+  [/\b(keset|sampah|jemur|jemuran|rak|sapu|pel|alat|apar|pemadam|kebersihan|pagar|payung|obat|p3k|doormat|bin|rack|fence)\b/i, "Perlengkapan", "Supplies"],
+];
+const PAGE_ORDER = ["Tempat tidur dan lemari", "Meja dan kursi", "Listrik dan AC", "Kamar mandi", "Dapur, cuci dan air", "Jendela dan pintu", "Perlengkapan"];
+export function groupOf(name: string): { id: string; en: string; order: number } {
+  const hit = GROUPS.find(([re]) => re.test(name));
+  return hit ? { id: hit[1], en: hit[2], order: PAGE_ORDER.indexOf(hit[1]) } : { id: "Lainnya", en: "Other", order: 99 };
+}
+
+// An item the owner typed in themselves (they get sort_order 900). Once none
+// is left it isn't offered in "Tambah barang" any more; the usual ones stay.
+export const isOwnItem = (t: { name: string; sort_order: number }) => t.sort_order >= 900 && !COMMON_ITEMS.some((c) => c.name.toLowerCase() === t.name.toLowerCase());
+
+// Where an item's row is on its room page: /fasilitas/2-1#item-…
+export const itemAnchor = (i: { id: string; type: { name: string } }) => (i.type.name === METER_NAME ? "meter" : i.type.name === AC_NAME ? "ac" : `item-${i.id}`);

@@ -98,6 +98,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
               ? t(`${late.length} tagihan lewat jatuh tempo`, `${late.length} bill${late.length === 1 ? "" : "s"} past due`)
               : t("Tidak ada yang terlambat", "Nothing is late"),
             tone: late.length ? "alert" : "plain",
+            href: late.length ? "/pembayaran#penghuni" : undefined,
           },
           {
             // Nobody late: what's coming in is the number to look at.
@@ -105,6 +106,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
             label: t("Jatuh tempo 7 hari", "Due in 7 days"),
             value: rupiah(sum(week)),
             note: t(`${week.length} tagihan`, `${week.length} bill${week.length === 1 ? "" : "s"}`),
+            href: week.length ? "/pembayaran#penghuni" : undefined,
           },
         ]}
       />
