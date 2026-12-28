@@ -30,7 +30,7 @@ async function Body() {
   const back = { href: "/login", label: t("Sudah punya akun? Masuk", "Already have an account? Sign in") };
   if (!(await signupAllowed())) {
     return (
-      <AuthShell lang={lang} back={back} title={t("Pendaftaran segera dibuka", "Sign-up opens soon")} intro={t("Tinggalkan email Anda, kami kabari begitu dibuka.", "Leave your email and we'll tell you when it opens.")}>
+      <AuthShell home lang={lang} back={back} title={t("Pendaftaran segera dibuka", "Sign-up opens soon")} intro={t("Tinggalkan email Anda, kami kabari begitu dibuka.", "Leave your email and we'll tell you when it opens.")}>
         <Link href="/landing#kontak" className="key key-teal flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold">
           {t("Gabung daftar tunggu", "Join the waitlist")}
         </Link>
@@ -39,6 +39,7 @@ async function Body() {
   }
   return (
     <AuthShell
+      home
       lang={lang}
       back={back}
       title={t("Buat akun Kozin", "Create your Kozin account")}

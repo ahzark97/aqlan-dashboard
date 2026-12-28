@@ -46,6 +46,8 @@ try {
   assert.doesNotMatch(home, /Bagaimana cara membayar Kozin/); // no Midtrans keys here
   assert.match(text(home), /Daftar di web HP dan komputer/);
   assert.match(await page("/daftar"), /Buat akun Kozin/);
+  // Sign-up and sign-in both lead back to the intro page.
+  for (const p of ["/daftar", "/login"]) assert.match(await page(p), /Halaman utama/);
   step("pendaftaran terbuka di halaman depan");
 
   // Google: off to Supabase with a safe way back, and clear words when it fails.

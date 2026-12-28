@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { AuthBackdrop } from "@/components/auth-backdrop";
 import type { ReactNode } from "react";
+import { HomeLink } from "@/components/home-link";
 import { Logo } from "@/components/logo";
 import { LangProvider } from "@/components/lang-provider";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
-import type { Lang } from "@/lib/i18n-shared";
+import { makeT, type Lang } from "@/lib/i18n-shared";
 
-// The teal sign-in backdrop, shared by the password pages.
-export function AuthShell({ lang, title, intro, children, back }: { lang: Lang; title: string; intro: string; children: ReactNode; back?: { href: string; label: string } }) {
+// The teal sign-in backdrop, shared by the password pages. home: show the way
+// back to the intro page (only where nobody is signed in).
+export function AuthShell({ lang, title, intro, children, back, home = false }: { lang: Lang; title: string; intro: string; children: ReactNode; back?: { href: string; label: string }; home?: boolean }) {
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 pb-12 pt-20">
         <AuthBackdrop />
+        {home && <HomeLink t={makeT(lang)} />}
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
             <Logo size="lg" tone="light" />

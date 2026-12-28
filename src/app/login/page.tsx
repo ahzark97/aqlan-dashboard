@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthBackdrop } from "@/components/auth-backdrop";
+import { HomeLink } from "@/components/home-link";
 import { Logo } from "@/components/logo";
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
@@ -31,8 +32,9 @@ async function LoginBody({ searchParams }: { searchParams: Search }) {
   const t = makeT(lang);
   return (
     <LangProvider lang={lang}>
-      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 py-12">
+      <main className="relative flex min-h-full flex-1 items-center justify-center overflow-clip bg-chrome px-4 pb-12 pt-20">
         <AuthBackdrop />
+        <HomeLink t={t} />
 
         <div className="relative w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">

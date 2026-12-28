@@ -19,6 +19,7 @@ async function Body({ searchParams }: { searchParams: Promise<Record<string, str
   const t = makeT(lang);
   return (
     <AuthShell
+      home
       lang={lang}
       title={t("Lupa kata sandi", "Forgot your password")}
       intro={t("Tulis email akun Anda. Kami kirim tautan untuk membuat kata sandi baru.", "Enter your account email. We'll send a link to set a new password.")}
