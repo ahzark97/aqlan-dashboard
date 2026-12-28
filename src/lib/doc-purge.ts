@@ -8,6 +8,7 @@ export type PurgeLog = { tenant_name: string; room_code: string | null; files: n
 // Owner only (the private bucket allows nothing else). Deletes the ID photos
 // of tenants who moved out 3 months ago or more, and logs each deletion.
 // Runs when an owner opens the Dashboard; the daily email warns a week ahead.
+// The same rule also runs every night for all kos: supabase/functions/doc-purge.
 export async function purgeDueDocuments(supabase: SupabaseClient): Promise<{ soon: PurgeItem[]; done: PurgeLog[] }> {
   const today = todayJakarta();
   const { data: schedule } = await supabase.rpc("doc_purge_schedule");

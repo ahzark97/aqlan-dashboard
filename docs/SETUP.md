@@ -104,3 +104,13 @@ Anyone can turn it on under Akun saya > Login dua langkah. It uses Supabase's
 app-authenticator codes, which are on by default. Someone who lost every phone
 can't get in: after checking who they are, delete their MFA factor in Supabase
 (Authentication > Users > the person). Then the password alone works again.
+
+## Nightly deletion of old ID photos
+
+Photos of KTP, KK and marriage books go 3 months after a tenant moves out. Without this job that only happens when an owner opens the Dashboard. In this order:
+
+1. Run `supabase/migrations/0076_daily_doc_purge.sql` in the SQL Editor.
+2. Deploy the Edge Function: `npx supabase functions deploy doc-purge --project-ref <project ref>`. It needs no new key: Supabase supplies its own, and it checks the `ALERT_SECRET` that Netlify already has.
+3. Deploy the app. Netlify then calls the function every night at 01:30 WIB. In Netlify → Functions → `doc-purge`, **Run now** and read the log. It should say `"live":false` with how many tenants and files are due. Nothing is deleted yet.
+4. Happy with the numbers? Switch it on in the SQL Editor: `update private.doc_purge_switch set live = true;`. To stop it: `set live = false`.
+5. Only then change the texts that say photos go "when the owner opens the Dashboard": `src/app/landing/faq.tsx`, `src/app/privasi/page.tsx` and the daily email in `src/lib/alerts.ts`.
