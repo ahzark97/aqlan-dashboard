@@ -1,35 +1,39 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { useActionState, useRef, useState, useTransition } from "react";
-import { ChevronDown, KeyRound, Pencil, Plus, Search, Star, X } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Star, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { CopyButton } from "@/components/copy-button";
 import { Field, inputClass } from "@/components/form-fields";
 import { WhatsAppLogo } from "@/components/wa-chat";
-import { keepOnError } from "@/lib/submit";
 import { normalizeWhatsapp } from "@/lib/phone";
 import type { Lang } from "@/lib/i18n-shared";
 import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, fillsFor, groupOfMessage, usedFills, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
-import { countMessage, resetMessage, saveMessage, saveSecrets, starMessage, type MessageState } from "./actions";
+import { countMessage, resetMessage, saveMessage, starMessage, type MessageState } from "./actions";
+import { SecretsForm, type SecretValues } from "./secrets-form";
 
 type Tenant = { id: string; room: string; name: string; phone: string };
 const quiet = "key key-plain key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 const teal = "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
 
+// A group is a tab with a picture; a message is a button. They never look alike.
+const ICON: Record<string, LucideIcon> = { top: Star, info: House, survei: CalendarDays, booking: KeyRound, tolak: Ban, baru: DoorOpen, kabar: Megaphone, aturan: ScrollText, sewa: RefreshCw, own: PenLine };
+
 // Pick a message, see it filled in, send it on WhatsApp. The ones used most
 // have the first tab; the rest is sorted by moment.
-export function MessageSender({ messages, values, tenants, room, secrets, lang }: {
+export function MessageSender({ messages, values, tenants, vacant, room, secrets, lang }: {
   messages: ListedMessage[];
   values: Partial<Record<FillKey, string>>;
   tenants: Tenant[];
+  vacant: boolean; // a room is empty now
   room?: string;
-  secrets: { wifiName: string; wifiPassword: string; gateCode: string };
+  secrets: SecretValues;
   lang: Lang;
 }) {
   const t = useT();
-  const [audience, setAudience] = useState<Audience>(room ? "penghuni" : "calon");
+  const [audience, setAudience] = useState<Audience>(!room && vacant ? "calon" : "penghuni") // someone may be asking about the empty room;
   const [key, setKey] = useState<string | null>(null);
   const [group, setGroup] = useState("top");
   const [find, setFind] = useState<string | null>(null); // null: the search field is closed
@@ -44,7 +48,7 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
   const list = messages.filter((m) => m.audience === audience);
   const q = (find ?? "").trim().toLowerCase();
   const inGroup = (g: string) => (g === "top" ? list.slice(0, TOP) : list.filter((m) => groupOfMessage(m.key) === g));
-  const tabs: [string, string][] = [["top", t("Sering dipakai", "Most used")], ...Object.entries(GROUPS[audience]).map(([g, [id, en]]): [string, string] => [g, t(id, en)]), ...(list.some((m) => m.own) ? [["own", t("Buatan sendiri", "My own")] as [string, string]] : [])];
+  const tabs: [string, string][] = [["top", t("Sering dipakai", "Most used")], ...Object.entries(GROUPS[audience]).map(([g, [id, en]]): [string, string] => [g, t(id, en)]), ...(list.some((m) => groupOfMessage(m.key) === "own") ? [["own", t("Buatan sendiri", "My own")] as [string, string]] : [])];
   const shown = q ? list.filter((m) => (m.title.join(" ") + " " + m.body).toLowerCase().includes(q)) : inGroup(group);
   const message = list.find((m) => m.key === key) ?? list[0];
   const tenant = audience === "penghuni" ? tenants.find((x) => x.id === who) : undefined;
@@ -69,66 +73,81 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
 
   return (
     <section id="kirim" className="slab jump-target scroll-mt-6 space-y-4 rounded-2xl bg-white p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h2 className="flex items-center gap-2.5 text-lg">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#1f7a4d] text-snow"><WhatsAppLogo className="h-5 w-5" /></span>
           {t("Pesan siap kirim", "Ready-made messages")}
         </h2>
-        <div role="radiogroup" aria-label={t("Untuk siapa", "For whom")} className="grid grid-cols-2 gap-1 rounded-xl bg-seg p-1 max-sm:w-full">
-          {([["calon", t("Calon penyewa", "Prospects")], ["penghuni", t("Penghuni", "Tenants")]] as const).map(([v, text]) => (
-            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setGroup("top"); setFind(null); setEditing("no"); setNote(null); }}
-              className={"min-h-11 rounded-lg px-4 text-sm font-semibold " + (audience === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
-              {text}
-            </button>
-          ))}
+        <div className="flex items-center gap-3 max-sm:w-full">
+          <span id="wa-untuk" className="shrink-0 text-sm font-medium text-stone-600">{t("Untuk siapa?", "For whom?")}</span>
+          <div role="radiogroup" aria-labelledby="wa-untuk" className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-seg p-1">
+            {([["calon", t("Calon", "Prospect"), UserSearch], ["penghuni", t("Penghuni", "Tenant"), Users]] as const).map(([v, text, Icon]) => (
+              <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setGroup("top"); setFind(null); setEditing("no"); setNote(null); }}
+                className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold sm:px-4 " + (audience === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{text}{v === "calon" && lang === "id" && <span className="max-sm:sr-only"> penyewa</span>}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {find === null ? (
-          <>
-            {tabs.map(([g, name]) => (
-              <button key={g} type="button" aria-pressed={group === g} onClick={() => { setGroup(g); const first = inGroup(g)[0]; if (first) pick(first); }}
-                className={"inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold ring-1 transition-colors sm:text-sm " + (group === g ? "bg-emerald-100 text-emerald-900 ring-emerald-300" : "bg-stone-50 text-stone-700 ring-stone-200")}>
-                {g === "top" && <Star className="h-3.5 w-3.5 fill-gold-500 text-gold-500" aria-hidden="true" />}
-                {name}
-              </button>
-            ))}
-            <button type="button" onClick={() => setFind("")} aria-label={t("Cari pesan", "Find a message")} title={t("Cari pesan", "Find a message")} className="key key-plain key-small ml-auto grid h-11 w-11 place-items-center rounded-full"><Search className="h-4 w-4" aria-hidden="true" /></button>
-          </>
-        ) : (
-          <>
+      {/* Groups: tabs with a picture, on one line. */}
+      <div role="group" aria-label={t("Kategori", "Category")} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="grid border-b border-stone-200 sm:flex sm:gap-1">
+        {tabs.map(([g, name]) => {
+          const Icon = ICON[g];
+          const on = group === g && find === null;
+          return (
+            <button key={g} type="button" aria-pressed={on} onClick={() => { setFind(null); setGroup(g); const first = inGroup(g)[0]; if (first) pick(first); }}
+              className={"-mb-px flex min-h-14 flex-col items-center gap-1 rounded-t-lg border-b-2 px-0.5 py-2 text-center text-[0.6875rem] font-semibold leading-tight sm:min-h-11 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm " + (on ? "border-emerald-600 text-emerald-800" : "border-transparent text-stone-600")}>
+              <Icon className={"h-4 w-4 shrink-0 " + (g === "top" ? "fill-gold-500 text-gold-500" : "")} aria-hidden="true" />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          {find === null ? (
+            <p className="min-w-0 flex-1 text-sm text-stone-600">{group === "top" ? t("Bintang dan paling sering dikirim", "Starred and most sent") : t("Pilih pesannya", "Pick a message")}</p>
+          ) : (
             <label className="relative block flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
               <span className="sr-only">{t("Cari pesan", "Find a message")}</span>
               <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("Cari di semua pesan…", "Search every message…")} className={inputClass + " pl-10"} />
             </label>
-            <button type="button" onClick={() => setFind(null)} aria-label={t("Tutup pencarian", "Close search")} className="key key-plain key-small grid h-11 w-11 place-items-center rounded-full"><X className="h-4 w-4" aria-hidden="true" /></button>
-          </>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-        {shown.map((m) => (
-          <button key={m.key} type="button" aria-pressed={message.key === m.key && editing !== "new"} onClick={() => pick(m)}
-            className={"key key-small inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-left text-[0.8125rem] font-semibold leading-tight sm:rounded-full sm:px-3.5 sm:text-sm " + (message.key === m.key && editing !== "new" ? "key-teal key-down" : "key-plain")}>
-            {m.pinned && <Star className="h-3.5 w-3.5 fill-gold-500 text-gold-500" aria-label={t("disematkan", "starred")} />}
-            {name(m)}
+          )}
+          <button type="button" onClick={() => setFind(find === null ? "" : null)} aria-label={find === null ? t("Cari pesan", "Find a message") : t("Tutup pencarian", "Close search")} title={find === null ? t("Cari pesan", "Find a message") : undefined} className="key key-plain key-small grid h-11 w-11 shrink-0 place-items-center rounded-lg">
+            {find === null ? <Search className="h-4 w-4" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
           </button>
-        ))}
-        {q && !shown.length && <p className="col-span-2 py-2 text-sm text-stone-600">{t("Tidak ada yang cocok.", "Nothing matches.")}</p>}
-        <button type="button" onClick={() => { setEditing("new"); setNote(null); }} className={quiet + " px-3! sm:rounded-full! sm:px-3.5!"}>
-          <Plus className="h-4 w-4" aria-hidden="true" />{t("Buat sendiri", "Write your own")}
-        </button>
+          {find === null && (
+            <button type="button" onClick={() => { setEditing("new"); setNote(null); }} className="key key-soft key-small inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold">
+              <Plus className="h-4 w-4" aria-hidden="true" />{t("Buat pesan", "New message")}
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          {shown.map((m) => {
+            const on = message.key === m.key && editing !== "new";
+            return (
+              <button key={m.key} type="button" aria-pressed={on} onClick={() => pick(m)}
+                className={"key key-small flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " + (on ? "key-teal key-down" : "key-plain")}>
+                <span className="min-w-0 flex-1">{name(m)}</span>
+                {m.pinned && <Star className="h-3.5 w-3.5 shrink-0 fill-gold-500 text-gold-500" aria-label={t("disematkan", "starred")} />}
+              </button>
+            );
+          })}
+        </div>
+        {!shown.length && <p className="py-2 text-sm text-stone-600">{q ? t("Tidak ada yang cocok.", "Nothing matches.") : t("Belum ada pesan di sini.", "No messages here yet.")}</p>}
       </div>
-      {group === "top" && !q && <p className="text-xs text-stone-600">{t("Berisi yang Anda sematkan dan paling sering dikirim.", "What you starred and send most.")}</p>}
 
       {note?.ok && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{note.ok}</p>}
       {note?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{note.error}</p>}
 
       {editing !== "no" ? (
-        <Editor key={editing + message.key} message={editing === "edit" ? message : null} audience={audience} onDone={(s) => { setEditing("no"); setNote(s); if (s?.key) setKey(s.key); }} />
+        <Editor key={editing + message.key} message={editing === "edit" ? message : null} audience={audience} group={group} onDone={(s) => { setEditing("no"); setNote(s); if (s?.key) { setKey(s.key); setFind(null); setGroup(groupOfMessage(s.key)); } }} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="grid gap-4 border-t border-stone-200 pt-4 lg:grid-cols-2 lg:items-start">
           <div className="grid grid-cols-2 gap-3">
             {audience === "penghuni" && (
               <div className="col-span-2">
@@ -191,9 +210,10 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
   );
 }
 
-function Editor({ message, audience, onDone }: { message: ListedMessage | null; audience: Audience; onDone: (s: MessageState | null) => void }) {
+function Editor({ message, audience, group, onDone }: { message: ListedMessage | null; audience: Audience; group: string; onDone: (s: MessageState | null) => void }) {
   const t = useT();
   const [title, setTitle] = useState(message?.title[0] ?? "");
+  const [cat, setCat] = useState(() => { const g = message ? groupOfMessage(message.key) : group; return g in GROUPS[audience] ? g : ""; });
   const [body, setBody] = useState(message?.body ?? "Halo Kak {nama}, ");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -210,7 +230,18 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
   return (
     <div className="space-y-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:p-4">
       {named ? (
-        <Field label={t("Judul", "Title")} htmlFor="wa-title"><input id="wa-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder={t("mis. Info parkir", "e.g. Parking details")} className={inputClass} /></Field>
+        <>
+          <p className="font-semibold text-stone-900">{audience === "calon" ? t("Pesan Anda untuk calon penyewa", "Your message to prospects") : t("Pesan Anda untuk penghuni", "Your message to tenants")}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("Judul", "Title")} htmlFor="wa-title"><input id="wa-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder={t("mis. Info parkir", "e.g. Parking details")} className={inputClass} /></Field>
+            <Field label={t("Kategori", "Category")} htmlFor="wa-cat">
+              <Select id="wa-cat" value={cat} onChange={(e) => setCat(e.target.value)} className={inputClass}>
+                {Object.entries(GROUPS[audience]).map(([g, [id, en]]) => <option key={g} value={g}>{t(id, en)}</option>)}
+                <option value="">{t("Buatan sendiri", "My own")}</option>
+              </Select>
+            </Field>
+          </div>
+        </>
       ) : <p className="font-semibold text-stone-900">{t(...message.title)}</p>}
       <textarea ref={box} aria-label={t("Isi pesan", "Message")} value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} className={inputClass + " field-sizing-content min-h-32 leading-relaxed"} />
       {wrong.length > 0 && <p className="text-xs font-semibold text-red-700">{t(`Isian tidak bisa dipakai di sini: {${wrong.join("}, {")}}`, `Fill-in can't be used here: {${wrong.join("}, {")}}`)}</p>}
@@ -220,7 +251,7 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
       </Select>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={pending || wrong.length > 0} onClick={() => start(async () => { const r = await saveMessage(message?.key ?? null, audience, title, body); if (r.error) setError(r.error); else onDone(r); })} className={teal}>
+        <button type="button" disabled={pending || wrong.length > 0} onClick={() => start(async () => { const r = await saveMessage(message?.key ?? null, audience, title, body, cat); if (r.error) setError(r.error); else onDone(r); })} className={teal}>
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
         </button>
         <button type="button" onClick={() => onDone(null)} className={quiet}>{t("Batal", "Cancel")}</button>
@@ -240,28 +271,15 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
   );
 }
 
-function Secrets({ wifiName, wifiPassword, gateCode, open }: { wifiName: string; wifiPassword: string; gateCode: string; open: boolean }) {
+function Secrets({ open, ...values }: SecretValues & { open: boolean }) {
   const t = useT();
-  const [state, action, pending] = useActionState(saveSecrets, { error: null } as MessageState);
   return (
     <details id="wa-rahasia" open={open || undefined} className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 text-sm font-semibold">
         <KeyRound className="h-4 w-4 text-gold-600" aria-hidden="true" />{t("WiFi dan kode gerbang", "WiFi and gate code")}
         <ChevronDown className="ml-auto h-4 w-4 text-stone-500 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <form onSubmit={keepOnError(action)} className="space-y-3 px-3 pb-3">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Field label={t("Nama WiFi", "WiFi name")} htmlFor="wifi_name"><input id="wifi_name" name="wifi_name" defaultValue={wifiName} maxLength={60} autoComplete="off" className={inputClass} /></Field>
-          <Field label={t("Kata sandi WiFi", "WiFi password")} htmlFor="wifi_password"><input id="wifi_password" name="wifi_password" defaultValue={wifiPassword} maxLength={80} autoComplete="off" className={inputClass} /></Field>
-          <Field label={t("Kode gerbang", "Gate code")} htmlFor="gate_code"><input id="gate_code" name="gate_code" defaultValue={gateCode} maxLength={60} autoComplete="off" className={inputClass} /></Field>
-        </div>
-        <p className="text-xs text-stone-600">{t("Hanya terlihat oleh pemilik, dan hanya dipakai di pesan untuk penghuni.", "Only owners see these, and only messages to tenants use them.")}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className={teal}>{pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}</button>
-          {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
-          {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-        </div>
-      </form>
+      <SecretsForm key={Object.values(values).join("|")} {...values} />
     </details>
   );
 }

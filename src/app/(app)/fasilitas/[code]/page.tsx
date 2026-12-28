@@ -331,11 +331,7 @@ export default async function RoomFacilitiesPage({
                       <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-open/item:rotate-180" />
                     </summary>
                     <div className="space-y-3 border-t border-stone-100 bg-white p-3 sm:p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="w-28 shrink-0 p-px sm:w-40">
-                          <ItemPhoto code={code} itemId={i.id} name={i.type.name} label={name} photoUrl={photo} />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
+                      <ItemPhoto code={code} itemId={i.id} name={i.type.name} label={name} photoUrl={photo}>
                           {(i.location_note || i.notes || i.type.spec) && (
                             <p className="text-sm text-stone-700">
                               {[i.location_note, i.notes ?? named(i.type.spec ?? "", i.type.spec_en, lang)].filter(Boolean).join(", ")}
@@ -348,8 +344,7 @@ export default async function RoomFacilitiesPage({
                             {i.purchased_on && `. ${tr("Dibeli", "Bought")} ${formatDate(i.purchased_on, lang)}`}
                             {money && i.purchase_cost ? ` (${rupiah(Number(i.purchase_cost))})` : ""}
                           </p>
-                        </div>
-                      </div>
+                      </ItemPhoto>
                     <ConditionPicker
                       code={code}
                       itemId={i.id}

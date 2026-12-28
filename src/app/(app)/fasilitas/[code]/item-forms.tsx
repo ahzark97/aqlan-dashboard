@@ -316,12 +316,14 @@ export function ItemPhoto({
   name,
   label,
   photoUrl,
+  children,
 }: {
   code: string;
   itemId: string;
   name: string;
   label: string;
   photoUrl: string | null;
+  children?: React.ReactNode; // what is known about the item, beside the picture
 }) {
   const [state, action, pending] = useActionState(savePhoto.bind(null, code, itemId), initial);
   const [local, setLocal] = useState<string | null>(null);
@@ -343,14 +345,14 @@ export function ItemPhoto({
 
   const src = state.error ? photoUrl : local ?? photoUrl;
   return (
-    <div>
+    <div className="flex items-stretch gap-3">
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
         aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
         className={
-          "group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl text-emerald-800 sm:aspect-[16/10] " +
+          "group relative flex aspect-square w-28 shrink-0 self-start items-center justify-center overflow-hidden rounded-xl text-emerald-800 sm:aspect-[16/10] sm:w-40 " +
           (!src && facilityPhoto(name) ? "bg-photo" : "bg-tile")
         }
       >
@@ -364,12 +366,14 @@ export function ItemPhoto({
         )}
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />
-      {/* Under the picture, so it never covers the item. */}
-      <button type="button" onClick={() => input.current?.click()} disabled={pending} className="key key-plain key-small mt-1.5 flex min-h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold">
-        <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-2">
+        <div className="space-y-0.5">{children}</div>
+      <button type="button" onClick={() => input.current?.click()} disabled={pending} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold">
+        <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
         {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
       </button>
-      {state.error && <p role="alert" className="pt-2 text-xs text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="text-xs text-red-700">{state.error}</p>}
+      </div>
     </div>
   );
 }

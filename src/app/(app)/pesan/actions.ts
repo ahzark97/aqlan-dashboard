@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n";
 import { requireActiveUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
-import { BODY_MAX, LIBRARY, wrongFills, type Audience } from "@/lib/wa-library";
+import { BODY_MAX, LIBRARY, ownKey, wrongFills, type Audience } from "@/lib/wa-library";
 
 // The ready-made messages (0079). Owner only; the database checks it too.
 export type MessageState = { error: string | null; ok?: string; key?: string };
@@ -19,7 +19,7 @@ async function start() {
   return { t, failed, owner: user.profile.role === "owner", supabase: await createClient() };
 }
 
-export async function saveMessage(key: string | null, audience: Audience, title: string, body: string): Promise<MessageState> {
+export async function saveMessage(key: string | null, audience: Audience, title: string, body: string, group = ""): Promise<MessageState> {
   const { t, failed, owner, supabase } = await start();
   if (!owner) return { error: t("Hanya pemilik yang bisa mengubah pesan.", "Only an owner can change messages.") };
   if (!isAudience(audience) || (key !== null && !KEY.test(key))) return { error: t("Data tidak dikenal.", "Unknown record.") };
@@ -30,7 +30,13 @@ export async function saveMessage(key: string | null, audience: Audience, title:
   if (text.length < 5 || text.length > BODY_MAX) return { error: t(`Isi pesannya (5–${BODY_MAX} huruf).`, `Enter the message (5–${BODY_MAX} characters).`) };
   const wrong = wrongFills(text, audience);
   if (wrong.length) return { error: t(`Isian {${wrong[0]}} tidak bisa dipakai di sini.`, `The fill-in {${wrong[0]}} can't be used here.`) };
-  const id = key ?? "own-" + crypto.randomUUID();
+  // An own message moves to another group by getting another key.
+  const id = known ? known.key : ownKey(key?.slice(-36) ?? crypto.randomUUID(), audience, group);
+  if (!known && !KEY.test(id)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  if (key && key !== id) {
+    const { error } = await supabase.from("quick_messages").update({ key: id }).eq("key", key);
+    if (error) return { error: failed };
+  }
   const { error } = await supabase.from("quick_messages").upsert({ key: id, audience, title: known ? null : name, body: text, updated_at: new Date().toISOString() }, { onConflict: "property_id,key" });
   if (error) return { error: await friendlyError(error.message, failed) };
   revalidatePath("/pesan");
@@ -72,5 +78,6 @@ export async function saveSecrets(_prev: MessageState, formData: FormData): Prom
     .upsert({ wifi_name: read("wifi_name", 60), wifi_password: read("wifi_password", 80), gate_code: read("gate_code", 60), updated_at: new Date().toISOString() }, { onConflict: "property_id" });
   if (error) return { error: await friendlyError(error.message, failed) };
   revalidatePath("/pesan");
+  revalidatePath("/fasilitas");
   return { error: null, ok: t("Tersimpan.", "Saved.") };
 }

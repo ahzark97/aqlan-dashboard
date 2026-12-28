@@ -41,8 +41,8 @@ export const fillsFor = (a: Audience) => FILL_KEYS.filter((k) => a === "penghuni
 
 // The tabs above the messages, in this order.
 export const GROUPS: Record<Audience, Record<string, [string, string]>> = {
-  calon: { info: ["Info kos", "About the kos"], survei: ["Survei", "Visits"], booking: ["Booking & masuk", "Booking & move-in"], tolak: ["Menolak", "Saying no"] },
-  penghuni: { baru: ["Baru masuk", "Just moved in"], kabar: ["Pemberitahuan", "Notices"], aturan: ["Aturan & teguran", "Rules & reminders"], sewa: ["Perpanjang & keluar", "Renew & move out"] },
+  calon: { info: ["Info kos", "About the kos"], survei: ["Survei", "Visits"], booking: ["Booking", "Booking"], tolak: ["Menolak", "Saying no"] },
+  penghuni: { baru: ["Baru masuk", "Just moved in"], kabar: ["Info", "Notices"], aturan: ["Aturan", "Rules"], sewa: ["Lanjut & keluar", "Renew & leave"] },
 };
 const IN: Record<string, string> = {
   info: "perkenalan harga fasilitas lokasi foto",
@@ -54,8 +54,14 @@ const IN: Record<string, string> = {
   aturan: "tamu berisik kebersihan",
   sewa: "perpanjang keluar ulasan",
 };
-// The owner's own messages have no group: they get a tab of their own.
-export const groupOfMessage = (key: string): string => Object.keys(IN).find((g) => IN[g].split(" ").includes(key)) ?? "own";
+// The owner's own messages carry their group in the key ("own-booking-<id>");
+// without one they get a tab of their own.
+export const groupOfMessage = (key: string): string => {
+  const own = /^own-([a-z]+)-/.exec(key)?.[1];
+  if (own && own in IN) return own;
+  return Object.keys(IN).find((g) => IN[g].split(" ").includes(key)) ?? "own";
+};
+export const ownKey = (id: string, audience: Audience, group: string): string => `own-${group in GROUPS[audience] ? group + "-" : ""}${id}`;
 
 export type QuickMessage = { key: string; audience: Audience; title: [string, string]; body: string };
 const m = (audience: Audience, key: string, id: string, en: string, body: string): QuickMessage => ({ key, audience, title: [id, en], body });

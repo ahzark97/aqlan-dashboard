@@ -86,6 +86,7 @@ export async function QuickMessages({ room }: { room?: string }) {
       messages={listMessages((saved ?? []) as SavedMessage[], house)}
       values={values}
       tenants={tenants}
+      vacant={free.length > 0}
       room={tenants.some((x) => x.room === room) ? room : undefined}
       secrets={{ wifiName: secret?.wifi_name ?? "", wifiPassword: secret?.wifi_password ?? "", gateCode: secret?.gate_code ?? "" }}
       lang={lang}
