@@ -1,5 +1,6 @@
 "use client";
 
+import { waChat } from "@/lib/wa-link";
 import { startTransition, useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useT, useWaiting } from "@/components/lang-provider";
@@ -114,7 +115,7 @@ function LinkBox({ kos, name, link }: { kos: string; name: string; link: string 
       <p className="break-all rounded-lg bg-white px-3 py-2 text-xs text-stone-700 ring-1 ring-stone-200">{link}</p>
       <div className="flex flex-wrap gap-2">
         <a
-          href={`https://wa.me/?text=${encodeURIComponent(t(`Halo ${name}, ini undangan staf ${kos} di Kozin: ${link}`, `Hi ${name}, here's your staff invite for ${kos} on Kozin: ${link}`))}`}
+          href={waChat(null, t(`Halo ${name}, ini undangan staf ${kos} di Kozin: ${link}`, `Hi ${name}, here's your staff invite for ${kos} on Kozin: ${link}`))}
           target="_blank"
           rel="noopener noreferrer"
           className="key key-green key-small inline-flex min-h-11 items-center rounded-xl px-4 font-semibold"

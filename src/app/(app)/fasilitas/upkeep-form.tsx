@@ -1,5 +1,6 @@
 "use client";
 
+import { waChat } from "@/lib/wa-link";
 import { Select } from "@/components/select";
 import { fillTemplate } from "@/lib/templates";
 import { useActionState, useState } from "react";
@@ -81,7 +82,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
                 </button>
               )}
               {s.phone && (
-                <a href={`https://wa.me/${s.phone}?text=${encodeURIComponent(fillTemplate(vendorBody, { vendor: s.vendor ?? "", pekerjaan: s.name.toLowerCase(), kos }))}`}
+                <a href={waChat(s.phone, fillTemplate(vendorBody, { vendor: s.vendor ?? "", pekerjaan: s.name.toLowerCase(), kos }))}
                   target="_blank" rel="noopener noreferrer"
                   className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />

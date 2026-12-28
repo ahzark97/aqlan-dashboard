@@ -1,3 +1,4 @@
+import { waChat } from "@/lib/wa-link";
 import { houseWords, word, type Lang } from "./i18n-shared";
 import { formatDate, rupiah } from "@/lib/format";
 import { TEMPLATES, bodyOf, fillTemplate, type Templates } from "@/lib/templates";
@@ -178,7 +179,7 @@ export function recapText(
 }
 
 export function waLink(text: string, phone?: string): string {
-  return `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`;
+  return waChat(phone, text);
 }
 
 export function todayJakarta(): string {

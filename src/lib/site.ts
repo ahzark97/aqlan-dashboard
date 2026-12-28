@@ -1,3 +1,4 @@
+import { waChat } from "@/lib/wa-link";
 // Everything the public landing page says about you and your plans lives
 // here, so you can change it without touching the page.
 // Prices are in rupiah. null shows "Tanya harga". The plan contents below
@@ -122,5 +123,5 @@ export const PLANS: Plan[] = [
 ];
 
 export function waLink(text: string): string {
-  return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+  return waChat(SITE.whatsapp, text);
 }

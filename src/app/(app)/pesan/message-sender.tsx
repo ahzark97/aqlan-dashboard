@@ -1,5 +1,6 @@
 "use client";
 
+import { waChat } from "@/lib/wa-link";
 import Link from "next/link";
 import { ProTag } from "@/components/plan-tag";
 import { Select } from "@/components/select";
@@ -257,7 +258,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                   {send.length > 0 ? <SendPhotos key={send.map((p) => p.name).join()} photos={send} text={text} to={to} onSent={sent} />
                   : toGroup ? <SendGroup text={text} link={secrets?.group ?? ""} onSent={sent} />
                   : (
-                    <a href={`https://wa.me/${to}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={sent} className="key key-green key-small inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold sm:flex-none">
+                    <a href={waChat(to, text)} target="_blank" rel="noopener noreferrer" onClick={sent} className="key key-green key-small inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold sm:flex-none">
                       <WhatsAppLogo className="h-4 w-4" />{to ? t("Kirim di WhatsApp", "Send on WhatsApp") : t("Buka WhatsApp, pilih kontak", "Open WhatsApp, pick a contact")}
                     </a>
                   )}
