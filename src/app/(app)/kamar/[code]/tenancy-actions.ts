@@ -160,13 +160,16 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
     return { error: t("Jumlah malam harus 1 sampai 31.", "Nights must be 1 to 31."), field: "nights" };
   }
   const note = String(formData.get("note") ?? "").trim().slice(0, 60);
+  // "where" is empty for the tenant's own room, else the room they rent by the day.
+  const other = String(formData.get("where") ?? "") === "other";
+  const room = other ? String(formData.get("room") ?? "") : code;
+  const people = Number(formData.get("people") ?? 1);
+  if (other && !CODE.test(room)) return { error: t("Pilih kamarnya.", "Choose the room."), field: "room" };
   const supabase = await createClient();
-  const { data: invoiceId, error } = await supabase.rpc("record_guest_stay", {
-    p_tenancy_id: tenancyId,
-    p_start_date: start,
-    p_nights: nights,
-    p_note: note || null,
-  });
+  const stay = { p_tenancy_id: tenancyId, p_start_date: start, p_nights: nights, p_note: note || null };
+  const { data: invoiceId, error } = other
+    ? await supabase.rpc("record_relative_stay", { ...stay, p_room_code: room, p_people: people })
+    : await supabase.rpc("record_guest_stay", stay);
   if (error) return { error: await friendlyError(error.message, t("Gagal mencatat tamu. Coba lagi.", "Couldn't record the guest. Try again.")) };
   revalidatePath("/", "layout");
 
@@ -183,7 +186,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
       nama: first,
       malam: String(nights),
       mulai: formatDate(start),
-      kamar: code,
+      kamar: room,
       kos: s.kos || "kos",
       jumlah: rupiah(inv.amount),
       per_malam: rupiah(Math.round(inv.amount / nights)),
@@ -193,9 +196,23 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   }
   return {
     error: null,
-    ok: t(`Tamu ${nights} malam tercatat. Bayar sebelum menginap.`, `${nights}-night guest recorded. Payment is due before the stay.`),
+    ok: other
+      ? t(`Kerabat di kamar ${room} tercatat, ${nights} hari. Bayar sebelum menginap.`, `Relative in room ${room} recorded for ${nights} day${nights === 1 ? "" : "s"}. Payment is due before the stay.`)
+      : t(`Tamu ${nights} malam tercatat. Bayar sebelum menginap.`, `${nights}-night guest recorded. Payment is due before the stay.`),
     wa,
   };
+}
+
+// Owner only, and only while the bill is unpaid: the room is free again.
+export async function cancelRelativeStay(stayId: string): Promise<ActionState> {
+  const { t } = await getT();
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa membatalkan.", "Only an owner can cancel this.") };
+  if (!UUID.test(stayId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_relative_stay", { p_stay_id: stayId });
+  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan. Coba lagi.", "Couldn't cancel. Try again.")) };
+  revalidatePath("/", "layout");
+  return { error: null };
 }
 
 export type DueState = { error: string | null; ok?: string };

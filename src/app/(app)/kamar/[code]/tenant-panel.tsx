@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
 import { loadVehicles, type Vehicle } from "@/lib/vehicles";
+import { loadDayRates, loadStays, relativeIn } from "@/lib/relative-stays";
 import { NextTenant } from "./next-tenant";
 import { ContractCard } from "./contract-card";
 import { bookableFrom, listRooms, type RoomRow } from "@/lib/rooms";
@@ -103,8 +104,17 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const next = stays.find((s) => s.status === "booked" && s.id !== tenancy?.id) ?? null;
 
   if (!tenancy) {
+    const relative = await relativeIn(supabase, room.id);
     return (
       <div className="space-y-6">
+      {relative && (
+        <p className="rounded-2xl bg-gold-100 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-300">
+          {tr(
+            `Dipakai kerabat ${relative.tenant} (kamar ${relative.code}), ${relative.people} orang, ${formatDate(relative.from, lang)} sampai ${formatDate(relative.until, lang)}.`,
+            `Used by a relative of ${relative.tenant} (room ${relative.code}), ${relative.people} ${relative.people === 1 ? "person" : "people"}, ${formatDate(relative.from, lang)} to ${formatDate(relative.until, lang)}.`,
+          )}
+        </p>
+      )}
       <Shell title={title}>
         <EmptyDoor code={room.code} />
       </Shell>
@@ -122,7 +132,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const owner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
   const mayMarry = owner && !(await isHouse()) && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
-  const [{ rooms }, { data: depositRow }, { data: openBills }, { data: guestStays }, { data: guestRate }, docRules, vehicles] =
+  const [{ rooms }, { data: depositRow }, { data: openBills }, guestStays, { data: guestRate }, docRules, vehicles, dayRates] =
     await Promise.all([
       listRooms(),
       supabase
@@ -138,15 +148,11 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         .eq("tenancy_id", tenancy.id)
         .in("status", ["unpaid", "partial"])
         .order("due_date"),
-      supabase
-        .from("guest_stays")
-        .select("id, start_date, nights, rate, note")
-        .eq("tenancy_id", tenancy.id)
-        .order("start_date", { ascending: false })
-        .limit(6),
+      loadStays(supabase, tenancy.id),
       supabase.from("property_settings").select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
       mayMarry ? loadDocRules(supabase) : null,
       loadVehicles(supabase, t.id),
+      loadDayRates(supabase),
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -335,7 +341,13 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           today={today}
           minDate={tenancy.start_date}
           rate={owner ? Number(guestRate?.guest_fee_per_night ?? 0) : null}
-          stays={(guestStays ?? []).map((g) => ({ ...g, rate: owner ? Number(g.rate) : 0 }))}
+          stays={guestStays.map((g) => ({ ...g, rate: owner ? g.rate : 0 }))}
+          other={dayRates && {
+            rooms: actionProps.emptyRooms,
+            // Staff only learn which of the two is offered, not the price.
+            one: owner ? dayRates.one : dayRates.one && 1,
+            two: owner ? dayRates.two : dayRates.two && 1,
+          }}
         />
       )}
 

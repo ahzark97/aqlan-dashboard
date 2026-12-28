@@ -5,8 +5,8 @@
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// Pictures already on the website (public/landing/3d); a mail program that
-// can't show them leaves the space empty.
+// Pictures in public/mail: PNG on a solid tile, made large. Mail programs turn
+// WebP into something else, which left the see-through parts black.
 export type MailPic = "door" | "key" | "mail" | "calendar" | "receipt" | "person" | "safe" | "bills" | "shield";
 
 export type MailLook = {
@@ -54,7 +54,7 @@ ${preview ? `<div style="display:none;max-height:0;overflow:hidden">${preview}</
     </tr></table>
   </td></tr>
   <tr><td bgcolor="#ffffff" align="center" style="background:#ffffff;border-radius:0 0 20px 20px;padding:28px 24px 32px">
-    ${pic ? `<img src="https://kozin.id/landing/3d/${pic}.webp" width="88" height="88" alt="" style="display:block;border:0;margin:0 auto 12px">` : ""}
+    ${pic ? `<img src="https://kozin.id/mail/${pic}.png" width="96" height="96" alt="" style="display:block;border:0;border-radius:24px;margin:0 auto 14px">` : ""}
     <h1 style="margin:0 0 12px;font-size:25px;line-height:31px;color:#0e4b50">${title}</h1>
     ${body}
     ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin-top:22px"><tr><td align="center" bgcolor="#c8923a" style="background:#c8923a;border-radius:14px">

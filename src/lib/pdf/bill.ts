@@ -124,7 +124,7 @@ export async function billPdf(inv: InvoiceRow, from: Issuer, today: string): Pro
   let y = facts(kit, s, top, [
     ["Kepada", inv.tenant_name],
     ["Kamar", inv.room_code],
-    ["Jatuh tempo", formatDate(inv.due_date) + (inv.days_late > 0 ? ` (telat ${inv.days_late} hari)` : "")],
+    ["Jatuh tempo", formatDate(inv.due_date) + (inv.needs_alert ? ` (telat ${inv.days_late} hari)` : "")],
   ]);
   s.rule(M, y - 6, R - M);
   y = items(kit, s, y + 11, parts);
@@ -134,7 +134,9 @@ export async function billPdf(inv: InvoiceRow, from: Issuer, today: string): Pro
     s.text("Bayar lewat", M, y, { font: kit.bold, size: 9.5 });
     for (const to of from.payTo) for (const l of wrap(kit.font, to, 9.5, R - M, 2)) s.text(l, M, (y += 14), { font: kit.font, size: 9.5 });
   }
-  if (inv.days_late > 0) stamp(kit, s, "TERLAMBAT", RED, 82);
+  // Only after the grace days in Pengaturan (3 unless the owner changed them),
+  // so a tenant who is a day behind doesn't get a red stamp.
+  if (inv.needs_alert) stamp(kit, s, "TERLAMBAT", RED, 82);
   // Only a request to pay, so no signature: that belongs on the receipt.
   s.text(`Dibuat ${formatDate(today)}`, R, s.h - 24, { font: kit.font, size: 7.5, color: MUTED, align: "right" });
   foot(kit, s);

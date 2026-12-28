@@ -38,6 +38,9 @@ async function fill(t, who) {
   ids.payment = await t.one("select id from payments where invoice_id = $1", [ids.invoice]);
   await t.q("update property_settings set guest_fee_per_night = 70000, rate_single = 1000000");
   await t.q(`select record_guest_stay($1, ${TODAY}, 1)`, [ids.tenancy]);
+  await t.q("update property_settings set relative_day_rate_one = 150000");
+  const relative = await t.one(`select record_relative_stay($1, '9-2', ${TODAY}, 1, 1)`, [ids.tenancy]);
+  ids.stay = await t.one("select id from guest_stays where invoice_id = $1", [relative]);
   ids.service = await t.one("insert into services (kind, name, unit_price, unit_label) values ('tenant', 'Laundry', 7000, 'kg') returning id");
   await t.q(`select record_service_job($1, $2, ${TODAY}, 2)`, [ids.service, ids.tenancy]);
   ids.bill = await t.one("insert into recurring_bills (category, name) values ('lainnya', 'Sampah') returning id");
@@ -121,7 +124,7 @@ test("pemilik lain tidak bisa mengubah, menghapus, atau menyusupkan data", () =>
     await tryIt("insert into profiles (id, full_name, role, property_id) values (gen_random_uuid(), 'x', 'owner', $1)", [kosA]);
     await tryIt("update profiles set property_id = $1", [kosA]);
     // Every app function that takes an id, called with the other kos's ids.
-    const byName = { p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF, p_property: kosA };
+    const byName = { p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_stay_id: a.stay, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF, p_property: kosA };
     await t.be("admin");
     const fns = await t.q(`select p.proname, p.proargnames[1:p.pronargs] as names, string_to_array(oidvectortypes(p.proargtypes), ', ') as types from pg_proc p
       where p.pronamespace = 'public'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute') and oidvectortypes(p.proargtypes) like '%uuid%' and prorettype <> 'trigger'::regtype and p.proname not like '%alert%'`);

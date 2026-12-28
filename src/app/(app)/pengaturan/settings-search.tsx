@@ -14,7 +14,7 @@ type Entry = { tab: Tab; id: string; to?: string; title: [string, string]; words
 // Opening one switches to its tab, scrolls there and highlights it.
 const ENTRIES: Entry[] = [
   { tab: "harga", id: "s-rent", title: ["Harga sewa bulanan", "Monthly rent"], words: "sewa harga putri putra pasutri bulanan rent price", Icon: Home, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "harga", id: "s-fees", title: ["DP, deposit dan biaya tamu", "Down payment, deposit and guest fee"], words: "dp uang muka deposit jaminan tamu menginap malam guest fee", Icon: Wallet, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "harga", id: "s-fees", title: ["DP, deposit dan biaya tamu", "Down payment, deposit and guest fee"], words: "dp uang muka deposit jaminan tamu menginap malam kerabat rekan adik saudara harian per hari guest fee relative daily", Icon: Wallet, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "harga", id: "s-bank", title: ["Rekening untuk transfer", "Account for transfers"], words: "rekening bank transfer norek nomor atas nama account", Icon: Landmark, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "harga", id: "s-payout", title: ["Cara bayar lain", "Other ways to pay"], words: "cara bayar qris dana gopay ovo shopeepay ewallet e-wallet dompet digital rekening kedua payment method", Icon: QrCode, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "harga", id: "bayar-di-muka", title: ["Potongan bayar di muka", "Prepay discounts"], words: "diskon bayar di muka prepay pay ahead potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },

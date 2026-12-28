@@ -1,3 +1,4 @@
+import { loadDayRates } from "@/lib/relative-stays";
 import { defaultTerm, isHouse, renewDays } from "@/lib/house";
 import { ServicesForm } from "./services-form";
 import { SectionHighlight, SettingsSearch } from "./settings-search";
@@ -87,6 +88,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
     { data: vehicleRows },
     { data: contractText },
     { data: stampRow },
+    dayRates,
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -114,6 +116,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
     canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_body, house_rules").maybeSingle() : skip,
     // Asked for apart: until 0067 is in the database the choice isn't shown.
     canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_stamp").maybeSingle() : skip,
+    prices ? loadDayRates(supabase) : null,
   ]);
   const parked: Record<string, number> = {};
   for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
@@ -199,6 +202,7 @@ export async function SettingsParts({ tab }: { tab: Tab }) {
           bookingDp: data?.booking_dp_amount ?? null,
           deposit: data?.security_deposit_amount ?? null,
           guestFee: data?.guest_fee_per_night ?? null,
+          dayRates,
           commission: data?.agent_commission_amount ?? null,
           agentName: data?.agent_name ?? "",
           caretakerName: data?.caretaker_name ?? "",

@@ -40,6 +40,7 @@ export type SettingsValues = {
   caretakerPayDay: number | null;
   deposit: number | null;
   guestFee: number | null;
+  dayRates: { one: number | null; two: number | null } | null; // null = not in the database yet
 };
 
 const initialState: SettingsState = { ok: false, error: null };
@@ -170,6 +171,16 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
           {!house && <Money name="guest_fee_per_night" label={t("Biaya tamu per malam", "Guest fee per night")} value={values.guestFee} state={state} />}
         </div>
+        {!house && values.dayRates && (
+          <fieldset className="mt-4 space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+            <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Kerabat sewa kamar lain", "Relatives renting another room")}</legend>
+            <p className="clear-both text-xs text-stone-600">{t("Untuk rekan, adik, atau kerabat penghuni yang menginap di kamar kosong. Harga per hari, ditagih ke penghuninya. Kosongkan jika tidak ada.", "For a tenant's friend, sibling or relative staying in an empty room. Price per day, billed to the tenant. Leave empty if you don't offer it.")}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Money name="relative_day_rate_one" label={t("1 orang per hari", "1 person per day")} value={values.dayRates.one} state={state} />
+              <Money name="relative_day_rate_two" label={t("2 orang per hari", "2 people per day")} value={values.dayRates.two} state={state} />
+            </div>
+          </fieldset>
+        )}
       </Section>
 
       <Section id="s-commission" icon="fees" title={t("Agen dan penjaga kos", "Agent and caretaker")}>

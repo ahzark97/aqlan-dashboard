@@ -225,6 +225,9 @@ const PHOTO: Record<string, string> = {
   "Kunci safe": "kunci-safe",
   Dispenser: "dispenser",
   "Mesin cuci": "mesin-cuci",
+  Gorden: "tirai",
+  "Kipas angin": "kipas-angin",
+  "Gantungan handuk": "gantungan-handuk",
 };
 
 // The owner's own items ("Meja belajar", "kulkas mini") borrow the photo of
@@ -234,6 +237,7 @@ const LIKE: [RegExp, string][] = [
   [/^(sprei|seprai)\b/i, "sprei"], [/^lemari\b/i, "lemari"], [/^meja\b/i, "meja"], [/^(kursi|bangku)\b/i, "kursi"], [/^ac\b/i, "ac"], [/^shower\b/i, "shower"],
   [/^(toilet|kloset|closet)\b/i, "toilet-duduk"], [/^ember\b/i, "ember"], [/^gayung\b/i, "gayung"], [/^keset\b/i, "keset"], [/^(tempat|tong) sampah\b/i, "tempat-sampah"],
   [/^jendela\b/i, "jendela"], [/^kulkas\b/i, "kulkas-bersama"], [/^(router|modem|wifi)\b/i, "router-wifi"], [/^cctv\b/i, "cctv"], [/^sofa\b/i, "sofa"],
+  [/^(gorden|gordyn|tirai|curtain)\b/i, "tirai"], [/^kipas\b/i, "kipas-angin"], [/^gantungan handuk\b/i, "gantungan-handuk"],
   [/^dispenser\b/i, "dispenser"], [/^mesin cuci\b/i, "mesin-cuci"], [/^rak sepatu\b/i, "rak-sepatu"], [/^rak helm\b/i, "rak-helm"], [/^rak sabun\b/i, "rak-tempat-sabun"],
 ];
 
