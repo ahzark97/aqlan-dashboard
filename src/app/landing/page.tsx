@@ -11,6 +11,7 @@ import { LangProvider } from "@/components/lang-provider";
 import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
+import { SITE } from "@/lib/site";
 
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
@@ -32,7 +33,7 @@ import { Proof } from "./proof";
 // The only page search engines may index (the app itself stays out).
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi Manajemen Kos & Kontrakan Otomatis", "Aplikasi Manajemen Kos & Kontrakan Otomatis")),
-  description: "Penghuni check-in, Anda tetap cozy. Kozin adalah aplikasi manajemen kos dan kontrakan: tagihan sewa otomatis, untung bersih terhitung sendiri, dan aturannya bisa Anda atur.",
+  description: "Aplikasi kos dan kontrakan: tagihan sewa otomatis, pengingat WhatsApp siap kirim, kwitansi PDF. Gratis sampai 10 kamar.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
@@ -74,7 +75,8 @@ async function Landing() {
         {/* what scrolls past above the bar goes soft instead of peeking out */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
         <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl py-2.5 pl-3.5 pr-2.5 glass [--glass-solid:72%] [--glass:var(--color-air-bar)]">
-          <Link href="/" aria-label="Kozin">
+          {/* phones: no tagline, and only the mark on the narrowest, so both buttons fit */}
+          <Link href="/" aria-label="Kozin" className="shrink-0 max-sm:[&_.logo-sub]:hidden max-[22rem]:[&_.logo-words]:hidden">
             <Logo tone="auto" />
           </Link>
           <SectionNav label={t("Bagian halaman", "Page sections")} items={nav} />
@@ -98,8 +100,8 @@ async function Landing() {
             <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
               <div className="self-start lg:sticky lg:top-24 lg:order-last lg:pt-14">
                 <h1 className="text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl xl:text-[4rem]">
-                  <span className="block"><Words>{t("Penghuni check-in.", "Tenants check in.")}</Words></span>
-                  <span className="block"><Words from={3}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
+                  <span className="block"><Words>{t("Tagihan kos siap otomatis.", "Rent bills make themselves.")}</Words></span>
+                  <span className="block"><Words from={4}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
                 </h1>
                 {/* where the name comes from: the two words meet and make the logo */}
                 <p className="mb-6 mt-4 flex items-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
@@ -110,12 +112,12 @@ async function Landing() {
                   {/* what it is, in plain words, before what it does */}
                   <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kos dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
                   {t(
-                    "Tagihan sewa dibuat otomatis, untung bersihnya terhitung sendiri. Harga, denda, sampai kata-kata WhatsApp ikut aturan Anda.",
-                    "Rent bills are made automatically, and your net profit adds itself up. Prices, late fees and even the WhatsApp wording follow your rules.",
+                    "Tagihannya muncul sebelum jatuh tempo, Anda tinggal kirim lewat WhatsApp. Harga sampai kata-katanya ikut aturan Anda. Dengan paket Pro, denda dan untung bersih juga terhitung sendiri.",
+                    "Bills appear before they're due, and you just send them on WhatsApp. Prices and even the wording follow your rules. With the Pro plan, late fees and net profit add themselves up too.",
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-x-3 gap-y-4">
-                  <a id="gabung" href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
+                  <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
                     {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
                   </a>
                   <a href="#lihat" className="key key-plain inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 font-semibold sm:w-auto">
@@ -124,12 +126,12 @@ async function Landing() {
                 </div>
                 <p className="mt-4 text-sm text-air-soft/85">
                   {open
-                    ? t("Gratis sampai 10 kamar atau rumah. Daftar sekarang, akses dibuka bertahap.", "Free up to 10 rooms or houses. Sign up now, access opens step by step.")
+                    ? t("Gratis sampai 10 kamar atau rumah. Daftar dan siapkan properti Anda sekarang. Akses dibuka dalam 1–3 hari kerja, kami kabari lewat email.", "Free up to 10 rooms or houses. Sign up and set up your property now. You get access within 1–3 working days, and we email you.")
                     : t("Gratis sampai 10 kamar atau rumah. Bisa dari HP atau komputer.", "Free up to 10 rooms or houses. Works on your phone or computer.")}
                 </p>
                 <p className="mt-7 flex items-center gap-3 font-semibold">
                   <Pic name="home" className="h-11 w-11 shrink-0" />
-                  {t("Dibuat pemilik kos, dipakai di kosnya sendiri.", "Made by a kos owner, used in their own kos.")}
+                  {t(`Dibuat pemilik kos, dipakai di kosnya sendiri yang punya ${SITE.ownRooms} kamar.`, `Made by a kos owner, used in their own ${SITE.ownRooms}-room kos.`)}
                 </p>
               </div>
               <div className="relative flex justify-center self-start lg:justify-start">
@@ -154,7 +156,7 @@ async function Landing() {
               <DemoScreens />
             </div>
             {/* whoever just tried it is the most curious they will be */}
-            <div className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-3 sm:flex-row">
+            <div data-quiet className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-3 sm:flex-row">
               <p className="font-display text-xl font-bold">{t("Mau ini untuk kos atau kontrakan Anda?", "Want this for your kos or houses?")}</p>
               <a href={open ? "/daftar" : "#kontak"} className="key key-gold inline-flex min-h-12 items-center justify-center rounded-xl px-6 font-semibold max-sm:w-full">
                 {open ? t("Daftar gratis", "Sign up free") : t("Gabung daftar tunggu", "Join the waitlist")}
@@ -175,7 +177,8 @@ async function Landing() {
           {open && (
             <>
               <h2 className="mx-auto max-w-3xl text-balance pt-8 text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl">{t("Siap check-in?", "Ready to check in?")}</h2>
-              <p className="mb-8 mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
+              <p className="mt-7"><a href="/daftar" className="key key-gold inline-flex min-h-13 items-center rounded-xl px-7 text-lg font-semibold">{t("Daftar gratis", "Sign up free")}</a></p>
+              <p className="mb-8 mt-4 text-balance text-sm">{t("Akses dibuka dalam 1–3 hari kerja, kami kabari lewat email.", "You get access within 1–3 working days, and we email you.")}</p>
             </>
           )}
           <GetKozin t={t} open={open} />

@@ -18,8 +18,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     coba: [
       t("Bisa coba dulu?", "Can I try it first?"),
       t(
-        `${open ? "Bisa. Daftar dan siapkan properti Anda sekarang, lalu tunggu sebentar: aksesnya kami buka bertahap dan kami kabari lewat email." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit, dihitung sejak akses Anda dibuka. Selama menunggu tidak ada yang perlu dibayar. Juragan dibuka setelah siap.`,
-        `${open ? "Yes. Sign up and set up your property now, then wait a little: we open access step by step and email you." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card, counted from the day you get access. There's nothing to pay while you wait. Juragan opens once it's ready.`,
+        `${open ? "Bisa. Daftar dan siapkan properti Anda sekarang, lalu tunggu 1–3 hari kerja sampai aksesnya kami buka. Kami kabari lewat email." : "Demo di halaman ini bisa dicoba sekarang. Begitu pendaftaran dibuka:"} Free tidak ada batas waktunya, dan ${trial.map((p) => p.name).join(" atau ")} bisa dicoba gratis ${trial[0]?.trialDays ?? 7} hari, tanpa kartu kredit, dihitung sejak akses Anda dibuka. Selama menunggu tidak ada yang perlu dibayar. Juragan dibuka setelah siap.`,
+        `${open ? "Yes. Sign up and set up your property now, then wait 1–3 working days for us to open your access. We email you." : "You can try the demo on this page now. Once sign-up opens:"} Free has no time limit, and you can try ${trial.map((p) => p.name).join(" or ")} free for ${trial[0]?.trialDays ?? 7} days, no credit card, counted from the day you get access. There's nothing to pay while you wait. Juragan opens once it's ready.`,
       ),
     ],
     potongan: [
@@ -231,6 +231,18 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
               </div>
             </div>
             <p style={at(16)} className="reveal reveal-soft mt-5 leading-relaxed text-air-soft">{about}</p>
+            {/* the kos itself, inside only: nothing that shows where it is */}
+            <figure style={at(17)} className="reveal reveal-soft mt-5">
+              <Image
+                src="/about/kos-lorong.jpg"
+                alt={t("Lorong kos yang terang, pintu dan jendela kamar di kiri, dinding roster di kanan", "Bright kos corridor with room doors and windows on the left and a breeze-block wall on the right")}
+                width={1088}
+                height={612}
+                sizes="(min-width: 1024px) 32rem, 100vw"
+                className="h-auto w-full rounded-xl ring-1 ring-air-ink/10"
+              />
+              <figcaption className="mt-2 text-sm text-air-soft">{t(`Kos ${SITE.ownRooms} kamar milik ${SITE.founder}, dikelola dengan Kozin.`, `${SITE.founder}'s own ${SITE.ownRooms}-room kos, run with Kozin.`)}</figcaption>
+            </figure>
             <div className="mt-6 space-y-3">
               <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:grid-cols-2 lg:max-xl:grid-cols-[1.2fr_1fr]">
                 <a href={waLink(t(`Halo ${SITE.founder}, saya mau tanya soal Kozin.`, `Hi ${SITE.founder}, I have a question about Kozin.`))} target="_blank" rel="noopener noreferrer" style={at(8)} className={half}>

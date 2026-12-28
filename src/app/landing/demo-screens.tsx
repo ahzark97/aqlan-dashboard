@@ -3,7 +3,7 @@
 import { VehicleIcon } from "@/components/vehicle-icon";
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { BedDouble, ChartColumn, Check, CircleCheck, Download, FileText, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BedDouble, ChartColumn, ChevronDown, Check, CircleCheck, Download, FileText, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { BillHero } from "@/app/(app)/bill/bill-hero";
 import { DueMark, TILE_STYLE } from "@/components/building";
 import { Door, Roof, Sky, Street } from "@/components/house";
@@ -1008,6 +1008,7 @@ export function DemoScreens() {
   const [did, setDid] = useState({ n: 0, text: "" }); // what the last tap changed
   const [tap, setTap] = useState({ n: 0, x: 0, y: 0 }); // where the screen was tapped
   const [round, setRound] = useState(0); // "Start over" also empties each screen's own memory
+  const [full, setFull] = useState(false); // phones: the screen is cut short until someone wants more
   const list = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
@@ -1041,6 +1042,7 @@ export function DemoScreens() {
   // Every change in the sample answers: a note says what happened.
   const change = (patch: Partial<Sample>) => {
     setKos({ ...kos, ...patch });
+    setFull(true);
     const text =
       patch.paid ? (patch.paid.length > kos.paid.length ? t("Lunas. Pemasukan bertambah.", "Paid. Income went up.") : t("Kembali jadi belum lunas.", "Back to unpaid."))
       : patch.bills ? (patch.bills.length > kos.bills.length ? t("Biaya dibayar. Untung dihitung ulang.", "Cost paid. Profit worked out again.") : t("Kembali jadi belum dibayar.", "Back to unpaid."))
@@ -1064,6 +1066,7 @@ export function DemoScreens() {
   // A button inside one screen opens another: show that screen from its top.
   const go = (to: Tab) => {
     setTab(to);
+    setFull(true);
     const top = list.current!.getBoundingClientRect().top;
     if (top < 0) list.current!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     list.current!.querySelector<HTMLElement>(`#demo-tab-${to}`)!.focus({ preventScroll: true });
@@ -1106,9 +1109,11 @@ export function DemoScreens() {
         <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${tab}`}
           onPointerDown={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
-            if ((e.target as Element).closest("button")) setTap({ n: tap.n + 1, x: e.clientX - r.left, y: e.clientY - r.top });
+            if ((e.target as Element).closest("button:not([data-more])")) setTap({ n: tap.n + 1, x: e.clientX - r.left, y: e.clientY - r.top });
           }}
-          className="in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200">
+          // Tabbing into the part that is cut off opens it.
+          onFocus={(e) => e.target.matches(":focus-visible:not([data-more])") && setFull(true)}
+          className={"in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200" + (full ? "" : " max-sm:max-h-[33rem]")}>
           <span className="lamp-light" aria-hidden="true" />
           {tap.n > 0 && <span key={"tap" + tap.n} aria-hidden="true" className="tap-light" style={{ left: tap.x, top: tap.y }} />}
           {/* The app's teal menu, narrowed to its icons; the tabs above do the work. */}
@@ -1129,6 +1134,14 @@ export function DemoScreens() {
               </div>
             ))}
           </div>
+          {!full && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center bg-linear-to-t from-stone-50 from-40% to-transparent pb-4 pt-20 sm:hidden">
+              <button type="button" data-more="" onClick={() => setFull(true)} className="key key-teal key-small pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold">
+                {t("Lihat selengkapnya", "Show the rest")}
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 text-center text-xs text-stone-600">

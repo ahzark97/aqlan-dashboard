@@ -10,6 +10,7 @@ export const SITE = {
   // from it (ALERT_FROM) and Midtrans has it. An ImprovMX alias receives it.
   email: "info@kozin.id",
   founder: "Ahza",
+  ownRooms: 13, // rooms in the founder's own kos, which runs on Kozin
   linkedin: "https://www.linkedin.com/in/ahzark",
   // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
   // without a link. Paste the full address once the account exists.

@@ -55,16 +55,19 @@ function Pick({ options, at, onPick }: { options: string[]; at: number; onPick: 
   );
 }
 
-function Rule({ pic, title, children, result }: { pic: string; title: string; children: ReactNode; result: ReactNode }) {
+// pro: not in Free (see plan-table.tsx). label: what is automatic about it.
+function Rule({ pic, title, children, result, pro, label }: { pic: string; title: string; children: ReactNode; result: ReactNode; pro?: boolean; label?: string }) {
   const t = useT();
   // title, sentence and result line up across the cards beside it
   return (
     <li className="slab rise row-span-3 grid grid-rows-subgrid gap-y-0 rounded-2xl bg-white p-5 sm:p-6">
-      <h3 className="flex items-center gap-2.5 text-base text-stone-600"><Pic name={pic} className="h-9 w-9 shrink-0" />{title}</h3>
+      <h3 className="flex items-center gap-2.5 text-base text-stone-600"><Pic name={pic} className="h-9 w-9 shrink-0" />{title}
+        {pro && <span className="ml-auto shrink-0 rounded-full bg-gold-500 px-2.5 py-0.5 text-xs font-bold text-on-gold">{t("Paket Pro", "Pro plan")}</span>}
+      </h3>
       <p className="mt-2 font-display text-xl font-bold leading-[1.8] text-stone-900">{children}</p>
       <div className="flex pt-4">
         <div aria-live="polite" className="flex min-h-36 w-full flex-col rounded-2xl bg-emerald-50 p-4">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-800"><Zap aria-hidden="true" className="h-4 w-4 fill-current" />{t("Otomatis", "Automatic")}</p>
+          <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-800"><Zap aria-hidden="true" className="h-4 w-4 fill-current" />{label ?? t("Otomatis", "Automatic")}</p>
           <div className="flex flex-1 flex-col justify-center pt-2">{result}</div>
         </div>
       </div>
@@ -111,7 +114,7 @@ function LateFee({ t }: { t: T }) {
   const [g, setG] = useState(0);
   const [f, setF] = useState(0);
   return (
-    <Rule pic="bills" title={t("Denda telat", "Late fees")} result={<Big note={t(`Telat ${late} hari, dendanya sudah terhitung. Anda yang memutuskan ditagih atau tidak.`, `${late} days late, and the fee is worked out. You decide whether to charge it.`)}><Num value={(late - grace[g]) * fee[f]} /></Big>}>
+    <Rule pro pic="bills" title={t("Denda telat", "Late fees")} result={<Big note={t(`Telat ${late} hari, dendanya sudah terhitung. Anda yang memutuskan ditagih atau tidak.`, `${late} days late, and the fee is worked out. You decide whether to charge it.`)}><Num value={(late - grace[g]) * fee[f]} /></Big>}>
       {t("Telat lebih dari", "More than")} <Pick options={grace.map((n) => t(`${n} hari`, `${n} days`))} at={g} onPick={setG} /> {t("kena", "late costs")} <Pick options={fee.map(rp)} at={f} onPick={setF} /> {t("per hari", "a day")}
     </Rule>
   );
@@ -133,12 +136,13 @@ function Message({ t }: { t: T }) {
   ];
   return (
     <Rule
+      label={t("Disiapkan otomatis, Anda kirim", "Prepared automatically, you send it")}
       pic="mail"
       title={t("Pesan WhatsApp", "WhatsApp messages")}
       result={
         <>
           <p className="wa-bubble wa-out min-h-[4.75rem]">{text[at]}</p>
-          <p className="mt-2 text-sm leading-snug text-stone-600">{t("Nama, kamar, dan jumlah terisi. Anda tinggal kirim.", "Name, room and amount filled in. You just send it.")}</p>
+          <p className="mt-2 text-sm leading-snug text-stone-600">{t("Nama, kamar, dan jumlah sudah terisi.", "Name, room and amount are already filled in.")}</p>
         </>
       }
     >
@@ -151,7 +155,7 @@ function Profit({ t }: { t: T }) {
   const costs: [string, number][] = [[t("internet", "internet"), 450_000], [t("gaji penjaga", "caretaker pay"), 2_000_000], [t("servis AC", "AC service"), 300_000]];
   const [at, set] = useState(1);
   return (
-    <Rule pic="profit" title={t("Untung bersih", "Net profit")} result={<Big note={t(`Sewa masuk ${rp(INCOME)}, dikurangi biaya itu.`, `${rp(INCOME)} rent received, minus that cost.`)}><Num value={INCOME - costs[at][1]} /></Big>}>
+    <Rule pro pic="profit" title={t("Untung bersih", "Net profit")} result={<Big note={t(`Sewa masuk ${rp(INCOME)}, dikurangi biaya itu.`, `${rp(INCOME)} rent received, minus that cost.`)}><Num value={INCOME - costs[at][1]} /></Big>}>
       {t("Bulan ini saya bayar", "This month I paid")} <Pick options={costs.map(([name]) => name)} at={at} onPick={set} /> {rp(costs[at][1])}
     </Rule>
   );
@@ -174,6 +178,7 @@ function Staff({ t }: { t: T }) {
   const row = "flex items-center justify-between gap-3 border-b border-emerald-200 py-1.5 last:border-0";
   return (
     <Rule
+      pro
       pic="safe"
       title={t("Akun penjaga", "Caretaker's login")}
       result={

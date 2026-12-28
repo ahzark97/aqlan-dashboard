@@ -42,7 +42,7 @@ export function Logo({
   return (
     <span className={"inline-flex items-center " + (large ? "gap-3.5" : "gap-2.5")}>
       <LogoMark className={large ? "h-14 w-14" : "h-9 w-9"} inverted={tone === "auto" ? "auto" : light} />
-      <span className="text-left leading-none">
+      <span className="logo-words text-left leading-none">
         <span
           className={
             "block font-extrabold tracking-[-0.02em] " +
@@ -54,7 +54,7 @@ export function Logo({
         </span>
         <span
           className={
-            "mt-1 block font-semibold " +
+            "logo-sub mt-1 block font-semibold " +
             (tone === "auto" ? "text-air-gold " : light ? "text-brass-light " : "text-emerald-700 ") +
             (large ? "text-sm" : "text-xs")
           }
