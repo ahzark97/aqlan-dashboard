@@ -293,7 +293,7 @@ export default async function FacilitiesPage() {
                     {r.electricity_meter_no.replace(/(\d{4})(?=\d)/g, "$1 ")}
                   </span>
                 ) : (
-                  <Link href={`/fasilitas/${r.code}#meter`} className="text-sm text-stone-600 underline">
+                  <Link href={`/fasilitas/${r.code}#meter`} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">
                     {t("Belum diisi", "Not filled in")}
                   </Link>
                 )}

@@ -228,7 +228,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
             <Panel
               title={t("Perlu ditagih minggu ini", "To collect this week")}
               id="late"
-              action={<Link href="/pembayaran" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tagihan", "All bills")}</Link>}
+              action={<Link href="/pembayaran" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Semua tagihan", "All bills")}</Link>}
             >
               {chase.length === 0 ? (
                 <>
@@ -257,7 +257,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
             <Panel
               title={t("Biaya operasional", "Operating costs")}
               id="bills"
-              action={<Link href="/bill" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Buka Biaya operasional", "Open Operating costs")}</Link>}
+              action={<Link href="/bill" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Buka Biaya operasional", "Open Operating costs")}</Link>}
             >
               {due.length === 0 ? (
                 <EmptyState small pic="bills">{t("Tidak ada biaya operasional yang jatuh tempo dalam 7 hari.", "No operating costs due in the next 7 days.")}</EmptyState>
@@ -346,7 +346,7 @@ function ChaseRow({ inv, bank, lang, warn }: { inv: InvoiceRow; bank: Bank; lang
       <RoomBadge code={inv.room_code} />
       <div className="min-w-0 flex-1">
         <Link href={`/pembayaran/${inv.id}`} className="group block">
-          <span className="block truncate font-medium text-stone-900 group-hover:underline">{inv.tenant_name}</span>
+          <span className="block truncate font-medium text-stone-900 underline decoration-stone-300 underline-offset-4">{inv.tenant_name}</span>
           <span className="block text-sm text-stone-600">
             <span className="font-medium tabular-nums text-stone-900">{rupiah(inv.remaining)}</span>
             {inv.kind !== "rent" && ` ${invoiceKind(inv, lang).toLowerCase()}`},{" "}
@@ -358,7 +358,7 @@ function ChaseRow({ inv, bank, lang, warn }: { inv: InvoiceRow; bank: Bank; lang
           </span>
         </Link>
         {warn && (
-          <Link href={`/kamar/${inv.room_code}#keluar-paksa`} className="inline-flex min-h-8 items-center text-sm font-semibold text-red-700 underline underline-offset-2">
+          <Link href={`/kamar/${inv.room_code}#keluar-paksa`} className="key key-plain key-danger key-small mt-1 inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-semibold">
             {t("Opsi keluar paksa", "Consider a forced move-out")}
           </Link>
         )}

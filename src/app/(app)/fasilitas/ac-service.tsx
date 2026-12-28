@@ -43,7 +43,7 @@ export function ServiceAll({ acs, today }: { acs: AcUnit[]; today: string }) {
       <fieldset>
         <div className="mb-2 flex items-center justify-between gap-3">
           <legend className="contents"><span className="text-sm font-semibold text-stone-800">{t("AC yang sudah diservis", "ACs that were serviced")}</span></legend>
-          <button type="button" onClick={() => setPicked(all ? new Set() : new Set(acs.map((a) => a.id)))} className="min-h-11 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:underline">
+          <button type="button" onClick={() => setPicked(all ? new Set() : new Set(acs.map((a) => a.id)))} className="key key-plain key-small min-h-11 rounded-lg text-sm font-semibold px-3">
             {all ? t("Kosongkan", "Clear") : t("Pilih semua", "Select all")}
           </button>
         </div>

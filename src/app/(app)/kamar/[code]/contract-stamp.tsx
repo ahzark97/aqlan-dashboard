@@ -50,7 +50,7 @@ export function StampedPdf({ id, plain, stampedOn, required, canUpload }: { id: 
               {canUpload && (sure ? (
                 <button type="button" disabled={busy} onClick={() => start(async () => { setError((await saveStamped(id, null)).error); setSure(false); })} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">{t("Ya, hapus", "Yes, remove")}</button>
               ) : (
-                <button type="button" onClick={() => setSure(true)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-red-700 hover:underline">{t("Hapus", "Remove")}</button>
+                <button type="button" onClick={() => setSure(true)} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">{t("Hapus", "Remove")}</button>
               ))}
             </div>
           </>

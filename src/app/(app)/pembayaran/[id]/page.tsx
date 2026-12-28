@@ -224,7 +224,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {url && (
-                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">
                         {tr("Lihat bukti", "View proof")}
                       </a>
                     )}
@@ -234,7 +234,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         label={tr("Kwitansi PDF", "PDF receipt")}
                         text={receipt(p)}
                         chat={waLink(receipt(p), inv.whatsapp)}
-                        className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline"
+                        className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3"
                       />
                     )}
                     {isOwner && !p.voided_at && <VoidPayment invoiceId={inv.id} paymentId={p.id} />}
@@ -247,7 +247,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         {isOwner && hasReceipt && !hasTtd && (
           <p className="text-xs text-stone-600">
             {tr("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
-            <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{tr("Tambah tanda tangan", "Add your signature")}</Link>
+            <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{tr("Tambah tanda tangan", "Add your signature")}</Link>
           </p>
         )}
         {isOwner && proofPaths.length > 0 && <p className="text-xs text-stone-600">{tr("Tautan bukti berlaku 5 menit. Muat ulang halaman untuk membuka lagi.", "Proof links last 5 minutes. Reload the page to open them again.")}</p>}

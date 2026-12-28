@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useState } from "react";
 import { useT } from "@/components/lang-provider";
 import { Field, inputClass } from "@/components/form-fields";
@@ -13,11 +14,11 @@ export function TermField({ value, onChange, error }: { value: number; onChange:
   return (
     <Field label={t("Lama tiap masa sewa", "Length of a rent period")} htmlFor="rent_months_pick" error={error}>
       <div className="flex gap-2">
-        <select id="rent_months_pick" value={other ? "other" : value} className={inputClass}
+        <Select id="rent_months_pick" value={other ? "other" : value} className={inputClass}
           onChange={(e) => { const o = e.target.value === "other"; setOther(o); if (!o) onChange(Number(e.target.value)); }}>
           {RENT_MONTHS.map((m) => <option key={m} value={m}>{termText(m, t)}</option>)}
           <option value="other">{t("Lainnya", "Other")}</option>
-        </select>
+        </Select>
         {other && (
           <input type="number" inputMode="numeric" min={1} max={36} required defaultValue={value} aria-label={t("Berapa bulan, 1 sampai 36", "How many months, 1 to 36")}
             onChange={(e) => { const n = Number(e.target.value); if (isRentMonths(n)) onChange(n); }} className={inputClass + " max-w-24"} />

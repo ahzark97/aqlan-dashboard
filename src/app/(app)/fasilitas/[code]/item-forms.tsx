@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useLang, useT } from "@/components/lang-provider";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { keepOnError } from "@/lib/submit";
@@ -89,11 +90,11 @@ export function EventForm({ code, itemId, today, service = false }: { code: stri
           <input type="hidden" name="event_type" value="perbaikan" />
         ) : (
         <Field label={t("Jenis", "Type")} htmlFor={`${p}-type`} error={errorFor(state, `${p}-type`)}>
-          <select id={`${p}-type`} name="event_type" defaultValue="perbaikan" className={inputClass}>
+          <Select id={`${p}-type`} name="event_type" defaultValue="perbaikan" className={inputClass}>
             <option value="perbaikan">{t("Perbaikan", "Repair")}</option>
             <option value="penggantian">{t("Penggantian (barang baru)", "Replacement (new item)")}</option>
             <option value="pembelian">{t("Pembelian pertama", "First purchase")}</option>
-          </select>
+          </Select>
         </Field>
         )}
         <Field label={t("Tanggal", "Date")} htmlFor={`${p}-date`} error={errorFor(state, `${p}-date`)}>
@@ -103,13 +104,13 @@ export function EventForm({ code, itemId, today, service = false }: { code: stri
           <MoneyInput id={`${p}-cost`} name="cost" required={false} placeholder="0" invalid={invalidProps(state, `${p}-cost`)} />
         </Field>
         <Field label={t("Kondisi setelahnya", "Condition afterwards")} htmlFor={`${p}-after`}>
-          <select id={`${p}-after`} name="condition_after" defaultValue="tersedia" className={inputClass}>
+          <Select id={`${p}-after`} name="condition_after" defaultValue="tersedia" className={inputClass}>
             {CONDITIONS.map((c) => (
               <option key={c} value={c}>
                 {conditionLabel(c, lang)}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-notes`}>
@@ -187,7 +188,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
           </Field>
         ) : (
           <Field label={t("Barang", "Item")} htmlFor="add-type" error={errorFor(state, "add-type")}>
-            <select id="add-type" name="type_id" required defaultValue="" onChange={(e) => setCustom(e.target.value === "new")} className={inputClass}>
+            <Select id="add-type" name="type_id" required defaultValue="" onChange={(e) => setCustom(e.target.value === "new")} className={inputClass}>
               <option value="" disabled>
                 {t("Pilih…", "Choose…")}
               </option>
@@ -197,7 +198,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
                   {types.filter((ty) => ty.group === group).map((ty) => <option key={ty.id} value={ty.id}>{ty.name}</option>)}
                 </optgroup>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
         {shared ? (
@@ -237,7 +238,7 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
           {t("Batal", "Cancel")}
         </button>
         {!noting && (
-          <button type="button" onClick={() => setNoting(true)} className="ml-auto min-h-11 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100">
+          <button type="button" onClick={() => setNoting(true)} className="key key-plain key-small ml-auto min-h-11 rounded-lg text-sm font-semibold px-3">
             + {t("Catatan", "Note")}
           </button>
         )}
@@ -264,7 +265,7 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
 
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-stone-600 hover:text-red-700">
+      <button type="button" onClick={() => setAsking(true)} className="key key-plain key-danger key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold px-3">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
         {t("Hapus barang", "Delete item")}
       </button>

@@ -28,7 +28,7 @@ export function HoldSwitch({ on }: { on: boolean }) {
   return (
     <>
       <button type="button" role="switch" aria-checked={shown} onClick={() => start(async () => { show(!on); setError(await setHold(!on)); })} className="flex min-h-11 w-full items-center gap-3 text-left">
-        <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors " + (shown ? "bg-emerald-600" : "bg-stone-300")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all " + (shown ? "left-[1.375rem]" : "left-0.5")} /></span>
+        <span aria-hidden="true" className={"switch relative h-6 w-11 shrink-0 rounded-full transition-colors " + (shown ? "bg-emerald-600" : "bg-stone-300")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all " + (shown ? "left-[1.375rem]" : "left-0.5")} /></span>
         <span>
           <span className="block text-sm font-semibold text-stone-900">{t("Pendaftar baru menunggu izin", "New sign-ups wait for a yes")}</span>
           <span className="block text-sm text-stone-600">{shown ? t("Mereka bisa setup dan undang staf dulu, lalu menunggu di sini.", "They can set up and invite staff first, then wait here.") : t("Mati: pendaftar baru langsung masuk. Yang sudah menunggu tetap di antrean.", "Off: new sign-ups go straight in. Whoever is waiting stays in the queue.")}</span>

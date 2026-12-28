@@ -14,7 +14,7 @@ export function DeleteGuest({ stayId, name }: { stayId: string; name: string }) 
   const [pending, start] = useTransition();
   if (!asking)
     return (
-      <button type="button" onClick={() => setAsking(true)} aria-label={t("Hapus", "Delete") + ": " + name} title={t("Hapus", "Delete")} className="-my-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-500 hover:text-red-700">
+      <button type="button" onClick={() => setAsking(true)} aria-label={t("Hapus", "Delete") + ": " + name} title={t("Hapus", "Delete")} className="key key-plain key-danger key-small -my-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </button>
     );

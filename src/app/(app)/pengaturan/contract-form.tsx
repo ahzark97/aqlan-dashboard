@@ -79,7 +79,7 @@ export function ContractForm({ body: savedBody, rules: savedRules, stamp: savedS
                   {bad.length ? t(`Isian tidak dikenal: {${bad.join("}, {")}}`, `Unknown fill-in: {${bad.join("}, {")}}`) : k === "rules" ? t("Kosongkan kalau tidak perlu.", "Leave empty if you don't need them.") : ""}
                 </span>
                 {text[k] !== start[k] && (
-                  <button type="button" onClick={() => setText({ ...text, [k]: start[k] })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold text-stone-700 hover:bg-stone-100">
+                  <button type="button" onClick={() => setText({ ...text, [k]: start[k] })} className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold px-3">
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {t("Kembalikan ke bawaan", "Back to the original")}
                   </button>
                 )}

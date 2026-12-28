@@ -92,7 +92,7 @@ export function Panel({
 export function Fold({ title, note, alert = false, id, children }: { title: string; note?: string; alert?: boolean; id: string; children: ReactNode }) {
   return (
     <details id={`${id}-section`} className="jump-target slab group/fold scroll-mt-6 overflow-hidden rounded-2xl bg-white">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5">
         <h2 id={id} className="min-w-0 flex-1 text-base">{title}</h2>
         {note && <span className={"text-right text-sm " + (alert ? "font-semibold text-gold-700" : "text-stone-600")}>{note}</span>}
         <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-stone-400 transition-transform group-open/fold:rotate-180" />

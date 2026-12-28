@@ -34,12 +34,12 @@ export function ShortcutsEditor({ items, current }: { items: { key: string; labe
       }
       setError(res.error);
     });
-  const btn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 disabled:opacity-30";
+  const btn = "key key-plain key-small inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg";
 
   if (!open) {
     return (
       <button type="button" onClick={() => { setPicks(current); setOpen(true); }}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+        className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold">
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {t("Atur", "Customize")}
       </button>
     );
@@ -81,10 +81,10 @@ export function ShortcutsEditor({ items, current }: { items: { key: string; labe
           className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {pending ? t("Menyimpan…", "Saving…") : t("Simpan", "Save")}
         </button>
-        <button type="button" disabled={pending} onClick={() => save([])} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+        <button type="button" disabled={pending} onClick={() => save([])} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
           {t("Pakai bawaan", "Use the defaults")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-100">
+        <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
           {t("Batal", "Cancel")}
         </button>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

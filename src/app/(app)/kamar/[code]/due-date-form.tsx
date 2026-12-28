@@ -25,7 +25,7 @@ export function DueDateForm({ code, tenancyId, current }: { code: string; tenanc
             setOpen(true);
             setShownFor(state);
           }}
-          className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-emerald-800 underline underline-offset-2 hover:bg-stone-50"
+          className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg text-sm font-semibold px-3"
         >
           {t("Ubah", "Change")}
         </button>

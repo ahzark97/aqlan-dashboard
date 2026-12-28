@@ -3,6 +3,8 @@ import { formatDate, rupiah } from "@/lib/format";
 import { houseWords } from "@/lib/i18n-shared";
 import { esc, kozinMail, list, small, P } from "@/lib/email-look";
 import { conditionLabel, type Condition } from "@/lib/facilities";
+import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
+import { methodName } from "@/lib/pay-methods";
 
 // Slice 9: the daily email of late rent, late and upcoming operating costs, and repairs.
 // The email is in Indonesian: it goes to the owners, like the WhatsApp texts.
@@ -126,6 +128,69 @@ function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
   });
 
   return { subject, text, html, count };
+}
+
+// The evening recap (migration 0079): what happened today, and who comes or
+// goes tomorrow. One email instead of one per payment.
+type Who = { room: string; tenant: string };
+export type Recap = {
+  property: string;
+  kos: string;
+  category?: "kos" | "kontrakan";
+  today: string;
+  emails: string[];
+  payments: (Who & Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & { amount: number; method: string; method_label: string | null; left: number })[];
+  reports: { room: string | null; title: string; kind: string; done: boolean }[];
+  broken: { room: string | null; item: string; condition: Condition; note: string | null }[];
+  arrivals: Who[];
+  leaving: (Who & { deposit: number })[];
+};
+
+export function renderRecap(d: Recap, appUrl?: string) {
+  const total = d.payments.reduce((s, p) => s + Number(p.amount), 0);
+  const trouble = d.reports.length + d.broken.length;
+  const count = d.payments.length + trouble + d.arrivals.length + d.leaving.length;
+  const parts = [
+    d.payments.length && `${d.payments.length} pembayaran`,
+    trouble && `${trouble} kerusakan`,
+    d.arrivals.length && `${d.arrivals.length} check-in besok`,
+    d.leaving.length && `${d.leaving.length} keluar besok`,
+  ].filter(Boolean).join(", ");
+  const place = (room: string | null) => (room ? `Kamar ${room}` : "Area bersama");
+  const paid = (p: Recap["payments"][number]) => `${invoiceTitle(p)}, ${methodName(p.method, p.method_label, (id) => id)}, ${Number(p.left) > 0 ? `kurang ${rupiah(Number(p.left))}` : "lunas"}`;
+  const wrong = [
+    ...d.reports.map((r) => ({ what: r.title, where: place(r.room), how: r.done ? "Laporan penghuni, sudah selesai" : "Laporan penghuni" })),
+    ...d.broken.map((b) => ({ what: b.item, where: place(b.room), how: [conditionLabel(b.condition), b.note].filter(Boolean).join(", ") })),
+  ];
+  const back = (l: Recap["leaving"][number]) => (Number(l.deposit) > 0 ? `deposit ${rupiah(Number(l.deposit))}` : "tanpa deposit");
+  const page = d.payments.length ? "/pembayaran?tab=riwayat" : trouble ? "/tugas" : "/kamar";
+  const subject = `${d.kos}: ${parts || "tidak ada yang baru hari ini"}`;
+  const text = [
+    `Rekap malam ${d.kos}, ${formatDate(d.today)}`,
+    ...(d.arrivals.length ? ["", "Check-in besok, siapkan kamar dan kuncinya:", ...d.arrivals.map((a) => `- Kamar ${a.room} · ${a.tenant}`)] : []),
+    ...(d.leaving.length ? ["", "Keluar besok, cek kamar dan ambil kuncinya:", ...d.leaving.map((l) => `- Kamar ${l.room} · ${l.tenant} (${back(l)})`)] : []),
+    ...(d.payments.length ? ["", `Pembayaran masuk (total ${rupiah(total)}):`, ...d.payments.map((p) => `- Kamar ${p.room} · ${p.tenant}: ${rupiah(Number(p.amount))} (${paid(p)})`)] : []),
+    ...(wrong.length ? ["", "Kerusakan yang masuk hari ini:", ...wrong.map((w) => `- ${w.where} · ${w.what}: ${w.how}`)] : []),
+    ...(appUrl ? ["", `Buka Kozin: ${appUrl}${page}`] : []),
+  ].join("\n");
+  const who = (w: Who, note: string): [string, string] => [`<b style="white-space:nowrap">${esc(w.room)}</b>`, `${esc(w.tenant)}<br>${small(esc(note))}`];
+  const html = kozinMail({
+    wide: true,
+    pic: d.arrivals.length || d.leaving.length ? "door" : d.payments.length ? "receipt" : "bills",
+    title: esc(d.kos),
+    preview: esc(parts),
+    body: [
+      P(`Rekap malam, ${esc(formatDate(d.today))}`),
+      d.arrivals.length ? list("Check-in besok", d.arrivals.map((a) => [...who(a, "Siapkan kamar dan kuncinya"), ""])) : "",
+      d.leaving.length ? list("Keluar besok", d.leaving.map((l) => [...who(l, `Cek kamar dan ambil kuncinya, ${back(l)}`), ""])) : "",
+      d.payments.length ? list(`Pembayaran masuk: ${esc(rupiah(total))}`, d.payments.map((p) => [...who(p, paid(p)), esc(rupiah(Number(p.amount)))])) : "",
+      wrong.length ? list("Kerusakan yang masuk hari ini", wrong.map((w) => [`<b>${esc(w.what)}</b><br>${small(esc(w.how))}`, esc(w.where)])) : "",
+    ].join(""),
+    button: appUrl ? { label: "Buka Kozin", href: esc(appUrl) + page } : undefined,
+    foot: "Dikirim sekali sehari oleh Kozin, hanya kalau ada yang baru.<br>Ubah jam atau matikan di menu Pesan &amp; email.",
+  });
+  const house = d.category === "kontrakan" ? houseWords : (s: string) => s;
+  return { subject: house(subject), text: house(text), html: house(html), count };
 }
 
 // Which environment values are still missing, by name (never the values).

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { everyLabel } from "@/lib/bill-cycle";
 import { rupiah } from "@/lib/format";
 import { useT } from "@/components/lang-provider";
@@ -35,7 +36,7 @@ const quiet =
   "key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold";
 // Repeated on every row, so tinted instead of solid.
 const soft = "key key-soft min-h-11 rounded-lg px-4 text-sm font-semibold";
-const link = "min-h-11 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100";
+const link = "key key-plain key-small min-h-11 rounded-lg text-sm font-semibold px-3";
 // Small outlined buttons with an icon, for the actions on a paid bill.
 const chip =
   "key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold";
@@ -161,7 +162,7 @@ export function BillActions({
 
   const moreButton = (
     <button type="button" aria-expanded={more} aria-label={t(`Lainnya untuk ${bill.description}`, `More for ${bill.description}`)} onClick={() => setMore(!more)}
-      className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 aria-expanded:bg-stone-100">
+      className="key key-plain key-small grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-lg">
       <span className="sr-only">{t("Lainnya", "More")}</span>
       <Ellipsis aria-hidden="true" className="h-5 w-5" />
     </button>
@@ -337,7 +338,7 @@ export function CostTypes({ types }: { types: CostType[] }) {
       <div className="flex flex-wrap gap-1.5">
         {types.map((c) => (
           <button key={c.id} type="button" aria-expanded={c.id === openId} onClick={() => setOpenId(c.id === openId ? null : c.id)}
-            className={"inline-flex min-h-11 items-center gap-2 rounded-xl py-1 pl-1.5 pr-3 text-sm font-medium ring-1 transition-colors " + (c.id === openId ? "bg-emerald-50 text-emerald-800 ring-emerald-600" : "bg-stone-50 text-stone-900 ring-stone-200 hover:ring-emerald-400") + (c.hidden ? " opacity-60" : "")}>
+            className={"inline-flex min-h-11 items-center gap-2 rounded-xl py-1 pl-1.5 pr-3 text-sm font-medium ring-1 transition-colors " + (c.id === openId ? "bg-emerald-50 text-emerald-800 ring-emerald-600" : "bg-stone-50 text-stone-900 ring-stone-200 hover:ring-emerald-400") + (c.hidden ? " opacity-60" : "") + " more"}>
             <TypeIcon label={c.label} builtin={c.builtin} />
             {c.label}
             {c.hidden && <EyeOff aria-label={t("disembunyikan", "hidden")} className="h-3.5 w-3.5" />}
@@ -515,7 +516,7 @@ function CycleFields({
   return (
     <>
       <Field label={t("Dibayar", "Paid")} htmlFor={`${id}-freq`}>
-        <select
+        <Select
           id={`${id}-freq`}
           name="interval"
           value={cycle}
@@ -525,19 +526,19 @@ function CycleFields({
           {[...new Set([...INTERVALS, interval])].sort((a, b) => a - b).map((n) => (
             <option key={n} value={n}>{everyLabel(n, t)}</option>
           ))}
-        </select>
+        </Select>
       </Field>
       {cycle === 1 && nextMonth !== undefined && (
         <Field label={t("Jatuh tempo di", "Falls due in")} htmlFor={`${id}-next`}>
-          <select id={`${id}-next`} name="due_next_month" defaultValue={nextMonth ? "1" : "0"} className={inputClass}>
+          <Select id={`${id}-next`} name="due_next_month" defaultValue={nextMonth ? "1" : "0"} className={inputClass}>
             <option value="0">{t("Bulan yang sama", "The same month")}</option>
             <option value="1">{t("Bulan berikutnya (mis. gaji)", "The month after (e.g. pay)")}</option>
-          </select>
+          </Select>
         </Field>
       )}
       {cycle > 1 && (
         <Field label={cycle === 12 ? t("Bulan jatuh tempo", "Due month") : t("Salah satu bulan jatuh tempo", "One of its due months")} htmlFor={`${id}-month`} error={errorFor(state, `${id}-month`)}>
-          <select
+          <Select
             id={`${id}-month`}
             name="due_month"
             defaultValue={dueMonth ?? ""}
@@ -550,7 +551,7 @@ function CycleFields({
                 {m}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
     </>

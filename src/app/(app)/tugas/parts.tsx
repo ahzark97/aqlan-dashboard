@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { Camera, Check, ClipboardList, MessageSquareWarning, Pencil, Play, Plus, RotateCcw } from "lucide-react";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -52,19 +53,19 @@ function TaskForm({ id, task, rooms, today, onDone }: { id: string | null; task?
       </Field>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t("Kamar (opsional)", "Room (optional)")} htmlFor={`${p}-room`}>
-          <select id={`${p}-room`} name="room" defaultValue={task?.roomId ?? ""} className={inputClass}>
+          <Select id={`${p}-room`} name="room" defaultValue={task?.roomId ?? ""} className={inputClass}>
             <option value="">{t("Seluruh gedung", "Whole building")}</option>
             {rooms.map((r) => <option key={r.id} value={r.id}>{r.code}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label={t("Tanggal (opsional)", "Date (optional)")} htmlFor={`${p}-due`}>
           <div onChange={(e) => setDue((e.target as HTMLInputElement).value)}><DateInput id={`${p}-due`} name="due_on" min={task ? undefined : today} defaultValue={task?.due ?? undefined} /></div>
         </Field>
         <Field label={t("Diulang", "Repeats")} htmlFor={`${p}-repeat`}>
-          <select id={`${p}-repeat`} name="repeat" disabled={!due} defaultValue={task?.repeat ?? ""} className={inputClass}>
+          <Select id={`${p}-repeat`} name="repeat" disabled={!due} defaultValue={task?.repeat ?? ""} className={inputClass}>
             <option value="">{due ? t("Tidak", "No") : t("Isi tanggal dulu", "Pick a date first")}</option>
             {REPEATS.map((r) => <option key={r} value={r}>{repeatText(r, t)}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-note`}>
@@ -121,7 +122,7 @@ export function TaskItem({ task: x, owner, rooms, today }: { task: Task; owner: 
               {x.status === "open" && <button type="button" disabled={busy} onClick={() => run("doing")} className={small + "key-plain"}><Play className="h-4 w-4" aria-hidden="true" />{t("Kerjakan", "Start")}</button>}
               {x.status !== "done" && <button type="button" disabled={busy} onClick={() => setMode("done")} className={small + "key-teal"}><Check className="h-4 w-4" aria-hidden="true" />{t("Selesai", "Done")}</button>}
               {x.status === "done" && <button type="button" disabled={busy} onClick={() => run("open")} className={small + "key-plain"}><RotateCcw className="h-4 w-4" aria-hidden="true" />{t("Buka lagi", "Reopen")}</button>}
-              {owner && !report && x.status !== "done" && <button type="button" onClick={() => setMode("edit")} aria-label={t(`Ubah ${x.title}`, `Edit ${x.title}`)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100"><Pencil className="h-4 w-4" aria-hidden="true" /></button>}
+              {owner && !report && x.status !== "done" && <button type="button" onClick={() => setMode("edit")} aria-label={t(`Ubah ${x.title}`, `Edit ${x.title}`)} className="key key-plain key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"><Pencil className="h-4 w-4" aria-hidden="true" /></button>}
               {owner && <ConfirmDelete compact label={t(`Hapus ${x.title}`, `Delete ${x.title}`)} question={t("Hapus?", "Delete?")} onConfirm={() => deleteTask(x.id)} />}
             </div>
           )}
@@ -179,7 +180,7 @@ export function ReportsSwitch({ on }: { on: boolean }) {
   return (
     <div>
       <button type="button" role="switch" aria-checked={shown} onClick={() => start(async () => { show(!on); setError((await setReports(!on)).error); })} className="flex min-h-11 w-full items-center gap-3 text-left">
-        <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors " + (shown ? "bg-emerald-600" : "bg-stone-300")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all " + (shown ? "left-[1.375rem]" : "left-0.5")} /></span>
+        <span aria-hidden="true" className={"switch relative h-6 w-11 shrink-0 rounded-full transition-colors " + (shown ? "bg-emerald-600" : "bg-stone-300")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all " + (shown ? "left-[1.375rem]" : "left-0.5")} /></span>
         <span>
           <span className="block text-sm font-semibold text-stone-900">{t("Penghuni boleh melapor lewat QR kamar", "Tenants may report with their room's QR code")}</span>
           <span className="block text-sm text-stone-600">{shown ? t("Laporannya masuk ke daftar tugas di atas. Dimatikan = semua QR langsung tidak berlaku.", "Reports join the tasks above. Switched off, every QR stops working at once.") : t("Mati. Nyalakan untuk membuat QR tiap kamar; penghuni tidak perlu akun.", "Off. Switch on to make a QR for each room; tenants need no account.")}</span>

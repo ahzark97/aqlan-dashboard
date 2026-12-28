@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { ChevronDown, KeyRound, Pencil, Plus, Search, Star } from "lucide-react";
 import { useT } from "@/components/lang-provider";
@@ -119,10 +120,10 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
             {audience === "penghuni" && (
               <div className="col-span-2">
                 <Field label={t("Kirim ke", "Send to")} htmlFor="wa-tenant">
-                  <select id="wa-tenant" value={who} onChange={(e) => setWho(e.target.value)} className={inputClass}>
+                  <Select id="wa-tenant" value={who} onChange={(e) => setWho(e.target.value)} className={inputClass}>
                     <option value="">{t("Pilih penghuni…", "Choose a tenant…")}</option>
                     {tenants.map((x) => <option key={x.id} value={x.id}>{x.room} · {x.name}</option>)}
-                  </select>
+                  </Select>
                 </Field>
               </div>
             )}
@@ -154,8 +155,8 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
               <span className="flex shrink-0 gap-1">
                 <button type="button" aria-pressed={message.pinned} title={message.pinned ? t("Lepas sematan", "Remove the star") : t("Sematkan di depan", "Keep it in front")} aria-label={message.pinned ? t("Lepas sematan", "Remove the star") : t("Sematkan di depan", "Keep it in front")}
                   onClick={() => start(async () => { const r = await starMessage(message.key, audience, !message.pinned); if (r.error) setNote(r); })}
-                  className="grid h-11 w-11 place-items-center rounded-lg text-gold-600"><Star className={"h-5 w-5 " + (message.pinned ? "fill-current" : "")} aria-hidden="true" /></button>
-                <button type="button" title={t("Ubah kata-katanya", "Change the wording")} aria-label={t("Ubah kata-katanya", "Change the wording")} onClick={() => { setEditing("edit"); setNote(null); }} className="grid h-11 w-11 place-items-center rounded-lg text-stone-600"><Pencil className="h-5 w-5" aria-hidden="true" /></button>
+                  className="key key-plain key-small grid h-11 w-11 place-items-center rounded-lg text-gold-600"><Star className={"h-5 w-5 " + (message.pinned ? "fill-current" : "")} aria-hidden="true" /></button>
+                <button type="button" title={t("Ubah kata-katanya", "Change the wording")} aria-label={t("Ubah kata-katanya", "Change the wording")} onClick={() => { setEditing("edit"); setNote(null); }} className="key key-plain key-small grid h-11 w-11 place-items-center rounded-lg"><Pencil className="h-5 w-5" aria-hidden="true" /></button>
               </span>
             </div>
             <div className="wa-wall rounded-xl p-3">
@@ -199,10 +200,10 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
       ) : <p className="font-semibold text-stone-900">{t(...message.title)}</p>}
       <textarea ref={box} aria-label={t("Isi pesan", "Message")} value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} className={inputClass + " field-sizing-content min-h-32 leading-relaxed"} />
       {wrong.length > 0 && <p className="text-xs font-semibold text-red-700">{t(`Isian tidak bisa dipakai di sini: {${wrong.join("}, {")}}`, `Fill-in can't be used here: {${wrong.join("}, {")}}`)}</p>}
-      <select aria-label={t("Tambah isian otomatis", "Add a fill-in")} value="" onChange={(e) => insert(e.target.value as FillKey)} className={inputClass + " sm:max-w-72"}>
+      <Select aria-label={t("Tambah isian otomatis", "Add a fill-in")} value="" onChange={(e) => insert(e.target.value as FillKey)} className={inputClass + " sm:max-w-72"}>
         <option value="">+ {t("Isian otomatis (nama, harga, …)", "Fill-in (name, rent, …)")}</option>
         {fillsFor(audience).map((k) => <option key={k} value={k}>{t(FILLS[k].id, FILLS[k].en)}</option>)}
-      </select>
+      </Select>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={pending || wrong.length > 0} onClick={() => start(async () => { const r = await saveMessage(message?.key ?? null, audience, title, body); if (r.error) setError(r.error); else onDone(r); })} className={teal}>

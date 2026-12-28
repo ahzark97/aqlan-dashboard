@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
+import { sendNotices } from "@/lib/notices";
 import { createClient } from "@/lib/supabase/server";
 import { taskPhoto } from "@/lib/task-photo";
 import { REPORT_KINDS, type ReportKind } from "@/lib/tasks";
@@ -23,6 +25,7 @@ export async function sendReport(code: string, _prev: ReportState, form: FormDat
   if (photo === "bad") return fail(t("Fotonya tidak bisa dibaca. Coba foto lain, atau kirim tanpa foto.", "That photo can't be read. Try another, or send it without one."));
   const { error } = await (await createClient()).rpc("report_send", { p_code: code, p_kind: kind, p_title: title, p_photo: photo });
   if (error) return fail(await friendlyError(error.message, t("Belum terkirim. Coba lagi.", "Not sent. Try again.")));
+  after(() => sendNotices().catch((e) => console.error("notices:", e))); // tell the owner at once
   revalidatePath(`/lapor/${code}`);
   return { error: null, ok: t("Terkirim. Anda bisa melihat statusnya di bawah.", "Sent. You can follow it below.") };
 }

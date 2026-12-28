@@ -255,7 +255,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
 
   const settingsBox = (r: RecurringItem) => (
     <details className="group min-w-0 rounded-xl open:basis-full open:bg-stone-50 open:ring-1 open:ring-stone-200">
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 rounded-xl px-3 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+      <summary className="key key-plain key-small inline-flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 rounded-xl px-3 text-sm font-semibold group-open:m-2">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
@@ -313,7 +313,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
                 <CopyButton
                   text={b.account.number}
                   label={t("Salin", "Copy")}
-                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-100"
+                  className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg text-sm font-semibold px-3"
                 />
               </div>
             )
@@ -365,7 +365,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         {/* Paid ones step aside, unless there is nothing else to show. */}
         {paid.length > 0 && (
           <details open={unpaid.length === 0} className="group/paid border-t border-stone-100">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-stone-700 hover:bg-stone-50 sm:px-5">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-stone-700 sm:px-5">
               {t(`Sudah dibayar (${paid.length})`, `Paid (${paid.length})`)}
               <span className="flex items-center gap-2 tabular-nums text-emerald-700">
                 {rupiah(paidTotal)}

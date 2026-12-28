@@ -248,7 +248,7 @@ const PHOTO: Record<string, string> = {
 const LIKE: [RegExp, string][] = [
   [/^(kasur|springbed|spring bed)\b/i, "kasur-rebonit"], [/^(tempat tidur|ranjang|dipan)\b/i, "tempat-tidur-besi"], [/^bantal\b/i, "bantal"], [/^guling\b/i, "guling"],
   [/^(sprei|seprai)\b/i, "sprei"], [/^lemari\b/i, "lemari"], [/^meja\b/i, "meja"], [/^(kursi|bangku)\b/i, "kursi"], [/^ac\b/i, "ac"], [/^shower\b/i, "shower"],
-  [/^(toilet|kloset|closet)\b/i, "toilet-duduk"], [/^ember\b/i, "ember"], [/^gayung\b/i, "gayung"], [/^keset\b/i, "keset"], [/^(tempat|tong) sampah\b/i, "tempat-sampah"],
+  [/^(toilet|kloset|closet)\b(?! jongkok)/i, "toilet-duduk"], [/^ember\b/i, "ember"], [/^gayung\b/i, "gayung"], [/^keset\b/i, "keset"], [/^(tempat|tong) sampah\b/i, "tempat-sampah"],
   [/^jendela\b/i, "jendela"], [/^kulkas\b/i, "kulkas-bersama"], [/^(router|modem|wifi)\b/i, "router-wifi"], [/^cctv\b/i, "cctv"], [/^sofa\b/i, "sofa"],
   [/^kompor\b/i, "kompor"], [/^(tabung gas|gas|elpiji|lpg)\b/i, "tabung-gas"], [/^(rice ?cooker|penanak nasi|magic ?com)\b/i, "rice-cooker"], [/^panci\b/i, "panci"], [/^(wajan|penggorengan|teflon)\b/i, "wajan"],
   [/^(piring|mangkuk|mangkok)\b/i, "piring"], [/^(gelas|cangkir)\b/i, "gelas"], [/^(sendok|garpu)\b/i, "sendok-garpu"], [/^(pisau|talenan)\b/i, "pisau-talenan"], [/^rak piring\b/i, "rak-piring"],

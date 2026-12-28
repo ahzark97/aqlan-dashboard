@@ -23,7 +23,7 @@ export function NewQr({ roomId, code, has, link }: { roomId: string; code: strin
   const [copied, setCopied] = useState(false);
   const [busy, start] = useTransition();
   const make = () => start(async () => { setError(await newReportLink(roomId)); setSure(false); });
-  const quiet = "min-h-11 rounded-lg px-2 text-xs font-semibold text-stone-600 hover:underline";
+  const quiet = "key key-plain key-small min-h-11 rounded-lg text-xs font-semibold px-3";
   return (
     <div className="mt-1 print:hidden">
       {!has ? (

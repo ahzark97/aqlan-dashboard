@@ -143,7 +143,8 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       }
     : null;
   const house = await isHouse();
-  const paymentMail = mail && !(await supabase.from("kos_secrets").select("property_id").limit(1)).error;
+  // null until 0079 is in the database: the evening recap isn't shown then.
+  const recapHour = mail ? ((await supabase.from("property_settings").select("recap_hour").maybeSingle()).data?.recap_hour as number | undefined) ?? null : null;
   const types = (data?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
@@ -196,7 +197,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
           alertEmails: data?.alert_emails ?? [],
           alertHour: Number(data?.alert_hour ?? 7),
           emailOff: (emailRow?.email_off as string[] | undefined) ?? null,
-          paymentMail,
+          recapHour,
           rateSingle: data?.rate_single ?? null,
           rateCouple: data?.rate_couple ?? null,
           ratePutra: data?.rate_putra ?? null,

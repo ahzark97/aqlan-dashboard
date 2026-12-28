@@ -95,7 +95,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
                 </span>
                 {body !== builtIn(k, saved.house) && (
                   <button type="button" onClick={() => setBodies((b) => ({ ...b, [k]: builtIn(k, saved.house) }))}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold text-stone-700 hover:bg-stone-100">
+                    className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold px-3">
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {t("Kembalikan ke bawaan", "Back to the original")}
                   </button>
                 )}

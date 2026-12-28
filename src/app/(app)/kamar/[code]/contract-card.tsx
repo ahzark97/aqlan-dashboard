@@ -47,7 +47,7 @@ export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: 
       {!data?.length && (
         <p className="mt-1 text-sm text-stone-600">
           {t("Penghuni membaca dan menandatangani di HP-nya, tanpa akun.", "The tenant reads and signs on their phone, no account needed.")}{" "}
-          <Link href="/pengaturan?tab=kos#s-contract" className="font-semibold text-emerald-800 underline underline-offset-4">{t("Lihat atau ubah isinya", "See or change the text")}</Link>
+          <Link href="/pengaturan?tab=kos#s-contract" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Lihat atau ubah isinya", "See or change the text")}</Link>
         </p>
       )}
       {pro && <ContractSend tenancyId={tenancyId} waitingId={waiting?.id ?? null} signed={signed.length > 0} />}

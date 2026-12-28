@@ -26,7 +26,7 @@ export async function StaffTasks() {
     );
   }
   return (
-    <Panel title={t("Yang perlu dikerjakan", "To do")} id="tugas" action={<Link href="/tugas" className="text-sm font-semibold text-emerald-800 hover:underline">{t("Semua tugas", "All tasks")}</Link>}>
+    <Panel title={t("Yang perlu dikerjakan", "To do")} id="tugas" action={<Link href="/tugas" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Semua tugas", "All tasks")}</Link>}>
       {count ? (
         <Link href="/tugas" className="block border-b border-stone-100 px-4 py-3.5 text-sm font-semibold text-emerald-800 hover:bg-stone-50 sm:px-5">
           {t(`${count} tugas dan laporan menunggu`, `${count} task${count === 1 ? "" : "s"} and reports waiting`)}

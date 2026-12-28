@@ -3,9 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/alerts";
 import { P, esc, facts, kozinMail, type MailPic } from "@/lib/email-look";
 import { formatDate, rupiah } from "@/lib/format";
-import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
-import { methodName } from "@/lib/pay-methods";
 import { PLANS, SITE } from "@/lib/site";
+import { kindText, type ReportKind } from "@/lib/tasks";
 import { SITE_URL } from "@/lib/site-url";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -15,7 +14,7 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type Notice = {
   id: string;
-  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in" | "rent";
+  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in" | "report";
   kos: string;
   plan: string;
   emails: string[];
@@ -26,10 +25,10 @@ export type Notice = {
   staff: { name: string; finance: boolean } | null;
   newcomer?: string | null; // whose sign-up this is about
   contract?: { tenant: string; room: string; signed_on: string } | null;
-  payment?: (Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & { invoice: string; tenant: string; room: string; amount: number; paid_on: string; method: string; method_label: string | null; left: number }) | null;
+  report?: { room: string | null; title: string; kind: ReportKind; photo: boolean } | null;
 };
 
-const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door", rent: "receipt" };
+const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door", report: "bills" };
 
 const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
 
@@ -81,22 +80,15 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
       link: `${home}/`,
     };
   }
-  if (n.kind === "rent" && n.payment) {
-    const p = n.payment;
-    const left = Number(p.left);
+  if (n.kind === "report" && n.report) {
+    const r = n.report;
+    const where = r.room ? `Kamar ${r.room}` : "Penghuni";
     return {
-      subject: `${p.tenant} membayar ${rupiah(Number(p.amount))}`,
-      lines: [left > 0 ? `Pembayaran dari kamar ${p.room} sudah tercatat, masih kurang ${rupiah(left)}.` : `Pembayaran dari kamar ${p.room} sudah tercatat, dan tagihannya lunas.`],
-      rows: [
-        ["Penghuni", `${p.tenant}, kamar ${p.room}`],
-        ["Untuk", invoiceTitle(p)],
-        ["Jumlah", rupiah(Number(p.amount))],
-        ["Cara bayar", methodName(p.method, p.method_label, (id) => id)],
-        ["Tanggal bayar", formatDate(p.paid_on)],
-        ["Status", left > 0 ? `Kurang ${rupiah(left)}` : "Lunas"],
-      ],
-      button: "Lihat pembayaran",
-      link: `${home}/pembayaran/${p.invoice}`,
+      subject: `${where} melapor: ${r.title}`,
+      lines: [`Laporan baru dari QR kamar di ${n.kos}. Penghuni bisa melihat statusnya begitu Anda menandainya.`],
+      rows: [["Dari", where], ["Jenis", kindText(r.kind, (id) => id)], ["Masalah", r.title], ["Foto", r.photo ? "Ada, lihat di Kozin" : "Tidak ada"]],
+      button: "Lihat laporan",
+      link: `${home}/tugas`,
     };
   }
   if (n.kind === "contract" && n.contract) {
@@ -147,7 +139,7 @@ export function noticeMail(n: Notice, home: string) {
 }
 
 // Sends everything that is waiting. Called every hour, and right after a
-// payment or a new staff member. What fails is offered again later.
+// plan payment, a new staff member or a tenant's report. What fails is offered again later.
 export async function sendNotices(): Promise<{ sent: number; failed: number }> {
   const secret = process.env.ALERT_SECRET;
   const out = { sent: 0, failed: 0 };

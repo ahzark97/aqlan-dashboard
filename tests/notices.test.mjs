@@ -142,39 +142,61 @@ test("rencana keluar: tidak ada tagihan sewa sesudahnya", () => as(db, OWNER, as
   assert.equal(await n(), 2);
 }));
 
-test("penghuni membayar: satu email ke alamat email harian, bisa dimatikan, tidak untuk yang lama atau dibatalkan", () => as(db, OWNER, async (t) => {
-  const D = "(now() at time zone 'Asia/Jakarta')::date";
-  const room = await t.one("insert into rooms (code, floor) values ('9-1', 9) returning id");
-  const who = await t.one("insert into tenants (full_name, whatsapp) values ('Rina Uji', '6281200000000') returning id");
-  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', 'uji/x.jpg', $2, now())", [who, OWNER]);
-  const stay = await t.one(`select start_tenancy($1, $2, 'single', null, ${D}, 1000000, null, 0::smallint, 500000, false)`, [who, room]);
+const recap = (t) => t.one("select recap_claim('uji')");
+const again = async (t) => { await t.be("admin"); await t.q("delete from private.recap_log"); await t.be(null); };
+
+test("rekap malam: pembayaran, kerusakan, masuk dan keluar besok, sekali sehari", () => as(db, OWNER, async (t) => {
+  const D = TODAY;
+  const doc = (who) => t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', $3, $2, now())", [who, OWNER, `uji/${who}.jpg`]);
+  const person = async (name) => { const id = await t.one("insert into tenants (full_name, whatsapp) values ($1, '6281200000000') returning id", [name]); await doc(id); return id; };
+  const room = (code) => t.one("insert into rooms (code, floor) values ($1, 9) returning id", [code]);
+  const r1 = await room("9-1");
+  const stay = await t.one(`select start_tenancy($1, $2, 'single', null, ${D} - 40, 1000000, null, 0::smallint, 500000, false)`, [await person("Rina Uji"), r1]);
+  await t.q(`select start_tenancy($1, $2, 'single', null, ${D} + 1, 1000000, null, 0::smallint, 0, false)`, [await person("Baru Uji"), await room("9-2")]);
+  await t.q(`select start_tenancy($1, $2, 'single', null, ${D} + 2, 1000000, null, 0::smallint, 0, false)`, [await person("Lusa Uji"), await room("9-3")]);
   await t.be("admin");
   await t.q("update tenancies set created_at = now() - interval '1 day'"); // one test is one moment
-  await t.q("update property_settings set alert_emails = array['ayah@example.test', 'saya@example.test']");
+  await t.q(`update tenancies set end_date = ${D} + 1 where id = $1`, [stay]);
+  await t.q("update property_settings set alert_emails = array['ayah@example.test'], recap_hour = extract(hour from now() at time zone 'Asia/Jakarta')::int");
   await t.q("update subscriptions set comped = true, plan = 'pro'");
   await t.be(OWNER);
-  const bill = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent' limit 1", [stay]);
-  await t.q(`select record_payment($1, 400000, ${D} - 30)`, [bill]); // typed in late
-  await t.be(null);
-  assert.equal(await claim(t), null);
-  await t.be(OWNER);
-  await t.q(`select record_payment($1, 100000, ${D})`, [bill]);
-  await t.be(null);
-  const n = await claim(t);
-  assert.deepEqual([n.kind, n.emails, n.payment.tenant, n.payment.room, n.payment.amount, n.payment.left, n.payment.method], ["rent", ["ayah@example.test", "saya@example.test"], "Rina Uji", "9-1", 100000, 500000, "transfer"]);
-  await done(t, n);
-  assert.equal(await claim(t), null);
-  await off(t, ["payments"]);
-  await t.be(OWNER);
-  await t.q(`select record_payment($1, 100000, ${D})`, [bill]);
-  await t.be(null);
-  assert.equal(await claim(t), null);
-  await off(t, []);
-  await t.be(OWNER);
-  const wrong = await t.one(`select record_payment($1, 100000, ${D})`, [bill]);
-  await t.q("select void_payment($1, 'salah catat')", [wrong]);
+  const bill = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent' order by due_date limit 1", [stay]);
+  await t.q(`select record_payment($1, 100000, ${D} - 30)`, [bill]); // typed in late
+  await t.q(`select record_payment($1, 200000, ${D})`, [bill]);
+  await t.q("select void_payment($1, 'salah catat')", [await t.one(`select record_payment($1, 300000, ${D})`, [bill])]);
+  await t.q("insert into facility_events (item_id, event_type, condition_after, notes) select id, 'pemeriksaan', 'perlu_perbaikan', 'Bocor' from facility_items limit 1");
+  await t.refused("select private.recap_digest(null, now())", [], /permission denied/);
+  await t.refused("select recap_claim('salah')", [], /Not allowed/);
   await t.be("admin");
-  await t.q("delete from private.notices where key <> $1", [wrong]);
+  await t.q("insert into tasks (property_id, room_id, source, kind, title) select property_id, id, 'report', 'air', 'Keran bocor' from rooms where id = $1", [r1]);
   await t.be(null);
-  assert.equal(await claim(t), null); // undone before the email went out
+  const d = await recap(t);
+  assert.deepEqual([d.emails, d.payments.map((p) => [p.tenant, p.room, p.amount, p.left]), d.reports.map((r) => [r.room, r.title]), d.broken.map((b) => b.note), d.arrivals, d.leaving.map((l) => [l.tenant, l.deposit])],
+    [["ayah@example.test"], [["Rina Uji", "9-1", 200000, 700000]], [["9-1", "Keran bocor"]], ["Bocor"], [{ room: "9-2", tenant: "Baru Uji" }], [["Rina Uji", 500000]]]);
+  assert.equal(await recap(t), null); // once a day
+  await t.q("select recap_failed('uji', $1)", [d.property]);
+  assert.equal((await recap(t)).property, d.property); // sending failed: offered again
+  await again(t);
+  await off(t, ["recap"]);
+  assert.equal(await recap(t), null);
+  await off(t, []);
+  await setSub(t, `trial_until = null, paid_until = ${D} - 1`);
+  assert.equal(await recap(t), null); // the plan ended
+}));
+
+test("laporan lewat QR: langsung satu email, bisa dimatikan", () => as(db, null, async (t) => {
+  await t.be("admin");
+  await t.q("update property_settings set alert_emails = array['ayah@example.test']");
+  await t.q("update subscriptions set comped = true, plan = 'pro'");
+  await t.q("insert into tasks (property_id, title) select id, 'Tugas sendiri' from properties where founding");
+  await t.be(null);
+  assert.equal(await claim(t), null);
+  const report = async (title) => { await t.be("admin"); await t.q("insert into tasks (property_id, room_id, source, kind, title) select property_id, id, 'report', 'air', $1 from rooms order by code limit 1", [title]); await t.be(null); };
+  await report("Keran bocor");
+  const n = await claim(t);
+  assert.deepEqual([n.kind, n.emails, n.report.title, n.report.kind, n.report.photo], ["report", ["ayah@example.test"], "Keran bocor", "air", false]);
+  await done(t, n);
+  await off(t, ["reports"]);
+  await report("Lampu mati");
+  assert.equal(await claim(t), null);
 }));

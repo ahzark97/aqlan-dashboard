@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { EditSettingLink } from "@/components/edit-setting-link";
 import { useActionState, useState, type ReactNode } from "react";
 import { MessageCircle, Minus, Moon, Plus, UserRound } from "lucide-react";
@@ -35,7 +36,7 @@ function Choice<V extends string>({ name, value, options, onPick }: { name: stri
 // "− 🌙🌙 +": a number with its little pictures; past five only the number.
 function Stepper({ name, label, value, max, onChange, icon, unit }: { name: string; label: string; value: number; max: number; onChange: (n: number) => void; icon: ReactNode; unit: string }) {
   const t = useT();
-  const button = "grid h-11 w-10 shrink-0 place-items-center rounded-lg text-emerald-800 disabled:text-stone-400";
+  const button = "key key-plain key-small grid h-11 w-10 shrink-0 place-items-center rounded-lg";
   return (
     <div role="group" aria-label={label} className="space-y-1.5">
       <p className="text-sm font-medium text-stone-700">{label}</p>
@@ -161,7 +162,7 @@ export function GuestStays({
           {away && other && (!priced ? (
             <p className={hint}>
               {t("Harga per hari belum diisi.", "The price per day isn't set yet.")}{" "}
-              {rate !== null && <a href="/pengaturan?tab=harga#s-fees" className="font-semibold underline">{t("Isi di Pengaturan", "Set it in Settings")}</a>}
+              {rate !== null && <a href="/pengaturan?tab=harga#s-fees" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Isi di Pengaturan", "Set it in Settings")}</a>}
             </p>
           ) : other.rooms.length === 0 && <p className={hint}>{t("Tidak ada kamar kosong sekarang.", "There is no empty room right now.")}</p>)}
           <div className="grid grid-cols-2 gap-3 max-sm:[&_input[type=date]]:px-2">
@@ -172,9 +173,9 @@ export function GuestStays({
             </Field>
             {away && other && other.rooms.length > 0 ? (
               <Field label={t("Kamar", "Room")} htmlFor={`guest-room-${tenancyId}`} error={errorFor(state, "room")}>
-                <select id={`guest-room-${tenancyId}`} name="room" required className={inputClass} {...invalidProps(state, "room")}>
+                <Select id={`guest-room-${tenancyId}`} name="room" required className={inputClass} {...invalidProps(state, "room")}>
                   {other.rooms.map((r) => <option key={r}>{r}</option>)}
-                </select>
+                </Select>
               </Field>
             ) : (
               <Field label={t("Catatan", "Note")} htmlFor={`guest-note-${tenancyId}`}>

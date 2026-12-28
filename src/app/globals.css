@@ -701,6 +701,7 @@
 .key-green { --key: #1f7a4d; --key-side: #185f3c; --key-ink: var(--color-snow); }
 .key-plain { --key: var(--color-key); --key-side: var(--color-key-side); --key-ink: var(--color-stone-900); --ring: var(--color-stone-200); }
 .key-soft { --key: var(--color-emerald-100); --key-side: var(--color-emerald-200); --key-ink: var(--color-emerald-800); }
+.key-danger { --key-ink: var(--color-red-700); }
 .key-red { --key: #b3311f; --key-side: #8d2517; --key-ink: var(--color-snow); }
 @media (hover: hover) { .key:hover:not(:active, :disabled, .key-down, [aria-selected="true"]) { background: color-mix(in oklab, var(--key) 93%, var(--key-ink)); transform: translateY(-1px); } }
 /* A word in a sentence you can change (rules.tsx): gold, but quieter than a
@@ -1013,12 +1014,32 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 .in-app { -webkit-tap-highlight-color: color-mix(in srgb, var(--color-gold-500) 35%, transparent); }
 .in-app :is(a, button, summary, [role="radio"], label:has(> input:is([type="radio"], [type="checkbox"]).sr-only)) { touch-action: manipulation; }
 @media (hover: hover) {
-  .in-app :is(a[href], button:not(:disabled), summary, label:has(> input.sr-only)):not(.key, .underline):hover { cursor: pointer; background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent) 0 0); }
+  .in-app :is(a[href], button:not(:disabled), label:has(> input.sr-only)):not(.key, .underline, .tap-pill, :has(> .switch)):hover { cursor: pointer; background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent) 0 0); }
   .in-app a.underline:hover { color: var(--color-brand); text-decoration-thickness: 2px; }
   .in-app main :is(li, .grid) > a[class*="ring-1"]:hover { box-shadow: 0 0 0 2px var(--color-brand); }
 }
-.in-app :is(a[href], button:not(:disabled), summary, label:has(> input.sr-only)):not(.key, .underline):active { background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 26%, transparent) 0 0); }
-.in-app a[data-going] { box-shadow: 0 0 0 2px var(--color-gold-500) !important; background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 20%, transparent) 0 0) !important; }
+.in-app :is(a[href], button:not(:disabled), label:has(> input.sr-only)):not(.key, .underline, .tap-pill, :has(> .switch)):active { background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 26%, transparent) 0 0); }
+.in-app a.tap-pill[data-going] > .key { box-shadow: 0 0 0 2px var(--color-gold-500); }
+.in-app a[data-going]:not(.tap-pill) { box-shadow: 0 0 0 2px var(--color-gold-500) !important; background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 20%, transparent) 0 0) !important; }
+
+/* On/off switches and folding rows: only the switch or the arrow answers the
+   mouse, never the whole row or section. */
+.in-app .switch { transition: background-color 0.15s, box-shadow 0.15s; }
+.in-app summary:not(.key) .lucide-chevron-down { box-sizing: content-box; padding: 0.3125rem; border-radius: 0.5rem; color: var(--color-stone-700); background: var(--color-key); box-shadow: 0 0 0 1px var(--color-stone-200); }
+@media (hover: hover) {
+  .in-app :is(button, label):has(> .switch):hover > .switch { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand) 24%, transparent); }
+  .in-app summary:not(.key):hover .lucide-chevron-down { background: color-mix(in oklab, var(--color-key) 88%, var(--color-stone-900)); }
+  .in-app .tap-pill:hover > .key { background: color-mix(in oklab, var(--key) 90%, var(--key-ink)); }
+}
+.in-app :is(button, label):has(> .switch):active > .switch { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-gold-500) 45%, transparent); }
+.in-app summary:not(.key):active .lucide-chevron-down { background: var(--color-gold-300); }
+
+/* A button that opens more choices carries a small arrow; it turns when open. */
+.in-app :is(.key[aria-expanded]:not(.grid), button.more, summary.key):not(:has(.lucide-chevron-down))::after {
+  content: ""; display: inline-block; flex: none; width: 0.875em; height: 0.875em; margin-left: 0.25em; vertical-align: -0.1em; background: currentColor; transition: transform 0.15s;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.in-app :is(.key[aria-expanded="true"], button.more[aria-expanded="true"], details[open] > summary.key)::after { transform: rotate(180deg); }
 
 /* A total that just changed. */
 .pop-number { animation: pop-number 0.28s ease-out; }

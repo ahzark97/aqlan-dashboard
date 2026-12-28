@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { fillTemplate } from "@/lib/templates";
 import { useActionState, useState } from "react";
 import { MessageCircle, PartyPopper, Plus } from "lucide-react";
@@ -106,12 +107,12 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
             </label>
             <label className="block space-y-1.5">
               <span className="block text-sm font-medium text-stone-700">{t("Kamar", "Room")}</span>
-              <select id="up_room" name="room" defaultValue="" className={inputClass}>
+              <Select id="up_room" name="room" defaultValue="" className={inputClass}>
                 <option value="">{t("Seluruh gedung", "Whole building")}</option>
                 {rooms.map((c) => (
                   <option key={c} value={c}>{t("Kamar", "Room")} {c}</option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="block space-y-1.5">
               <span className="block text-sm font-medium text-stone-700">{t("Biaya", "Cost")}</span>

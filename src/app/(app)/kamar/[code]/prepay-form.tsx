@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState, useState, useTransition } from "react";
 import { CalendarCheck } from "lucide-react";
 import { useT, useLang } from "@/components/lang-provider";
@@ -43,7 +44,7 @@ export function PrepayForm({ code, tenancyId, today, rules, term }: { code: stri
             setQuote(null);
             setShownFor(state);
           }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-50"
+          className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold px-3"
         >
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
           {t("Bayar di muka", "Pay months ahead")}
@@ -59,15 +60,16 @@ export function PrepayForm({ code, tenancyId, today, rules, term }: { code: stri
     <div className="space-y-3 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="prepay-months" className="text-sm font-semibold text-stone-900">{t("Bayar di muka:", "Pay ahead:")}</label>
-        <select
+        <Select
           id="prepay-months"
+          wrap="min-w-52"
           value={months ?? ""}
           onChange={(e) => e.target.value && pick(Number(e.target.value))}
-          className={inputClass + " w-auto"}
+          className={inputClass}
         >
           <option value="">{term === 1 ? t("Pilih jumlah bulan…", "Choose months…") : t("Pilih lamanya…", "Choose how long…")}</option>
           {Array.from({ length: 11 }, (_, i) => i + 2).filter((n) => n * term <= AHEAD_MAX).map((n) => <option key={n} value={n}>{long(n)}</option>)}
-        </select>
+        </Select>
       </div>
       <p className="text-xs text-stone-600">{rules}</p>
       {checking && <p className="text-sm text-stone-600">{t("Menghitung…", "Calculating…")}</p>}
@@ -107,14 +109,14 @@ export function PrepayForm({ code, tenancyId, today, rules, term }: { code: stri
             <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t(`Catat lunas ${long(months)}`, `Record ${long(months)} paid`)}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+            <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
               {t("Batal", "Cancel")}
             </button>
           </div>
         </form>
       )}
       {!q && !checking && (
-        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+        <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
           {t("Batal", "Cancel")}
         </button>
       )}

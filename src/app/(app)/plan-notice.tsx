@@ -34,7 +34,7 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
     return (
       <p role="status" className="mb-6 rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
         {paid === 0 ? t("Paket Anda berakhir hari ini.", "Your plan ends today.") : t(`Paket Anda berakhir ${paid} hari lagi.`, `Your plan ends in ${paid} day${paid === 1 ? "" : "s"}.`)}{" "}
-        <Link href="/langganan" className="inline-flex min-h-6 items-center font-semibold underline">{t("Perpanjang", "Renew")}</Link>
+        <Link href="/langganan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Perpanjang", "Renew")}</Link>
       </p>
     );
   }
@@ -42,7 +42,7 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
   return (
     <p role="status" className="mb-6 rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">
       {left === 0 ? t("Hari terakhir masa coba.", "Last day of your trial.") : t(`Masa coba: sisa ${left} hari.`, `Trial: ${left} day${left === 1 ? "" : "s"} left.`)}{" "}
-      <Link href="/langganan" className="inline-flex min-h-6 items-center font-semibold underline">{t("Lihat paket", "See plans")}</Link>
+      <Link href="/langganan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Lihat paket", "See plans")}</Link>
     </p>
   );
 }

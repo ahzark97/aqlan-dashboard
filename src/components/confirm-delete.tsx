@@ -29,7 +29,7 @@ export function ConfirmDelete({
           onClick={() => { setAsking(true); setError(null); }}
           aria-label={label}
           className={
-            "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold text-red-700 hover:bg-red-50 " +
+            "key key-plain key-danger key-small inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold px-3 " +
             (compact ? "min-w-11" : "px-3")
           }
         >
@@ -53,11 +53,11 @@ export function ConfirmDelete({
             if (err) setError(err);
           })
         }
-        className="min-h-11 rounded-lg bg-danger px-3 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60"
+        className="key key-red key-small min-h-11 rounded-lg px-3 text-sm font-semibold"
       >
         {pending ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
       </button>
-      <button type="button" onClick={() => setAsking(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-white">
+      <button type="button" onClick={() => setAsking(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
         {t("Batal", "Cancel")}
       </button>
     </span>

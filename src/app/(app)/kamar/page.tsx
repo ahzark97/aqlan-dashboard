@@ -112,7 +112,7 @@ export default async function RoomsPage() {
       <Panel
         title={t("Jatuh tempo sewa", "Rent due days")}
         id="due"
-        action={<Link href="/kamar/riwayat" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline">{t("Penghuni lama", "Past tenants")}</Link>}
+        action={<Link href="/kamar/riwayat" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Penghuni lama", "Past tenants")}</Link>}
       >
         {dueList.length === 0 ? (
           <EmptyState

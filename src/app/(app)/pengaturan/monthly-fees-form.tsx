@@ -59,7 +59,7 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
                 <div onInput={(e) => set(r.key, { amount: Number((e.target as HTMLInputElement).value.replace(/\D/g, "")) })}><MoneyInput id={`fee-amount-${r.key}`} name={`amount_${r.key}`} defaultValue={r.amount || null} placeholder={t("contoh 50.000", "e.g. 50,000")} /></div>
               </div>
               <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t(`Hapus ${r.name}`, `Remove ${r.name}`)}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
+                className="key key-plain key-danger key-small inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -73,8 +73,8 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
               {/* Billed or paused: a paused fee stays saved but isn't added to new rent bills. */}
               {r.active && <input type="hidden" name={`active_${r.key}`} value="on" />}
               <button type="button" role="switch" aria-checked={r.active} onClick={() => set(r.key, { active: !r.active })}
-                className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">
-                <span className={"relative h-6 w-11 rounded-full transition-colors " + (r.active ? "bg-emerald-600" : "bg-stone-300")}>
+                className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-stone-700">
+                <span className={"switch relative h-6 w-11 rounded-full transition-colors " + (r.active ? "bg-emerald-600" : "bg-stone-300")}>
                   <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] " + (r.active ? "left-[1.375rem]" : "left-0.5")} />
                 </span>
                 {r.active ? t("Ditagih", "Billed") : t("Dijeda", "Paused")}

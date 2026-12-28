@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useT } from "@/components/lang-provider";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { keepOnError } from "@/lib/submit";
@@ -97,13 +98,13 @@ export function DocumentManager({
             <span className="flex gap-1">
               {d.url && (
                 <a href={d.url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-emerald-800 hover:bg-white">
+                  className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">
                   {tr("Lihat", "View")}
                 </a>
               )}
               {d.type !== "other" && (
                 <button type="button" onClick={() => open(d.type)}
-                  className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-white">
+                  className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
                   {tr("Ganti", "Replace")}
                 </button>
               )}
@@ -125,9 +126,9 @@ export function DocumentManager({
             <label htmlFor="doc_type" className="block text-sm font-medium text-stone-700">
               {tr("Jenis dokumen", "Document type")}
             </label>
-            <select id="doc_type" name="doc_type" value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
+            <Select id="doc_type" name="doc_type" value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
               {types.map((t) => <option key={t} value={t}>{label(t)}</option>)}
-            </select>
+            </Select>
             {replacing && <p className="text-xs text-stone-600">{tr("Menggantikan foto yang sekarang. Foto lama akan dihapus.", "This replaces the current photo. The old photo will be deleted.")}</p>}
           </div>
 

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
-import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
+import { renderAlert, renderRecap, sendEmail, type Digest, type Recap } from "@/lib/alerts";
 
 type Claim = Digest & { claimed: boolean; not_now?: boolean };
 
@@ -65,5 +65,28 @@ export async function GET(request: Request) {
     }
   }
   for (const f of failed) await done(f.d, 0, f.items, f.error);
+
+  // The evening recap, the same way. Before 0079 is in the database the call
+  // fails and nothing is sent.
+  const again: string[] = [];
+  let recaps = 0;
+  for (let i = 0; i < MAX_PER_RUN; i++) {
+    const { data, error } = await supabase.rpc("recap_claim", { p_secret: alertSecret });
+    if (error) {
+      console.error("evening recap: claim failed", error.message);
+      break;
+    }
+    if (!data) break;
+    const r = data as Recap;
+    const mail = renderRecap(r, process.env.APP_URL?.replace(/\/+$/, ""));
+    if (!mail.count || !r.emails.length) continue;
+    const problem = await sendEmail(r.emails, mail).catch((e: unknown) => String(e));
+    if (problem) {
+      console.error("evening recap: send failed", problem);
+      again.push(r.property);
+    } else recaps++;
+  }
+  for (const kos of again) await supabase.rpc("recap_failed", { p_secret: alertSecret, p_property: kos });
+  if (recaps || again.length) console.log("evening recap:", recaps, "sent,", again.length, "failed");
   return Response.json({ sent, quiet, failed: failed.length }, { status: broken ? 500 : failed.length ? 502 : 200 });
 }

@@ -7,8 +7,6 @@ import { getT } from "@/lib/i18n";
 import { friendlyError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
-import { sendNotices } from "@/lib/notices";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
@@ -190,7 +188,6 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   if (bill && (how === "cash" || how === "transfer") && (await ownerOnly())) {
     const { error: payError } = await supabase.rpc("record_payment", { p_invoice_id: String(invoiceId), p_amount: toInvoice(bill).amount, p_paid_on: todayJakarta(), p_method: how });
     paid = !payError;
-    if (paid) after(() => sendNotices().catch((e) => console.error("notices:", e)));
     if (payError) return { error: t("Tamunya sudah tercatat, tapi pembayarannya belum. Tandai lunas di Pembayaran.", "The guest is recorded, but the payment isn't. Mark it paid in Payments.") };
   }
   if (bill && !paid) {

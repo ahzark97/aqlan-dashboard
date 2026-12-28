@@ -328,9 +328,9 @@ export function DueLegend({ rooms, dues, lang = "id" }: { rooms: RoomRow[]; dues
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-stone-600">
       {items.map((d) => (
         <li key={d.text}>
-          <Link href={d.late ? "/pembayaran#late" : "/pembayaran#upcoming"} className="-mx-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 tabular hover:bg-stone-100 hover:text-stone-900">
+          <Link href={d.late ? "/pembayaran#late" : "/pembayaran#upcoming"} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold tabular">
             <DueMark late={d.late} />
-            <span className="underline decoration-stone-300 underline-offset-4">{d.text}</span>
+            {d.text}
           </Link>
         </li>
       ))}

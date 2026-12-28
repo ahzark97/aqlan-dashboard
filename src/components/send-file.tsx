@@ -153,7 +153,7 @@ function Notice({ onClose, stay, children }: { onClose: () => void; stay: boolea
   return createPortal(
     <div className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-2xl bg-white p-4 shadow-2xl ring-2 ring-emerald-600 lg:bottom-6 lg:left-72">
       {children}
-      <button type="button" onClick={onClose} aria-label={t("Tutup", "Close")} className="absolute right-1.5 top-1.5 grid h-11 w-11 place-items-center rounded-lg text-stone-600 hover:bg-stone-100">
+      <button type="button" onClick={onClose} aria-label={t("Tutup", "Close")} className="key key-plain key-small absolute! right-1.5 top-1.5 grid h-11 w-11 place-items-center rounded-lg">
         <X className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>,

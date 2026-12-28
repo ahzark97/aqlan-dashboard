@@ -94,7 +94,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
                     <span className="block truncate text-sm font-semibold text-stone-900">{payoutLine(r) || t("Belum lengkap", "Not finished")}</span>
                   </span>
                   <button type="button" onClick={() => setEditing(r.key)} aria-label={t("Ubah", "Edit")}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900">
+                    className="key key-plain key-small inline-flex h-11 w-11 items-center justify-center rounded-lg">
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </li>
@@ -108,7 +108,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
                   </span>
                   <span className="flex-1 font-semibold text-stone-900">{kindName(r.kind)}</span>
                   <button type="button" onClick={() => { setRows((rs) => rs.filter((x) => x.key !== r.key)); setEditing(null); }}
-                    aria-label={t("Hapus", "Remove")} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 hover:bg-red-50 hover:text-red-700">
+                    aria-label={t("Hapus", "Remove")} className="key key-plain key-danger key-small inline-flex h-11 w-11 items-center justify-center rounded-lg">
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -182,7 +182,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
                 );
               })}
             </div>
-            <button type="button" onClick={() => setPicking(false)} className="min-h-11 rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-100">{t("Batal", "Cancel")}</button>
+            <button type="button" onClick={() => setPicking(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">{t("Batal", "Cancel")}</button>
           </div>
         )}
 

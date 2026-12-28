@@ -292,7 +292,7 @@ export default async function RoomFacilitiesPage({
                     id={itemAnchor(i)}
                     className={"jump-target group/item scroll-mt-6 " + (bad ? "bg-gold-50" : "")}
                   >
-                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-stone-50 sm:px-4">
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2.5 sm:px-4">
                       <span
                         aria-hidden="true"
                         className={

@@ -128,7 +128,7 @@ export function VoidPayment({ invoiceId, paymentId }: { invoiceId: string; payme
   const t = useT();
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm font-semibold text-red-700 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="key key-plain key-danger key-small min-h-11 text-sm font-semibold rounded-lg px-3">
         {t("Batalkan", "Void")}
       </button>
     );

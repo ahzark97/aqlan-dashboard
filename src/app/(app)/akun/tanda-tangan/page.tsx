@@ -33,7 +33,7 @@ export default async function SignaturePage({ searchParams }: PageProps<"/akun/t
             <Image unoptimized src={`data:image/png;base64,${Buffer.from(now).toString("base64")}`} alt={t("Tanda tangan Anda", "Your signature")} width={260} height={110} className="h-24 w-auto object-contain" />
           </div>
           <form action={removeSignature}>
-            <button type="submit" className="min-h-11 text-sm font-semibold text-red-700 hover:underline">{t("Hapus tanda tangan", "Remove signature")}</button>
+            <button type="submit" className="key key-plain key-danger key-small min-h-11 text-sm font-semibold rounded-lg px-3">{t("Hapus tanda tangan", "Remove signature")}</button>
           </form>
         </section>
       )}

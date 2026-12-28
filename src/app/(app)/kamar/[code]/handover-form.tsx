@@ -56,7 +56,7 @@ function Sheet({ moment, code, tenancyId, names, row, today, onSaved }: { moment
               {x.ok ? <Check className="h-4 w-4" aria-hidden="true" /> : <TriangleAlert className="h-4 w-4" aria-hidden="true" />}
               {x.ok ? t("Baik", "Good") : t("Ada masalah", "Problem")}
             </button>
-            <button type="button" onClick={() => setItems(items.filter((_, k) => k !== i))} disabled={items.length === 1} aria-label={t(`Hapus ${x.name}`, `Remove ${x.name}`)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700 disabled:opacity-40"><X className="h-4 w-4" aria-hidden="true" /></button>
+            <button type="button" onClick={() => setItems(items.filter((_, k) => k !== i))} disabled={items.length === 1} aria-label={t(`Hapus ${x.name}`, `Remove ${x.name}`)} className="key key-plain key-danger key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"><X className="h-4 w-4" aria-hidden="true" /></button>
             {!x.ok && <input value={x.note} onChange={(e) => set(i, { note: e.target.value })} maxLength={80} aria-label={t(`Masalah ${x.name}`, `Problem with ${x.name}`)} placeholder={t("Apa masalahnya?", "What's wrong?")} className={inputClass + " basis-full"} />}
           </li>
         ))}

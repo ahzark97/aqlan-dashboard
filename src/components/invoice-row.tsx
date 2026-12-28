@@ -26,7 +26,7 @@ export function InvoiceRowItem({ inv, bank, booked = false, lang = "id", view = 
         <RoomBadge code={inv.room_code} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-x-4">
-            <Link href={`/pembayaran/${inv.id}`} className="truncate font-medium text-stone-900 hover:underline">
+            <Link href={`/pembayaran/${inv.id}`} className="truncate font-medium text-stone-900 underline decoration-stone-300 underline-offset-4">
               {inv.tenant_name}
             </Link>
             <span className="shrink-0 font-display text-lg font-medium tabular-nums text-stone-900 lg:hidden">{rupiah(inv.remaining)}</span>

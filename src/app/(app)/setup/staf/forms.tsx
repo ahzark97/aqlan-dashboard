@@ -12,7 +12,7 @@ const START: InviteState = { error: null };
 // Same look as the monthly fees switch.
 function Knob({ on }: { on: boolean }) {
   return (
-    <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>
+    <span aria-hidden="true" className={"switch relative h-6 w-11 shrink-0 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>
       <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] " + (on ? "left-[1.375rem]" : "left-0.5")} />
     </span>
   );
@@ -130,18 +130,18 @@ export function InviteActions({ id, name, kos }: { id: string; name: string; kos
   const [fresh, renew, renewing] = useActionState(renewInvite, START);
   const [gone, cancel, cancelling] = useActionState(cancelInvite, START);
   const t = useT();
-  const btn = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold disabled:opacity-60 ";
+  const btn = "key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ";
   const error = gone.error ?? fresh.error;
   return (
     <>
-      <div className="-mx-3 flex flex-wrap sm:mx-0">
+      <div className="flex flex-wrap gap-2">
         <form action={renew}>
           <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={renewing || cancelling} className={btn + "text-emerald-800 hover:bg-emerald-50"}>{renewing ? t("Membuat…", "Creating…") : t("Tautan baru", "New link")}</button>
+          <button type="submit" disabled={renewing || cancelling} className={btn}>{renewing ? t("Membuat…", "Creating…") : t("Tautan baru", "New link")}</button>
         </form>
         <form action={cancel}>
           <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={renewing || cancelling} className={btn + "text-stone-700 hover:bg-stone-100"}>{t("Batalkan undangan", "Cancel invite")}</button>
+          <button type="submit" disabled={renewing || cancelling} className={btn}>{t("Batalkan undangan", "Cancel invite")}</button>
         </form>
       </div>
       {error && <p role="alert" className="w-full text-sm text-red-700">{error}</p>}
@@ -155,10 +155,10 @@ export function RemoveStaff({ id, name }: { id: string; name: string }) {
   const [state, action, pending] = useActionState(removeStaff, START);
   const [sure, setSure] = useState(false);
   const t = useT();
-  const btn = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ";
+  const btn = "key key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ";
   if (!sure) {
     return (
-      <button type="button" onClick={() => setSure(true)} className={btn + "text-red-700 hover:bg-red-50"}>
+      <button type="button" onClick={() => setSure(true)} className={btn + "key-plain key-danger"}>
         {t("Hentikan akses", "Stop access")}
       </button>
     );
@@ -166,10 +166,10 @@ export function RemoveStaff({ id, name }: { id: string; name: string }) {
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />
-      <button type="submit" disabled={pending} className={btn + "bg-red-700 text-white hover:bg-red-800 disabled:opacity-60"}>
+      <button type="submit" disabled={pending} className={btn + "key-red"}>
         {t(`Ya, hentikan ${name}`, `Yes, stop ${name}`)}
       </button>
-      <button type="button" onClick={() => setSure(false)} className={btn + "text-stone-700 ring-1 ring-stone-300"}>{t("Batal", "Cancel")}</button>
+      <button type="button" onClick={() => setSure(false)} className={btn + "key-plain"}>{t("Batal", "Cancel")}</button>
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
     </form>
   );

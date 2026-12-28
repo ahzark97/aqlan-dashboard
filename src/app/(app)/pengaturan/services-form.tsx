@@ -11,7 +11,7 @@ import { TENANT_PRESETS, UPKEEP_PRESETS, type Service, type ServiceKind } from "
 import { deleteService, saveService, setServiceActive, type ServiceState } from "../services-actions";
 import { keepOnError } from "@/lib/submit";
 
-const quiet = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100";
+const quiet = "key key-plain key-small inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold";
 
 // Pengaturan → Staf & servis: the owner's own list of services. Building
 // upkeep (vendor, usual price) and tenant services (price per unit).

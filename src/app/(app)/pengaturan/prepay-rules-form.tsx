@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { dotted } from "@/lib/money-client";
 import { useActionState, useState } from "react";
 import { CalendarCheck, Plus, X } from "lucide-react";
@@ -52,22 +53,23 @@ export function PrepayRulesForm({ rules, house = false }: { rules: PrepayRule[];
           {rows.map((r) => (
             <li key={r.id} className="space-y-2 rounded-xl bg-stone-50 p-2.5 ring-1 ring-stone-200">
               <div className="flex items-center gap-2">
-                <select
+                <Select
                   name="months"
                   value={r.months}
                   onChange={(e) => set(r.id, { months: Number(e.target.value) })}
                   aria-label={t("Lama bayar di muka", "How long is paid ahead")}
-                  className="min-h-10 flex-1 rounded-lg bg-white px-2 font-display text-base font-bold text-stone-900 ring-1 ring-stone-200"
+                  wrap="flex-1"
+                  className="min-h-11 w-full rounded-lg bg-white px-3 font-display text-base font-bold text-stone-900 ring-1 ring-stone-200"
                 >
                   {[r.months, ...free].sort((a, b) => a - b).map((m) => (
                     <option key={m} value={m}>{long(m)}</option>
                   ))}
-                </select>
+                </Select>
                 <button
                   type="button"
                   onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
                   aria-label={t(`Hapus ${long(r.months)}`, `Remove ${long(r.months)}`)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700"
+                  className="key key-plain key-danger key-small inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

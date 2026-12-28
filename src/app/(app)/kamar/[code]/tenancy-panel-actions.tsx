@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { ArrowLeftRight, CalendarClock, ChevronDown, Heart, LogOut, type LucideIcon } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { locale, type Lang } from "@/lib/i18n-shared";
@@ -233,12 +234,12 @@ function MoveRoom({ code, tenancyId, today, emptyRooms }: Props) {
       <form onSubmit={keepOnError(action)} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t("Kamar tujuan", "New room")} htmlFor="new_room">
-            <select id="new_room" name="new_room" required className={inputClass} defaultValue="">
+            <Select id="new_room" name="new_room" required className={inputClass} defaultValue="">
               <option value="" disabled>
                 {t("Pilih", "Choose")}
               </option>
               {emptyRooms.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t("Tanggal pindah", "Move date")} htmlFor="move_date">
             <DateInput id="move_date" name="move_date" required defaultValue={today} />

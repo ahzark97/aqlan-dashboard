@@ -104,7 +104,7 @@ function Past({ s, paid, contracts, t, lang }: { s: PastStay; paid: HowPaid | nu
   return (
     <li>
       <details className="group/past">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5">
           <RoomBadge code={s.rooms.at(-1)!} />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold text-stone-900">{s.name}</span>

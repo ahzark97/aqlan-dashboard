@@ -124,7 +124,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
       {owner && !bank.number && (
         <p className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
           {t("Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.", "The bank account isn't filled in, so reminders don't include it yet.")}{" "}
-          <Link href="/pengaturan" className="font-semibold text-emerald-800 underline">
+          <Link href="/pengaturan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">
             {t("Isi di Pengaturan", "Fill it in Settings")}
           </Link>
         </p>
@@ -248,7 +248,7 @@ async function History({ owner }: { owner: boolean }) {
       {owner && !signed && (
         <p className="px-1 text-sm text-stone-600">
           {t("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
-          <Link href="/akun/tanda-tangan" className="font-semibold text-emerald-800 underline">{t("Tambah tanda tangan", "Add your signature")}</Link>
+          <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Tambah tanda tangan", "Add your signature")}</Link>
         </p>
       )}
       {[...months].map(([key, list]) => {

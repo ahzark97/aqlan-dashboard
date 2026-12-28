@@ -34,7 +34,7 @@ export function WaiveFee({ feeId }: { feeId: string }) {
   if (state.ok) return <p role="status" className="text-sm font-semibold text-emerald-800">{state.ok}</p>;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center text-sm font-semibold text-red-700 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="key key-plain key-danger key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">
         {t("Hapus denda", "Remove fee")}
       </button>
     );
@@ -49,7 +49,7 @@ export function WaiveFee({ feeId }: { feeId: string }) {
         <button type="submit" disabled={pending} className="key key-red key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {pending ? t("Menyimpan…", "Saving…") : t("Hapus denda", "Remove fee")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-4 text-sm font-semibold text-stone-600">
+        <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {t("Batal", "Cancel")}
         </button>
       </div>

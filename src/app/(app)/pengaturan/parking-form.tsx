@@ -44,8 +44,8 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
       </div>
       <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
         {on && <input type="hidden" name="on" value="on" />}
-        <button type="button" role="switch" aria-checked={on} onClick={() => setOn(!on)} className="-ml-2 inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">
-          <span className={"relative h-6 w-11 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>
+        <button type="button" role="switch" aria-checked={on} onClick={() => setOn(!on)} className="-ml-2 inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-semibold text-stone-700">
+          <span className={"switch relative h-6 w-11 rounded-full transition-colors " + (on ? "bg-emerald-600" : "bg-stone-300")}>
             <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] " + (on ? "left-[1.375rem]" : "left-0.5")} />
           </span>
           {on ? t("Ada tempat parkir", "There is parking") : t("Tidak ada tempat parkir", "No parking")}
@@ -75,7 +75,7 @@ export function ParkingForm({ parking, used }: { parking: Parking; used: Record<
                 )}
               </div>
               <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t(`Hapus ${r.name}`, `Remove ${r.name}`)}
-                className="inline-flex h-11 w-11 shrink-0 max-sm:absolute max-sm:right-2 max-sm:top-9 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
+                className="key key-plain key-danger key-small inline-flex h-11 w-11 shrink-0 max-sm:absolute! max-sm:right-2 max-sm:top-9 items-center justify-center rounded-lg">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

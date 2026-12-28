@@ -45,7 +45,7 @@ function ScanDevice({ setup }: { setup: NonNullable<StepState["setup"]> }) {
           <p>{t("Di aplikasi itu, pindai QR ini.", "In that app, scan this QR code.")}</p>
           <div role="img" aria-label={t("QR untuk aplikasi autentikator", "QR code for the authenticator app")} className="w-44 rounded-xl p-3 [&>svg]:h-auto [&>svg]:w-full" style={{ background: "#fff" }} dangerouslySetInnerHTML={{ __html: setup.qr }} />
           <details>
-            <summary className="min-h-11 cursor-pointer content-center font-semibold text-emerald-800">{t("Tidak bisa memindai?", "Can't scan it?")}</summary>
+            <summary className="key key-plain key-small mb-3 inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 font-semibold">{t("Tidak bisa memindai?", "Can't scan it?")}</summary>
             <p className="mb-2">{t("Pilih masukkan kunci secara manual, lalu tempel ini. Jangan bagikan ke siapa pun.", "Choose to enter a key by hand, then paste this. Never share it.")}</p>
             <p className="mb-2 break-all rounded-lg bg-stone-50 px-3 py-2 font-mono text-xs ring-1 ring-stone-200">{setup.secret}</p>
             <CopyButton text={setup.secret} label={t("Salin kunci", "Copy key")} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold" />
@@ -77,7 +77,7 @@ export function DeviceRow({ device, last }: { device: Device; last: boolean }) {
           <span className="block break-words font-medium text-stone-900">{device.name}</span>
           <span className="block text-sm text-stone-600">{t(`Sejak ${formatDate(device.since, lang)}`, `Since ${formatDate(device.since, lang)}`)}</span>
         </span>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-stone-50">{last ? t("Matikan", "Turn off") : t("Hapus", "Remove")}</button>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">{last ? t("Matikan", "Turn off") : t("Hapus", "Remove")}</button>
       </div>
       {open && (
         <form action={action} className="space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200" noValidate>

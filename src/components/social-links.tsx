@@ -18,7 +18,7 @@ export function SocialLinks({ t }: { t: T }) {
       <ul className="flex">
         {ICONS.map(([id, name, d]) => {
           const icon = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5"><path d={d} /></svg>;
-          const box = "flex h-10 w-10 items-center justify-center rounded-lg ";
+          const box = "key key-plain key-small flex h-10 w-10 items-center justify-center rounded-lg ";
           return (
             <li key={id}>
               {SITE.social[id] ? (

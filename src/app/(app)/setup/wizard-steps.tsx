@@ -3,7 +3,7 @@
 import { TermField } from "@/components/term-field";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
-import { Check, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 import { Door, Roof, Sky, Street, StreetSign, StreetTrees } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
@@ -132,7 +132,7 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
             <Check className="h-4 w-4" aria-hidden="true" />
           </button>
           {onRemove && (
-            <button type="button" onClick={onRemove} aria-label={t("Hapus kamar ini", "Delete this room")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-red-700">
+            <button type="button" onClick={onRemove} aria-label={t("Hapus kamar ini", "Delete this room")} className="key key-plain key-danger key-small inline-flex h-10 w-10 items-center justify-center rounded-lg">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
@@ -195,7 +195,7 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                       </h3>
                       {isNew && allFloors.length > 1 && (
                         <button type="button" onClick={() => removeFloor(floor)} aria-label={t(`Hapus ${rowName(floor)}`, `Remove ${rowName(floor)}`)}
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 hover:bg-white hover:text-red-700">
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full key key-plain key-danger key-small">
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
@@ -203,12 +203,12 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                         <button type="button" disabled={!canRemove && !free} onClick={() => (last ? removeDraft(last.key) : free && setEditing({ kind: "old", id: free.id, confirm: true }))}
                           aria-label={t(`Kurangi satu kamar di ${rowName(floor)}`, `Take away a room in ${rowName(floor)}`)}
                           title={canRemove || free ? undefined : last ? undefined : house ? t("Semua rumah di blok ini sudah dipakai.", "Every house in this block is in use.") : t("Semua kamar di lantai ini sudah dipakai.", "Every room on this floor is in use.")}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90 disabled:text-stone-300 disabled:hover:bg-transparent">
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full key key-plain key-small">
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <span key={total} aria-live="polite" className="min-w-7 text-center font-display text-lg font-bold tabular-nums text-stone-900 motion-safe:animate-[kos-pop_250ms_cubic-bezier(.2,1.4,.4,1)_both]">{total}</span>
                         <button type="button" onClick={() => addRoom(floor)} aria-label={t(`Tambah kamar di ${rowName(floor)}`, `Add a room in ${rowName(floor)}`)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-50 active:scale-90">
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full key key-plain key-small">
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
@@ -413,7 +413,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
             {values.occupants.map((o) => (
               <span key={o} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">{occLabel[o]}</span>
             ))}
-            <Link href="/setup?step=1" className="text-xs font-semibold text-emerald-800 underline underline-offset-2">{t("ubah", "change")}</Link>
+            <Link href="/setup?step=1" className="key key-plain key-small inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-semibold">{t("ubah", "change")}</Link>
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             {values.occupants.map((o) => (
@@ -449,13 +449,13 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
                 const on = house || special; // a kontrakan: a price field for every house
                 const val = { putri: r.single, putra: r.putra, pasutri: r.couple };
                 return (
-                  <li key={r.id} className={"rounded-xl p-3 ring-1 transition-colors " + (special ? "bg-gold-50 ring-gold-300" : "bg-white ring-stone-200")}>
+                  <li key={r.id} className={"rounded-xl bg-white p-3 ring-1 ring-stone-200"}>
                     <input type="hidden" name="room_ids" value={r.id} />
                     <input type="hidden" name={`room:${r.id}:code`} value={r.code} />
                     {house && <><input type="hidden" name={`room:${r.id}:custom`} value="on" /><p className="font-semibold tabular-nums text-stone-900">{t("Rumah", "House")} {r.code}</p></>}
                     {!house && <label className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input type="checkbox" name={`room:${r.id}:custom`} checked={on} onChange={() => toggle(r.id)} className="peer sr-only" />
-                      <span aria-hidden="true" className={"relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-600/30 " + (on ? "bg-emerald-600" : "bg-stone-300")}>
+                      <span aria-hidden="true" className={"switch relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-600/30 " + (on ? "bg-emerald-600" : "bg-stone-300")}>
                         <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all " + (on ? "left-[1.375rem]" : "left-0.5")} />
                       </span>
                       <span className="font-semibold tabular-nums text-stone-900">{t("Kamar", "Room")} {r.code}</span>
@@ -476,7 +476,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
                     )}
                     {on && (house ? (
                       <details className="mt-1" open={Boolean(r.reason)}>
-                        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-emerald-800">{t("+ Alasan harganya beda", "+ Why the price differs")}</summary>
+                        <summary className="key key-plain key-small inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-semibold">{t("Alasan harganya beda", "Why the price differs")}</summary>
                         <ReasonPicker id={r.id} initial={r.reason} />
                       </details>
                     ) : <ReasonPicker id={r.id} initial={r.reason} />)}
@@ -495,6 +495,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
           <Sparkles className="h-4 w-4 text-gold-600" aria-hidden="true" />
           {house ? t("Opsional: denda telat", "Optional: late fee") : t("Opsional: diskon bayar di muka & denda telat", "Optional: pay-ahead discount & late fee")}
           <span className="ml-auto text-xs font-normal text-stone-500 group-open:hidden">{t("bisa nanti di Pengaturan", "can wait, it's in Settings")}</span>
+          <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:ml-auto group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="space-y-6 px-4 pb-4">{extras}</div>
       </details>}

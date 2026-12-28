@@ -34,7 +34,7 @@ export function ContractSend({ tenancyId, waitingId, signed }: { tenancyId: stri
           {busy ? t("Menyiapkan…", "Preparing…") : waitingId ? t("Kirim ulang", "Send again") : signed ? t("Kirim kontrak baru", "Send a new contract") : t("Kirim kontrak", "Send contract")}
         </button>
         {waitingId && !state.link && (
-          <button type="button" disabled={busy} onClick={() => start(async () => setState(await cancelContract(waitingId)))} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-red-700 hover:underline">
+          <button type="button" disabled={busy} onClick={() => start(async () => setState(await cancelContract(waitingId)))} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
             {t("Batalkan", "Cancel")}
           </button>
         )}
@@ -52,7 +52,7 @@ export function ContractSend({ tenancyId, waitingId, signed }: { tenancyId: stri
       {state.error && (
         <p role="alert" className="text-sm text-red-700">
           {state.error}{" "}
-          {state.needsSignature && <Link href="/akun/tanda-tangan" className="font-semibold underline underline-offset-4">{t("Buat tanda tangan", "Add your signature")}</Link>}
+          {state.needsSignature && <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Buat tanda tangan", "Add your signature")}</Link>}
         </p>
       )}
     </div>

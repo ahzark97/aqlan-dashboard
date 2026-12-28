@@ -29,7 +29,7 @@ const PRICES = [
 ] as const;
 
 // Emails an owner can switch off (migration 0063).
-const EMAILS = ["daily", "repairs", "tomorrow", "staff", "ending", "payments"];
+const EMAILS = ["daily", "repairs", "tomorrow", "staff", "ending", "recap", "reports"];
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const { t } = await getT();
@@ -84,7 +84,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     return { ok: false, error: t("Nomor rekening hanya boleh berisi angka (5–30 digit).", "The account number may only contain digits (5–30)."), field: "bank_account_number" };
   if (accountHolder.length > 80) return { ok: false, error: t("Nama pemilik rekening terlalu panjang.", "The account holder's name is too long."), field: "bank_account_holder" };
   const alertHour = Number(formData.get("alert_hour") ?? 7);
-  if (!Number.isInteger(alertHour) || alertHour < 0 || alertHour > 23) return { ok: false, error: t("Pilih jam 00–23.", "Pick an hour from 00 to 23."), field: "alert_hour" };
+  const recapHour = formData.has("recap_hour") ? Number(formData.get("recap_hour")) : null; // not in the form before 0079
+  if ([alertHour, recapHour ?? 0].some((h) => !Number.isInteger(h) || h < 0 || h > 23)) return { ok: false, error: t("Pilih jam 00–23.", "Pick an hour from 00 to 23."), field: "alert_hour" };
   if (emails.length > 5) return { ok: false, error: t("Maksimal 5 alamat email.", "At most 5 email addresses."), field: "alert_emails" };
   const badEmail = emails.find((e) => !EMAIL.test(e));
   if (badEmail) return { ok: false, error: t(`Alamat email tidak valid: ${badEmail}`, `Invalid email address: ${badEmail}`), field: "alert_emails" };
@@ -140,7 +141,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       bank_account_holder: accountHolder || null,
       alert_emails: Array.from(new Set(emails)),
       alert_hour: alertHour,
-      ...(formData.has("email_switches") ? { email_off: EMAILS.filter((k) => !formData.getAll("email_on").includes(k) && (k !== "payments" || formData.has("email_payments"))) } : {}),
+      ...(recapHour !== null ? { recap_hour: recapHour } : {}),
+      ...(formData.has("email_switches") ? { email_off: EMAILS.filter((k) => !formData.getAll("email_on").includes(k) && (!["recap", "reports"].includes(k) || formData.has("email_recap"))) } : {}),
       agent_name: agentName,
       caretaker_name: caretakerName || null,
       caretaker_phone: caretakerPhone,

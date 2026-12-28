@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useActionState, useState, useTransition } from "react";
 import { Plus, Tag, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
@@ -64,7 +65,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
         </h3>
         {!showForm && (
           <button type="button" onClick={() => start(EMPTY)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-stone-50">
+            className="key key-plain key-small inline-flex min-h-11 items-center gap-1 rounded-lg text-sm font-semibold px-3">
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("Potongan", "Discount")}
           </button>
@@ -87,7 +88,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
                   if (!confirm(t(`Hapus "${d.name}"? Tagihan yang belum dibayar kembali ke harga normal.`, `Remove "${d.name}"? Unpaid bills go back to the normal price.`))) return;
                   startRemove(async () => setRemoveMsg(await removeDiscount(code, d.id)));
                 }}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 hover:bg-white hover:text-red-700 disabled:opacity-60"
+                className="key key-plain key-danger key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -148,14 +149,14 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
                 placeholder={draft.kind === "amount" ? (term === 1 ? t("potongan / bulan", "off / month") : t(`potongan ${perTerm(term, t)}`, `off ${perTerm(term, t)}`)) : term === 1 ? t("sewa promo / bulan", "promo rent / month") : t(`sewa promo ${perTerm(term, t)}`, `promo rent ${perTerm(term, t)}`)}
                 invalid={invalidProps(state, "rupiah")} />
             )}
-            <select id="from" name="from" required aria-label={t("Mulai dari tagihan", "Starting bill")} className={inputClass} {...invalidProps(state, "from")}>
+            <Select id="from" name="from" required aria-label={t("Mulai dari tagihan", "Starting bill")} className={inputClass} {...invalidProps(state, "from")}>
               {periods.map((p) => <option key={p.n} value={p.n}>{p.label}</option>)}
-            </select>
-            <select id="months" name="months" defaultValue={draft.months} aria-label={t("Berapa lama", "For how long")} className={inputClass}>
+            </Select>
+            <Select id="months" name="months" defaultValue={draft.months} aria-label={t("Berapa lama", "For how long")} className={inputClass}>
               {counts.map((n) => (
                 <option key={n} value={n}>{term === 1 ? t(`${n} bulan`, `${n} month${n === 1 ? "" : "s"}`) : termText(n * term, t)}</option>
               ))}
-            </select>
+            </Select>
           </div>
           {(errorFor(state, "percent") || errorFor(state, "rupiah")) && (
             <p className="text-sm text-red-700">{errorFor(state, "percent") ?? errorFor(state, "rupiah")}</p>
@@ -166,7 +167,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
             <button type="submit" disabled={pending} className="key key-teal key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {pending ? t("Menyimpan…", "Saving…") : t("Pasang", "Apply")}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+            <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
               {t("Batal", "Cancel")}
             </button>
             <span className="text-xs text-stone-500">{t("Dua potongan di satu tagihan? Yang terbesar dipakai.", "Two on one bill? The bigger one wins.")}</span>
