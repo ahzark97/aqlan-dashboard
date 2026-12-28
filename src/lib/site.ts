@@ -12,7 +12,7 @@ export const SITE = {
   email: "info@kozin.id",
   founder: "Ahza",
   ownRooms: 13, // rooms in the founder's own kos, which runs on Kozin
-  linkedin: "https://www.linkedin.com/in/ahzark",
+  linkedin: "https://www.linkedin.com/company/kozinindonesia", // Kozin's company page
   // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
   // without a link. Paste the full address once the account exists.
   social: { youtube: "", instagram: "https://www.instagram.com/kozin.id/", threads: "https://www.threads.com/@kozin.id", tiktok: "", facebook: "" },

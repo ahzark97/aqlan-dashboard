@@ -265,7 +265,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
                   <span aria-hidden="true" className="key key-small mb-0.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-xl" style={LINKEDIN}><LinkedInLogo className="h-5 w-5" /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold">LinkedIn</span>
-                    <span className="block text-xs text-air-soft sm:text-sm">{SITE.linkedin.split(".com/")[1]}</span>
+                    <span className="block text-xs text-air-soft sm:text-sm">{SITE.linkedin.split("/").pop()}</span>
                   </span>
                 </a>
               </div>

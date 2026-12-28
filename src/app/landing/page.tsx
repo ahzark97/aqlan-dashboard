@@ -44,7 +44,7 @@ export const generateMetadata = async () => ({
 const ORG = `${SITE_URL}/#organization`;
 const FACTS = {
   "@graph": [
-    { "@type": "Organization", "@id": ORG, name: "Kozin", url: `${SITE_URL}/`, logo: `${SITE_URL}/logos/kozin.png`, email: SITE.email, sameAs: Object.values(SITE.social).filter(Boolean) },
+    { "@type": "Organization", "@id": ORG, name: "Kozin", url: `${SITE_URL}/`, logo: `${SITE_URL}/logos/kozin.png`, email: SITE.email, sameAs: [...Object.values(SITE.social), SITE.linkedin].filter(Boolean) },
     { "@type": "WebSite", name: "Kozin", url: `${SITE_URL}/`, inLanguage: "id", publisher: { "@id": ORG } },
     {
       "@type": "SoftwareApplication", name: "Kozin", url: `${SITE_URL}/`, applicationCategory: "BusinessApplication", operatingSystem: "Web", publisher: { "@id": ORG },
