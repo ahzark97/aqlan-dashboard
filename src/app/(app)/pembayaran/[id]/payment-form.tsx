@@ -141,7 +141,7 @@ export function VoidPayment({ invoiceId, paymentId }: { invoiceId: string; payme
       <input id={`reason-${paymentId}`} name="reason" required minLength={3} autoFocus className={inputClass} />
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60">
+        <button type="submit" disabled={pending} className="key key-red key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
           {pending ? t("Membatalkan…", "Voiding…") : t("Ya, batalkan pembayaran", "Yes, void payment")}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">

@@ -107,7 +107,7 @@ function Row({ service: s, onEdit }: { service: Service; onEdit: () => void }) {
           aria-label={s.active ? t(`Sembunyikan ${s.name}`, `Hide ${s.name}`) : t(`Tampilkan ${s.name}`, `Show ${s.name}`)}>
           {s.active ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
         </button>
-        <ConfirmDelete compact label={t(`Hapus ${s.name}`, `Delete ${s.name}`)} question={t("Hapus?", "Delete?")} onConfirm={() => deleteService(s.id)} />
+        <ConfirmDelete compact label={t(`Hapus ${s.name}`, `Delete ${s.name}`)} onConfirm={() => deleteService(s.id)} />
       </span>
     </div>
   );

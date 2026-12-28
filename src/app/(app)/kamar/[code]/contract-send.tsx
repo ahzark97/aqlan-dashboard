@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Check, Copy } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { WhatsAppIcon, buttonQuiet } from "@/components/ledger";
 import { cancelContract, sendContract, type ContractState } from "./contract-actions";
 
@@ -12,6 +13,7 @@ export function ContractSend({ tenancyId, waitingId, signed }: { tenancyId: stri
   const [busy, start] = useTransition();
   const [state, setState] = useState<ContractState>({ error: null });
   const [copied, setCopied] = useState(false);
+  const [ask, popup] = useAsk();
 
   function send() {
     // Opened on the tap itself: a window opened after waiting gets blocked.
@@ -28,13 +30,14 @@ export function ContractSend({ tenancyId, waitingId, signed }: { tenancyId: stri
 
   return (
     <div className="mt-3 space-y-2">
+      {popup}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={send} disabled={busy} className={waitingId || signed ? buttonQuiet : "key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold [&_svg]:fill-current"}>
           <WhatsAppIcon />
           {busy ? t("Menyiapkan…", "Preparing…") : waitingId ? t("Kirim ulang", "Send again") : signed ? t("Kirim kontrak baru", "Send a new contract") : t("Kirim kontrak", "Send contract")}
         </button>
         {waitingId && !state.link && (
-          <button type="button" disabled={busy} onClick={() => start(async () => setState(await cancelContract(waitingId)))} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
+          <button type="button" disabled={busy} onClick={() => ask({ title: t("Batalkan kontrak ini?", "Cancel this contract?"), body: t("Tautan yang sudah dikirim ke penghuni langsung tidak berlaku.", "The link the tenant has stops working at once."), yes: t("Ya, batalkan", "Yes, cancel it"), run: () => start(async () => setState(await cancelContract(waitingId))) })} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">
             {t("Batalkan", "Cancel")}
           </button>
         )}

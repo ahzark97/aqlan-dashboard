@@ -2,12 +2,13 @@
 
 import { Select } from "@/components/select";
 import { useLang, useT } from "@/components/lang-provider";
+import { Popup, popupYes } from "@/components/popup";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { CONDITIONS, conditionLabel, CONDITION_TONE, type Condition } from "@/lib/facilities";
 import { addItem, checkAll, deleteItem, recordEvent, saveBuildingMeter, saveMeterNumber, savePhoto, setCondition, setQuantity, type FacilityState } from "../actions";
-import { Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { Camera, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 
@@ -271,10 +272,9 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
       </button>
     );
   }
-  const danger = "min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow disabled:opacity-60";
   const many = !shared && rooms > 1;
   return (
-    <div role="alertdialog" aria-label={t("Hapus barang", "Delete item")} className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+    <Popup title={t("Hapus barang?", "Delete this item?")} onClose={() => { setAsking(false); setEverywhere(false); }}>
       <p className="text-sm text-red-900">
         {everywhere ? t(`Hapus ${name} dari semua ${rooms} kamar? Tidak bisa dibatalkan.`, `Delete ${name} from all ${rooms} rooms? This can't be undone.`) : t(
           `Hapus ${name}? Foto dan riwayatnya ikut terhapus. Biaya yang sudah tercatat tetap ada di laporan. Tidak bisa dibatalkan.`,
@@ -282,7 +282,7 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
         )}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => run(everywhere ? "all" : "one")} className={danger}>
+        <button type="button" disabled={busy !== null} onClick={() => run(everywhere ? "all" : "one")} className={popupYes}>
           {busy ? t("Menghapus…", "Deleting…") : everywhere ? t(`Ya, dari ${rooms} kamar`, `Yes, from ${rooms} rooms`) : many ? t(`Kamar ${code} saja`, `Room ${code} only`) : t("Ya, hapus", "Yes, delete")}
         </button>
         {many && !everywhere && (
@@ -292,7 +292,7 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
         )}
         <button
           type="button"
-          autoFocus
+          data-safe
           onClick={() => {
             setAsking(false);
             setEverywhere(false);
@@ -303,7 +303,7 @@ export function DeleteItem({ code, itemId, name, rooms, shared }: { code: string
         </button>
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    </div>
+    </Popup>
   );
 }
 
@@ -343,14 +343,14 @@ export function ItemPhoto({
 
   const src = state.error ? photoUrl : local ?? photoUrl;
   return (
-    <div className="relative">
+    <div>
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
         aria-label={src ? `${t("Ganti foto", "Change photo of")} ${label}` : `${t("Tambah foto", "Add photo of")} ${label}`}
         className={
-          "group relative flex aspect-square w-full items-center justify-center overflow-hidden text-emerald-800 sm:aspect-[16/10] " +
+          "group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl text-emerald-800 sm:aspect-[16/10] " +
           (!src && facilityPhoto(name) ? "bg-photo" : "bg-tile")
         }
       >
@@ -362,18 +362,14 @@ export function ItemPhoto({
         ) : (
           <FacilityArt name={name} className="h-[72%] w-auto transition-transform duration-200 group-hover:scale-105" />
         )}
-        <span className="absolute right-1.5 top-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/95 px-2 text-xs font-semibold text-emerald-800 shadow-sm ring-1 ring-stone-200 sm:right-3 sm:top-3 sm:min-h-9 sm:px-3">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-            <circle cx="12" cy="13" r="3.5" />
-          </svg>
-          <span className="sr-only sm:not-sr-only">
-            {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
-          </span>
-        </span>
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={picked} />
-      {state.error && <p role="alert" className="px-4 pt-2 text-xs text-red-700">{state.error}</p>}
+      {/* Under the picture, so it never covers the item. */}
+      <button type="button" onClick={() => input.current?.click()} disabled={pending} className="key key-plain key-small mt-1.5 flex min-h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold">
+        <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        {pending ? t("Mengunggah…", "Uploading…") : src ? t("Ganti foto", "Change photo") : t("Tambah foto", "Add photo")}
+      </button>
+      {state.error && <p role="alert" className="pt-2 text-xs text-red-700">{state.error}</p>}
     </div>
   );
 }

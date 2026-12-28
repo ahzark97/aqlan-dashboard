@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useOptimistic, useState, useTransition } from "react";
+import { startTransition, useActionState, useOptimistic, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useT, useWaiting } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { WaitingPopup } from "../../waiting-popup";
 import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, type InviteState } from "./actions";
 import { keepOnError } from "@/lib/submit";
@@ -23,7 +24,12 @@ export function FinanceSwitch({ id, name, on }: { id: string; name: string; on: 
   const [shown, show] = useOptimistic(on);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [ask, popup] = useAsk();
   const t = useT();
+  const save = () => start(async () => {
+    show(!shown);
+    setError((await setStaffFinance(id, !shown)).error);
+  });
   return (
     <div>
       <button
@@ -32,18 +38,14 @@ export function FinanceSwitch({ id, name, on }: { id: string; name: string; on: 
         aria-checked={shown}
         aria-label={t(`${name} boleh lihat keuangan`, `${name} may see the money`)}
         disabled={pending}
-        onClick={() =>
-          start(async () => {
-            show(!shown);
-            setError((await setStaffFinance(id, !shown)).error);
-          })
-        }
+        onClick={() => shown ? save() : ask({ title: t(`Tampilkan keuangan ke ${name}?`, `Show the money to ${name}?`), body: t("Ia bisa melihat pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "They can see payments, operating costs and reports. View only, no changes."), yes: t("Ya, tampilkan", "Yes, show"), danger: false, run: save })}
         className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-left text-sm text-stone-700"
       >
         <Knob on={shown} />
         {shown ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}
       </button>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {popup}
     </div>
   );
 }
@@ -132,45 +134,45 @@ export function InviteActions({ id, name, kos }: { id: string; name: string; kos
   const t = useT();
   const btn = "key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ";
   const error = gone.error ?? fresh.error;
+  const [ask, popup] = useAsk();
+  const send = (act: (f: FormData) => void) => () => { const f = new FormData(); f.set("id", id); startTransition(() => act(f)); };
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <form action={renew}>
-          <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={renewing || cancelling} className={btn}>{renewing ? t("Membuat…", "Creating…") : t("Tautan baru", "New link")}</button>
-        </form>
-        <form action={cancel}>
-          <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={renewing || cancelling} className={btn}>{t("Batalkan undangan", "Cancel invite")}</button>
-        </form>
+        <button type="button" disabled={renewing || cancelling} className={btn}
+          onClick={() => ask({ title: t(`Buat tautan baru untuk ${name}?`, `New link for ${name}?`), body: t("Tautan undangan yang lama langsung tidak berlaku.", "The old invite link stops working at once."), yes: t("Ya, buat baru", "Yes, make a new one"), danger: false, run: send(renew) })}>
+          {renewing ? t("Membuat…", "Creating…") : t("Tautan baru", "New link")}
+        </button>
+        <button type="button" disabled={renewing || cancelling} className={btn + "key-danger"}
+          onClick={() => ask({ title: t(`Batalkan undangan ${name}?`, `Cancel ${name}'s invite?`), body: t("Tautannya langsung tidak berlaku. Anda bisa mengundang lagi nanti.", "The link stops working at once. You can invite them again later."), yes: t("Ya, batalkan undangan", "Yes, cancel invite"), run: send(cancel) })}>
+          {t("Batalkan undangan", "Cancel invite")}
+        </button>
       </div>
       {error && <p role="alert" className="w-full text-sm text-red-700">{error}</p>}
       {fresh.link && <div className="w-full"><LinkBox kos={kos} name={name} link={fresh.link} /></div>}
+      {popup}
     </>
   );
 }
 
-// Two taps, so nobody loses access by accident.
+// Asks first, so nobody loses access by accident.
 export function RemoveStaff({ id, name }: { id: string; name: string }) {
   const [state, action, pending] = useActionState(removeStaff, START);
-  const [sure, setSure] = useState(false);
+  const [ask, popup] = useAsk();
   const t = useT();
-  const btn = "key key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ";
-  if (!sure) {
-    return (
-      <button type="button" onClick={() => setSure(true)} className={btn + "key-plain key-danger"}>
-        {t("Hentikan akses", "Stop access")}
-      </button>
-    );
-  }
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="id" value={id} />
-      <button type="submit" disabled={pending} className={btn + "key-red"}>
-        {t(`Ya, hentikan ${name}`, `Yes, stop ${name}`)}
+    <>
+      <button type="button" disabled={pending} className="key key-plain key-danger key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold"
+        onClick={() => ask({
+          title: t(`Hentikan akses ${name}?`, `Stop ${name}'s access?`),
+          body: t("Ia langsung keluar dari Kozin dan tidak bisa masuk lagi. Catatan yang pernah dibuatnya tetap ada.", "They are signed out at once and can't get back in. What they recorded stays."),
+          yes: t("Ya, hentikan", "Yes, stop"),
+          run: () => { const f = new FormData(); f.set("id", id); startTransition(() => action(f)); },
+        })}>
+        {pending ? t("Menghentikan…", "Stopping…") : t("Hentikan akses", "Stop access")}
       </button>
-      <button type="button" onClick={() => setSure(false)} className={btn + "key-plain"}>{t("Batal", "Cancel")}</button>
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-    </form>
+      {popup}
+    </>
   );
 }

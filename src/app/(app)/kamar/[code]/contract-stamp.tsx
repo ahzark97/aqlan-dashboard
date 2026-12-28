@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { ChevronDown, Stamp } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { SendFile } from "@/components/send-file";
 import { buttonQuiet } from "@/components/ledger";
 import { saveStamped } from "./contract-actions";
@@ -16,7 +17,7 @@ export function StampedPdf({ id, plain, stampedOn, required, canUpload }: { id: 
   const t = useT();
   const [busy, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [sure, setSure] = useState(false);
+  const [ask, popup] = useAsk();
   const link = "font-semibold text-emerald-800 underline underline-offset-4";
 
   function upload(file: File | undefined) {
@@ -47,11 +48,10 @@ export function StampedPdf({ id, plain, stampedOn, required, canUpload }: { id: 
             <div className="flex flex-wrap items-center gap-2">
               <SendFile href={plain} label={t("Versi tanpa meterai", "Version without the stamp")} className={buttonQuiet} />
               {canUpload && picker(t("Ganti PDF", "Replace the PDF"), buttonQuiet)}
-              {canUpload && (sure ? (
-                <button type="button" disabled={busy} onClick={() => start(async () => { setError((await saveStamped(id, null)).error); setSure(false); })} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">{t("Ya, hapus", "Yes, remove")}</button>
-              ) : (
-                <button type="button" onClick={() => setSure(true)} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">{t("Hapus", "Remove")}</button>
-              ))}
+              {canUpload && (
+                <button type="button" disabled={busy} onClick={() => ask({ title: t("Hapus versi bermeterai?", "Remove the stamped version?"), body: t("Anda dan penghuni kembali mengunduh versi tanpa meterai.", "You and the tenant go back to the version without the stamp."), yes: t("Ya, hapus", "Yes, remove"), run: () => start(async () => setError((await saveStamped(id, null)).error)) })} className="key key-plain key-danger key-small min-h-11 rounded-lg px-3 text-sm font-semibold">{t("Hapus", "Remove")}</button>
+              )}
+              {popup}
             </div>
           </>
         ) : (

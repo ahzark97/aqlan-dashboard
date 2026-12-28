@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Check, ChevronDown, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
+import { Popup, popupNo, popupYes } from "@/components/popup";
 import { Door, Roof, Sky, Street, StreetSign, StreetTrees } from "@/components/house";
 import { Field, FormError, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { keepOnError } from "@/lib/submit";
@@ -235,15 +236,13 @@ export function RoomsStep({ floors, kosName, finished = false }: { floors: Floor
                     {editOld && (
                       <div className="flex flex-col items-center gap-2 py-3">
                         {editing?.kind === "old" && editing.confirm ? (
-                          <div role="group" aria-label={t(`Hapus kamar ${editOld.code}`, `Delete room ${editOld.code}`)} className="w-full max-w-xs space-y-3 rounded-2xl bg-white p-4 text-center shadow-lg ring-2 ring-red-300 motion-safe:animate-[kos-pop_250ms_cubic-bezier(.2,1.4,.4,1)_both]">
-                            <p className="text-sm font-semibold text-stone-900">{t(`Hapus kamar ${editOld.code}? Tidak bisa dibatalkan.`, `Delete room ${editOld.code}? This can't be undone.`)}</p>
-                            <div className="flex justify-center gap-2">
-                              <button type="button" autoFocus onClick={() => setEditing(null)} className={secondaryBtn}>{t("Batal", "Keep it")}</button>
-                              <button type="button" disabled={deleting} onClick={() => removeSaved(editOld.id, editOld.code)} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-50 px-5 font-semibold text-red-800 ring-1 ring-red-300 hover:bg-red-100 disabled:opacity-60">
-                                {deleting ? t("Menghapus…", "Deleting…") : t("Hapus", "Delete")}
-                              </button>
+                          <Popup title={t(`Hapus kamar ${editOld.code}?`, `Delete room ${editOld.code}?`)} onClose={() => setEditing(null)}>
+                            <p className="text-sm text-stone-700">{t("Tidak bisa dibatalkan.", "This can't be undone.")}</p>
+                            <div className="flex justify-end gap-2">
+                              <button type="button" data-safe onClick={() => setEditing(null)} className={popupNo}>{t("Batal", "Keep it")}</button>
+                              <button type="button" disabled={deleting} onClick={() => removeSaved(editOld.id, editOld.code)} className={popupYes}>{deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}</button>
                             </div>
-                          </div>
+                          </Popup>
                         ) : (
                           renderEditor(editOld.id, { value: oldCode(editOld.id, editOld.code), label: t(`Kode kamar ${editOld.code}`, `Code for room ${editOld.code}`),
                           onChange: (v) => setRenames((prev) => ({ ...prev, [editOld.id]: v })), onDone: () => setEditing(null),

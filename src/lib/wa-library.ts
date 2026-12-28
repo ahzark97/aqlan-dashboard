@@ -39,6 +39,24 @@ export const FILL_KEYS = Object.keys(FILLS) as FillKey[];
 // WiFi and the gate code are for people who live there.
 export const fillsFor = (a: Audience) => FILL_KEYS.filter((k) => a === "penghuni" || !FILLS[k].private);
 
+// The tabs above the messages, in this order.
+export const GROUPS: Record<Audience, Record<string, [string, string]>> = {
+  calon: { info: ["Info kos", "About the kos"], survei: ["Survei", "Visits"], booking: ["Booking & masuk", "Booking & move-in"], tolak: ["Menolak", "Saying no"] },
+  penghuni: { baru: ["Baru masuk", "Just moved in"], kabar: ["Pemberitahuan", "Notices"], aturan: ["Aturan & teguran", "Rules & reminders"], sewa: ["Perpanjang & keluar", "Renew & move out"] },
+};
+const IN: Record<string, string> = {
+  info: "perkenalan harga fasilitas lokasi foto",
+  survei: "survei survei_besok tindak_lanjut",
+  booking: "syarat tata_tertib dp konfirmasi",
+  tolak: "penuh tidak_cocok",
+  baru: "selamat_datang wifi gerbang penjaga",
+  kabar: "air_listrik masuk_kamar token harga_naik libur hari_raya",
+  aturan: "tamu berisik kebersihan",
+  sewa: "perpanjang keluar ulasan",
+};
+// The owner's own messages have no group: they get a tab of their own.
+export const groupOfMessage = (key: string): string => Object.keys(IN).find((g) => IN[g].split(" ").includes(key)) ?? "own";
+
 export type QuickMessage = { key: string; audience: Audience; title: [string, string]; body: string };
 const m = (audience: Audience, key: string, id: string, en: string, body: string): QuickMessage => ({ key, audience, title: [id, en], body });
 
@@ -76,7 +94,7 @@ export const LIBRARY: QuickMessage[] = [
   m("penghuni", "hari_raya", "Ucapan hari raya", "Holiday greeting", "Halo Kak {nama}, keluarga besar {kos} mengucapkan {catatan} 🎉 Semoga sehat dan bahagia selalu."),
 ];
 
-export const TOP = 10; // shown first; the rest is behind "Semua"
+export const TOP = 6; // in "Sering dipakai"
 export const BODY_MAX = 2000;
 
 const TOKEN = /\{([a-z_]+)\}/g;

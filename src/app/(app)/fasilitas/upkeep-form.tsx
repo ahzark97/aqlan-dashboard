@@ -156,7 +156,7 @@ export function UpkeepBoard({ tiles, recent, rooms, today, owner, vendorBody, ko
                 {j.amount != null && j.amount > 0 && <span className="text-sm font-semibold tabular-nums text-stone-900">{rupiahText(j.amount)}</span>}
                 {owner && (
                   <ConfirmDelete compact label={t(`Hapus catatan ${j.name}`, `Delete ${j.name} record`)}
-                    question={j.amount ? t("Hapus? Pengeluarannya ikut hilang.", "Delete? Its expense goes too.") : t("Hapus?", "Delete?")}
+                    question={j.amount ? t("Pengeluarannya ikut hilang. Tidak bisa dibatalkan.", "Its expense goes too. This can't be undone.") : undefined}
                     onConfirm={() => deleteServiceJob(j.id)} />
                 )}
               </li>

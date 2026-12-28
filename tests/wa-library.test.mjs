@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { createJiti } = createRequire(import.meta.url)("jiti");
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
-const { LIBRARY, TOP, fillBody, listMessages, usedFills, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
+const { GROUPS, LIBRARY, TOP, fillBody, groupOfMessage, listMessages, usedFills, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
 
 test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => {
   assert.equal(new Set(LIBRARY.map((m) => m.key)).size, LIBRARY.length);
@@ -14,6 +14,15 @@ test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => 
     assert.ok(m.key.match(/^[a-z0-9_-]{2,60}$/), m.key);
   }
   for (const a of ["calon", "penghuni"]) assert.ok(LIBRARY.filter((m) => m.audience === a).length > TOP);
+});
+
+test("setiap pesan bawaan punya kelompok, dan tidak ada kelompok yang terlalu penuh", () => {
+  for (const a of ["calon", "penghuni"]) for (const g of Object.keys(GROUPS[a])) {
+    const n = LIBRARY.filter((m) => m.audience === a && groupOfMessage(m.key) === g).length;
+    assert.ok(n >= 1 && n <= 6, `${g}: ${n}`);
+  }
+  for (const m of LIBRARY) assert.ok(groupOfMessage(m.key) in GROUPS[m.audience], m.key);
+  assert.equal(groupOfMessage("own-1"), "own");
 });
 
 test("WiFi dan kode gerbang tidak pernah untuk calon penyewa", () => {

@@ -14,11 +14,11 @@ const ICONS: [keyof typeof SITE.social, string, string][] = [
 export function SocialLinks({ t }: { t: T }) {
   const none = ICONS.every(([id]) => !SITE.social[id]);
   return (
-    <div className="-ml-2.5 flex items-center gap-1 md:mt-3">
-      <ul className="flex">
+    <div className="mt-4 flex items-center gap-3">
+      <ul className="flex flex-wrap gap-2.5">
         {ICONS.map(([id, name, d]) => {
           const icon = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5"><path d={d} /></svg>;
-          const box = "key key-plain key-small flex h-10 w-10 items-center justify-center rounded-lg ";
+          const box = "flex h-11 w-11 items-center justify-center rounded-xl ring-1 ring-cream/15 transition-colors ";
           return (
             <li key={id}>
               {SITE.social[id] ? (

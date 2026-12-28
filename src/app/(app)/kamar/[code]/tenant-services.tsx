@@ -167,7 +167,7 @@ export function TenantServices({
                 {j.amount !== null ? rupiahText(j.amount) : <BlurredAmount sample="Rp00.000" />}
               </span>
               {owner && (
-                <ConfirmDelete compact label={t(`Hapus ${j.name}`, `Delete ${j.name}`)} question={t("Hapus? Tagihannya dibatalkan.", "Delete? Its bill is cancelled.")}
+                <ConfirmDelete compact label={t(`Hapus ${j.name}`, `Delete ${j.name}`)} question={t("Tagihannya dibatalkan.", "Its bill is cancelled.")}
                   onConfirm={() => deleteServiceJob(j.id)} />
               )}
             </li>

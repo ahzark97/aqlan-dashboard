@@ -332,7 +332,7 @@ export default async function RoomFacilitiesPage({
                     </summary>
                     <div className="space-y-3 border-t border-stone-100 bg-white p-3 sm:p-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-24 shrink-0 overflow-hidden rounded-xl sm:w-40">
+                        <div className="w-28 shrink-0 p-px sm:w-40">
                           <ItemPhoto code={code} itemId={i.id} name={i.type.name} label={name} photoUrl={photo} />
                         </div>
                         <div className="min-w-0 space-y-0.5">

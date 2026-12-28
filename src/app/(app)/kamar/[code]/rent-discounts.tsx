@@ -4,6 +4,7 @@ import { Select } from "@/components/select";
 import { useActionState, useState, useTransition } from "react";
 import { Plus, Tag, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { keepOnError } from "@/lib/submit";
 import { MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { perTerm, termText } from "@/lib/rent-term";
@@ -35,6 +36,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
   const [shownFor, setShownFor] = useState<DiscountState | null>(null);
   const [removing, startRemove] = useTransition();
   const [removeMsg, setRemoveMsg] = useState<DiscountState | null>(null);
+  const [ask, popup] = useAsk();
   const saved = Boolean(state.ok) && state !== shownFor;
   const showForm = open && !saved;
 
@@ -85,8 +87,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
                 disabled={removing}
                 aria-label={t(`Hapus ${d.name}`, `Remove ${d.name}`)}
                 onClick={() => {
-                  if (!confirm(t(`Hapus "${d.name}"? Tagihan yang belum dibayar kembali ke harga normal.`, `Remove "${d.name}"? Unpaid bills go back to the normal price.`))) return;
-                  startRemove(async () => setRemoveMsg(await removeDiscount(code, d.id)));
+                  ask({ title: t(`Hapus "${d.name}"?`, `Remove "${d.name}"?`), body: t("Tagihan yang belum dibayar kembali ke harga normal.", "Unpaid bills go back to the normal price."), yes: t("Ya, hapus", "Yes, remove"), run: () => startRemove(async () => setRemoveMsg(await removeDiscount(code, d.id))) });
                 }}
                 className="key key-plain key-danger key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"
               >
@@ -96,6 +97,7 @@ export function RentDiscounts({ code, tenancyId, items, periods, term }: { code:
           ))}
         </ul>
       )}
+      {popup}
 
       {!showForm && items.length === 0 && (
         <div className="flex flex-wrap items-center gap-2">

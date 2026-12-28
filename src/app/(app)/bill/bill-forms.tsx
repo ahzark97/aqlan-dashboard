@@ -4,6 +4,7 @@ import { Select } from "@/components/select";
 import { everyLabel } from "@/lib/bill-cycle";
 import { rupiah } from "@/lib/format";
 import { useT } from "@/components/lang-provider";
+import { Popup, popupYes } from "@/components/popup";
 import { startTransition, useActionState, useEffect, useState, type ReactNode } from "react";
 import { BillMark } from "@/components/ledger";
 import type { BrandLogo } from "@/lib/brand-logo";
@@ -242,7 +243,7 @@ export function BillActions({
             {bill.amount ? t("Ubah nominal atau tanggal", "Edit amount or date") : t("Isi nominal", "Enter amount")}
           </button>
           {isOwner && !bill.recurring && confirm !== "delete" && (
-            <button type="button" onClick={() => setConfirm("delete")} className={link + " text-red-700"}>
+            <button type="button" onClick={() => setConfirm("delete")} className={link + " key-danger"}>
               {t("Hapus", "Delete")}
             </button>
           )}
@@ -250,20 +251,20 @@ export function BillActions({
         </div>
       )}
       {confirm === "delete" && ui.open === null && (
-        <div role="alertdialog" aria-label={t("Hapus tagihan", "Delete bill")} className="space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+        <Popup title={t("Hapus tagihan?", "Delete this bill?")} onClose={() => setConfirm(null)}>
           <p className="text-sm text-red-900">
             {t(`Hapus ${bill.description}? Ini tidak bisa dibatalkan.`, `Delete ${bill.description}? This can't be undone.`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={deleting} onClick={() => del()} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
+            <button type="button" disabled={deleting} onClick={() => del()} className={popupYes}>
               {deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
             </button>
-            <button type="button" autoFocus onClick={() => setConfirm(null)} className={quiet}>
+            <button type="button" data-safe onClick={() => setConfirm(null)} className={quiet}>
               {t("Tidak jadi", "Keep it")}
             </button>
           </div>
           {delState.error && <p role="alert" className="text-sm text-red-700">{delState.error}</p>}
-        </div>
+        </Popup>
       )}
 
       {ui.open === "edit" && (
@@ -376,23 +377,23 @@ function CostTypeEditor({ type, onClose }: { type: CostType; onClose: () => void
   return (
     <div className="space-y-2 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200">
       {confirm ? (
-        <div role="alertdialog" aria-label={t("Hapus jenis", "Delete type")} className="space-y-2">
+        <Popup title={t("Hapus jenis?", "Delete this type?")} onClose={() => setConfirm(false)}>
           <p className="text-sm text-red-900">
             {t(`Hapus jenis ${type.label}? Biaya yang memakainya pindah ke Lainnya, juga di laporan lama.`, `Delete the type ${type.label}? Costs that use it move to Other, in past reports too.`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={acting} onClick={() => run("delete")} className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow">
+            <button type="button" disabled={acting} onClick={() => run("delete")} className={popupYes}>
               {acting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
             </button>
-            <button type="button" autoFocus onClick={() => setConfirm(false)} className={quiet}>{t("Tidak jadi", "Keep it")}</button>
+            <button type="button" data-safe onClick={() => setConfirm(false)} className={quiet}>{t("Tidak jadi", "Keep it")}</button>
           </div>
-        </div>
+        </Popup>
       ) : (
         <form action={save} onSubmit={keepOnError(save)} className="flex flex-wrap items-center gap-2">
           <input id={id} name="name" required minLength={2} maxLength={40} defaultValue={type.label} aria-label={t("Nama jenis", "Type name")} className={inputClass + " min-w-48 flex-1 sm:max-w-xs"} {...invalidProps(state, id)} />
           <button type="submit" disabled={saving} className={soft}>{saving ? t("Menyimpan…", "Saving…") : t("Simpan nama", "Save name")}</button>
           {type.builtin === null ? (
-            <button type="button" onClick={() => setConfirm(true)} className={link + " text-red-700"}>{t("Hapus", "Delete")}</button>
+            <button type="button" onClick={() => setConfirm(true)} className={link + " key-danger"}>{t("Hapus", "Delete")}</button>
           ) : !type.auto && type.builtin !== "lainnya" && (
             <button type="button" disabled={acting} onClick={() => run(type.hidden ? "show" : "hide")} className={link}>
               {type.hidden ? t("Tampilkan", "Show") : t("Sembunyikan", "Hide")}
@@ -627,7 +628,7 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
       </div>
     </form>
     {confirming && (
-      <div role="alertdialog" aria-label={t("Hapus tagihan rutin", "Delete recurring bill")} className="mt-3 space-y-2 rounded-xl bg-red-50 p-3 ring-1 ring-red-200">
+      <Popup title={t("Hapus tagihan rutin?", "Delete this recurring bill?")} onClose={() => setConfirming(false)}>
         <p className="text-sm text-red-900">
           {t(
             `Hapus ${bill.name}? Tagihan yang belum dibayar ikut terhapus. Yang sudah dibayar tetap ada di laporan. Tidak bisa dibatalkan.`,
@@ -639,16 +640,16 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
             type="button"
             disabled={deleting}
             onClick={() => startTransition(() => del())}
-            className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-snow disabled:opacity-60"
+            className={popupYes}
           >
             {deleting ? t("Menghapus…", "Deleting…") : t("Ya, hapus", "Yes, delete")}
           </button>
-          <button type="button" autoFocus onClick={() => setConfirming(false)} className={quiet}>
+          <button type="button" data-safe onClick={() => setConfirming(false)} className={quiet}>
             {t("Tidak jadi", "Keep it")}
           </button>
         </div>
         {delState.error && <p role="alert" className="text-sm text-red-700">{delState.error}</p>}
-      </div>
+      </Popup>
     )}
     </div>
   );

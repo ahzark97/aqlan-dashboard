@@ -6,6 +6,7 @@ import { Camera, Check, ClipboardList, MessageSquareWarning, Pencil, Play, Plus,
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { DateInput, Field, FormError, inputClass } from "@/components/form-fields";
 import { useLang, useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { shortDate } from "@/lib/format";
 import { shrinkImage } from "@/lib/shrink-image";
 import { keepOnError } from "@/lib/submit";
@@ -123,7 +124,7 @@ export function TaskItem({ task: x, owner, rooms, today }: { task: Task; owner: 
               {x.status !== "done" && <button type="button" disabled={busy} onClick={() => setMode("done")} className={small + "key-teal"}><Check className="h-4 w-4" aria-hidden="true" />{t("Selesai", "Done")}</button>}
               {x.status === "done" && <button type="button" disabled={busy} onClick={() => run("open")} className={small + "key-plain"}><RotateCcw className="h-4 w-4" aria-hidden="true" />{t("Buka lagi", "Reopen")}</button>}
               {owner && !report && x.status !== "done" && <button type="button" onClick={() => setMode("edit")} aria-label={t(`Ubah ${x.title}`, `Edit ${x.title}`)} className="key key-plain key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"><Pencil className="h-4 w-4" aria-hidden="true" /></button>}
-              {owner && <ConfirmDelete compact label={t(`Hapus ${x.title}`, `Delete ${x.title}`)} question={t("Hapus?", "Delete?")} onConfirm={() => deleteTask(x.id)} />}
+              {owner && <ConfirmDelete compact label={t(`Hapus ${x.title}`, `Delete ${x.title}`)} onConfirm={() => deleteTask(x.id)} />}
             </div>
           )}
           {mode === "done" && (
@@ -175,11 +176,16 @@ function PhotoField() {
 export function ReportsSwitch({ on }: { on: boolean }) {
   const t = useT();
   const [shown, show] = useOptimistic(on);
+  const [ask, popup] = useAsk();
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
     <div>
-      <button type="button" role="switch" aria-checked={shown} onClick={() => start(async () => { show(!on); setError((await setReports(!on)).error); })} className="flex min-h-11 w-full items-center gap-3 text-left">
+      <button type="button" role="switch" aria-checked={shown} onClick={() => {
+        const run = () => start(async () => { show(!on); setError((await setReports(!on)).error); });
+        if (!on) return run();
+        ask({ title: t("Matikan laporan lewat QR?", "Switch off QR reports?"), body: t("Semua QR kamar yang sudah dicetak langsung tidak berlaku. Kalau dinyalakan lagi, QR-nya harus dicetak ulang.", "Every printed room QR stops working at once. Switched on again, they have to be printed again."), yes: t("Ya, matikan", "Yes, switch off"), run });
+      }} className="flex min-h-11 w-full items-center gap-3 text-left">
         <span aria-hidden="true" className={"switch relative h-6 w-11 shrink-0 rounded-full transition-colors " + (shown ? "bg-emerald-600" : "bg-stone-300")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all " + (shown ? "left-[1.375rem]" : "left-0.5")} /></span>
         <span>
           <span className="block text-sm font-semibold text-stone-900">{t("Penghuni boleh melapor lewat QR kamar", "Tenants may report with their room's QR code")}</span>
@@ -187,6 +193,7 @@ export function ReportsSwitch({ on }: { on: boolean }) {
         </span>
       </button>
       {error && <p role="alert" className="mt-1 text-sm text-red-700">{error}</p>}
+      {popup}
     </div>
   );
 }

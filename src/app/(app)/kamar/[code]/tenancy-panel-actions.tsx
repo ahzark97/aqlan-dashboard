@@ -3,6 +3,7 @@
 import { Select } from "@/components/select";
 import { ArrowLeftRight, CalendarClock, ChevronDown, Heart, LogOut, type LucideIcon } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
+import { Popup, popupNo, popupYes } from "@/components/popup";
 import { locale, type Lang } from "@/lib/i18n-shared";
 import { createContext, startTransition, useActionState, useContext, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { keepOnError } from "@/lib/submit";
@@ -38,7 +39,7 @@ type Props = {
 const primary =
   "key key-teal key-small min-h-11 rounded-lg px-5 py-2.5 text-sm font-semibold";
 const danger =
-  "min-h-11 rounded-lg bg-danger px-5 py-2.5 text-sm font-semibold text-snow hover:bg-danger-hover disabled:opacity-60";
+  "key key-red key-small min-h-11 rounded-lg px-5 py-2.5 text-sm font-semibold";
 const quiet =
   "key key-plain key-small min-h-11 rounded-lg px-5 py-2.5 text-sm font-semibold";
 const initial: ActionState = { error: null };
@@ -645,18 +646,14 @@ function CorrectDeposit({ code, tenancyId, tenantName, depositState }: Props) {
 function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes: () => void; onNo: () => void }) {
   const t = useT();
   return (
-    <div role="alertdialog" aria-label={t("Konfirmasi", "Confirm")} className="space-y-3 rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
-      <p className="text-sm font-medium text-red-900">{text}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onYes} className={danger}>
-          {yes}
-        </button>
+    <Popup title={yes.replace(/^(Ya|Yes), /, "").replace(/^./, (c) => c.toUpperCase()) + "?"} onClose={onNo}>
+      <p className="text-sm leading-relaxed text-stone-700">{text}</p>
+      <div className="flex flex-wrap justify-end gap-2">
         {/* Focus the safe choice, so an accidental Enter doesn't confirm. */}
-        <button type="button" onClick={onNo} className={quiet} autoFocus>
-          {t("Batal", "Cancel")}
-        </button>
+        <button type="button" onClick={onNo} className={popupNo} data-safe>{t("Batal", "Cancel")}</button>
+        <button type="button" onClick={onYes} className={popupYes}>{yes}</button>
       </div>
-    </div>
+    </Popup>
   );
 }
 

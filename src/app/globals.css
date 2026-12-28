@@ -1043,5 +1043,6 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 
 /* A total that just changed. */
 .pop-number { animation: pop-number 0.28s ease-out; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @keyframes pop-number { from { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .pop-number { animation: none; } }

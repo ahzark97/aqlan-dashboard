@@ -2,23 +2,24 @@
 
 import { Select } from "@/components/select";
 import { useActionState, useRef, useState, useTransition } from "react";
-import { ChevronDown, KeyRound, Pencil, Plus, Search, Star } from "lucide-react";
+import { ChevronDown, KeyRound, Pencil, Plus, Search, Star, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { CopyButton } from "@/components/copy-button";
 import { Field, inputClass } from "@/components/form-fields";
 import { WhatsAppLogo } from "@/components/wa-chat";
 import { keepOnError } from "@/lib/submit";
 import { normalizeWhatsapp } from "@/lib/phone";
 import type { Lang } from "@/lib/i18n-shared";
-import { BODY_MAX, FILLS, TOP, fillBody, fillsFor, usedFills, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
+import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, fillsFor, groupOfMessage, usedFills, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
 import { countMessage, resetMessage, saveMessage, saveSecrets, starMessage, type MessageState } from "./actions";
 
 type Tenant = { id: string; room: string; name: string; phone: string };
 const quiet = "key key-plain key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 const teal = "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
 
-// Pick a message, see it filled in, send it on WhatsApp. The ten used most
-// come first; the rest is one tap away.
+// Pick a message, see it filled in, send it on WhatsApp. The ones used most
+// have the first tab; the rest is sorted by moment.
 export function MessageSender({ messages, values, tenants, room, secrets, lang }: {
   messages: ListedMessage[];
   values: Partial<Record<FillKey, string>>;
@@ -30,8 +31,8 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
   const t = useT();
   const [audience, setAudience] = useState<Audience>(room ? "penghuni" : "calon");
   const [key, setKey] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
-  const [find, setFind] = useState("");
+  const [group, setGroup] = useState("top");
+  const [find, setFind] = useState<string | null>(null); // null: the search field is closed
   const [who, setWho] = useState(tenants.find((x) => x.room === room)?.id ?? "");
   const [asked, setAsked] = useState<Partial<Record<FillKey, string>>>({});
   const [phone, setPhone] = useState("");
@@ -41,8 +42,10 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
   const [, start] = useTransition();
 
   const list = messages.filter((m) => m.audience === audience);
-  const q = find.trim().toLowerCase();
-  const shown = q ? list.filter((m) => (m.title.join(" ") + " " + m.body).toLowerCase().includes(q)) : all ? list : list.slice(0, TOP);
+  const q = (find ?? "").trim().toLowerCase();
+  const inGroup = (g: string) => (g === "top" ? list.slice(0, TOP) : list.filter((m) => groupOfMessage(m.key) === g));
+  const tabs: [string, string][] = [["top", t("Sering dipakai", "Most used")], ...Object.entries(GROUPS[audience]).map(([g, [id, en]]): [string, string] => [g, t(id, en)]), ...(list.some((m) => m.own) ? [["own", t("Buatan sendiri", "My own")] as [string, string]] : [])];
+  const shown = q ? list.filter((m) => (m.title.join(" ") + " " + m.body).toLowerCase().includes(q)) : inGroup(group);
   const message = list.find((m) => m.key === key) ?? list[0];
   const tenant = audience === "penghuni" ? tenants.find((x) => x.id === who) : undefined;
   const used = usedFills(message.body);
@@ -73,7 +76,7 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
         </h2>
         <div role="radiogroup" aria-label={t("Untuk siapa", "For whom")} className="grid grid-cols-2 gap-1 rounded-xl bg-seg p-1 max-sm:w-full">
           {([["calon", t("Calon penyewa", "Prospects")], ["penghuni", t("Penghuni", "Tenants")]] as const).map(([v, text]) => (
-            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setAll(false); setFind(""); setEditing("no"); setNote(null); }}
+            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => { setAudience(v); setKey(null); setGroup("top"); setFind(null); setEditing("no"); setNote(null); }}
               className={"min-h-11 rounded-lg px-4 text-sm font-semibold " + (audience === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
               {text}
             </button>
@@ -81,13 +84,29 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
         </div>
       </div>
 
-      {all && (
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
-          <span className="sr-only">{t("Cari pesan", "Find a message")}</span>
-          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("Cari pesan…", "Find a message…")} className={inputClass + " pl-10"} />
-        </label>
-      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {find === null ? (
+          <>
+            {tabs.map(([g, name]) => (
+              <button key={g} type="button" aria-pressed={group === g} onClick={() => { setGroup(g); const first = inGroup(g)[0]; if (first) pick(first); }}
+                className={"inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold ring-1 transition-colors sm:text-sm " + (group === g ? "bg-emerald-100 text-emerald-900 ring-emerald-300" : "bg-stone-50 text-stone-700 ring-stone-200")}>
+                {g === "top" && <Star className="h-3.5 w-3.5 fill-gold-500 text-gold-500" aria-hidden="true" />}
+                {name}
+              </button>
+            ))}
+            <button type="button" onClick={() => setFind("")} aria-label={t("Cari pesan", "Find a message")} title={t("Cari pesan", "Find a message")} className="key key-plain key-small ml-auto grid h-11 w-11 place-items-center rounded-full"><Search className="h-4 w-4" aria-hidden="true" /></button>
+          </>
+        ) : (
+          <>
+            <label className="relative block flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
+              <span className="sr-only">{t("Cari pesan", "Find a message")}</span>
+              <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("Cari di semua pesan…", "Search every message…")} className={inputClass + " pl-10"} />
+            </label>
+            <button type="button" onClick={() => setFind(null)} aria-label={t("Tutup pencarian", "Close search")} className="key key-plain key-small grid h-11 w-11 place-items-center rounded-full"><X className="h-4 w-4" aria-hidden="true" /></button>
+          </>
+        )}
+      </div>
       <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
         {shown.map((m) => (
           <button key={m.key} type="button" aria-pressed={message.key === m.key && editing !== "new"} onClick={() => pick(m)}
@@ -97,17 +116,11 @@ export function MessageSender({ messages, values, tenants, room, secrets, lang }
           </button>
         ))}
         {q && !shown.length && <p className="col-span-2 py-2 text-sm text-stone-600">{t("Tidak ada yang cocok.", "Nothing matches.")}</p>}
-        {list.length > TOP && (
-          <button type="button" aria-expanded={all} onClick={() => { setAll(!all); setFind(""); }} className={quiet + " px-3! sm:rounded-full! sm:px-3.5!"}>
-            {all ? t("Tampilkan 10 saja", "Show 10 only") : t(`Semua (${list.length})`, `All (${list.length})`)}
-            <ChevronDown className={"h-4 w-4 transition-transform " + (all ? "rotate-180" : "")} aria-hidden="true" />
-          </button>
-        )}
         <button type="button" onClick={() => { setEditing("new"); setNote(null); }} className={quiet + " px-3! sm:rounded-full! sm:px-3.5!"}>
           <Plus className="h-4 w-4" aria-hidden="true" />{t("Buat sendiri", "Write your own")}
         </button>
       </div>
-      <p className="text-xs text-stone-600">{t("Yang disematkan dan paling sering dikirim muncul lebih dulu.", "Starred and most sent come first.")}</p>
+      {group === "top" && !q && <p className="text-xs text-stone-600">{t("Berisi yang Anda sematkan dan paling sering dikirim.", "What you starred and send most.")}</p>}
 
       {note?.ok && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{note.ok}</p>}
       {note?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{note.error}</p>}
@@ -185,6 +198,7 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [removing, remove] = useTransition();
+  const [ask, popup] = useAsk();
   const box = useRef<HTMLTextAreaElement>(null);
   const wrong = wrongFills(body, audience);
   const named = !message || message.own;
@@ -211,11 +225,17 @@ function Editor({ message, audience, onDone }: { message: ListedMessage | null; 
         </button>
         <button type="button" onClick={() => onDone(null)} className={quiet}>{t("Batal", "Cancel")}</button>
         {message && (message.own || message.changed) && (
-          <button type="button" disabled={removing} onClick={() => remove(async () => { const r = await resetMessage(message.key); if (r.error) setError(r.error); else onDone(r); })} className={quiet + " ml-auto text-red-700"}>
+          <button type="button" disabled={removing} onClick={() => ask({
+              title: message.own ? t("Hapus pesan ini?", "Delete this message?") : t("Kembali ke kata-kata bawaan?", "Back to the original wording?"),
+              body: message.own ? t("Tidak bisa dibatalkan.", "This can't be undone.") : t("Kata-kata yang Anda ubah akan hilang.", "Your changes to the wording are lost."),
+              yes: message.own ? t("Ya, hapus", "Yes, delete") : t("Ya, kembalikan", "Yes, go back"),
+              run: () => remove(async () => { const r = await resetMessage(message.key); if (r.error) setError(r.error); else onDone(r); }),
+            })} className={quiet + " key-danger ml-auto"}>
             {removing ? t("Menghapus…", "Deleting…") : message.own ? t("Hapus pesan", "Delete message") : t("Kembali ke bawaan", "Back to the original")}
           </button>
         )}
       </div>
+      {popup}
     </div>
   );
 }

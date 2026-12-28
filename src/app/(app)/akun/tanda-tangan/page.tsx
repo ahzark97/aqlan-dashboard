@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { loadSignature } from "@/lib/signature";
 import { createClient } from "@/lib/supabase/server";
-import { removeSignature } from "./actions";
+import { RemoveSignature } from "./remove";
 import { SignaturePad } from "./pad";
 
 export const generateMetadata = () => titled("Tanda tangan", "Signature");
@@ -32,9 +32,7 @@ export default async function SignaturePage({ searchParams }: PageProps<"/akun/t
           <div className="grid place-items-center rounded-xl p-4 ring-1 ring-stone-200" style={{ background: "#fff" }}>
             <Image unoptimized src={`data:image/png;base64,${Buffer.from(now).toString("base64")}`} alt={t("Tanda tangan Anda", "Your signature")} width={260} height={110} className="h-24 w-auto object-contain" />
           </div>
-          <form action={removeSignature}>
-            <button type="submit" className="key key-plain key-danger key-small min-h-11 text-sm font-semibold rounded-lg px-3">{t("Hapus tanda tangan", "Remove signature")}</button>
-          </form>
+          <RemoveSignature />
         </section>
       )}
       <section className="slab space-y-3 rounded-2xl bg-white p-5">
