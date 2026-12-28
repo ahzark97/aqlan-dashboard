@@ -15,6 +15,8 @@ const BlockedContext = createContext(false);
 const WaitingContext = createContext(false);
 // On the Free plan: what comes with Pro gets a tag.
 const FreeContext = createContext(false);
+// The owner's paid plan, for the mark beside "Akun saya"; null for staff and Free.
+const PlanContext = createContext<"pro" | "juragan" | null>(null);
 
 export function LangProvider({
   lang,
@@ -23,6 +25,7 @@ export function LangProvider({
   blocked = false,
   waiting = false,
   free = false,
+  plan = null,
   house,
   children,
 }: {
@@ -32,6 +35,7 @@ export function LangProvider({
   blocked?: boolean;
   waiting?: boolean;
   free?: boolean;
+  plan?: "pro" | "juragan" | null;
   // Whole houses instead of rooms. Left out on public pages.
   house?: boolean;
   children: ReactNode;
@@ -53,7 +57,7 @@ export function LangProvider({
       <RoleContext.Provider value={role}>
         <FinanceContext.Provider value={finance}>
           <BlockedContext.Provider value={blocked}>
-            <WaitingContext.Provider value={waiting}><FreeContext.Provider value={free}>{children}</FreeContext.Provider></WaitingContext.Provider>
+            <WaitingContext.Provider value={waiting}><FreeContext.Provider value={free}><PlanContext.Provider value={plan}>{children}</PlanContext.Provider></FreeContext.Provider></WaitingContext.Provider>
           </BlockedContext.Provider>
         </FinanceContext.Provider>
       </RoleContext.Provider>
@@ -84,6 +88,7 @@ export function useBlocked(): boolean {
 export const useWaiting = () => useContext(WaitingContext);
 
 export const useFree = () => useContext(FreeContext);
+export const usePlan = () => useContext(PlanContext);
 
 // True only for owners.
 export function useIsOwner(): boolean {

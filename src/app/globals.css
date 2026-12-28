@@ -1058,5 +1058,19 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 @media (max-width: 639px) { table .plan-tag-md { font-size: 0.6875rem; } }
 /* a brass key tag: pointed end, with the hole for the ring */
 .plan-tag-pro { padding: 0.3em 0.6em 0.3em 1.45em; border-radius: 0 0.35em 0.35em 0; color: #2b1c05; background: linear-gradient(#efc981, #c8923a 60%, #b27f2c); clip-path: polygon(0.6em 0, 100% 0, 100% 100%, 0.6em 100%, 0 68%, 0 32%); mask: radial-gradient(circle at 0.85em 50%, #0000 0.2em, #000 0.25em); }
-/* three golden roofs in a row over a teal wall */
-.plan-tag-juragan { padding: 0.72em 0.6em 0.3em; border-radius: 0 0 0.3em 0.3em; color: #fbf3df; background: linear-gradient(#efc981, #c8923a 0.48em, #0f5a5c 0.48em, #0b4146); clip-path: polygon(0 0.48em, 16.67% 0, 33.33% 0.48em, 50% 0, 66.67% 0.48em, 83.33% 0, 100% 0.48em, 100% 100%, 0 100%); }
+/* three golden roofs in a row over a teal wall; <i> is the sign itself, so the
+   light stays on it while the sparkles may stick out. Only transform and
+   opacity move, and nothing does for most of each round. */
+.plan-tag-juragan { position: relative; isolation: isolate; padding: 0.72em 0.6em 0.3em; color: #fbf3df; }
+.plan-tag-juragan > i { position: absolute; inset: 0; z-index: -1; border-radius: 0 0 0.3em 0.3em; background: linear-gradient(#f6d695, #c8923a 0.48em, #0f5a5c 0.48em, #0b4146); clip-path: polygon(0 0.48em, 16.67% 0, 33.33% 0.48em, 50% 0, 66.67% 0.48em, 83.33% 0, 100% 0.48em, 100% 100%, 0 100%); }
+.plan-tag-juragan > i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; background: linear-gradient(90deg, #ffe9b800, #ffe9b8a6 50%, #ffe9b800); transform: translateX(-130%) skewX(-18deg); animation: plan-shine 5s ease-in-out infinite; }
+.plan-tag-juragan::before, .plan-tag-juragan::after { content: ""; position: absolute; width: 0.7em; height: 0.7em; background: radial-gradient(#fff6da 12%, #f7b733 60%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; animation: plan-sparkle 5s ease-in-out infinite; }
+.plan-tag-juragan::before { right: -0.2em; top: -0.2em; width: 0.85em; height: 0.85em; }
+.plan-tag-juragan::after { left: -0.15em; bottom: -0.1em; width: 0.6em; height: 0.6em; animation-delay: 0.35s; }
+@keyframes plan-shine { 0%, 8% { transform: translateX(-130%) skewX(-18deg); } 30%, 100% { transform: translateX(250%) skewX(-18deg); } }
+@keyframes plan-sparkle { 0%, 20% { opacity: 0; transform: scale(0.2) rotate(-30deg); } 29% { opacity: 1; transform: scale(1.15) rotate(10deg); } 42%, 100% { opacity: 0; transform: scale(0.2) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .plan-tag-juragan > i::before { animation: none; }
+  .plan-tag-juragan::before { animation: none; opacity: 1; }
+  .plan-tag-juragan::after { animation: none; }
+}

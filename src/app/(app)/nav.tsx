@@ -5,9 +5,9 @@ import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ProTag } from "@/components/plan-tag";
+import { PlanTag, ProTag } from "@/components/plan-tag";
 import { isProPage } from "@/lib/plan";
-import { useBlocked, useFree, useIsOwner, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
+import { useBlocked, useFree, useIsOwner, usePlan, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -119,6 +119,7 @@ export function BottomNav() {
 export function BottomBar({ pathname }: { pathname: string | null }) {
   const t = useT();
   const free = useFree();
+  const plan = usePlan();
   // Remember which page the sheet was opened on, so moving to another page
   // closes it without an extra render.
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
@@ -173,10 +174,11 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
             <div className="mt-1 grid grid-cols-2 gap-2">
               <Link
                 href="/akun"
-                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
+                className="relative flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
               >
                 <UserRound className="h-4 w-4 text-stone-500" aria-hidden="true" />
                 {t("Akun saya", "My account")}
+                {plan && <span className="absolute -top-2 right-2 flex"><PlanTag plan={plan} /></span>}
               </Link>
               <form action={logout}>
                 <button

@@ -20,6 +20,11 @@ const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
 // null = not known (the database isn't migrated yet): lock nothing.
 export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.comped || RANK[plan.plan] >= RANK[needs];
 
+// The plan to put a mark on: an owner's Pro or Juragan. Not for staff, whose
+// menu shouldn't tell what the owner pays for.
+export const paidPlan = (user: { plan: KosPlan | null; profile: { role: string } | null }): "pro" | "juragan" | null =>
+  user.profile?.role === "owner" && user.plan && user.plan.plan !== "free" ? user.plan.plan : null;
+
 // Whole pages that come with Pro. Free owners see them in the menu with a
 // "Pro" tag, and a sample inside.
 const PRO_PAGES = ["/bill", "/fasilitas", "/tugas", "/laporan"];

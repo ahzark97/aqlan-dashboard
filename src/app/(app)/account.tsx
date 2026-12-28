@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { signupAllowed } from "@/lib/signup";
 import { WaitGate } from "./waiting";
 import { PlanNotice } from "./plan-notice";
+import { PlanTag } from "@/components/plan-tag";
+import { paidPlan } from "@/lib/plan";
 import { LangSwitch } from "@/components/lang-switch";
 import { ThemeSwitch } from "@/components/theme-switch";
 
@@ -26,6 +28,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   if (place === "phone") return <LangSwitch tone="dark" />;
   const name = user.profile?.fullName ?? user.email ?? t("Pengguna", "User");
   const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t("Staf", "Staff");
+  const plan = paidPlan(user);
   const iconBtn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-chrome-ink/70 hover:bg-snow/10 hover:text-snow";
   return (
     <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10 [@media(max-height:760px)]:p-2">
@@ -36,7 +39,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-cream">{name}</span>
-            <span className="block text-xs text-chrome-ink/60">{role}</span>
+            <span className="mt-0.5 flex items-center gap-2 text-xs text-chrome-ink/60">{role}{plan && <PlanTag plan={plan} />}</span>
           </span>
         </Link>
         <form action={logout}>
