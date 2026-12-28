@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Select } from "@/components/select";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { Ban, CalendarDays, ChevronDown, DoorOpen, House, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
@@ -26,7 +27,7 @@ const ICON: Record<string, LucideIcon> = { top: Star, info: House, survei: Calen
 
 // Pick a message, see it filled in, send it on WhatsApp. The ones used most
 // have the first tab; the rest is sorted by moment.
-export function MessageSender({ messages, values, tenants, vacant, room, secrets, photos, house, buttons, lang }: {
+export function MessageSender({ messages, values, tenants, vacant, room, secrets, photos, pro, house, buttons, lang }: {
   messages: ListedMessage[];
   values: Partial<Record<FillKey, string>>;
   tenants: Tenant[];
@@ -34,6 +35,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   room?: string;
   secrets: SecretValues | null;
   photos: KosPhoto[];
+  pro: boolean; // photos, everyone at once and groups come with Pro
   house: boolean;
   buttons: ReactNode; // the wording behind Kozin's own WhatsApp buttons
   lang: Lang;
@@ -185,8 +187,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                 <Field label={t("Kirim ke", "Send to")} htmlFor="wa-tenant">
                   <Select id="wa-tenant" value={who} onChange={(e) => setWho(e.target.value)} className={inputClass}>
                     <option value="">{t("Pilih penghuni…", "Choose a tenant…")}</option>
-                    {tenants.length > 1 && <option value="all">{t(`Semua penghuni (${tenants.length}), satu per satu`, `Every tenant (${tenants.length}), one by one`)}</option>}
-                    <option value="group">{t("Grup WhatsApp", "A WhatsApp group")}</option>
+                    {tenants.length > 1 && <option value="all">{t(`Semua penghuni (${tenants.length}), satu per satu`, `Every tenant (${tenants.length}), one by one`)}{!pro && " · Pro"}</option>}
+                    <option value="group">{t("Grup WhatsApp", "A WhatsApp group")}{!pro && " · Pro"}</option>
                     {tenants.map((x) => <option key={x.id} value={x.id}>{x.room} · {x.name}</option>)}
                   </Select>
                 </Field>
@@ -242,7 +244,9 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
               </div>
             )}
             <div className="flex flex-wrap items-start gap-2">
-              {everyone ? (
+              {!pro && (everyone || toGroup) ? (
+                <ProNote>{t("Kirim ke semua penghuni atau grup ada di paket Pro ke atas. Ke satu penghuni tetap gratis.", "Sending to every tenant or a group comes with Pro and up. Sending to one tenant stays free.")}</ProNote>
+              ) : everyone ? (
                 <SendAll key={message.key} people={people} onSent={sent} />
               ) : (
                 <>
@@ -261,8 +265,10 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
         </div>
       )}
       {!everyone && (
-        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
-          <Photos photos={photos} picked={picked} onPick={setPicked} />
+        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : !pro ? "Pro" : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
+          {pro ? <Photos photos={photos} picked={picked} onPick={setPicked} /> : (
+            <div className="p-3 sm:p-4"><ProNote>{t("Foto kos di pesan ada di paket Pro ke atas.", "Photos of the kos in a message come with Pro and up.")}{photos.length > 0 && t(" Foto yang sudah Anda simpan tidak hilang.", " The photos you saved are kept.")}</ProNote></div>
+          )}
         </Extra>
       )}
       {audience === "penghuni" && secrets && (
@@ -273,6 +279,16 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
       </div>
       {popup}
     </section>
+  );
+}
+
+function ProNote({ children }: { children: ReactNode }) {
+  const t = useT();
+  return (
+    <div className="flex flex-1 flex-wrap items-center justify-between gap-3 rounded-xl bg-gold-50 px-3 py-2.5 ring-1 ring-gold-100">
+      <p className="min-w-0 flex-1 basis-48 text-sm text-stone-800">{children}</p>
+      <Link href="/langganan" className="key key-teal key-small inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 text-sm font-semibold">{t("Lihat paket", "See plans")}</Link>
+    </div>
   );
 }
 

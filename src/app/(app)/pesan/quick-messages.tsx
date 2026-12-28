@@ -1,4 +1,6 @@
 import { getT } from "@/lib/i18n";
+import { getCurrentUser } from "@/lib/auth";
+import { planHas } from "@/lib/plan";
 import { isHouse, defaultTerm } from "@/lib/house";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { DEFAULT_DOC_RULES, houseDocs, loadDocRules } from "@/lib/doc-rules";
@@ -25,7 +27,7 @@ export async function QuickMessages({ room }: { room?: string }) {
   const { data: saved, error } = await supabase.from("quick_messages").select("key, audience, title, body, uses, pinned");
   if (error) return null; // until 0079 is in the database
   const id = (a: string) => a; // messages are in Indonesian
-  const [{ lang }, house, term, { rooms }, { data: s }, secrets, templates, photos, payouts, { data: items }, { data: people }, docs, daily, dayRates] = await Promise.all([
+  const [{ lang }, house, term, { rooms }, { data: s }, secrets, templates, photos, payouts, { data: items }, { data: people }, docs, daily, dayRates, user] = await Promise.all([
     getT(), isHouse(), defaultTerm(), listRooms(),
     supabase.from("property_settings").select("property_name, property_address, latitude, longitude, kos_types, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder, caretaker_name, caretaker_phone, house_rules").maybeSingle(),
     loadSecrets(supabase),
@@ -37,6 +39,7 @@ export async function QuickMessages({ room }: { room?: string }) {
     loadDocRules(supabase).catch(() => DEFAULT_DOC_RULES),
     dayStays(supabase),
     loadDayRates(supabase),
+    getCurrentUser(),
   ]);
   const types = (s?.kos_types ?? []) as string[];
   const money = (v: unknown) => (v == null || Number(v) === 0 ? "" : rupiah(Number(v)));
@@ -96,6 +99,7 @@ export async function QuickMessages({ room }: { room?: string }) {
       room={tenants.some((x) => x.room === room) ? room : undefined}
       secrets={secrets}
       photos={photos}
+      pro={planHas(user.plan, "pro")}
       house={house}
       buttons={<TemplatesForm saved={templates} />}
       lang={lang}

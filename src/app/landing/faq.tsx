@@ -151,15 +151,15 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan foto kos bisa ikut dikirim. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
-        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and photos of your kos can go along. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
+        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan mulai paket Pro foto kos bisa ikut dikirim. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and from Pro up photos of your kos can go along. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
       ),
     ],
     semua: [
       t("Bisa kirim pesan ke semua penghuni atau ke grup?", "Can I message every tenant, or a group?"),
       t(
-        "Bisa, tapi Anda yang menekan kirim. Untuk semua penghuni, Kozin membuka WhatsApp satu per satu dengan nama dan kamar yang sudah terisi. Untuk grup, Anda pilih grupnya di WhatsApp, atau simpan tautan grup di Kozin lalu tempel teksnya di sana. WhatsApp tidak punya tautan untuk mengirim ke semua orang sekaligus.",
-        "Yes, but you press send. For every tenant, Kozin opens WhatsApp one person at a time with the name and room filled in. For a group, you pick it in WhatsApp, or save the group's link in Kozin and paste the text there. WhatsApp has no link that sends to everyone at once.",
+        "Bisa, mulai paket Pro, dan Anda yang menekan kirim. Untuk semua penghuni, Kozin membuka WhatsApp satu per satu dengan nama dan kamar yang sudah terisi. Untuk grup, Anda pilih grupnya di WhatsApp, atau simpan tautan grup di Kozin lalu tempel teksnya di sana. WhatsApp tidak punya tautan untuk mengirim ke semua orang sekaligus.",
+        "Yes, from Pro up, and you press send. For every tenant, Kozin opens WhatsApp one person at a time with the name and room filled in. For a group, you pick it in WhatsApp, or save the group's link in Kozin and paste the text there. WhatsApp has no link that sends to everyone at once.",
       ),
     ],
     tamu: [

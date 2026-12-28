@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getT } from "@/lib/i18n";
 import { kosFile, requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { planHas } from "@/lib/plan";
 import { PHOTO_MAX } from "@/lib/wa-library";
 
 // Photos of the kos to send along with a message: files in the private
@@ -15,6 +16,7 @@ export async function addKosPhoto(form: FormData): Promise<string | null> {
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return t("Hanya pemilik yang bisa menambah foto.", "Only an owner can add photos.");
+  if (!planHas(user.plan, "pro")) return t("Foto kos di pesan ada di paket Pro ke atas.", "Photos of the kos in a message come with Pro and up.");
   const file = form.get("photo");
   if (!(file instanceof File) || !file.size) return t("Pilih foto dulu.", "Choose a photo first.");
   if (!TYPES[file.type]) return t("Foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG or WebP.");
