@@ -50,9 +50,11 @@ export function PlanTable({ t }: { t: T }) {
       [t("Untung bersih terhitung sendiri", "Automatic net profit"), false, true, true],
       [t("Laporan Excel dan PDF", "Excel and PDF reports"), false, true, true],
       [t("Semua properti di satu layar, laporan gabungan", "All properties on one screen, combined report"), false, false, "soon"],
-      [t("Bandingkan untung antar properti dan kamar", "Compare profit between properties and rooms"), false, false, "soon"],
-      [t("Peringatan tagihan listrik atau air tidak wajar", "Unusual power or water bill warning"), false, false, "soon"],
+      [t("Bandingkan untung antar kamar", "Compare profit between rooms"), false, "soon", "soon"],
+      [t("Peringatan tagihan listrik atau air tidak wajar", "Unusual power or water bill warning"), false, "soon", "soon"],
+      [t("Bandingkan untung antar properti", "Compare profit between properties"), false, false, "soon"],
       [t("Rekap bulanan untuk keluarga atau rekan", "Monthly recap for family or partners"), false, false, "soon"],
+      [t("Bagi hasil untuk rekan usaha", "Profit sharing with business partners"), false, false, "soon"],
     ]],
     [t("Fasilitas & staf", "Facilities & staff"), [
       [t("Barang tiap kamar dan perbaikan", "Room items and repairs"), false, true, true],
