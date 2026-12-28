@@ -198,7 +198,7 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
     (lang === "en" ? SITE.aboutEn : SITE.aboutId) ||
     (open
-      ? t("Saya membuat Kozin untuk mengurus kos sendiri. Sekarang pemilik kos dan kontrakan lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos. Now other owners can use it too. Got a question? Ask me directly.")
+      ? t(`Saya membuat Kozin untuk mengurus kos saya sendiri, ${SITE.ownRooms} kamar. Sekarang pemilik kos dan kontrakan lain juga bisa memakainya. Ada pertanyaan? Tanya langsung ke saya.`, `I built Kozin to run my own ${SITE.ownRooms}-room kos. Now other owners can use it too. Got a question? Ask me directly.`)
       : t("Saya membuat Kozin untuk mengurus kos sendiri, dan sedang menyiapkannya untuk pemilik kos dan kontrakan lain. Ada pertanyaan? Tanya langsung ke saya.", "I built Kozin to run my own kos, and I'm getting it ready for other owners. Got a question? Ask me directly."));
   // Enters once, like the 4 steps: the card, the photo coming into focus, the
   // words, then the ways to get in touch.

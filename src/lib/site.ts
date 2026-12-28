@@ -10,19 +10,17 @@ export const SITE = {
   // from it (ALERT_FROM) and Midtrans has it. An ImprovMX alias receives it.
   email: "info@kozin.id",
   founder: "Ahza",
+  ownRooms: 13, // rooms in the founder's own kos, which runs on Kozin
   linkedin: "https://www.linkedin.com/in/ahzark",
-  // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
-  // without a link. Paste the full address once the account exists.
+  // Kozin's own accounts and its Google Play page. Empty = not shown.
+  // Paste the full address once the account exists.
   social: { youtube: "", instagram: "", tiktok: "", facebook: "" },
   playStore: "",
-  // The landing page's film: a YouTube id (the part after "v="). Empty = the
-  // screen says "Segera tayang". Name YouTube in /privasi before filling it in.
+  // The landing page's film: a YouTube id (the part after "v="). Empty =
+  // not shown. Name YouTube in /privasi before filling it in.
   video: "",
-  // Real owners only, with their OK; the first three show. Empty = blank tags.
+  // Real owners only, with their OK; Empty = not shown.
   testimonials: [] as { quote: string; name: string; kos: string; area: string }[],
-  // Pitch deck: a link anyone can open, or a file in public/ (this PDF is made
-  // from the deck in the owner's Claude artifacts). Empty = not shown.
-  deck: "/kozin-pitch-deck.pdf",
   // One or two sentences about you, in each language. Empty = a short default.
   aboutId: "",
   aboutEn: "",
