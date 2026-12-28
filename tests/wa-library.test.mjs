@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { createJiti } = createRequire(import.meta.url)("jiti");
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
-const { GROUPS, LIBRARY, TOP, fillBody, groupOfMessage, ownKey, listMessages, usedFills, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
+const { GROUPS, LIBRARY, TOP, fillBody, groupOfMessage, listMessages, ownKey, readWifis, usedFills, wifiText, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
 
 test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => {
   assert.equal(new Set(LIBRARY.map((m) => m.key)).size, LIBRARY.length);
@@ -43,3 +43,14 @@ test("urutan: disematkan, paling sering dikirim, lalu bawaan; kata-kata pemilik 
 });
 
 test("isian yang kosong terlihat", () => assert.equal(fillBody("Jam {jam} di {kos}", { kos: "Melati" }), "Jam … di Melati"));
+
+test("WiFi: per lantai kalau ada, kalau tidak yang umum", () => {
+  const all = { name: "Kos", password: "abc" }, more = [{ floor: 2, name: "Kos-2", password: "" }, { floor: 1, name: "Kos-1", password: "x" }];
+  assert.equal(wifiText(all, more, 2), "Kos-2");
+  assert.equal(wifiText(all, more, 3), "Kos, kata sandi: abc");
+  assert.equal(wifiText(all, more, null), "Umum: Kos, kata sandi: abc\nLantai 1: Kos-1, kata sandi: x\nLantai 2: Kos-2");
+  assert.equal(wifiText(all, [], null), "Kos, kata sandi: abc");
+  assert.equal(wifiText({ name: "", password: "" }, [], 1), "");
+  assert.deepEqual(readWifis([{ floor: 1, name: " A ", password: 5 }, { floor: 1, name: "B" }, { floor: "x", name: "C" }, { floor: 2, name: "" }]), [{ floor: 1, name: "A", password: "" }]);
+  assert.deepEqual(readWifis("x"), []);
+});

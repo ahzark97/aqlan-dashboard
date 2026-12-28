@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { PLANS, waLink } from "@/lib/site";
 import { Num } from "./num";
@@ -9,6 +9,9 @@ import { Num } from "./num";
 // Features marked "Segera:" / "Coming soon:" are planned: listed in one
 // line under the ticked ones, with a clock; the note under the prices (sections.tsx) says what that means.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
+
+// A list longer than MANY shows its FIRST lines; the best ones stand first in PLANS.
+const MANY = 5, FIRST = 4;
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
 // featured plan (Pro) starts highlighted and keeps its badge.
@@ -18,6 +21,7 @@ export function PlanCards({ open }: { open: boolean }) {
   const [picked, setPicked] = useState(
     PLANS.find((p) => p.featured)?.id ?? PLANS[0].id,
   );
+  const [all, setAll] = useState(false); // the long lists, opened together so the cards stay level
   return (
     <>
     {/* Phones and tablets: one plan at a time, chosen here; long cards are a lot of scrolling. */}
@@ -38,6 +42,8 @@ export function PlanCards({ open }: { open: boolean }) {
     <ul className="grid items-stretch gap-5 lg:grid-cols-[1fr_1.45fr_1fr]">
       {PLANS.map((p) => {
         const on = p.id === picked;
+        const ready = (lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f));
+        const long = ready.length > MANY;
         return (
           <li
             key={p.id}
@@ -104,7 +110,7 @@ export function PlanCards({ open }: { open: boolean }) {
               {lang === "en" ? p.limitsEn : p.limitsId}
             </p>
             <ul className="mt-4 space-y-3 text-sm">
-              {(lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f)).map((f) => (
+              {(long && !all ? ready.slice(0, FIRST) : ready).map((f) => (
                 <li key={f} className="flex gap-2.5 leading-snug">
                   {/* a plan that isn't open yet has nothing to tick off */}
                   {p.soon
@@ -114,7 +120,13 @@ export function PlanCards({ open }: { open: boolean }) {
                 </li>
               ))}
             </ul>
-            {(lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
+            {long && (
+              <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={"mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold " + (on ? "text-air-gold" : "text-emerald-800")}>
+                {all ? t("Tampilkan lebih sedikit", "Show fewer") : t(`Lihat ${ready.length - FIRST} lainnya`, `See ${ready.length - FIRST} more`)}
+                <ChevronDown className={"h-4 w-4 transition-transform " + (all ? "rotate-180" : "")} aria-hidden="true" />
+              </button>
+            )}
+            {(all || !long) && (lang === "en" ? p.featuresEn : p.featuresId).some(isSoon) && (
               <p className={"mt-3 flex gap-2.5 text-sm leading-snug " + (on ? "text-air-soft" : "text-stone-600")}>
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 p-0.5 opacity-80" aria-hidden="true" />
                 <span>

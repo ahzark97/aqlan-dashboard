@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { GoldWords } from "./gold-words";
 import Link from "next/link";
-import { Lock, Wallet } from "lucide-react";
+import { House, Lock, SlidersHorizontal, Wallet } from "lucide-react";
 import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
@@ -14,7 +14,7 @@ export function Features({ t }: { t: T }) {
   return (
     <section id="fitur" className={SECTION}>
       <div className="mx-auto max-w-6xl">
-        <SectionHead move="light" title={t("Kerjanya *otomatis*, aturannya dari Anda.", "It works *automatically*, by your rules.")}>
+        <SectionHead move="light" title={t("Kozin *menyiapkan*, aturannya dari Anda.", "Kozin *prepares* it, by your rules.")}>
           {t("Ketuk", "Tap the")} <GoldWords>{t("kata berwarna emas", "gold words")}</GoldWords>{t(", hasilnya langsung ikut berubah.", " and watch the result change.")}
         </SectionHead>
         <Rules />
@@ -85,17 +85,19 @@ export function Steps({ t }: { t: T }) {
   );
 }
 
-// The two worries owners have before they sign up. The same answers, longer,
-// are in the FAQ (potongan, aman): keep them in step.
+// Why Kozin and not another app, beside the prices. The same answers, longer,
+// are in the FAQ (potongan, aman, kontrakan): keep them in step.
 function Reassurance({ t }: { t: T }) {
   const facts = [
     { Icon: Wallet, title: t("Uang sewa langsung ke Anda", "Rent goes straight to you"), body: t("Penghuni membayar ke rekening Anda, tidak pernah lewat Kozin.", "Tenants pay into your account, never through Kozin.") },
     { Icon: Lock, title: t("Foto KTP hanya untuk pemilik", "KTP photos are for owners only"), body: t("Di aplikasi, hanya akun pemilik yang bisa membukanya. Staf tidak bisa.", "In the app, only the owner's account can open them. Staff can't.") },
+    { Icon: SlidersHorizontal, title: t("Aturannya punya Anda", "Your own rules"), body: t("Tanggal, denda, diskon, sampai kata-kata pesannya bisa Anda ubah.", "Dates, late fees, discounts, even the wording of messages: you change them.") },
+    { Icon: House, title: t("Kost dan kontrakan", "Kos and rental houses"), body: t("Per kamar tiap bulan, atau per rumah sampai 36 bulan.", "By the room each month, or by the house for up to 36 months.") },
   ];
   return (
-    <ul className="mt-8 grid divide-air-ink/12 rounded-2xl glass glass-tilt max-sm:divide-y sm:grid-cols-2 sm:divide-x">
+    <ul className="mt-8 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6">
       {facts.map(({ Icon, title, body }) => (
-        <li key={title} className="flex items-center gap-4 p-5 sm:px-6">
+        <li key={title} className="flex items-start gap-4">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Icon className="h-5 w-5" /></span>
           <p>
             <span className="block font-semibold text-stone-900">{title}</span>

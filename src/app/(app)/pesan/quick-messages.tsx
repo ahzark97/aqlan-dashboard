@@ -12,6 +12,9 @@ import { dayStays, loadDayRates } from "@/lib/relative-stays";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listMessages, type FillKey, type SavedMessage } from "@/lib/wa-library";
+import { loadTemplates } from "@/lib/templates";
+import { TemplatesForm } from "../pengaturan/templates-form";
+import { loadSecrets } from "./load-secrets";
 import { MessageSender } from "./message-sender";
 
 // Everything a message can say by itself is read from the kos's own data, so
@@ -21,13 +24,14 @@ export async function QuickMessages({ room }: { room?: string }) {
   const { data: saved, error } = await supabase.from("quick_messages").select("key, audience, title, body, uses, pinned");
   if (error) return null; // until 0079 is in the database
   const id = (a: string) => a; // messages are in Indonesian
-  const [{ lang }, house, term, { rooms }, { data: s }, { data: secret }, payouts, { data: items }, { data: people }, docs, daily, dayRates] = await Promise.all([
+  const [{ lang }, house, term, { rooms }, { data: s }, secrets, templates, payouts, { data: items }, { data: people }, docs, daily, dayRates] = await Promise.all([
     getT(), isHouse(), defaultTerm(), listRooms(),
     supabase.from("property_settings").select("property_name, property_address, latitude, longitude, kos_types, rate_single, rate_putra, rate_couple, booking_dp_amount, security_deposit_amount, guest_fee_per_night, bank_name, bank_account_number, bank_account_holder, caretaker_name, caretaker_phone, house_rules").maybeSingle(),
-    supabase.from("kos_secrets").select("wifi_name, wifi_password, gate_code").maybeSingle(),
+    loadSecrets(supabase),
+    loadTemplates(supabase),
     listPayouts(supabase),
     supabase.from("facility_items").select("room_id, type:facility_types!inner(name, name_en)"),
-    supabase.from("tenancies").select("id, room:rooms!inner(code), tenant:tenants!inner(full_name, whatsapp)").in("status", ["active", "booked"]),
+    supabase.from("tenancies").select("id, room:rooms!inner(code, floor), tenant:tenants!inner(full_name, whatsapp)").in("status", ["active", "booked"]),
     loadDocRules(supabase).catch(() => DEFAULT_DOC_RULES),
     dayStays(supabase),
     loadDayRates(supabase),
@@ -74,11 +78,10 @@ export async function QuickMessages({ room }: { room?: string }) {
     tarif_tamu: guest,
     penjaga: s?.caretaker_name ?? "",
     no_penjaga: s?.caretaker_phone ? formatWhatsapp(s.caretaker_phone) : "",
-    wifi: secret?.wifi_name ? `${secret.wifi_name}${secret.wifi_password ? `, kata sandi: ${secret.wifi_password}` : ""}` : "",
-    kode_gerbang: secret?.gate_code ?? "",
+    kode_gerbang: secrets?.gateCode ?? "",
   };
-  const tenants = ((people ?? []) as unknown as { id: string; room: { code: string }; tenant: { full_name: string; whatsapp: string } }[])
-    .map((p) => ({ id: p.id, room: p.room.code, name: p.tenant.full_name, phone: p.tenant.whatsapp }))
+  const tenants = ((people ?? []) as unknown as { id: string; room: { code: string; floor: number }; tenant: { full_name: string; whatsapp: string } }[])
+    .map((p) => ({ id: p.id, room: p.room.code, floor: Number(p.room.floor), name: p.tenant.full_name, phone: p.tenant.whatsapp }))
     .sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
   return (
     <MessageSender
@@ -88,7 +91,9 @@ export async function QuickMessages({ room }: { room?: string }) {
       tenants={tenants}
       vacant={free.length > 0}
       room={tenants.some((x) => x.room === room) ? room : undefined}
-      secrets={{ wifiName: secret?.wifi_name ?? "", wifiPassword: secret?.wifi_password ?? "", gateCode: secret?.gate_code ?? "" }}
+      secrets={secrets}
+      house={house}
+      buttons={<TemplatesForm saved={templates} />}
       lang={lang}
     />
   );

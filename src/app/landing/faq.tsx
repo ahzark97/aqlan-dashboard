@@ -95,7 +95,7 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     bayar: [
       t("Bagaimana cara membayar Kozin?", "How do I pay for Kozin?"),
       t(
-        "Dari menu Langganan, lewat Midtrans: QRIS, GoPay, atau virtual account bank untuk jumlah besar. Bisa per bulan atau per tahun. Tidak ada tagihan otomatis, Anda memperpanjang sendiri. Bayar saat masa coba? Sisa harinya ditambahkan ke paket Anda.",
+        "Dari menu Langganan, lewat Midtrans: QRIS, GoPay, atau virtual account bank untuk jumlah besar. Bisa per bulan atau per tahun. Kozin tidak menarik uang sendiri, Anda memperpanjang sendiri. Bayar saat masa coba? Sisa harinya ditambahkan ke paket Anda.",
         "From the Subscription menu, through Midtrans: QRIS, GoPay, or a bank virtual account for larger amounts. Pay monthly or yearly. Nothing is charged automatically, you renew yourself. Paying during the trial? The days left are added to your plan.",
       ),
     ],
@@ -104,6 +104,13 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       t(
         "Bisa, mulai paket Pro. Isi kontrak dan peraturan Anda tulis sendiri dari contoh yang tersedia. Kirim tautannya lewat WhatsApp, penghuni membaca, menyetujui, dan tanda tangan dengan jari tanpa membuat akun, lalu PDF-nya bisa disimpan kedua pihak. Ini tanda tangan elektronik biasa, tanpa sertifikat. Perlu e-meterai? Tempel lewat layanan resmi Peruri, lalu unggah hasilnya ke Kozin.",
         "Yes, from Pro up. You write your own contract and house rules, starting from an example. Send the link on WhatsApp; the tenant reads, agrees and signs with a finger, no account needed, and you can both save the PDF. It is a simple electronic signature, without a certificate. Need e-meterai (digital stamp duty)? Add it at an official Peruri service, then upload the result to Kozin.",
+      ),
+    ],
+    kost: [
+      t("Kozin cocok untuk kost seperti apa?", "What kind of kos is Kozin for?"),
+      t(
+        "Kost putri, putra, campur, atau pasutri, dari beberapa kamar sampai puluhan. Kost kecil sampai 10 kamar gratis. Kost yang lebih besar, atau yang punya penjaga, biasanya butuh Pro. Kamarnya bisa beda harga, dan nama kamarnya bebas.",
+        "A kos for women, men, both or couples, from a few rooms to dozens. Up to 10 rooms is free. A bigger kos, or one with a caretaker, usually needs Pro. Rooms can have different prices and any name you like.",
       ),
     ],
     kontrakan: [
@@ -144,8 +151,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
-        "Yes, all 8 messages: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
+        "Bisa. Ada 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are 30 ready-made messages for prospects and tenants, to change or add to. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
       ),
     ],
     // The owner's promise (27 Dec 2026): 60 days' notice and a copy of the data.
@@ -165,7 +172,7 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     ],
   } satisfies Record<string, [string, string]>;
   const rooms: FaqRoom[] = [
-    { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.kontrakan, qa.pindah, qa.pasang] },
+    { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.kost, qa.kontrakan, qa.pindah, qa.pasang] },
     { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
     { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh, qa.tutup] },
     { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },

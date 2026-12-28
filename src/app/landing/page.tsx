@@ -9,9 +9,10 @@ import { Logo, LogoMark } from "@/components/logo";
 import { Pic } from "@/components/pic";
 import { LangProvider } from "@/components/lang-provider";
 import { getLang, titled } from "@/lib/i18n";
-import { makeT } from "@/lib/i18n-shared";
+import { makeT, type Lang, type T } from "@/lib/i18n-shared";
 import { signupOpen } from "@/lib/signup";
-import { SITE } from "@/lib/site";
+import { PLANS, SITE } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
 
 import { DemoHouse } from "./demo";
 import { DemoScreens } from "./demo-screens";
@@ -30,19 +31,33 @@ import { Proof } from "./proof";
 
 // Public intro page. Logged-out visitors see it at "/" (the proxy rewrites
 // "/" here); the app itself stays behind /login.
-// The only page search engines may index (the app itself stays out).
+// Search engines may index this page and the guides (src/lib/guides.ts); the app itself stays out.
 export const generateMetadata = async () => ({
   ...(await titled("Aplikasi Manajemen Kos & Kontrakan Otomatis", "Aplikasi Manajemen Kos & Kontrakan Otomatis")),
-  description: "Aplikasi kos dan kontrakan: tagihan sewa otomatis, pengingat WhatsApp siap kirim, kwitansi PDF. Gratis sampai 10 kamar.",
+  description: "Tagihan kost disiapkan otomatis, Anda tinggal kirim lewat WhatsApp. Gratis sampai 10 kamar. Untuk kos dan kontrakan, lengkap dengan kwitansi PDF.",
   robots: { index: true, follow: true },
   // Same page is shown at kozin.id/ and kozin.id/landing; Google should list kozin.id/.
   alternates: { canonical: `${SITE_URL}/` },
 });
 
+// Who Kozin is, for Google: name, logo, social pages, and what it costs.
+const ORG = `${SITE_URL}/#organization`;
+const FACTS = {
+  "@graph": [
+    { "@type": "Organization", "@id": ORG, name: "Kozin", url: `${SITE_URL}/`, logo: `${SITE_URL}/logos/kozin.png`, email: SITE.email, sameAs: Object.values(SITE.social).filter(Boolean) },
+    { "@type": "WebSite", name: "Kozin", url: `${SITE_URL}/`, inLanguage: "id", publisher: { "@id": ORG } },
+    {
+      "@type": "SoftwareApplication", name: "Kozin", url: `${SITE_URL}/`, applicationCategory: "BusinessApplication", operatingSystem: "Web", publisher: { "@id": ORG },
+      description: "Aplikasi untuk mengurus kost dan kontrakan: tagihan sewa, pengingat WhatsApp, kwitansi PDF.",
+      offers: PLANS.filter((p) => p.price !== null && !p.soon).map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "IDR" })),
+    },
+  ],
+};
+
 export default function LandingPage() {
   return (
     <>
-      <Suspense fallback={<main className="flex-1 bg-page" />}>
+      <Suspense fallback={<Waiting />}>
         <Landing />
       </Suspense>
       {/* Cloudflare Web Analytics: visitor counts for this public page only,
@@ -91,26 +106,50 @@ async function Landing() {
 
       <main className="lit glass-keys relative isolate flex-1">
         <LampLight />
-        <RevealOnScroll />
         <div aria-hidden="true" className="dusk-wash" />
         <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
           <NightSky />
           <div className="relative mx-auto max-w-6xl">
             {/* the house left, everything to read beside it; on phones the words come first */}
             <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+              <HeroWords t={t} open={open} />
+              <div className="relative flex justify-center self-start lg:justify-start">
+                <DemoHouse />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Sent after the part above, so on a slow phone the first words don't
+            wait for the rest of the page. */}
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <Below lang={lang} open={open} />
+        </Suspense>
+      </main>
+
+      <SiteFooter t={t} home="" />
+      <JsonLd data={FACTS} />
+    </LangProvider>
+  );
+}
+
+// waiting: the copy in the ready-made page, shown until the visitor's own
+// (language, sign-up) arrives a moment later.
+function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?: boolean }) {
+  return (
               <div className="self-start lg:sticky lg:top-24 lg:order-last lg:pt-14">
                 <h1 className="text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl xl:text-[4rem]">
-                  <span className="block"><Words>{t("Tagihan kos siap otomatis.", "Rent bills make themselves.")}</Words></span>
-                  <span className="block"><Words from={4}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
+                  <span className="block"><Words solid>{t("Tagihan kos siap otomatis.", "Rent bills make themselves.")}</Words></span>
+                  <span className="block"><Words solid from={4}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
                 </h1>
                 {/* where the name comes from: the two words meet and make the logo */}
-                <p className="mb-6 mt-4 flex items-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl">
+                <p className={(waiting ? "invisible " : "") + "mb-6 mt-4 flex items-center gap-2.5 font-display text-lg font-bold text-air-gold sm:text-xl"}>
                   <span className="meet" style={{ "--from": "-1.5rem" } as CSSProperties}>cozy</span><span aria-hidden="true" className="opacity-75">+</span><span className="meet" style={{ "--from": "1.5rem" } as CSSProperties}>check-in</span><span aria-hidden="true" className="opacity-75">=</span>
                   <span className="made inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
                 </p>
                 <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
                   {/* what it is, in plain words, before what it does */}
-                  <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kos dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
+                  <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kost dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
                   {t(
                     "Tagihannya muncul sebelum jatuh tempo, Anda tinggal kirim lewat WhatsApp. Harga sampai kata-katanya ikut aturan Anda. Dengan paket Pro, denda dan untung bersih juga terhitung sendiri.",
                     "Bills appear before they're due, and you just send them on WhatsApp. Prices and even the wording follow your rules. With the Pro plan, late fees and net profit add themselves up too.",
@@ -134,21 +173,38 @@ async function Landing() {
                   {t(`Dibuat pemilik kos, dipakai di kosnya sendiri yang punya ${SITE.ownRooms} kamar.`, `Made by a kos owner, used in their own ${SITE.ownRooms}-room kos.`)}
                 </p>
               </div>
-              <div className="relative flex justify-center self-start lg:justify-start">
-                <DemoHouse />
-              </div>
-            </div>
-          </div>
-        </section>
+  );
+}
 
-        {/* One surface for everything in between, slowly turning to dusk. */}
+// Same place and size as the real start of the page, so nothing jumps.
+function Waiting() {
+  return (
+    <main className="lit glass-keys relative isolate min-h-screen flex-1">
+      <div aria-hidden="true" className="dusk-wash" />
+      <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
+        <div className="relative mx-auto max-w-6xl">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+            <HeroWords t={makeT("id")} open={signupOpen()} waiting />
+            <div />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+async function Below({ lang, open }: { lang: Lang; open: boolean }) {
+  const t = makeT(lang);
+  return (
+        /* One surface for everything in between, slowly turning to dusk. */
         <div className="page-wash relative isolate">
+        <RevealOnScroll />
         <WindingRoad />
         <WallLight />
         <Notebook />
         <section id="lihat" className={SECTION}>
           <div className="mx-auto max-w-6xl">
-            <SectionHead center title={t("Semua urusan sewa, satu tempat.", "Everything about renting out, in one place.")}>
+            <SectionHead center title={t("Semua urusan kost, satu tempat.", "Everything about your kos, in one place.")}>
               {t("Ketuk tab di bawah untuk melihat-lihat.", "Tap the tabs below to look around.")}
             </SectionHead>
             <div className="relative isolate">
@@ -185,9 +241,5 @@ async function Landing() {
         </section>
         <MovingStreet />
         </div>
-      </main>
-
-      <SiteFooter t={t} home="" />
-    </LangProvider>
   );
 }

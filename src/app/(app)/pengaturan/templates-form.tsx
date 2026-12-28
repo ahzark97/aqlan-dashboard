@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { MessageCircle, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { SaveButton } from "@/components/save-button";
 import { inputClass } from "@/components/form-fields";
@@ -45,23 +45,14 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
   }
 
   return (
-    <section id="s-templates" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
-      <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="text-lg">{t("Kata-kata di tombol WhatsApp", "Wording behind the WhatsApp buttons")}</h2>
-          <p className="text-xs text-stone-600">
-            {t("Pesan yang dibuat tombol di Pembayaran, Kamar, dan Fasilitas. Isian dalam {kurung} diganti otomatis.", "What the buttons in Payments, Rooms and Facilities write. Fill-ins in {braces} are replaced automatically.")}
-          </p>
-        </div>
-      </div>
-
-      <div role="tablist" aria-label={t("Pesan", "Messages")} className="flex flex-wrap gap-1.5">
+    <div className="space-y-3 p-3 sm:p-4">
+      <p className="text-xs text-stone-600">
+        {t("Pesan yang dibuat tombol di Pembayaran, Kamar, dan Fasilitas. Isian dalam {kurung} diganti otomatis.", "What the buttons in Payments, Rooms and Facilities write. Fill-ins in {braces} are replaced automatically.")}
+      </p>
+      <div role="tablist" aria-label={t("Pesan", "Messages")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {TEMPLATE_KEYS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={open === k} onClick={() => setOpen(k)}
-            className={"key key-small min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold " +
+            className={"key key-small min-h-11 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " +
               (open === k ? "key-teal key-down" : "key-plain")}>
             {t(...TEMPLATES[k].title)}
             {bodies[k] !== builtIn(k, saved.house) && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-gold-500 align-middle" aria-label={t("diubah", "changed")} />}
@@ -120,6 +111,6 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         </div>
       </form>
-    </section>
+    </div>
   );
 }

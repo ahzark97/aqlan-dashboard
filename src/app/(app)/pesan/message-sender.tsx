@@ -1,8 +1,8 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { useRef, useState, useTransition } from "react";
-import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Star, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { Ban, CalendarDays, ChevronDown, DoorOpen, House, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { CopyButton } from "@/components/copy-button";
@@ -10,11 +10,11 @@ import { Field, inputClass } from "@/components/form-fields";
 import { WhatsAppLogo } from "@/components/wa-chat";
 import { normalizeWhatsapp } from "@/lib/phone";
 import type { Lang } from "@/lib/i18n-shared";
-import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, fillsFor, groupOfMessage, usedFills, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
+import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, fillsFor, groupOfMessage, usedFills, wifiText, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
 import { countMessage, resetMessage, saveMessage, starMessage, type MessageState } from "./actions";
 import { SecretsForm, type SecretValues } from "./secrets-form";
 
-type Tenant = { id: string; room: string; name: string; phone: string };
+type Tenant = { id: string; room: string; floor: number; name: string; phone: string };
 const quiet = "key key-plain key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 const teal = "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
 
@@ -23,13 +23,15 @@ const ICON: Record<string, LucideIcon> = { top: Star, info: House, survei: Calen
 
 // Pick a message, see it filled in, send it on WhatsApp. The ones used most
 // have the first tab; the rest is sorted by moment.
-export function MessageSender({ messages, values, tenants, vacant, room, secrets, lang }: {
+export function MessageSender({ messages, values, tenants, vacant, room, secrets, house, buttons, lang }: {
   messages: ListedMessage[];
   values: Partial<Record<FillKey, string>>;
   tenants: Tenant[];
   vacant: boolean; // a room is empty now
   room?: string;
-  secrets: SecretValues;
+  secrets: SecretValues | null;
+  house: boolean;
+  buttons: ReactNode; // the wording behind Kozin's own WhatsApp buttons
   lang: Lang;
 }) {
   const t = useT();
@@ -44,6 +46,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const [editing, setEditing] = useState<"no" | "edit" | "new">("no");
   const [note, setNote] = useState<MessageState | null>(null);
   const [, start] = useTransition();
+  const [ask, popup] = useAsk();
 
   const list = messages.filter((m) => m.audience === audience);
   const q = (find ?? "").trim().toLowerCase();
@@ -53,7 +56,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const message = list.find((m) => m.key === key) ?? list[0];
   const tenant = audience === "penghuni" ? tenants.find((x) => x.id === who) : undefined;
   const used = usedFills(message.body);
-  const filled: Partial<Record<FillKey, string>> = { ...values, ...asked, ...(tenant ? { nama: tenant.name.split(" ")[0], kamar: tenant.room } : {}) };
+  const wifi = secrets ? wifiText({ name: secrets.wifiName, password: secrets.wifiPassword }, secrets.more ?? [], tenant?.floor ?? null, house) : "";
+  const filled: Partial<Record<FillKey, string>> = { ...values, wifi, ...asked, ...(tenant ? { nama: tenant.name.split(" ")[0], kamar: tenant.room } : {}) };
   // A "nama" nobody filled in shouldn't show as a gap: "Halo Kak, …".
   const made = fillBody(filled.nama?.trim() ? message.body : message.body.replace(/ \{nama\}/g, ""), filled);
   const text = own?.from === made ? own.text : made;
@@ -189,6 +193,12 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                   onClick={() => start(async () => { const r = await starMessage(message.key, audience, !message.pinned); if (r.error) setNote(r); })}
                   className="key key-plain key-small grid h-11 w-11 place-items-center rounded-lg text-gold-600"><Star className={"h-5 w-5 " + (message.pinned ? "fill-current" : "")} aria-hidden="true" /></button>
                 <button type="button" title={t("Ubah kata-katanya", "Change the wording")} aria-label={t("Ubah kata-katanya", "Change the wording")} onClick={() => { setEditing("edit"); setNote(null); }} className="key key-plain key-small grid h-11 w-11 place-items-center rounded-lg"><Pencil className="h-5 w-5" aria-hidden="true" /></button>
+                {message.own && (
+                  <button type="button" title={t("Hapus pesan", "Delete message")} aria-label={t("Hapus pesan", "Delete message")} className="key key-plain key-danger key-small grid h-11 w-11 place-items-center rounded-lg"
+                    onClick={() => ask({ title: t(`Hapus "${name(message)}"?`, `Delete "${name(message)}"?`), body: t("Tidak bisa dibatalkan.", "This can't be undone."), yes: t("Ya, hapus", "Yes, delete"), run: () => start(async () => { const r = await resetMessage(message.key); setNote(r); if (!r.error) { setKey(null); setGroup("top"); } }) })}>
+                    <Trash2 className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                )}
               </span>
             </div>
             <div className="wa-wall rounded-xl p-3">
@@ -205,7 +215,15 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
           </div>
         </div>
       )}
-      {audience === "penghuni" && <Secrets {...secrets} open={noData.some((k) => FILLS[k].private)} />}
+      <div className="space-y-2">
+        {audience === "penghuni" && secrets && (
+          <Extra id="wa-rahasia" Icon={KeyRound} title={t("WiFi dan kode gerbang", "WiFi and gate code")} open={noData.some((k) => FILLS[k].private)}>
+            <SecretsForm key={JSON.stringify(secrets)} {...secrets} />
+          </Extra>
+        )}
+        <Extra id="s-templates" Icon={Pencil} title={t("Kata-kata di tombol WhatsApp", "Wording behind the WhatsApp buttons")} note={t("Ingatkan, Kwitansi, Teknisi…", "Remind, Receipt, Technician…")}>{buttons}</Extra>
+      </div>
+      {popup}
     </section>
   );
 }
@@ -271,15 +289,23 @@ function Editor({ message, audience, group, onDone }: { message: ListedMessage |
   );
 }
 
-function Secrets({ open, ...values }: SecretValues & { open: boolean }) {
-  const t = useT();
+// A folded part under the messages. A link to it (#id) opens it.
+function Extra({ id, Icon, title, note, open, children }: { id: string; Icon: LucideIcon; title: string; note?: string; open?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const go = () => { if (location.hash === "#" + id && box.current) box.current.open = true; };
+    go();
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, [id]);
   return (
-    <details id="wa-rahasia" open={open || undefined} className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 text-sm font-semibold">
-        <KeyRound className="h-4 w-4 text-gold-600" aria-hidden="true" />{t("WiFi dan kode gerbang", "WiFi and gate code")}
-        <ChevronDown className="ml-auto h-4 w-4 text-stone-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+    <details ref={box} id={id} open={open || undefined} className="jump-target group scroll-mt-6 rounded-xl bg-stone-50 ring-1 ring-stone-200">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 py-1.5 text-sm font-semibold">
+        <Icon className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+        <span className="min-w-0 flex-1">{title}{note && <span className="block text-xs font-normal text-stone-600 sm:ml-2 sm:inline">{note}</span>}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <SecretsForm key={Object.values(values).join("|")} {...values} />
+      {children}
     </details>
   );
 }

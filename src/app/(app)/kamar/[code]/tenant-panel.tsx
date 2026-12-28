@@ -595,7 +595,7 @@ function OpenBills({ rows, papers, lang }: { rows: InvoiceRow[]; papers: Awaited
       )}
       {papers.receipts.length > 0 && (
         <>
-          <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="mb-3 mt-6 flex items-center justify-between gap-3">
             <h3 className="text-base text-stone-700">{tr("Pembayaran terakhir", "Latest payments")}</h3>
             <Link href="/pembayaran?tab=riwayat" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">
               {tr("Lihat semua", "See all")}

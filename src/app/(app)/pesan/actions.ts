@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n";
 import { requireActiveUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
-import { BODY_MAX, LIBRARY, ownKey, wrongFills, type Audience } from "@/lib/wa-library";
+import { BODY_MAX, LIBRARY, ownKey, readWifis, wrongFills, type Audience } from "@/lib/wa-library";
 
 // The ready-made messages (0079). Owner only; the database checks it too.
 export type MessageState = { error: string | null; ok?: string; key?: string };
@@ -73,9 +73,11 @@ export async function saveSecrets(_prev: MessageState, formData: FormData): Prom
   const { t, failed, owner, supabase } = await start();
   if (!owner) return { error: failed };
   const read = (name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max) || null;
+  let more: unknown = null;
+  try { more = formData.has("wifi_more") ? JSON.parse(String(formData.get("wifi_more"))) : null; } catch { return { error: failed }; }
   const { error } = await supabase
     .from("kos_secrets")
-    .upsert({ wifi_name: read("wifi_name", 60), wifi_password: read("wifi_password", 80), gate_code: read("gate_code", 60), updated_at: new Date().toISOString() }, { onConflict: "property_id" });
+    .upsert({ wifi_name: read("wifi_name", 60), wifi_password: read("wifi_password", 80), gate_code: read("gate_code", 60), ...(more ? { wifi_more: readWifis(more) } : {}), updated_at: new Date().toISOString() }, { onConflict: "property_id" });
   if (error) return { error: await friendlyError(error.message, failed) };
   revalidatePath("/pesan");
   revalidatePath("/fasilitas");

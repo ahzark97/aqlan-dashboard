@@ -34,7 +34,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Pindah penghuni antar properti", "Move tenants between properties"), false, false, "soon"],
     ]],
     [t("Tagihan", "Bills"), [
-      [t("Tagihan sewa otomatis", "Automatic rent bills"), true, true, true],
+      [t("Tagihan sewa disiapkan otomatis", "Automatic rent bills"), true, true, true],
       [t("Kirim ke WhatsApp, sekali ketuk", "Send on WhatsApp in one tap"), true, true, true],
       [t("Kata-kata pesan bisa diubah", "Message wording you can change"), true, true, true],
       [t("Tagihan dan kwitansi PDF", "PDF bills and receipts"), true, true, true],
@@ -43,7 +43,7 @@ export function PlanTable({ t }: { t: T }) {
     ]],
     [t("Keuangan", "Money"), [
       [t("Biaya operasional dan biaya rutin", "Operating and recurring costs"), false, true, true],
-      [t("Untung bersih otomatis", "Automatic net profit"), false, true, true],
+      [t("Untung bersih terhitung sendiri", "Automatic net profit"), false, true, true],
       [t("Laporan Excel dan PDF", "Excel and PDF reports"), false, true, true],
       [t("Semua properti di satu layar, laporan gabungan", "All properties on one screen, combined report"), false, false, "soon"],
       [t("Bandingkan untung antar properti dan kamar", "Compare profit between properties and rooms"), false, false, "soon"],
@@ -53,7 +53,7 @@ export function PlanTable({ t }: { t: T }) {
     [t("Fasilitas & staf", "Facilities & staff"), [
       [t("Barang tiap kamar dan perbaikan", "Room items and repairs"), false, true, true],
       [t("Jadwal servis AC", "AC service dates"), false, true, true],
-      [t("Daftar tugas otomatis untuk penjaga", "Automatic to-do list for the caretaker"), false, true, true],
+      [t("Daftar tugas untuk penjaga", "Automatic to-do list for the caretaker"), false, true, true],
       [t("Beri tugas ke penjaga, sekali atau rutin", "Give the caretaker tasks, once or repeating"), false, true, true],
       [t("Laporan kerusakan dari penghuni lewat QR", "Damage reports from tenants by QR code"), false, true, true],
       [t("Akses staf per properti, peran, dan riwayat", "Staff access per property, roles and history"), false, false, "soon"],

@@ -4,6 +4,7 @@ import { LangSwitch } from "@/components/lang-switch";
 import { Logo } from "@/components/logo";
 import { ThemeSwitch } from "@/components/theme-switch";
 import type { T } from "@/lib/i18n-shared";
+import { GUIDES } from "@/lib/guides";
 import { SITE, waLink } from "@/lib/site";
 import { SocialLinks } from "./social-links";
 
@@ -21,6 +22,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
       ...(SITE.deck ? ([[SITE.deck, "Pitch deck (PDF)"]] as [string, string][]) : []),
       ["/login", t("Masuk", "Sign in")],
     ]],
+    [t("Panduan", "Guides"), GUIDES.map((g): [string, string] => [g.href, t(g.id, g.en)])],
     [t("Aturan", "Policies"), [
       ["/privasi", t("Privasi", "Privacy")],
       ["/ketentuan", t("Ketentuan", "Terms")],
@@ -32,14 +34,14 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
   return (
     <footer className="foot-wash bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
-          <div className="col-span-2 md:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-[1.6fr_0.8fr_1.2fr_1fr_1.3fr]">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Logo tone="light" />
             <p className="mt-5 max-w-xs font-display text-xl font-bold leading-snug text-cream">
-              {t("Penghuni check-in. Anda tetap cozy.", "Tenants check in. You stay cozy.")}
+              {t("Tagihan kos siap otomatis. Anda tetap cozy.", "Rent bills make themselves. You stay cozy.")}
             </p>
             <p className="mt-2 max-w-xs leading-relaxed">
-              {t("Kozin mencatat kamar, sewa, dan biaya kos Anda, lalu menghitung untungnya di paket Pro. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit on the Pro plan. Made by a kos owner in Jakarta.")}
+              {t("Kozin mencatat kamar, sewa, dan biaya kost Anda, lalu menghitung untungnya di paket Pro. Dibuat pemilik kos di Jakarta.", "Kozin keeps track of your kos's rooms, rent and costs, then works out the profit on the Pro plan. Made by a kos owner in Jakarta.")}
             </p>
             <div className="mt-5 flex gap-2">
               <ThemeSwitch />
@@ -63,7 +65,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
               </ul>
             </nav>
           ))}
-          <address className="col-span-2 not-italic md:col-span-1">
+          <address className="not-italic max-md:col-span-2">
             <p className={title}>{t("Hubungi kami", "Contact us")}</p>
             <ul className="mt-1.5">
               <li>

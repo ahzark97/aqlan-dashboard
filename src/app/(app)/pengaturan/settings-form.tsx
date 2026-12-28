@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { Moon } from "lucide-react";
+import { ChevronDown, Moon } from "lucide-react";
 import { TermField } from "@/components/term-field";
 import { useHouse, useT } from "@/components/lang-provider";
 import { perTerm } from "@/lib/rent-term";
@@ -264,26 +264,29 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
       </Section>
 
 
-      <Section id="s-email" icon="email" title={t("Email peringatan", "Alert emails")} hint={t("Paling banyak dua email sehari: pagi untuk yang harus diurus, malam untuk yang terjadi hari ini. Tidak dikirim kalau tidak ada apa-apa.", "At most two emails a day: the morning for what needs doing, the evening for what happened. Nothing to say, no email.")}>
-        <Field label={t("Alamat email (maksimal 5)", "Email addresses (up to 5)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
-          <textarea id="alert_emails" name="alert_emails" rows={3} defaultValue={values.alertEmails.join("\n")}
-            placeholder={"anda@email.com\nayah@email.com"} className={inputClass} {...invalidProps(state, "alert_emails")} />
-        </Field>
-        <p className="text-xs text-stone-600">{t("Satu alamat per baris, atau pisahkan dengan koma.", "One address per line, or separate them with commas.")}</p>
-        <div className="grid max-w-md grid-cols-2 gap-3">
-          {([["alert_hour", t("Email pagi (WIB)", "Morning email (WIB)"), values.alertHour], ["recap_hour", t("Rekap malam (WIB)", "Evening recap (WIB)"), values.recapHour]] as const).map(([name, label, hour]) => hour !== null && (
-            <Field key={name} label={label} htmlFor={name}>
-              <Select id={name} name={name} defaultValue={hour} className={inputClass + " tabular-nums"}>
-                {Array.from({ length: 24 }, (_, h) => (
-                  <option key={h} value={h}>{String(h).padStart(2, "0")}.00</option>
-                ))}
-              </Select>
+      <Section wide id="s-email" icon="email" title={t("Email untuk Anda", "Emails to you")} hint={t("Paling banyak dua sehari: pagi untuk yang harus diurus, malam untuk yang terjadi hari ini. Tidak ada apa-apa, tidak dikirim.", "At most two a day: the morning for what needs doing, the evening for what happened. Nothing to say, no email.")}>
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("Kirim ke (maksimal 5, satu per baris)", "Send to (up to 5, one per line)")} htmlFor="alert_emails" error={errorFor(state, "alert_emails")}>
+              <textarea id="alert_emails" name="alert_emails" rows={2} defaultValue={values.alertEmails.join("\n")}
+                placeholder={"anda@email.com\nayah@email.com"} className={inputClass + " field-sizing-content min-h-16"} {...invalidProps(state, "alert_emails")} />
             </Field>
-          ))}
+            <div className="grid grid-cols-2 content-start gap-3">
+              {([["alert_hour", t("Email pagi (WIB)", "Morning email (WIB)"), values.alertHour], ["recap_hour", t("Rekap malam (WIB)", "Evening recap (WIB)"), values.recapHour]] as const).map(([name, label, hour]) => hour !== null && (
+                <Field key={name} label={label} htmlFor={name}>
+                  <Select id={name} name={name} defaultValue={hour} className={inputClass + " tabular-nums"}>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>{String(h).padStart(2, "0")}.00</option>
+                    ))}
+                  </Select>
+                </Field>
+              ))}
+            </div>
+          </div>
+          {values.emailOff && <EmailSwitches off={values.emailOff} recap={values.recapHour !== null} />}
         </div>
-        {values.emailOff && <EmailSwitches off={values.emailOff} recap={values.recapHour !== null} />}
+        {extra}
       </Section>
-      {extra}
 
       </div>
 
@@ -345,13 +348,19 @@ function EmailSwitches({ off, recap }: { off: string[]; recap: boolean }) {
     ["ending", t("Paket hampir habis", "Plan about to end"), t("Ke email akun Anda", "To your account's email")],
   ];
   return (
-    <fieldset>
-      <legend className="text-sm font-medium text-stone-700">{t("Email yang dikirim", "Emails to send")}</legend>
+    <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 text-sm font-semibold">
+        <span className="min-w-0 flex-1">{t("Pilih email yang dikirim", "Choose which emails to get")}</span>
+        <span className="text-xs font-normal text-stone-600">{t(`${rows.filter(([k]) => !off.includes(k)).length} dari ${rows.length} aktif`, `${rows.filter(([k]) => !off.includes(k)).length} of ${rows.length} on`)}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <fieldset className="px-3 pb-3">
+      <legend className="sr-only">{t("Email yang dikirim", "Emails to send")}</legend>
       <input type="hidden" name="email_switches" value="1" />
       {recap && <input type="hidden" name="email_recap" value="1" />}
-      <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
+      <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map(([key, label, note]) => (
-          <label key={key} className="flex min-h-11 items-center gap-3 py-1.5 text-sm text-stone-900">
+          <label key={key} className="flex min-h-11 items-center gap-3 py-1 text-sm leading-tight text-stone-900">
             <input type="checkbox" name="email_on" value={key} defaultChecked={!off.includes(key)} className="h-5 w-5 shrink-0 accent-emerald-700" />
             <span className="min-w-0">
               {label}
@@ -361,7 +370,8 @@ function EmailSwitches({ off, recap }: { off: string[]; recap: boolean }) {
         ))}
       </div>
       <p className="mt-1 text-xs text-stone-600">{t("Bukti pembayaran paket dan perubahan kata sandi selalu dikirim.", "Plan payment receipts and password changes are always sent.")}</p>
-    </fieldset>
+      </fieldset>
+    </details>
   );
 }
 

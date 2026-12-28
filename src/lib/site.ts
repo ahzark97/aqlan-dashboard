@@ -10,6 +10,7 @@ export const SITE = {
   // from it (ALERT_FROM) and Midtrans has it. An ImprovMX alias receives it.
   email: "info@kozin.id",
   founder: "Ahza",
+  ownRooms: 13, // rooms in the founder's own kos, which runs on Kozin
   linkedin: "https://www.linkedin.com/in/ahzark",
   // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
   // without a link. Paste the full address once the account exists.
@@ -85,7 +86,7 @@ export const PLANS: Plan[] = [
     forEn: "All the basics, free for good.",
     limitsId: "10 kamar atau rumah · 1 properti · tanpa staf",
     limitsEn: "10 rooms or houses · 1 property · no staff",
-    featuresId: ["Kamar atau rumah kosong langsung kelihatan", "Tagihan sewa dibuat otomatis: bulanan untuk kos, tahunan atau sesuai pilihan Anda untuk kontrakan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Bisa dipesan sebelum kosong. DP, deposit, dan tamu tercatat rapi", "Segera: info properti siap kirim ke calon penghuni"],
+    featuresId: ["Kamar atau rumah kosong langsung kelihatan", "Tagihan sewa disiapkan sendiri: bulanan untuk kos, tahunan atau sesuai pilihan Anda untuk kontrakan", "Kirim ke WhatsApp, sekali ketuk", "Tagihan dan kwitansi PDF dengan logo Anda, kwitansinya bertanda tangan", "Bisa dipesan sebelum kosong. DP, deposit, dan tamu tercatat rapi", "Segera: info properti siap kirim ke calon penghuni"],
     featuresEn: ["Spot empty rooms or houses at a glance", "Rent bills made for you: monthly for a kos, yearly or any length you choose for a house", "Send on WhatsApp in one tap", "PDF bills and receipts with your logo, receipts signed", "Take a booking before it's empty. DPs, deposits and guests all tracked", "Coming soon: property info to send to new tenants"],
   },
   {
@@ -102,8 +103,8 @@ export const PLANS: Plan[] = [
     forEn: "Know your profit, no more guessing.",
     limitsId: "Kamar atau rumah tanpa batas · 1 properti · 3 staf",
     limitsEn: "Unlimited rooms or houses · 1 property · 3 staff",
-    featuresId: ["Semua fitur Free", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Kontrak digital: penghuni baca dan tanda tangan di HP, bisa ditambah e-meterai", "Beri tugas ke penjaga dan lihat foto hasilnya. Penghuni bisa lapor kerusakan lewat QR", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: backup data ZIP"],
-    featuresEn: ["Everything in Free", "Manage facilities: each room's items, AC service, repairs", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Daily email: who's late paying, which costs are overdue", "Digital contract: tenants read and sign it on their phone, with e-meterai if you need it", "Give your caretaker tasks and see a photo of the result. Tenants can report damage with a QR code", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: ZIP data backup"],
+    featuresId: ["Semua fitur Free", "Untung bersih setelah semua biaya, dengan jenis biaya buatan Anda. Laporan Excel atau PDF", "Denda telat ikut aturan Anda, tagih sekali ketuk", "Akun untuk penjaga, lengkap dengan daftar tugasnya. Anda pilih siapa boleh lihat keuangan", "Kelola fasilitas: barang tiap kamar, servis AC, perbaikan", "Email harian: siapa yang telat bayar, biaya apa yang lewat jatuh tempo", "Kontrak digital: penghuni baca dan tanda tangan di HP, bisa ditambah e-meterai", "Beri tugas ke penjaga dan lihat foto hasilnya. Penghuni bisa lapor kerusakan lewat QR", "Bantuan didahulukan lewat WhatsApp", "Segera: pengingat WhatsApp otomatis", "Segera: kalender kamar, scan KTP", "Segera: backup data ZIP"],
+    featuresEn: ["Everything in Free", "Net profit after every cost, with your own cost types. Reports in Excel or PDF", "Late fees follow your rule, charged in one tap", "A login for your caretaker with their own to-do list. You choose who sees the money", "Manage facilities: each room's items, AC service, repairs", "Daily email: who's late paying, which costs are overdue", "Digital contract: tenants read and sign it on their phone, with e-meterai if you need it", "Give your caretaker tasks and see a photo of the result. Tenants can report damage with a QR code", "Priority help on WhatsApp", "Coming soon: automatic WhatsApp reminders", "Coming soon: room calendar, ID scan", "Coming soon: ZIP data backup"],
   },
   {
     id: "juragan",

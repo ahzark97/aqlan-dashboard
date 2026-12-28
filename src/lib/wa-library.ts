@@ -1,4 +1,5 @@
 import { houseWords } from "@/lib/i18n-shared";
+import { blockLetter } from "@/lib/room-code";
 
 // Ready-made WhatsApp messages the owner sends by hand (menu Pesan & email):
 // to someone who asks about a room ("calon") and to people who live there
@@ -99,6 +100,24 @@ export const LIBRARY: QuickMessage[] = [
   m("penghuni", "libur", "Libur panjang", "Long holiday", "Halo Kak {nama}, menjelang libur panjang mohon:\n🔌 Cabut colokan dan matikan AC\n🚿 Tutup keran air\n🔒 Kunci kamar dan jendela\n\nKabari kami kalau pulang lama ya. Selamat berlibur!"),
   m("penghuni", "hari_raya", "Ucapan hari raya", "Holiday greeting", "Halo Kak {nama}, keluarga besar {kos} mengucapkan {catatan} 🎉 Semoga sehat dan bahagia selalu."),
 ];
+
+// One WiFi for everyone, and maybe one per floor. floor null = nobody chosen yet.
+export type Wifi = { floor: number; name: string; password: string };
+export function wifiText(general: { name: string; password: string }, more: Wifi[], floor: number | null, house = false): string {
+  const one = (w: { name: string; password: string }) => w.name + (w.password ? `, kata sandi: ${w.password}` : "");
+  const named = more.filter((w) => w.name);
+  const here = named.find((w) => w.floor === floor);
+  if (here) return one(here);
+  if (floor !== null || !named.length) return general.name ? one(general) : "";
+  return [...(general.name ? [`Umum: ${one(general)}`] : []), ...[...named].sort((a, b) => a.floor - b.floor).map((w) => `${house ? `Blok ${blockLetter(w.floor)}` : `Lantai ${w.floor}`}: ${one(w)}`)].join("\n");
+}
+// What the database or a form gives, checked.
+export function readWifis(v: unknown): Wifi[] {
+  if (!Array.isArray(v)) return [];
+  const text = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
+  const list = v.slice(0, 10).map((w) => ({ floor: Number(w?.floor), name: text(w?.name, 60), password: text(w?.password, 80) })).filter((w) => Number.isInteger(w.floor) && w.name);
+  return list.filter((w, i) => list.findIndex((x) => x.floor === w.floor) === i);
+}
 
 export const TOP = 6; // in "Sering dipakai"
 export const BODY_MAX = 2000;

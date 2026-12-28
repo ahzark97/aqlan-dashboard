@@ -31,7 +31,6 @@ export function ContactForm({ open }: { open: boolean }) {
     ["multi", t("2+ properti", "2+ properties"), t("Lebih dari 1 lokasi", "More than 1 location")],
   ];
   const label = "block text-sm font-semibold text-stone-800";
-  const optional = <span className="font-normal text-stone-500">{t("(opsional)", "(optional)")}</span>;
 
   const field = (id: string) =>
     state.field === id ? { "aria-invalid": true as const, "aria-describedby": "c-error" } : {};
@@ -45,41 +44,58 @@ export function ContactForm({ open }: { open: boolean }) {
           {t("Nama", "Name")}
           <input id="c-name" name="name" required maxLength={80} autoComplete="name" className={inputClass + " mt-1.5"} {...field("c-name")} />
         </label>
-        <label className={label}>
-          Email
-          <input id="c-email" name="email" type="email" required maxLength={120} autoComplete="email" className={inputClass + " mt-1.5"} {...field("c-email")} />
-        </label>
-        <label className={label + " sm:col-span-2"}>
-          WhatsApp {optional}
-          <input id="c-whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={40} autoComplete="tel" placeholder="0812…" className={inputClass + " mt-1.5"} {...field("c-whatsapp")} />
-        </label>
+        {open ? (
+          <label className={label}>
+            {t("Email atau WhatsApp", "Email or WhatsApp")}
+            <input id="c-contact" name="contact" required maxLength={120} autoComplete="email" placeholder={t("nama@email.com atau 0812…", "name@email.com or 0812…")} className={inputClass + " mt-1.5"} {...field("c-contact")} />
+          </label>
+        ) : (
+          <label className={label}>
+            Email
+            <input id="c-email" name="email" type="email" required maxLength={120} autoComplete="email" className={inputClass + " mt-1.5"} {...field("c-email")} />
+          </label>
+        )}
+        {open && (
+          <label className={label + " sm:col-span-2"}>
+            {t("Pertanyaan", "Question")}
+            <textarea id="c-message" name="message" rows={3} required maxLength={2000} className={inputClass + " mt-1.5"} placeholder={t("mis. Bisa untuk kost dan kontrakan?", "e.g. Does it work for a kos and houses?")} {...field("c-message")} />
+          </label>
+        )}
       </div>
-      <fieldset>
-        <legend className={label}>{t("Jumlah kamar atau rumah", "Number of rooms or houses")} {optional}</legend>
-        <div className="mt-1.5 grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5 sm:grid-cols-4">
-          {bands.map(([v, short, long]) => (
-            <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2 text-sm max-[22rem]:px-1 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
-              <input type="radio" name="room_band" value={v} aria-label={long} className="sr-only" />
-              {short}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {/* Most people on the waitlist only leave their contact details. */}
-      <details className="group" open={open}>
+      {/* Three things are enough to answer; the rest is optional. */}
+      <details className="group">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-emerald-800">
           <Plus className="h-4 w-4 transition-transform group-open:rotate-45" aria-hidden="true" />
-          {t("Tambah nama properti atau pertanyaan", "Add your property's name or a question")}
+          {open ? t("Ceritakan properti Anda (opsional)", "Tell us about your property (optional)") : t("Tambah detail atau pertanyaan (opsional)", "Add details or a question (optional)")}
         </summary>
         <div className="mt-2 space-y-4">
+          <fieldset>
+            <legend className={label}>{t("Jumlah kamar atau rumah", "Number of rooms or houses")}</legend>
+            <div className="mt-1.5 grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5 sm:grid-cols-4">
+              {bands.map(([v, short, long]) => (
+                <label key={v} className="key key-plain key-small flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2 text-sm max-[22rem]:px-1 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-600">
+                  <input type="radio" name="room_band" value={v} aria-label={long} className="sr-only" />
+                  {short}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className={label}>
-            {t("Nama kos atau kontrakan", "Name of your kos or rental")} {optional}
+            {t("Nama kos atau kontrakan", "Name of your kos or rental")}
             <input name="kos" maxLength={80} className={inputClass + " mt-1.5"} />
           </label>
-          <label className={label}>
-            {t("Pertanyaan", "Question")} {optional}
-            <textarea name="message" rows={3} maxLength={2000} className={inputClass + " mt-1.5"} placeholder={t("mis. Bisa untuk kos dan kontrakan?", "e.g. Does it work for a kos and houses?")} />
-          </label>
+          {!open && (
+            <>
+              <label className={label}>
+                WhatsApp
+                <input id="c-whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={40} autoComplete="tel" placeholder="0812…" className={inputClass + " mt-1.5"} {...field("c-whatsapp")} />
+              </label>
+              <label className={label}>
+                {t("Pertanyaan", "Question")}
+                <textarea name="message" rows={3} maxLength={2000} className={inputClass + " mt-1.5"} />
+              </label>
+            </>
+          )}
         </div>
       </details>
       {state.error && (

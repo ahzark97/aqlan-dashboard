@@ -19,6 +19,7 @@ import { todayJakarta, waLink } from "@/lib/invoices";
 import { Gable } from "@/components/house";
 import { ServiceAll } from "./ac-service";
 import { UpkeepPanel } from "./upkeep";
+import { loadSecrets } from "../pesan/load-secrets";
 import { SecretsForm } from "../pesan/secrets-form";
 
 export const generateMetadata = () => titled("Fasilitas & Inventaris", "Facilities & Inventory");
@@ -57,8 +58,7 @@ export default async function FacilitiesPage() {
     loadTemplates(supabase),
   ]);
   const techBody = bodyOf("teknisi", templates);
-  // Owner only; fails until 0079 is in the database, then it isn't shown.
-  const keys = owner ? await supabase.from("kos_secrets").select("wifi_name, wifi_password, gate_code").maybeSingle() : null;
+  const keys = owner ? await loadSecrets(supabase) : null;
   const today = todayJakarta();
   const months = settings?.ac_service_months ?? 6;
   const acs = ((acRaw ?? []) as unknown as {
@@ -272,10 +272,10 @@ export default async function FacilitiesPage() {
 
       <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
-      {keys && !keys.error && (
+      {keys && (
         <Fold title={t("WiFi dan kode gerbang", "WiFi and gate code")} id="wifi"
-          note={keys.data?.wifi_name && keys.data.gate_code ? t("Terisi", "Filled in") : keys.data?.wifi_name ? t("Kode gerbang kosong", "No gate code yet") : keys.data?.gate_code ? t("WiFi kosong", "No WiFi yet") : t("Belum diisi", "Not filled in")}>
-          <SecretsForm wifiName={keys.data?.wifi_name ?? ""} wifiPassword={keys.data?.wifi_password ?? ""} gateCode={keys.data?.gate_code ?? ""} />
+          note={keys.wifiName || keys.more?.length ? (keys.gateCode ? t("Terisi", "Filled in") : t("Kode gerbang kosong", "No gate code yet")) : keys.gateCode ? t("WiFi kosong", "No WiFi yet") : t("Belum diisi", "Not filled in")}>
+          <SecretsForm {...keys} />
         </Fold>
       )}
 

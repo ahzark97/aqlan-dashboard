@@ -23,8 +23,6 @@ import { loadDocRules } from "@/lib/doc-rules";
 import { DocRulesForm } from "./doc-rules-form";
 import { PrepayRulesForm, type PrepayRule } from "./prepay-rules-form";
 import { PayoutForm } from "./payout-form";
-import { TemplatesForm } from "./templates-form";
-import { loadTemplates } from "@/lib/templates";
 import { MonthlyFeesForm } from "./monthly-fees-form";
 import { stampRule } from "@/lib/contract";
 import { ContractForm } from "./contract-form";
@@ -80,7 +78,6 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     docRules,
     { data: prepayRows },
     payouts,
-    savedTemplates,
     { data: feeRows },
     { data: feeRoomRows },
     { data: roomRows },
@@ -103,7 +100,6 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     canEdit ? loadDocRules(supabase) : null,
     canEdit ? supabase.from("prepay_rules").select("months, kind, value") : skip,
     prices ? listPayouts(supabase) : [],
-    canEdit && tab === "email" ? loadTemplates(supabase) : {},
     prices ? supabase.from("monthly_fees").select("id, name, amount, all_rooms, active").order("sort_order").order("created_at") : skip,
     prices ? supabase.from("monthly_fee_rooms").select("fee_id, room_id") : skip,
     prices ? supabase.from("rooms").select("id, code").order("code") : skip,
@@ -216,7 +212,6 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
           caretakerPayDay: payBill?.due_day ?? null,
         }}
       />}
-      {tab === "email" && canEdit && <TemplatesForm saved={savedTemplates} />}
       {/* Prices & bills, in the order money happens: rent, fees and bank
           (above), other ways to pay, then discounts, late fees and monthly fees. */}
       {tab === "harga" && canEdit && (
@@ -251,32 +246,20 @@ async function EmailStatus() {
   // The names are for whoever runs the server, not for kos owners.
   if (missing.length) console.warn("daily email: not set on this server:", missing.join(", "));
   return (
-    <section className="slab space-y-3 rounded-2xl bg-white p-5">
-      <div>
-        <h2 className="text-lg">{t("Email harian", "Daily email")}</h2>
-        <p className="mt-1 text-xs text-stone-600">
-          {t("Dikirim sekali sehari, di jam yang Anda pilih.", "Sent once a day, at the hour you pick.")}
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-stone-200 pt-3 text-sm">
+      {missing.length > 0 ? (
+        <p className="min-w-0 flex-1 text-gold-700">
+          {t("Pengiriman email belum aktif. Hubungi Kozin:", "Sending emails isn't active yet. Contact Kozin:")}{" "}
+          <a href={`mailto:${SITE.email}`} className="font-semibold underline">{SITE.email}</a>
         </p>
-      </div>
-      <div className="space-y-3 text-sm">
-        {missing.length > 0 ? (
-          <p className="rounded-xl bg-gold-50 px-4 py-3 text-stone-800 ring-1 ring-gold-200">
-            {t("Email harian belum aktif. Hubungi Kozin:", "Daily emails aren't active yet. Contact Kozin:")}{" "}
-            <a href={`mailto:${SITE.email}`} className="font-semibold text-emerald-800 underline">{SITE.email}</a>
-          </p>
-        ) : (
-          <p className="text-emerald-800">{t("Siap mengirim.", "Ready to send.")}</p>
-        )}
-        <p className="text-stone-600">
+      ) : (
+        <p className="min-w-0 flex-1 text-stone-600">
           {last?.sent_at
-            ? t(
-                `Terakhir terkirim ${formatDate(last.day, lang)} ke ${last.recipients} alamat (${last.items} item).`,
-                `Last sent ${formatDate(last.day, lang)} to ${last.recipients} address${last.recipients === 1 ? "" : "es"} (${last.items} item${last.items === 1 ? "" : "s"}).`,
-              )
-            : t("Belum pernah terkirim.", "Not sent yet.")}
+            ? t(`Email pagi terakhir: ${formatDate(last.day, lang)}, ke ${last.recipients} alamat.`, `Last morning email: ${formatDate(last.day, lang)}, to ${last.recipients} address${last.recipients === 1 ? "" : "es"}.`)
+            : t("Siap mengirim, belum pernah terkirim.", "Ready, nothing sent yet.")}
         </p>
-        <TestEmailButton ready={!missing.includes("RESEND_API_KEY")} />
-      </div>
-    </section>
+      )}
+      <TestEmailButton ready={!missing.includes("RESEND_API_KEY")} />
+    </div>
   );
 }

@@ -603,6 +603,8 @@
 .meet { animation: meet 0.6s ease-out 0.75s backwards; }
 .made { animation: made 0.6s ease-out 1.25s backwards; }
 @keyframes word { from { opacity: 0; transform: translateY(0.45em); } }
+.word-solid { animation-name: word-settle; }
+@keyframes word-settle { from { transform: translateY(0.3em); } }
 /* The three ways a title's words arrive while scrolling (section-head.tsx). */
 @keyframes word-tidy { from { opacity: 0.1; transform: translate(var(--x), var(--y)) rotate(var(--r)); } 55% { opacity: 1; } }
 @keyframes word-light { from { opacity: 0.16; } 50% { opacity: 1; color: var(--color-gold-500); } 70% { color: var(--color-gold-500); } }

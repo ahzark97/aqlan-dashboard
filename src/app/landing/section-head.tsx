@@ -15,14 +15,15 @@ const CROOKED = [[-1.6, 0.7, -9], [1.2, -0.9, 7], [-0.8, 1.1, 12], [1.7, 0.5, -1
 // *otomatis* in a title is in the main button's orange (.word-mark). Marks go
 // around the word, not its comma.
 // Without "move" the words land one after another when the page opens (.word).
-export function Words({ children, move, from = 0 }: { children: string; move?: Move; from?: number }) {
+// solid: they only settle, never fade, so they can be read from the first moment.
+export function Words({ children, move, solid, from = 0 }: { children: string; move?: Move; solid?: boolean; from?: number }) {
   return children.split(" ").map((word, i) => {
     const [before, mark, after] = word.split("*");
     const [x, y, r] = CROOKED[i % CROOKED.length];
     return (
       <span key={i}>
         {i > 0 && " "}
-        <span className={move ? `word word-scroll word-${move}` : "word"} style={{ "--i": i + from, "--x": `${x}em`, "--y": `${y}em`, "--r": `${r}deg` } as CSSProperties}>{before}{mark && <span className="word-mark">{mark}</span>}{after}</span>
+        <span className={move ? `word word-scroll word-${move}` : solid ? "word word-solid" : "word"} style={{ "--i": i + from, "--x": `${x}em`, "--y": `${y}em`, "--r": `${r}deg` } as CSSProperties}>{before}{mark && <span className="word-mark">{mark}</span>}{after}</span>
       </span>
     );
   });

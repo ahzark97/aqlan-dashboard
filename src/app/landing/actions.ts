@@ -20,38 +20,43 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const { t } = await getT(false);
   if (String(formData.get("website") ?? "")) return { ok: true }; // bot
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
-  const email = String(formData.get("email") ?? "").trim().slice(0, 120);
-  const phone = String(formData.get("whatsapp") ?? "").trim().slice(0, 40);
+  // The question form has one field for either; the waitlist needs the email.
+  const contact = String(formData.get("contact") ?? "").trim().slice(0, 120);
+  const one = formData.has("contact");
+  const email = one ? (contact.includes("@") ? contact : "") : String(formData.get("email") ?? "").trim().slice(0, 120);
+  const phone = one ? (contact.includes("@") ? "" : contact) : String(formData.get("whatsapp") ?? "").trim().slice(0, 40);
   const whatsapp = normalizeWhatsapp(phone);
   const kos = String(formData.get("kos") ?? "").trim().slice(0, 80);
   const message = String(formData.get("message") ?? "").trim().slice(0, 2000);
   const band = String(formData.get("room_band") ?? "");
   const bandLabel = BAND_LABEL[band] ?? "";
   if (!name) return { error: t("Isi nama Anda.", "Enter your name."), field: "c-name" };
-  if (!EMAIL.test(email)) return { error: t("Email belum benar.", "That email doesn't look right."), field: "c-email" };
-  if (phone && !whatsapp) return { error: t("Nomor WhatsApp belum benar.", "That WhatsApp number doesn't look right."), field: "c-whatsapp" };
+  if (one && !EMAIL.test(email) && !whatsapp) return { error: t("Isi email atau nomor WhatsApp yang benar, supaya bisa kami balas.", "Enter a valid email or WhatsApp number, so we can reply."), field: "c-contact" };
+  if (one && message.length < 5) return { error: t("Tulis pertanyaan Anda.", "Write your question."), field: "c-message" };
+  if (!one && !EMAIL.test(email)) return { error: t("Email belum benar.", "That email doesn't look right."), field: "c-email" };
+  if (!one && phone && !whatsapp) return { error: t("Nomor WhatsApp belum benar.", "That WhatsApp number doesn't look right."), field: "c-whatsapp" };
 
-  const saved = !signupOpen() && (await saveToWaitlist({ email, name, whatsapp, kos, band: bandLabel ? band : "" }));
+  const saved = !signupOpen() && Boolean(email) && (await saveToWaitlist({ email, name, whatsapp, kos, band: bandLabel ? band : "" }));
 
-  const lines = [`Nama: ${name}`, `Email: ${email}`, whatsapp && `WhatsApp: https://wa.me/${whatsapp}`, kos && `Kos: ${kos}`, bandLabel && `Jumlah kamar: ${bandLabel}`, "", message].filter(Boolean);
+  const lines = [`Nama: ${name}`, email && `Email: ${email}`, whatsapp && `WhatsApp: https://wa.me/${whatsapp}`, kos && `Kos: ${kos}`, bandLabel && `Jumlah kamar: ${bandLabel}`, "", message].filter(Boolean);
   const failed = await sendEmail([SITE.email], {
     subject: `${signupOpen() ? "Pertanyaan" : "Daftar tunggu"} Kozin: ${name}`,
     text: lines.join("\n"),
     html: kozinMail({
       pic: "mail",
       title: signupOpen() ? "Ada pertanyaan baru" : "Pendaftar daftar tunggu",
-      preview: esc(message || `${name}, ${email}`),
+      preview: esc(message || `${name}, ${email || phone}`),
       body:
         facts([
           ["Nama", esc(name)],
-          ["Email", esc(email)],
+          ...(email ? ([["Email", esc(email)]] as [string, string][]) : []),
           ...(whatsapp ? ([["WhatsApp", `<a href="https://wa.me/${whatsapp}" style="color:#0e4b50">+${whatsapp}</a>`]] as [string, string][]) : []),
           ...(kos ? ([["Properti", esc(kos)]] as [string, string][]) : []),
           ...(bandLabel ? ([["Jumlah kamar atau rumah", esc(bandLabel)]] as [string, string][]) : []),
         ]) + (message ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f6f0e5;border-radius:14px;font-size:16px;line-height:25px;text-align:left;white-space:pre-wrap">${esc(message)}</p>` : ""),
-      foot: "Dari formulir di kozin.id. Balas email ini untuk menjawab langsung.",
+      foot: email ? "Dari formulir di kozin.id. Balas email ini untuk menjawab langsung." : "Dari formulir di kozin.id. Balas lewat WhatsApp di atas.",
     }),
-    replyTo: email,
+    ...(email ? { replyTo: email } : {}),
   });
   if (failed) {
     console.error("contact form email failed:", failed);
