@@ -30,9 +30,10 @@ export const SITE = {
   aboutEn: "",
   // Privacy policy (/privasi) and terms (/ketentuan): who runs Kozin and
   // where, shown on every public page. address: district only, because the
-  // full one is a home address. final: true only after a lawyer's check; until
-  // then both pages say "draft" and stay out of Google.
-  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-27", final: false,
+  // full one is a home address. final: the owner's decision of
+  // 2026-12-28, before a lawyer's check (still open); false brings back the
+  // "draft" label and keeps the pages out of Google.
+  legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-27", final: true,
     // Business licence number (NIB) and PSE registration number; shown on every public page once filled in.
     nib: "2812260094432", pse: "" },
   // Refund policy (/pengembalian-dana). days: full refund after a first

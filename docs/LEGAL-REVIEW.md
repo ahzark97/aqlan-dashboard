@@ -42,6 +42,6 @@ Already fine: who runs Kozin, purposes and legal basis, rights, 3 × 24 hour bre
 | 4 | Impact assessment (art. 120): needed if family documents or payment data count as "specific" data. | Lawyer, Claude can draft | Medium |
 | 5 | Liability cap at 12 months of fees, against UU 8/1999 art. 18. | Lawyer | Medium |
 | 6 | Data protection officer (art. 142): only for large scale, so probably not needed. | Lawyer | Low |
-| 7 | `final: true` removes the "Draf" label. | Owner | Before sign-up opens |
+| 7 | `final: true` removes the "Draf" label. **Done 2026-12-28 on the owner's decision; the lawyer's check is still open.** | Owner | Done |
 
 Sources: datahukum.com (PP 33/2026 text), peraturan.bpk.go.id (Permendag 19/2026, UU 27/2022), regulasidigital.com (PP 80/2019 text), ditjenpktn.kemendag.go.id (consumer desk). The PSE rule was read in a news summary, not in the regulation itself.
