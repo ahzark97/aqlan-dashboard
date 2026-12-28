@@ -68,3 +68,25 @@ export function word(id: string, lang: Lang): string {
 export function named(id: string, en: string | null | undefined, lang: Lang): string {
   return lang === "en" && en ? en : id;
 }
+
+// The language of a first visit, before anyone taps ID/EN: English only for a
+// person abroad whose browser doesn't list Indonesian. Many Indonesians keep
+// their phone in English, so a phone's language alone says too little. Bots
+// (Google, link previews) get Indonesian.
+export function firstLang(accept: string | null, country: string | null, agent: string | null): Lang {
+  const speaks = (accept ?? "").split(",").map((x) => x.trim().slice(0, 3).toLowerCase().replace(/[^a-z].*$/, "")).filter(Boolean);
+  if (!speaks.length || !country || country.toUpperCase() === "ID") return "id";
+  if (speaks.some((l) => ["id", "in", "jv", "su", "min", "ban"].includes(l))) return "id";
+  return /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slack/i.test(agent ?? "") ? "id" : "en";
+}
+
+// Netlify's guess of the visitor's country; nothing is stored.
+export function countryOf(geo: string | null, plain: string | null): string | null {
+  if (plain) return plain;
+  if (!geo) return null;
+  try {
+    return (JSON.parse(atob(geo)) as { country?: { code?: string } }).country?.code ?? null;
+  } catch {
+    return null;
+  }
+}

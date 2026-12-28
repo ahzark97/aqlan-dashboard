@@ -18,7 +18,7 @@ import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, unfill, fillsFor, forGroup, gro
 import { countMessage, resetMessage, saveMessage, starMessage, type MessageState } from "./actions";
 import type { KosPhoto } from "./load-photos";
 import { Photos } from "./photos";
-import { SendAll, SendGroup, SendPhotos } from "./send-buttons";
+import { SendAll, SendGroup } from "./send-buttons";
 import { SecretsForm, type SecretValues } from "./secrets-form";
 
 type Tenant = { id: string; room: string; floor: number; name: string; phone: string };
@@ -62,7 +62,6 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const [own, setOwn] = useState<{ from: string; text: string } | null>(null); // the text changed by hand, for this one time
   const [editing, setEditing] = useState<"no" | "edit" | "new">("no");
   const [draft, setDraft] = useState<string | null>(null); // a change by hand, on its way to being kept
-  const [picked, setPicked] = useState<string[]>([]); // photos to send along
   const [note, setNote] = useState<MessageState | null>(null);
   const [, start] = useTransition();
   const [ask, popup] = useAsk();
@@ -83,7 +82,6 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const people = everyone ? tenants.map((x) => ({ ...x, text: write({ ...values, ...asked, nama: x.name.split(" ")[0], kamar: x.room, wifi: wifiOf(x.floor) }) })) : [];
   const made = toGroup ? fillBody(forGroup(message.body), filled) : everyone ? (people[0]?.text ?? "") : write(filled);
   const text = own?.from === made && !everyone ? own.text : made;
-  const send = photos.filter((p) => picked.includes(p.name));
   const missing = used.filter((k) => k !== "nama" && !(everyone && k === "kamar") && !filled[k]?.trim());
   const toFill = used.filter((k) => FILLS[k].ask && !((tenant || everyone) && (k === "nama" || k === "kamar")) && !(toGroup && k === "nama"));
   const noData = missing.filter((k) => !FILLS[k].ask);
@@ -255,8 +253,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                 <SendAll key={message.key} people={people} onSent={sent} />
               ) : (
                 <>
-                  {send.length > 0 ? <SendPhotos key={send.map((p) => p.name).join()} photos={send} text={text} to={to} onSent={sent} />
-                  : toGroup ? <SendGroup text={text} link={secrets?.group ?? ""} onSent={sent} />
+                  {toGroup ? <SendGroup text={text} link={secrets?.group ?? ""} onSent={sent} />
                   : (
                     <a href={waChat(to, text)} target="_blank" rel="noopener noreferrer" onClick={sent} className="key key-green key-small inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold sm:flex-none">
                       <WhatsAppLogo className="h-4 w-4" />{to ? t("Kirim di WhatsApp", "Send on WhatsApp") : t("Buka WhatsApp, pilih kontak", "Open WhatsApp, pick a contact")}
@@ -270,8 +267,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
         </div>
       )}
       {!everyone && (
-        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={send.length ? t(`${send.length} ikut dikirim`, `${send.length} to send along`) : !pro ? <ProTag /> : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
-          {pro ? <Photos photos={photos} picked={picked} onPick={setPicked} /> : (
+        <Extra id="wa-foto" Icon={Images} title={t("Foto kos", "Photos of the kos")} note={!pro ? <ProTag /> : photos.length ? t(`${photos.length} tersimpan`, `${photos.length} saved`) : t("belum ada", "none yet")} open={message.key === "foto"}>
+          {pro ? <Photos photos={photos} /> : (
             <div className="p-3 sm:p-4"><ProNote>{t("Foto kos di pesan ada di paket Pro ke atas.", "Photos of the kos in a message come with Pro and up.")}{photos.length > 0 && t(" Foto yang sudah Anda simpan tidak hilang.", " The photos you saved are kept.")}</ProNote></div>
           )}
         </Extra>

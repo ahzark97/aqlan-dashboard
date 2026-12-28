@@ -61,7 +61,7 @@ export const COMMON_ITEMS: { name: string; en: string }[] = ([
   ["Meja", "Desk"], ["Kursi", "Chair"], ["Sofa", "Sofa"], ["Cermin", "Mirror"], ["Meja rias", "Dressing table"], ["Meja makan", "Dining table"],
   ["AC", "Air conditioner"], ["Kipas angin", "Fan"], ["Meteran listrik token", "Prepaid electricity meter"], ["Router WiFi", "WiFi router"], ["CCTV", "CCTV"], ["TV", "TV"], ["Exhaust fan", "Exhaust fan"],
   ["Shower", "Shower"], ["Toilet duduk", "Sitting toilet"], ["Toilet jongkok", "Squat toilet"], ["Wastafel", "Washbasin"], ["Water heater", "Water heater"], ["Bathtub", "Bathtub"], ["Rak tempat sabun", "Soap rack"], ["Jemuran handuk", "Towel rail"], ["Gantungan handuk", "Towel hook"], ["Ember", "Bucket"], ["Gayung", "Water scoop"],
-  ["Kompor", "Stove"], ["Tabung gas", "Gas cylinder"], ["Kulkas", "Fridge"], ["Rice cooker", "Rice cooker"], ["Microwave", "Microwave"], ["Teko listrik", "Electric kettle"], ["Dispenser", "Water dispenser"],
+  ["Kompor", "Stove"], ["Tabung gas", "Gas cylinder"], ["Kulkas", "Fridge"], ["Container kulkas", "Fridge containers"], ["Rice cooker", "Rice cooker"], ["Microwave", "Microwave"], ["Teko listrik", "Electric kettle"], ["Dispenser", "Water dispenser"],
   ["Panci", "Cooking pot"], ["Wajan", "Frying pan"], ["Piring dan mangkuk", "Plates and bowls"], ["Gelas", "Glasses"], ["Sendok dan garpu", "Spoons and forks"], ["Pisau dan talenan", "Knife and chopping board"],
   ["Rak piring", "Dish rack"], ["Bak cuci piring", "Kitchen sink"], ["Mesin cuci", "Washing machine"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"],
   ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kunci pintu", "Door key"], ["Kartu akses", "Access card"],

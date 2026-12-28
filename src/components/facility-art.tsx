@@ -231,6 +231,7 @@ const PHOTO: Record<string, string> = {
   Panci: "panci",
   Wajan: "wajan",
   Baterai: "baterai",
+  "Container kulkas": "container-kulkas",
   "Piring dan mangkuk": "piring",
   Gelas: "gelas",
   "Sendok dan garpu": "sendok-garpu",
@@ -269,7 +270,7 @@ const LIKE: [RegExp, string][] = [
   [/^(piring|mangkuk|mangkok)\b/i, "piring"], [/^(gelas|cangkir)\b/i, "gelas"], [/^(sendok|garpu)\b/i, "sendok-garpu"], [/^(pisau|talenan)\b/i, "pisau-talenan"], [/^rak piring\b/i, "rak-piring"],
   [/^(teko|ketel)\b/i, "teko-listrik"], [/^microwave\b/i, "microwave"], [/^(bak cuci|wastafel dapur|sink)\b/i, "bak-cuci-piring"],
   [/^(gorden|gordyn|tirai|curtain)\b/i, "tirai"], [/^kipas\b/i, "kipas-angin"], [/^gantungan handuk\b/i, "gantungan-handuk"],
-  [/^bat(?:erai|re|u baterai)\b/i, "baterai"], [/^dispenser\b/i, "dispenser"], [/^mesin cuci\b/i, "mesin-cuci"], [/^rak sepatu\b/i, "rak-sepatu"], [/^rak helm\b/i, "rak-helm"], [/^rak sabun\b/i, "rak-tempat-sabun"],
+  [/^(container|kontainer|wadah|kotak makan(an)?|tupperware)\b/i, "container-kulkas"], [/^bat(?:erai|re|u baterai)\b/i, "baterai"], [/^dispenser\b/i, "dispenser"], [/^mesin cuci\b/i, "mesin-cuci"], [/^rak sepatu\b/i, "rak-sepatu"], [/^rak helm\b/i, "rak-helm"], [/^rak sabun\b/i, "rak-tempat-sabun"],
 ];
 
 export function facilityPhoto(name: string): string | null {

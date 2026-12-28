@@ -1,5 +1,5 @@
 import { rupiah } from "@/lib/format";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 // The top of Bill Gedung: how much of the month is paid (a ring that
 // fills up), the two totals, and the month as a strip with each bill's due
@@ -57,30 +57,18 @@ export function BillHero({
   // Position of a day along the strip, 0–100%.
   const at = (day: number) => (daysInMonth > 1 ? ((day - 1) / (daysInMonth - 1)) * 100 : 0);
   const ticks = [1, 8, 15, 22, daysInMonth];
-  // Pins a few days apart would sit on top of each other on a phone, so
-  // push them apart to at least GAP% (the bills below give exact dates).
-  const GAP = 11;
-  const pinAt = new Map<number, number>();
-  {
-    const keys = [...days.keys()];
-    const pos = keys.map(at);
-    for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + GAP);
-    if (pos.length && pos[pos.length - 1] > 100) {
-      pos[pos.length - 1] = 100;
-      for (let i = pos.length - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - GAP);
-    }
-    keys.forEach((k, i) => pinAt.set(k, Math.max(0, pos[i])));
+  // Everything stands at its true date. Pins too close to share the line move
+  // to a row below, hanging from their own dot on it.
+  const GAP = 11; // in % of the line: the width of a pin on a phone
+  const rows: number[] = []; // where the last pin of each row stands
+  const rowOf = new Map<number, number>();
+  for (const day of days.keys()) {
+    const free = rows.findIndex((last) => at(day) - last >= GAP);
+    const row = free < 0 ? rows.length : free;
+    rows[row] = at(day);
+    rowOf.set(day, row);
   }
-  // One scale for everything on the line: where the pins had to move apart, today
-  // and the day numbers move along, so today always stands where its date is.
-  const fixed = [...new Map<number, number>([[1, 0], [daysInMonth, 100], ...pinAt]).entries()].sort((a, b) => a[0] - b[0]);
-  const place = (day: number) => {
-    const next = fixed.findIndex(([d]) => d >= day);
-    if (next <= 0) return fixed[0][1];
-    const [d0, p0] = fixed[next - 1], [d1, p1] = fixed[next];
-    return p0 + ((day - d0) / (d1 - d0)) * (p1 - p0);
-  };
-  const shownTicks = ticks.filter((d, i) => i === ticks.length - 1 || (place(ticks[ticks.length - 1]) - place(d) > 7 && (i === 0 || place(d) - place(ticks[i - 1]) > 7)));
+  const ROW = 34, drop = Math.max(0, rows.length - 1) * ROW; // px
   const status = (b: StripBill) => {
     if (b.paid) return t("Lunas", "Paid");
     if (b.late) return t("Terlambat", "Late");
@@ -162,33 +150,41 @@ export function BillHero({
 
           {/* The month as a line: days gone by are filled in, today is the
               gold marker, each due day has a numbered pin. */}
-          <div className="relative mx-4 mb-6 mt-14" aria-hidden="true">
+          <div className="relative mx-4 mt-14" style={{ marginBottom: 24 + drop }} aria-hidden="true">
             <div className="h-2 rounded-full bg-stone-100" />
-            {todayDay !== null && <div className="strip-grow absolute left-0 top-0 h-2 rounded-full bg-gold-300" style={{ width: `${place(todayDay)}%` }} />}
+            {todayDay !== null && <div className="strip-grow absolute left-0 top-0 h-2 rounded-full bg-gold-300" style={{ width: `${at(todayDay)}%` }} />}
             {todayDay !== null && (
-              <div className="strip-today absolute -top-12 bottom-0 w-0" style={{ left: `${place(todayDay)}%` }}>
-                <span className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-on-gold" style={{ transform: `translateX(-${Math.min(92, Math.max(8, place(todayDay)))}%)` }}>{t(`Hari ini · ${todayDay}`, `Today · ${todayDay}`)}</span>
+              <div className="strip-today absolute -top-12 bottom-0 w-0" style={{ left: `${at(todayDay)}%` }}>
+                <span className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-on-gold" style={{ transform: `translateX(-${Math.min(92, Math.max(8, at(todayDay)))}%)` }}>{t(`Hari ini · ${todayDay}`, `Today · ${todayDay}`)}</span>
                 <span className="absolute bottom-0 left-0 top-5 w-0.5 -translate-x-1/2 bg-gold-500" />
               </div>
             )}
             {[...days.entries()].map(([day, list], i) => {
               const worst = list.some((b) => tone(b) === "late") ? "late" : list.every((b) => tone(b) === "paid") ? "paid" : "open";
+              const row = rowOf.get(day)!;
+              const color = worst === "paid" ? "bg-emerald-600" : worst === "late" ? "bg-red-600" : "bg-stone-400";
               return (
-                <span
-                  key={day}
-                  title={list.map((b) => `${b.name}: ${status(b)}`).join("\n")}
-                  className={
-                    "strip-pin absolute top-1 z-10 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
-                    (worst === "paid" ? "bg-emerald-600 text-snow ring-white" : worst === "late" ? "bg-red-600 text-snow ring-white" : "bg-white text-stone-900 ring-stone-400")
-                  }
-                  style={{ left: `${place(day)}%`, "--i": i } as CSSProperties}
-                >
-                  {day}
-                </span>
+                <Fragment key={day}>
+                  {row > 0 && (
+                    <span className="strip-pin absolute top-0 w-0.5 -translate-x-1/2 bg-stone-300" style={{ left: `${at(day)}%`, height: row * ROW, "--i": i } as CSSProperties}>
+                      <span className={"absolute -left-[3px] top-0 h-2 w-2 rounded-full " + color} />
+                    </span>
+                  )}
+                  <span
+                    title={list.map((b) => `${b.name}: ${status(b)}`).join("\n")}
+                    className={
+                      "strip-pin absolute z-10 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums ring-2 " +
+                      (worst === "paid" ? "bg-emerald-600 text-snow ring-white" : worst === "late" ? "bg-red-600 text-snow ring-white" : "bg-white text-stone-900 ring-stone-400")
+                    }
+                    style={{ left: `${at(day)}%`, top: 4 + row * ROW, "--i": i } as CSSProperties}
+                  >
+                    {day}
+                  </span>
+                </Fragment>
               );
             })}
-            {shownTicks.map((d) => (
-              <span key={d} className="absolute top-5 -translate-x-1/2 text-xs tabular-nums text-stone-400" style={{ left: `${place(d)}%` }}>
+            {ticks.map((d) => (
+              <span key={d} className="absolute -translate-x-1/2 text-xs tabular-nums text-stone-400" style={{ top: 20 + drop, left: `${at(d)}%` }}>
                 {d}
               </span>
             ))}

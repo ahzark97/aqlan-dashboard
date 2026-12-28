@@ -151,8 +151,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan mulai paket Pro foto kos bisa ikut dikirim. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
-        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and from Pro up photos of your kos can go along. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
+        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan mulai paket Pro Anda bisa menyimpan foto kos untuk disalin ke chat. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and from Pro up you can keep photos of your kos to paste in a chat. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
       ),
     ],
     semua: [

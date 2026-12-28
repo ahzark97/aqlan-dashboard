@@ -40,7 +40,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Kirim ke WhatsApp, sekali ketuk", "Send on WhatsApp in one tap"), true, true, true],
       [t("Kata-kata pesan bisa diubah", "Message wording you can change"), true, true, true],
       [t("30+ pesan siap kirim untuk calon penyewa dan penghuni", "30+ ready-made messages for prospects and tenants"), true, true, true],
-      [t("Foto kos ikut di pesan", "Photos of your kos in a message"), false, true, true],
+      [t("Simpan foto kos, siap disalin ke chat", "Keep photos of your kos, ready to paste in a chat"), false, true, true],
       [t("Kirim ke grup, atau semua penghuni satu per satu", "Send to a group, or to every tenant one by one"), false, true, true],
       [t("Tagihan dan kwitansi PDF", "PDF bills and receipts"), true, true, true],
       [t("Denda telat", "Late fees"), false, true, true],

@@ -1,13 +1,17 @@
 import "server-only";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { HOUSE_COOKIE, LANG_COOKIE, isLang, makeT, type Lang, type T } from "./i18n-shared";
+import { cookies, headers } from "next/headers";
+import { HOUSE_COOKIE, LANG_COOKIE, countryOf, firstLang, isLang, makeT, type Lang, type T } from "./i18n-shared";
 
-// Server side: the language saved on this device (cookie), Indonesian by default.
+// Server side: the language saved on this device (cookie), else see firstLang.
 export async function getLang(): Promise<Lang> {
   const v = (await cookies()).get(LANG_COOKIE)?.value;
-  return isLang(v) ? v : "id";
+  if (isLang(v)) return v;
+  const h = await headers();
+  // On Netlify the country is in its own context; the headers are a second try.
+  const here = (globalThis as { Netlify?: { context?: { geo?: { country?: { code?: string } } } } }).Netlify?.context?.geo?.country?.code;
+  return firstLang(h.get("accept-language"), countryOf(h.get("x-nf-geo"), here ?? h.get("x-country")), h.get("user-agent"));
 }
 
 // What getT found out, for the small parts of a page that only get `lang`.
