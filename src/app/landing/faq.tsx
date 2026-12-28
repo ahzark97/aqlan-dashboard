@@ -151,8 +151,22 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Nama, kamar, dan jumlahnya terisi sendiri, dan Anda melihat contohnya sebelum menyimpan.",
-        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. The name, room and amount fill themselves in, and you see a sample before saving.",
+        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan foto kos bisa ikut dikirim. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and photos of your kos can go along. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
+      ),
+    ],
+    semua: [
+      t("Bisa kirim pesan ke semua penghuni atau ke grup?", "Can I message every tenant, or a group?"),
+      t(
+        "Bisa, tapi Anda yang menekan kirim. Untuk semua penghuni, Kozin membuka WhatsApp satu per satu dengan nama dan kamar yang sudah terisi. Untuk grup, Anda pilih grupnya di WhatsApp, atau simpan tautan grup di Kozin lalu tempel teksnya di sana. WhatsApp tidak punya tautan untuk mengirim ke semua orang sekaligus.",
+        "Yes, but you press send. For every tenant, Kozin opens WhatsApp one person at a time with the name and room filled in. For a group, you pick it in WhatsApp, or save the group's link in Kozin and paste the text there. WhatsApp has no link that sends to everyone at once.",
+      ),
+    ],
+    tamu: [
+      t("Tamu menginap dan kerabat penghuni bisa ditagih?", "Can I charge for overnight guests and relatives?"),
+      t(
+        "Bisa untuk kos, di semua paket. Tamu dihitung per orang per malam. Kerabat penghuni juga bisa menyewa kamar kosong lain per hari, untuk 1 atau 2 orang. Harganya Anda tentukan sendiri.",
+        "Yes, for a kos, on every plan. Guests are charged per person per night. A tenant's relatives can also rent another empty room by the day, for 1 or 2 people. You set the prices.",
       ),
     ],
     // The owner's promise (27 Dec 2026): 60 days' notice and a copy of the data.
@@ -175,8 +189,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     { id: "mulai", name: t("Mulai", "Starting"), qa: [qa.coba, qa.kost, qa.kontrakan, qa.pindah, qa.pasang] },
     { id: "uang", name: t("Biaya", "Costs"), qa: [qa.potongan, qa.berhenti, ...(gatewayReady() ? [qa.bayar] : [])] }, // paying: only once owners really can
     { id: "data", name: t("Keamanan", "Safety"), qa: [qa.aman, qa.hilang, qa.unduh, qa.tutup] },
-    { id: "wa", name: "WhatsApp", qa: [qa.blokir, qa.kata, qa.kwitansi] },
-    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.parkir, qa.pasutri, qa.kode] },
+    { id: "wa", name: "WhatsApp", qa: [qa.kata, qa.semua, qa.blokir, qa.kwitansi] },
+    { id: "kamar", name: t("Kamar & penghuni", "Rooms & tenants"), qa: [qa.akun, qa.kontrak, qa.parkir, qa.tamu, qa.pasutri, qa.kode] },
     { id: "tim", name: t("Staf & cabang", "Staff & branches"), qa: [qa.penjaga, qa.banyak] },
   ];
   return (

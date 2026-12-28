@@ -3,7 +3,7 @@
 import { VehicleIcon } from "@/components/vehicle-icon";
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { BedDouble, ChartColumn, ChevronDown, Check, CircleCheck, Download, FileText, House, LayoutDashboard, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BedDouble, ChartColumn, ChevronDown, Check, CircleCheck, Download, FileText, House, LayoutDashboard, MessageSquareText, Minus, Plus, ReceiptText, Undo2, UserPlus, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { BillHero } from "@/app/(app)/bill/bill-hero";
 import { DueMark, TILE_STYLE } from "@/components/building";
 import { Door, Roof, Sky, Street } from "@/components/house";
@@ -14,15 +14,16 @@ import { Pic } from "@/components/pic";
 import { TypeIcon } from "@/components/type-icon";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { WaBubble, WaChat } from "@/components/wa-chat";
-import { CONDITIONS, CONDITION_TONE, conditionLabel, type Condition } from "@/lib/facilities";
+import { CONDITIONS, CONDITION_TONE, conditionLabel, groupOf, type Condition } from "@/lib/facilities";
 import { ROOMS, rp, type DemoRoom } from "./demo";
+import { DemoMessages } from "./demo-messages";
 
-// Seven small working screens of the app around one made-up kos. They share one
+// Eight small working screens of the app around one made-up kos. They share one
 // memory: a rent marked paid under Payments is also paid on the Dashboard.
 // They use the app's own parts where they can, so they keep looking like it.
 
 export const OPEN_DEMO = "kozin:open-demo"; // the notebook above asks for one of these
-export type Tab = "dash" | "rooms" | "pay" | "bill" | "fac" | "report" | "kos";
+export type Tab = "dash" | "rooms" | "pay" | "bill" | "fac" | "report" | "msg" | "kos";
 type Sample = {
   paid: string[]; // rooms whose January rent came in just now
   bills: string[]; // building bills paid
@@ -85,6 +86,11 @@ const THINGS = [
   { id: "meja", photo: "meja", name: ["Meja", "Desk"], note: ["Dicek 2 Jan", "Checked 2 Jan"] },
 ] as const;
 
+// The same things by part of the room, in the app's own order.
+const PARTS = [...new Set(THINGS.map((x) => groupOf(x.name[0]).id))]
+  .map((id) => { const things = THINGS.filter((x) => groupOf(x.name[0]).id === id); return { part: groupOf(things[0].name[0]), things }; })
+  .sort((a, b) => a.part.order - b.part.order);
+
 // The title of a screen, like the page titles in the app.
 function Head({ pic, title, note }: { pic: string; title: string; note: string }) {
   return (
@@ -141,8 +147,8 @@ function Dash({ kos, change, go }: Props) {
   const shortcuts: { to: Tab; label: string; Icon: LucideIcon }[] = [
     { to: "pay", label: t("Tagih sewa", "Collect rent"), Icon: Wallet },
     { to: "rooms", label: t("Tambah penghuni", "Add tenant"), Icon: UserPlus },
+    { to: "msg", label: t("Kirim pesan WhatsApp", "Send a WhatsApp message"), Icon: MessageSquareText },
     { to: "bill", label: t("Bayar biaya operasional", "Pay bills"), Icon: ReceiptText },
-    { to: "fac", label: t("Barang rusak", "Repairs"), Icon: Wrench },
   ];
   return (
     <div className="space-y-3">
@@ -687,32 +693,49 @@ function Facilities({ kos, change }: Props) {
           { label: t("Biaya 2027", "Costs 2027"), value: rp(250000), note: t("Perbaikan dan penggantian", "Repairs and replacements") },
         ]}
       />
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        {THINGS.map((x) => {
-          const now = at(x.id);
-          const name = t(x.name[0], x.name[1]);
-          const next = CONDITIONS[(CONDITIONS.indexOf(now) + 1) % CONDITIONS.length];
-          return (
-            <li key={x.id} className="slab flex flex-col overflow-hidden rounded-2xl bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element -- small static product shots */}
-              <img src={`/facilities/${x.photo}.webp`} alt="" loading="lazy" className="facility-photo aspect-[8/5] w-full bg-[#ecebe7] object-cover" />
-              <div className="flex flex-1 flex-col p-3">
-                <p className="text-sm font-semibold leading-tight">{name}</p>
-                <p className="mb-2 mt-0.5 text-xs text-stone-600">{now === (START.conditions[x.id] ?? "tersedia") ? t(x.note[0], x.note[1]) : t("Baru saja diubah", "Just updated")}</p>
-                <button
-                  type="button"
-                  aria-label={`${name}: ${conditionLabel(now, lang)}. ${t("Ubah ke", "Change to")} ${conditionLabel(next, lang)}`}
-                  onClick={() => change({ conditions: { ...kos.conditions, [x.id]: next } })}
-                  className={buttonQuiet + " mt-auto w-full"}
-                >
-                  <span aria-hidden="true" className={"h-2.5 w-2.5 rounded-full " + CONDITION_TONE[now].dot} />
-                  <span className={CONDITION_TONE[now].text}>{conditionLabel(now, lang)}</span>
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3">
+        {PARTS.map(({ part, things }) => (
+          <section key={part.id} className={things.length > 1 ? "col-span-2" : ""}>
+            <h3 className="mb-1.5 truncate text-sm font-semibold text-stone-600">{t(part.id, part.en)}</h3>
+            <ul className={"grid gap-3 " + (things.length > 1 ? "grid-cols-2" : "")}>
+              {things.map((x) => {
+                const now = at(x.id);
+                const name = t(x.name[0], x.name[1]);
+                const next = CONDITIONS[(CONDITIONS.indexOf(now) + 1) % CONDITIONS.length];
+                return (
+                  <li key={x.id} className="slab flex flex-col overflow-hidden rounded-2xl bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small static product shots */}
+                    <img src={`/facilities/${x.photo}.webp`} alt="" loading="lazy" className="facility-photo aspect-[8/5] w-full bg-[#ecebe7] object-cover" />
+                    <div className="flex flex-1 flex-col p-3">
+                      <p className="text-sm font-semibold leading-tight">{name}</p>
+                      <p className="mb-2 mt-0.5 text-xs text-stone-600">{now === (START.conditions[x.id] ?? "tersedia") ? t(x.note[0], x.note[1]) : t("Baru saja diubah", "Just updated")}</p>
+                      <button
+                        type="button"
+                        aria-label={`${name}: ${conditionLabel(now, lang)}. ${t("Ubah ke", "Change to")} ${conditionLabel(next, lang)}`}
+                        onClick={() => change({ conditions: { ...kos.conditions, [x.id]: next } })}
+                        className={buttonQuiet + " mt-auto w-full"}
+                      >
+                        <span aria-hidden="true" className={"h-2.5 w-2.5 rounded-full " + CONDITION_TONE[now].dot} />
+                        <span className={CONDITION_TONE[now].text}>{conditionLabel(now, lang)}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Messages({ kos }: Props) {
+  const t = useT();
+  return (
+    <div className="space-y-3">
+      <Head pic="mail" title={t("Pesan WhatsApp", "WhatsApp messages")} note={t("Pilih pesan. Nama, harga, dan kamar kosong terisi sendiri.", "Pick a message. Names, prices and empty rooms fill themselves in.")} />
+      <DemoMessages rooms={roomsNow(kos)} />
     </div>
   );
 }
@@ -989,6 +1012,7 @@ const RAIL: { id: Tab; Icon: LucideIcon }[] = [
   { id: "bill", Icon: ReceiptText },
   { id: "fac", Icon: Wrench },
   { id: "report", Icon: ChartColumn },
+  { id: "msg", Icon: MessageSquareText },
   { id: "kos", Icon: House },
 ];
 
@@ -1001,6 +1025,7 @@ export function DemoScreens() {
     { id: "bill", label: t("Biaya operasional", "Operating costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
     { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs", View: Facilities },
     { id: "report", label: t("Laporan", "Reports"), pic: "profit", View: Report },
+    { id: "msg", label: t("Pesan", "Messages"), pic: "mail", View: Messages },
     { id: "kos", label: t("Data Kos", "Kos Details"), pic: "home", View: MyKos },
   ];
   const [tab, setTab] = useState<Tab>("dash");
@@ -1079,7 +1104,7 @@ export function DemoScreens() {
         role="tablist"
         aria-label={t("Tampilan aplikasi", "App views")}
         onKeyDown={arrows}
-        className="mx-auto flex max-w-5xl scroll-mt-24! flex-wrap justify-center gap-x-1.5 gap-y-2.5 sm:gap-2"
+        className="mx-auto grid max-w-3xl scroll-mt-24! grid-cols-4 gap-x-1.5 gap-y-2.5 sm:gap-2 xl:flex xl:max-w-none xl:justify-center"
       >
         {tabs.map((x) => (
           <button
@@ -1091,11 +1116,11 @@ export function DemoScreens() {
             aria-controls="demo-panel"
             tabIndex={tab === x.id ? 0 : -1}
             onClick={() => setTab(x.id)}
-            className="lamp-tab key key-plain flex min-h-[4.75rem] w-[calc(25%-0.3rem)] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs font-semibold sm:min-h-12 sm:w-auto sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-xl sm:px-3 sm:text-sm"
+            className="lamp-tab key key-plain flex min-h-[4.75rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs font-semibold sm:min-h-12 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-xl sm:px-3 sm:text-sm"
           >
             <Pic name={x.pic} className="h-9 w-9 shrink-0 sm:h-7 sm:w-7" />
-            <span className="sm:hidden">{x.short ?? x.label}</span>
-            <span className="hidden sm:inline">{x.label}</span>
+            <span className="xl:hidden">{x.short ?? x.label}</span>
+            <span className="hidden xl:inline">{x.label}</span>
           </button>
         ))}
       </div>
