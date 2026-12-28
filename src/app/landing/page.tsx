@@ -181,7 +181,7 @@ async function Landing() {
               <p style={{ "--i": 3 } as CSSProperties} className="reveal mb-8 mt-4 text-balance text-sm">{t("Akses dibuka dalam 1–3 hari kerja, kami kabari lewat email.", "You get access within 1–3 working days, and we email you.")}</p>
             </>
           )}
-          <GetKozin t={t} />
+          <GetKozin t={t} open={open} />
         </section>
         <MovingStreet />
         </div>

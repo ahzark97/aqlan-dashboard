@@ -18,6 +18,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
       [`${home}#fitur`, t("Fitur", "Features")],
       [`${home}#harga`, t("Harga", "Pricing")],
       [`${home}#faq`, "FAQ"],
+      ...(SITE.deck ? ([[SITE.deck, "Pitch deck (PDF)"]] as [string, string][]) : []),
       ["/login", t("Masuk", "Sign in")],
     ]],
     [t("Aturan", "Policies"), [
@@ -44,14 +45,20 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
               <ThemeSwitch />
               <LangSwitch />
             </div>
-            <SocialLinks />
+            <SocialLinks t={t} />
           </div>
           {groups.map(([name, links]) => (
             <nav key={name} aria-label={name}>
               <p className={title}>{name}</p>
               <ul className="mt-1.5">
                 {links.map(([href, label]) => (
-                  <li key={href}><Link href={href} className={link}>{label}</Link></li>
+                  <li key={href}>
+                    {href === SITE.deck ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer" className={link}>{label}</a>
+                    ) : (
+                      <Link href={href} className={link}>{label}</Link>
+                    )}
+                  </li>
                 ))}
               </ul>
             </nav>
