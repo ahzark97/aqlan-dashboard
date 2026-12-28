@@ -184,6 +184,22 @@ test("rekap malam: pembayaran, kerusakan, masuk dan keluar besok, sekali sehari"
   assert.equal(await recap(t), null); // the plan ended
 }));
 
+test("email pagi dan rekap: sewa yang telat 1 hari sudah tertulis, juga di masa tenggang denda", () => as(db, OWNER, async (t) => {
+  const D = "(now() at time zone 'Asia/Jakarta')::date";
+  const who = await t.one("insert into tenants (full_name, whatsapp) values ('Telat Uji', '6281200000001') returning id");
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', $3, $2, now())", [who, OWNER, `uji/${who}.jpg`]);
+  const room = await t.one("insert into rooms (code, floor) values ('9-8', 9) returning id");
+  await t.q(`select start_tenancy($1, $2, 'single', null, ${D} - 1, 1000000, null, 0::smallint, 0, false)`, [who, room]);
+  const mine = (list) => list.filter((x) => x.tenant === "Telat Uji");
+  assert.equal(await t.one("select overdue_grace_days from property_settings"), 3);
+  assert.deepEqual(mine((await t.one("select alert_digest()")).rent).map((r) => [r.room, r.days_late, r.remaining]), [["9-8", 1, 1000000]]);
+  await t.be("admin");
+  await t.q("update property_settings set alert_emails = array['ayah@example.test'], recap_hour = extract(hour from now() at time zone 'Asia/Jakarta')::int");
+  await t.q("update subscriptions set comped = true, plan = 'pro'");
+  await t.be(null);
+  assert.deepEqual(mine((await recap(t)).late).map((r) => [r.room, r.days, r.left]), [["9-8", 1, 1000000]]);
+}));
+
 test("laporan lewat QR: langsung satu email, bisa dimatikan", () => as(db, null, async (t) => {
   await t.be("admin");
   await t.q("update property_settings set alert_emails = array['ayah@example.test']");

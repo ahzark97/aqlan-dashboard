@@ -32,7 +32,7 @@ export function ContractSend({ tenancyId, waitingId, signed }: { tenancyId: stri
     <div className="mt-3 space-y-2">
       {popup}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={send} disabled={busy} className={waitingId || signed ? buttonQuiet : "key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold [&_svg]:fill-current"}>
+        <button type="button" onClick={() => waitingId ? ask({ title: t("Kirim ulang kontrak?", "Send the contract again?"), body: t("Penghuni mendapat tautan baru, dan tautan lama langsung tidak berlaku.", "The tenant gets a new link, and the old one stops working at once."), yes: t("Ya, kirim ulang", "Yes, send again"), danger: false, run: send }) : send()} disabled={busy} className={waitingId || signed ? buttonQuiet : "key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold [&_svg]:fill-current"}>
           <WhatsAppIcon />
           {busy ? t("Menyiapkan…", "Preparing…") : waitingId ? t("Kirim ulang", "Send again") : signed ? t("Kirim kontrak baru", "Send a new contract") : t("Kirim kontrak", "Send contract")}
         </button>

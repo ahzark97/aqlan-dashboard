@@ -1,7 +1,7 @@
 "use client";
 
 import { ThemeSwitch } from "@/components/theme-switch";
-import { logout } from "@/app/login/actions";
+import { LogoutButton } from "@/components/logout-button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -180,15 +180,10 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
                 {t("Akun saya", "My account")}
                 {plan && <span className="absolute -top-2 right-2 flex"><PlanTag plan={plan} /></span>}
               </Link>
-              <form action={logout}>
-                <button
-                  type="submit"
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100"
-                >
-                  <LogOut className="h-4 w-4 text-stone-500" aria-hidden="true" />
-                  {t("Keluar", "Log out")}
-                </button>
-              </form>
+              <LogoutButton className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-stone-50 px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-200 hover:bg-stone-100">
+                <LogOut className="h-4 w-4 text-stone-500" aria-hidden="true" />
+                {t("Keluar", "Log out")}
+              </LogoutButton>
             </div>
           </div>
         )}

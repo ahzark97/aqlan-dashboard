@@ -1,3 +1,4 @@
+import { Wind, Wifi, Zap } from "lucide-react";
 import { isHouse } from "@/lib/house";
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
@@ -222,6 +223,8 @@ export default async function FacilitiesPage() {
 
       <div className="space-y-3">
       <Fold
+        Icon={Wind}
+        tone="bg-cat-water text-cat-water-ink"
         title={t("Servis AC", "AC service")}
         id="ac"
         note={dueAcs.length ? t(`${dueAcs.length} perlu servis`, `${dueAcs.length} due`) : t("Aman", "None due")}
@@ -273,13 +276,13 @@ export default async function FacilitiesPage() {
       <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
       {keys && (
-        <Fold title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} id="wifi"
+        <Fold Icon={Wifi} tone="bg-cat-online text-cat-online-ink" title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} id="wifi"
           note={keys.wifiName || keys.more?.length ? (keys.gateCode ? t("Terisi", "Filled in") : t("Kode gerbang kosong", "No gate code yet")) : keys.gateCode ? t("WiFi kosong", "No WiFi yet") : t("Belum diisi", "Not filled in")}>
           <SecretsForm {...keys} />
         </Fold>
       )}
 
-      <Fold title={t("Token listrik", "Electricity tokens")} id="token" note={t(`${meters} dari ${meterPlaces} terisi`, `${meters} of ${meterPlaces} filled in`)}>
+      <Fold Icon={Zap} tone="bg-cat-power text-cat-power-ink" title={t("Token listrik", "Electricity tokens")} id="token" note={t(`${meters} dari ${meterPlaces} terisi`, `${meters} of ${meterPlaces} filled in`)}>
         <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">
           {t(
             "Salin nomor meter untuk beli token (mis. di Shopee) saat meteran mulai berbunyi. Ubah nomornya di halaman kamar.",

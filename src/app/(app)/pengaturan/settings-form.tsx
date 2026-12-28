@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { ChevronDown, Moon } from "lucide-react";
+import { BellRing, ChevronDown, Moon } from "lucide-react";
 import { TermField } from "@/components/term-field";
 import { useHouse, useT } from "@/components/lang-provider";
 import { perTerm } from "@/lib/rent-term";
@@ -341,6 +341,7 @@ function EmailSwitches({ off, recap }: { off: string[]; recap: boolean }) {
   return (
     <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 text-sm font-semibold">
+        <BellRing className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
         <span className="min-w-0 flex-1">{t("Pilih email yang dikirim", "Choose which emails to get")}</span>
         <span className="text-xs font-normal text-stone-600">{t(`${rows.filter(([k]) => !off.includes(k)).length} dari ${rows.length} aktif`, `${rows.filter(([k]) => !off.includes(k)).length} of ${rows.length} on`)}</span>
         <ChevronDown className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180" aria-hidden="true" />

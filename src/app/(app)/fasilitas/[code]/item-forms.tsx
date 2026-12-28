@@ -1,5 +1,6 @@
 "use client";
 
+import { useAsk } from "@/components/popup";
 import { Select } from "@/components/select";
 import { useLang, useT } from "@/components/lang-provider";
 import { Popup, popupYes } from "@/components/popup";
@@ -136,14 +137,16 @@ export function EventForm({ code, itemId, today, service = false }: { code: stri
 
 export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] }) {
   const [state, action, pending] = useActionState(checkAll.bind(null, code, itemIds), initial);
+  const [ask, popup] = useAsk();
   const t = useT();
   return (
     <div className="space-y-1">
-      <button type="button" disabled={pending} onClick={() => startTransition(() => action())} className={primary}>
+      <button type="button" disabled={pending} onClick={() => ask({ title: t(`Tandai ${itemIds.length} barang sudah dicek?`, `Mark ${itemIds.length} item${itemIds.length === 1 ? "" : "s"} as checked?`), body: t("Tanggal hari ini dicatat di semua barang kamar ini, dan tidak bisa dibatalkan.", "Today's date is noted on every item in this room. It can't be undone."), yes: t("Ya, sudah dicek", "Yes, checked"), danger: false, run: () => startTransition(() => action()) })} className={primary}>
         {pending ? t("Menyimpan…", "Saving…") : t("Tandai semua sudah dicek", "Mark all as checked")}
       </button>
       {state.ok && <p role="status" className="text-sm text-emerald-800">{state.ok}</p>}
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {popup}
     </div>
   );
 }

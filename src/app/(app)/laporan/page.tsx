@@ -87,6 +87,10 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
   const until = lastDay(lastMonth) < today ? lastDay(lastMonth) : today;
   const empty = emptyRooms(stays, `${year}-01-01`, until);
   const emptyFrom = empty.length ? `${empty.reduce((m, r) => (r.since < m ? r.since : m), until).slice(0, 7)}-01` : `${year}-01-01`;
+  const now = month === today.slice(0, 7); // the month that is still running
+  const step = (m: string, by: number) => { const d = new Date(m + "-01T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 7); };
+  const monthHref = (m: string) => `/laporan?tahun=${m.slice(0, 4)}&bulan=${m}`;
+  const arrow = "grid h-11 w-11 place-items-center rounded-full bg-stone-50 text-stone-700 ring-1 ring-stone-200 hover:bg-emerald-50 hover:text-emerald-800";
   const detailTitle = `${tr("Rincian", "Details for")} ${shownMonth(month)}`;
   const pic = pictures({ kos: kos?.property_name?.trim() || "Kos", year, months, title: detailTitle, lines, cur, rooms: roomTotals, occupancy, rentable, empty, from: emptyFrom, to: until, lang });
   const recap = [
@@ -107,6 +111,41 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
         title={tr("Laporan Keuangan", "Financial Report")}
         subtitle={tr("Uang masuk dan keluar per bulan, dihitung pada tanggal transfer.", "Money in and out each month, counted on the transfer date.")}
       />
+
+      <section aria-labelledby="detail" className="scroll-mt-6 space-y-6">
+        <MonthHero
+          cur={cur}
+          prev={prev}
+          best={months.length > 1 && cur.net === Math.max(...months.map((m) => m.net))}
+          title={shownMonth(month)}
+          now={now}
+          nav={
+            <nav aria-label={tr("Pilih bulan", "Choose month")} className="flex items-center gap-2">
+              <Link href={monthHref(step(month, -1))} aria-label={tr("Bulan sebelumnya", "Previous month")} className={arrow}><ChevronLeft className="h-5 w-5" aria-hidden="true" /></Link>
+              {!now && <Link href={monthHref(step(month, 1))} aria-label={tr("Bulan berikutnya", "Next month")} className={arrow}><ChevronRight className="h-5 w-5" aria-hidden="true" /></Link>}
+              {!now && <Link href="/laporan#detail" className="key key-soft key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{tr("Ke bulan ini", "This month")}</Link>}
+            </nav>
+          }
+          lines={lines}
+          lang={lang}
+          action={
+            <>
+              {lines.length > 0 && <SavePicture picture={pic.month} />}
+              <CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />
+            </>
+          }
+        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <LineList title={tr("Uang masuk", "Money in")} lines={inLines} pic="wallet" empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
+          <LineList
+            title={tr("Uang keluar", "Money out")}
+            lines={outLines}
+            pic="bills"
+            empty={tr("Belum ada biaya operasional atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
+            lang={lang}
+          />
+        </div>
+      </section>
 
       <SummaryStrip
         heading={
@@ -159,33 +198,6 @@ export default async function ReportPage({ searchParams }: PageProps<"/laporan">
       >
         <MonthChart months={months} selected={month} lang={lang} />
       </Panel>
-
-      <section aria-labelledby="detail" className="scroll-mt-6 space-y-6">
-        <MonthHero
-          cur={cur}
-          prev={prev}
-          best={months.length > 1 && cur.net === Math.max(...months.map((m) => m.net))}
-          title={detailTitle}
-          lines={lines}
-          lang={lang}
-          action={
-            <>
-              {lines.length > 0 && <SavePicture picture={pic.month} />}
-              <CopyButton label={tr("Salin ringkasan untuk grup", "Copy summary for the group")} text={recap} />
-            </>
-          }
-        />
-        <div className="grid gap-6 lg:grid-cols-2">
-          <LineList title={tr("Uang masuk", "Money in")} lines={inLines} pic="wallet" empty={tr("Belum ada pembayaran di bulan ini.", "No payments this month yet.")} lang={lang} />
-          <LineList
-            title={tr("Uang keluar", "Money out")}
-            lines={outLines}
-            pic="bills"
-            empty={tr("Belum ada biaya operasional atau perbaikan dibayar di bulan ini.", "No bills or repairs paid this month yet.")}
-            lang={lang}
-          />
-        </div>
-      </section>
 
       <Panel title={tr(`Pemasukan per kamar ${year}`, `Income per room ${year}`)} id="per-kamar" action={roomTotals.some((r) => r.amount > 0) && <SavePicture picture={pic.rooms} />}>
         <RoomIncomeChart rows={roomTotals} lang={lang} />

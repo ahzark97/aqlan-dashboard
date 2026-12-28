@@ -1,3 +1,4 @@
+import { AccountSky } from "@/components/fireflies";
 import { PlanName } from "@/components/plan-tag";
 import { NoAccessPage } from "@/components/no-access";
 import { EmptyState, Panel } from "@/components/ledger";
@@ -56,7 +57,8 @@ export default async function SubscriptionPage() {
   const canPay = ready && (isSandbox() || !sub.comped);
 
   return (
-    <div className="space-y-8">
+    <div className="relative z-10 space-y-8">
+      <AccountSky />
       {header}
       {ready && isSandbox() && (
         <p role="note" className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-gold-700 ring-1 ring-gold-200">

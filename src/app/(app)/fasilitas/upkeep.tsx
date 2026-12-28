@@ -1,3 +1,4 @@
+import { Hammer } from "lucide-react";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; tod
   }));
 
   return (
-    <Fold title={t("Servis gedung", "Building upkeep")} id="servis" note={services.length ? t(`${services.length} jenis`, `${services.length} kind${services.length === 1 ? "" : "s"}`) : t("Belum ada", "None yet")}>
+    <Fold Icon={Hammer} tone="bg-cat-pay text-cat-pay-ink" title={t("Servis gedung", "Building upkeep")} id="servis" note={services.length ? t(`${services.length} jenis`, `${services.length} kind${services.length === 1 ? "" : "s"}`) : t("Belum ada", "None yet")}>
       {services.length === 0 ? (
         <p className="px-4 py-5 text-sm text-stone-600 sm:px-5">
           {t("Belum ada servis. ", "No services yet. ")}

@@ -3,7 +3,7 @@
 import { TermField } from "@/components/term-field";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
-import { Check, ChevronDown, Landmark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Landmark, MessageCircleQuestionMark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 import { Popup, popupNo, popupYes } from "@/components/popup";
 import { Door, Roof, Sky, Street, StreetSign, StreetTrees } from "@/components/house";
@@ -475,7 +475,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
                     )}
                     {on && (house ? (
                       <details className="mt-1" open={Boolean(r.reason)}>
-                        <summary className="key key-plain key-small inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-semibold">{t("Alasan harganya beda", "Why the price differs")}</summary>
+                        <summary className="key key-plain key-small inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-semibold"><MessageCircleQuestionMark className="h-4 w-4 text-gold-600" aria-hidden="true" />{t("Alasan harganya beda", "Why the price differs")}</summary>
                         <ReasonPicker id={r.id} initial={r.reason} />
                       </details>
                     ) : <ReasonPicker id={r.id} initial={r.reason} />)}

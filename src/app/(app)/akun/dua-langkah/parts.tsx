@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Smartphone } from "lucide-react";
+import { Keyboard, Smartphone } from "lucide-react";
 import { CodeInput } from "@/components/code-input";
 import { CopyButton } from "@/components/copy-button";
 import { inputClass } from "@/components/form-fields";
@@ -45,7 +45,7 @@ function ScanDevice({ setup }: { setup: NonNullable<StepState["setup"]> }) {
           <p>{t("Di aplikasi itu, pindai QR ini.", "In that app, scan this QR code.")}</p>
           <div role="img" aria-label={t("QR untuk aplikasi autentikator", "QR code for the authenticator app")} className="w-44 rounded-xl p-3 [&>svg]:h-auto [&>svg]:w-full" style={{ background: "#fff" }} dangerouslySetInnerHTML={{ __html: setup.qr }} />
           <details>
-            <summary className="key key-plain key-small mb-3 inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 font-semibold">{t("Tidak bisa memindai?", "Can't scan it?")}</summary>
+            <summary className="key key-plain key-small mb-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 font-semibold"><Keyboard className="h-4 w-4 text-gold-600" aria-hidden="true" />{t("Tidak bisa memindai?", "Can't scan it?")}</summary>
             <p className="mb-2">{t("Pilih masukkan kunci secara manual, lalu tempel ini. Jangan bagikan ke siapa pun.", "Choose to enter a key by hand, then paste this. Never share it.")}</p>
             <p className="mb-2 break-all rounded-lg bg-stone-50 px-3 py-2 font-mono text-xs ring-1 ring-stone-200">{setup.secret}</p>
             <CopyButton text={setup.secret} label={t("Salin kunci", "Copy key")} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold" />

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import { Ban, CalendarDays, ChevronDown, DoorOpen, House, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
+import { light } from "@/components/scroll-to-hash";
 import { CopyButton } from "@/components/copy-button";
 import { Field, inputClass } from "@/components/form-fields";
 import { WhatsAppLogo } from "@/components/wa-chat";
@@ -90,6 +91,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const name = (m: ListedMessage) => (lang === "en" ? m.title[1] : m.title[0]);
   const label = (k: FillKey) => t(FILLS[k].id, FILLS[k].en);
   const pick = (m: ListedMessage) => {
+    // Found by searching: show where it is.
+    if (find !== null) requestAnimationFrame(() => { const box = document.getElementById("wa-isi"); if (box) { box.scrollIntoView({ block: "nearest" }); light(box); } });
     setKey(m.key);
     setEditing("no");
     setNote(null);
@@ -233,7 +236,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
                 )}
               </span>
             </div>
-            <div className="wa-wall rounded-xl p-3">
+            <div id="wa-isi" className="wa-wall scroll-mb-28 rounded-xl p-3">
               <textarea aria-label={t("Isi pesan, bisa diubah sebelum dikirim", "The message, can be changed before sending")} value={text} readOnly={everyone} onChange={(e) => setOwn({ from: made, text: e.target.value })}
                 className="wa-bubble wa-out field-sizing-content block min-h-24 w-full resize-none text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brand" />
             </div>

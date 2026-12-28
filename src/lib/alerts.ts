@@ -85,7 +85,7 @@ function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
   const text = [
     `Peringatan harian ${d.kos}, ${formatDate(d.today)}`,
     "",
-    d.rent.length ? `Sewa telat lebih dari ${d.grace} hari (total ${rupiah(rentTotal)}):` : "Tidak ada sewa yang telat.",
+    d.rent.length ? `Tagihan penghuni yang telat (total ${rupiah(rentTotal)}):` : "Tidak ada sewa yang telat.",
     ...rentLines,
     ...(d.bills.length ? ["", "Biaya operasional lewat jatuh tempo:", ...billLines] : []),
     ...(tomorrow.length ? ["", "Biaya operasional jatuh tempo besok:", ...tomorrow.map((b) => `- ${b.description}: ${money(b)}`)] : []),
@@ -106,7 +106,7 @@ function render(d: Digest, opts: { test?: boolean; appUrl?: string }) {
       P(`${opts.test ? "Email tes. " : ""}${count + repairs.length ? "Yang perlu diurus" : "Tidak ada yang perlu diurus"}, ${esc(formatDate(d.today))}`),
       d.rent.length
         ? list(
-            `Sewa telat lebih dari ${d.grace} hari: ${esc(rupiah(rentTotal))}`,
+            `Tagihan penghuni yang telat: ${esc(rupiah(rentTotal))}`,
             d.rent.map((r) => [`<b style="white-space:nowrap">${esc(r.room)}</b>`, `${esc(r.tenant)}<br>${small(`${esc(rentTitle(r))}, telat ${r.days_late} hari`)}`, esc(rupiah(Number(r.remaining)))]),
           )
         : list("Tidak ada sewa yang telat", []),
@@ -142,6 +142,7 @@ export type Recap = {
   payments: (Who & Pick<InvoiceRow, "kind" | "period_start" | "period_end" | "description"> & { amount: number; method: string; method_label: string | null; left: number })[];
   reports: { room: string | null; title: string; kind: string; done: boolean }[];
   broken: { room: string | null; item: string; condition: Condition; note: string | null }[];
+  late?: (Who & { left: number; days: number })[]; // since 0083
   arrivals: Who[];
   leaving: (Who & { deposit: number })[];
 };
@@ -156,6 +157,9 @@ export function renderRecap(d: Recap, appUrl?: string) {
     d.arrivals.length && `${d.arrivals.length} check-in besok`,
     d.leaving.length && `${d.leaving.length} keluar besok`,
   ].filter(Boolean).join(", ");
+  // Still unpaid: listed along, but no reason to send by itself (the morning email does that).
+  const late = d.late ?? [];
+  const lateTotal = late.reduce((s, x) => s + Number(x.left), 0);
   const place = (room: string | null) => (room ? `Kamar ${room}` : "Area bersama");
   const paid = (p: Recap["payments"][number]) => `${invoiceTitle(p)}, ${methodName(p.method, p.method_label, (id) => id)}, ${Number(p.left) > 0 ? `kurang ${rupiah(Number(p.left))}` : "lunas"}`;
   const wrong = [
@@ -170,6 +174,7 @@ export function renderRecap(d: Recap, appUrl?: string) {
     ...(d.arrivals.length ? ["", "Check-in besok, siapkan kamar dan kuncinya:", ...d.arrivals.map((a) => `- Kamar ${a.room} · ${a.tenant}`)] : []),
     ...(d.leaving.length ? ["", "Keluar besok, cek kamar dan ambil kuncinya:", ...d.leaving.map((l) => `- Kamar ${l.room} · ${l.tenant} (${back(l)})`)] : []),
     ...(d.payments.length ? ["", `Pembayaran masuk (total ${rupiah(total)}):`, ...d.payments.map((p) => `- Kamar ${p.room} · ${p.tenant}: ${rupiah(Number(p.amount))} (${paid(p)})`)] : []),
+    ...(late.length ? ["", `Masih belum dibayar (total ${rupiah(lateTotal)}):`, ...late.map((x) => `- Kamar ${x.room} · ${x.tenant}: ${rupiah(Number(x.left))}, telat ${x.days} hari`)] : []),
     ...(wrong.length ? ["", "Kerusakan yang masuk hari ini:", ...wrong.map((w) => `- ${w.where} · ${w.what}: ${w.how}`)] : []),
     ...(appUrl ? ["", `Buka Kozin: ${appUrl}${page}`] : []),
   ].join("\n");
@@ -184,6 +189,7 @@ export function renderRecap(d: Recap, appUrl?: string) {
       d.arrivals.length ? list("Check-in besok", d.arrivals.map((a) => [...who(a, "Siapkan kamar dan kuncinya"), ""])) : "",
       d.leaving.length ? list("Keluar besok", d.leaving.map((l) => [...who(l, `Cek kamar dan ambil kuncinya, ${back(l)}`), ""])) : "",
       d.payments.length ? list(`Pembayaran masuk: ${esc(rupiah(total))}`, d.payments.map((p) => [...who(p, paid(p)), esc(rupiah(Number(p.amount)))])) : "",
+      late.length ? list(`Masih belum dibayar: ${esc(rupiah(lateTotal))}`, late.map((x) => [...who(x, `telat ${x.days} hari`), esc(rupiah(Number(x.left)))])) : "",
       wrong.length ? list("Kerusakan yang masuk hari ini", wrong.map((w) => [`<b>${esc(w.what)}</b><br>${small(esc(w.how))}`, esc(w.where)])) : "",
     ].join(""),
     button: appUrl ? { label: "Buka Kozin", href: esc(appUrl) + page } : undefined,

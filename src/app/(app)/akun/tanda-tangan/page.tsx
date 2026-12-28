@@ -1,3 +1,4 @@
+import { AccountSky } from "@/components/fireflies";
 import Image from "next/image";
 import { BackLink } from "@/components/back-link";
 import { NoAccessPage } from "@/components/no-access";
@@ -16,7 +17,8 @@ export default async function SignaturePage({ searchParams }: PageProps<"/akun/t
   if (user.profile?.role !== "owner") return <NoAccessPage title={["Tanda tangan", "Signature"]} />;
   const now = await loadSignature(await createClient());
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="relative z-10 max-w-xl space-y-6">
+      <AccountSky />
       <div className="space-y-2">
         <BackLink href="/akun">{t("Akun saya", "My account")}</BackLink>
         <PageHeader pic="person" title={t("Tanda tangan", "Signature")} subtitle={t(`Dicetak di kwitansi PDF, di atas nama ${user.profile.fullName}.`, `Printed on PDF receipts, above the name ${user.profile.fullName}.`)} />

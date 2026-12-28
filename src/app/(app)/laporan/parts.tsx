@@ -166,6 +166,8 @@ export function MonthHero({
   prev,
   best,
   title,
+  now,
+  nav,
   lines,
   lang = "id",
   action,
@@ -174,6 +176,8 @@ export function MonthHero({
   prev: MonthTotals | null;
   best: boolean;
   title: string;
+  now: boolean; // this month, still running
+  nav: React.ReactNode; // to other months
   lines: LedgerLine[];
   lang?: Lang;
   action?: React.ReactNode;
@@ -184,20 +188,22 @@ export function MonthHero({
   const delta = prev ? cur.net - prev.net : null;
   const SHORT = new Intl.DateTimeFormat(locale(lang), { month: "long", timeZone: "UTC" });
   return (
-    <section className="slab relative overflow-hidden rounded-2xl bg-white">
-      {best && cur.net > 0 && (
-        <span className="absolute right-0 top-0 rounded-bl-2xl bg-gold-500 px-3 py-1.5 text-xs font-bold text-on-gold">
-          ★ {t("Bulan terbaik tahun ini", "Best month this year")}
-        </span>
-      )}
+    <section className={"slab relative overflow-hidden rounded-2xl bg-white" + (now ? " slab-on" : "")}>
+      <div className={"flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-100 px-5 py-2.5 sm:px-6" + (now ? " tint-card" : "")}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h2 id="detail" className="text-xl first-letter:uppercase">{title}</h2>
+          {now && <span className="rounded-full bg-gold-500 px-2.5 py-1 text-xs font-bold text-on-gold">{t("Bulan ini", "This month")}</span>}
+          {best && cur.net > 0 && <span className="rounded-full bg-gold-100 px-2.5 py-1 text-xs font-bold text-gold-700">★ {t("Terbaik tahun ini", "Best this year")}</span>}
+        </div>
+        {nav}
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-4 pt-5 sm:px-6">
         <div>
-          <h2 id="detail" className="text-lg">{title}</h2>
-          <p className={"mt-1 font-display text-4xl font-semibold tabular-nums sm:text-5xl " + (cur.net < 0 ? "text-red-700" : "text-stone-900")}>
+          <p className={"font-display text-4xl font-semibold tabular-nums sm:text-5xl " + (cur.net < 0 ? "text-red-700" : "text-stone-900")}>
             {rupiah(cur.net)}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
-            {t("bersih", "net")}
+            {now ? t("bersih sejauh ini", "net so far") : t("bersih", "net")}
             {delta !== null && prev && (
               <span
                 className={

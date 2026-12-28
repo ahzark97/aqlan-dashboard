@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
+import { LogoutButton } from "@/components/logout-button";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { signupAllowed } from "@/lib/signup";
@@ -42,11 +43,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
             <span className="mt-0.5 flex items-center gap-2 text-xs text-chrome-ink/60">{role}{plan && <PlanTag plan={plan} />}</span>
           </span>
         </Link>
-        <form action={logout}>
-          <button type="submit" title={t("Keluar", "Log out")} aria-label={t("Keluar", "Log out")} className={iconBtn}>
-            <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-        </form>
+        <LogoutButton title={t("Keluar", "Log out")} className={iconBtn}><LogOut className="h-[18px] w-[18px]" aria-hidden="true" /></LogoutButton>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-snow/10 pt-3 [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:pt-1.5">
         <ThemeSwitch />
@@ -57,7 +54,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
 }
 
 // These accounts have no menu, so log-out sits in the message itself.
-function LogoutButton({ label }: { label: string }) {
+function LogoutHere({ label }: { label: string }) {
   return (
     <form action={logout} className="mt-4">
       <button type="submit" className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
@@ -78,7 +75,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
           <h1 className="text-lg">{t("Akses Anda dihentikan", "Your access has been stopped")}</h1>
           <p className="mt-2 text-sm">{t("Pemilik kos menghentikan akses akun ini. Hubungi pemilik kos kalau ini keliru.", "The kos owner stopped this account's access. Contact them if this is a mistake.")}</p>
-          <LogoutButton label={t("Keluar", "Log out")} />
+          <LogoutHere label={t("Keluar", "Log out")} />
         </div>
       );
     }
@@ -93,7 +90,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
             ", but the owner hasn't given this account access yet. Ask the owner to add it, then reload the page.",
           )}
         </p>
-        <LogoutButton label={t("Keluar", "Log out")} />
+        <LogoutHere label={t("Keluar", "Log out")} />
       </div>
     );
   }

@@ -1,7 +1,7 @@
 import { loadDayRates } from "@/lib/relative-stays";
 import { defaultTerm, isHouse, renewDays } from "@/lib/house";
 import { ServicesForm } from "./services-form";
-import { SectionHighlight, SettingsSearch } from "./settings-search";
+import { SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -158,7 +158,6 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       >
         {canEdit && !mail && <SettingsSearch />}
       </PageHeader>
-      <SectionHighlight />
       {children}
       {!mail && <TabBar
         label={t("Bagian pengaturan", "Settings parts")}

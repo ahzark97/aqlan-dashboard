@@ -1,7 +1,7 @@
 import { PlanTag } from "@/components/plan-tag";
 import Link from "next/link";
 import { ChevronRight, DoorOpen, KeyRound, LogOut, ShieldCheck, Signature, Sparkles } from "lucide-react";
-import { logout } from "@/app/login/actions";
+import { LogoutButton } from "@/components/logout-button";
 import { NightSky } from "@/components/motion";
 import { PageHeader } from "@/components/page-header";
 import { LampLight, RoadThing, type RoadSpot } from "@/components/road-thing";
@@ -157,12 +157,10 @@ export default async function AccountPage() {
           </Link>
         </li>
         <li>
-          <form action={logout}>
-            <button type="submit" className={row}>
-              <LogOut className={icon} aria-hidden="true" />
-              <span className="flex-1 font-medium text-stone-900">{t("Keluar", "Log out")}</span>
-            </button>
-          </form>
+          <LogoutButton className={row}>
+            <LogOut className={icon} aria-hidden="true" />
+            <span className="flex-1 font-medium text-stone-900">{t("Keluar", "Log out")}</span>
+          </LogoutButton>
         </li>
       </ul>
     </div>

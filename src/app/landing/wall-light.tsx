@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Fireflies, type Fly } from "@/components/fireflies";
 
 // What moves on the wall behind the page, and only here:
 //   beside the sample app    fireflies by night, motes in the sun by day
@@ -10,23 +11,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 // Everywhere else only the road. Put WallLight directly inside the element
 // holding the sections, like the road.
 
-// Each firefly: left %, top % of its place, size px, seconds for one round, way
-// it wanders. On a phone only those near the edges show, the rest is covered.
-type Fly = [number, number, number, number, 1 | 2 | 3];
+// On a phone only the flies near the edges show, the rest is covered.
 const BESIDE: Fly[] = [[5, 16, 4, 17, 1], [13, 30, 3, 21, 2], [8, 47, 5, 19, 3], [16, 63, 3, 23, 1], [4, 78, 4, 18, 2], [94, 12, 3, 20, 3], [86, 26, 5, 18, 1], [95, 41, 4, 22, 2], [88, 58, 3, 19, 3], [96, 72, 5, 21, 1], [85, 88, 4, 17, 2]];
 const ABOVE: Fly[] = [[8, 30, 4, 19, 2], [22, 62, 3, 17, 1], [34, 24, 3, 22, 3], [64, 56, 4, 20, 2], [77, 28, 5, 18, 1], [91, 58, 3, 21, 3]];
-
-function Fireflies({ list, style }: { list: Fly[]; style: CSSProperties }) {
-  return (
-    <div className="absolute inset-x-0" style={style}>
-      {list.map(([x, y, size, every, way]) => (
-        <span key={x} className="moves firefly" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationName: `wander-${way}`, animationDuration: `${every}s`, animationDelay: `-${(x * 7) % every}s` }}>
-          <i className="moves" style={{ animationDuration: `${2.6 + (y % 5) * 0.5}s`, animationDelay: `-${(y * 3) % 5}s` }} />
-        </span>
-      ))}
-    </div>
-  );
-}
 
 // Two windows in one row, half a round apart: always one in sight, never two close.
 function Windows({ of }: { of: { top: number; height: number } }) {

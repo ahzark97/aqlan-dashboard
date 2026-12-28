@@ -542,18 +542,28 @@
 :target {
   scroll-margin-top: 1.5rem;
 }
+/* A gold border for about 4 seconds: two beats, then it fades. With less motion
+   it just stays until ScrollToHash takes it away. */
 .jump-now {
-  animation: jump-flash 1.6s ease-out 1;
+  outline: 3px solid var(--color-gold-500);
+  outline-offset: 3px;
+  animation: jump-flash 4.2s ease-out 1;
 }
 @keyframes jump-flash {
-  0%,
-  35% {
-    box-shadow: 0 0 0 3px var(--color-gold-500);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
+  0%, 22%, 44%, 80% { outline-color: var(--color-gold-500); outline-offset: 3px; }
+  11%, 33% { outline-color: color-mix(in oklab, var(--color-gold-500) 35%, transparent); outline-offset: 8px; }
+  100% { outline-color: transparent; outline-offset: 3px; }
 }
+/* Biaya operasional opens: the ring fills, the month runs up to today, the due
+   days pop up one by one. */
+.ring-fill { animation: ring-fill 0.9s ease-out backwards; }
+@keyframes ring-fill { from { stroke-dashoffset: 213.7; } }
+.strip-grow { transform-origin: left; animation: strip-grow 0.9s 0.15s ease-out backwards; }
+@keyframes strip-grow { from { transform: scaleX(0); } }
+.strip-today { animation: strip-today 0.5s 0.85s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
+@keyframes strip-today { from { opacity: 0; transform: translateY(-14px); } }
+.strip-pin { animation: strip-pin 0.45s cubic-bezier(0.3, 1.7, 0.6, 1) backwards; animation-delay: calc(0.3s + var(--i, 0) * 90ms); }
+@keyframes strip-pin { from { opacity: 0; scale: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .jump-now {
     animation: none;

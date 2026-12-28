@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import {
   BadgePercent, BedDouble, Bell, Bike, Building2, CalendarPlus, Crown, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
@@ -21,21 +21,21 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "denda", title: ["Denda telat", "Late fees"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "harga", id: "s-monthly-fees", title: ["Biaya bulanan penghuni", "Monthly fees for tenants"], words: "biaya bulanan air parkir wifi internet listrik motor mobil water monthly fee", Icon: CalendarPlus, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "harga", id: "s-parking", title: ["Parkir dan kendaraan", "Parking and vehicles"], words: "parkir kendaraan motor mobil sepeda plat nomor tempat batas biaya parking vehicle car bike plate limit", Icon: Bike, tone: "bg-cat-net text-cat-net-ink" },
-  { tab: "kos", id: "", to: "/setup", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "kos", id: "", to: "/setup?step=2", title: ["Kamar per lantai", "Rooms by floor"], words: "kamar rumah blok tambah hapus lantai kode nomor room add delete floor", Icon: BedDouble, tone: "bg-cat-online text-cat-online-ink" },
-  { tab: "harga", id: "", to: "/setup?step=3", title: ["Harga per kamar", "Room prices"], words: "harga kamar beda khusus room price special different", Icon: BadgePercent, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "kos", id: "", to: "/setup#sorot", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "", to: "/setup?step=2#sorot", title: ["Kamar per lantai", "Rooms by floor"], words: "kamar rumah blok tambah hapus lantai kode nomor room add delete floor", Icon: BedDouble, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "harga", id: "", to: "/setup?step=3#sorot", title: ["Harga per kamar", "Room prices"], words: "harga kamar beda khusus room price special different", Icon: BadgePercent, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "kos", id: "dokumen", title: ["Dokumen penghuni", "Tenant documents"], words: "dokumen ktp buku nikah kk kartu keluarga syarat wajib documents", Icon: FileCheck2, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "kos", id: "s-contract", title: ["Kontrak dan peraturan properti", "Contract and house rules"], words: "kontrak digital perjanjian sewa peraturan tata tertib tanda tangan contract agreement house rules sign", Icon: FileSignature, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
-  { tab: "tim", id: "", to: "/setup/staf", title: ["Akun staf", "Staff accounts"], words: "staf staff penjaga undang invite akses login akun keuangan access caretaker", Icon: UserPlus, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "tim", id: "", to: "/setup/staf#sorot", title: ["Akun staf", "Staff accounts"], words: "staf staff penjaga undang invite akses login akun keuangan access caretaker", Icon: UserPlus, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "", to: "/tugas#laporan", title: ["Laporan penghuni lewat QR", "Tenant reports by QR"], words: "komplain keluhan laporan lapor rusak qr tugas penghuni complaint report problem task", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "email", id: "s-email", title: ["Email dan notifikasi", "Emails and notifications"], words: "email peringatan pagi notifikasi notification alert harian daily matikan turn off mute", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "email", id: "s-templates", title: ["Kata-kata pesan WhatsApp", "WhatsApp message wording"], words: "pesan whatsapp wa kata teks pengingat kwitansi teknisi template reminder receipt message", Icon: MessageSquareText, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "", to: "/bill#types", title: ["Jenis biaya operasional", "Operating cost types"], words: "jenis kategori biaya pengeluaran laporan custom category expense cost type report", Icon: Wallet, tone: "bg-cat-water text-cat-water-ink" },
-  { tab: "email", id: "", to: "/akun/tanda-tangan", title: ["Tanda tangan di kwitansi", "Signature on receipts"], words: "tanda tangan ttd paraf kwitansi tagihan pdf signature sign receipt", Icon: Signature, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "email", id: "", to: "/akun/tanda-tangan#sorot", title: ["Tanda tangan di kwitansi", "Signature on receipts"], words: "tanda tangan ttd paraf kwitansi tagihan pdf signature sign receipt", Icon: Signature, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "langganan", id: "", title: ["Langganan Kozin", "Kozin subscription"], words: "langganan paket upgrade pro juragan bayar kozin plan billing subscription", Icon: Crown, tone: "bg-cat-pay text-cat-pay-ink" },
 ];
 
@@ -47,6 +47,7 @@ const TAB_NAME: Record<Tab, [string, string]> = {
   langganan: ["Langganan", "Subscription"],
 };
 
+// Parts of the page that open by themselves (message-sender) listen for this.
 const flash = () => setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 120);
 
 export function SettingsSearch() {
@@ -62,7 +63,7 @@ export function SettingsSearch() {
         return terms.every((w) => hay.includes(w));
       })
     : [];
-  const href = (e: Entry) => e.to ?? (e.tab === "langganan" ? "/langganan" : e.tab === "email" ? `/pesan#${e.id}` : `/pengaturan?tab=${e.tab}#${e.id}`);
+  const href = (e: Entry) => e.to ?? (e.tab === "langganan" ? "/langganan#sorot" : e.tab === "email" ? `/pesan#${e.id}` : `/pengaturan?tab=${e.tab}#${e.id}`);
 
   return (
     <div className="w-full sm:w-72">
@@ -114,32 +115,4 @@ export function SettingsSearch() {
       </div>
     </div>
   );
-}
-
-// After opening a setting (from search or an "Ubah" link elsewhere), scroll
-// to its section and give it a short gold highlight so the eye finds it.
-const HIGHLIGHT = ["ring-2", "ring-gold-400", "transition-shadow"];
-export function SectionHighlight() {
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const run = () => {
-      const target = decodeURIComponent(window.location.hash.slice(1));
-      if (!target) return;
-      // The section can render a moment after navigation; try a few times.
-      let tries = 0;
-      const find = () => {
-        const el = document.getElementById(target);
-        if (!el && tries++ < 10) { timer = setTimeout(find, 100); return; }
-        if (!el) return;
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        el.classList.add(...HIGHLIGHT);
-        timer = setTimeout(() => el.classList.remove(...HIGHLIGHT), 2200);
-      };
-      find();
-    };
-    run();
-    window.addEventListener("hashchange", run);
-    return () => { window.removeEventListener("hashchange", run); if (timer) clearTimeout(timer); };
-  }, []);
-  return null;
 }

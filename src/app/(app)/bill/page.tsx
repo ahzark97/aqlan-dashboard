@@ -7,7 +7,7 @@ import { costText, named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Repeat, Tags } from "lucide-react";
 import { getCurrentUser, seesMoney } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -366,7 +366,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         {paid.length > 0 && (
           <details open={unpaid.length === 0} className="group/paid border-t border-stone-100">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-stone-700 sm:px-5">
-              {t(`Sudah dibayar (${paid.length})`, `Paid (${paid.length})`)}
+              <span className="flex items-center gap-3"><span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><CircleCheck className="h-5 w-5" /></span>{t(`Sudah dibayar (${paid.length})`, `Paid (${paid.length})`)}</span>
               <span className="flex items-center gap-2 tabular-nums text-emerald-700">
                 {rupiah(paidTotal)}
                 <ChevronDown aria-hidden="true" className="h-4 w-4 text-stone-400 transition-transform group-open/paid:rotate-180" />
@@ -408,7 +408,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       )}
 
       {isOwner && others.length > 0 && (
-        <Fold title={t("Tagihan rutin lain", "Other recurring bills")} id="recurring" note={String(others.length)}>
+        <Fold Icon={Repeat} tone="bg-cat-net text-cat-net-ink" title={t("Tagihan rutin lain", "Other recurring bills")} id="recurring" note={String(others.length)}>
           <p className="px-4 pt-3 text-sm text-stone-600 sm:px-5">
             {t(
               "Tidak muncul bulan ini: tagihan tahunan menunggu bulan jatuh temponya, dan yang nonaktif tidak dibuat.",
@@ -433,7 +433,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       )}
 
       {isOwner && (
-        <Fold title={t("Jenis biaya", "Cost types")} id="types" note={String(allTypes.length)}>
+        <Fold Icon={Tags} tone="bg-cat-power text-cat-power-ink" title={t("Jenis biaya", "Cost types")} id="types" note={String(allTypes.length)}>
           <p className="px-4 pt-3 text-sm text-stone-600 sm:px-5">
             {t("Dipakai untuk mengelompokkan biaya di Laporan.", "Used to group costs in Reports.")}
           </p>

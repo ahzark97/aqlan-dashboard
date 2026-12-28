@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/select";
-import { ArrowLeftRight, CalendarClock, ChevronDown, Heart, LogOut, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, CalendarX2, ChevronDown, DoorOpen, Heart, LogOut, type LucideIcon } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { Popup, popupNo, popupYes } from "@/components/popup";
 import { locale, type Lang } from "@/lib/i18n-shared";
@@ -103,7 +103,8 @@ export function EndEarly(p: Props) {
   const booked = p.status === "booked";
   return (
     <details ref={openIfLinked} id="keluar-paksa-section" className="group jump-target scroll-mt-6 rounded-2xl border border-red-200 bg-red-50">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center px-5 sm:px-6">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 sm:px-5">
+        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-100 text-red-800">{booked ? <CalendarX2 className="h-5 w-5" /> : <DoorOpen className="h-5 w-5" />}</span>
         <h3 id="keluar-paksa" className="text-base text-red-800">
           {booked ? t("Tidak jadi masuk? Batalkan pesanan", "Not moving in? Cancel the booking") : t("Sewa tidak dibayar? Keluar paksa", "Rent not paid? Forced move-out")}
         </h3>

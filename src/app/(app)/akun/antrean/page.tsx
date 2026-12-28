@@ -1,3 +1,4 @@
+import { AccountSky } from "@/components/fireflies";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { EmptyState, Panel } from "@/components/ledger";
@@ -22,7 +23,8 @@ export default async function QueuePage() {
   const { data } = await supabase.rpc("signup_queue");
   const queue = data as { hold: boolean; waiting: Row[] } | null;
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="relative z-10 max-w-2xl space-y-6">
+      <AccountSky />
       <BackLink href="/akun">{t("Akun saya", "My account")}</BackLink>
       <PageHeader pic="door" title={t("Antrean pendaftar", "Sign-up queue")} subtitle={t("Pemilik baru yang menunggu akses Kozin.", "New owners waiting for access to Kozin.")} />
       {!queue ? (

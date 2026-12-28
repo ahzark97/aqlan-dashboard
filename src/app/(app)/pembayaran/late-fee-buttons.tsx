@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { inputClass } from "@/components/form-fields";
 import { rupiah } from "@/lib/format";
 import { chargeLateFee, waiveLateFee, type FeeState } from "./late-fee-actions";
@@ -11,18 +12,20 @@ export function ChargeFeeButton({ rentInvoiceId, amount, refresh }: { rentInvoic
   const t = useT();
   const [pending, start] = useTransition();
   const [state, setState] = useState<FeeState>({ ok: null, error: null });
+  const [ask, popup] = useAsk();
   if (state.ok) return <p role="status" className="text-sm font-semibold text-emerald-800">{state.ok}</p>;
   return (
     <div className="flex flex-col items-end gap-1">
       <button
         type="button"
         disabled={pending}
-        onClick={() => start(async () => setState(await chargeLateFee(rentInvoiceId)))}
+        onClick={() => ask({ title: refresh ? t(`Perbarui denda jadi ${rupiah(amount)}?`, `Update the fee to ${rupiah(amount)}?`) : t(`Tagih denda ${rupiah(amount)}?`, `Charge a ${rupiah(amount)} late fee?`), body: t("Dendanya masuk ke tagihan penghuni. Bisa Anda hapus lagi dengan alasan.", "The fee goes on the tenant's bills. You can remove it again with a reason."), yes: refresh ? t("Ya, perbarui", "Yes, update") : t("Ya, tagih", "Yes, charge"), run: () => start(async () => setState(await chargeLateFee(rentInvoiceId))) })}
         className="key key-red key-small min-h-11 rounded-lg px-4 text-sm font-semibold"
       >
         {pending ? t("Menyimpan…", "Saving…") : refresh ? t(`Perbarui jadi ${rupiah(amount)}`, `Update to ${rupiah(amount)}`) : t(`Tagih denda ${rupiah(amount)}`, `Charge fee ${rupiah(amount)}`)}
       </button>
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {popup}
     </div>
   );
 }

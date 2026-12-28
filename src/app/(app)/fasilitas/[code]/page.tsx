@@ -1,6 +1,6 @@
 import { named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, History } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -384,6 +384,7 @@ export default async function RoomFacilitiesPage({
                         <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
                           <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-stone-700">
                             <ChevronRight aria-hidden="true" className="mr-1.5 h-4 w-4 text-stone-500 transition-transform group-open:rotate-90" />
+                            <History aria-hidden="true" className="mr-2 h-4 w-4 text-gold-600" />
                             {tr("Riwayat", "History")} ({history.length})
                           </summary>
                           <ul className="space-y-2 px-3 pb-3">
