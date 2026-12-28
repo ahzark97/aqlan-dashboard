@@ -32,11 +32,11 @@ Already fine: who runs Kozin, purposes and legal basis, rights, 3 × 24 hour bre
 
 ## Open
 
-**NIB and PSE: not made yet (owner, 2026-12-24).** Both before the first real payment.
+**NIB: issued 2026-12-28 (KBLI 62199, medium-low risk, with a standard certificate). PSE: not made yet,** needed before the first real payment.
 
 | # | What | Who | Weight |
 |---|---|---|---|
-| 1 | **NIB** through oss.go.id (PP 80/2019 art. 15, Permendag 19/2026 art. 4 and 7). Then fill `SITE.legal.nib`. | Owner | High |
+| 1 | **NIB: done 2026-12-28**, in `SITE.legal.nib`. Open duties of KBLI 62199: industry data report every 6 months, data-security SOP, competence training certificate, organisation structure document. | Owner | High |
 | 2 | **PSE registration** through OSS; the penalty is blocking the site. Then fill `SITE.legal.pse`. | Owner | High |
 | 3 | Data abroad (Singapore, US, Germany): PP 33/2026 art. 160-173 wants a written transfer assessment. The official list of approved countries was not found. | Lawyer, Claude can draft | Medium |
 | 4 | Impact assessment (art. 120): needed if family documents or payment data count as "specific" data. | Lawyer, Claude can draft | Medium |

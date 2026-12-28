@@ -34,7 +34,7 @@ export const SITE = {
   // then both pages say "draft" and stay out of Google.
   legal: { name: "Ahza Rafie Khalis", address: "Kemayoran, Jakarta Pusat", updated: "2026-12-27", final: false,
     // Business licence number (NIB) and PSE registration number; shown on every public page once filled in.
-    nib: "", pse: "" },
+    nib: "2812260094432", pse: "" },
   // Refund policy (/pengembalian-dana). days: full refund after a first
   // payment; replyDays and payoutDays are working days.
   refund: { days: 7, replyDays: 3, payoutDays: 14 },
