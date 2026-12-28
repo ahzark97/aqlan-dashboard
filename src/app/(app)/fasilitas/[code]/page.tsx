@@ -27,7 +27,6 @@ import {
   isOwnItem,
   itemAnchor,
 } from "@/lib/facilities";
-import { isHouse } from "@/lib/house";
 import { Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import {
   AddItem,
@@ -96,7 +95,6 @@ export default async function RoomFacilitiesPage({
     .select("property_name, ac_service_months, ac_technician_name, ac_technician_phone")
     .maybeSingle();
   const serviceMonths = settings?.ac_service_months ?? 6;
-  const house = await isHouse();
   const techBody = bodyOf("teknisi", await loadTemplates(supabase));
 
   let query = supabase
@@ -130,7 +128,7 @@ export default async function RoomFacilitiesPage({
   }
   const items = ((rawItems ?? []) as unknown as Item[]).sort(
     (a, b) =>
-      (shared ? 0 : groupOf(a.type.name).order - groupOf(b.type.name).order) ||
+      groupOf(a.type.name).order - groupOf(b.type.name).order ||
       a.type.sort_order - b.type.sort_order ||
       a.type.name.localeCompare(b.type.name),
   );
@@ -161,9 +159,18 @@ export default async function RoomFacilitiesPage({
   const groups = new Map<string, Item[]>();
   for (const i of items) {
     const part = groupOf(i.type.name);
-    const g = shared ? tr("Area bersama", "Shared area") : tr(part.id, part.en);
+    const g = tr(part.id, part.en);
     groups.set(g, [...(groups.get(g) ?? []), i]);
   }
+  // Two columns that each close up under one another: the next part goes to the
+  // shorter one, so there are no gaps. On a phone they are one list, in order.
+  const columns: { order: number; group: string; list: Item[] }[][] = [[], []];
+  const tall = [0, 0];
+  [...groups].forEach(([group, list], order) => {
+    const to = tall[0] <= tall[1] ? 0 : 1;
+    columns[to].push({ order, group, list });
+    tall[to] += list.length + 1;
+  });
   const isOwner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
   const today = todayJakarta();
@@ -235,9 +242,11 @@ export default async function RoomFacilitiesPage({
           code={code}
           shared={shared}
           types={(types ?? [])
-            .filter((t) => t.per_room !== shared && (inUse.has(t.id) || !isOwnItem(t)))
-            .map((t) => ({ id: t.id, name: named(t.name, t.name_en, lang) }))
-            .concat(missingItems((types ?? []).map((t) => t.name), shared, house).map((c) => ({ id: "common:" + c.name, name: named(c.name, c.en, lang) })))}
+            .filter((t) => inUse.has(t.id) || !isOwnItem(t))
+            .map((t) => ({ id: t.id as string, key: t.name as string, name: named(t.name, t.name_en, lang) }))
+            .concat(missingItems((types ?? []).map((t) => t.name)).map((c) => ({ id: "common:" + c.name, key: c.name, name: named(c.name, c.en, lang) })))
+            .map(({ id, key, name }) => ({ id, name, group: tr(groupOf(key).id, groupOf(key).en), order: groupOf(key).order }))
+            .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))}
         />
       )}
 
@@ -249,12 +258,15 @@ export default async function RoomFacilitiesPage({
         </Panel>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-      {[...groups].map(([group, list]) => (
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+      {columns.map((column, c) => (
+      <div key={c} className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-5">
+      {column.map(({ order, group, list }) => (
         <section
           key={group}
           aria-labelledby={`g-${group}`}
-          className="space-y-3"
+          style={{ order }}
+          className="space-y-2"
         >
           <h2 id={`g-${group}`} className="px-1 text-lg">
             {group}{" "}
@@ -413,6 +425,8 @@ export default async function RoomFacilitiesPage({
             })}
           </ul>
         </section>
+      ))}
+      </div>
       ))}
       </div>
     </div>

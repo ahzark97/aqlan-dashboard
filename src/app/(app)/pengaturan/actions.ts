@@ -22,7 +22,7 @@ const PRICES = [
   ["rate_couple", ["Sewa pasutri", "Couple rent"], 100_000, 50_000_000],
   ["booking_dp_amount", ["DP booking", "Booking down payment"], 0, 50_000_000],
   ["security_deposit_amount", ["Deposit", "Deposit"], 0, 50_000_000],
-  ["guest_fee_per_night", ["Biaya tamu per malam", "Guest fee per night"], 0, 5_000_000],
+  ["guest_fee_per_night", ["Tamu per orang per malam", "Guest per person per night"], 0, 5_000_000],
   ["relative_day_rate_one", ["Kerabat 1 orang per hari", "Relative, 1 person per day"], 0, 5_000_000],
   ["relative_day_rate_two", ["Kerabat 2 orang per hari", "Relatives, 2 people per day"], 0, 5_000_000],
   ["agent_commission_amount", ["Komisi agen", "Agent commission"], 0, 50_000_000],

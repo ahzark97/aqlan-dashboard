@@ -127,7 +127,7 @@ export async function savePricesStep(_prev: StepState, formData: FormData): Prom
     rate_couple: t("Sewa pasutri", "Couples' rent"),
     booking_dp_amount: t("DP booking", "Booking down payment"),
     security_deposit_amount: "Deposit",
-    guest_fee_per_night: t("Biaya tamu per malam", "Guest fee per night"),
+    guest_fee_per_night: t("Tamu per orang per malam", "Guest per person per night"),
   };
   const house = await isHouse();
   const update: Partial<Record<PriceField | "rent_months", number>> = {};

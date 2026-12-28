@@ -146,7 +146,7 @@ export function CheckAll({ code, itemIds }: { code: string; itemIds: string[] })
   );
 }
 
-export function AddItem({ code, types, shared }: { code: string; types: { id: string; name: string }[]; shared: boolean }) {
+export function AddItem({ code, types, shared }: { code: string; types: { id: string; name: string; group: string }[]; shared: boolean }) {
   const [state, action, pending] = useActionState(addItem.bind(null, code), initial);
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -192,10 +192,10 @@ export function AddItem({ code, types, shared }: { code: string; types: { id: st
                 {t("Pilih…", "Choose…")}
               </option>
               <option value="new">{t("Lainnya… (tulis sendiri)", "Other… (type your own)")}</option>
-              {types.map((ty) => (
-                <option key={ty.id} value={ty.id}>
-                  {ty.name}
-                </option>
+              {[...new Set(types.map((ty) => ty.group))].map((group) => (
+                <optgroup key={group} label={group}>
+                  {types.filter((ty) => ty.group === group).map((ty) => <option key={ty.id} value={ty.id}>{ty.name}</option>)}
+                </optgroup>
               ))}
             </select>
           </Field>

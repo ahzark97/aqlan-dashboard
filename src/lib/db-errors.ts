@@ -53,7 +53,7 @@ const EN: [RegExp, string][] = [
   [/^Kamar (.+) sudah dipesan mulai (.+)\.$/, "Room $1 is booked from $2."],
   [/^Kamar (.+) sudah dipakai kerabat lain di tanggal itu\.$/, "Another relative is using room $1 on those days."],
   [/^Kamar ini dipakai kerabat penghuni sampai (.+)\. Pilih tanggal mulai hari itu\.$/, "A tenant's relative is using this room until $1. Pick that day or later."],
-  [/^Tagihannya sudah dibayar, jadi tidak bisa dibatalkan\.$/, "The bill has a payment, so this can't be cancelled."],
+  [/^Tagihannya sudah dibayar, jadi tidak bisa dihapus\.$/, "The bill has a payment, so this can't be deleted."],
   [/^Jumlah orang harus 1 sampai 10\.$/, "People must be 1 to 10."],
   [/^Jumlah hari harus 1 sampai 31\.$/, "Days must be 1 to 31."],
   [/^Penghuni tidak ditemukan\.$/, "Tenant not found."],

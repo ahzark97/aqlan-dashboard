@@ -71,11 +71,11 @@ test("batal: tagihan batal dan kamar bebas; yang sudah dibayar tidak bisa", () =
   as(db, OWNER, async (t) => {
     const { other, stay } = await setup(t);
     const bill = await t.one(REC, [stay, "9-2", 0, 3, 1]);
-    await t.q("select cancel_relative_stay((select id from guest_stays where invoice_id = $1))", [bill]);
+    await t.q("select cancel_guest_stay((select id from guest_stays where invoice_id = $1))", [bill]);
     assert.equal(await t.one("select status::text from invoices where id = $1", [bill]), "void");
     const paid = await t.one(REC, [stay, "9-2", 0, 3, 1]);
     await t.q(`select record_payment($1, 450000, ${D})`, [paid]);
-    await t.refused("select cancel_relative_stay((select id from guest_stays where invoice_id = $1))", [paid], /sudah dibayar/);
+    await t.refused("select cancel_guest_stay((select id from guest_stays where invoice_id = $1))", [paid], /sudah dibayar/);
     await t.refused(START, [await tenant(t, "Sari"), other, 0], /dipakai kerabat/);
   }));
 
@@ -84,7 +84,7 @@ test("staf boleh mencatat tapi tidak membatalkan; orang luar tidak boleh apa-apa
     const { stay } = await setup(t);
     await t.be(STAFF);
     await t.one(REC, [stay, "9-2", 0, 1, 1]);
-    await t.refused("select cancel_relative_stay((select id from guest_stays limit 1))", [], /Not allowed/);
+    await t.refused("select cancel_guest_stay((select id from guest_stays limit 1))", [], /Not allowed/);
     await t.be(STRANGER);
     await t.refused(REC, [stay, "9-2", 5, 1, 1], /Not allowed/);
   }));
@@ -95,11 +95,14 @@ test("tamu di kamar penghuni sendiri tetap seperti dulu", () =>
     await t.q("update property_settings set guest_fee_per_night = 70000");
     const bill = await t.one(`select record_guest_stay($1, ${D}, 2)`, [stay]);
     assert.equal(Number(await t.one("select amount from invoices where id = $1", [bill])), 140000);
-    // With the number of people (0078): on the bill, the price stays per night.
+    // With the number of people (0078): on the bill, and the price is per person.
     const three = await t.one(`select record_guest_stay($1, ${D}, 2, null, 3)`, [stay]);
     const row = (await t.q("select amount::int, description from invoices where id = $1", [three]))[0];
-    assert.equal(row.amount, 140000);
+    assert.equal(row.amount, 420000);
     assert.match(row.description, /^Tamu menginap 3 orang, 2 malam/);
+    await t.q("select cancel_guest_stay((select id from guest_stays where invoice_id = $1))", [three]);
+    assert.equal(await t.one("select status::text from invoices where id = $1", [three]), "void");
+    assert.equal(await t.one("select cancelled_on is not null from guest_stays where invoice_id = $1", [three]), true);
     await t.refused(`select record_guest_stay($1, ${D}, 2, null, 11)`, [stay], /1 sampai 10/);
     await t.refused(`select record_guest_stay($1, ${D}, 2, null, 0)`, [stay], /1 sampai 10/);
   }));

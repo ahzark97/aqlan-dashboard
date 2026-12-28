@@ -11,7 +11,7 @@ import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listRooms, rentableCount } from "@/lib/rooms";
-import { Building, countByStatus, DayLegend, DueLegend } from "@/components/building";
+import { Building, countByStatus, DueLegend } from "@/components/building";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { duesByTenancy, weekFrom } from "@/lib/dues";
 import { allowedOccupants } from "@/lib/kos-profile";
@@ -46,6 +46,9 @@ export default async function RoomsPage() {
     const kinds = [...new Set(s.tenant.tenant_vehicles.map((v) => v.kind))];
     if (kinds.length) vehicles[s.id] = kinds;
   }
+
+  const parkedKinds: Record<string, number> = {};
+  for (const kinds of Object.values(vehicles)) for (const k of kinds) parkedKinds[k] = (parkedKinds[k] ?? 0) + 1;
 
   if (error) {
     return (
@@ -103,8 +106,7 @@ export default async function RoomsPage() {
           <Building street={house} rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} stays={daily} />
         </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
-        <DayLegend stays={daily} lang={lang} />
-        <Legend counts={counts} couples={house ? 0 : rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
+        <Legend counts={counts} couples={house ? 0 : rooms.filter((r) => r.has_couple_bed).length} days={Object.keys(daily).length} vehicles={parkedKinds} lang={lang} />
       </section>
 
       <Panel

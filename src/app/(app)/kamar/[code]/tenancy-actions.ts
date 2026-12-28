@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, parseRupiah, rupiah } from "@/lib/format";
-import { INVOICE_COLUMNS, payAsk, toInvoice, waLink } from "@/lib/invoices";
+import { INVOICE_COLUMNS, payAsk, toInvoice, todayJakarta, waLink } from "@/lib/invoices";
 import { bodyOf, fillTemplate } from "@/lib/templates";
 import { ROOM_CODE } from "@/lib/rooms";
 import { loadBank } from "@/lib/payout";
@@ -146,7 +146,7 @@ export async function correctDeposit(code: string, tenancyId: string, _prev: Act
 
 export type GuestState = { error: string | null; field?: string; ok?: string; wa?: string };
 
-// An overnight guest: nights x the rate in Pengaturan, due on the first
+// An overnight guest: nights x people x the rate in Pengaturan, due on the first
 // night (paid before the guest stays). Owner or staff may record it; the database function adds
 // the bill (staff can't write bills directly).
 export async function recordGuestStay(code: string, tenancyId: string, _prev: GuestState, formData: FormData): Promise<GuestState> {
@@ -182,7 +182,15 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
     loadBank(supabase),
   ]);
   let wa: string | undefined;
-  if (bill) {
+  // "Sudah dibayar": the payment is recorded along with the stay (owner only).
+  const how = String(formData.get("paid") ?? "");
+  let paid = false;
+  if (bill && (how === "cash" || how === "transfer") && (await ownerOnly())) {
+    const { error: payError } = await supabase.rpc("record_payment", { p_invoice_id: String(invoiceId), p_amount: toInvoice(bill).amount, p_paid_on: todayJakarta(), p_method: how });
+    paid = !payError;
+    if (payError) return { error: t("Tamunya sudah tercatat, tapi pembayarannya belum. Tandai lunas di Pembayaran.", "The guest is recorded, but the payment isn't. Mark it paid in Payments.") };
+  }
+  if (bill && !paid) {
     const inv = toInvoice(bill);
     const first = inv.tenant_name.split(" ")[0];
     const text = fillTemplate(bodyOf("tamu", s.templates), {
@@ -200,21 +208,23 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   }
   return {
     error: null,
-    ok: other
-      ? t(`Kerabat di kamar ${room} tercatat, ${nights} hari. Bayar sebelum menginap.`, `Relative in room ${room} recorded for ${nights} day${nights === 1 ? "" : "s"}. Payment is due before the stay.`)
-      : t(`Tamu ${people} orang, ${nights} malam tercatat. Bayar sebelum menginap.`, `${people} guest${people === 1 ? "" : "s"} recorded for ${nights} night${nights === 1 ? "" : "s"}. Payment is due before the stay.`),
+    ok:
+      (other
+        ? t(`Kerabat di kamar ${room}: ${people} orang, ${nights} hari. `, `Relatives in room ${room}: ${people} ${people === 1 ? "person" : "people"}, ${nights} day${nights === 1 ? "" : "s"}. `)
+        : t(`Tamu ${people} orang, ${nights} malam tercatat. `, `${people} guest${people === 1 ? "" : "s"} recorded for ${nights} night${nights === 1 ? "" : "s"}. `)) +
+      (paid ? t("Lunas, kwitansinya ada di Pembayaran.", "Paid; the receipt is in Payments.") : t("Bayar sebelum menginap.", "Payment is due before the stay.")),
     wa,
   };
 }
 
 // Owner only, and only while the bill is unpaid: the room is free again.
-export async function cancelRelativeStay(stayId: string): Promise<ActionState> {
+export async function cancelGuestStay(stayId: string): Promise<ActionState> {
   const { t } = await getT();
-  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa membatalkan.", "Only an owner can cancel this.") };
+  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa menghapus.", "Only an owner can delete this.") };
   if (!UUID.test(stayId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("cancel_relative_stay", { p_stay_id: stayId });
-  if (error) return { error: await friendlyError(error.message, t("Gagal membatalkan. Coba lagi.", "Couldn't cancel. Try again.")) };
+  const { error } = await supabase.rpc("cancel_guest_stay", { p_stay_id: stayId });
+  if (error) return { error: await friendlyError(error.message, t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.")) };
   revalidatePath("/", "layout");
   return { error: null };
 }

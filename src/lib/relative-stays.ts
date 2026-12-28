@@ -6,7 +6,7 @@ import type { DayStays } from "@/components/building";
 // A tenant's friend or relative renting another room by the day (0077).
 type Db = Awaited<ReturnType<typeof createClient>>;
 export type DayRates = { one: number | null; two: number | null };
-export type Stay = { id: string; start_date: string; nights: number; rate: number; note: string | null; room: string | null; people: number | null };
+export type Stay = { id: string; start_date: string; nights: number; rate: number; note: string | null; room: string | null; people: number | null; paid: boolean | null };
 
 const day = (iso: string, add: number) => {
   const d = new Date(iso + "T00:00:00Z");
@@ -22,13 +22,14 @@ export async function loadDayRates(supabase: Db): Promise<DayRates | null> {
   return { one: n(data.relative_day_rate_one), two: n(data.relative_day_rate_two) };
 }
 
-// The latest guests of one tenant, in their own room or in another.
+// The latest guests of one tenant, in their own room or in another. paid: null
+// for staff, who don't see bills.
 export async function loadStays(supabase: Db, tenancyId: string): Promise<Stay[]> {
   const latest = (columns: string) => supabase.from("guest_stays").select(columns).eq("tenancy_id", tenancyId).order("start_date", { ascending: false }).limit(6);
-  const { data, error } = await latest("id, start_date, nights, rate, note, people, room:rooms(code)").is("cancelled_on", null);
-  type Row = Omit<Stay, "room"> & { room?: { code: string } | null };
+  const { data, error } = await latest("id, start_date, nights, rate, note, people, room:rooms(code), bill:invoices(status)").is("cancelled_on", null);
+  type Row = Omit<Stay, "room" | "paid"> & { room?: { code: string } | null; bill?: { status: string } | null };
   const rows = (error ? (await latest("id, start_date, nights, rate, note")).data : data) as unknown as Row[] | null;
-  return (rows ?? []).map((r) => ({ ...r, rate: Number(r.rate), people: r.people ?? null, room: r.room?.code ?? null }));
+  return (rows ?? []).map((r) => ({ ...r, rate: Number(r.rate), people: r.people ?? null, room: r.room?.code ?? null, paid: r.bill ? r.bill.status !== "unpaid" : null }));
 }
 
 // Who is using this room by the day, now or next. Its status stays "Kosong":

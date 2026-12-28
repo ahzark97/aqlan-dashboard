@@ -1,22 +1,56 @@
 "use client";
 
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { useActionState, useState } from "react";
-import { MessageCircle, Moon, Plus } from "lucide-react";
+import { useActionState, useState, type ReactNode } from "react";
+import { MessageCircle, Minus, Moon, Plus, UserRound } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
 import { keepOnError } from "@/lib/submit";
 import { DateInput, Field, FormError, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { BlurredAmount } from "@/components/money-blur";
 import { rupiahText } from "@/lib/money-client";
 import { locale } from "@/lib/i18n-shared";
-import { ConfirmCancel } from "./relative-cancel";
+import { DeleteGuest } from "./guest-delete";
 import { recordGuestStay, type GuestState } from "./tenancy-actions";
 
-type Stay = { id: string; start_date: string; nights: number; rate: number; note: string | null; room: string | null; people: number | null };
+type Stay = { id: string; start_date: string; nights: number; rate: number; note: string | null; room: string | null; people: number | null; paid: boolean | null };
 // A friend or relative in another, empty room, by the day. A price of null or 0 = not offered.
 type Other = { rooms: string[]; one: number | null; two: number | null };
 
 const initial: GuestState = { error: null };
+
+// A row of choices of which one is on, like a switch.
+function Choice<V extends string>({ name, value, options, onPick }: { name: string; value: V; options: readonly (readonly [V, string])[]; onPick: (v: V) => void }) {
+  return (
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-seg p-1">
+      {options.map(([v, label]) => (
+        <label key={v} className={"flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold has-focus-visible:ring-2 has-focus-visible:ring-brand " + (value === v ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600")}>
+          <input type="radio" name={name} value={v} checked={value === v} onChange={() => onPick(v)} className="sr-only" />
+          {label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+// "− 🌙🌙 +": a number with its little pictures; past five only the number.
+function Stepper({ name, label, value, max, onChange, icon, unit }: { name: string; label: string; value: number; max: number; onChange: (n: number) => void; icon: ReactNode; unit: string }) {
+  const t = useT();
+  const button = "grid h-11 w-10 shrink-0 place-items-center rounded-lg text-emerald-800 disabled:text-stone-400";
+  return (
+    <div role="group" aria-label={label} className="space-y-1.5">
+      <p className="text-sm font-medium text-stone-700">{label}</p>
+      <div className="flex items-center justify-between rounded-xl bg-white ring-1 ring-stone-300">
+        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={t("Kurangi", "Less") + ": " + label} className={button}><Minus className="h-4 w-4" aria-hidden="true" /></button>
+        <span aria-live="polite" className="min-w-0 text-center leading-none">
+          <span className="block font-display text-base font-bold tabular-nums">{value} <span className="text-xs font-semibold text-stone-600">{unit}</span></span>
+          <span aria-hidden="true" className="mt-1 flex h-3 justify-center gap-px text-gold-600">{value <= 5 && Array.from({ length: value }, (_, i) => <span key={i}>{icon}</span>)}</span>
+        </span>
+        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={t("Tambah", "More") + ": " + label} className={button}><Plus className="h-4 w-4" aria-hidden="true" /></button>
+        <input type="hidden" name={name} value={value} />
+      </div>
+    </div>
+  );
+}
 
 // Overnight guests of a tenant: past stays and a short form to add one.
 // Staff see the form and dates but no amounts.
@@ -33,26 +67,31 @@ export function GuestStays({
   tenancyId: string;
   today: string;
   minDate: string;
-  rate: number | null; // null = staff, no amounts
+  rate: number | null; // per night per person; null = staff, no amounts
   stays: Stay[];
   other: Other | null; // null = not in the database yet
 }) {
   const t = useT();
   const lang = useLang();
   const [open, setOpen] = useState(false);
-  const [nights, setNights] = useState("1");
   const [state, action, pending] = useActionState(recordGuestStay.bind(null, code, tenancyId), initial);
   const [shownFor, setShownFor] = useState<GuestState | null>(null);
   const justSaved = Boolean(state.ok) && state !== shownFor;
-  const n = Number(nights);
   const [where, setWhere] = useState<"own" | "other">("own");
-  const [people, setPeople] = useState<1 | 2>(1);
+  const [nights, setNights] = useState(1);
+  const [people, setPeople] = useState(1);
+  const [paid, setPaid] = useState<"" | "cash" | "transfer">("");
   const away = where === "other";
   const priced = Boolean(other?.one || other?.two);
-  const perDay = away ? (people === 1 ? other?.one : other?.two) ?? 0 : rate ?? 0;
-  const pick = (on: boolean) => "flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-sm font-semibold has-focus-visible:ring-2 has-focus-visible:ring-brand " + (on ? "bg-key text-emerald-800 shadow-sm" : "text-stone-600");
+  // Another room has a price for one and for two people; the tenant's own room
+  // is counted per person.
+  const each = away ? (people === 1 ? other?.one : other?.two) ?? 0 : rate ?? 0;
+  const total = each * nights * (away ? 1 : people);
+  const ready = !away || (priced && Boolean(other?.rooms.length) && each > 0);
   const fmt = (iso: string) =>
-    new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+    new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+  const persons = (n: number) => t(`${n} orang`, `${n} ${n === 1 ? "person" : "people"}`);
+  const hint = "rounded-lg bg-gold-100 px-3 py-2 text-sm text-gold-700";
 
   return (
     <section aria-labelledby="tamu" className="mt-6 border-t border-stone-200 pt-5">
@@ -62,7 +101,7 @@ export function GuestStays({
           {t("Tamu menginap", "Overnight guests")}
         </h3>
         <span className="flex items-center gap-1 text-sm text-stone-600">
-          {rate === null ? <BlurredAmount sample="Rp00.000" /> : rate > 0 ? `${rupiahText(rate)} ${t("per malam", "per night")}` : t("Biaya per malam belum diisi", "Nightly fee not set yet")}
+          {rate === null ? <BlurredAmount sample="Rp00.000" /> : rate > 0 ? `${rupiahText(rate)} ${t("/malam/orang", "/night/person")}` : t("Harga belum diisi", "No price yet")}
           {rate !== null && <EditSettingLink href="/pengaturan?tab=harga#s-fees" what={t("biaya tamu", "the guest fee")} />}
         </span>
       </div>
@@ -70,34 +109,29 @@ export function GuestStays({
       {stays.length > 0 && (
         <ul className="mt-3 divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
           {stays.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-3 py-2.5 text-sm">
-              <span className="text-stone-800">
-                {fmt(s.start_date)}, {s.room ? t(`${s.nights} hari`, `${s.nights} day${s.nights === 1 ? "" : "s"}`) : t(`${s.nights} malam`, `${s.nights} night${s.nights === 1 ? "" : "s"}`)}
-                {!s.room && s.people && `, ${t(`${s.people} orang`, `${s.people} ${s.people === 1 ? "person" : "people"}`)}`}
-                {s.room && <span className="font-semibold"> · {t(`kerabat di kamar ${s.room}, ${s.people} orang`, `relative in room ${s.room}, ${s.people} ${s.people === 1 ? "person" : "people"}`)}</span>}
-                {s.note && <span className="text-stone-500"> · {s.note}</span>}
+            <li key={s.id} className="flex flex-wrap items-center gap-x-3 px-3 py-2.5 text-sm">
+              <span className="min-w-0 flex-1 text-stone-800">
+                <span className="font-semibold">{fmt(s.start_date)}</span>, {s.room ? t(`${s.nights} hari`, `${s.nights} day${s.nights === 1 ? "" : "s"}`) : t(`${s.nights} malam`, `${s.nights} night${s.nights === 1 ? "" : "s"}`)}
+                {s.people && `, ${persons(s.people)}`}
+                {(s.room || s.note) && <span className="block text-xs text-stone-600">{[s.room && t(`Kerabat di kamar ${s.room}`, `Relative in room ${s.room}`), s.note].filter(Boolean).join(" · ")}</span>}
               </span>
-              <span className="font-semibold tabular-nums text-stone-900">
-                {rate !== null ? rupiahText(s.rate * s.nights) : <BlurredAmount sample="Rp000.000" />}
+              <span className="text-right">
+                <span className="block font-semibold tabular-nums text-stone-900">{rate !== null ? rupiahText(s.rate * s.nights * (s.room ? 1 : s.people ?? 1)) : <BlurredAmount sample="Rp000.000" />}</span>
+                {s.paid !== null && <span className={"block text-xs font-semibold " + (s.paid ? "text-emerald-700" : "text-gold-700")}>{s.paid ? t("Sudah dibayar", "Paid") : t("Belum dibayar", "Not paid")}</span>}
               </span>
-              {s.room && rate !== null && <ConfirmCancel stayId={s.id} room={s.room} />}
+              {rate !== null && s.paid === false && <DeleteGuest stayId={s.id} name={fmt(s.start_date)} />}
             </li>
           ))}
         </ul>
       )}
 
       {justSaved && state.ok && (
-        <div role="status" className="mt-3 space-y-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
           <p>{state.ok}</p>
           {state.wa && (
-            <a
-              href={state.wa}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-50"
-            >
+            <a href={state.wa} target="_blank" rel="noopener noreferrer" className="key key-green key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 font-semibold">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {t("Kirim info ke WA penghuni", "Send details to the tenant on WhatsApp")}
+              {t("Kirim ke WhatsApp", "Send on WhatsApp")}
             </a>
           )}
         </div>
@@ -109,9 +143,10 @@ export function GuestStays({
           onClick={() => {
             setOpen(true);
             setShownFor(state);
-            setNights("1");
+            setNights(1);
+            setPeople(1);
             setWhere("own");
-            setPeople(other?.one ? 1 : 2);
+            setPaid("");
           }}
           className="key key-plain key-small mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
         >
@@ -119,97 +154,53 @@ export function GuestStays({
           {t("Catat tamu menginap", "Record an overnight guest")}
         </button>
       ) : (
-        <form onSubmit={keepOnError(action)} className="mt-3 space-y-4 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+        <form onSubmit={keepOnError(action)} className="mt-3 space-y-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:p-4">
           {other && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Menginap di", "Staying in")}</legend>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-seg p-1">
-                {([["own", t("Kamar ini", "This room")], ["other", t("Kamar lain", "Another room")]] as const).map(([v, label]) => (
-                  <label key={v} className={pick(where === v)}>
-                    <input type="radio" name="where" value={v} checked={where === v} onChange={() => setWhere(v)} className="sr-only" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-              {away && <p className="mt-1.5 text-xs text-stone-600">{t("Untuk rekan, adik, atau kerabat penghuni. Tagihannya ke penghuni ini.", "For the tenant's friend, sibling or relative. This tenant gets the bill.")}</p>}
-            </fieldset>
+            <Choice name="where" value={where} onPick={(v) => { setWhere(v); setPeople(v === "other" && !other.one ? 2 : 1); }} options={[["own", t("Di kamar ini", "In this room")], ["other", t("Kamar lain (kerabat)", "Another room (relative)")]]} />
           )}
           {away && other && (!priced ? (
-            <p className="rounded-lg bg-gold-100 px-3 py-2 text-sm text-gold-700">
+            <p className={hint}>
               {t("Harga per hari belum diisi.", "The price per day isn't set yet.")}{" "}
               {rate !== null && <a href="/pengaturan?tab=harga#s-fees" className="font-semibold underline">{t("Isi di Pengaturan", "Set it in Settings")}</a>}
             </p>
-          ) : other.rooms.length === 0 ? (
-            <p className="rounded-lg bg-gold-100 px-3 py-2 text-sm text-gold-700">{t("Tidak ada kamar kosong sekarang.", "There is no empty room right now.")}</p>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+          ) : other.rooms.length === 0 && <p className={hint}>{t("Tidak ada kamar kosong sekarang.", "There is no empty room right now.")}</p>)}
+          <div className="grid grid-cols-2 gap-3 max-sm:[&_input[type=date]]:px-2">
+            <Stepper name="nights" label={away ? t("Berapa hari", "How many days") : t("Berapa malam", "How many nights")} value={nights} max={31} onChange={setNights} icon={<Moon className="h-3 w-3 fill-current" />} unit={away ? t("hari", nights === 1 ? "day" : "days") : t("malam", nights === 1 ? "night" : "nights")} />
+            <Stepper name="people" label={t("Berapa orang", "How many people")} value={people} max={away ? 2 : 10} onChange={setPeople} icon={<UserRound className="h-3 w-3 fill-current" />} unit={t("orang", people === 1 ? "person" : "people")} />
+            <Field label={t("Mulai", "From")} htmlFor={`guest-start-${tenancyId}`} error={errorFor(state, "start")}>
+              <DateInput id={`guest-start-${tenancyId}`} name="start" defaultValue={today} min={minDate} required invalid={invalidProps(state, "start")} />
+            </Field>
+            {away && other && other.rooms.length > 0 ? (
               <Field label={t("Kamar", "Room")} htmlFor={`guest-room-${tenancyId}`} error={errorFor(state, "room")}>
                 <select id={`guest-room-${tenancyId}`} name="room" required className={inputClass} {...invalidProps(state, "room")}>
                   {other.rooms.map((r) => <option key={r}>{r}</option>)}
                 </select>
               </Field>
-              <fieldset>
-                <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Jumlah orang", "People")}</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-seg p-1">
-                  {([1, 2] as const).map((p) => (
-                    <label key={p} className={pick(people === p) + ((p === 1 ? other.one : other.two) ? "" : " opacity-50")}>
-                      <input type="radio" name="people" value={p} checked={people === p} disabled={!(p === 1 ? other.one : other.two)} onChange={() => setPeople(p)} className="sr-only" />
-                      {p === 1 ? t("Sendiri", "One") : t("Berdua", "Two")}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-          ))}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={away ? t("Mulai tanggal", "From") : t("Malam pertama", "First night")} htmlFor={`guest-start-${tenancyId}`} error={errorFor(state, "start")}>
-              <DateInput id={`guest-start-${tenancyId}`} name="start" defaultValue={today} min={minDate} required invalid={invalidProps(state, "start")} />
-            </Field>
-            <Field label={away ? t("Jumlah hari", "Days") : t("Jumlah malam", "Nights")} htmlFor={`guest-nights-${tenancyId}`} error={errorFor(state, "nights")}>
-              <input
-                id={`guest-nights-${tenancyId}`}
-                name="nights"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={31}
-                required
-                value={nights}
-                onChange={(e) => setNights(e.target.value)}
-                className={inputClass}
-                {...invalidProps(state, "nights")}
-              />
-            </Field>
+            ) : (
+              <Field label={t("Catatan", "Note")} htmlFor={`guest-note-${tenancyId}`}>
+                <input id={`guest-note-${tenancyId}`} name="note" maxLength={60} placeholder={t("mis. ibu", "e.g. mother")} className={inputClass} />
+              </Field>
+            )}
           </div>
-          {!away && (
-            <Field label={t("Jumlah orang", "People")} htmlFor={`guest-people-${tenancyId}`} error={errorFor(state, "people")}>
-              <input id={`guest-people-${tenancyId}`} name="people" type="number" inputMode="numeric" min={1} max={10} required defaultValue={1} className={inputClass} {...invalidProps(state, "people")} />
-            </Field>
+          {rate !== null && total > 0 && ready && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-emerald-50 px-3 py-2.5 text-emerald-900">
+              <span className="text-xs tabular-nums">
+                {away
+                  ? `${nights} ${t("hari", nights === 1 ? "day" : "days")} × ${rupiahText(each)} (${persons(people)})`
+                  : `${nights} ${t("malam", nights === 1 ? "night" : "nights")} × ${persons(people)} × ${rupiahText(each)}`}
+              </span>
+              <strong key={total} className="pop-number font-display text-xl tabular-nums">{rupiahText(total)}</strong>
+            </div>
           )}
-          <Field label={t("Catatan (opsional)", "Note (optional)")} htmlFor={`guest-note-${tenancyId}`}>
-            <input id={`guest-note-${tenancyId}`} name="note" maxLength={60} placeholder={t("mis. ibu dari Bandung", "e.g. mother from Bandung")} className={inputClass} />
-          </Field>
-          {rate !== null && perDay > 0 && Number.isInteger(n) && n >= 1 && n <= 31 && (
-            <p className="text-sm text-stone-700">
-              {t("Dibayar sebelum menginap:", "Paid before the stay:")}{" "}
-              <strong className="font-display text-base tabular-nums">{rupiahText(perDay * n)}</strong>{" "}
-              <span className="text-stone-500">({n} × {rupiahText(perDay)})</span>
-            </p>
+          {rate !== null && (
+            <Choice name="paid" value={paid} onPick={setPaid} options={[["", t("Belum dibayar", "Not paid")], ["cash", t("Lunas tunai", "Paid cash")], ["transfer", t("Lunas transfer", "Paid by transfer")]]} />
           )}
           <FormError state={state} />
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={pending || (away && (!priced || !other?.rooms.length))}
-              className="key key-teal key-small min-h-11 rounded-lg px-5 text-sm font-semibold"
-            >
-              {pending ? t("Menyimpan…", "Saving…") : t("Simpan dan tagih", "Save and bill")}
+          <div className="flex gap-2">
+            <button type="submit" disabled={pending || !ready} className="key key-teal key-small min-h-11 flex-1 rounded-lg px-5 text-sm font-semibold sm:flex-none">
+              {pending ? t("Menyimpan…", "Saving…") : paid ? t("Simpan, sudah lunas", "Save as paid") : t("Simpan dan tagih", "Save and bill")}
             </button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold"
-            >
+            <button type="button" onClick={() => setOpen(false)} className="key key-plain key-small min-h-11 rounded-lg px-4 text-sm font-semibold">
               {t("Batal", "Cancel")}
             </button>
           </div>

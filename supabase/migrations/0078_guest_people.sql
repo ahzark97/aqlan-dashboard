@@ -1,5 +1,6 @@
--- 0078: an overnight guest in the tenant's own room also says how many people
--- stay, on the bill too. The price stays per night. Needs 0077.
+-- 0078: an overnight guest in the tenant's own room: the price is per night per
+-- person, and the bill says how many stay. Any guest can be deleted while the
+-- bill is unpaid. Needs 0077.
 alter table public.guest_stays
   drop constraint guest_stays_other_room,
   drop constraint guest_stays_people_check,
@@ -59,7 +60,7 @@ begin
     || case when nullif(btrim(p_note), '') is not null then ' (' || left(btrim(p_note), 60) || ')' else '' end;
 
   insert into public.invoices (tenancy_id, kind, description, amount, due_date)
-  values (p_tenancy_id, 'guest_fee', v_desc, v_rate * p_nights, p_start_date)
+  values (p_tenancy_id, 'guest_fee', v_desc, v_rate * p_nights * coalesce(p_people, 1), p_start_date)
   returning id into v_invoice;
   insert into public.guest_stays (tenancy_id, start_date, nights, rate, note, invoice_id, people)
   values (p_tenancy_id, p_start_date, p_nights, v_rate, nullif(btrim(p_note), ''), v_invoice, p_people);
@@ -68,3 +69,41 @@ end;
 $$;
 revoke all on function public.record_guest_stay(uuid, date, integer, text, integer) from public, anon;
 grant execute on function public.record_guest_stay(uuid, date, integer, text, integer) to authenticated;
+
+-- Deleting a guest: the bill is void and the stay no longer counts. Takes the
+-- place of cancel_relative_stay (0077), which only knew the other rooms.
+drop function public.cancel_relative_stay(uuid);
+create function public.cancel_guest_stay(p_stay_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_invoice uuid;
+begin
+  if not public.is_owner() then
+    raise exception 'Not allowed';
+  end if;
+  if not public.can_write() then
+    raise exception 'Masa paket sudah habis. Perpanjang di menu Langganan.';
+  end if;
+  select invoice_id into v_invoice from public.guest_stays
+  where id = p_stay_id and property_id = public.current_property_id() and cancelled_on is null;
+  if not found then
+    raise exception 'Data tidak ditemukan.';
+  end if;
+  update public.invoices set status = 'void', void_reason = 'Tamu batal menginap' where id = v_invoice and status = 'unpaid';
+  if not found then
+    raise exception 'Tagihannya sudah dibayar, jadi tidak bisa dihapus.';
+  end if;
+end;
+$$;
+revoke all on function public.cancel_guest_stay(uuid) from public, anon;
+grant execute on function public.cancel_guest_stay(uuid) to authenticated;
+
+-- A void bill ends the stay, in the tenant's own room too.
+create or replace function private.free_relative_room()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.guest_stays set cancelled_on = (now() at time zone 'Asia/Jakarta')::date
+  where invoice_id = new.id and cancelled_on is null;
+  return new;
+end;
+$$;

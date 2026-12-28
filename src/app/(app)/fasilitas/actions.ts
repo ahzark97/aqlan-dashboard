@@ -122,7 +122,7 @@ export async function addItem(code: string, _prev: FacilityState, formData: Form
   if (!validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   let typeId = String(formData.get("type_id") ?? "");
   // One of the common items the owner's list doesn't have yet.
-  const common = typeId.startsWith("common:") ? COMMON_ITEMS.find((c) => c.name === typeId.slice(7) && c.room === (code !== SHARED_CODE)) : undefined;
+  const common = typeId.startsWith("common:") ? COMMON_ITEMS.find((c) => c.name === typeId.slice(7)) : undefined;
   if (common) typeId = "new";
   const newName = common?.name ?? String(formData.get("type_name") ?? "").trim().replace(/\s+/g, " ");
   if (typeId === "new") {

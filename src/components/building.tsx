@@ -59,15 +59,15 @@ const dayText = (d: DayStay, lang: Lang) =>
     ? lang === "en" ? `Until ${shortDate(d.until, lang)}` : `s.d. ${shortDate(d.until, lang)}`
     : `${shortDate(d.from, lang)} – ${shortDate(d.until, lang)}`;
 
-const DAY_STYLE = "bg-cat-water text-cat-water-ink ring-1 ring-cat-water-ink/40";
+export const DAY_STYLE = "bg-cat-water text-cat-water-ink ring-1 ring-cat-water-ink/40";
 
 export function DayLegend({ stays, lang = "id" }: { stays: DayStays; lang?: Lang }) {
   const n = Object.keys(stays).length;
   if (!n) return null;
   return (
     <p className="flex items-center gap-2 text-sm text-stone-600">
-      <span aria-hidden="true" className={"inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full " + DAY_STYLE}><Moon className="h-3 w-3" strokeWidth={2.6} /></span>
-      {lang === "en" ? `${n} empty room${n === 1 ? "" : "s"} rented by the day; the number is how many days` : `${n} kamar kosong disewa harian, angkanya jumlah hari`}
+      <span aria-hidden="true" className={"inline-flex h-5 shrink-0 items-center gap-0.5 rounded-full px-1.5 text-xs font-bold " + DAY_STYLE}><Moon className="h-3 w-3" strokeWidth={2.6} />3</span>
+      {lang === "en" ? "= rented by the day, 3 days" : "= disewa harian, 3 hari"}
     </p>
   );
 }
@@ -210,7 +210,7 @@ function WallWindow({ large }: { large: boolean }) {
 
 function BigTile({ room, lang, due, day, vehicles, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue; day?: DayStay; vehicles?: string[] }) {
   return (
-    <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className={"transition duration-300" + (house ? " street-lot" : "")}>
+    <li data-status={room.status} data-couple={room.has_couple_bed || undefined} data-marks={[day && "day", ...(vehicles ?? []).map((k) => "v-" + k)].filter(Boolean).join("|") || undefined} className={"transition duration-300" + (house ? " street-lot" : "")}>
       {house && <Gable lit={room.status === "terisi"} />}
       <Link
         href={`/kamar/${room.code}`}

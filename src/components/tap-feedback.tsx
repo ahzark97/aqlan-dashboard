@@ -25,7 +25,10 @@ export function TapFeedback() {
   useEffect(() => {
     if (!busy) return;
     const id = setTimeout(() => setGoing(null), LONGEST);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      document.querySelector("a[data-going]")?.removeAttribute("data-going");
+    };
   }, [busy]);
 
   // Saves go out as server actions: fetches with this header. Only the ones
@@ -65,6 +68,9 @@ export function TapFeedback() {
       if (!a || a.target === "_blank" || a.hasAttribute("download") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const to = new URL(a.href, location.href);
       if (to.origin !== location.origin || /\/(pdf|unduh)$/.test(to.pathname) || to.pathname + to.search === location.pathname + location.search) return;
+      // The link itself lights up too, until the next page is there.
+      document.querySelector("a[data-going]")?.removeAttribute("data-going");
+      a.setAttribute("data-going", "");
       const box = a.getBoundingClientRect();
       const tapped = e.clientX || e.clientY; // 0,0 = opened with the keyboard
       setGoing({ from: here, x: tapped ? e.clientX : box.left + box.width / 2, y: tapped ? e.clientY : box.top + box.height / 2 });

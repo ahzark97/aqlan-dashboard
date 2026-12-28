@@ -430,7 +430,7 @@ export function PricesStep({ values, rooms, extras, finished = false }: { values
           <div className="grid gap-4 sm:grid-cols-3">
             {money("booking_dp_amount", t("DP booking", "Booking down payment"), values.bookingDp, house ? t("Masuk ke sewa pertama.", "Goes toward the first rent.") : t("Masuk ke sewa bulan pertama.", "Goes toward month one's rent."))}
             {money("security_deposit_amount", "Deposit", values.deposit, t("Dikembalikan saat keluar. Isi 0 jika tidak ada.", "Returned at move-out. Enter 0 if none."))}
-            {!house && money("guest_fee_per_night", t("Tamu menginap / malam", "Overnight guest / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
+            {!house && money("guest_fee_per_night", t("Tamu / orang / malam", "Guest / person / night"), values.guestFee, t("Isi 0 jika gratis.", "Enter 0 if free."))}
           </div>
         </fieldset></>}
 

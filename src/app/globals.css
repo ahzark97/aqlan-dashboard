@@ -992,7 +992,7 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 /* Room map: a tapped colour in the key dims the other rooms. */
 .house-map[data-only] [data-status] { opacity: 0.2; }
 .house-map[data-only="terisi"] [data-status="terisi"], .house-map[data-only="kosong"] [data-status="kosong"], .house-map[data-only="dipesan"] [data-status="dipesan"],
-.house-map[data-only="perbaikan"] [data-status="perbaikan"], .house-map[data-only="keluarga"] [data-status="keluarga"], .house-map[data-only="couple"] [data-couple] { opacity: 1; scale: 1.04; }
+.house-map[data-only="perbaikan"] [data-status="perbaikan"], .house-map[data-only="keluarga"] [data-status="keluarga"], .house-map[data-only="couple"] [data-couple], .house-map[data-only] [data-lit] { opacity: 1; scale: 1.04; }
 
 /* Something was tapped and is loading (components/tap-feedback.tsx). */
 .load-bar { position: fixed; inset: 0 0 auto; z-index: 70; height: 4px; overflow: hidden; background: color-mix(in srgb, var(--color-gold-500) 25%, transparent); pointer-events: none; }
@@ -1006,3 +1006,21 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
 @keyframes load-turn { to { transform: rotate(1turn); } }
 @keyframes load-in { from { opacity: 0; transform: scale(0.5); } }
 @media (prefers-reduced-motion: reduce) { .load-bar::before { width: 100%; animation: none; } .load-ring { animation: none; } .load-ring::before, .in-app button[data-busy]::before { animation-duration: 2.4s; } }
+
+/* Anything you can tap answers at once, also before the page's code is loaded:
+   a tint under the mouse, a stronger one while pressed, a gold edge while its
+   page loads. Drawn over the element's own colour, so it works on every tile. */
+.in-app { -webkit-tap-highlight-color: color-mix(in srgb, var(--color-gold-500) 35%, transparent); }
+.in-app :is(a, button, summary, [role="radio"], label:has(> input:is([type="radio"], [type="checkbox"]).sr-only)) { touch-action: manipulation; }
+@media (hover: hover) {
+  .in-app :is(a[href], button:not(:disabled), summary, label:has(> input.sr-only)):not(.key, .underline):hover { cursor: pointer; background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent) 0 0); }
+  .in-app a.underline:hover { color: var(--color-brand); text-decoration-thickness: 2px; }
+  .in-app main :is(li, .grid) > a[class*="ring-1"]:hover { box-shadow: 0 0 0 2px var(--color-brand); }
+}
+.in-app :is(a[href], button:not(:disabled), summary, label:has(> input.sr-only)):not(.key, .underline):active { background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 26%, transparent) 0 0); }
+.in-app a[data-going] { box-shadow: 0 0 0 2px var(--color-gold-500) !important; background-image: linear-gradient(color-mix(in srgb, var(--color-gold-500) 20%, transparent) 0 0) !important; }
+
+/* A total that just changed. */
+.pop-number { animation: pop-number 0.28s ease-out; }
+@keyframes pop-number { from { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .pop-number { animation: none; } }

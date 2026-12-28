@@ -54,16 +54,26 @@ export function eventLabel(e: EventType, lang: "id" | "en" = "id"): string {
 }
 
 // Items most places have, offered in "Tambah barang" on top of the owner's own
-// list; choosing one adds it there. `room` false = shared areas.
-export const COMMON_ITEMS: { name: string; en: string; room: boolean; house?: boolean }[] = [
-  ...([["Tempat tidur", "Bed frame"], ["Kasur", "Mattress"], ["Bantal", "Pillow"], ["Guling", "Bolster"], ["Sprei", "Bed sheet"], ["Lemari", "Wardrobe"], ["Meja", "Desk"], ["Kursi", "Chair"], ["AC", "Air conditioner"], ["Meteran listrik token", "Prepaid electricity meter"], ["Shower", "Shower"], ["Toilet duduk", "Sitting toilet"], ["Rak tempat sabun", "Soap rack"], ["Jemuran handuk", "Towel rail"], ["Gantungan handuk", "Towel hook"], ["Ember", "Bucket"], ["Gayung", "Water scoop"], ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kipas angin", "Fan"], ["Kunci pintu", "Door key"], ["Ruang jemur", "Drying area"]] as const).map(([name, en]) => ({ name, en, room: true })),
-  // A whole house has its own kitchen, water and living room.
-  ...([["Kulkas", "Fridge"], ["Kompor", "Stove"], ["Mesin cuci", "Washing machine"], ["Dispenser", "Water dispenser"], ["Sofa", "Sofa"], ["Rak sepatu", "Shoe rack"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"], ["Pagar", "Fence"]] as const).map(([name, en]) => ({ name, en, room: true, house: true })),
-  ...([["Kulkas bersama", "Shared fridge"], ["Router WiFi", "WiFi router"], ["CCTV", "CCTV"], ["Rak helm", "Helmet rack"], ["Dispenser", "Water dispenser"], ["Mesin cuci", "Washing machine"], ["Tempat sampah besar", "Large rubbish bin"], ["Rak sepatu", "Shoe rack"], ["Alat kebersihan", "Cleaning supplies"], ["Sofa", "Sofa"]] as const).map(([name, en]) => ({ name, en, room: false })),
-];
-// What the owner's list doesn't have yet; "Kasur rebonit" counts as "Kasur".
-export const missingItems = (names: string[], shared: boolean, house: boolean) =>
-  COMMON_ITEMS.filter((c) => c.room !== shared && (!c.house || house) && !names.some((n) => (n + " ").toLowerCase().startsWith(c.name.toLowerCase() + " ")));
+// list; choosing one adds it there. The same for rooms, houses and the shared
+// area: some kos have a kitchen in the room, others share it.
+export const COMMON_ITEMS: { name: string; en: string }[] = ([
+  ["Tempat tidur", "Bed frame"], ["Kasur", "Mattress"], ["Bantal", "Pillow"], ["Guling", "Bolster"], ["Sprei", "Bed sheet"], ["Lemari", "Wardrobe"],
+  ["Meja", "Desk"], ["Kursi", "Chair"], ["Sofa", "Sofa"],
+  ["AC", "Air conditioner"], ["Kipas angin", "Fan"], ["Meteran listrik token", "Prepaid electricity meter"], ["Router WiFi", "WiFi router"], ["CCTV", "CCTV"],
+  ["Shower", "Shower"], ["Toilet duduk", "Sitting toilet"], ["Rak tempat sabun", "Soap rack"], ["Jemuran handuk", "Towel rail"], ["Gantungan handuk", "Towel hook"], ["Ember", "Bucket"], ["Gayung", "Water scoop"],
+  ["Kompor", "Stove"], ["Tabung gas", "Gas cylinder"], ["Kulkas", "Fridge"], ["Rice cooker", "Rice cooker"], ["Microwave", "Microwave"], ["Teko listrik", "Electric kettle"], ["Dispenser", "Water dispenser"],
+  ["Panci", "Cooking pot"], ["Wajan", "Frying pan"], ["Piring dan mangkuk", "Plates and bowls"], ["Gelas", "Glasses"], ["Sendok dan garpu", "Spoons and forks"], ["Pisau dan talenan", "Knife and chopping board"],
+  ["Rak piring", "Dish rack"], ["Bak cuci piring", "Kitchen sink"], ["Mesin cuci", "Washing machine"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"],
+  ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kunci pintu", "Door key"],
+  ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Tempat sampah besar", "Large rubbish bin"], ["Ruang jemur", "Drying area"], ["Rak sepatu", "Shoe rack"], ["Rak helm", "Helmet rack"], ["Alat kebersihan", "Cleaning supplies"], ["Pagar", "Fence"],
+] as const).map(([name, en]) => ({ name, en }));
+// What the owner's list doesn't have yet; "Kasur rebonit" counts as "Kasur",
+// but "Kulkas bersama" or "Tempat sampah besar" is something else.
+export const missingItems = (names: string[]) => {
+  const have = names.map((n) => (n + " ").toLowerCase()).filter((n) => !/ (bersama|besar) $/.test(n));
+  const exact = new Set(names.map((n) => n.toLowerCase()));
+  return COMMON_ITEMS.filter((c) => !exact.has(c.name.toLowerCase()) && !have.some((n) => n.startsWith(c.name.toLowerCase() + " ")));
+};
 
 // The two item types with extra tools: the AC is serviced every few months
 // (Pengaturan → AC service), and each room's prepaid meter has a number for
@@ -105,7 +115,7 @@ const GROUPS: [RegExp, string, string][] = [
   [/\b(jendela|gorden|gordyn|tirai|vitrase|kunci pintu|pintu|gembok|windows?|curtains?|doors?)\b/i, "Jendela dan pintu", "Windows and door"],
   [/\b(shower|toilet|kloset|closet|wc|wastafel|keran|kran|sabun|handuk|ember|gayung|water heater|pemanas air|bak mandi|sikat|kamar mandi|towels?|bucket|bathroom)\b/i, "Kamar mandi", "Bathroom"],
   [/\b(tempat tidur|ranjang|dipan|kasur|springbed|spring bed|matras|bantal|guling|sprei|seprai|selimut|bed ?cover|lemari|safe|brankas|gantungan baju|hanger|bed|mattress|pillow|blanket|wardrobe)\b/i, "Tempat tidur dan lemari", "Bed and wardrobe"],
-  [/\b(kulkas|kompor|dispenser|galon|mesin cuci|rice cooker|penanak|microwave|panci|gas|pompa|toren|tangki|fridge|stove|washing machine|pump|tank)\b/i, "Dapur, cuci dan air", "Kitchen, laundry and water"],
+  [/\b(kulkas|kompor|dispenser|galon|mesin cuci|rice cooker|penanak|microwave|panci|wajan|penggorengan|piring|mangkuk|mangkok|gelas|cangkir|sendok|garpu|pisau|talenan|teko|ketel|blender|spatula|gas|pompa|toren|tangki|fridge|stove|pan|pot|plates?|bowls?|glass(?:es)?|spoons?|forks?|knife|kettle|sink|washing machine|pump|tank)\b/i, "Dapur, cuci dan air", "Kitchen, laundry and water"],
   [/\b(ac|kipas|kipas angin|meteran|listrik|lampu|stop ?kontak|saklar|colokan|tv|televisi|router|wifi|modem|cctv|setrika|fan|lamp|light|electric)\b/i, "Listrik dan AC", "Electrical and AC"],
   [/\b(meja|kursi|bangku|sofa|bean ?bag|rak buku|karpet|cermin|kaca rias|desk|table|chair|carpet|mirror)\b/i, "Meja dan kursi", "Desk and chair"],
   [/\b(keset|sampah|jemur|jemuran|rak|sapu|pel|alat|apar|pemadam|kebersihan|pagar|payung|obat|p3k|doormat|bin|rack|fence)\b/i, "Perlengkapan", "Supplies"],

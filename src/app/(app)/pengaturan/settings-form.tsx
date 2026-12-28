@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon } from "lucide-react";
 import { TermField } from "@/components/term-field";
 import { useHouse, useT } from "@/components/lang-provider";
 import { perTerm } from "@/lib/rent-term";
@@ -169,17 +170,17 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
         <div className="grid gap-4 sm:grid-cols-2">
           <Money name="booking_dp_amount" label={t("DP booking", "Booking down payment")} value={values.bookingDp} state={state} />
           <Money name="security_deposit_amount" label="Deposit" value={values.deposit} state={state} />
-          {!house && <Money name="guest_fee_per_night" label={t("Biaya tamu per malam", "Guest fee per night")} value={values.guestFee} state={state} />}
         </div>
-        {!house && values.dayRates && (
-          <fieldset className="mt-4 space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
-            <legend className="float-left mb-1 w-full text-sm font-semibold text-stone-900">{t("Kerabat sewa kamar lain", "Relatives renting another room")}</legend>
-            <p className="clear-both text-xs text-stone-600">{t("Untuk rekan, adik, atau kerabat penghuni yang menginap di kamar kosong. Harga per hari, ditagih ke penghuninya. Kosongkan jika tidak ada.", "For a tenant's friend, sibling or relative staying in an empty room. Price per day, billed to the tenant. Leave empty if you don't offer it.")}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Money name="relative_day_rate_one" label={t("1 orang per hari", "1 person per day")} value={values.dayRates.one} state={state} />
-              <Money name="relative_day_rate_two" label={t("2 orang per hari", "2 people per day")} value={values.dayRates.two} state={state} />
+        {!house && (
+          <div className="mt-4 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-stone-900"><Moon className="h-4 w-4 text-gold-600" aria-hidden="true" />{t("Tamu dan kerabat menginap", "Overnight guests and relatives")}</p>
+            <div className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="max-sm:col-span-2"><Money name="guest_fee_per_night" label={t("Di kamar penghuni, /orang/malam", "In the tenant's room, /person/night")} value={values.guestFee} state={state} /></div>
+              {values.dayRates && <Money name="relative_day_rate_one" label={t("Kamar lain, 1 orang/hari", "Other room, 1 person/day")} value={values.dayRates.one} state={state} />}
+              {values.dayRates && <Money name="relative_day_rate_two" label={t("Kamar lain, 2 orang/hari", "Other room, 2 people/day")} value={values.dayRates.two} state={state} />}
             </div>
-          </fieldset>
+            <p className="mt-2 text-xs text-stone-600">{t("Ditagih ke penghuninya. Kosongkan yang tidak dipakai.", "Billed to the tenant. Leave empty what you don't use.")}</p>
+          </div>
         )}
       </Section>
 
@@ -371,7 +372,7 @@ function ReadOnly({ values }: { values: SettingsValues }) {
           {values.occupants.includes("pasutri") && <Item label={t("Sewa pasutri", "Couple rent")} value={money(values.rateCouple)} />}
           <Item label={t("DP booking", "Booking down payment")} value={money(values.bookingDp)} />
           <Item label="Deposit" value={money(values.deposit)} />
-          <Item label={t("Biaya tamu per malam", "Guest fee per night")} value={money(values.guestFee)} />
+          <Item label={t("Tamu per orang per malam", "Guest per person per night")} value={money(values.guestFee)} />
           <Item label={t("Komisi agen per penghuni", "Agent commission per tenant")} value={money(values.commission)} />
         </dl>
       </Section>
