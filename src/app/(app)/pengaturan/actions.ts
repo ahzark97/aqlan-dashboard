@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { parseRupiah } from "@/lib/format";
+import { dayInMonth, parseRupiah } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 
 export type SettingsState = { ok: boolean; error: string | null; field?: string };
@@ -67,8 +67,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   }
   const payDayRaw = String(formData.get("caretaker_pay_day") ?? "").trim();
   const caretakerPayDay = payDayRaw ? Number(payDayRaw) : null;
-  if (caretakerPayDay != null && (!Number.isInteger(caretakerPayDay) || caretakerPayDay < 1 || caretakerPayDay > 28)) {
-    return { ok: false, error: t("Tanggal gaji 1–28.", "The pay day must be 1–28."), field: "caretaker_pay_day" };
+  if (caretakerPayDay != null && (!Number.isInteger(caretakerPayDay) || caretakerPayDay < 1 || caretakerPayDay > 31)) {
+    return { ok: false, error: t("Tanggal gaji 1–31.", "The pay day must be 1–31."), field: "caretaker_pay_day" };
   }
   const agentName = String(formData.get("agent_name") ?? "").trim().replace(/\s+/g, " ");
   if (agentName.length > 60) return { ok: false, error: t("Nama penerima komisi terlalu panjang.", "The commission recipient's name is too long."), field: "agent_name" };
@@ -190,7 +190,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       if (Number(bill.default_amount) !== caretakerPay || dayMoved) {
         const today = todayJakarta();
         const { data: open } = await supabase.from("expenses").select("id, due_date").eq("recurring_bill_id", bill.id).eq("period_month", today.slice(0, 8) + "01").is("paid_on", null).maybeSingle();
-        const due = open?.due_date && dayMoved ? open.due_date.slice(0, 8) + String(caretakerPayDay).padStart(2, "0") : null;
+        const due = open?.due_date && dayMoved ? dayInMonth(open.due_date, caretakerPayDay!) : null;
         if (open) {
           const { error: e } = await supabase.from("expenses").update({ amount: caretakerPay, ...(due && due >= today ? { due_date: due } : {}) }).eq("id", open.id);
           if (e) return { ok: false, error: t("Pengaturan tersimpan, tapi tagihan gaji bulan ini belum ikut berubah. Cek di Biaya operasional.", "Settings saved, but this month's pay bill didn't change. Check it in Operating costs."), field: "caretaker_pay" };

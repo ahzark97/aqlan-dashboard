@@ -186,6 +186,17 @@ owner("tagihan rutin yang dibayar bulan berikutnya: tetap di bulannya, jatuh tem
   assert.deepEqual((await due("2027-02-01")).map((r) => r.due), ["2027-02-02", "2027-03-02"]);
 });
 
+owner("jatuh tempo tanggal 29–31: di bulan pendek jadi hari terakhirnya", async (t) => {
+  await t.q("insert into public.recurring_bills (name, category, due_day, due_next_month) values ('A Uji', 'lainnya', 31, false), ('B Uji', 'lainnya', 31, true)");
+  const due = async (m) => { await t.q("select public.generate_monthly_bills($1)", [m]); return (await t.q("select due_date::text as due from public.expenses where period_month = $1 and description like '% Uji' order by description", [m])).map((r) => r.due); };
+  assert.deepEqual(await due("2026-12-01"), ["2026-12-31", "2027-01-31"]);
+  assert.deepEqual(await due("2027-01-01"), ["2027-01-31", "2027-02-28"]);
+  assert.deepEqual(await due("2027-02-01"), ["2027-02-28", "2027-03-31"]); // back to the 31st
+  assert.deepEqual(await due("2027-04-01"), ["2027-04-30", "2027-05-31"]);
+  assert.equal(await t.one("select day_in_month('2028-02-10', 30)::text"), "2028-02-29");
+  await t.refused("update public.recurring_bills set due_day = 32 where name = 'A Uji'", [], /due_day/);
+});
+
 owner("biaya bulanan masuk ke tagihan sewa berikutnya", async (t) => {
   await t.q(`insert into public.monthly_fees (name, amount, all_rooms, starts_on) values ('Air', 50000, true, ${TODAY} - 1)`);
   const b = await bill(t, await (await tenant(t)).start());

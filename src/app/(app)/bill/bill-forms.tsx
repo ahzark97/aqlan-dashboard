@@ -608,8 +608,8 @@ export function RecurringRow({ bill, types }: { bill: RecurringItem; types: Type
         <Field label={t("Nominal biasa (kosongkan jika berubah-ubah)", "Usual amount (leave empty if it varies)")} htmlFor={`${id}-amount`} error={errorFor(state, `${id}-amount`)}>
           <MoneyInput id={`${id}-amount`} name="default_amount" required={false} defaultValue={bill.amount} invalid={invalidProps(state, `${id}-amount`)} />
         </Field>
-        <Field label={t("Jatuh tempo tanggal (1–28)", "Due on day (1–28)")} htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
-          <input id={`${id}-day`} name="due_day" type="number" inputMode="numeric" min={1} max={28}
+        <Field label={t("Jatuh tempo tanggal (1–31)", "Due on day (1–31)")} htmlFor={`${id}-day`} error={errorFor(state, `${id}-day`)}>
+          <input id={`${id}-day`} name="due_day" type="number" inputMode="numeric" min={1} max={31}
             defaultValue={bill.dueDay ?? ""} className={inputClass} {...invalidProps(state, `${id}-day`)} />
         </Field>
       </div>
@@ -707,7 +707,7 @@ function AddRecurring({ state, action, pending, onCancel, types, canNext }: AddF
         </div>
         <CycleFields id="rec-new" interval={1} dueMonth={null} nextMonth={canNext ? false : undefined} state={state} />
         <Field label={t("Tanggal (opsional)", "Due day (optional)")} htmlFor="rec-new-day" error={errorFor(state, "rec-new-day")}>
-          <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={28} placeholder="1–28" className={inputClass} {...invalidProps(state, "rec-new-day")} />
+          <input id="rec-new-day" name="due_day" type="number" inputMode="numeric" min={1} max={31} placeholder="1–31" className={inputClass} {...invalidProps(state, "rec-new-day")} />
         </Field>
         <Field label={t("Nominal (opsional)", "Amount (optional)")} htmlFor="rec-new-amount" error={errorFor(state, "rec-new-amount")}>
           <MoneyInput id="rec-new-amount" name="default_amount" required={false} invalid={invalidProps(state, "rec-new-amount")} />

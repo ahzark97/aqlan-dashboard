@@ -408,7 +408,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       )}
 
       {isOwner && others.length > 0 && (
-        <Fold Icon={Repeat} tone="bg-cat-net text-cat-net-ink" title={t("Tagihan rutin lain", "Other recurring bills")} id="recurring" note={String(others.length)}>
+        <Fold Icon={Repeat} tone="bg-cat-pay text-cat-pay-ink" title={t("Tagihan rutin lain", "Other recurring bills")} id="recurring" note={String(others.length)}>
           <p className="px-4 pt-3 text-sm text-stone-600 sm:px-5">
             {t(
               "Tidak muncul bulan ini: tagihan tahunan menunggu bulan jatuh temponya, dan yang nonaktif tidak dibuat.",
@@ -433,7 +433,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
       )}
 
       {isOwner && (
-        <Fold Icon={Tags} tone="bg-cat-power text-cat-power-ink" title={t("Jenis biaya", "Cost types")} id="types" note={String(allTypes.length)}>
+        <Fold Icon={Tags} tone="bg-cat-online text-cat-online-ink" title={t("Jenis biaya", "Cost types")} id="types" note={String(allTypes.length)}>
           <p className="px-4 pt-3 text-sm text-stone-600 sm:px-5">
             {t("Dipakai untuk mengelompokkan biaya di Laporan.", "Used to group costs in Reports.")}
           </p>

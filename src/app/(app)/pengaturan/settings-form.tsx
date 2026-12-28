@@ -213,7 +213,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
             <MoneyInput id="caretaker_pay" name="caretaker_pay" required={false} defaultValue={values.caretakerPay ?? undefined} invalid={invalidProps(state, "caretaker_pay")} />
           </Field>
           <Field label={t("Dibayar tiap tanggal", "Paid on day")} htmlFor="caretaker_pay_day" error={errorFor(state, "caretaker_pay_day")}>
-            <input id="caretaker_pay_day" name="caretaker_pay_day" type="number" inputMode="numeric" min={1} max={28}
+            <input id="caretaker_pay_day" name="caretaker_pay_day" type="number" inputMode="numeric" min={1} max={31}
               defaultValue={values.caretakerPayDay ?? ""} className={inputClass} {...invalidProps(state, "caretaker_pay_day")} />
           </Field>
           </div>

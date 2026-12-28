@@ -276,7 +276,7 @@ export default async function FacilitiesPage() {
       <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
       {keys && (
-        <Fold Icon={Wifi} tone="bg-cat-online text-cat-online-ink" title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} id="wifi"
+        <Fold Icon={Wifi} tone="bg-cat-net text-cat-net-ink" title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} id="wifi"
           note={keys.wifiName || keys.more?.length ? (keys.gateCode ? t("Terisi", "Filled in") : t("Kode gerbang kosong", "No gate code yet")) : keys.gateCode ? t("WiFi kosong", "No WiFi yet") : t("Belum diisi", "Not filled in")}>
           <SecretsForm {...keys} />
         </Fold>

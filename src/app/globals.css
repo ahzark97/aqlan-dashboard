@@ -116,7 +116,10 @@
   --color-brass-light: #e0b56b;
   --color-brass-deep: #865c22;
   --color-on-gold: #041a1c;
-  /* Bill types: a soft tile and its ink (Bill Gedung, Dashboard). */
+  /* A soft tile and its ink; the colour says what it is about, everywhere:
+     power = electricity (yellow), water = water and AC (blue), net = internet
+     and WiFi (green), pay = people and money going out: pay, builders, regular
+     bills (orange), online = Kozin's own settings (teal). */
   --color-cat-power: #fdf0d2;
   --color-cat-power-ink: #8a5a00;
   --color-cat-net: #e9efdb;

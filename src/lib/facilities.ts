@@ -65,7 +65,7 @@ export const COMMON_ITEMS: { name: string; en: string }[] = ([
   ["Panci", "Cooking pot"], ["Wajan", "Frying pan"], ["Piring dan mangkuk", "Plates and bowls"], ["Gelas", "Glasses"], ["Sendok dan garpu", "Spoons and forks"], ["Pisau dan talenan", "Knife and chopping board"],
   ["Rak piring", "Dish rack"], ["Bak cuci piring", "Kitchen sink"], ["Mesin cuci", "Washing machine"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"],
   ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kunci pintu", "Door key"], ["Kartu akses", "Access card"],
-  ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Tempat sampah besar", "Large rubbish bin"], ["Ruang jemur", "Drying area"], ["Jemuran baju", "Clothes drying rack"], ["Rak sepatu", "Shoe rack"], ["Rak helm", "Helmet rack"], ["Alat kebersihan", "Cleaning supplies"], ["Pagar", "Fence"],
+  ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Tempat sampah besar", "Large rubbish bin"], ["Ruang jemur", "Drying area"], ["Jemuran baju", "Clothes drying rack"], ["Rak sepatu", "Shoe rack"], ["Rak helm", "Helmet rack"], ["Alat kebersihan", "Cleaning supplies"], ["Baterai", "Batteries"], ["Pagar", "Fence"],
 ] as const).map(([name, en]) => ({ name, en }));
 // What the owner's list doesn't have yet; "Kasur rebonit" counts as "Kasur",
 // but "Kulkas bersama" or "Tempat sampah besar" is something else.
@@ -118,7 +118,7 @@ const GROUPS: [RegExp, string, string][] = [
   [/\b(kulkas|kompor|dispenser|galon|mesin cuci|rice cooker|penanak|microwave|panci|wajan|penggorengan|piring|mangkuk|mangkok|gelas|cangkir|sendok|garpu|pisau|talenan|teko|ketel|blender|spatula|gas|pompa|toren|tangki|fridge|stove|pan|pot|plates?|bowls?|glass(?:es)?|spoons?|forks?|knife|kettle|sink|washing machine|pump|tank)\b/i, "Dapur, cuci dan air", "Kitchen, laundry and water"],
   [/\b(ac|kipas|kipas angin|meteran|listrik|lampu|stop ?kontak|saklar|colokan|tv|televisi|router|wifi|modem|cctv|setrika|fan|lamp|light|electric)\b/i, "Listrik dan AC", "Electrical and AC"],
   [/\b(meja|kursi|bangku|sofa|bean ?bag|rak buku|karpet|cermin|kaca rias|desk|table|chair|carpet|mirror)\b/i, "Meja dan kursi", "Desk and chair"],
-  [/\b(keset|sampah|jemur|jemuran|rak|sapu|pel|alat|apar|pemadam|kebersihan|pagar|payung|obat|p3k|doormat|bin|rack|fence)\b/i, "Perlengkapan", "Supplies"],
+  [/\b(keset|sampah|jemur|jemuran|rak|sapu|pel|alat|baterai|aki|batter(?:y|ies)|apar|pemadam|kebersihan|pagar|payung|obat|p3k|doormat|bin|rack|fence)\b/i, "Perlengkapan", "Supplies"],
 ];
 const PAGE_ORDER = ["Tempat tidur dan lemari", "Meja dan kursi", "Listrik dan AC", "Kamar mandi", "Dapur, cuci dan air", "Jendela dan pintu", "Perlengkapan"];
 export function groupOf(name: string): { id: string; en: string; order: number } {

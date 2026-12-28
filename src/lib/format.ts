@@ -31,3 +31,11 @@ export function formatDate(iso: string | null | undefined, lang: "id" | "en" = "
 export function shortDate(iso: string, lang: "id" | "en" = "id"): string {
   return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
 }
+
+// A day in the month of `month` (or `add` months later), never past its end:
+// the 31st is 28 February. Like day_in_month() in the database (0084).
+export function dayInMonth(month: string, day: number, add = 0): string {
+  const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7)) - 1 + add;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(day, last))).toISOString().slice(0, 10);
+}

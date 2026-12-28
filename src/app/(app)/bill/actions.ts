@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser, requireActiveUser, kosFile } from "@/lib/auth";
 import { brandLogo, type BrandLogo } from "@/lib/brand-logo";
 import { createClient } from "@/lib/supabase/server";
-import { parseRupiah } from "@/lib/format";
+import { dayInMonth, parseRupiah } from "@/lib/format";
 import { MAX_NAME, categoryNamed } from "@/lib/expense-categories";
 
 export type BillState = { error: string | null; field?: string; ok?: string };
@@ -128,7 +128,7 @@ const todayIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakart
 // The due date for this month's open bill after its day was set. A day that
 // has already passed never makes a bill late: it keeps the date it had.
 function dueDate(month: string, day: number, nextMonth: boolean | undefined, had: string | null): { due: string | null; kept: boolean } {
-  const due = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + (nextMonth ? 1 : 0), day)).toISOString().slice(0, 10);
+  const due = dayInMonth(month, day, nextMonth ? 1 : 0);
   const today = todayIso();
   const kept = due < today && (!had || had >= today);
   return { due: kept ? had : due, kept };
@@ -451,9 +451,9 @@ export async function saveRecurring(
     };
   const rawDay = String(formData.get("due_day") ?? "").trim();
   const day = rawDay ? Number(rawDay) : null;
-  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28)) {
+  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 31)) {
     return {
-      error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."),
+      error: t("Tanggal jatuh tempo 1–31.", "The due day must be 1–31."),
       field: `rec-${id}-day`,
     };
   }
@@ -583,9 +583,9 @@ export async function addRecurring(
     };
   const rawDay = String(formData.get("due_day") ?? "").trim();
   const day = rawDay ? Number(rawDay) : null;
-  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 28))
+  if (rawDay && (!Number.isInteger(day) || day! < 1 || day! > 31))
     return {
-      error: t("Tanggal jatuh tempo 1–28.", "The due day must be 1–28."),
+      error: t("Tanggal jatuh tempo 1–31.", "The due day must be 1–31."),
       field: "rec-new-day",
     };
   const cycle = readCycle(formData, "rec-new-month", t);
