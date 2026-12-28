@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { GoldWords } from "./gold-words";
 import Link from "next/link";
+import { Lock, Wallet } from "lucide-react";
 import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
@@ -84,18 +85,40 @@ export function Steps({ t }: { t: T }) {
   );
 }
 
+// The two worries owners have before they sign up. The same answers, longer,
+// are in the FAQ (potongan, aman): keep them in step.
+function Reassurance({ t }: { t: T }) {
+  const facts = [
+    { Icon: Wallet, title: t("Uang sewa langsung ke Anda", "Rent goes straight to you"), body: t("Penghuni membayar ke rekening Anda, tidak pernah lewat Kozin.", "Tenants pay into your account, never through Kozin.") },
+    { Icon: Lock, title: t("Foto KTP hanya untuk pemilik", "KTP photos are for owners only"), body: t("Di aplikasi, hanya akun pemilik yang bisa membukanya. Staf tidak bisa.", "In the app, only the owner's account can open them. Staff can't.") },
+  ];
+  return (
+    <ul className="mt-8 grid divide-air-ink/12 rounded-2xl glass glass-tilt max-sm:divide-y sm:grid-cols-2 sm:divide-x">
+      {facts.map(({ Icon, title, body }) => (
+        <li key={title} className="flex items-center gap-4 p-5 sm:px-6">
+          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Icon className="h-5 w-5" /></span>
+          <p>
+            <span className="block font-semibold text-stone-900">{title}</span>
+            <span className="block text-sm text-stone-600">{body}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Pricing({ t, open }: { t: T; open: boolean }) {
   return (
     <section id="harga" className={SECTION}>
       <div className="mx-auto max-w-6xl">
         <SectionHead center reveal="soft" title={t("Gratis sampai 10 kamar atau rumah.", "Free up to 10 rooms or houses.")}>
           {t(
-            `Lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.`,
-            `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.`,
+            `Lebih banyak? Coba ${trialNames.join(" atau ")} gratis ${trialDays} hari, tanpa kartu kredit. Bayar hanya kalau mau lanjut.${open ? " Setelah daftar, akses dibuka dalam 1–3 hari kerja, dan masa coba baru dihitung sejak akses Anda dibuka." : ""}`,
+            `Got more? Try ${trialNames.join(" or ")} free for ${trialDays} days, no credit card. Pay only if you want to keep it.${open ? " After you sign up, you get access within 1–3 working days, and the trial only starts once you're in." : ""}`,
           )}
-          {open && t(" Setelah daftar, akses dibuka dalam 1–3 hari kerja, dan masa coba baru dihitung sejak akses Anda dibuka.", " After you sign up, you get access within 1–3 working days, and the trial only starts once you're in.")}
         </SectionHead>
         <PlanCards open={open} />
+        <Reassurance t={t} />
         <PlanTable t={t} />
         <p className="mx-auto mt-6 max-w-3xl text-balance text-center text-sm leading-relaxed text-stone-600">
           {t("Segera = sedang direncanakan, belum ada tanggal, dan belum termasuk di harga sekarang. ", "Soon = planned, with no date yet, and not part of today's price. ")}
