@@ -11,10 +11,11 @@ import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { listRooms, rentableCount } from "@/lib/rooms";
-import { Building, countByStatus, DueLegend } from "@/components/building";
+import { Building, countByStatus, DayLegend, DueLegend } from "@/components/building";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { duesByTenancy, weekFrom } from "@/lib/dues";
 import { allowedOccupants } from "@/lib/kos-profile";
+import { dayStays } from "@/lib/relative-stays";
 import { PageHeader } from "@/components/page-header";
 
 export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenants");
@@ -29,7 +30,7 @@ export default async function RoomsPage() {
     const { data } = await supabase.from("invoice_overview").select("tenancy_id, due_date, days_late").in("status", ["unpaid", "partial"]);
     return data ?? [];
   };
-  const [{ rooms, error }, { data: rates }, { data: stays }, bills, { data: parked }] = await Promise.all([
+  const [{ rooms, error }, { data: rates }, { data: stays }, bills, { data: parked }, daily] = await Promise.all([
     listRooms(),
     supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, kos_types").maybeSingle(),
     supabase
@@ -38,6 +39,7 @@ export default async function RoomsPage() {
       .in("status", ["active", "booked"]),
     unpaid(),
     supabase.from("tenancies").select("id, tenant:tenants!inner(tenant_vehicles(kind))").eq("status", "active"),
+    dayStays(supabase),
   ]);
   const vehicles: Record<string, string[]> = {};
   for (const s of (parked ?? []) as unknown as { id: string; tenant: { tenant_vehicles: { kind: string }[] } }[]) {
@@ -98,9 +100,10 @@ export default async function RoomsPage() {
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
         <div id={MAP_ID} className="house-map">
-          <Building street={house} rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} />
+          <Building street={house} rooms={house ? rooms.map((r) => ({ ...r, has_couple_bed: false })) : rooms} lang={lang} dues={dues} vehicles={vehicles} stays={daily} />
         </div>
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
+        <DayLegend stays={daily} lang={lang} />
         <Legend counts={counts} couples={house ? 0 : rooms.filter((r) => r.has_couple_bed).length} lang={lang} />
       </section>
 

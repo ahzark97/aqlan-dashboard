@@ -1,6 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
+import type { DayStays } from "@/components/building";
 
 // A tenant's friend or relative renting another room by the day (0077).
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -44,4 +45,17 @@ export async function relativeIn(supabase: Db, roomId: string): Promise<{ from: 
   type Row = { start_date: string; nights: number; people: number; tenancy: { tenant: { full_name: string }; room: { code: string } } };
   const hit = ((data ?? []) as unknown as Row[]).find((s) => day(s.start_date, s.nights) > today);
   return hit ? { from: hit.start_date, until: day(hit.start_date, hit.nights), people: hit.people, tenant: hit.tenancy.tenant.full_name, code: hit.tenancy.room.code } : null;
+}
+
+// For the map: rooms a relative is using by the day, or will soon. The first
+// stay of each room, by room id. Empty until 0077 is in the database.
+export async function dayStays(supabase: Db): Promise<DayStays> {
+  const today = todayJakarta();
+  const { data } = await supabase.from("guest_stays").select("room_id, start_date, nights").not("room_id", "is", null).is("cancelled_on", null).gte("start_date", day(today, -31)).order("start_date");
+  const out: DayStays = {};
+  for (const s of (data ?? []) as { room_id: string; start_date: string; nights: number }[]) {
+    const until = day(s.start_date, s.nights);
+    if (until > today) out[s.room_id] ??= { from: s.start_date, until, days: s.nights, now: s.start_date <= today };
+  }
+  return out;
 }

@@ -2,6 +2,7 @@
 
 import { useLang, useT } from "@/components/lang-provider";
 import { useState, type ReactNode } from "react";
+import { dotted } from "@/lib/money-client";
 
 export const inputClass =
   "block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10";
@@ -133,6 +134,7 @@ export function MoneyInput({
         required={required}
         autoComplete="off"
         placeholder={placeholder}
+        onInput={(e) => dotted(e.currentTarget)}
         defaultValue={defaultValue == null ? "" : defaultValue.toLocaleString("id-ID")}
         className={inputClass + " pl-10"}
         {...invalid}

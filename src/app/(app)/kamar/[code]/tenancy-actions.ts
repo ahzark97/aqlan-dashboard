@@ -164,12 +164,15 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
   const other = String(formData.get("where") ?? "") === "other";
   const room = other ? String(formData.get("room") ?? "") : code;
   const people = Number(formData.get("people") ?? 1);
+  if (!Number.isInteger(people) || people < 1 || people > (other ? 2 : 10)) return { error: other ? t("Pilih 1 atau 2 orang.", "Choose 1 or 2 people.") : t("Jumlah orang harus 1 sampai 10.", "People must be 1 to 10."), field: "people" };
   if (other && !CODE.test(room)) return { error: t("Pilih kamarnya.", "Choose the room."), field: "room" };
   const supabase = await createClient();
   const stay = { p_tenancy_id: tenancyId, p_start_date: start, p_nights: nights, p_note: note || null };
-  const { data: invoiceId, error } = other
+  let { data: invoiceId, error } = other
     ? await supabase.rpc("record_relative_stay", { ...stay, p_room_code: room, p_people: people })
-    : await supabase.rpc("record_guest_stay", stay);
+    : await supabase.rpc("record_guest_stay", { ...stay, p_people: people });
+  // Until 0078 is in the database: the stay without the number of people.
+  if (!other && error?.code === "PGRST202") ({ data: invoiceId, error } = await supabase.rpc("record_guest_stay", stay));
   if (error) return { error: await friendlyError(error.message, t("Gagal mencatat tamu. Coba lagi.", "Couldn't record the guest. Try again.")) };
   revalidatePath("/", "layout");
 
@@ -184,6 +187,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
     const first = inv.tenant_name.split(" ")[0];
     const text = fillTemplate(bodyOf("tamu", s.templates), {
       nama: first,
+      orang: String(people),
       malam: String(nights),
       mulai: formatDate(start),
       kamar: room,
@@ -198,7 +202,7 @@ export async function recordGuestStay(code: string, tenancyId: string, _prev: Gu
     error: null,
     ok: other
       ? t(`Kerabat di kamar ${room} tercatat, ${nights} hari. Bayar sebelum menginap.`, `Relative in room ${room} recorded for ${nights} day${nights === 1 ? "" : "s"}. Payment is due before the stay.`)
-      : t(`Tamu ${nights} malam tercatat. Bayar sebelum menginap.`, `${nights}-night guest recorded. Payment is due before the stay.`),
+      : t(`Tamu ${people} orang, ${nights} malam tercatat. Bayar sebelum menginap.`, `${people} guest${people === 1 ? "" : "s"} recorded for ${nights} night${nights === 1 ? "" : "s"}. Payment is due before the stay.`),
     wa,
   };
 }

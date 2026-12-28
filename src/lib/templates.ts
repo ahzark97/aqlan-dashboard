@@ -14,6 +14,7 @@ const F = {
   kamar: { id: "kode kamar", en: "room code", sample: "2-3" },
   kos: { id: "nama kos", en: "kos name", sample: "Kos Melati" },
   jumlah: { id: "jumlah tagihan", en: "amount", sample: "Rp1.500.000" },
+  orang: { id: "jumlah orang", en: "number of people", sample: "2" },
   jatuh_tempo: { id: "tanggal jatuh tempo", en: "due date", sample: "5 Jan 2027" },
   tagihan: { id: "nama tagihan", en: "what the bill is for", sample: "sewa kamar 2-3 periode 5 Jan 2027 – 4 Feb 2027" },
   bayar: { id: "kalimat cara bayar (rekening, e-wallet, QRIS)", en: "how to pay (account, e-wallet, QRIS)", sample: "Mohon transfer ke BCA 1234567890 a.n. Rina Sari dan kirim bukti transfernya ya." },
@@ -43,8 +44,8 @@ export const TEMPLATES: Record<TemplateKey, { title: [string, string]; hint: [st
   tamu: {
     title: ["Tagihan tamu menginap", "Overnight guest bill"],
     hint: ["Muncul setelah mencatat tamu menginap.", "Shown after you record an overnight guest."],
-    fills: ["nama", "malam", "mulai", "kamar", "kos", "jumlah", "per_malam", "bayar"],
-    body: "Halo Kak {nama}, untuk tamu menginap {malam} malam mulai {mulai} di kamar {kamar}, biayanya {jumlah} ({per_malam} per malam). Mohon dibayar sebelum tamu menginap ya. {bayar} Terima kasih 🙏",
+    fills: ["nama", "orang", "malam", "mulai", "kamar", "kos", "jumlah", "per_malam", "bayar"],
+    body: "Halo Kak {nama}, untuk tamu menginap {orang} orang, {malam} malam mulai {mulai} di kamar {kamar}, biayanya {jumlah} ({per_malam} per malam). Mohon dibayar sebelum tamu menginap ya. {bayar} Terima kasih 🙏",
   },
   layanan: {
     title: ["Tagihan layanan", "Service bill"],

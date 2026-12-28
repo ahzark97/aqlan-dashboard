@@ -73,6 +73,7 @@ export function GuestStays({
             <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-3 py-2.5 text-sm">
               <span className="text-stone-800">
                 {fmt(s.start_date)}, {s.room ? t(`${s.nights} hari`, `${s.nights} day${s.nights === 1 ? "" : "s"}`) : t(`${s.nights} malam`, `${s.nights} night${s.nights === 1 ? "" : "s"}`)}
+                {!s.room && s.people && `, ${t(`${s.people} orang`, `${s.people} ${s.people === 1 ? "person" : "people"}`)}`}
                 {s.room && <span className="font-semibold"> · {t(`kerabat di kamar ${s.room}, ${s.people} orang`, `relative in room ${s.room}, ${s.people} ${s.people === 1 ? "person" : "people"}`)}</span>}
                 {s.note && <span className="text-stone-500"> · {s.note}</span>}
               </span>
@@ -180,6 +181,11 @@ export function GuestStays({
               />
             </Field>
           </div>
+          {!away && (
+            <Field label={t("Jumlah orang", "People")} htmlFor={`guest-people-${tenancyId}`} error={errorFor(state, "people")}>
+              <input id={`guest-people-${tenancyId}`} name="people" type="number" inputMode="numeric" min={1} max={10} required defaultValue={1} className={inputClass} {...invalidProps(state, "people")} />
+            </Field>
+          )}
           <Field label={t("Catatan (opsional)", "Note (optional)")} htmlFor={`guest-note-${tenancyId}`}>
             <input id={`guest-note-${tenancyId}`} name="note" maxLength={60} placeholder={t("mis. ibu dari Bandung", "e.g. mother from Bandung")} className={inputClass} />
           </Field>

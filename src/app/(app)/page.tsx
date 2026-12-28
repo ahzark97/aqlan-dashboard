@@ -4,7 +4,8 @@ import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wal
 import { Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { isHouse } from "@/lib/house";
-import { Building, countByStatus, DueLegend } from "@/components/building";
+import { dayStays } from "@/lib/relative-stays";
+import { Building, countByStatus, DayLegend, DueLegend } from "@/components/building";
 import { duesByTenancy, weekFrom, type RoomDues } from "@/lib/dues";
 import { PageHeader } from "@/components/page-header";
 import { SetupChecklist } from "./setup-checklist";
@@ -91,7 +92,7 @@ export default async function DashboardPage() {
 }
 
 async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
-  const [{ rooms, error }, { t, lang }, house] = await Promise.all([listRooms(), getT(), isHouse()]);
+  const [{ rooms, error }, { t, lang }, house, daily] = await Promise.all([listRooms(), getT(), isHouse(), dayStays(await createClient())]);
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -133,8 +134,9 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
         </Link>
       </div>
       <div className="space-y-4">
-        <Building street={house} rooms={rooms} size="sm" lang={lang} dues={dues} />
+        <Building street={house} rooms={rooms} size="sm" lang={lang} dues={dues} stays={daily} />
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
+        <DayLegend stays={daily} lang={lang} />
       </div>
       </div>
     </section>

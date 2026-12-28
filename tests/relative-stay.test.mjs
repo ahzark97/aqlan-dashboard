@@ -95,4 +95,11 @@ test("tamu di kamar penghuni sendiri tetap seperti dulu", () =>
     await t.q("update property_settings set guest_fee_per_night = 70000");
     const bill = await t.one(`select record_guest_stay($1, ${D}, 2)`, [stay]);
     assert.equal(Number(await t.one("select amount from invoices where id = $1", [bill])), 140000);
+    // With the number of people (0078): on the bill, the price stays per night.
+    const three = await t.one(`select record_guest_stay($1, ${D}, 2, null, 3)`, [stay]);
+    const row = (await t.q("select amount::int, description from invoices where id = $1", [three]))[0];
+    assert.equal(row.amount, 140000);
+    assert.match(row.description, /^Tamu menginap 3 orang, 2 malam/);
+    await t.refused(`select record_guest_stay($1, ${D}, 2, null, 11)`, [stay], /1 sampai 10/);
+    await t.refused(`select record_guest_stay($1, ${D}, 2, null, 0)`, [stay], /1 sampai 10/);
   }));

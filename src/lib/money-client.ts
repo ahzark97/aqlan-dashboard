@@ -10,3 +10,16 @@ export function parseRupiahClient(input: FormDataEntryValue | null): number | nu
 export function rupiahText(value: number): string {
   return "Rp" + value.toLocaleString("id-ID");
 }
+
+// Puts the dots in while an amount is typed: 150000 reads 150.000 at once.
+// The cursor stays behind the same digit, also when changing one in the middle.
+export function dotted(el: HTMLInputElement) {
+  const digits = el.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 15);
+  const text = digits.replace(/\B(?=(\d{3})+$)/g, ".");
+  if (text === el.value) return;
+  let after = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, "").length;
+  el.value = text;
+  let at = text.length;
+  while (at > 0 && after > 0) if (/\d/.test(text[--at])) after -= 1;
+  el.setSelectionRange(at, at);
+}

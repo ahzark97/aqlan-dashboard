@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { Clock, Moon } from "lucide-react";
 import { shortDate } from "@/lib/format";
 import type { RoomRow, RoomStatus } from "@/lib/rooms";
 import type { RoomDue, RoomDues } from "@/lib/dues";
@@ -49,15 +49,38 @@ export function DueMark({ late, className = "" }: { late: boolean; className?: s
   );
 }
 
+// A room rented by the day by a tenant's relative (0077). It stays "Kosong";
+// a moon with the number of days says it is taken for those days.
+export type DayStays = Record<string, { from: string; until: string; days: number; now: boolean }>;
+type DayStay = DayStays[string];
+
+const dayText = (d: DayStay, lang: Lang) =>
+  d.now
+    ? lang === "en" ? `Until ${shortDate(d.until, lang)}` : `s.d. ${shortDate(d.until, lang)}`
+    : `${shortDate(d.from, lang)} – ${shortDate(d.until, lang)}`;
+
+const DAY_STYLE = "bg-cat-water text-cat-water-ink ring-1 ring-cat-water-ink/40";
+
+export function DayLegend({ stays, lang = "id" }: { stays: DayStays; lang?: Lang }) {
+  const n = Object.keys(stays).length;
+  if (!n) return null;
+  return (
+    <p className="flex items-center gap-2 text-sm text-stone-600">
+      <span aria-hidden="true" className={"inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full " + DAY_STYLE}><Moon className="h-3 w-3" strokeWidth={2.6} /></span>
+      {lang === "en" ? `${n} empty room${n === 1 ? "" : "s"} rented by the day; the number is how many days` : `${n} kamar kosong disewa harian, angkanya jumlah hari`}
+    </p>
+  );
+}
+
 // dues: only passed for the owner; staff see the map without money marks.
 // vehicles: the kinds each stay (tenancy id) has here, for the big map.
 // street: a kontrakan, drawn as houses along a road.
 export function Building({ street = false, ...map }: MapProps & { street?: boolean }) {
   return street ? <StreetMap {...map} /> : <KosBuilding {...map} />;
 }
-type MapProps = { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> };
+type MapProps = { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]>; stays?: DayStays };
 
-function StreetMap({ rooms, size = "lg", lang = "id", dues, vehicles }: MapProps) {
+function StreetMap({ rooms, size = "lg", lang = "id", dues, vehicles, stays }: MapProps) {
   const rows = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b);
   const large = size === "lg";
   const street = (
@@ -67,7 +90,7 @@ function StreetMap({ rooms, size = "lg", lang = "id", dues, vehicles }: MapProps
           {rows.length > 1 && <StreetSign>{(lang === "en" ? "Block " : "Blok ") + blockLetter(row)}</StreetSign>}
           <ul className={"street grid " + (large ? "grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))]" : "street-small grid-cols-[repeat(auto-fill,minmax(3.1rem,1fr))]")}>
             {rooms.filter((r) => r.floor === row).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })).map((room) =>
-              large ? <BigTile key={room.id} house room={room} lang={lang} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} house room={room} lang={lang} due={dueOf(room, dues)} />,
+              large ? <BigTile key={room.id} house room={room} lang={lang} day={stays?.[room.id]} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} house room={room} lang={lang} day={stays?.[room.id]} due={dueOf(room, dues)} />,
             )}
             <li aria-hidden="true" className="contents"><StreetTrees small={!large} /></li>
           </ul>
@@ -78,7 +101,7 @@ function StreetMap({ rooms, size = "lg", lang = "id", dues, vehicles }: MapProps
   return large ? <Sky>{street}<div aria-hidden="true" className="h-3 bg-map-grass sm:h-4" /></Sky> : <div className="house-sky overflow-hidden rounded-2xl pt-2">{street}<div aria-hidden="true" className="h-1.5 bg-map-grass" /></div>;
 }
 
-function KosBuilding({ rooms, size = "lg", lang = "id", dues, vehicles }: { rooms: RoomRow[]; size?: "sm" | "lg"; lang?: Lang; dues?: RoomDues; vehicles?: Record<string, string[]> }) {
+function KosBuilding({ rooms, size = "lg", lang = "id", dues, vehicles, stays }: MapProps) {
   const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a);
   const large = size === "lg";
   const ground = floors[floors.length - 1];
@@ -119,7 +142,7 @@ function KosBuilding({ rooms, size = "lg", lang = "id", dues, vehicles }: { room
                     style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                   >
                     {onFloor.map((room) =>
-                      large ? <BigTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} room={room} lang={lang} due={dueOf(room, dues)} />,
+                      large ? <BigTile key={room.id} room={room} lang={lang} day={stays?.[room.id]} due={dueOf(room, dues)} vehicles={room.status === "terisi" && room.tenancy_id ? vehicles?.[room.tenancy_id] : undefined} /> : <SmallTile key={room.id} room={room} lang={lang} day={stays?.[room.id]} due={dueOf(room, dues)} />,
                     )}
                     {Array.from({ length: spare }, (_, k) =>
                       isGround && k === 0 ? (
@@ -185,7 +208,7 @@ function WallWindow({ large }: { large: boolean }) {
   );
 }
 
-function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue; vehicles?: string[] }) {
+function BigTile({ room, lang, due, day, vehicles, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue; day?: DayStay; vehicles?: string[] }) {
   return (
     <li data-status={room.status} data-couple={room.has_couple_bed || undefined} className={"transition duration-300" + (house ? " street-lot" : "")}>
       {house && <Gable lit={room.status === "terisi"} />}
@@ -206,6 +229,11 @@ function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean
         <span className="sr-only">, </span>
         {/* Phones only have space for the sign; the words are read out below. */}
         {due && <DueMark late={due.late} className="mt-1.5 sm:hidden" />}
+        {day && (
+          <span aria-hidden="true" className={"mt-1.5 inline-flex h-5 w-max items-center gap-0.5 rounded-full px-1.5 font-display text-xs font-bold leading-none tabular-nums sm:hidden " + DAY_STYLE}>
+            <Moon className="h-3 w-3" strokeWidth={2.6} />{day.days}
+          </span>
+        )}
         <span className={"mt-2 block max-sm:sr-only" + (vehicles ? (vehicles.length > 1 ? " sm:[&>*:not(:first-child)]:pr-12" : " sm:[&>*:not(:first-child)]:pr-6") : "")}>
           {due ? (
             <span className={"mb-1 inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold " + (due.late ? DUE_STYLE.late : DUE_STYLE.soon)}>
@@ -215,6 +243,13 @@ function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean
             </span>
           ) : (
             <span className="block truncate text-xs font-semibold sm:text-xs">{word(STATUS_TEXT[room.status], lang)}</span>
+          )}
+          {day && (
+            <span className={"mt-1 inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold " + DAY_STYLE}>
+              <Moon className="h-3 w-3 shrink-0" strokeWidth={2.6} aria-hidden="true" />
+              <span className="sr-only">{lang === "en" ? "by the day" : "harian"}</span>
+              <span className="truncate">{dayText(day, lang)}</span>
+            </span>
           )}
           {room.tenant_name && room.status === "terisi" && (
             <span className="block truncate text-xs opacity-80 sm:text-xs">{room.tenant_name}</span>
@@ -229,7 +264,7 @@ function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean
           {room.status === "dipesan" && room.next_booking_start && (
             <span className="block truncate text-xs sm:text-xs">{lang === "en" ? "Moves in" : "Masuk"} {shortDate(room.next_booking_start, lang)}</span>
           )}
-          {room.status === "kosong" && (
+          {room.status === "kosong" && !day && (
             <span className="hidden truncate text-xs opacity-80 sm:block">
               {lang === "en" ? "+ Add tenant" : "+ Tambah penghuni"}
             </span>
@@ -246,8 +281,8 @@ function BigTile({ room, lang, due, vehicles, house = false }: { house?: boolean
   );
 }
 
-function SmallTile({ room, lang, due, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue }) {
-  const what = due ? dueText(due, lang) : word(STATUS_TEXT[room.status], lang);
+function SmallTile({ room, lang, due, day, house = false }: { house?: boolean; room: RoomRow; lang: Lang; due?: RoomDue; day?: DayStay }) {
+  const what = due ? dueText(due, lang) : word(STATUS_TEXT[room.status], lang) + (day ? `, ${lang === "en" ? "by the day" : "harian"} ${dayText(day, lang)}` : "");
   return (
     <li className={house ? "street-lot" : undefined}>
       {house && <Gable size="sm" lit={room.status === "terisi"} />}
@@ -264,6 +299,11 @@ function SmallTile({ room, lang, due, house = false }: { house?: boolean; room: 
         {room.code}
         <span className="sr-only">, {what}</span>
         {due && <DueMark late={due.late} className="absolute -right-1 -top-1.5 ring-2 ring-map-facade" />}
+        {day && !due && (
+          <span aria-hidden="true" className={"absolute -right-1.5 -top-2.5 inline-flex h-4 items-center gap-px rounded-full px-1 text-[0.625rem] font-bold leading-none tabular-nums " + DAY_STYLE}>
+            <Moon className="h-2.5 w-2.5" strokeWidth={3} />{day.days}
+          </span>
+        )}
       </Link>
     </li>
   );

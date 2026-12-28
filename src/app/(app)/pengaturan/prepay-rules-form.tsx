@@ -1,5 +1,6 @@
 "use client";
 
+import { dotted } from "@/lib/money-client";
 import { useActionState, useState } from "react";
 import { CalendarCheck, Plus, X } from "lucide-react";
 import { useT } from "@/components/lang-provider";
@@ -77,7 +78,10 @@ export function PrepayRulesForm({ rules, house = false }: { rules: PrepayRule[];
                   name="value"
                   inputMode="numeric"
                   value={r.value}
-                  onChange={(e) => set(r.id, { value: e.target.value })}
+                  onChange={(e) => {
+                    if (r.kind === "amount") dotted(e.target);
+                    set(r.id, { value: e.target.value });
+                  }}
                   placeholder={t("tidak ada", "none")}
                   aria-label={t(`Potongan ${long(r.months)}`, `Discount for ${long(r.months)}`)}
                   className="min-h-10 w-full min-w-0 bg-transparent px-1 text-sm font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-stone-400"
