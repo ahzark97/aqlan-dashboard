@@ -31,6 +31,9 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
 
   let scene: Scene | undefined, now: Frame | undefined, asked = false, gone = false, seen = false, raf = 0, last = 0, clock = 0;
   let dark = +isDark(), wantDark = dark;
+  const touch = matchMedia("(pointer: coarse)");
+  let scrolled = -1000;
+  const onScroll = () => { scrolled = performance.now(); };
 
   const paint = () => {
     now ??= frame({ dt: 0, clock, still: isStill() });
@@ -39,6 +42,8 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
   const tick = (time: number) => {
     raf = 0;
     if (!scene || !seen || document.hidden) return;
+    // A finger scrolling the page comes first: the picture waits for it.
+    if (touch.matches && time - scrolled < 160 && !now?.busy) return wake();
     const still = isStill(), fading = Math.abs(dark - wantDark) > 0.005;
     if (!now?.busy && !fading && time - last < 30) return wake();
     const dt = Math.min(0.05, (time - last) / 1000);
@@ -111,6 +116,7 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
     wake();
   });
   if (light && !saving) box.addEventListener("pointerdown", start, { once: true });
+  addEventListener("scroll", onScroll, { passive: true });
   view.observe(box);
   size.observe(canvas);
   attributes.observe(root, { attributeFilter: ["data-theme", "data-still"] });
@@ -123,6 +129,7 @@ export function runScene({ box, canvas, name, model, frame, live, sharp: least =
     isLive: () => !!scene,
     stop() {
       gone = true;
+      removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
       view.disconnect();
       box.removeEventListener("pointerdown", start);

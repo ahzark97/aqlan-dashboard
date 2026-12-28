@@ -87,8 +87,9 @@ async function Landing() {
     <LangProvider lang={lang}>
       {/* A bar floating over the page; the hero starts underneath it. */}
       <header className="glass-keys pointer-events-none sticky top-0 z-30 h-0 px-3 sm:px-6">
-        {/* what scrolls past above the bar goes soft instead of peeking out */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
+        {/* what scrolls past above the bar goes soft instead of peeking out;
+            blurring it on every frame is too much for a phone, so there it is only covered */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 [mask-image:linear-gradient(black_35%,transparent)] max-sm:bg-air-bar/90 sm:backdrop-blur-md" />
         <div className="pointer-events-auto relative top-3 mx-auto flex max-w-6xl items-center gap-2 rounded-2xl py-2.5 pl-3.5 pr-2.5 glass [--glass-solid:72%] [--glass:var(--color-air-bar)]">
           {/* phones: no tagline, and only the mark on the narrowest, so both buttons fit */}
           <Link href="/" aria-label="Kozin" className="shrink-0 max-sm:[&_.logo-sub]:hidden max-[22rem]:[&_.logo-words]:hidden">

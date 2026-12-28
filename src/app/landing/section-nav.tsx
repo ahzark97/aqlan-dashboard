@@ -10,13 +10,14 @@ export function SectionNav({ items, label }: { items: string[][]; label: string 
   const ids = items.map(([href]) => href).join(" ");
   useEffect(() => {
     let frame = 0;
+    const wide = matchMedia("(width >= 64rem)"); // the links aren't there on phones: measure nothing
     const look = () => {
       frame = 0;
       if (performance.now() < gliding.current) return;
       const past = ids.split(" ").filter((id) => (document.querySelector(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.4);
       setNow(past.at(-1) ?? "");
     };
-    const soon = () => { frame ||= requestAnimationFrame(look); };
+    const soon = () => { if (wide.matches) frame ||= requestAnimationFrame(look); };
     const landed = () => { gliding.current = 0; soon(); };
     soon();
     addEventListener("scroll", soon, { passive: true });

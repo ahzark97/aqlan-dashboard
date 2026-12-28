@@ -5,7 +5,8 @@ import { useLayoutEffect, useRef } from "react";
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
 // An amount that counts up the first time it scrolls into view, and runs on to
-// the new amount when it changes. The page itself always carries the real
+// the new amount when it changes. On a phone it only runs after a tap: counting
+// while the page scrolls by costs smoothness. The page itself always carries the real
 // amount, so search engines and screen readers never meet a half-way number.
 export function Num({ value }: { value: number }) {
   const el = useRef<HTMLSpanElement>(null);
@@ -30,6 +31,7 @@ export function Num({ value }: { value: number }) {
     });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-still")) shown.current = value;
     else if (shown.current !== null) run(shown.current);
+    else if (matchMedia("(width < 40rem)").matches) shown.current = value;
     else seen.observe(node);
     return () => {
       cancelAnimationFrame(frame);

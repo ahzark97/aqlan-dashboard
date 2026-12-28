@@ -636,9 +636,6 @@
 .reveal-soft[data-reveal="go"] { animation-name: reveal-soft; animation-duration: 0.9s; animation-delay: calc(var(--i, 0) * 0.075s); }
 .reveal-pop[data-reveal="go"] { animation-name: reveal-pop; animation-duration: 0.5s; animation-delay: calc(0.15s + var(--i, 0) * 0.16s); }
 .reveal-focus[data-reveal="go"] { animation-name: reveal-focus; animation-duration: 1.4s; } /* a photo coming into focus */
-@media (width < 40rem) { /* phones scroll fast: nothing may stand empty for a second */
-  .reveal[data-reveal="go"] { animation-duration: 0.45s; animation-delay: calc(min(var(--i, 0), 6) * 0.03s); }
-}
 @keyframes reveal-focus { from { opacity: 0; scale: 1.08; filter: blur(14px); } }
 @keyframes reveal-rise { from { opacity: 0; translate: 0 2.25rem; } }
 @keyframes reveal-soft { from { opacity: 0; translate: 0 0.35em; filter: blur(6px); } }
@@ -681,6 +678,17 @@
   .word-focus { animation-name: word-focus; }
   .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
+}
+/* Phones: one light entrance for every block (reveal.tsx), nothing tied to the
+   scroll, no blur to redraw while scrolling, and half the fireflies. */
+[data-enter="wait"] { opacity: 0; }
+[data-enter="go"] { animation: enter 0.4s ease-out; }
+@keyframes enter { from { opacity: 0; transform: translateY(1rem); } }
+@media (width < 40rem) {
+  .word-scroll, .rise, .fade-away { animation: none; }
+  .page-wash .firefly:nth-child(even) { display: none; }
+  .window-light { filter: none; }
+  .glass-keys .glass { --glass-solid: 100%; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light { animation: none !important; } .tap-light { display: none; } .demo-note { animation: none; } }
 @keyframes bob {
