@@ -7,7 +7,7 @@ export const SHORTCUT_MAX = 6;
 
 // Money pages are owner only; staff never get them.
 const OWNER_ONLY = new Set<ShortcutKey>(["rent", "late", "report", "bills", "messages"]);
-export const DEFAULT_OWNER: ShortcutKey[] = ["rent", "report", "tenant", "upkeep", "repairs", "bills"];
+export const DEFAULT_OWNER: ShortcutKey[] = ["rent", "report", "tenant", "upkeep", "messages", "bills"];
 export const DEFAULT_STAFF: ShortcutKey[] = ["token", "repairs", "rooms", "chat", "ac", "tenant"];
 
 export function allowedShortcuts(owner: boolean): ShortcutKey[] {

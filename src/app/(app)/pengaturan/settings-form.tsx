@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { focusField, keepOnError } from "@/lib/submit";
 import { Field, MoneyInput, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { WaBubble, WaChat } from "@/components/wa-chat";
+import { emailKinds } from "@/lib/email-kinds";
 import { rupiahText } from "@/lib/money-client";
 import { saveSettings, type SettingsState } from "./actions";
 
@@ -336,17 +337,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
 // two go to the owner's own login address.
 function EmailSwitches({ off, recap }: { off: string[]; recap: boolean }) {
   const t = useT();
-  const rows: [string, string, string][] = [
-    ["daily", t("Email pagi", "Morning email"), t("Sewa dan biaya yang telat", "Late rent and costs")],
-    ...(recap ? ([
-      ["recap", t("Rekap malam", "Evening recap"), t("Pembayaran, kerusakan, dan siapa yang masuk atau keluar besok", "Payments, repairs, and who moves in or out tomorrow")],
-      ["reports", t("Penghuni melapor kerusakan", "A tenant reports a problem"), t("Langsung, saat laporan QR masuk", "At once, when a QR report comes in")],
-    ] as [string, string, string][]) : []),
-    ["tomorrow", t("Biaya jatuh tempo besok", "Costs due tomorrow"), t("Di email pagi", "In the morning email")],
-    ["repairs", t("Barang yang rusak", "Things to repair"), t("Di email pagi", "In the morning email")],
-    ["staff", t("Staf baru bergabung", "A staff member joined"), t("Ke email akun Anda", "To your account's email")],
-    ["ending", t("Paket hampir habis", "Plan about to end"), t("Ke email akun Anda", "To your account's email")],
-  ];
+  const rows = emailKinds(t, recap);
   return (
     <details className="group rounded-xl bg-stone-50 ring-1 ring-stone-200">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 text-sm font-semibold">

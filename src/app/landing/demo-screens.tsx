@@ -16,6 +16,7 @@ import { Legend, MAP_ID } from "@/components/room-legend";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { CONDITIONS, CONDITION_TONE, conditionLabel, groupOf, type Condition } from "@/lib/facilities";
 import { ROOMS, rp, type DemoRoom } from "./demo";
+import { DemoEmails } from "./demo-emails";
 import { DemoMessages } from "./demo-messages";
 
 // Eight small working screens of the app around one made-up kos. They share one
@@ -732,10 +733,30 @@ function Facilities({ kos, change }: Props) {
 
 function Messages({ kos }: Props) {
   const t = useT();
+  const lang = useLang();
+  const late = DUE.filter((r) => r.late && !kos.paid.includes(r.code));
+  const paid = DUE.filter((r) => kos.paid.includes(r.code));
+  const costs = BILLS.filter((b) => b.day < TODAY && !kos.bills.includes(b.id));
+  const broken = THINGS.filter((x) => (kos.conditions[x.id] ?? "tersedia") !== "tersedia");
+  const today = broken.filter((x) => kos.conditions[x.id] !== START.conditions[x.id]);
+  const room = t("Kamar", "Room");
+  const fault = (x: (typeof THINGS)[number]) => `${room} 2-3 · ${t(x.name[0], x.name[1])}: ${conditionLabel(kos.conditions[x.id], lang)}`;
   return (
     <div className="space-y-3">
-      <Head pic="mail" title={t("Pesan WhatsApp", "WhatsApp messages")} note={t("Pilih pesan. Nama, harga, dan kamar kosong terisi sendiri.", "Pick a message. Names, prices and empty rooms fill themselves in.")} />
+      <Head pic="mail" title={t("Pesan & email", "Messages & email")} note={t("Pilih pesan. Nama, harga, dan kamar kosong terisi sendiri.", "Pick a message. Names, prices and empty rooms fill themselves in.")} />
       <DemoMessages rooms={roomsNow(kos)} />
+      <DemoEmails
+        morning={[
+          ...late.map((r) => ({ text: t(`${room} ${r.code} · ${r.tenant} telat ${r.late} hari, ${rp(r.rent!)}`, `${room} ${r.code} · ${r.tenant} is ${r.late} days late, ${rp(r.rent!)}`) })),
+          ...costs.map((b) => ({ text: t(`${b.name[0]} telat ${TODAY - b.day} hari, ${rp(b.amount)}`, `${b.name[1]} is ${TODAY - b.day} day${TODAY - b.day === 1 ? "" : "s"} late, ${rp(b.amount)}`) })),
+          // As in the app: something that was already broken doesn't send an email on its own.
+          ...(late.length + costs.length + today.length ? broken : []).map((x) => ({ kind: "repairs", text: fault(x) })),
+        ]}
+        evening={[
+          ...paid.map((r) => ({ text: t(`${room} ${r.code} · ${r.tenant} membayar ${rp(r.rent!)}`, `${room} ${r.code} · ${r.tenant} paid ${rp(r.rent!)}`) })),
+          ...today.map((x) => ({ text: fault(x) })),
+        ]}
+      />
     </div>
   );
 }
@@ -1025,7 +1046,7 @@ export function DemoScreens() {
     { id: "bill", label: t("Biaya operasional", "Operating costs"), short: t("Biaya", "Costs"), pic: "receipt", View: Bill },
     { id: "fac", label: t("Fasilitas", "Facilities"), pic: "repairs", View: Facilities },
     { id: "report", label: t("Laporan", "Reports"), pic: "profit", View: Report },
-    { id: "msg", label: t("Pesan", "Messages"), pic: "mail", View: Messages },
+    { id: "msg", label: t("Pesan & email", "Messages & email"), short: t("Pesan", "Messages"), pic: "mail", View: Messages },
     { id: "kos", label: t("Data Kos", "Kos Details"), pic: "home", View: MyKos },
   ];
   const [tab, setTab] = useState<Tab>("dash");
