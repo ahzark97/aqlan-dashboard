@@ -5,7 +5,7 @@ import { SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, DatabaseBackup, UserPlus, type LucideIcon } from "lucide-react";
+import { Building2, ChevronRight, DatabaseBackup, Presentation, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT } from "@/lib/i18n";
@@ -87,6 +87,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     { data: contractText },
     { data: stampRow },
     dayRates,
+    { data: recapRow },
   ] = await Promise.all([
     tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -114,6 +115,8 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     // Asked for apart: until 0067 is in the database the choice isn't shown.
     canEdit && tab === "kos" ? supabase.from("property_settings").select("contract_stamp").maybeSingle() : skip,
     prices ? loadDayRates(supabase) : null,
+    // No row until 0079 is in the database: the evening recap isn't shown then.
+    mail ? supabase.from("property_settings").select("recap_hour").maybeSingle() : skip,
   ]);
   const parked: Record<string, number> = {};
   for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
@@ -139,8 +142,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       }
     : null;
   const house = await isHouse();
-  // null until 0079 is in the database: the evening recap isn't shown then.
-  const recapHour = mail ? ((await supabase.from("property_settings").select("recap_hour").maybeSingle()).data?.recap_hour as number | undefined) ?? null : null;
+  const recapHour = (recapRow?.recap_hour as number | undefined) ?? null;
   const types = (data?.kos_types ?? []) as string[];
   const couplesAllowed = types.length === 0 || types.includes("pasutri");
 
@@ -173,6 +175,9 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Data Kos.", "Name, address, logo and rooms are changed in Kos Details.")} />
+      )}
+      {tab === "kos" && canEdit && (
+        <LinkRow href="/poster" Icon={Presentation} title={t("Poster dan tanda", "Posters and signs")} note={t("Aturan kulkas, toilet, lepas sepatu, tata tertib, kamar disewakan. Cetak sendiri.", "Fridge and toilet rules, shoes off, house rules, room for rent. Print them yourself.")} />
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />
