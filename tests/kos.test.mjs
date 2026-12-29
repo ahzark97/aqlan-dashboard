@@ -58,6 +58,8 @@ async function fill(t, who) {
   await t.q("insert into kos_secrets (wifi_name, gate_code) values ('Kos', '1234')");
   await t.q("select create_staff_invite('Budi')");
   await t.q("insert into imports (file_name, tenants) values ('uji.xlsx', 1)");
+  await t.q("select set_day_rent(true, 100000, null)");
+  await t.q(`select book_day_rent('9-2', 'Tamu Uji', '6281200000008', 1, ${TODAY} + 200, 1, 'cash')`);
   await t.be("admin");
   await t.q("insert into staff_log (property_id, who_name, about, what) select property_id, 'Uji', 'tenants', 'add' from profiles where id = $1", [who]);
   await t.q("insert into alert_log (property_id, day) select property_id, '2026-01-01' from profiles where id = $1", [who]);
@@ -105,7 +107,7 @@ test("dua kos: tidak ada satu baris pun milik kos lain yang terlihat", () =>
     await t.be(OTHER);
     assert.equal(await t.one("select count(*)::int from room_overview"), 2);
     assert.equal(await t.one("select count(*)::int from deposits_held"), 1);
-    assert.equal(await t.one("select coalesce(sum(income_rent_and_fees), 0)::int from monthly_finance"), 1000);
+    assert.equal(await t.one("select coalesce(sum(income_rent_and_fees), 0)::int from monthly_finance"), 101000); // 1000 rent + 100000 day guest, its own only
     assert.equal(await t.one("select count(*)::int from waitlist_survey"), 0);
     assert.equal(await t.one("select count(*)::int from properties"), 1);
   }));

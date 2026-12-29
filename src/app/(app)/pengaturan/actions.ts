@@ -3,6 +3,7 @@
 import { isHouse } from "@/lib/house";
 import { AHEAD_MAX, RENT_MAX, isRentMonths } from "@/lib/rent-term";
 import { normalizeWhatsapp } from "@/lib/phone";
+import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
 import { SITE } from "@/lib/site";
@@ -314,6 +315,20 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
 }
 
 export type LateFeeState = { ok: string | null; error: string | null };
+
+// Owner only: rooms by the day for the public (docs/DAY-RENT-SPEC.md).
+export async function saveDayRent(on: boolean, form: FormData): Promise<string | null> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (user.profile.role !== "owner") return t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.");
+  const price = (k: string) => parseRupiah(form.get(k)) || null, one = price("one"), two = price("two");
+  if (on && !one && !two) return t("Isi harga per hari dulu.", "Enter a price per day first.");
+  if ([one, two].some((p) => p !== null && (p < 1000 || p > 10_000_000))) return t("Harga per hari antara Rp1.000 dan Rp10.000.000.", "The price per day is between Rp1,000 and Rp10,000,000.");
+  const { error } = await (await createClient()).rpc("set_day_rent", { p_on: on === true, p_one: one, p_two: two });
+  if (error) return friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again."));
+  revalidatePath("/", "layout");
+  return null;
+}
 
 // Owner only: the late fee rule (docs/LATE-FEE-SPEC.md). Turning it on sets
 // late_fee_since to today, so it never charges bills that were due before.

@@ -1,6 +1,9 @@
 import { AHEAD_MAX, nextPeriod, perTerm, termText } from "@/lib/rent-term";
 import { isHouse, termOf } from "@/lib/house";
 import { EmptyDoor } from "./empty-door";
+import { DayRent, type DayStay } from "./day-rent";
+import { dayGuests, loadDayRent, type DayMoney } from "@/lib/day-rent";
+import { planHas } from "@/lib/plan";
 import { loadDocRules } from "@/lib/doc-rules";
 import { BlurredAmount } from "@/components/money-blur";
 import { getT, pageT } from "@/lib/i18n";
@@ -113,7 +116,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
 
   if (!tenancy) {
     const photos = LastStayPhotos({ roomId: room.id });
-    const relative = await relativeIn(supabase, room.id);
+    const [relative, daily] = await Promise.all([relativeIn(supabase, room.id), dailyIn(supabase, room.id)]);
     return (
       <div className="space-y-6">
       {relative && (
@@ -127,6 +130,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
       <Shell title={title}>
         <EmptyDoor code={room.code} />
       </Shell>
+      {!room.blocked_reason && <DayRent code={room.code} today={todayJakarta()} {...daily} />}
       {photos}
       {roomPart}
       </div>
@@ -719,4 +723,26 @@ async function TenantServicesBlock({ code, tenancyId, today, minDate, owner }: {
       owner={owner}
     />
   );
+}
+
+// An empty room by the day: who has it from today on, and what owner and admin
+// need for the form. A caretaker sees the guests without amounts.
+async function dailyIn(supabase: Awaited<ReturnType<typeof createClient>>, roomId: string): Promise<{ one: number | null; two: number | null; stays: DayStay[]; runs: boolean }> {
+  const { profile, plan } = await getCurrentUser();
+  const runs = profile?.manages === true && plan?.can_write !== false;
+  const [rule, guests, { data: money }] = await Promise.all([
+    runs && planHas(plan, "pro") && !(await isHouse()) ? loadDayRent(supabase) : null,
+    dayGuests(supabase, todayJakarta()),
+    supabase.from("day_rents").select("id, amount, ktp_path").eq("room_id", roomId).is("cancelled_on", null).order("start_date", { ascending: false }).limit(50),
+  ]);
+  const here = guests.filter((g) => g.room_id === roomId), paid = new Map(((money ?? []) as DayMoney[]).map((m) => [m.id, m]));
+  const paths = profile?.role === "owner" ? here.flatMap((g) => paid.get(g.id)?.ktp_path ?? []) : [];
+  const { data: signed } = paths.length ? await supabase.storage.from("tenant-docs").createSignedUrls(paths, 300) : { data: [] };
+  return {
+    runs, one: rule?.on ? rule.one : null, two: rule?.on ? rule.two : null,
+    stays: here.map((g) => {
+      const m = paid.get(g.id);
+      return { id: g.id, name: g.guest_name, whatsapp: g.whatsapp, people: g.people, days: g.days, from: g.start_date, until: new Date(Date.parse(g.start_date + "T00:00:00Z") + g.days * 864e5).toISOString().slice(0, 10), amount: m ? Number(m.amount) : null, ktp: signed?.find((x) => x.path === m?.ktp_path)?.signedUrl ?? null };
+    }),
+  };
 }

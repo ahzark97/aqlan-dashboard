@@ -111,6 +111,7 @@ export function LineList({ title, lines, empty, pic, lang = "id" }: { title: str
 const KIND_COLOR: Record<string, string> = {
   rent: "var(--color-chart-1)",
   guest_fee: "var(--color-chart-3)",
+  day_rent: "var(--color-chart-4)",
   deposit_kept: "var(--color-chart-5)",
   komisi: "var(--color-chart-4)",
   listrik_gedung: "var(--color-chart-2)",

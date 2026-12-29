@@ -33,6 +33,15 @@ export async function purgeDueDocuments(supabase: SupabaseClient): Promise<{ soo
     });
   }
 
+  // ID photos of guests who rented by the day (0095), three months after they left.
+  const [y, m, d] = today.split("-").map(Number), old = new Date(Date.UTC(y, m - 4, d)).toISOString().slice(0, 10);
+  const { data: guests } = await supabase.from("day_rents").select("id, ktp_path, start_date, days").not("ktp_path", "is", null).lte("start_date", old).limit(50);
+  for (const g of (guests ?? []) as { id: string; ktp_path: string; start_date: string; days: number }[]) {
+    if (new Date(Date.parse(g.start_date + "T00:00:00Z") + g.days * 864e5).toISOString().slice(0, 10) > old) continue;
+    const { data: gone } = await supabase.storage.from("tenant-docs").remove([g.ktp_path]);
+    if (gone?.length) await supabase.rpc("forget_day_ktp", { p_id: g.id });
+  }
+
   const weekAhead = new Date(Date.parse(today + "T00:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const { data: done } = await supabase

@@ -20,7 +20,7 @@ type Other = { rooms: string[]; one: number | null; two: number | null };
 const initial: GuestState = { error: null };
 
 // A row of choices of which one is on, like a switch.
-function Choice<V extends string>({ name, value, options, onPick }: { name: string; value: V; options: readonly (readonly [V, string])[]; onPick: (v: V) => void }) {
+export function Choice<V extends string>({ name, value, options, onPick }: { name: string; value: V; options: readonly (readonly [V, string])[]; onPick: (v: V) => void }) {
   return (
     <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-seg p-1">
       {options.map(([v, label]) => (
@@ -34,7 +34,7 @@ function Choice<V extends string>({ name, value, options, onPick }: { name: stri
 }
 
 // "− 🌙🌙 +": a number with its little pictures; past five only the number.
-function Stepper({ name, label, value, max, onChange, icon, unit }: { name: string; label: string; value: number; max: number; onChange: (n: number) => void; icon: ReactNode; unit: string }) {
+export function Stepper({ name, label, value, max, onChange, icon, unit }: { name: string; label: string; value: number; max: number; onChange: (n: number) => void; icon: ReactNode; unit: string }) {
   const t = useT();
   const button = "key key-plain key-small grid h-11 w-10 shrink-0 place-items-center rounded-lg";
   return (

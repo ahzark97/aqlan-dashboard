@@ -79,10 +79,11 @@ export async function buildBackup(supabase: Db, ids: boolean): Promise<Backup> {
     all<{ name: string; monthly_fee: number; places: number | null }>((a, b) => supabase.from("vehicle_types").select("name, monthly_fee, places").order("sort_order").order("id").range(a, b)),
     isHouse(),
   ]);
-  // Whose task it is. Before 0094 there is nothing to know.
-  const [given, team] = await Promise.all([
+  // Whose task it is, and rooms by the day. Before 0094 and 0095 there is nothing to know.
+  const [given, team, daily] = await Promise.all([
     all<{ id: string; for_id: string }>((a, b) => supabase.from("tasks").select("id, for_id").not("for_id", "is", null).order("id").range(a, b)).catch((e: Error) => { if (/for_id/.test(e.message)) return []; throw e; }),
     all<{ id: string; full_name: string }>((a, b) => supabase.from("profiles").select("id, full_name").order("id").range(a, b)),
+    all<{ room_id: string; guest_name: string; whatsapp: string; people: number; start_date: string; days: number; rate: number; amount: number; paid_on: string; note: string | null; cancelled_on: string | null; kept: boolean }>((a, b) => supabase.from("day_rents").select("room_id, guest_name, whatsapp, people, start_date, days, rate, amount, paid_on, note, cancelled_on, kept").order("start_date").order("id").range(a, b)).catch((e: Error) => { if (/day_rents/.test(e.message)) return []; throw e; }),
   ]);
   const person = new Map(team.map((p) => [p.id, p.full_name])), forWhom = new Map(given.map((x) => [x.id, person.get(x.for_id) ?? null]));
 
@@ -136,6 +137,8 @@ export async function buildBackup(supabase: Db, ids: boolean): Promise<Backup> {
       vehicles.map((v) => [v.tenant?.full_name ?? null, v.kind, v.plate, v.note, v.since])),
     sheet("Tamu & sewa harian", [date("Mulai"), text("Jenis", 18), text("Kamar", 10), text("Penghuni", 26), count("Malam"), count("Orang"), money("Tarif per malam"), text("Catatan", 30), text("Status", 14)],
       guests.map((g) => { const l = lives(g.tenancy_id); return [g.start_date, g.room_id ? "Sewa harian" : "Tamu menginap", g.room_id ? (code.get(g.room_id) ?? null) : l.room, l.name, g.nights, g.people, amount(g.rate), g.note, g.cancelled_on ? "Dibatalkan" : "Tercatat"]; })),
+    sheet("Sewa harian umum", [date("Mulai"), count("Hari"), text("Kamar", 10), text("Tamu", 26), text("WhatsApp", 18), count("Orang"), money("Harga per hari"), money("Dibayar"), date("Tanggal bayar"), text("Catatan", 30), text("Status", 26)],
+      daily.map((d) => [d.start_date, d.days, code.get(d.room_id) ?? null, d.guest_name, d.whatsapp, d.people, amount(d.rate), amount(d.amount), d.paid_on, d.note, d.cancelled_on ? (d.kept ? "Dibatalkan, uang tidak kembali" : "Dibatalkan, uang dikembalikan") : "Tercatat"])),
     sheet("Layanan", [date("Tanggal"), text("Layanan", 26), text("Kamar", 10), text("Penghuni", 26), text("Banyaknya", 14), money("Jumlah"), text("Catatan", 34)],
       jobs.map((j) => { const l = lives(j.tenancy_id), x = service.get(j.service_id); return [j.done_on, x?.name ?? null, (j.room_id && code.get(j.room_id)) || l.room, l.name, j.quantity == null ? null : `${Number(j.quantity).toLocaleString("id-ID")} ${x?.unit_label ?? ""}`.trim(), amount(j.amount), j.note]; })),
     sheet("Tugas", [date("Dibuat"), text("Tugas", 34), text("Dari", 12), text("Untuk", 20), text("Tempat", 14), date("Untuk tanggal"), text("Berulang", 14), text("Status", 12), date("Selesai"), text("Catatan", 34), text("Catatan hasil", 34)],

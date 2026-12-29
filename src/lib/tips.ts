@@ -8,6 +8,7 @@ export type TipFacts = {
   units: number; living: number; staff: number; imported: string[]; costs: boolean; items: boolean;
   no_id: number; no_id_room: string | null; paid: boolean; late: number; wording: boolean; signature: boolean; second_step: boolean;
   tasks: boolean; late_fee: boolean; late_tenants: number; contracts: boolean; new_room: string | null; // since 0093
+  day_rent: boolean; // rooms by the day are on, or it is a kontrakan (0095)
   given: boolean; // a task was given to one person (0094)
 };
 export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
@@ -41,6 +42,8 @@ export const TIPS: Rule[] = [
     title: ["Aturan kos siap cetak", "House rules, ready to print"], body: ["Ada poster aturan, WiFi, dan sampah. Tulisannya bisa diubah.", "Posters for rules, WiFi and rubbish. You can change the text."], go: ["Lihat poster", "See the posters"] },
   { key: "past", menu: "/kamar", href: "/pengaturan/impor?jenis=lama", when: (f) => f.imported.includes("tenants") && !f.imported.includes("past") && f.living >= 3,
     title: ["Simpan riwayat penghuni lama", "Keep your past tenants"], body: ["Daftar siapa yang pernah tinggal juga bisa diimpor.", "Your list of who lived here before can be imported too."], go: ["Impor penghuni lama", "Import past tenants"] },
+  { key: "day-rent", menu: "/pengaturan", href: "/pengaturan?tab=harga#s-day-rent", pro: true, when: (f) => f.day_rent === false && f.living >= 1 && f.units - f.living >= 3,
+    title: ["Kamar kosong bisa disewa harian", "Rent empty rooms by the day"], body: ["Tamu bayar di depan, penghuni bulanan tetap didahulukan. Cek dulu izinnya di daerah Anda.", "Guests pay up front and monthly tenants still come first. Check the permits in your area first."], go: ["Lihat caranya", "See how"] },
   { key: "backup", menu: "/pengaturan", href: "/pengaturan/backup", pro: true, when: (f) => f.living >= 5,
     title: ["Punya salinan sendiri", "Keep your own copy"], body: ["Semua data kos bisa diunduh jadi satu file, terbuka tanpa Kozin.", "All your kos data downloads as one file that opens without Kozin."], go: ["Unduh backup", "Download a backup"] },
 ];

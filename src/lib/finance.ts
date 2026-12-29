@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
 import { roomPrice, type RoomStays } from "@/lib/empty-rooms";
+import { dayIncome } from "@/lib/day-rent";
+import { shortDate } from "@/lib/format";
 import { isHouse } from "@/lib/house";
 import { costText, named, type Lang } from "@/lib/i18n-shared";
 import type { PayMethod } from "@/lib/pay-methods";
@@ -102,6 +104,7 @@ type RepairRow = {
 const CATEGORY_EN: Record<string, string> = {
   Sewa: "Rent",
   "Biaya tamu": "Guest fee",
+  "Sewa harian": "Rooms by the day",
   "Biaya lain": "Other fee",
   "Biaya bulanan": "Monthly fee",
   Denda: "Late fee",
@@ -124,7 +127,8 @@ const CATEGORY_EN: Record<string, string> = {
 export async function ledger(supabase: SupabaseClient, from: string, to: string, lang: Lang = "id"): Promise<LedgerLine[]> {
   const w = (id: string) => (lang === "en" ? CATEGORY_EN[id] ?? id : id);
   const house = await isHouse();
-  const [pay, kept, bills, repairs] = await Promise.all([
+  const [daily, pay, kept, bills, repairs] = await Promise.all([
+    dayIncome(supabase, from, to),
     supabase
       .from("payments")
       .select(
@@ -151,7 +155,10 @@ export async function ledger(supabase: SupabaseClient, from: string, to: string,
       .lte("event_date", to),
   ]);
 
-  const lines: LedgerLine[] = [];
+  const lines: LedgerLine[] = daily.map((d) => ({
+    date: d.paid_on, side: "in", category: w("Sewa harian"), kind: "day_rent", room: d.room.code, amount: d.amount, tenant: d.guest_name, method: d.method as PayMethod,
+    description: lang === "en" ? `${d.guest_name}, ${d.days} day${d.days === 1 ? "" : "s"} from ${shortDate(d.start_date, lang)}` : `${d.guest_name}, ${d.days} hari mulai ${shortDate(d.start_date, lang)}`,
+  }));
   for (const p of (pay.data ?? []) as unknown as PaymentRow[]) {
     if (p.invoice.kind === "deposit") continue;
     lines.push({
@@ -300,15 +307,19 @@ export async function depositMoves(supabase: SupabaseClient, from: string, to: s
 // counted on the transfer date. Deposits are tenants' money and amounts
 // taken from a deposit were counted when it was paid, so both are left out.
 export async function roomIncome(supabase: SupabaseClient, from: string, to: string): Promise<Map<string, number>> {
-  const { data } = await supabase
-    .from("payments")
-    .select("amount, invoice:invoices!inner(kind, tenancy:tenancies!inner(room:rooms!inner(code)))")
-    .is("voided_at", null)
-    .neq("method", "deposit")
-    .neq("invoice.kind", "deposit")
-    .gte("paid_on", from)
-    .lte("paid_on", to);
+  const [{ data }, daily] = await Promise.all([
+    supabase
+      .from("payments")
+      .select("amount, invoice:invoices!inner(kind, tenancy:tenancies!inner(room:rooms!inner(code)))")
+      .is("voided_at", null)
+      .neq("method", "deposit")
+      .neq("invoice.kind", "deposit")
+      .gte("paid_on", from)
+      .lte("paid_on", to),
+    dayIncome(supabase, from, to),
+  ]);
   const sums = new Map<string, number>();
+  for (const d of daily) sums.set(d.room.code, (sums.get(d.room.code) ?? 0) + d.amount);
   for (const p of (data ?? []) as unknown as { amount: number; invoice: { tenancy: { room: { code: string } } } }[]) {
     const code = p.invoice.tenancy.room.code;
     sums.set(code, (sums.get(code) ?? 0) + p.amount);

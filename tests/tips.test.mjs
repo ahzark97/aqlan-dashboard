@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 const jiti = createRequire(import.meta.url)("jiti").createJiti(import.meta.url);
 const { TIPS, nextTip } = await jiti.import("../src/lib/tips.ts");
-const f = (o = {}) => ({ seen: [], rested: true, units: 10, living: 0, staff: 0, imported: [], costs: false, items: false, no_id: 0, no_id_room: null, paid: false, late: 0, wording: false, signature: false, second_step: false, tasks: false, late_fee: false, late_tenants: 0, contracts: false, new_room: null, given: false, ...o });
+const f = (o = {}) => ({ seen: [], rested: true, units: 10, living: 0, staff: 0, imported: [], costs: false, items: false, no_id: 0, no_id_room: null, paid: false, late: 0, wording: false, signature: false, second_step: false, tasks: false, late_fee: false, late_tenants: 0, contracts: false, new_room: null, given: false, day_rent: true, ...o });
 const key = (o, pro = true, now = false) => nextTip(f(o), pro, now)?.key ?? null;
 
 test("habis undang staf: impor data, juga kalau tips hari ini sudah lewat", () => {
@@ -27,6 +27,7 @@ test("tiap tips muncul karena ada pemicunya, dan tidak lagi setelah fiturnya dip
   assert.equal(key({ ...busy, new_room: "2-1" }), "contract"); assert.equal(key({ ...busy, new_room: "2-1", contracts: true }), null);
   assert.equal(key({ ...busy, wording: true, late_tenants: 2 }), "late-fee"); assert.equal(key({ ...busy, late_tenants: 1 }), null); assert.equal(key({ ...busy, late_tenants: 3, late_fee: true }), null);
   assert.equal(nextTip(f({ ...busy, staff: 2, tasks: undefined, given: undefined, contracts: undefined, new_room: undefined, late_fee: undefined, late_tenants: undefined }), true), null, "sebelum 0093: tips baru diam");
+  assert.equal(key({ ...busy, living: 6, day_rent: false }), "day-rent"); assert.equal(key({ ...busy, day_rent: false }), null, "hampir penuh"); assert.equal(key({ ...busy, living: 6, day_rent: undefined }), null);
   assert.equal(key({ ...busy, imported: [] }), null, "sudah hampir penuh: tidak ditawari impor");
 });
 test("semua tips menuju halaman yang ada dan menu yang ada", () => {

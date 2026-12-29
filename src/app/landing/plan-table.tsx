@@ -30,6 +30,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Bayar di muka dengan potongan", "Paying ahead with a discount"), true, true, true],
       [t("Kos: tamu menginap, per orang per malam", "Kos: overnight guests, per person per night"), true, true, true],
       [t("Kos: sewa harian untuk kerabat penghuni", "Kos: rooms by the day for a tenant's relatives"), true, true, true],
+      [t("Kos: sewa harian untuk umum, di kamar kosong", "Kos: empty rooms by the day for the public"), false, true, true],
       [t("Kalender kamar", "Room calendar"), false, true, true],
       [t("Scan KTP", "ID scan"), false, "soon", "soon"],
       [t("Kontrak digital dan peraturan", "Digital contract and house rules"), false, true, true],

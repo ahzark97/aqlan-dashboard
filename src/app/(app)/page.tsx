@@ -25,6 +25,7 @@ import { isProPage, planHas } from "@/lib/plan";
 import { WeekMoves } from "./week-moves";
 import { getT, titled, pageT } from "@/lib/i18n";
 import { locale, named, costText, type Lang } from "@/lib/i18n-shared";
+import { dayIncome } from "@/lib/day-rent";
 import { listPayouts, payoutLine } from "@/lib/payout";
 import { bodyOf, fillTemplate, loadTemplates } from "@/lib/templates";
 import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcuts";
@@ -172,7 +173,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
   const monthStart = today.slice(0, 8) + "01";
   const weekEnd = weekFrom(today);
   // Everything at once: each extra wait is a trip to the database and back.
-  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates] = await Promise.all([
+  const [{ data: paid, error: paidErr }, { data: open, error: openErr }, { data: settings }, { data: spent }, { data: billsDue }, payouts, templates, daily] = await Promise.all([
     supabase
       .from("payments")
       .select("amount, invoice:invoices!inner(kind)")
@@ -192,6 +193,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
       .order("due_date"),
     listPayouts(supabase),
     loadTemplates(supabase),
+    dayIncome(supabase, monthStart, today),
   ]);
   const free = !planHas((await getCurrentUser()).plan, "pro");
   const expenses = (spent ?? []).reduce((s, e) => s + Number(e.amount ?? 0), 0);
@@ -204,7 +206,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
   }
 
   // Deposits are money held for the tenant, not income.
-  let income = 0;
+  let income = daily.reduce((s, d) => s + d.amount, 0);
   let deposits = 0;
   for (const p of (paid ?? []) as unknown as { amount: string; invoice: { kind: string } }[]) {
     if (p.invoice.kind === "deposit") deposits += Number(p.amount);

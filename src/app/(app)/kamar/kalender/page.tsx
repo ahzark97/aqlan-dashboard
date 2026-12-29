@@ -13,6 +13,7 @@ import { locale } from "@/lib/i18n-shared";
 import { todayJakarta } from "@/lib/invoices";
 import { planHas } from "@/lib/plan";
 import { addDays, filled, freeToday, openEnd, viewOf, type Stay } from "@/lib/room-calendar";
+import { dayGuests } from "@/lib/day-rent";
 import { listRooms } from "@/lib/rooms";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,13 +42,14 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
   const month = asked < oldest ? oldest : asked > furthest ? furthest : asked;
   const view = viewOf(month, year);
 
-  const [{ rooms, error }, { data: rows, error: failed }, { data: days }] = await Promise.all([
+  const [{ rooms, error }, { data: rows, error: failed }, { data: days }, guests] = await Promise.all([
     listRooms(),
     supabase.from(src.stays).select("room_id, status, start_date, end_date, tenant:tenants(full_name)").in("status", ["active", "booked", "ended"])
       .lt("start_date", view.until).or(`status.neq.ended,end_date.gte.${view.from}`).order("start_date").limit(1000),
     // Relatives renting a room by the day; empty until 0077 is in the database.
     supabase.from("guest_stays").select("room_id, start_date, nights").not("room_id", "is", null).is("cancelled_on", null)
       .lt("start_date", view.until).gte("start_date", addDays(view.from, -31)),
+    dayGuests(supabase, view.from),
   ]);
 
   const staysOf = new Map<string, Stay[]>();
@@ -62,6 +64,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
   }
   for (const d of (days ?? []) as { room_id: string; start_date: string; nights: number }[])
     put(d.room_id, { kind: "day", name: t("Harian", "By the day"), from: d.start_date, until: addDays(d.start_date, d.nights) });
+  for (const g of guests) if (g.start_date < view.until) put(g.room_id, { kind: "day", name: g.guest_name, from: g.start_date, until: addDays(g.start_date, g.days) });
   // Closed rooms: since when isn't kept, so from the last stay on show (or the
   // start of the view). An earlier month says nothing about it.
   const shut = (id: string) => (view.until <= today ? today : (staysOf.get(id) ?? []).reduce((d, s) => (s.until && s.until > d ? s.until : d), view.from < today ? view.from : today));

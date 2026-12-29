@@ -134,5 +134,5 @@ test("kolom baru di tabel sewa atau pengaturan harus diputuskan dulu", () => as(
   const cols = async (s) => (await t.q("select column_name from information_schema.columns where table_schema = 'public' and table_name = $1", [s])).map((r) => r.column_name);
   const missing = async (table, view) => { const has = new Set(await cols(view)); return (await cols(table)).filter((c) => !has.has(c)).sort(); };
   assert.deepEqual(await missing("tenancies", "stays"), ["deposit_returned_on", "ended_reason"]);
-  assert.deepEqual(await missing("property_settings", "kos_info"), ["agent_commission_amount", "agent_name", "alert_emails", "alert_hour", "bill_alert_percent", "contract_body", "contract_stamp", "doc_retention_months", "email_off", "evict_warn_days", "late_fee_amount", "late_fee_cap", "late_fee_kind", "late_fee_since", "overdue_grace_days", "recap_hour", "updated_at"]);
+  assert.deepEqual(await missing("property_settings", "kos_info"), ["agent_commission_amount", "agent_name", "alert_emails", "alert_hour", "bill_alert_percent", "contract_body", "contract_stamp", "day_rate_one", "day_rate_two", "day_rent_on", "doc_retention_months", "email_off", "evict_warn_days", "late_fee_amount", "late_fee_cap", "late_fee_kind", "late_fee_since", "overdue_grace_days", "recap_hour", "updated_at"]);
 }));

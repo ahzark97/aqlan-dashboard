@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
-  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarPlus, Crown, DatabaseBackup, FileUp, UserX, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarDays, CalendarPlus, Crown, DatabaseBackup, FileUp, UserX, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 
@@ -19,6 +19,7 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "s-payout", title: ["Cara bayar lain", "Other ways to pay"], words: "cara bayar qris dana gopay ovo shopeepay ewallet e-wallet dompet digital rekening kedua payment method", Icon: QrCode, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "harga", id: "bayar-di-muka", title: ["Potongan bayar di muka", "Prepay discounts"], words: "diskon bayar di muka prepay pay ahead potongan 3 6 12 bulan discount", Icon: BadgePercent, tone: "bg-cat-power text-cat-power-ink" },
   { tab: "harga", id: "denda", title: ["Denda telat", "Late fees"], words: "denda telat terlambat late fee keluar paksa usir", Icon: Timer, tone: "bg-cat-pay text-cat-pay-ink" },
+  { tab: "harga", id: "s-day-rent", title: ["Sewa harian untuk umum", "Rooms by the day"], words: "sewa harian umum tamu per hari penginapan kamar kosong daily rent day guest public", Icon: CalendarDays, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "harga", id: "s-monthly-fees", title: ["Biaya bulanan penghuni", "Monthly fees for tenants"], words: "biaya bulanan air parkir wifi internet listrik motor mobil water monthly fee", Icon: CalendarPlus, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "harga", id: "s-parking", title: ["Parkir dan kendaraan", "Parking and vehicles"], words: "parkir kendaraan motor mobil sepeda plat nomor tempat batas biaya parking vehicle car bike plate limit", Icon: Bike, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "kos", id: "", to: "/setup#sorot", title: ["Data kos", "Kos details"], words: "nama kos alamat jenis putri putra campur texas pasutri logo peta tanggal buka", Icon: Building2, tone: "bg-cat-online text-cat-online-ink" },

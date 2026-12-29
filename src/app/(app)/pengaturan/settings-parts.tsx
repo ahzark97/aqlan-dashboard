@@ -32,6 +32,8 @@ import { loadParking } from "@/lib/vehicles";
 import { listPayouts } from "@/lib/payout";
 import { NeedsPlan } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
+import { loadDayRent } from "@/lib/day-rent";
+import { DayRentForm } from "./day-rent-form";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 // Pengaturan, one part at a time; "email" is the page Pesan & email (/pesan).
@@ -88,6 +90,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     { data: stampRow },
     dayRates,
     { data: recapRow },
+    dayRent,
   ] = await Promise.all([
     tab === "tim" || prices ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -117,6 +120,8 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     prices ? loadDayRates(supabase) : null,
     // No row until 0079 is in the database: the evening recap isn't shown then.
     mail ? supabase.from("property_settings").select("recap_hour").maybeSingle() : skip,
+    // Null until 0095 is in the database; a kontrakan isn't let by the day.
+    prices && user.plan?.category !== "kontrakan" ? loadDayRent(supabase) : null,
   ]);
   const parked: Record<string, number> = {};
   for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
@@ -235,6 +240,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} about={["Denda mengikuti aturan Anda dan ditagih sekali ketuk.", "Fees follow your own rule and are charged in one tap."]} />)}
+      {tab === "harga" && canEdit && dayRent && (planHas(user.plan, "pro") ? <DayRentForm rule={dayRent} /> : <NeedsPlan what={["Sewa harian untuk umum", "Rooms by the day for the public"]} about={["Isi kamar kosong dengan tamu harian yang bayar di depan.", "Fill empty rooms with guests by the day who pay up front."]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
       {tab === "harga" && canEdit && <ServicesForm kind="tenant" services={services} />}
       {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
