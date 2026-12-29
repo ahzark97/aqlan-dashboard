@@ -40,6 +40,16 @@ test("jam foto dari server, dan foto tidak bisa dipindah", () => as(db, OWNER, a
   await t.refused("insert into room_photos (tenancy_id, moment, spot, path) values ($1, 'in', 'Lain', 'kos-lain/a.jpg')", [id], /check/);
 }));
 
+test("akun yang memfoto dihapus: tanggal fotonya tetap", () => as(db, OWNER, async (t) => {
+  await t.q(ADD, [await stay(t), "in", "Kasur"]);
+  await t.be("admin");
+  await t.exec("alter table room_photos disable trigger a_stamp");
+  await t.q("update room_photos set created_at = '2026-01-05 03:00+00'");
+  await t.exec("alter table room_photos enable trigger a_stamp");
+  await t.q("update room_photos set created_by = null, created_at = now()");
+  assert.equal(await t.one("select created_by is null and created_at = '2026-01-05 03:00+00' from room_photos"), true);
+}));
+
 test("paling banyak 24 foto, dan orang luar tidak melihat apa pun", () => as(db, OWNER, async (t) => {
   const id = await stay(t);
   for (let i = 0; i < 24; i++) await t.q(ADD, [id, i % 2 ? "in" : "out", `Sudut ${i >> 1}`]);

@@ -44,8 +44,13 @@ begin
   if tg_op = 'UPDATE' and (new.tenancy_id, new.moment, new.property_id) is distinct from (old.tenancy_id, old.moment, old.property_id) then
     raise exception 'Foto ini milik penghuni lain.' using errcode = '42501';
   end if;
-  new.created_at := now();
-  new.created_by := auth.uid();
+  if tg_op = 'INSERT' or new.path is distinct from old.path then
+    new.created_at := now();
+    new.created_by := auth.uid();
+  else
+    -- the same photo keeps its date, also when the account that took it goes
+    new.created_at := old.created_at;
+  end if;
   return new;
 end;
 $$;
