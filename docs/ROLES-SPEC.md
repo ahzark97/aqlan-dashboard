@@ -4,9 +4,9 @@ Owner's request, 29 Dec 2026: "staff nanti ada cleaner, caretaker, dan admin jug
 (most features can be accessed except the most upmost crucial that only the owner
 needs). for the feature access you sort it out."
 
-Status, 29 Dec 2026: cleaner and caretaker are live in the database (0086). The
-admin, the list of staff changes (0087) and the pages to choose a role are built
-and tested; 0087 must be installed **before** this code is deployed.
+Status, 29 Dec 2026: all three roles and the list of staff changes are installed
+in the live database (0086, 0087). The pages to choose a role are built and
+tested, and wait for a deploy.
 
 What differs from the table below, on purpose: moving out, moving rooms, late
 fees, deposits and cancelling a booking stay with the owner (money goes back);
