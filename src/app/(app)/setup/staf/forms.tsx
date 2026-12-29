@@ -5,6 +5,7 @@ import { startTransition, useActionState, useOptimistic, useState, useTransition
 import { CopyButton } from "@/components/copy-button";
 import { useT, useWaiting } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
+import { wakeTips } from "../../feature-tip";
 import { WaitingPopup } from "../../waiting-popup";
 import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, setStaffRole, type InviteState } from "./actions";
 import { inputClass } from "@/components/form-fields";
@@ -166,7 +167,8 @@ function LinkBox({ kos, name, link }: { kos: string; name: string; link: string 
         {t(`Kirim tautan ini ke ${name}. Hanya tampil sekali, berlaku 7 hari, dan hanya bisa dipakai satu orang.`, `Send this link to ${name}. It shows only once, works for 7 days, and only for one person.`)}
       </p>
       <p className="break-all rounded-lg bg-white px-3 py-2 text-xs text-stone-700 ring-1 ring-stone-200">{link}</p>
-      <div className="flex flex-wrap gap-2">
+      {/* The invite is on its way: a good moment to show what comes next. */}
+      <div className="flex flex-wrap gap-2" onClick={wakeTips}>
         <a
           href={waChat(null, t(`Halo ${name}, ini undangan staf ${kos} di Kozin: ${link}`, `Hi ${name}, here's your staff invite for ${kos} on Kozin: ${link}`))}
           target="_blank"

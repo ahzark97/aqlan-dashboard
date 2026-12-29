@@ -109,7 +109,7 @@ export default async function AccountPage() {
               <DoorOpen className={icon} aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-stone-900">{t("Antrean pendaftar", "Sign-up queue")}</span>
-                <span className="block text-sm text-stone-600">{t("Pemilik baru yang menunggu akses", "New owners waiting for access")}</span>
+                <span className="block text-sm text-stone-600">{t("Yang menunggu akses, dan sakelar hapus akun", "Who waits for access, and the account deletion switch")}</span>
               </span>
               {arrow}
             </Link>
@@ -176,7 +176,7 @@ export default async function AccountPage() {
             <span className="flex-1 font-medium text-stone-900">{t("Keluar", "Log out")}</span>
           </LogoutButton>
           </div>
-          {owner && <Link href="/akun/hapus" className="key key-plain key-small mr-4 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 text-sm font-semibold sm:mr-5">{t("Hapus akun", "Delete account")}</Link>}
+          {owner && !plan?.kozin && (plan?.close_open || plan?.closing_on) && <Link href="/akun/hapus" className="key key-plain key-small mr-4 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 text-sm font-semibold sm:mr-5">{t("Hapus akun", "Delete account")}</Link>}
         </li>
       </ul>
     </div>

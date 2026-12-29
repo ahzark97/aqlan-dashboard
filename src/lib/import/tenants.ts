@@ -38,11 +38,12 @@ const HEADS: Record<FieldKey, string[]> = {
   whatsapp: ["whatsapp", "wa", "no wa", "nomor wa", "nomor whatsapp", "no hp", "nomor hp", "hp", "handphone", "telepon", "telp", "no telp", "nomor telepon", "kontak", "phone"],
   name: ["nama", "nama penghuni", "nama lengkap", "penghuni", "penyewa", "nama penyewa", "nama anak kos", "name", "tenant", "full name"],
 };
-const tidy = (s: string) => s.toLowerCase().replace(/\([^)]*\)|\brp\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
-export function fieldOf(head: string): { field: FieldKey; sure: number } | null {
+export const tidy = (s: string) => s.toLowerCase().replace(/\([^)]*\)|\brp\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+type Heads = Record<string, string[]>;
+function fieldOf(head: string, heads: Heads): { field: string; sure: number } | null {
   const h = ` ${tidy(head)} `;
-  let best: { field: FieldKey; sure: number } | null = null;
-  for (const [field, list] of Object.entries(HEADS) as [FieldKey, string[]][])
+  let best: { field: string; sure: number } | null = null;
+  for (const [field, list] of Object.entries(heads))
     for (const w of list) if (h.includes(` ${w} `)) {
       const sure = w.length + (h.length === w.length + 2 ? 100 : 0);
       if (!best || sure > best.sure) best = { field, sure };
@@ -50,19 +51,23 @@ export function fieldOf(head: string): { field: FieldKey; sure: number } | null 
   return best;
 }
 
-export type Layout = { head: number; columns: (FieldKey | null)[] }; // head: -1 = no row of heads
+export type Layout = { head: number; columns: (string | null)[] }; // head: -1 = no row of heads
 // Finds the row with the heads (there is often a title above it) and what each column is.
-export function guessLayout(rows: string[][], house: boolean): Layout {
-  const allowed = new Set<FieldKey>(fieldsFor(house)), width = Math.max(0, ...rows.map((r) => r.length));
+export function layoutOf(rows: string[][], heads: Heads, fields: readonly string[]): Layout {
+  const allowed = new Set(fields), width = Math.max(0, ...rows.map((r) => r.length));
   const read = (row: string[]) => {
-    const found = Array.from({ length: width }, (_, i) => { const f = row[i] ? fieldOf(row[i]) : null; return f && allowed.has(f.field) ? f : null; });
+    const found = Array.from({ length: width }, (_, i) => { const f = row[i] ? fieldOf(row[i], heads) : null; return f && allowed.has(f.field) ? f : null; });
     return found.map((f, i) => (f && !found.some((o, j) => o && j !== i && o.field === f.field && (o.sure > f.sure || (o.sure === f.sure && j < i))) ? f.field : null));
   };
-  let head = -1, columns: (FieldKey | null)[] = Array(width).fill(null);
+  let head = -1, columns: (string | null)[] = Array(width).fill(null);
   rows.slice(0, 15).forEach((row, i) => {
     const c = read(row), n = c.filter(Boolean).length;
     if (n >= 2 && n > columns.filter(Boolean).length) { head = i; columns = c; }
   });
+  return { head, columns };
+}
+export function guessLayout(rows: string[][], house: boolean): Layout {
+  const { head, columns } = layoutOf(rows, HEADS, fieldsFor(house));
   // "Cara bayar" or "Tanggal bayar" isn't a status: only keep a column that says so.
   const paid = columns.indexOf("unpaid"), said = paid < 0 ? [] : rows.slice(head + 1).map((r) => r[paid]).filter(Boolean);
   if (paid >= 0 && said.filter((v) => toUnpaid(v) !== null).length * 2 < said.length) columns[paid] = null;
@@ -141,7 +146,7 @@ export type Context = {
   months: number;
 };
 export type Ready = { line: number; name: string; whatsapp: string; room: string; start: string; rent: number; deposit: number; end: string | null; gender: "female" | "male" | null; husband: string | null; months: number; household: number | null; occupation: string | null; contact: string | null; contact_phone: string | null; unpaid: boolean };
-export type Problem = { field: FieldKey; text: Words };
+export type Problem = { field: string; text: Words };
 export type Checked = { line: number; ready: Ready | null; problems: Problem[]; notes: Words[]; left: boolean }; // left: moved out before today
 
 export function checkRows(rows: { line: number; values: Values }[], c: Context): { rows: Checked[]; newRooms: { code: string; floor: number }[] } {
@@ -161,7 +166,7 @@ export function checkRows(rows: { line: number; values: Values }[], c: Context):
     if (start && start > c.today) bad("start", "Tanggalnya belum lewat. Penghuni baru ditambah dari halaman kamar.", "This date hasn't come yet. Add new tenants from the room's page.");
     const end = has("end") ? toDate(has("end")) ?? bad("end", "Tanggal tidak terbaca.", "Can't read this date.") : null;
     const left = !!end && end <= c.today;
-    if (left) bad("end", "Sudah keluar. Hanya penghuni yang masih tinggal yang diimpor.", "Already moved out. Only people who still live there are imported.");
+    if (left) bad("end", "Sudah keluar. Impor lewat bagian Penghuni lama.", "Already moved out. Import them under Past tenants.");
 
     const who = has("gender") ? toWho(has("gender")) : null;
     const husband = c.house ? "" : has("husband").slice(0, 100), couple = !c.house && (who === "couple" || !!husband);
@@ -208,13 +213,14 @@ export function checkRows(rows: { line: number; values: Values }[], c: Context):
 }
 
 // The rows under the heads, with what the owner called each column.
-export function toValues(rows: string[][], layout: Layout): { line: number; values: Values }[] {
+export type Row = { line: number; values: Record<string, string | undefined> };
+export function toValues(rows: string[][], layout: Layout, some: string[] = ["name", "room", "whatsapp"]): Row[] {
   return rows.flatMap((row, i) => {
     if (i <= layout.head) return [];
-    const values: Values = {};
+    const values: Row["values"] = {};
     layout.columns.forEach((f, x) => { if (f && row[x]) values[f] = row[x].slice(0, 200); });
     // an empty row, or the total under the list
-    if (!values.name && !values.room && !values.whatsapp) return [];
+    if (!some.some((f) => values[f])) return [];
     if (/^(total|jumlah|grand total)\b/i.test(row.find(Boolean) ?? "")) return [];
     return [{ line: i + 1, values }];
   });

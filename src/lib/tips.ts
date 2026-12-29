@@ -1,0 +1,44 @@
+// Features introduce themselves (docs/TIPS-SPEC.md): each tip has a trigger, in
+// what has happened in this kos, and points at the menu the feature lives in.
+// Pure, so the choice can be tested (tests/tips.test.mjs). The first that fits wins.
+type Words = [string, string]; // Indonesian, English
+
+export type TipFacts = {
+  seen: string[]; rested: boolean; // rested: the last tip was closed yesterday or earlier
+  units: number; living: number; staff: number; imported: string[]; costs: boolean; items: boolean;
+  no_id: number; no_id_room: string | null; paid: boolean; late: number; wording: boolean; signature: boolean; second_step: boolean;
+};
+export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
+type Rule = Omit<Tip, "href"> & { href: string | ((f: TipFacts) => string); pro?: true; when: (f: TipFacts) => boolean };
+
+const fewTenants = (f: TipFacts) => f.living * 2 <= f.units || f.units === 0;
+export const TIPS: Rule[] = [
+  { key: "import", menu: "/pengaturan", href: "/pengaturan/impor", when: (f) => !f.imported.includes("tenants") && fewTenants(f),
+    title: ["Penghuni sudah ada di Excel?", "Tenants already in Excel?"], body: ["Impor sekaligus, tidak perlu diketik satu-satu.", "Import them in one go, no typing one by one."], go: ["Impor data", "Import data"] },
+  { key: "id-photos", menu: "/kamar", href: (f) => `/kamar/${f.no_id_room}`, when: (f) => f.no_id > 0 && !!f.no_id_room,
+    title: ["Foto KTP masih kosong", "ID photos are still missing"], body: ["Foto tidak ikut dari file impor. Buka kamarnya, lalu unggah.", "Photos don't come with an imported file. Open the room and upload them."], go: ["Mulai dari satu kamar", "Start with one room"] },
+  { key: "wording", menu: "/pesan", href: "/pesan", when: (f) => f.late > 0 && !f.wording,
+    title: ["Ada yang telat bayar?", "Someone paying late?"], body: ["Kata-kata pengingat WhatsApp bisa Anda ubah sesuai gaya kos Anda.", "You can change the WhatsApp reminder to suit your kos."], go: ["Ubah kata-katanya", "Change the wording"] },
+  { key: "costs", menu: "/bill", href: "/pengaturan/impor?jenis=biaya", pro: true, when: (f) => f.living > 0 && !f.costs,
+    title: ["Biar untung bersihnya terlihat", "See your net profit"], body: ["Laporan butuh biaya listrik, air, dan gaji. Impor catatan lama, atau isi satu-satu di menu ini.", "Reports need your power, water and wages. Import old records, or add them one by one in this menu."], go: ["Impor biaya", "Import costs"] },
+  { key: "signature", menu: "/akun", href: "/akun/tanda-tangan", when: (f) => f.paid && !f.signature,
+    title: ["Kwitansi dengan tanda tangan Anda", "Receipts with your signature"], body: ["Tulis sekali, lalu tercetak sendiri di setiap kwitansi PDF.", "Sign once and it prints on every PDF receipt."], go: ["Buat tanda tangan", "Add a signature"] },
+  { key: "second-step", menu: "/akun", href: "/akun/dua-langkah", when: (f) => !f.second_step && (f.staff > 0 || f.living > 0),
+    title: ["Jaga data penghuni Anda", "Protect your tenants' data"], body: ["Dengan login dua langkah, kata sandi yang bocor saja tidak cukup untuk masuk.", "With two-step sign-in, a leaked password isn't enough to get in."], go: ["Nyalakan", "Turn it on"] },
+  { key: "items", menu: "/fasilitas", href: "/pengaturan/impor?jenis=barang", pro: true, when: (f) => f.living > 0 && !f.items,
+    title: ["Barang apa saja di tiap kamar?", "What's in each room?"], body: ["Catat kasur, AC, dan lemari, supaya jelas kalau ada yang rusak atau hilang. Daftar Excel bisa diimpor.", "Record mattresses, ACs and wardrobes, so damage or loss is clear. An Excel list can be imported."], go: ["Impor barang", "Import items"] },
+  { key: "poster", menu: "/pengaturan", href: "/poster", when: (f) => f.living >= 3,
+    title: ["Aturan kos siap cetak", "House rules, ready to print"], body: ["Ada poster aturan, WiFi, dan sampah. Tulisannya bisa diubah.", "Posters for rules, WiFi and rubbish. You can change the text."], go: ["Lihat poster", "See the posters"] },
+  { key: "past", menu: "/kamar", href: "/pengaturan/impor?jenis=lama", when: (f) => f.imported.includes("tenants") && !f.imported.includes("past") && f.living >= 3,
+    title: ["Simpan riwayat penghuni lama", "Keep your past tenants"], body: ["Daftar siapa yang pernah tinggal juga bisa diimpor.", "Your list of who lived here before can be imported too."], go: ["Impor penghuni lama", "Import past tenants"] },
+  { key: "backup", menu: "/pengaturan", href: "/pengaturan/backup", pro: true, when: (f) => f.living >= 5,
+    title: ["Punya salinan sendiri", "Keep your own copy"], body: ["Semua data kos bisa diunduh jadi satu file, terbuka tanpa Kozin.", "All your kos data downloads as one file that opens without Kozin."], go: ["Unduh backup", "Download a backup"] },
+];
+
+// `now`: something just happened that a tip answers (a staff invite was sent),
+// so it doesn't wait for tomorrow.
+export function nextTip(f: TipFacts | null, pro: boolean, now = false): Tip | null {
+  if (!f || (!now && !f.rested)) return null;
+  const r = TIPS.find((x) => (pro || !x.pro) && !f.seen.includes(x.key) && x.when(f));
+  return r ? { key: r.key, menu: r.menu, title: r.title, body: r.body, go: r.go, href: typeof r.href === "string" ? r.href : r.href(f) } : null;
+}

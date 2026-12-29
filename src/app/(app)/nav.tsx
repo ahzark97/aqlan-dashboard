@@ -91,6 +91,7 @@ export function MenuList({ pathname }: { pathname: string | null }) {
               <li className="flex max-h-[3.25rem] min-h-9 flex-1 flex-col py-[3px]">
               <Link
                 href={item.href}
+                data-menu={item.href}
                 aria-current={active ? "page" : undefined}
                 className={
                   "flex flex-1 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors " +
@@ -194,6 +195,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  data-menu={item.href}
                   aria-current={active ? "page" : undefined}
                   className={"flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold min-[23rem]:text-xs " + (active ? "text-cream" : "text-chrome-ink/75")}
                 >
@@ -209,6 +211,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
           <li>
             <button
               type="button"
+              data-menu-more=""
               aria-expanded={open}
               aria-controls="menu-lainnya"
               onClick={() => setOpen(!open)}

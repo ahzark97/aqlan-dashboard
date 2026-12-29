@@ -4,6 +4,7 @@ import { Logo } from "@/components/logo";
 import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
 import { ScrollToHash } from "@/components/scroll-to-hash";
 import { AccountGate, KosName, UserBadge } from "./account";
+import { FeatureTip } from "./feature-tip";
 import { TapFeedback } from "@/components/tap-feedback";
 import { WithLang } from "@/components/with-lang";
 
@@ -67,6 +68,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <BottomNav />
           <ScrollToHash />
           <TapFeedback />
+          <FeatureTip />
         </WithLang>
       </Suspense>
 

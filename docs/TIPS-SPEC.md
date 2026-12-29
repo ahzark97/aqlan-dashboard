@@ -1,0 +1,10 @@
+# Features introduce themselves
+
+Owner's rule (29 Dec 2026): a feature shows itself with a tooltip at the right moment, so nobody has to explore the menus.
+
+- `src/lib/tips.ts`: the list. Each tip has a trigger (`when`), the menu it lives in, two short lines and one button. The first that fits wins.
+- `tip_facts()` (0092): everything the triggers look at, in one trip. Owners only.
+- `src/app/(app)/feature-tip.tsx`: the bubble, pointing at the menu item (sidebar) or the bottom bar. It asks 3 seconds after a page has opened, so no page waits for it.
+- One tip a day at most, never again once closed, never when the feature is already used. `wakeTips()` skips the wait when something just happened that a tip answers: sending a staff invite brings up "Impor data".
+
+**Every new feature gets a tip**: add a fact to `tip_facts()` if needed, a rule to `TIPS`, and a line in `tests/tips.test.mjs`.

@@ -12,7 +12,7 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
   if (!plan) return null;
   const { t, lang } = await getT();
   const owner = profile?.role === "owner";
-  if (owner && plan.closing_on) return (
+  if (owner && plan.closing_on && plan.close_open) return (
     <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">
       <p className="min-w-0">{t(`Akun ini dihapus ${formatDate(plan.closing_on, lang)}. Sampai hari itu semuanya masih bisa dipakai.`, `This account will be deleted on ${formatDate(plan.closing_on, lang)}. Until then everything still works.`)}</p>
       <Link href="/akun/hapus" className="key key-teal key-small inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 font-semibold">{t("Lihat atau batalkan", "See or cancel")}</Link>

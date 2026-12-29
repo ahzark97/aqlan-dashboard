@@ -1,0 +1,36 @@
+// Which feature introduces itself, and when (docs/TIPS-SPEC.md).
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+const jiti = createRequire(import.meta.url)("jiti").createJiti(import.meta.url);
+const { TIPS, nextTip } = await jiti.import("../src/lib/tips.ts");
+const f = (o = {}) => ({ seen: [], rested: true, units: 10, living: 0, staff: 0, imported: [], costs: false, items: false, no_id: 0, no_id_room: null, paid: false, late: 0, wording: false, signature: false, second_step: false, ...o });
+const key = (o, pro = true, now = false) => nextTip(f(o), pro, now)?.key ?? null;
+
+test("habis undang staf: impor data, juga kalau tips hari ini sudah lewat", () => {
+  assert.equal(key({ rested: false }), null);
+  assert.equal(key({ rested: false, staff: 1 }, true, true), "import");
+  assert.equal(key({ rested: false, seen: ["import"] }, true, true), null);
+  assert.equal(nextTip(null, true, true), null);
+});
+test("tiap tips muncul karena ada pemicunya, dan tidak lagi setelah fiturnya dipakai", () => {
+  const busy = { living: 8, imported: ["tenants", "past"], costs: true, items: true, paid: true, signature: true, second_step: true, seen: ["poster", "backup"] };
+  assert.equal(key(busy), null);
+  assert.equal(key({ ...busy, no_id: 2, no_id_room: "1-1" }), "id-photos");
+  assert.equal(nextTip(f({ ...busy, no_id: 2, no_id_room: "1-1" }), true).href, "/kamar/1-1");
+  assert.equal(key({ ...busy, late: 1 }), "wording"); assert.equal(key({ ...busy, late: 1, wording: true }), null);
+  assert.equal(key({ ...busy, costs: false }), "costs"); assert.equal(key({ ...busy, costs: false }, false), null, "Pro saja");
+  assert.equal(key({ ...busy, signature: false }), "signature"); assert.equal(key({ ...busy, second_step: false }), "second-step");
+  assert.equal(key({ ...busy, imported: [] }), null, "sudah hampir penuh: tidak ditawari impor");
+});
+test("semua tips menuju halaman yang ada dan menu yang ada", () => {
+  const nav = fs.readFileSync("src/app/(app)/nav.tsx", "utf8");
+  for (const t of TIPS) {
+    const page = (typeof t.href === "string" ? t.href : t.href(f({ no_id_room: "x" }))).split("?")[0].replace("/kamar/x", "/kamar/[code]");
+    assert.ok(fs.existsSync(`src/app/(app)${page}/page.tsx`), page);
+    assert.ok(t.menu === "/akun" || nav.includes(`href: "${t.menu}"`), t.menu);
+    assert.match(t.key, /^[a-z-]{2,30}$/);
+  }
+  assert.equal(new Set(TIPS.map((t) => t.key)).size, TIPS.length);
+});

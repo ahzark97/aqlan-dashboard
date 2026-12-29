@@ -13,6 +13,7 @@ export type KosPlan = {
   category?: "kos" | "kontrakan"; // since 0071
   waiting?: boolean; // signed up, not let in yet (0072)
   closing_on?: string | null; // the owner asked to delete the account: the day it goes (0091)
+  close_open?: boolean; // may owners delete their account now? Kozin's owner decides (0092)
   kozin?: boolean; // the owner of Kozin's own kos
 };
 

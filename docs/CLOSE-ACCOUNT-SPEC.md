@@ -12,5 +12,9 @@ On the day, `netlify/functions/close-account.mts` calls the Edge Function `close
 
 Refused while a subscription payment is being processed. Leaving is never hidden or blocked for good: the PDP Law gives people the right to have their data deleted. For the lawyer: is a 14-day wait fine for owners who want it gone sooner (they can write to info@kozin.id)?
 
-## Switching on
-1. Migrations 0090 and 0091. 2. Deploy the Edge Function. 3. Deploy the site. 4. `update private.close_switch set live = true;` Until step 4 nothing is deleted, only counted: do it before the first date passes.
+## One switch, for Kozin's owner
+Akun saya → Antrean pendaftar → "Pemilik bisa menghapus akunnya" (0092, `set_close_open`). It is `private.close_switch.live`, off by default.
+- Off: no button for owners, `close_ask()` refuses, no emails, nothing is deleted. The page (also found by search in Pengaturan) points to info@kozin.id: emailed requests still have to be honoured (PDP Law).
+- On: asking works and the nightly job deletes. Whoever asked before it was turned off gets at least 3 more days and the email about it.
+
+Before turning it on: migrations 0090 to 0092, the Edge Function `close-account` and the site must be in place.

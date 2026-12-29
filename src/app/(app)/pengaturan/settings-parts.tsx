@@ -183,7 +183,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         <LinkRow href="/akun/tanda-tangan" Icon={Signature} title={t("Tanda tangan", "Signature")} note={t("Dipakai di kwitansi dan kontrak.", "Used on receipts and contracts.")} />
       )}
       {tab === "kos" && canEdit && (
-        <LinkRow href="/pengaturan/impor" Icon={FileUp} title={t("Impor data", "Import data")} note={t("Pindahkan daftar penghuni dari Excel atau Google Sheets.", "Bring your tenant list from Excel or Google Sheets.")} />
+        <LinkRow href="/pengaturan/impor" Icon={FileUp} title={t("Impor data", "Import data")} note={t("Penghuni, penghuni lama, biaya, dan barang dari Excel atau Google Sheets.", "Tenants, past tenants, costs and items from Excel or Google Sheets.")} />
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />

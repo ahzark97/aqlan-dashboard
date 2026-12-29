@@ -158,7 +158,7 @@ test("baris tidak bisa menunjuk ke data kos lain, bahkan lewat fungsi khusus", (
       join pg_class c on c.oid = k.conrelid join pg_class p on p.oid = k.confrelid
       join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
       where k.contype = 'f' and c.relname = any($1) and p.relname = any($1) and p.relname <> 'profiles'`, [tables]);
-    const locks = Object.fromEntries((await t.q("select tgrelid::regclass::text as c, encode(tgargs, 'escape') as a from pg_trigger where tgname = 'zz_same_kos'")).map((r) => [r.c, r.a]));
+    const locks = Object.fromEntries((await t.q("select tgrelid::regclass::text as c, string_agg(encode(tgargs, 'escape'), '') as a from pg_trigger where tgname in ('zz_same_kos', 'zz_same_kos_import') group by 1")).map((r) => [r.c, r.a]));
     let checked = 0;
     for (const { child, col, parent } of links) {
       await t.refused(`update public."${child}" set "${col}" = (select id from public."${parent}" where property_id = $1 limit 1) where ctid = (select ctid from public."${child}" where property_id = $2 limit 1)`, [kosA, kosB]);
@@ -371,8 +371,9 @@ test("satu kos dihapus: semua tabelnya kosong, kos lain tidak berubah sedikit pu
   await t.be("admin");
   await t.q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('x', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
   const [mine, theirs] = [await kosOf(t, OWNER), await kosOf(t, OTHER)], before = await snapshot(t, mine);
+  await t.q("update private.close_switch set live = true");
   await t.be(OTHER); await t.q("select close_ask('Kos Dua', 'coba')");
-  await t.be("admin");
+  await t.be("admin"); await t.q("update private.close_switch set live = false");
   assert.equal(await t.one("select close_finish('x', $1)", [theirs]), false, "sakelar mati");
   await t.q("update private.close_switch set live = true");
   assert.equal(await t.one("select close_finish('x', $1)", [theirs]), false, "belum tanggalnya");

@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import { PLANS } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
-import { HoldSwitch, LetIn } from "./parts";
+import { CloseSwitch, HoldSwitch, LetIn } from "./parts";
 
 export const generateMetadata = () => titled("Antrean pendaftar", "Sign-up queue");
 
@@ -20,7 +20,8 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/
 export default async function QueuePage() {
   const [user, { t, lang }, supabase] = await Promise.all([getCurrentUser(), getT(), createClient()]);
   if (!user.plan?.kozin) notFound();
-  const { data } = await supabase.rpc("signup_queue");
+  const [{ data }, { data: close }] = await Promise.all([supabase.rpc("signup_queue"), supabase.rpc("close_state")]);
+  const closing = close as { on: boolean; asked: number } | null;
   const queue = data as { hold: boolean; waiting: Row[] } | null;
   return (
     <div className="relative z-10 max-w-2xl space-y-6">
@@ -58,6 +59,7 @@ export default async function QueuePage() {
             )}
           </Panel>
           <div className="slab rounded-2xl bg-white p-4 sm:p-5"><HoldSwitch on={queue.hold} /></div>
+          {closing && <div className="slab rounded-2xl bg-white p-4 sm:p-5"><CloseSwitch on={closing.on} asked={closing.asked} /></div>}
         </>
       )}
     </div>
