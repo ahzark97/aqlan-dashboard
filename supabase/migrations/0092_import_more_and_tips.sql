@@ -226,7 +226,7 @@ begin
     delete from private.notices n using private.closing c where n.property_id = c.property_id and n.kind = 'closing3' and c.delete_on < v_day;
     update private.closing set delete_on = v_day where delete_on < v_day;
   end if;
-  update private.close_switch set live = p_on;
+  update private.close_switch set live = p_on where only_row;  -- Supabase refuses an update without a where
 end;
 $$;
 revoke all on function public.close_state(), public.set_close_open(boolean) from public, anon;
