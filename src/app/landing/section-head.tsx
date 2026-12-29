@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Spacing on the landing page: SECTION between sections, 10 from a heading to
 // its content and between blocks, 5 between cards, 6 inside a card.
-export const SECTION = "scroll-mt-10! px-4 py-8 sm:scroll-mt-4! sm:px-6 sm:py-11";
+export const SECTION = "scroll-mt-10! px-4 py-8 sm:scroll-mt-1! sm:px-6 sm:py-14";
 
 // Two titles arrive word by word while they scroll into view, each in a way
 // that suits what it says; the others simply stand there (globals.css, .word-*):

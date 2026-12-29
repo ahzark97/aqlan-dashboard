@@ -739,7 +739,7 @@
    the wall, the windows) and from lamps (warm: the house, the
    street lamps). Cards are a step lighter than the wall behind them, lines are
    a step lighter than the cards, and the sample app is a lit window. */
-.lit { --field: #ffffff; --field-line: #8b8e86; --moon: 0; --wash-warm: var(--color-gold-500); --wash-cool: color-mix(in oklab, var(--color-sky-glow) 46%, transparent); --wash-gold: color-mix(in oklab, var(--color-gold-500) 25%, transparent); --fly-core: rgb(200 146 58 / 0.75); --fly-glow: rgb(214 166 83 / 0.26); }
+.lit { --hearth: 44%; --field: #ffffff; --field-line: #8b8e86; --moon: 0; --wash-warm: var(--color-gold-500); --wash-cool: color-mix(in oklab, var(--color-sky-glow) 46%, transparent); --wash-gold: color-mix(in oklab, var(--color-gold-500) 25%, transparent); --fly-core: rgb(200 146 58 / 0.75); --fly-glow: rgb(214 166 83 / 0.26); }
 .lit form :is(input, textarea) { background: var(--field); }
 .lit form :is(input, textarea):not(:focus, [aria-invalid="true"]) { border-color: var(--field-line); }
 .lit .in-app { background-color: var(--color-stone-50); }
@@ -755,6 +755,14 @@
 }
 .foot-wash { --wash-cool: rgb(31 122 115 / 0.42); --wash-gold: rgb(206 134 76 / 0.16); background-image: radial-gradient(56rem 26rem at 92% 108%, var(--wash-cool), transparent 72%), radial-gradient(46rem 24rem at 0% 0%, var(--wash-gold), transparent 72%); }
 .lamp-pool { opacity: var(--moon); }
+/* Around the house on the first screen (hero-scene.tsx): roofs far away, the
+   moon or the sun, light on the ground. It ends softly on every side. */
+.hero-scene { --orb: #f2b84b; --pool: #7fb59a; mask-image: linear-gradient(90deg, transparent, #000 16% 62%, transparent 82%); }
+.hero-roofs { mask-image: linear-gradient(#000 38%, transparent 96%); }
+.hero-far { fill: color-mix(in oklab, var(--color-sky-glow) 34%, var(--color-page)); }
+.hero-near { fill: color-mix(in oklab, var(--color-sky-glow) 58%, var(--color-page)); }
+.hero-lit { fill: #fff6df; }
+.hero-orb { fill: #f7cf7c; }
 /* Glass, only where something passes behind it: the bar at the top, the strip the
    road runs under, the two boxes in front of the street. "--glass" is its tint. */
 .glass {
@@ -801,23 +809,33 @@
 .glass-keys :is(.key-teal, .key-green, .key:has(:checked)):not(.in-app *, #\#) { --clear: 95%; --rim: rgb(255 255 255 / 0.5); --body: rgb(255 255 255 / 0.2); --floor: rgb(255 255 255 / 0.1); }
 @media (hover: hover) { .glass-keys .key:hover:not(:active, :disabled, .key-down, .in-app *, .key-gold, .lamp-tab[aria-selected="true"]) { --fill: color-mix(in oklab, var(--key) 88%, var(--key-ink)); transform: none; } }
 .glass-keys .key:active:not(.in-app *) { transform: scale(0.985); }
-[data-theme="dark"] .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
+[data-theme="dark"] .lit { --hearth: 26%; --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
 [data-theme="dark"] .lit .in-app { --color-stone-50: #0d1413; --color-white: #192624; --color-stone-100: #16211f; --color-stone-200: #2c3b39; --color-stone-300: #3e4d4a; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
 [data-theme="dark"] .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
 [data-theme="dark"] .lit .plan-quiet { --glass: #233733; }
 [data-theme="dark"] .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
 [data-theme="dark"] .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
+[data-theme="dark"] .hero-scene { --orb: #f4e6c3; --pool: #d08a4c; }
+[data-theme="dark"] .hero-far { fill: #14302f; }
+[data-theme="dark"] .hero-near { fill: #1a3d3c; }
+[data-theme="dark"] .hero-lit { fill: rgb(240 196 118 / 0.62); }
+[data-theme="dark"] .hero-orb { fill: #f6ead0; }
 [data-theme="dark"] .by-road { filter: brightness(0.74) saturate(0.92); }
 [data-theme="dark"] .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
 [data-theme="dark"] .lit .window-light { opacity: 0.24; }
 [data-theme="dark"] .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
+  :root:not([data-theme="light"]) .lit { --hearth: 26%; --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
   :root:not([data-theme="light"]) .lit .in-app { --color-stone-50: #0d1413; --color-white: #192624; --color-stone-100: #16211f; --color-stone-200: #2c3b39; --color-stone-300: #3e4d4a; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
   :root:not([data-theme="light"]) .lit :where(.slab:not(.slab-on, .slab-open)) { --edge: color-mix(in srgb, var(--color-stone-200) 62%, transparent); }
   :root:not([data-theme="light"]) .lit .plan-quiet { --glass: #233733; }
   :root:not([data-theme="light"]) .lit .night-dim { filter: brightness(0.84) saturate(0.95); }
   :root:not([data-theme="light"]) .lit .lamp-tab[aria-selected="true"] { background: radial-gradient(110% 150% at 50% 40%, color-mix(in oklab, var(--color-gold-500) 72%, #fff3da), var(--color-gold-500)); }
+  :root:not([data-theme="light"]) .hero-scene { --orb: #f4e6c3; --pool: #d08a4c; }
+  :root:not([data-theme="light"]) .hero-far { fill: #14302f; }
+  :root:not([data-theme="light"]) .hero-near { fill: #1a3d3c; }
+  :root:not([data-theme="light"]) .hero-lit { fill: rgb(240 196 118 / 0.62); }
+  :root:not([data-theme="light"]) .hero-orb { fill: #f6ead0; }
   :root:not([data-theme="light"]) .by-road { filter: brightness(0.74) saturate(0.92); }
   :root:not([data-theme="light"]) .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
   :root:not([data-theme="light"]) .lit .window-light { opacity: 0.24; }
@@ -884,7 +902,7 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
   --house: 50% 50rem; --horizon: 82rem;
   position: absolute; inset: 0 0 auto; height: 150rem; z-index: -10; pointer-events: none;
   background:
-    radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--wash-warm) 44%, transparent), transparent 70%),
+    radial-gradient(48rem 34rem at var(--house), color-mix(in oklab, var(--wash-warm) var(--hearth), transparent), transparent 70%),
     radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--color-sky-glow) 62%, transparent), transparent 70%),
     radial-gradient(44rem 30rem at 100% 8rem, color-mix(in oklab, var(--color-sky-glow) 40%, transparent), transparent 70%),
     radial-gradient(80rem 34rem at 35% var(--horizon), color-mix(in oklab, var(--wash-warm) 24%, transparent), transparent 70%),

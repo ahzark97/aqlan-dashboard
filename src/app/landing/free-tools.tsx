@@ -12,7 +12,7 @@ export function FreeTools({ t }: { t: T }) {
     { href: "/kalkulator-kos", Icon: Calculator, tone: "bg-cat-online text-cat-online-ink", name: t("Kalkulator", "Calculator") },
   ];
   return (
-    <section aria-labelledby="alat-gratis" className="px-4 py-2 sm:px-6">
+    <section aria-labelledby="alat-gratis" className="px-4 py-2 sm:px-6 sm:py-6">
       <div className="glass mx-auto max-w-6xl rounded-2xl p-4 lg:flex lg:items-center lg:justify-center lg:gap-6">
         <h2 id="alat-gratis" className="text-balance text-center font-display text-lg font-bold lg:max-w-56 lg:text-left">{t("Belum mau daftar? Pakai alat gratisnya dulu.", "Not ready to sign up? Use the free tools first.")}</h2>
         <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 lg:mt-0 lg:flex lg:gap-3">

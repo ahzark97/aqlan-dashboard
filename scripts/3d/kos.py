@@ -1,7 +1,7 @@
 # The kos on the landing page, cut open like a doll's house. The rooms match the
 # sample rooms in src/app/landing/demo.tsx: same codes, same statuses.
 import math
-from kit import at, arch, ball, box, cat, cyl, lamp, lathe, laundry, logo, mailbox, part, path, person, pot, rod, rounded, scooter, signpost, slab, street_lamp, tree, water_tank
+from kit import at, arch, ball, box, cat, cyl, lamp, lathe, laundry, logo, mailbox, part, path, person, pot, rod, rounded, scooter, slab, street_lamp, tree, water_tank
 
 W, D, H = 8.8, 2.5, 1.62      # house width, depth, height of one floor
 T, P = 0.14, 0.1              # outer walls and slabs, walls between rooms
@@ -107,7 +107,7 @@ def lived_in(code, top, blanket, extra, skin="skin", scarf=None, flip=False, par
                 box((0, 0, 0.72), (0.05, 0.035, 0.5), "wood_dark", 0.008, 1)
         pendant("bulb", "gold", 0.05, -0.3)
     side = -1 if flip else 1
-    lamp((0.05 * side, -0.35, 0.98), "ffe2bd", 7, 24)
+    lamp((0.05 * side, -0.35, 0.98), "ffe2bd", 7, 36)
     if partner:
         with at(-0.22, -0.62, 0.03, -8), part("p" + code):
             person(top, skin, "hair")
@@ -130,7 +130,7 @@ def booked_room():
         bed("cream")
     window(-0.28, 0.98)
     pendant("bulb_soft", "gold", 0.05, -0.3)
-    lamp((0.05, -0.35, 0.98), "ffe0b0", 5, 12)
+    lamp((0.05, -0.35, 0.98), "ffe0b0", 5, 18)
     # the new tenant's things are already here
     with at(0.42, -0.42, 0, -14):
         box((0, 0, 0.33), (0.44, 0.24, 0.56), "teal", 0.06, 3)
@@ -195,7 +195,7 @@ def family_room():
     box((-0.45, BACK - T - 0.02, 1.06), (0.34, 0.04, 0.42), "wood", 0.01)
     box((-0.45, BACK - T - 0.045, 1.06), (0.26, 0.02, 0.34), "gold_soft", 0.004, 1)
     pendant("bulb", "cream", 0.05, -0.3)
-    lamp((0.05, -0.35, 0.98), "ffe6c6", 6, 18)
+    lamp((0.05, -0.35, 0.98), "ffe6c6", 6, 27)
     with at(0.62, -0.72, 0.0, -20), part("cat"):
         cat("cream_dark", "wood_dark")
 
@@ -215,7 +215,7 @@ def entrance(x):
             with at(0.76 * side, -0.05, 1.02):
                 box((0, 0.02, 0), (0.1, 0.08, 0.05), "teal", 0.01)
                 ball((0, -0.03, 0.09), 0.075, "street", 2)
-        lamp((0, -0.35, 1.15), "ffd793", 1.5, 14)
+        lamp((0, -0.35, 1.15), "ffd793", 1.5, 17)
         box((0, -0.42, -0.05), (1.1, 0.5, 0.1), "cream_dark", 0.02)
         box((0, -0.4, 0.012), (0.66, 0.36, 0.03), "coral", 0.01, 1)
         with at(-0.72, -0.24):
@@ -273,9 +273,9 @@ def house():
             box((side * (half + 0.1) * (1 - f), 0, base + (rise + 0.05) * f + 0.02), (0.5, D + 0.12, 0.07), "teal" if k % 2 else "teal_mid", 0.02, 1, (0, side * slope, 0))
     with at(0, FRONT - 0.14, base + 0.24, size=0.98):
         logo()
-    lamp((0, FRONT - 0.75, base + 0.75), "ffe0b0", 0, 9, 0.25)
+    lamp((0, FRONT - 0.75, base + 0.75), "ffe0b0", 0, 16, 0.25)
     for side in (-1, 1):  # warms the gold line at night
-        lamp((side * 2.7, FRONT - 1.0, base + 1.3), "ffdca6", 0, 11, 0.4)
+        lamp((side * 2.7, FRONT - 1.0, base + 1.3), "ffdca6", 0, 34, 0.4)
 
     # little lights along the roof line and the floors
     for k in range(1, 8):
@@ -285,37 +285,38 @@ def house():
 
 
 def garden():
-    slab(rounded(11.3, 5.9, 1.15), 0.42, "soil", (0, -0.75, -0.62), 0.08, flat=True)
-    slab(rounded(11.5, 6.1, 1.25), 0.2, "grass", (0, -0.75, -0.2), 0.07, flat=True)
+    # A front yard deep enough that everything in it stands free: at least its
+    # own width of grass around each thing, and nothing right behind the road.
+    slab(rounded(11.5, 6.75, 1.2), 0.42, "soil", (0, -1.13, -0.62), 0.08, flat=True)
+    slab(rounded(11.7, 6.95, 1.3), 0.2, "grass", (0, -1.13, -0.2), 0.07, flat=True)
     # path to the door, pavement and a strip of road
-    box((bay_x(4), -1.95, 0.0), (1.0, 1.5, 0.05), "path", 0.02)
-    slab(rounded(10.6, 0.95, 0.42), 0.05, "road", (0, -3.02, -0.01), 0.015, flat=True)
+    box((bay_x(4), -2.3, 0.0), (1.0, 2.2, 0.05), "path", 0.02)
+    slab(rounded(10.9, 0.95, 0.42), 0.05, "road", (0, -3.82, -0.01), 0.015, flat=True)
     for k in range(7):
-        box((-4.2 + k * 1.4, -3.02, 0.045), (0.6, 0.07, 0.012), "gold_soft", 0.004, 1)
-    for x, y, r in ((-3.5, -1.7, 0.2), (0.55, -1.72, 0.17), (0.95, -1.62, 0.2), (3.0, -1.65, 0.17)):
+        box((-4.2 + k * 1.4, -3.82, 0.045), (0.6, 0.07, 0.012), "gold_soft", 0.004, 1)
+    # low green against the wall only
+    for x, y, r in ((-4.0, -1.55, 0.2), (0.75, -1.55, 0.2)):
         ball((x, y, 0.08), r, "leaf_light", 2, (1.25, 0.9, 0.85))
         ball((x + r * 1.2, y + 0.08, 0.06), r * 0.8, "leaf", 2, (1.2, 0.9, 0.85))
-    for x, y, m in ((-2.6, -1.85, "pink"), (-2.35, -1.7, "gold"), (-2.1, -1.9, "white"), (0.9, -1.85, "pink"), (1.15, -1.72, "white"), (-1.5, -1.8, "gold")):
+    for x, y, m in ((-1.75, -1.6, "pink"), (-1.5, -1.5, "gold"), (1.35, -1.6, "white"), (1.6, -1.5, "pink")):
         rod((x, y, 0), (x, y, 0.17), 0.012, "leaf", 5, ends=False)
         ball((x, y, 0.2), 0.055, m, 1)
 
-    with at(-5.0, -2.05):
+    with at(-5.0, -1.9):
         tree(1.12, "tree1")
     with at(5.0, 1.15):
         tree(1.5, "tree2")
     with at(-5.12, 0.55, size=1.08):
         water_tank()
-    with at(5.05, -1.75):
+    with at(5.1, -2.65):
         street_lamp()
-    with at(-2.3, -2.42, 0.02, 0, 0.92):
+    with at(-3.1, -2.75, 0.02, 0, 0.92):
         scooter()
-    with at(-0.75, -2.12, 0, 6, 0.86):
+    with at(-0.45, -2.3, 0, 6, 0.86):
         laundry("laundry")
-    with at(2.02, -2.2, 0, 0, 0.74):
-        signpost()
-    with at(4.15, -2.1, 0, 0, 0.72):
+    with at(4.2, -2.95, 0, 0, 0.72):
         mailbox()
-    with at(2.62, -1.98, 0.02, 14), part("cat2"):
+    with at(1.9, -2.7, 0.02, 14), part("cat2"):
         cat()
 
 

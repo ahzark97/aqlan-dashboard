@@ -6,6 +6,7 @@ import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { Kos3D } from "./kos-3d";
+import { HeroScene } from "./hero-scene";
 import type { RoomStatus } from "@/lib/rooms";
 
 // Everything here is made-up sample data: no real kos, no real tenants.
@@ -68,7 +69,8 @@ export function DemoHouse() {
   const button = "key key-small inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold sm:w-auto ";
 
   return (
-    <div className="w-full max-w-md lg:max-w-lg">
+    <div className="relative w-full max-w-md lg:max-w-none">
+      <HeroScene />
       <Kos3D
         rooms={ROOMS.map((r) => ({ code: r.code, status: r.status, late: !!r.late, label: label[r.status] }))}
         pick={pick}
@@ -77,8 +79,8 @@ export function DemoHouse() {
           setPick(code);
           setSent(false);
         }}
-      />
-      <div aria-live="polite" className="slab rounded-2xl bg-white p-4 text-stone-900 sm:p-5">
+      >
+      <div aria-live="polite" className="slab relative z-10 mx-auto rounded-2xl bg-white p-4 text-stone-900 sm:p-5 lg:-mt-6 lg:max-w-lg">
         <div className="flex items-center justify-between gap-3">
           <p className="font-display text-lg font-bold">{t("Kamar", "Room")} {room.code}</p>
           <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold " + TILE_STYLE[room.status]}>{label[room.status]}</span>
@@ -110,6 +112,7 @@ export function DemoHouse() {
           </WaChat>
         )}
       </div>
+      </Kos3D>
     </div>
   );
 }

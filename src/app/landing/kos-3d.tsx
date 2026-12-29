@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, CheckCheck } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { TILE_STYLE } from "@/components/building";
@@ -47,7 +47,8 @@ function button(code: string, look: Look) {
 }
 const outline = (code: string, look: Look) => opening(code, look).map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
 
-export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: string; sent: boolean; onPick: (code: string) => void }) {
+// children: what stands right under the house, over the empty edge of its picture.
+export function Kos3D({ rooms, pick, sent, onPick, children }: { rooms: Room[]; pick: string; sent: boolean; onPick: (code: string) => void; children?: ReactNode }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -169,8 +170,9 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
   const note = tapped ? undefined : NEWS[news];
 
   return (
+    <>
     <div className="fade-away">
-      <div className={css.twitch + " moves relative"}>
+      <div className={css.twitch + " moves relative lg:-mx-6"}>
       <div
         ref={box}
         className={css.shiver + " relative -mx-4 touch-pan-y select-none " + (live ? "cursor-grab active:cursor-grabbing" : "")}
@@ -224,10 +226,12 @@ export function Kos3D({ rooms, pick, sent, onPick }: { rooms: Room[]; pick: stri
         </svg>
       ))}
       </div>
-      <p className="mb-3 text-center text-xs text-air-soft/85">
+    </div>
+      {children}
+      <p className="mt-3 text-center text-xs text-air-soft/85">
         {live ? t("Ketuk kamar, atau geser untuk memutar. Data contoh.", "Tap a room, or drag to turn. Sample data.") : t("Ketuk kamar mana saja. Data contoh.", "Tap any room. Sample data.")}
       </p>
-    </div>
+    </>
   );
 }
 

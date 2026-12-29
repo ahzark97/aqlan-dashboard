@@ -34,7 +34,7 @@ START = time.time()
 
 # The first view of each model; the viewer on the page starts from exactly here.
 VIEWS = dict(
-    kos=dict(target=(0.0, -0.6, 2.86), turn=-15.0, rise=9.5, distance=27.0, fov=21.8, aspect=1.25),
+    kos=dict(target=(0.22, -0.8, 2.78), turn=-15.0, rise=9.5, distance=28.4, fov=21.8, aspect=1.25),
     home=dict(target=(0.03, 0.0, 0.99), turn=-16.0, rise=12.0, distance=12.0, fov=15.4, aspect=1.1),
     cat=dict(target=(0.0, 0.0, 0.72), turn=14.0, rise=12.0, distance=12.0, fov=11.2, aspect=1.1),
 )

@@ -126,6 +126,7 @@ export function Notebook() {
         </div>
         <div
           ref={scene}
+          data-solid=""
           className={`${css.scene} ${tidy ? css.tidy : ""} mx-auto w-full max-w-[25rem] select-none`}
           onPointerDown={down}
           onPointerMove={move}

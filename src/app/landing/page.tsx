@@ -72,6 +72,9 @@ export default function LandingPage() {
   );
 }
 
+// The house is the biggest thing on the first screen.
+const HERO_GRID = "grid gap-10 lg:grid-cols-[1.18fr_1fr] lg:gap-12";
+
 async function Landing() {
   const lang = await getLang();
   const t = makeT(lang);
@@ -113,7 +116,7 @@ async function Landing() {
           <NightSky />
           <div className="relative mx-auto max-w-6xl">
             {/* the house left, everything to read beside it; on phones the words come first */}
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+            <div className={HERO_GRID}>
               <HeroWords t={t} open={open} />
               <div className="relative flex justify-center self-start lg:justify-start">
                 <DemoHouse />
@@ -139,8 +142,8 @@ async function Landing() {
 // (language, sign-up) arrives a moment later.
 function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?: boolean }) {
   return (
-              <div className="self-start lg:sticky lg:top-24 lg:order-last lg:pt-14">
-                <h1 className="text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl xl:text-[4rem]">
+              <div className="self-start lg:sticky lg:top-24 lg:order-last lg:pt-10">
+                <h1 className="text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[3.25rem] xl:text-[3.9rem]">
                   <span className="block"><Words solid>{t("Tagihan kos siap otomatis.", "Rent bills make themselves.")}</Words></span>
                   <span className="block"><Words solid from={4}>{t("Anda tetap cozy.", "You stay cozy.")}</Words></span>
                 </h1>
@@ -149,15 +152,15 @@ function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?
                   <span className="meet" style={{ "--from": "-1.5rem" } as CSSProperties}>cozy</span><span aria-hidden="true" className="opacity-75">+</span><span className="meet" style={{ "--from": "1.5rem" } as CSSProperties}>check-in</span><span aria-hidden="true" className="opacity-75">=</span>
                   <span className="made inline-flex items-center gap-2 text-air-ink"><LogoMark inverted="auto" className="h-8 w-8" />Kozin</span>
                 </p>
-                <p className="max-w-xl text-lg leading-relaxed text-air-soft sm:text-xl sm:leading-relaxed">
+                <p className="max-w-xl text-pretty text-lg leading-relaxed text-air-soft">
                   {/* what it is, in plain words, before what it does */}
                   <strong className="font-semibold text-air-ink">{t("Kozin adalah aplikasi untuk mengurus kost dan kontrakan.", "Kozin is an app for running a kos or rental houses.")}</strong>{" "}
                   {t("Tagihannya tinggal Anda kirim lewat WhatsApp.", "You just send the bills on WhatsApp.")}
                   {/* phones: short, so the house comes sooner; the prices list the rest */}
                   <span className="max-sm:hidden">{" "}
                     {t(
-                      "Kamar, penghuni, dan deposit tercatat di satu tempat. Paket Pro menambah fasilitas dan perbaikan, akun staf dengan perannya masing-masing, biaya, sampai untung bersih.",
-                      "Rooms, tenants and deposits live in one place. The Pro plan adds facilities and repairs, staff accounts with their own roles, costs and net profit.",
+                      "Perbaikan, akun staf, dan untung bersih ada di paket Pro.",
+                      "Repairs, staff accounts and net profit come with the Pro plan.",
                     )}
                   </span>
                 </p>
@@ -169,14 +172,14 @@ function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?
                     {t("Lihat demonya", "See the demo")}
                   </a>
                 </div>
-                <p className="mt-4 text-sm text-air-soft/85">
+                <p className="mt-4 text-balance text-sm text-air-soft/85">
                   {open
-                    ? t("Gratis sampai 10 kamar atau rumah. Daftar dan siapkan properti Anda sekarang. Akses dibuka dalam 1–3 hari kerja, kami kabari lewat email.", "Free up to 10 rooms or houses. Sign up and set up your property now. You get access within 1–3 working days, and we email you.")
+                    ? t("Gratis sampai 10 kamar atau rumah. Akses dibuka dalam 1–3 hari kerja.", "Free up to 10 rooms or houses. You get access within 1–3 working days.")
                     : t("Gratis sampai 10 kamar atau rumah. Bisa dari HP atau komputer.", "Free up to 10 rooms or houses. Works on your phone or computer.")}
                 </p>
                 <p className="mt-7 flex items-center gap-3 font-semibold">
                   <Pic name="home" className="h-11 w-11 shrink-0" />
-                  {t(`Dibuat pemilik kos, dipakai di kosnya sendiri yang punya ${SITE.ownRooms} kamar.`, `Made by a kos owner, used in their own ${SITE.ownRooms}-room kos.`)}
+                  <span className="text-balance">{t(`Dibuat pemilik kos, dipakai di kosnya sendiri yang punya ${SITE.ownRooms} kamar.`, `Made by a kos owner, used in their own ${SITE.ownRooms}-room kos.`)}</span>
                 </p>
               </div>
   );
@@ -189,7 +192,7 @@ function Waiting() {
       <div aria-hidden="true" className="dusk-wash" />
       <section className="relative overflow-clip px-4 pb-16 pt-28 text-air-ink sm:px-6 lg:pb-20">
         <div className="relative mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <div className={HERO_GRID}>
             <HeroWords t={makeT("id")} open={signupOpen()} waiting />
             <div />
           </div>
