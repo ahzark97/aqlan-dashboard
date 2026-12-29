@@ -59,7 +59,7 @@ export function TemplatesForm({ saved }: { saved: Templates }) {
         {TEMPLATE_KEYS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={open === k} onClick={() => setOpen(k)}
             className={"key key-small min-h-11 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " +
-              (open === k ? "key-teal key-down" : "key-plain")}>
+              (open === k ? "key-on key-down" : "key-plain")}>
             <span className="block">{t(...TEMPLATES[k].title)}</span>
             <span className="block text-xs font-medium opacity-75">{t(...PLACE[k])}</span>
             {bodies[k] !== builtIn(k, saved.house) && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-gold-500" aria-label={t("diubah", "changed")} />}

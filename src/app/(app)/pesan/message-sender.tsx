@@ -167,7 +167,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
             const on = message.key === m.key && editing !== "new";
             return (
               <button key={m.key} type="button" aria-pressed={on} onClick={() => pick(m)}
-                className={"key key-small flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " + (on ? "key-teal key-down" : "key-plain")}>
+                className={"key key-small flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight sm:text-sm " + (on ? "key-on key-down" : "key-plain")}>
                 <span className="min-w-0 flex-1">{name(m)}</span>
                 {m.pinned && <Star className="h-3.5 w-3.5 shrink-0 fill-gold-500 text-gold-500" aria-label={t("disematkan", "starred")} />}
               </button>

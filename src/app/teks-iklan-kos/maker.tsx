@@ -48,7 +48,7 @@ export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> })
             <div className="flex flex-wrap gap-2">
               {HAS.map((h) => {
                 const on = a.has.includes(h.id);
-                return <button key={h.id} type="button" aria-pressed={on} onClick={() => set({ has: on ? a.has.filter((x) => x !== h.id) : HAS.map((x) => x.id).filter((x) => x === h.id || a.has.includes(x)) })} className={"key key-small min-h-11 rounded-full px-4 text-sm font-semibold " + (on ? "key-teal key-down" : "key-plain")}>{t(h.id, h.en)}</button>;
+                return <button key={h.id} type="button" aria-pressed={on} onClick={() => set({ has: on ? a.has.filter((x) => x !== h.id) : HAS.map((x) => x.id).filter((x) => x === h.id || a.has.includes(x)) })} className={"key key-small min-h-11 rounded-full px-4 text-sm font-semibold " + (on ? "key-on key-down" : "key-plain")}>{t(h.id, h.en)}</button>;
               })}
             </div>
           </fieldset>
@@ -56,7 +56,7 @@ export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> })
         </div>
         <div className="space-y-3 lg:sticky lg:top-24">
           <div role="group" aria-label={t("Dipasang di mana", "Where it goes")} className="grid grid-cols-2 gap-2">
-            {all.map((x) => <button key={x.id} type="button" aria-pressed={x.id === at} onClick={() => setAt(x.id)} className={"key key-small min-h-11 rounded-xl px-3 text-sm font-semibold last:odd:col-span-2 " + (x.id === at ? "key-teal key-down" : "key-plain")}>{t(...x.where)}</button>)}
+            {all.map((x) => <button key={x.id} type="button" aria-pressed={x.id === at} onClick={() => setAt(x.id)} className={"key key-small min-h-11 rounded-xl px-3 text-sm font-semibold last:odd:col-span-2 " + (x.id === at ? "key-on key-down" : "key-plain")}>{t(...x.where)}</button>)}
           </div>
           <p lang="id" aria-live="polite" className="min-h-64 whitespace-pre-line rounded-2xl bg-white p-4 text-[0.9375rem] leading-relaxed text-stone-900 ring-1 ring-stone-200 [overflow-wrap:anywhere]">{shown.text}</p>
           {shown.left && shown.left.length > 0 && <p role="status" className="rounded-xl bg-gold-50 px-3 py-2.5 text-sm text-gold-700 ring-1 ring-gold-200">{t(`X hanya memuat 280 karakter. Tidak ikut: ${shown.left.join(", ")}.`, `X only takes 280 characters. Left out: ${shown.left.join(", ")}.`)}</p>}

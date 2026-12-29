@@ -64,6 +64,21 @@ function LinkRow({ href, Icon, title, note }: { href: string; Icon: LucideIcon; 
   );
 }
 
+// The same, small: several share a row and always fill it.
+function LinkTile({ href, Icon, title, note }: { href: string; Icon: LucideIcon; title: string; note: string }) {
+  return (
+    <Link href={href} className="slab flex min-h-16 grow basis-36 items-center gap-2.5 rounded-2xl bg-white p-3 hover:bg-stone-50 sm:basis-[10.5rem] sm:items-start">
+      <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cat-net text-cat-net-ink">
+        <Icon className="h-4.5 w-4.5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold leading-tight">{title}</span>
+        <span className="mt-1 hidden text-xs leading-snug text-stone-600 sm:block">{note}</span>
+      </span>
+    </Link>
+  );
+}
+
 export async function SettingsParts({ tab, children }: { tab: Tab; children?: ReactNode }) {
   const mail = tab === "email";
   if (!(await isOwner())) return <NoAccessPage title={mail ? ["Pesan & email", "Messages & email"] : ["Pengaturan", "Settings"]} />;
@@ -179,19 +194,13 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         <LinkRow href="/setup/staf" Icon={UserPlus} title={t("Akun staf", "Staff accounts")} note={t("Undang staf dan atur siapa yang bisa melihat uang.", "Invite staff and choose who sees the money.")} />
       )}
       {tab === "kos" && canEdit && (
-        <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Data Kos.", "Name, address, logo and rooms are changed in Kos Details.")} />
-      )}
-      {tab === "kos" && canEdit && (
-        <LinkRow href="/alat" Icon={Presentation} title={t("Poster, alat & panduan", "Posters, tools & guides")} note={t("Poster siap cetak, kalkulator untung, cara menagih, contoh kontrak.", "Posters to print, a profit calculator, how to collect rent, a sample contract.")} />
-      )}
-      {tab === "kos" && canEdit && (
-        <LinkRow href="/akun/tanda-tangan" Icon={Signature} title={t("Tanda tangan", "Signature")} note={t("Dipakai di kwitansi dan kontrak.", "Used on receipts and contracts.")} />
-      )}
-      {tab === "kos" && canEdit && (
-        <LinkRow href="/pengaturan/impor" Icon={FileUp} title={t("Impor data", "Import data")} note={t("Penghuni, penghuni lama, biaya, dan barang dari Excel atau Google Sheets.", "Tenants, past tenants, costs and items from Excel or Google Sheets.")} />
-      )}
-      {tab === "kos" && canEdit && (
-        <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />
+        <div className="flex flex-wrap gap-2 sm:gap-3">
+          <LinkTile href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, kamar.", "Name, address, logo, rooms.")} />
+          <LinkTile href="/alat" Icon={Presentation} title={t("Poster, alat & panduan", "Posters, tools & guides")} note={t("Siap cetak, kalkulator untung, contoh kontrak.", "Ready to print, a profit calculator, a sample contract.")} />
+          <LinkTile href="/akun/tanda-tangan" Icon={Signature} title={t("Tanda tangan", "Signature")} note={t("Untuk kwitansi dan kontrak.", "For receipts and contracts.")} />
+          <LinkTile href="/pengaturan/impor" Icon={FileUp} title={t("Impor data", "Import data")} note={t("Dari Excel atau Google Sheets.", "From Excel or Google Sheets.")} />
+          <LinkTile href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Semua data dan foto dalam satu ZIP.", "All data and photos in one ZIP.")} />
+        </div>
       )}
       {tab === "tim" && canEdit && <ServicesForm kind="upkeep" services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}
@@ -241,8 +250,13 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} about={["Denda mengikuti aturan Anda dan ditagih sekali ketuk.", "Fees follow your own rule and are charged in one tap."]} />)}
       {tab === "harga" && canEdit && dayRent && (planHas(user.plan, "pro") ? <DayRentForm rule={dayRent} /> : <NeedsPlan what={["Sewa harian untuk umum", "Rooms by the day for the public"]} about={["Isi kamar kosong dengan tamu harian yang bayar di depan.", "Fill empty rooms with guests by the day who pay up front."]} />)}
-      {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
-      {tab === "harga" && canEdit && <ServicesForm kind="tenant" services={services} />}
+      {/* What tenants pay on top of rent: every month, and per use. */}
+      {tab === "harga" && canEdit && (
+        <div className="grid gap-4 lg:grid-cols-2 *:min-w-0">
+          <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />
+          <ServicesForm kind="tenant" services={services} />
+        </div>
+      )}
       {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
       {SHOW[tab].length > 0 && canEdit && (
         <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />

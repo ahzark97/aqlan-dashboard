@@ -75,7 +75,7 @@ function ActionTabs(p: Props) {
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {all.map(({ id, label, Icon }) => (
           <button key={id} type="button" aria-expanded={open === id} aria-controls={`act-${id}`} onClick={() => setOpen(open === id ? null : id)}
-            className={"key key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-semibold sm:gap-2 sm:px-4 " + (open === id ? "key-teal key-down" : "key-plain")}>
+            className={"key key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-semibold sm:gap-2 sm:px-4 " + (open === id ? "key-on key-down" : "key-plain")}>
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             {label}
           </button>

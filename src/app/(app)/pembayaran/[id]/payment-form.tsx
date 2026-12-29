@@ -66,7 +66,7 @@ export function PaymentForm({
           {FORM_METHODS.map((m) => (
             <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)}
               className={"key key-small min-h-11 rounded-lg px-3 text-sm font-semibold " +
-                (method === m ? "key-teal key-down" : "key-plain")}>
+                (method === m ? "key-on key-down" : "key-plain")}>
               {methodName(m, null, t)}
             </button>
           ))}

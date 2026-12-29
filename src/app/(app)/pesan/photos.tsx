@@ -115,7 +115,7 @@ export function Photos({ photos }: { photos: KosPhoto[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- signed URL */}
               <img src={p.url} alt={t(`Foto kos ${i + 1}`, `Kos photo ${i + 1}`)} loading="lazy" className={"aspect-square w-full rounded-xl object-cover ring-2 " + (on ? "ring-emerald-600" : "ring-transparent")} />
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => (phone ? share([p]) : copy(p))} className={small + "min-w-0 flex-1 px-2 " + (on ? "key-teal key-down" : "key-plain")}>
+                <button type="button" onClick={() => (phone ? share([p]) : copy(p))} className={small + "min-w-0 flex-1 px-2 " + (on ? "key-on key-down" : "key-plain")}>
                   {on ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : phone ? <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   {on ? t("Tersalin", "Copied") : phone ? t("Bagikan", "Share") : t("Salin foto", "Copy photo")}
                 </button>

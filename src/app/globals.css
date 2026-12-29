@@ -846,8 +846,10 @@
 }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }
-/* the room counts in the form: the chosen one stays down */
-.key:has(:checked) { --key: var(--color-brand); --key-ink: var(--color-cream); }
+/* The chosen one of several: light with a teal edge. Solid teal is only for the
+   button that does something (save, send), so the two never look alike. */
+.key-on, .key:has(:checked) { --key: var(--color-emerald-100); --key-side: var(--color-emerald-200); --key-ink: var(--color-emerald-800); }
+.key-on:not(:focus-visible, :has(:focus-visible)), .key:has(:checked):not(:has(:focus-visible)) { outline: 2px solid var(--color-emerald-600); outline-offset: -2px; }
 .key:disabled { --key: var(--color-stone-200); --key-side: var(--color-stone-300); --key-ink: var(--color-stone-600); --lip: 0px; transform: none; cursor: default; }
 
 /* Cards: a hairline, a soft wide shadow and, on the public pages, a slim side.

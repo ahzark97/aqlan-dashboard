@@ -383,7 +383,7 @@ function Rooms({ kos, change, go }: Props) {
         <div className="min-w-0">
           <div role="group" aria-label={t("Tampilan kamar", "How to see the rooms")} className="mb-3 grid grid-cols-2 gap-2">
             {([[false, t("Denah", "Map")], [true, t("Kalender", "Calendar")]] as const).map(([v, name]) => (
-              <button key={name} type="button" aria-pressed={days === v} onClick={() => setDays(v)} className={"key key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold " + (days === v ? "key-teal key-down" : "key-plain")}>
+              <button key={name} type="button" aria-pressed={days === v} onClick={() => setDays(v)} className={"key key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold " + (days === v ? "key-on key-down" : "key-plain")}>
                 {name}{v && <PlanTag plan="pro" />}
               </button>
             ))}
@@ -1038,7 +1038,7 @@ function MyKos({ kos, change }: Props) {
                   type="button"
                   aria-pressed={chosen.includes(id)}
                   onClick={() => setExtras({ ...extras, [code]: toggle(chosen, id) })}
-                  className={"key key-small min-h-11 rounded-full px-3.5 text-sm font-semibold " + (chosen.includes(id) ? "key-teal key-down" : "key-plain")}
+                  className={"key key-small min-h-11 rounded-full px-3.5 text-sm font-semibold " + (chosen.includes(id) ? "key-on key-down" : "key-plain")}
                 >
                   {t(id, en)}
                 </button>

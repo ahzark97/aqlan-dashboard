@@ -374,7 +374,7 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
           const on = parts.includes(id_);
           return (
             <button key={id_} type="button" onClick={() => toggle(id_)} aria-pressed={on}
-              className={"key key-small min-h-9 rounded-full px-3 text-xs font-semibold " + (on ? "key-teal key-down" : "key-plain")}>
+              className={"key key-small min-h-9 rounded-full px-3 text-xs font-semibold " + (on ? "key-on key-down" : "key-plain")}>
               {t(id_, en)}
             </button>
           );

@@ -78,12 +78,12 @@ export function TenantServices({
               return (
                 <button key={o.id} type="button" aria-pressed={on} onClick={() => choose(o.id)}
                   className={"key key-small inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-4 text-left text-sm " +
-                    (on ? "key-teal key-down" : "key-plain")}>
+                    (on ? "key-on key-down" : "key-plain")}>
                   <ServiceIcon name={o.name} kind="tenant" size="sm" />
                   <span>
                     <span className="block font-semibold leading-tight">{o.name}</span>
                     {o.price != null && (
-                      <span className={"block text-xs tabular-nums " + (on ? "text-cream/80" : "text-stone-500")}>
+                      <span className={"block text-xs tabular-nums " + (on ? "text-emerald-800" : "text-stone-500")}>
                         {rupiahText(o.price)} / {o.unit}
                       </span>
                     )}

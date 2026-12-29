@@ -33,7 +33,7 @@ export function ReportForm({ code }: { code: string }) {
       <div role="radiogroup" aria-label={t("Jenis masalah", "Kind of problem")} className="flex flex-wrap gap-1.5">
         {REPORT_KINDS.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={"key key-small min-h-11 rounded-full px-4 text-sm font-semibold " + (kind === k ? "key-teal key-down" : "key-plain")}>{kindText(k, t)}</button>
+            className={"key key-small min-h-11 rounded-full px-4 text-sm font-semibold " + (kind === k ? "key-on key-down" : "key-plain")}>{kindText(k, t)}</button>
         ))}
       </div>
       <textarea name="title" value={title} onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))} required minLength={5} maxLength={80} rows={2}

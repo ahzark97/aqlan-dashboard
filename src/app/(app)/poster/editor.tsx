@@ -65,7 +65,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
       <div role="group" aria-label={t("Pilih poster", "Choose a poster")} className="grid grid-cols-3 gap-2 sm:grid-cols-5 print:hidden">
         {TEMPLATES.map((x) => (
           <button key={x.id} type="button" aria-pressed={id === x.id} onClick={() => pick(x.id)}
-            className={"key flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-center text-xs font-semibold leading-tight sm:text-sm " + (id === x.id ? "key-teal key-down" : "key-plain")}>
+            className={"key flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-center text-xs font-semibold leading-tight sm:text-sm " + (id === x.id ? "key-on key-down" : "key-plain")}>
             <PosterIcon name={x.start.kind === "rent" ? "door" : x.start.kind === "text" ? "key" : x.start.kind === "wifi" ? "wifi" : x.id === "dapur" ? "cook" : x.id === "toilet" ? "toilet" : x.id === "kulkas" ? "fridge" : x.start.icon} size={24} />
             {t(x.name[0], x.name[1])}
           </button>
@@ -147,7 +147,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
                 {p.kind === "sign" && (
                   <div className="flex flex-wrap gap-2">
                     <NoSwitch on={p.no} set={(no) => change({ no })} />
-                    <button type="button" aria-pressed={p.stripes} onClick={() => change({ stripes: !p.stripes })} className={"key key-small min-h-11 rounded-lg px-3 text-sm font-semibold " + (p.stripes ? "key-teal key-down" : "key-plain")}>{t("Garis peringatan", "Warning stripes")}</button>
+                    <button type="button" aria-pressed={p.stripes} onClick={() => change({ stripes: !p.stripes })} className={"key key-small min-h-11 rounded-lg px-3 text-sm font-semibold " + (p.stripes ? "key-on key-down" : "key-plain")}>{t("Garis peringatan", "Warning stripes")}</button>
                   </div>
                 )}
               </>
@@ -239,7 +239,7 @@ function IconPick({ value, onPick }: { value: IconName; onPick: (i: IconName) =>
           className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white p-4 text-stone-900 shadow-2xl backdrop:bg-black/60 motion-safe:animate-[pop-in_160ms_ease-out]">
           <p className="mb-3 font-display text-lg font-bold">{t("Pilih gambar", "Choose a picture")}</p>
           <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
-            {ICONS.map((i) => <button key={i} type="button" aria-pressed={i === value} aria-label={t(ICON_NAME[i][0], ICON_NAME[i][1])} title={t(ICON_NAME[i][0], ICON_NAME[i][1])} onClick={() => { onPick(i); box.current?.close(); }} className={"key key-small grid aspect-square min-h-11 place-items-center rounded-xl " + (i === value ? "key-teal key-down" : "key-plain")}><PosterIcon name={i} size={24} /></button>)}
+            {ICONS.map((i) => <button key={i} type="button" aria-pressed={i === value} aria-label={t(ICON_NAME[i][0], ICON_NAME[i][1])} title={t(ICON_NAME[i][0], ICON_NAME[i][1])} onClick={() => { onPick(i); box.current?.close(); }} className={"key key-small grid aspect-square min-h-11 place-items-center rounded-xl " + (i === value ? "key-on key-down" : "key-plain")}><PosterIcon name={i} size={24} /></button>)}
           </div>
         </dialog>
       )}

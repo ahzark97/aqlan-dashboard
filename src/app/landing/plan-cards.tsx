@@ -34,7 +34,7 @@ export function PlanCards({ open }: { open: boolean }) {
           type="button"
           aria-pressed={p.id === picked}
           onClick={() => setPicked(p.id)}
-          className={"key flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-semibold " + (p.id === picked ? "key-teal key-down" : "key-plain")}
+          className={"key flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-semibold " + (p.id === picked ? "key-on key-down" : "key-plain")}
         >
           {p.name}
           <span className="text-xs font-medium tabular-nums">{p.price ? `${p.price / 1000}${t("rb", "k")}` : "Rp0"}</span>

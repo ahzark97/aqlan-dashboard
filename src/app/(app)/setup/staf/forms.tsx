@@ -117,7 +117,7 @@ export function InviteForm({ kos }: { kos: string }) {
             {STAFF_ROLES.map((r) => {
               const Icon = ROLE_ICON[r.id], on = r.id === role;
               return (
-                <label key={r.id} className={"key key-small flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-left has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500 " + (on ? "key-teal key-down" : "key-plain")}>
+                <label key={r.id} className={"key key-small flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-left has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500 " + (on ? "key-on key-down" : "key-plain")}>
                   <input type="radio" name="peran" value={r.id} checked={on} onChange={() => setRole(r.id)} className="sr-only" />
                   <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 text-xs font-normal leading-snug"><span className="mb-0.5 block text-sm font-semibold">{t(...r.name)}</span>{t(...r.can)} {t(...r.not)}</span>

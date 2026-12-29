@@ -19,7 +19,7 @@ export function HandoverForm({ code, tenancyId, names, saved, today }: { code: s
       <div className="flex flex-wrap gap-2">
         {(["in", "out"] as const).map((m) => (
           <button key={m} type="button" aria-expanded={open === m} onClick={() => setOpen(open === m ? null : m)}
-            className={"key key-small min-h-11 rounded-lg px-4 text-sm font-semibold " + (open === m ? "key-teal key-down" : "key-plain")}>
+            className={"key key-small min-h-11 rounded-lg px-4 text-sm font-semibold " + (open === m ? "key-on key-down" : "key-plain")}>
             {saved[m] ? t(`Ubah: ${label[m].toLowerCase()}`, `Edit: ${label[m].toLowerCase()}`) : label[m]}
           </button>
         ))}

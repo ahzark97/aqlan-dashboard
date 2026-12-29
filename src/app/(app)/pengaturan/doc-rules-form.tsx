@@ -17,7 +17,7 @@ const ROWS: { key: string; label: [string, string]; single: boolean }[] = [
 ];
 
 const LEVEL_STYLE: Record<DocLevel, string> = {
-  required: "bg-brand text-cream",
+  required: "bg-emerald-100 text-emerald-800 ring-2 ring-inset ring-emerald-600",
   optional: "bg-gold-500 text-on-gold",
   off: "bg-stone-100 text-stone-500 ring-1 ring-stone-200",
 };

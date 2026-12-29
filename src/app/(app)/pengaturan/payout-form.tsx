@@ -45,7 +45,7 @@ export function PayoutForm({ payouts, mainLine }: { payouts: Payout[]; mainLine:
   const ready = (r: Row) => r.name.trim().length >= 2 && (r.kind === "qris" || /^\d{5,30}$/.test((r.number ?? "").replace(/[\s.-]/g, "")));
   const lines = [mainLine, ...rows.filter(ready).map(payoutLine)].filter(Boolean) as string[];
   const chip = (on: boolean) =>
-    "key key-small min-h-11 rounded-full px-3.5 text-sm font-semibold " + (on ? "key-teal key-down" : "key-plain");
+    "key key-small min-h-11 rounded-full px-3.5 text-sm font-semibold " + (on ? "key-on key-down" : "key-plain");
 
   return (
     <section id="s-payout" className="slab scroll-mt-6 space-y-4 rounded-2xl bg-white p-5">

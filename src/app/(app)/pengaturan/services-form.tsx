@@ -42,7 +42,7 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
   const [editing, setEditing] = useState<string | null>(null);
   const HeadIcon = kind === "upkeep" ? Wrench : HandPlatter;
   return (
-    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="slab flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-white p-5">
+    <section id={kind === "upkeep" ? "s-upkeep" : "s-layanan"} className="slab flex scroll-mt-6 flex-col gap-3 rounded-2xl bg-white p-5">
       <div>
         <div className="flex items-center gap-2.5">
           <span className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (kind === "upkeep" ? "bg-cat-water text-cat-water-ink" : "bg-cat-online text-cat-online-ink")}>
@@ -54,7 +54,7 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
       </div>
 
       {services.length === 0 && !adding && (
-        <p className="rounded-xl border border-dashed border-stone-300 px-4 py-6 text-center text-sm text-stone-600">
+        <p className="rounded-xl border border-dashed border-stone-300 px-4 py-4 text-center text-sm text-stone-600">
           {t("Belum ada. Tambah yang pertama di bawah.", "None yet. Add the first one below.")}
         </p>
       )}
@@ -70,7 +70,7 @@ function Group({ kind, title, hint, services }: { kind: ServiceKind; title: stri
         <ServiceEditor kind={kind} onDone={() => setAdding(false)} />
       ) : (
         <button type="button" onClick={() => setAdding(true)}
-          className="key key-teal key-small mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full px-5 text-sm font-semibold">
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 text-sm font-semibold text-stone-700 hover:border-brand hover:text-brand">
           <Plus className="h-4 w-4" aria-hidden="true" />
           {kind === "upkeep" ? t("Tambah servis", "Add a service") : t("Tambah layanan", "Add a service")}
         </button>
@@ -132,7 +132,7 @@ function ServiceEditor({ kind, service, onDone }: { kind: ServiceKind; service?:
   const formKey = service?.id ?? `new-${preset}`;
   const chip = (on: boolean) =>
     "key key-small inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold " +
-    (on ? "key-teal key-down" : "key-plain");
+    (on ? "key-on key-down" : "key-plain");
 
   return (
     <form action={action} onSubmit={keepOnError(action)} className="space-y-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">

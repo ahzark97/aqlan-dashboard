@@ -30,30 +30,30 @@ export function MonthlyFeesForm({ fees, rooms }: { fees: FeeRow[]; rooms: { id: 
   }
   const chip = (on: boolean) =>
     "key key-small inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold " +
-    (on ? "key-teal key-down" : "key-plain");
+    (on ? "key-on key-down" : "key-plain");
 
   return (
     <section id="s-monthly-fees" className="slab scroll-mt-6 space-y-3 rounded-2xl bg-white p-5">
-      <div className="flex items-center gap-2.5">
+      <div>
+        <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cat-water text-cat-water-ink">
           <Droplets className="h-4 w-4" aria-hidden="true" />
         </span>
-        <div>
           <h2 className="text-lg">{t("Biaya bulanan penghuni", "Monthly fees for tenants")}</h2>
-          <p className="text-xs text-stone-600">
-            {t("Mis. air, wifi, sampah. Ditambahkan ke tagihan sewa tiap bulan, tertulis di pesan WhatsApp. Parkir: atur di Parkir dan kendaraan di bawah. Air atau listrik per meteran: catat di Layanan.", "E.g. water, wifi, rubbish. Parking: set it under Parking and vehicles below. Added to each month's rent bill and named in the WhatsApp message. Metered water or power: record it under Services.")}
-          </p>
         </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
+            {t("Air, wifi, sampah… Masuk ke tagihan sewa tiap bulan. Parkir diatur di bawah, pemakaian per meteran di Layanan.", "Water, wifi, rubbish… Added to each month's rent bill. Parking is set below, metered use under Services.")}
+          </p>
       </div>
-      <form action={action} onSubmit={keepOnError(action)} className="space-y-3">
+      <form action={action} onSubmit={keepOnError(action)} className="@container space-y-3">
         {rows.map((r) => (
-          <fieldset key={r.key} className={"space-y-2.5 rounded-xl p-3 ring-1 ring-stone-200 " + (r.active ? "" : "bg-stone-50")}>
+          <fieldset key={r.key} className={"space-y-2 rounded-xl p-2.5 ring-1 ring-stone-200 " + (r.active ? "" : "bg-stone-50")}>
             <input type="hidden" name="key" value={r.key} />
             <input type="hidden" name={`id_${r.key}`} value={r.id} />
             <input type="hidden" name={`scope_${r.key}`} value={r.allRooms ? "all" : "rooms"} />
             {r.allRooms ? null : r.rooms.map((id) => <input key={id} type="hidden" name={`room_${r.key}`} value={id} />)}
             <div className="flex items-start gap-2">
-              <div className="grid flex-1 gap-2 sm:grid-cols-2">
+              <div className="grid min-w-0 flex-1 gap-2 @[22rem]:grid-cols-2">
                 <input name={`name_${r.key}`} value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} required maxLength={40}
                   aria-label={t("Nama biaya", "Fee name")} placeholder={t("mis. Air", "e.g. Water")} className={inputClass} />
                 <div onInput={(e) => set(r.key, { amount: Number((e.target as HTMLInputElement).value.replace(/\D/g, "")) })}><MoneyInput id={`fee-amount-${r.key}`} name={`amount_${r.key}`} defaultValue={r.amount || null} placeholder={t("contoh 50.000", "e.g. 50,000")} /></div>

@@ -71,7 +71,7 @@ export function DemoMessages({ rooms }: { rooms: DemoRoom[] }) {
           const title = LIBRARY.find((m) => m.key === k)!.title;
           return (
             <button key={k} type="button" aria-pressed={key === k} onClick={() => pick(k)}
-              className={"key key-small flex min-h-11 items-center rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight " + (key === k ? "key-teal key-down" : "key-plain")}>
+              className={"key key-small flex min-h-11 items-center rounded-lg px-3 py-1.5 text-left text-[0.8125rem] font-semibold leading-tight " + (key === k ? "key-on key-down" : "key-plain")}>
               {t(title[0], title[1])}
             </button>
           );
