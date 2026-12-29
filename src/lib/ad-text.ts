@@ -21,6 +21,20 @@ const tag = (s: string) => "#" + s.toLowerCase().normalize("NFKD").replace(/[^a-
 // "Kemayoran, Jakarta Pusat" is "Kemayoran" in a short text.
 const area = (s: string) => s.split(",")[0].trim();
 
+// X counts an emoji as two and stops at 280; Threads allows 500, so one text
+// that fits X works on both. The least important parts go first when it is long.
+export const X_MAX = 280;
+export const xLength = (s: string): number => [...s].reduce((n, c) => n + (c.codePointAt(0)! > 0x10ff ? 2 : 1), 0);
+const fitX = (parts: { text: string | false; drop?: number }[]): string => {
+  let left = parts.filter((p): p is { text: string; drop?: number } => typeof p.text === "string");
+  for (;;) {
+    const text = lines(left.map((p) => p.text));
+    const next = Math.max(0, ...left.map((p) => p.drop ?? 0));
+    if (xLength(text) <= X_MAX || !next) return xLength(text) <= X_MAX ? text : [...text].slice(0, X_MAX - 40).join("").trimEnd() + "…";
+    left = left.filter((p) => p.drop !== next);
+  }
+};
+
 export function adTexts(a: Ad): { id: string; where: [string, string]; text: string }[] {
   const name = a.kos.trim() || "Kos", place = a.place.trim(), near = a.near.trim(), more = a.more.trim(), phone = a.phone.trim();
   const who = a.who.toLowerCase(), left = a.empty > 0 ? `${a.empty} kamar kosong` : "", per = a.price ? `${rp(a.price)}/bulan` : "";
@@ -46,6 +60,14 @@ export function adTexts(a: Ad): { id: string; where: [string, string]; text: str
     {
       id: "whatsapp", where: ["Status WhatsApp", "WhatsApp status"],
       text: lines([`Ada kamar kosong di ${name}${place ? `, ${area(place)}` : ""} 🏠`, [`Kos ${who}`, a.price && `${short(a.price)}/bulan`, a.has.slice(0, 3).join(", ")].filter(Boolean).join(" · "), "Yang cari kos, atau punya teman yang cari, chat saya ya 😊"]),
+    },
+    {
+      id: "threads", where: ["Threads dan X (Twitter)", "Threads and X (Twitter)"],
+      text: fitX([
+        { text: `Ada yang lagi cari kos ${who}${place ? ` di ${area(place)}` : ""}? ${name} masih ada ${a.empty > 0 ? `${a.empty} kamar` : "kamar"} 🏠` }, { text: "" },
+        { text: near !== "" && `📍 Dekat ${near}`, drop: 2 }, { text: a.price > 0 && `💰 ${short(a.price)}/bulan` }, { text: a.has.length > 0 && `✅ ${a.has.slice(0, 4).join(", ")}`, drop: 3 }, { text: "" },
+        { text: phone ? `WA ${phone}, atau reply aja 😊` : "Reply atau DM aja ya 😊" }, { text: place ? tag(`kost ${area(place)}`) : "#infokost", drop: 4 },
+      ]),
     },
     {
       id: "instagram", where: ["Instagram", "Instagram"],

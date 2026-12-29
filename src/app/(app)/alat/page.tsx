@@ -11,7 +11,7 @@ export default async function ToolsPage() {
   const { t } = await getT();
   const list = [
     { href: "/poster", Icon: Presentation, tone: "bg-cat-pay text-cat-pay-ink", name: t("Poster dan tanda", "Posters and signs"), note: t("Tata tertib, aturan dapur, kamar disewakan. Cetak A4.", "House rules, kitchen rules, room for rent. Print on A4.") },
-    { href: "/alat/iklan", Icon: Megaphone, tone: "bg-cat-net text-cat-net-ink", name: t("Teks iklan kos", "Kos adverts"), note: t("Untuk Mamikos, Facebook, WhatsApp, dan Instagram.", "For Mamikos, Facebook, WhatsApp and Instagram.") },
+    { href: "/alat/iklan", Icon: Megaphone, tone: "bg-cat-net text-cat-net-ink", name: t("Teks iklan kos", "Kos adverts"), note: t("Untuk Mamikos, Facebook, WhatsApp, Threads, X, dan Instagram.", "For Mamikos, Facebook, WhatsApp, Threads, X and Instagram.") },
     { href: "/alat/kwitansi", Icon: ReceiptText, tone: "bg-cat-water text-cat-water-ink", name: t("Kwitansi manual", "Manual receipt"), note: t("Untuk uang di luar tagihan Kozin.", "For money outside Kozin's bills.") },
     { href: "/alat/kalkulator", Icon: Calculator, tone: "bg-cat-online text-cat-online-ink", name: t("Kalkulator untung", "Profit calculator"), note: t("Coba-coba angka: kalau sewa naik, kalau ada kamar kosong.", "Try out numbers: a higher rent, an empty room.") },
     { href: "/alat/menagih", Icon: MessageSquareText, tone: "bg-cat-power text-cat-power-ink", name: t("Cara menagih sewa", "How to collect rent"), note: t("Kapan mengingatkan, dan contoh pesannya.", "When to remind people, and what to write.") },

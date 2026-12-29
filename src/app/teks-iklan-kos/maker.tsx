@@ -12,7 +12,7 @@ import { waChat } from "@/lib/wa-link";
 
 const BLANK: Ad = { kos: "", place: "", near: "", who: "Putri", price: 0, deposit: 0, empty: 1, has: ["Kasur", "Lemari", "WiFi"], more: "", phone: "" };
 
-// Fill in once, four adverts follow. Nothing typed here leaves the browser.
+// Fill in once, five adverts follow. Nothing typed here leaves the browser.
 export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> }) {
   const t = useT();
   const [a, setA] = useState<Ad>({ ...BLANK, ...start });
@@ -56,7 +56,7 @@ export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> })
         </div>
         <div className="space-y-3 lg:sticky lg:top-24">
           <div role="group" aria-label={t("Dipasang di mana", "Where it goes")} className="grid grid-cols-2 gap-2">
-            {all.map((x) => <button key={x.id} type="button" aria-pressed={x.id === at} onClick={() => setAt(x.id)} className={"key key-small min-h-11 rounded-xl px-3 text-sm font-semibold " + (x.id === at ? "key-teal key-down" : "key-plain")}>{t(...x.where)}</button>)}
+            {all.map((x) => <button key={x.id} type="button" aria-pressed={x.id === at} onClick={() => setAt(x.id)} className={"key key-small min-h-11 rounded-xl px-3 text-sm font-semibold last:odd:col-span-2 " + (x.id === at ? "key-teal key-down" : "key-plain")}>{t(...x.where)}</button>)}
           </div>
           <p lang="id" aria-live="polite" className="min-h-64 whitespace-pre-line rounded-2xl bg-white p-4 text-[0.9375rem] leading-relaxed text-stone-900 ring-1 ring-stone-200 [overflow-wrap:anywhere]">{shown.text}</p>
           <div className="flex flex-wrap gap-2">

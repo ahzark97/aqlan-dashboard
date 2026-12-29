@@ -7,7 +7,7 @@ const { createJiti } = createRequire(import.meta.url)("jiti");
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
 const load = (p) => createJiti(import.meta.url, { alias: { "@": root + "src" } }).import(root + p);
 const { amountText, dateText, receiptMessage, receiptNo, wordsText } = await load("src/lib/receipt.ts");
-const { adTexts, HAS } = await load("src/lib/ad-text.ts");
+const { adTexts, HAS, X_MAX, xLength } = await load("src/lib/ad-text.ts");
 const { GUIDES } = await load("src/lib/guides.ts");
 
 test("kwitansi: jumlah dalam huruf, tanggal, dan nomornya", () => {
@@ -32,6 +32,14 @@ test("iklan: yang kosong tidak ditulis, juga tidak setengah kalimat", () => {
     assert.doesNotMatch(text, /undefined|null|NaN|Rp0|Dekat|Fasilitas:|0 kamar|false|\n\n\n| {2}/, id);
     assert.ok(text.length > 40, id);
   }
+});
+test("Threads dan X: selalu muat 280, yang penting tetap ada", () => {
+  const of = (a) => adTexts(a).find((x) => x.id === "threads").text;
+  assert.match(of(full), /kos putri di Tebet\? Kos Melati masih ada 2 kamar 🏠[\s\S]*Stasiun Tebet[\s\S]*1,5 juta\/bulan[\s\S]*WA 0812 3456 7890[\s\S]*#kosttebet$/);
+  const long = of({ ...full, kos: "K".repeat(50), place: "P".repeat(60), near: "N".repeat(60), who: "Putri dan pasutri", has: ["Kamar mandi dalam", "Meja dan kursi", "Dapur bersama", "Kulkas bersama"], phone: "0".repeat(20) });
+  assert.ok(xLength(long) <= X_MAX, String(xLength(long)));
+  assert.match(long, /1,5 juta\/bulan[\s\S]*WA 0{20}/);
+  assert.equal(xLength("a🏠"), 3);
 });
 test("fasilitas dari daftar barang kos", () => {
   const found = (n) => HAS.filter((h) => h.match.test(n)).map((h) => h.id);
