@@ -89,6 +89,8 @@
   --color-lane-stud: rgb(200 146 58 / 0.6);
   --color-lane-grass: rgb(76 148 104 / 0.55);
   --color-lane-zebra: rgb(14 75 80 / 0.12);
+  --color-lane-kerb: rgb(14 75 80 / 0.24);
+  --color-lane-water: rgb(95 155 189 / 0.3);
   /* Plain buttons: face and side. "seg" is the bar behind a row of tabs. */
   --color-key: #ffffff;
   --color-key-side: #cfdad5;
@@ -251,6 +253,8 @@
     --color-lane-stud: #ffc978;
     --color-lane-grass: rgb(116 181 127 / 0.32);
     --color-lane-zebra: rgb(232 240 236 / 0.16);
+    --color-lane-kerb: rgb(232 240 236 / 0.26);
+    --color-lane-water: rgb(120 190 205 / 0.2);
     --color-key: #283a38;
     --color-key-side: #0e1716;
     --color-seg: #0f1716;
@@ -395,6 +399,8 @@
     --color-lane-stud: #ffc978;
     --color-lane-grass: rgb(116 181 127 / 0.32);
     --color-lane-zebra: rgb(232 240 236 / 0.16);
+    --color-lane-kerb: rgb(232 240 236 / 0.26);
+    --color-lane-water: rgb(120 190 205 / 0.2);
     --color-key: #283a38;
     --color-key-side: #0e1716;
     --color-seg: #0f1716;
@@ -646,9 +652,9 @@
 @keyframes fade-away { to { opacity: 0; scale: 0.88; } }
 /* The lamp under the mouse (LampLight in motion.tsx). */
 @media (hover: hover) { .lit .slab:hover { background-image: radial-gradient(22rem circle at var(--lx, 50%) var(--ly, 0px), color-mix(in srgb, var(--color-gold-500) 6%, transparent), transparent); } }
-/* Light from windows, sliding over the wall (wall-light.tsx). */
-.window-light { position: absolute; left: 0; width: 26rem; height: 22rem; top: 3.25rem; filter: blur(6px); opacity: 0.34; animation: window-light 46s linear infinite; }
-.window-light i { position: absolute; inset: 0; background: linear-gradient(120deg, #ffd98a, var(--color-gold-500)); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%), linear-gradient(#000 31%, transparent 31% 35%, #000 35% 65%, transparent 65% 69%, #000 69%); mask-composite: intersect; }
+/* Evening light through a kos window, with a curtain and a plant in it, on the
+   empty wall beside the words (wall-light.tsx). It hardly moves. */
+.window-light { position: absolute; aspect-ratio: 640 / 560; opacity: 0.5; background: url("/landing/window-light.webp") center / contain no-repeat; transform-origin: 50% 0; animation: window-light 17s ease-in-out infinite; }
 /* Fireflies by night, motes in the sun by day (wall-light.tsx). The dot wanders,
    the light in it comes and goes. */
 .firefly { position: absolute; border-radius: 50%; animation: wander-1 18s ease-in-out infinite; }
@@ -659,7 +665,7 @@
 @keyframes wander-3 { 20% { transform: translate(22px, 30px); } 50% { transform: translate(48px, -14px); } 76% { transform: translate(8px, -40px); } }
 /* What stands beside the road casts a little shade, and is dimmer at night. */
 .ground-shade { fill: rgb(6 40 42 / 0.13); }
-@keyframes window-light { from { transform: translateX(-34rem) skewX(-22deg); } to { transform: translateX(calc(100vw + 10rem)) skewX(-22deg); } }
+@keyframes window-light { 50% { transform: translateX(7px) rotate(0.5deg); } }
 /* The sample app answers a tap: its screen comes in piece by piece, light
    spreads from the finger, and a note says what changed. */
 .demo-in > * { animation: demo-in 0.45s ease-out backwards; }
@@ -685,7 +691,6 @@
 @media (width < 40rem) {
   .word-scroll, .rise, .fade-away { animation: none; }
   .page-wash .firefly:nth-child(even) { display: none; }
-  .window-light { filter: none; }
   .glass-keys .glass { --glass-solid: 100%; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .word, .meet, .made, .rise, .fade-away, .tap-light { animation: none !important; } .tap-light { display: none; } .demo-note { animation: none; } }
@@ -822,8 +827,7 @@
 [data-theme="dark"] .hero-orb { fill: #f6ead0; }
 [data-theme="dark"] .by-road { filter: brightness(0.74) saturate(0.92); }
 [data-theme="dark"] .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
-[data-theme="dark"] .lit .window-light { opacity: 0.24; }
-[data-theme="dark"] .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
+[data-theme="dark"] .lit .window-light { opacity: 0.2; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lit { --hearth: 26%; --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }
   :root:not([data-theme="light"]) .lit .in-app { --color-stone-50: #0d1413; --color-white: #192624; --color-stone-100: #16211f; --color-stone-200: #2c3b39; --color-stone-300: #3e4d4a; box-shadow: 0 0 0 1px rgb(169 207 203 / 0.2), 0 32px 60px -28px rgb(0 0 0 / 0.8), 0 0 110px -20px rgb(47 150 140 / 0.42); }
@@ -838,8 +842,7 @@
   :root:not([data-theme="light"]) .hero-orb { fill: #f6ead0; }
   :root:not([data-theme="light"]) .by-road { filter: brightness(0.74) saturate(0.92); }
   :root:not([data-theme="light"]) .glass { --glass-rim: rgb(255 255 255 / 0.17); --glass-line: rgb(190 224 219 / 0.16); --glass-sheen: rgb(255 255 255 / 0.075); --glass-shine: rgb(190 240 230 / 0.2); }
-  :root:not([data-theme="light"]) .lit .window-light { opacity: 0.24; }
-  :root:not([data-theme="light"]) .lit .window-light i { background: linear-gradient(120deg, #e4f6f1, #8fd0c6); }
+  :root:not([data-theme="light"]) .lit .window-light { opacity: 0.2; }
 }
 .key:is(:has(:checked), [aria-selected="true"]), .key-down { --lip: 0px; }
 .key:active, summary:active .key { --lip: 0px; transform: translateY(1px) scale(0.985); }

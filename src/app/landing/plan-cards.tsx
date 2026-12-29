@@ -100,7 +100,7 @@ export function PlanCards({ open }: { open: boolean }) {
                   <span className="font-semibold tabular-nums">Rp{p.yearly.toLocaleString("id-ID")}</span>
                   {p.price * 12 > p.yearly && (
                     <span className={"block font-bold " + (on ? "text-air-gold" : "text-emerald-800")}>
-                      {t(`Bayar ${Math.round(p.yearly / p.price)} bulan, pakai 12.`, `Pay for ${Math.round(p.yearly / p.price)} months, use 12.`)}
+                      {t(`Hemat Rp${(p.price * 12 - p.yearly).toLocaleString("id-ID")} setahun.`, `Saves Rp${(p.price * 12 - p.yearly).toLocaleString("id-ID")} a year.`)}
                     </span>
                   )}
                 </>

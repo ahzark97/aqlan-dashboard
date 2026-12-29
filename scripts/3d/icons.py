@@ -242,7 +242,30 @@ def house():
     box((0.55, 0.25, 1.62), (0.22, 0.22, 0.42), "coral", 0.03)
 
 
+def sandals():
+    # a pair of flip-flops, left at the door as at every Indonesian home
+    for x, turn in ((-0.21, 7), (0.23, -11)):
+        with at(x, 0.02 if x > 0 else -0.04, 0, turn):
+            sole = [(0.16 * math.cos(a) * (1.0 if math.sin(a) < 0 else 0.86), 0.42 * math.sin(a)) for a in (2 * math.pi * k / 28 for k in range(28))]
+            slab(sole, 0.07, "teal", (0, 0, 0.0), 0.02, flat=True)
+            slab([(px * 0.86, py * 0.93) for px, py in sole], 0.03, "cream", (0, 0, 0.065), 0.01, flat=True)
+            for side in (-1, 1):
+                tube([(0, -0.2, 0.09), (0.07 * side, -0.1, 0.17), (0.15 * side, 0.1, 0.09)], 0.026, "gold", 10)
+
+
+def parcel():
+    # delivered while nobody was home
+    with at(0, 0, 0, 14):
+        box((0, 0, 0.27), (0.86, 0.6, 0.54), "wood", 0.03)
+        box((0, 0, 0.545), (0.16, 0.606, 0.012), "cream", 0.004, 1)
+        box((0, -0.302, 0.42), (0.16, 0.012, 0.24), "cream", 0.004, 1)
+        box((0.27, -0.303, 0.2), (0.2, 0.012, 0.14), "white", 0.004, 1)
+    with at(-0.08, 0.02, 0.555, -8):
+        box((0, 0, 0.12), (0.46, 0.36, 0.24), "gold", 0.025)
+        box((0, 0, 0.245), (0.09, 0.366, 0.01), "teal", 0.003, 1)
+
+
 FEATURES = dict(rooms=rooms, bills=bills, prices=prices, profit=profit, repairs=repairs, safe=safe)
-ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house, bicycle=bicycle, rack=rack, gallon=gallon, pot=lambda: pot("leaf", 0.5, "gold"), cat=cat, cart=cart, bench=bench, gas=gas)
+ROADSIDE = dict(lamp=street_lamp, scooter=lambda: scooter(), tree=lambda: tree(1.0), laundry=lambda: laundry(), sign=signpost, mailbox=mailbox, house=house, bicycle=bicycle, rack=rack, gallon=gallon, pot=lambda: pot("leaf", 0.5, "gold"), cat=cat, cart=cart, bench=bench, gas=gas, sandals=sandals, parcel=parcel)
 SMALL = dict(panel=panel, wallet=wallet, receipt=receipt, home=house, key=key, calendar=calendar, door=door, discount=discount, piggy=piggy, shield=shield, mail=mail, gear=gear, person=tenant)
 ALL = {**FEATURES, **SMALL, **STEPS, **{"road-" + k: v for k, v in ROADSIDE.items()}}

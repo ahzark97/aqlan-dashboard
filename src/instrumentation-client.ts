@@ -30,7 +30,11 @@ if (process.env.NODE_ENV === "production") {
   addEventListener("error", onError);
   addEventListener("unhandledrejection", onRejection);
   const soon = () => setTimeout(() => load().catch(() => {}), 3000);
-  if (document.readyState === "complete") soon();
+  // A phone with little memory only gets it once something did go wrong: reading
+  // it in would freeze the page for almost half a second.
+  const small = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  if (small) { /* onError and onRejection bring it in */ }
+  else if (document.readyState === "complete") soon();
   else addEventListener("load", soon, { once: true });
 }
 

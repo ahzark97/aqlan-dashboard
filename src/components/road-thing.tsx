@@ -1,6 +1,6 @@
 // The 3D things beside a road, on the landing page and in Akun. Made in Blender
 // (scripts/3d); each picture is square and stands on its bottom edge at x, y.
-export type RoadKind = "lamp" | "bicycle" | "rack" | "scooter" | "mailbox" | "tree" | "gallon" | "pot" | "cat" | "cart" | "gas" | "bench" | "sign";
+export type RoadKind = "lamp" | "bicycle" | "rack" | "scooter" | "mailbox" | "tree" | "gallon" | "pot" | "cat" | "cart" | "gas" | "bench" | "sign" | "sandals" | "parcel";
 export type RoadSpot = { kind: RoadKind; x: number; y: number; size: number };
 
 // Needed once in a drawing that has lamps.
