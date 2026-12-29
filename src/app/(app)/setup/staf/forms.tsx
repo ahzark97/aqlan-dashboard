@@ -7,6 +7,7 @@ import { useT, useWaiting } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { WaitingPopup } from "../../waiting-popup";
 import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, setStaffRole, type InviteState } from "./actions";
+import { inputClass } from "@/components/form-fields";
 import { Select } from "@/components/select";
 import type { StaffRole } from "@/lib/auth";
 import { STAFF_ROLES } from "@/lib/staff-roles";
@@ -76,7 +77,7 @@ export function RoleSelect({ id, name, role }: { id: string; name: string; role:
   };
   return (
     <div className="w-40">
-      <Select aria-label={t(`Peran ${name}`, `${name}'s role`)} value={shown} disabled={pending} onChange={(e) => change(e.target.value)}>
+      <Select className={inputClass} aria-label={t(`Peran ${name}`, `${name}'s role`)} value={shown} disabled={pending} onChange={(e) => change(e.target.value)}>
         {STAFF_ROLES.map((r) => <option key={r.id} value={r.id}>{t(...r.name)}</option>)}
       </Select>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

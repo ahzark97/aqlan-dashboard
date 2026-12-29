@@ -11,8 +11,9 @@ import { Num } from "./num";
 // line under the ticked ones, with a clock; the note under the prices (sections.tsx) says what that means.
 const isSoon = (f: string) => /^(Segera|Coming soon): /.test(f);
 
-// A list longer than MANY shows its FIRST lines; the best ones stand first in PLANS.
-const MANY = 5, FIRST = 4;
+// The six that matter most per plan (owner, 29 Dec 2026); the rest opens on a tap.
+// They stand first in PLANS.
+const FIRST = 6;
 
 // The price cards. Tapping (or tabbing into) a card highlights it; the
 // featured plan (Pro) starts highlighted and keeps its badge.
@@ -44,7 +45,7 @@ export function PlanCards({ open }: { open: boolean }) {
       {PLANS.map((p) => {
         const on = p.id === picked;
         const ready = (lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f));
-        const long = ready.length > MANY;
+        const long = ready.length > FIRST;
         return (
           <li
             key={p.id}

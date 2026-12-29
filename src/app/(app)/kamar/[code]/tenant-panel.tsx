@@ -384,7 +384,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   return (
     <RoomTabs
       initial={tab}
-      owner={owner}
+      owner={runs}
       unpaid={bills.length}
       late={bills.some((b) => b.days_late > 0)}
       parts={{ penghuni: tenantPart, tagihan: billsPart, kamar: roomPart }}

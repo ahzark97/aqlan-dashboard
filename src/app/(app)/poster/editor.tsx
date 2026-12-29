@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowUp, Ban, Download, Palette, Plus, Printer, RotateCcw, Trash2, Type } from "lucide-react";
 import { Field, inputClass } from "@/components/form-fields";
 import { useLang, useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
-import { contrast, ICONS, landscape, PALETTES, restore, RULES_MAX, TEMPLATES, type IconName, type Measure, type Poster, type Rule, type TemplateId } from "@/lib/poster";
+import { contrast, ICONS, landscape, PALETTES, restore, RULES_MAX, TEMPLATES, type IconName, type Poster, type Rule, type TemplateId } from "@/lib/poster";
 import { bodyFit, PosterIcon, PosterSheet } from "./sheet";
+import { printCss, savePicture, useLetters } from "@/lib/sheet-picture";
 import type { PosterKos } from "./studio";
 
 const area = inputClass + " no-scrollbar [field-sizing:content] leading-relaxed";
@@ -31,35 +32,16 @@ function save(id: TemplateId, kos: PosterKos, p: Poster) {
   try { localStorage.setItem(keyOf(id, kos), JSON.stringify({ ...p, network: undefined, password: undefined })); } catch {}
 }
 
-// Kozin's heading letters, by the name the page knows them by.
-const family = () => getComputedStyle(document.documentElement).getPropertyValue("--font-rh-display").trim() || getComputedStyle(document.body).getPropertyValue("--font-rh-display").trim() || "sans-serif";
-
-// How wide words are, remembered at size 100: it grows evenly with the size.
-function measurer(font: string): Measure {
-  const ctx = document.createElement("canvas").getContext("2d")!, seen = new Map<string, number>();
-  return (text, size, bold) => {
-    const k = (bold ? "b" : "r") + text;
-    let w = seen.get(k);
-    if (w === undefined) { ctx.font = `${bold ? 800 : 500} 100px ${font}`; seen.set(k, (w = ctx.measureText(text).width)); }
-    return (w * size) / 100;
-  };
-}
-
 export function Editor({ kos }: { kos: PosterKos }) {
   const t = useT(), lang = useLang();
   const [id, setId] = useState<TemplateId>("kulkas");
   const [p, setP] = useState<Poster>(() => readSaved("kulkas", kos));
-  const [font, setFont] = useState<string | null>(null);
+  const { font, measure } = useLetters();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typing, setTyping] = useState<{ at: number; value: string } | null>(null); // a rule as it is typed, line breaks and all
   const [ask, popup] = useAsk();
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const f = family();
-    Promise.all([document.fonts.load(`800 40px ${f}`), document.fonts.load(`500 40px ${f}`)]).finally(() => setFont(f));
-  }, []);
-  const measure = useMemo(() => measurer(font ?? "sans-serif"), [font]);
 
   const change = (patch: Partial<Poster>) => { const next = { ...p, ...patch }; setP(next); save(id, kos, next); };
   const pick = (next: TemplateId) => { setId(next); setP(readSaved(next, kos)); setError(null); };
@@ -210,7 +192,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
       {popup}
       {font && createPortal(
         <div className="poster-print" lang={lang}>
-          <style>{`.poster-print{display:none}@media print{@page{size:A4 ${wide ? "landscape" : "portrait"};margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;background:#fff!important}body>*:not(.poster-print){display:none!important}.poster-print{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.poster-print svg.page{display:block;width:${wide ? "297mm" : "210mm"};height:${wide ? "209.5mm" : "296.5mm"}}}`}</style>
+          <style>{printCss(`A4 ${wide ? "landscape" : "portrait"}`, wide ? "297mm" : "210mm", wide ? "209.5mm" : "296.5mm")}</style>
           <PosterSheet p={p} kos={kos} measure={measure} font={font} className="page" />
         </div>, document.body)}
     </div>
@@ -263,48 +245,4 @@ function IconPick({ value, onPick }: { value: IconName; onPick: (i: IconName) =>
       )}
     </>
   );
-}
-
-// ---- the picture
-async function asData(url: string): Promise<string> {
-  const blob = await (await fetch(url)).blob();
-  return new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = fail; r.readAsDataURL(blob); });
-}
-// A drawing turned into a picture can't use the page's letters, so they go in with it.
-async function letters(font: string): Promise<string> {
-  const want = font.split(",")[0].replace(/["']/g, "").trim();
-  const out: string[] = [];
-  for (const sheet of document.styleSheets) {
-    let rules: CSSRuleList;
-    try { rules = sheet.cssRules; } catch { continue; }
-    for (const r of rules) {
-      if (!(r instanceof CSSFontFaceRule) || r.style.getPropertyValue("font-family").replace(/["']/g, "") !== want) continue;
-      const src = r.style.getPropertyValue("src").match(/url\(["']?([^"')]+)/)?.[1], range = r.style.getPropertyValue("unicode-range");
-      if (!src || (range && !/U\+0(000)?-/i.test(range))) continue; // the usual Latin letters
-      out.push(`@font-face{font-family:"${want}";font-weight:${r.style.getPropertyValue("font-weight") || "300 900"};src:url(${await asData(new URL(src, sheet.href ?? location.href).href)})}`);
-    }
-  }
-  return out.join("");
-}
-async function savePicture(svg: SVGSVGElement, font: string, wide: boolean, name: string) {
-  const [w, h] = wide ? [3508, 2480] : [2480, 3508]; // A4 at 300 dots an inch
-  const copy = svg.cloneNode(true) as SVGSVGElement;
-  copy.setAttribute("width", String(w)); copy.setAttribute("height", String(h));
-  const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  style.textContent = await letters(font);
-  copy.prepend(style);
-  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: "image/svg+xml;charset=utf-8" }));
-  try {
-    const img = new Image();
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
-    await img.decode().catch(() => {});
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
-    const png = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
-    if (!png) throw new Error("no picture");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(png); a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-  } finally { URL.revokeObjectURL(url); }
 }
