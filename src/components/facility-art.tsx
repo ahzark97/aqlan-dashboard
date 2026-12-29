@@ -223,6 +223,7 @@ const PHOTO: Record<string, string> = {
   "Rak sepatu": "rak-sepatu",
   "Kunci pintu": "kunci-pintu",
   "Kunci safe": "kunci-safe",
+  "Kunci pagar": "kunci-pagar",
   Dispenser: "dispenser",
   "Mesin cuci": "mesin-cuci",
   Kompor: "kompor",
@@ -261,7 +262,7 @@ const PHOTO: Record<string, string> = {
 const LIKE: [RegExp, string][] = [
   [/^(cermin|kaca rias)\b/i, "cermin"], [/^meja rias\b/i, "meja-rias"], [/^meja makan\b/i, "meja-makan"], [/^(tv|televisi)\b/i, "tv"], [/^exhaust\b/i, "exhaust-fan"],
   [/^(toilet|kloset|closet|wc) jongkok\b/i, "toilet-jongkok"], [/^wastafel(?! dapur)\b/i, "wastafel"], [/^(water heater|pemanas air)\b/i, "water-heater"], [/^bath ?tub\b/i, "bathtub"],
-  [/^(kartu akses|access card)\b/i, "kartu-akses"], [/^jemuran (baju|pakaian)\b/i, "jemuran-baju"],
+  [/^(kunci (pagar|gerbang|gembok)|gembok)\b/i, "kunci-pagar"], [/^(kartu akses|access card)\b/i, "kartu-akses"], [/^jemuran (baju|pakaian)\b/i, "jemuran-baju"],
   [/^(kasur|springbed|spring bed)\b/i, "kasur-rebonit"], [/^(tempat tidur|ranjang|dipan)\b/i, "tempat-tidur-besi"], [/^bantal\b/i, "bantal"], [/^guling\b/i, "guling"],
   [/^(sprei|seprai)\b/i, "sprei"], [/^lemari\b/i, "lemari"], [/^meja\b/i, "meja"], [/^(kursi|bangku)\b/i, "kursi"], [/^ac\b/i, "ac"], [/^shower\b/i, "shower"],
   [/^(toilet|kloset|closet)\b(?! jongkok)/i, "toilet-duduk"], [/^ember\b/i, "ember"], [/^gayung\b/i, "gayung"], [/^keset\b/i, "keset"], [/^(tempat|tong) sampah\b/i, "tempat-sampah"],

@@ -64,7 +64,7 @@ export const COMMON_ITEMS: { name: string; en: string }[] = ([
   ["Kompor", "Stove"], ["Tabung gas", "Gas cylinder"], ["Kulkas", "Fridge"], ["Container kulkas", "Fridge containers"], ["Rice cooker", "Rice cooker"], ["Microwave", "Microwave"], ["Teko listrik", "Electric kettle"], ["Dispenser", "Water dispenser"],
   ["Panci", "Cooking pot"], ["Wajan", "Frying pan"], ["Piring dan mangkuk", "Plates and bowls"], ["Gelas", "Glasses"], ["Sendok dan garpu", "Spoons and forks"], ["Pisau dan talenan", "Knife and chopping board"],
   ["Rak piring", "Dish rack"], ["Bak cuci piring", "Kitchen sink"], ["Mesin cuci", "Washing machine"], ["Pompa air", "Water pump"], ["Toren air", "Water tank"],
-  ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kunci pintu", "Door key"], ["Kartu akses", "Access card"],
+  ["Jendela", "Window"], ["Gorden", "Curtain"], ["Kunci pintu", "Door key"], ["Kunci pagar", "Gate key"], ["Kartu akses", "Access card"],
   ["Keset", "Doormat"], ["Tempat sampah", "Rubbish bin"], ["Tempat sampah besar", "Large rubbish bin"], ["Ruang jemur", "Drying area"], ["Jemuran baju", "Clothes drying rack"], ["Rak sepatu", "Shoe rack"], ["Rak helm", "Helmet rack"], ["Alat kebersihan", "Cleaning supplies"], ["Baterai", "Batteries"], ["Pagar", "Fence"],
 ] as const).map(([name, en]) => ({ name, en }));
 // What the owner's list doesn't have yet; "Kasur rebonit" counts as "Kasur",
@@ -112,7 +112,7 @@ export function technicianText(kos: string, places: string[], body: string = TEM
 // The part of the room an item belongs to, read from its name, so it is right
 // for the owner's own items too. In this order on the page; the first match wins.
 const GROUPS: [RegExp, string, string][] = [
-  [/\b(jendela|gorden|gordyn|tirai|vitrase|kunci pintu|kartu akses|pintu|gembok|windows?|curtains?|doors?)\b/i, "Jendela dan pintu", "Windows and door"],
+  [/\b(jendela|gorden|gordyn|tirai|vitrase|kunci (?:pintu|pagar|gerbang)|kartu akses|pintu|gembok|windows?|curtains?|doors?)\b/i, "Jendela dan pintu", "Windows and door"],
   [/\b(shower|toilet|kloset|closet|wc|wastafel|keran|kran|sabun|handuk|ember|gayung|water heater|pemanas air|bak mandi|bathtub|sikat|kamar mandi|towels?|bucket|bathroom)\b/i, "Kamar mandi", "Bathroom"],
   [/\b(tempat tidur|ranjang|dipan|kasur|springbed|spring bed|matras|bantal|guling|sprei|seprai|selimut|bed ?cover|lemari|safe|brankas|gantungan baju|hanger|bed|mattress|pillow|blanket|wardrobe)\b/i, "Tempat tidur dan lemari", "Bed and wardrobe"],
   [/\b(kulkas|kompor|dispenser|galon|mesin cuci|rice cooker|penanak|microwave|panci|wajan|penggorengan|piring|mangkuk|mangkok|gelas|cangkir|sendok|garpu|pisau|talenan|teko|ketel|blender|spatula|gas|pompa|toren|tangki|fridge|stove|pan|pot|plates?|bowls?|glass(?:es)?|spoons?|forks?|knife|kettle|sink|washing machine|pump|tank)\b/i, "Dapur, cuci dan air", "Kitchen, laundry and water"],
