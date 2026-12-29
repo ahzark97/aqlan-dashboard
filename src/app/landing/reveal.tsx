@@ -27,5 +27,19 @@ export function RevealOnScroll() {
       for (const e of waiting) if (e.dataset[mark] === "wait") delete e.dataset[mark];
     };
   }, []);
+  // While the page scrolls, what moves by itself holds still (globals.css,
+  // data-scrolling), so every frame is left for the scrolling.
+  useEffect(() => {
+    const root = document.documentElement;
+    let rest = 0, on = false;
+    const still = () => { on = false; root.removeAttribute("data-scrolling"); };
+    const moved = () => {
+      if (!on) { on = true; root.setAttribute("data-scrolling", ""); }
+      clearTimeout(rest);
+      rest = window.setTimeout(still, 180);
+    };
+    addEventListener("scroll", moved, { passive: true });
+    return () => { removeEventListener("scroll", moved); clearTimeout(rest); still(); };
+  }, []);
   return null;
 }

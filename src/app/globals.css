@@ -620,25 +620,24 @@
 @keyframes word { from { opacity: 0; transform: translateY(0.45em); } }
 .word-solid { animation-name: word-settle; }
 @keyframes word-settle { from { transform: translateY(0.3em); } }
-/* The three ways a title's words arrive while scrolling (section-head.tsx). */
+/* The two ways a title's words arrive while scrolling (section-head.tsx). */
 @keyframes word-tidy { from { opacity: 0.1; transform: translate(var(--x), var(--y)) rotate(var(--r)); } 55% { opacity: 1; } }
 @keyframes word-light { from { opacity: 0.16; } 50% { opacity: 1; color: var(--color-gold-500); } 70% { color: var(--color-gold-500); } }
-@keyframes word-focus { from { opacity: 0.04; filter: blur(9px); } 62% { opacity: 1; filter: blur(0); } }
 @keyframes meet { from { opacity: 0; transform: translateX(var(--from)); } }
 @keyframes made { from { opacity: 0; transform: scale(0.6); } }
 @keyframes rise { from { opacity: 0.2; translate: 0 1.25rem; } }
 .word-scroll { animation: none; }
 /* Slow entrances while scrolling (reveal.tsx): rise from below, soft words one
-   after another, pop for buttons. --i is the place in the row. */
+   after another, pop for buttons. --i is the place in the row. No blur: it is
+   redrawn on every frame and made scrolling stutter. */
 .reveal[data-reveal="wait"] { opacity: 0; }
 .reveal[data-reveal="go"] { animation: reveal-rise 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.13s) backwards; }
 @media (width < 64rem) { ol > .reveal[data-reveal="go"] { animation-delay: 0.15s; } } /* stacked on a phone: each starts when it gets there */
 .reveal-soft[data-reveal="go"] { animation-name: reveal-soft; animation-duration: 0.9s; animation-delay: calc(var(--i, 0) * 0.075s); }
 .reveal-pop[data-reveal="go"] { animation-name: reveal-pop; animation-duration: 0.5s; animation-delay: calc(0.15s + var(--i, 0) * 0.16s); }
-.reveal-focus[data-reveal="go"] { animation-name: reveal-focus; animation-duration: 1.4s; } /* a photo coming into focus */
-@keyframes reveal-focus { from { opacity: 0; scale: 1.08; filter: blur(14px); } }
+.reveal-card[data-reveal="go"] { animation-duration: 0.7s; } /* a large card, in one piece */
 @keyframes reveal-rise { from { opacity: 0; translate: 0 2.25rem; } }
-@keyframes reveal-soft { from { opacity: 0; translate: 0 0.35em; filter: blur(6px); } }
+@keyframes reveal-soft { from { opacity: 0; translate: 0 0.35em; } }
 @keyframes reveal-pop { from { opacity: 0; scale: 0.5; } 65% { opacity: 1; scale: 1.07; } }
 [data-still] .reveal { animation: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .reveal { animation: none !important; opacity: 1 !important; } }
@@ -675,7 +674,6 @@
 @supports (animation-timeline: view()) {
   .word-scroll { animation: ease-out both; animation-timeline: view(); animation-range: cover calc(9% + var(--i) * 4%) cover calc(33% + var(--i) * 4%); }
   .word-tidy { animation-name: word-tidy; } .word-light { animation-name: word-light; }
-  .word-focus { animation-name: word-focus; }
   .fade-away { animation: fade-away linear both; animation-timeline: view(); animation-range: exit 5% exit 85%; }
   .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 14rem; }
 }
@@ -699,6 +697,7 @@
 .street-drift { animation: street 90s linear infinite; }
 .street-shift { transform: translateX(calc(var(--mx, 0) * var(--far))); transition: transform 0.6s ease-out; }
 [data-still] .moves,
+[data-scrolling] .moves, [data-scrolling] .moves i, /* reveal.tsx: only the page moves while it scrolls */
 [data-off] .moves,
 .moves[data-off] { animation-play-state: paused; }
 /* A phone redraws a whole drawing for one blinking light in it (the road is as
@@ -773,9 +772,10 @@
   .glass-tilt { transition: transform 0.25s ease-out; }
   .glass-tilt:hover { transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 5deg)); }
 }
-/* The price cards: panes the window light behind them shows through. */
-.slab-glass { background-color: color-mix(in srgb, var(--glass, var(--color-white)) 66%, transparent); }
-@media (width >= 64rem) { .slab-glass { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } }
+/* The price cards and the maker's: panes the window light behind them shows
+   through. Tinted, not blurred: the light moves, so a blur over it was redrawn
+   on every frame. The same goes for the buttons below. */
+.slab-glass { background-color: color-mix(in srgb, var(--glass, var(--color-white)) 76%, transparent); }
 /* The orange button is the exception to the glass below: solid, and under the
    mouse only a shade deeper. No lift, no glow, no shine. */
 @media (hover: hover) { .glass-keys .key-gold:hover:not(:active, :disabled, .in-app *) { background: color-mix(in oklab, var(--key) 95%, black); transform: none; } }
@@ -785,7 +785,7 @@
    mouse only the colour changes a little: nothing jumps or glows. The sample
    app keeps the app's own buttons. --clear: how much colour is in the glass. */
 .glass-keys .key:not(.in-app *, .key-gold, .lamp-tab[aria-selected="true"]) {
-  --clear: 74%; --rim: rgb(255 255 255 / 0.95); --body: rgb(255 255 255 / 0.5); --floor: rgb(255 255 255 / 0.34);
+  --clear: 84%; --rim: rgb(255 255 255 / 0.95); --body: rgb(255 255 255 / 0.5); --floor: rgb(255 255 255 / 0.34);
   background:
     radial-gradient(130% 78% at 28% -18%, var(--body), transparent 62%), radial-gradient(90% 46% at 62% 112%, var(--floor), transparent 72%),
     color-mix(in srgb, var(--fill, var(--key)) var(--clear), transparent);
@@ -799,7 +799,6 @@
   :where(:root:not([data-theme="light"])) .glass-keys .key:not(.in-app *, .key-gold, .lamp-tab[aria-selected="true"]) { --clear: 86%; --rim: rgb(255 255 255 / 0.45); --body: rgb(255 255 255 / 0.17); --floor: rgb(255 255 255 / 0.08); }
 }
 .glass-keys :is(.key-teal, .key-green, .key:has(:checked)):not(.in-app *, #\#) { --clear: 95%; --rim: rgb(255 255 255 / 0.5); --body: rgb(255 255 255 / 0.2); --floor: rgb(255 255 255 / 0.1); }
-@media (width >= 64rem) { .glass-keys .key:not(.in-app *, .key-gold, .lamp-tab[aria-selected="true"]) { -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5); } }
 @media (hover: hover) { .glass-keys .key:hover:not(:active, :disabled, .key-down, .in-app *, .key-gold, .lamp-tab[aria-selected="true"]) { --fill: color-mix(in oklab, var(--key) 88%, var(--key-ink)); transform: none; } }
 .glass-keys .key:active:not(.in-app *) { transform: scale(0.985); }
 [data-theme="dark"] .lit { --color-white: #20312f; --color-stone-200: #3b4f4b; --color-stone-300: #4f6560; --color-stone-500: #97a29f; --field: #131e1d; --field-line: #7d918c; --moon: 1; --wash-warm: rgb(206 134 76 / 0.72); --wash-cool: rgb(31 122 115 / 0.4); --wash-gold: rgb(206 134 76 / 0.2); --fly-core: #fff2c2; --fly-glow: rgb(255 201 110 / 0.42); }

@@ -4,12 +4,11 @@ import type { CSSProperties, ReactNode } from "react";
 // its content and between blocks, 5 between cards, 6 inside a card.
 export const SECTION = "scroll-mt-10! px-4 py-10 sm:scroll-mt-4! sm:px-6 sm:py-16";
 
-// Three titles arrive word by word while they scroll into view, each in a way
+// Two titles arrive word by word while they scroll into view, each in a way
 // that suits what it says; the others simply stand there (globals.css, .word-*):
 //   tidy    scattered and crooked, then straight        (the notebook)
 //   light   dim, then switched on in gold, one by one   (works by itself)
-//   focus   out of focus, then sharp                    (meet the maker)
-export type Move = "tidy" | "light" | "focus";
+export type Move = "tidy" | "light";
 const CROOKED = [[-1.6, 0.7, -9], [1.2, -0.9, 7], [-0.8, 1.1, 12], [1.7, 0.5, -11], [-1.3, -0.8, 8]]; // em, em, degrees
 
 // *otomatis* in a title is in the main button's orange (.word-mark). Marks go
@@ -30,7 +29,7 @@ export function Words({ children, move, solid, from = 0 }: { children: string; m
 }
 
 // Words that come in slowly, once, when they scroll into view (reveal.tsx):
-// "rise" from below, "soft" out of a blur. "from" continues an earlier row.
+// "rise" from below, "soft" fading in. "from" continues an earlier row.
 export type Reveal = "rise" | "soft";
 export function SlowWords({ children, reveal, from = 0 }: { children: string; reveal: Reveal; from?: number }) {
   return children.split(" ").map((word, i) => (
