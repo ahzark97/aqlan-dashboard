@@ -184,6 +184,24 @@ test("rekap malam: pembayaran, kerusakan, masuk dan keluar besok, sekali sehari"
   assert.equal(await recap(t), null); // the plan ended
 }));
 
+test("rekap malam: sewa harian ikut, kecuali yang uangnya dikembalikan", () => as(db, OWNER, async (t) => {
+  await t.q("insert into rooms (code, floor) values ('9-5', 9), ('9-6', 9), ('9-7', 9)");
+  await t.be("admin");
+  await t.q("update subscriptions set comped = true, plan = 'pro'");
+  await t.q("update property_settings set alert_emails = array['ayah@example.test'], recap_hour = extract(hour from now() at time zone 'Asia/Jakarta')::int");
+  await t.be(OWNER);
+  await t.q("select set_day_rent(true, 150000, null)");
+  const book = (room, name) => t.one(`select book_day_rent($1, $2, '6281200000009', 1, ${TODAY}, 2, 'cash')`, [room, name]);
+  await book("9-5", "Tamu Uji");
+  await t.q("select cancel_day_rent($1, false)", [await book("9-6", "Batal Uji")]);
+  await t.q("select cancel_day_rent($1, true)", [await book("9-7", "Hangus Uji")]);
+  await t.be("admin");
+  await t.q("update day_rents set created_at = now() + interval '1 second'"); // one test is one moment
+  await t.be(null);
+  const d = await recap(t);
+  assert.deepEqual(d.day_rents.map((x) => [x.room, x.tenant, x.days, x.amount, x.method]), [["9-5", "Tamu Uji", 2, 300000, "cash"], ["9-7", "Hangus Uji", 2, 300000, "cash"]]);
+}));
+
 test("email pagi dan rekap: sewa yang telat 1 hari sudah tertulis, juga di masa tenggang denda", () => as(db, OWNER, async (t) => {
   const D = "(now() at time zone 'Asia/Jakarta')::date";
   const who = await t.one("insert into tenants (full_name, whatsapp) values ('Telat Uji', '6281200000001') returning id");

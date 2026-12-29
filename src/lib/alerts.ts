@@ -143,6 +143,7 @@ export type Recap = {
   reports: { room: string | null; title: string; kind: string; done: boolean }[];
   broken: { room: string | null; item: string; condition: Condition; note: string | null }[];
   late?: (Who & { left: number; days: number })[]; // since 0083
+  day_rents?: (Who & { days: number; start: string; amount: number; method: string })[]; // since 0097
   arrivals: Who[];
   leaving: (Who & { deposit: number })[];
 };
@@ -150,9 +151,14 @@ export type Recap = {
 export function renderRecap(d: Recap, appUrl?: string) {
   const total = d.payments.reduce((s, p) => s + Number(p.amount), 0);
   const trouble = d.reports.length + d.broken.length;
-  const count = d.payments.length + trouble + d.arrivals.length + d.leaving.length;
+  // Rooms by the day for the public: paid when recorded, so always new money.
+  const daily = d.day_rents ?? [];
+  const dailyTotal = daily.reduce((s, x) => s + Number(x.amount), 0);
+  const stayed = (x: (typeof daily)[number]) => `${x.days} hari mulai ${formatDate(x.start)}, ${methodName(x.method, null, (id) => id)}, lunas`;
+  const count = d.payments.length + daily.length + trouble + d.arrivals.length + d.leaving.length;
   const parts = [
     d.payments.length && `${d.payments.length} pembayaran`,
+    daily.length && `${daily.length} sewa harian`,
     trouble && `${trouble} kerusakan`,
     d.arrivals.length && `${d.arrivals.length} check-in besok`,
     d.leaving.length && `${d.leaving.length} keluar besok`,
@@ -167,13 +173,14 @@ export function renderRecap(d: Recap, appUrl?: string) {
     ...d.broken.map((b) => ({ what: b.item, where: place(b.room), how: [conditionLabel(b.condition), b.note].filter(Boolean).join(", ") })),
   ];
   const back = (l: Recap["leaving"][number]) => (Number(l.deposit) > 0 ? `deposit ${rupiah(Number(l.deposit))}` : "tanpa deposit");
-  const page = d.payments.length ? "/pembayaran?tab=riwayat" : trouble ? "/tugas" : "/kamar";
+  const page = d.payments.length || daily.length ? "/pembayaran?tab=riwayat" : trouble ? "/tugas" : "/kamar";
   const subject = `${d.kos}: ${parts || "tidak ada yang baru hari ini"}`;
   const text = [
     `Rekap malam ${d.kos}, ${formatDate(d.today)}`,
     ...(d.arrivals.length ? ["", "Check-in besok, siapkan kamar dan kuncinya:", ...d.arrivals.map((a) => `- Kamar ${a.room} · ${a.tenant}`)] : []),
     ...(d.leaving.length ? ["", "Keluar besok, cek kamar dan ambil kuncinya:", ...d.leaving.map((l) => `- Kamar ${l.room} · ${l.tenant} (${back(l)})`)] : []),
     ...(d.payments.length ? ["", `Pembayaran masuk (total ${rupiah(total)}):`, ...d.payments.map((p) => `- Kamar ${p.room} · ${p.tenant}: ${rupiah(Number(p.amount))} (${paid(p)})`)] : []),
+    ...(daily.length ? ["", `Sewa harian masuk (total ${rupiah(dailyTotal)}):`, ...daily.map((x) => `- Kamar ${x.room} · ${x.tenant}: ${rupiah(Number(x.amount))} (${stayed(x)})`)] : []),
     ...(late.length ? ["", `Masih belum dibayar (total ${rupiah(lateTotal)}):`, ...late.map((x) => `- Kamar ${x.room} · ${x.tenant}: ${rupiah(Number(x.left))}, telat ${x.days} hari`)] : []),
     ...(wrong.length ? ["", "Kerusakan yang masuk hari ini:", ...wrong.map((w) => `- ${w.where} · ${w.what}: ${w.how}`)] : []),
     ...(appUrl ? ["", `Buka Kozin: ${appUrl}${page}`] : []),
@@ -181,7 +188,7 @@ export function renderRecap(d: Recap, appUrl?: string) {
   const who = (w: Who, note: string): [string, string] => [`<b style="white-space:nowrap">${esc(w.room)}</b>`, `${esc(w.tenant)}<br>${small(esc(note))}`];
   const html = kozinMail({
     wide: true,
-    pic: d.arrivals.length || d.leaving.length ? "door" : d.payments.length ? "receipt" : "bills",
+    pic: d.arrivals.length || d.leaving.length ? "door" : d.payments.length || daily.length ? "receipt" : "bills",
     title: esc(d.kos),
     preview: esc(parts),
     body: [
@@ -189,6 +196,7 @@ export function renderRecap(d: Recap, appUrl?: string) {
       d.arrivals.length ? list("Check-in besok", d.arrivals.map((a) => [...who(a, "Siapkan kamar dan kuncinya"), ""])) : "",
       d.leaving.length ? list("Keluar besok", d.leaving.map((l) => [...who(l, `Cek kamar dan ambil kuncinya, ${back(l)}`), ""])) : "",
       d.payments.length ? list(`Pembayaran masuk: ${esc(rupiah(total))}`, d.payments.map((p) => [...who(p, paid(p)), esc(rupiah(Number(p.amount)))])) : "",
+      daily.length ? list(`Sewa harian masuk: ${esc(rupiah(dailyTotal))}`, daily.map((x) => [...who(x, stayed(x)), esc(rupiah(Number(x.amount)))])) : "",
       late.length ? list(`Masih belum dibayar: ${esc(rupiah(lateTotal))}`, late.map((x) => [...who(x, `telat ${x.days} hari`), esc(rupiah(Number(x.left)))])) : "",
       wrong.length ? list("Kerusakan yang masuk hari ini", wrong.map((w) => [`<b>${esc(w.what)}</b><br>${small(esc(w.how))}`, esc(w.where)])) : "",
     ].join(""),

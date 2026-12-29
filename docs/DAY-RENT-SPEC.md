@@ -22,11 +22,12 @@ its own permits and local tax, and the rules differ by area.
   keeps it (it stays). The days are free again either way.
 - A caretaker sees who is in the room and when, amounts only if the owner lets
   them see the money. A cleaner sees nothing about the guest.
-- The income is its own line in Laporan, "Sewa harian", counted on the day paid.
+- The income is its own line in Laporan, "Sewa harian", counted on the day paid. It is also in Tagihan → Riwayat and,
+  since 0097, in the evening email under its own heading.
 - The KTP photo sits with the other ID photos, for the owner only, and is
   deleted three months after the last day, when the owner opens the Dashboard.
 
 ## Not in this version
-Prices per season or per room, a deposit, paying later, online booking, the
-evening recap, and the nightly job for the KTP photo (`doc-purge` only knows
+Prices per season or per room, a deposit, paying later, online booking, day
+guests under "check-in besok" in the evening email, and the nightly job for the KTP photo (`doc-purge` only knows
 tenants).

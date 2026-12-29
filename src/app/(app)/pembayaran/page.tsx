@@ -195,10 +195,14 @@ type PaymentRow = {
   };
 };
 
+// A guest who rented a room by the day (0095): paid at once, no bill.
+type DayRow = { id: string; amount: number; paid_on: string; guest_name: string; start_date: string; days: number; cancelled_on: string | null; kept: boolean; room: { code: string } };
+const HISTORY = 200;
+
 async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
   const supabase = await createClient();
   const { t, lang } = await getT();
-  const [{ data, error }, { data: bills }, { data: settings }, templates, signed] = await Promise.all([
+  const [{ data, error }, { data: bills }, { data: settings }, templates, signed, { data: daily }] = await Promise.all([
     supabase
     .from("payments")
     .select(
@@ -206,12 +210,14 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
     )
     .order("paid_on", { ascending: false })
     .order("recorded_at", { ascending: false })
-    .limit(200),
+    .limit(HISTORY),
     // What the WhatsApp message needs about each bill.
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["paid", "partial"]).order("due_date", { ascending: false }).limit(300),
     supabase.from("property_settings").select("property_name").maybeSingle(),
     loadTemplates(supabase),
     hasSignature(supabase),
+    // Nothing until 0095 is in the database.
+    supabase.from("day_rents").select("id, amount, paid_on, guest_name, start_date, days, cancelled_on, kept, room:rooms!inner(code)").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(HISTORY),
   ]);
   const billOf = new Map((bills ?? []).map((b) => [b.id as string, toInvoice(b)]));
   const message = (p: PaymentRow) => {
@@ -223,7 +229,17 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
   if (error) {
     return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{t("Riwayat gagal dimuat. Muat ulang halaman.", "History couldn't load. Reload the page.")}</p>;
   }
-  const rows = (data ?? []) as unknown as PaymentRow[];
+  const paid = (data ?? []) as unknown as PaymentRow[];
+  // One row per payment, tenants and day guests together. When the list is cut
+  // off, day guests stop at the same date, so no month shows half.
+  const stop = paid.length === HISTORY ? paid[paid.length - 1].paid_on : "";
+  const rows = [
+    ...paid.map((p) => ({ id: p.id, payment: p as PaymentRow | null, void: Boolean(p.voided_at), paid_on: p.paid_on, amount: Number(p.amount), room: p.invoice.tenancy.room.code, name: p.invoice.tenancy.tenant.full_name, href: `/pembayaran/${p.invoice.id}`, title: invoiceTitle(p.invoice, lang), plain: invoiceTitle(p.invoice) })),
+    ...((daily ?? []) as unknown as DayRow[]).filter((d) => d.paid_on >= stop).map((d) => ({
+      id: d.id, payment: null, void: d.cancelled_on !== null && !d.kept, paid_on: d.paid_on, amount: Number(d.amount), room: d.room.code, name: d.guest_name, href: `/kamar/${d.room.code}`,
+      title: t(`Sewa harian, ${d.days} hari`, `By the day, ${d.days} day${d.days === 1 ? "" : "s"}`), plain: `Sewa harian, ${d.days} hari`,
+    })),
+  ].sort((a, b) => b.paid_on.localeCompare(a.paid_on));
   if (!rows.length) {
     return (
       <Panel title={t("Riwayat", "History")}>
@@ -235,7 +251,7 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
   }
 
   // Group by calendar month of the transfer date.
-  const months = new Map<string, PaymentRow[]>();
+  const months = new Map<string, typeof rows>();
   for (const p of rows) {
     const key = p.paid_on.slice(0, 7);
     months.set(key, [...(months.get(key) ?? []), p]);
@@ -253,16 +269,16 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
         </p>
       )}
       {[...months].map(([key, list]) => {
-        const kept = list.filter((p) => !p.voided_at);
-        const total = kept.reduce((s, p) => s + Number(p.amount), 0);
+        const kept = list.filter((p) => !p.void);
+        const total = kept.reduce((s, p) => s + p.amount, 0);
         const label = monthName.format(new Date(key + "-01T00:00:00Z"));
         const recap = recapText(
           label,
           [...kept].reverse().map((p) => ({
-            room: p.invoice.tenancy.room.code,
-            name: p.invoice.tenancy.tenant.full_name,
-            title: invoiceTitle(p.invoice),
-            amount: Number(p.amount),
+            room: p.room,
+            name: p.name,
+            title: p.plain,
+            amount: p.amount,
             paid_on: p.paid_on,
           })),
         );
@@ -282,28 +298,28 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
             <ul className="slab divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white">
               {list.map((p) => (
                 <li key={p.id} className="sm:flex sm:items-center sm:pr-5">
-                  <Link href={`/pembayaran/${p.invoice.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
-                    <RoomBadge code={p.invoice.tenancy.room.code} />
+                  <Link href={p.href} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 hover:bg-stone-50 sm:px-5">
+                    <RoomBadge code={p.room} />
                     <span className="min-w-0 flex-1">
-                      <span className={"block truncate font-semibold " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
-                        {p.invoice.tenancy.tenant.full_name}
+                      <span className={"block truncate font-semibold " + (p.void ? "text-stone-500 line-through" : "text-stone-900")}>
+                        {p.name}
                       </span>
                       <span className="block truncate text-sm text-stone-600">
-                        {formatDate(p.paid_on, lang)}, {invoiceTitle(p.invoice, lang)}
-                        {p.voided_at && t(" (dibatalkan)", " (voided)")}
+                        {formatDate(p.paid_on, lang)}, {p.title}
+                        {p.void && t(" (dibatalkan)", " (voided)")}
                       </span>
                     </span>
-                    <span className={"shrink-0 font-display font-medium tabular-nums sm:hidden " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
-                      {rupiah(Number(p.amount))}
+                    <span className={"shrink-0 font-display font-medium tabular-nums sm:hidden " + (p.void ? "text-stone-500 line-through" : "text-stone-900")}>
+                      {rupiah(p.amount)}
                     </span>
                   </Link>
-                  {owner && !p.voided_at && (
+                  {owner && p.payment && !p.void && (
                     <div className="px-4 pb-3 sm:p-0">
-                      <SendFile href={`/pembayaran/${p.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p)} className={buttonQuiet + " w-full sm:w-auto"} />
+                      <SendFile href={`/pembayaran/${p.payment.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p.payment)} className={buttonQuiet + " w-full sm:w-auto"} />
                     </div>
                   )}
-                  <span className={"hidden w-32 shrink-0 text-right font-display font-medium tabular-nums sm:block " + (p.voided_at ? "text-stone-500 line-through" : "text-stone-900")}>
-                    {rupiah(Number(p.amount))}
+                  <span className={"hidden w-32 shrink-0 text-right font-display font-medium tabular-nums sm:block " + (p.void ? "text-stone-500 line-through" : "text-stone-900")}>
+                    {rupiah(p.amount)}
                   </span>
                 </li>
               ))}
