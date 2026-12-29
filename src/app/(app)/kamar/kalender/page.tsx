@@ -29,7 +29,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="calendar" />;
   const { bulan, lihat } = await searchParams;
   const supabase = await createClient();
-  const [{ t, lang }, house, { rooms, error }] = await Promise.all([getT(), isHouse(), listRooms()]);
+  const [{ t, lang }, house] = await Promise.all([getT(), isHouse()]);
   const today = todayJakarta(), thisMonth = today.slice(0, 7);
   // Houses are let by the year, so that is what they start with.
   const year = lihat === "tahun" || (house && lihat !== "bulan");
@@ -38,7 +38,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
   const month = asked < oldest ? oldest : asked > furthest ? furthest : asked;
   const view = viewOf(month, year);
 
-  const [{ data: rows, error: failed }, { data: days }] = await Promise.all([
+  const [{ rooms, error }, { data: rows, error: failed }, { data: days }] = await Promise.all([
+    listRooms(),
     supabase.from("tenancies").select("room_id, status, start_date, end_date, tenant:tenants(full_name)").in("status", ["active", "booked", "ended"])
       .lt("start_date", view.until).or(`status.neq.ended,end_date.gte.${view.from}`).order("start_date").limit(1000),
     // Relatives renting a room by the day; empty until 0077 is in the database.

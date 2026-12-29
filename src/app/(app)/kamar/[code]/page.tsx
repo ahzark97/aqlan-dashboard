@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { getRoom, STATUS_LABEL, STATUS_STYLE } from "@/lib/rooms";
 import { RoomForm } from "./room-form";
-import { TenantPanel } from "./tenant-panel";
+import { TenantPanel, tenanciesIn } from "./tenant-panel";
 
 export const generateMetadata = () => titled("Detail kamar", "Room details");
 
@@ -23,6 +23,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
   const [{ code }, { tab }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
+  void tenanciesIn(code); // the tenant panel needs it next
   const [room, { data: settings }, { data: rr }] = await Promise.all([
     getRoom(code),
     supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, room_size, kos_types").maybeSingle(),

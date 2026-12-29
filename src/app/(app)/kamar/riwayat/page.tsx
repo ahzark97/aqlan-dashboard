@@ -34,16 +34,15 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
   const shown = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   const ids = shown.flatMap((s) => s.ids);
-  const { data: bills } = money && ids.length
-    ? await supabase.from("invoice_overview").select("id, tenancy_id, kind, due_date, status, remaining").in("tenancy_id", ids)
-    : { data: [] };
-  const { data: payments } = bills?.length
-    ? await supabase.from("payments").select("invoice_id, amount, paid_on, method, method_label, reference, invoice:invoices!inner(tenancy_id)").in("invoice.tenancy_id", ids).is("voided_at", null)
-    : { data: [] };
-  // Owners only (RLS); empty until 0066 is in the database.
-  const { data: signed } = ids.length ? await supabase.from("contracts").select("id, tenancy_id").in("tenancy_id", ids).not("signed_at", "is", null) : { data: [] };
-  // Until 0085 is in the database there are none.
-  const { data: pictures } = ids.length ? await supabase.from("room_photos").select("tenancy_id").in("tenancy_id", ids) : { data: [] };
+  // Everything at once: each extra wait is a trip to the database and back.
+  const none = Promise.resolve({ data: [] as never[] });
+  const [{ data: bills }, { data: payments }, { data: signed }, { data: pictures }] = await Promise.all([
+    money && ids.length ? supabase.from("invoice_overview").select("id, tenancy_id, kind, due_date, status, remaining").in("tenancy_id", ids) : none,
+    money && ids.length ? supabase.from("payments").select("invoice_id, amount, paid_on, method, method_label, reference, invoice:invoices!inner(tenancy_id)").in("invoice.tenancy_id", ids).is("voided_at", null) : none,
+    // Owners only (RLS); empty until 0066 is in the database.
+    ids.length ? supabase.from("contracts").select("id, tenancy_id").in("tenancy_id", ids).not("signed_at", "is", null) : none,
+    ids.length ? supabase.from("room_photos").select("tenancy_id").in("tenancy_id", ids) : none,
+  ]);
   const paidOf = (s: PastStay) => {
     const mine = ((bills ?? []) as BillRow[]).filter((b) => s.ids.includes(b.tenancy_id));
     const set = new Set(mine.map((b) => b.id));

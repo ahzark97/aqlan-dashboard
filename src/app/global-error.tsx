@@ -1,12 +1,11 @@
 "use client";
 
 // Last-resort screen when the whole app crashes; also reports it to Sentry.
-import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    import("@sentry/nextjs").then((s) => s.captureException(error)).catch(() => {}); // only when needed: it is large
   }, [error]);
 
   return (

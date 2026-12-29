@@ -79,30 +79,12 @@ export default async function RoomFacilitiesPage({
   const { t: tr, lang } = await getT();
   let roomId: string | null = null;
   let meterNo: string | null = null;
-  if (!shared) {
-    const { data: room } = await supabase
-      .from("rooms")
-      .select("id, electricity_meter_no")
-      .eq("code", code)
-      .maybeSingle();
-    if (!room) notFound();
-    roomId = room.id;
-    meterNo = room.electricity_meter_no;
-  }
-  const { data: settings } = await supabase
-    .from("property_settings")
-    .select("property_name, ac_service_months, ac_technician_name, ac_technician_phone")
-    .maybeSingle();
-  const serviceMonths = settings?.ac_service_months ?? 6;
-  const techBody = bodyOf("teknisi", await loadTemplates(supabase));
-
-  let query = supabase
-    .from("facility_items")
-    .select(
-      "id, facility_type_id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)",
-    );
-  query = roomId ? query.eq("room_id", roomId) : query.is("room_id", null);
-  const [{ data: rawItems, error }, user, { data: types }, { data: everyItem }, { count: roomCount }, { data: living }] = await Promise.all([
+  const COLUMNS = "id, facility_type_id, condition, quantity, purchased_on, purchase_cost, last_checked_on, notes, location_note, photo_path, type:facility_types!inner(name, name_en, spec, spec_en, sort_order)";
+  // By the room's code, so this doesn't wait for the room itself.
+  const query = shared
+    ? supabase.from("facility_items").select(COLUMNS).is("room_id", null)
+    : supabase.from("facility_items").select(`${COLUMNS}, room:rooms!inner(code)`).eq("room.code", code);
+  const [{ data: rawItems, error }, user, { data: types }, { data: everyItem }, { count: roomCount }, { data: living }, { data: room }, { data: settings }, templates] = await Promise.all([
     query,
     getCurrentUser(),
     supabase
@@ -112,7 +94,17 @@ export default async function RoomFacilitiesPage({
     supabase.from("facility_items").select("facility_type_id, room_id"),
     supabase.from("rooms").select("id", { count: "exact", head: true }),
     supabase.from("tenancies").select("room_id").eq("status", "active"),
+    supabase.from("rooms").select("id, electricity_meter_no").eq("code", code).maybeSingle(),
+    supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
+    loadTemplates(supabase),
   ]);
+  if (!shared) {
+    if (!room) notFound();
+    roomId = room.id;
+    meterNo = room.electricity_meter_no;
+  }
+  const serviceMonths = settings?.ac_service_months ?? 6;
+  const techBody = bodyOf("teknisi", templates);
   // How many rooms have each kind of item, for "delete in all rooms".
   const roomsWith = new Map<string, Set<string>>();
   const inUse = new Set((everyItem ?? []).map((x) => x.facility_type_id));
@@ -134,25 +126,21 @@ export default async function RoomFacilitiesPage({
       a.type.name.localeCompare(b.type.name),
   );
   const ids = items.map((i) => i.id);
-  const { data: rawEvents } = ids.length
-    ? await supabase
+  const paths = items
+    .map((i) => i.photo_path)
+    .filter((p): p is string => Boolean(p));
+  const [{ data: rawEvents }, { data: signed }] = await Promise.all([
+    ids.length ? supabase
         .from("facility_events")
         .select(
           "id, item_id, event_type, event_date, cost, condition_after, notes",
         )
         .in("item_id", ids)
         .order("event_date", { ascending: false })
-        .order("created_at", { ascending: false })
-    : { data: [] };
+        .order("created_at", { ascending: false }) : { data: [] },
+    paths.length ? supabase.storage.from("facility-photos").createSignedUrls(paths, 300) : { data: [] },
+  ]);
   const events = (rawEvents ?? []) as Event[];
-  const paths = items
-    .map((i) => i.photo_path)
-    .filter((p): p is string => Boolean(p));
-  const { data: signed } = paths.length
-    ? await supabase.storage
-        .from("facility-photos")
-        .createSignedUrls(paths, 300)
-    : { data: [] };
   const photoUrl = new Map(
     (signed ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]),
   );

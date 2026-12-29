@@ -5,6 +5,7 @@ import { loadDocRules } from "@/lib/doc-rules";
 import { BlurredAmount } from "@/components/money-blur";
 import { getT, pageT } from "@/lib/i18n";
 import { word, type Lang } from "@/lib/i18n-shared";
+import { cache } from "react";
 import Link from "next/link";
 import { GuestStays } from "./guest-stay";
 import { TenantServices } from "./tenant-services";
@@ -64,6 +65,19 @@ type Tenancy = {
   };
 };
 
+// Who lives in or has booked a room. The page asks for this together with the
+// room itself (page.tsx), so it goes by the code; asked twice, it is one trip.
+export const tenanciesIn = cache(async (code: string) =>
+  (await createClient())
+    .from("tenancies")
+    .select(
+      "id, status, occupant_type, tenant_gender, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone), room:rooms!inner(code)",
+    )
+    .eq("room.code", code)
+    .in("status", ["active", "booked"])
+    .order("start_date"),
+);
+
 // With a tenant, the page is three parts: the tenant, their bills, the room.
 // Without one there is little to show, so everything stays on one page.
 export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; roomPart: React.ReactNode; tab: RoomTab }) {
@@ -91,20 +105,14 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   }
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("tenancies")
-    .select(
-      "id, status, occupant_type, tenant_gender, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
-    )
-    .eq("room_id", room.id)
-    .in("status", ["active", "booked"])
-    .order("start_date");
+  const { data } = await tenanciesIn(room.code);
   // Someone living here comes first; who has booked the room next gets a card.
   const stays = (data ?? []) as unknown as Tenancy[];
   const tenancy = stays.find((s) => s.status === "active") ?? stays[0] ?? null;
   const next = stays.find((s) => s.status === "booked" && s.id !== tenancy?.id) ?? null;
 
   if (!tenancy) {
+    const photos = LastStayPhotos({ roomId: room.id });
     const relative = await relativeIn(supabase, room.id);
     return (
       <div className="space-y-6">
@@ -119,7 +127,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
       <Shell title={title}>
         <EmptyDoor code={room.code} />
       </Shell>
-      <LastStayPhotos roomId={room.id} />
+      {photos}
       {roomPart}
       </div>
     );
@@ -133,7 +141,20 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
   const money = user.profile?.finance === true;
-  const mayMarry = owner && !(await isHouse()) && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
+  const house = await isHouse();
+  const mayMarry = owner && !house && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
+  // The parts that ask the database themselves start now, next to the questions
+  // below, instead of after them. They are put in their places further down.
+  const parts = {
+    documents: Documents({ code: room.code, tenantId: t.id, tenancyId: tenancy.id, couple, house }),
+    handover: house ? Handover({ code: room.code, tenancyId: tenancy.id }) : null,
+    contract: ContractCard({ code: room.code, tenancyId: tenancy.id, name: t.full_name, whatsapp: t.whatsapp }),
+    photos: RoomPhotos({ tenancyId: tenancy.id }),
+    photosBefore: tenancy.status === "booked" ? LastStayPhotos({ roomId: room.id }) : null,
+    discounts: owner ? Discounts({ code: room.code, tenancy, lang }) : null,
+    services: tenancy.status === "active" ? TenantServicesBlock({ code: room.code, tenancyId: tenancy.id, today: todayJakarta(), minDate: tenancy.start_date, owner }) : null,
+  };
+  const papers = owner ? loadPapers(supabase, tenancy.id) : null;
   const [{ rooms }, { data: depositRow }, { data: openBills }, guestStays, { data: guestRate }, docRules, vehicles, dayRates] =
     await Promise.all([
       listRooms(),
@@ -167,7 +188,6 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   // A single tenant who marries can become a couple here, if the kos takes couples.
   const kosTypes = (guestRate?.kos_types ?? []) as string[];
   const coupleRules = docRules && (kosTypes.length === 0 || kosTypes.includes("pasutri")) ? docRules.couple : null;
-  const house = await isHouse();
   const term = await termOf(tenancy.id);
   const dueDay = Number((tenancy.billing_start ?? tenancy.start_date).slice(8, 10));
   // Next rent due: the first open rent bill, else the next date on the schedule.
@@ -268,22 +288,14 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           {vehicles.length > 0 && <Row label={tr("Kendaraan", "Vehicles")} value={<Vehicles rows={vehicles} />} />}
         </dl>
 
-        <Documents
-          code={room.code}
-          tenantId={t.id}
-          tenancyId={tenancy.id}
-          couple={couple}
-          house={house}
-        />
-
-        {house && <Handover code={room.code} tenancyId={tenancy.id} />}
-
-        <ContractCard code={room.code} tenancyId={tenancy.id} name={t.full_name} whatsapp={t.whatsapp} />
+        {parts.documents}
+        {parts.handover}
+        {parts.contract}
 
         <TenancyActions {...actionProps} />
       </Shell>
-      <RoomPhotos tenancyId={tenancy.id} />
-      {tenancy.status === "booked" && <LastStayPhotos roomId={room.id} />}
+      {parts.photos}
+      {parts.photosBefore}
       {tenancy.status === "active" && (
         <NextTenant
           code={room.code}
@@ -298,7 +310,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
 
   const billsPart = (
     <Shell title={owner ? tr("Tagihan", "Bills") : tr("Layanan", "Services")} quiet>
-      {owner && <OpenBills rows={bills} papers={await loadPapers(supabase, tenancy.id)} lang={lang} />}
+      {papers && <OpenBills rows={bills} papers={await papers} lang={lang} />}
 
       <dl className={"grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 " + (owner ? "mt-6 border-t border-stone-200 pt-5" : "")}>
         <Row
@@ -341,7 +353,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         )}
       </dl>
 
-      {owner && <Discounts code={room.code} tenancy={tenancy} lang={lang} />}
+      {parts.discounts}
 
       {tenancy.status === "active" && !house && (
         <GuestStays
@@ -360,9 +372,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         />
       )}
 
-      {tenancy.status === "active" && (
-        <TenantServicesBlock code={room.code} tenancyId={tenancy.id} today={today} minDate={tenancy.start_date} owner={owner} />
-      )}
+      {parts.services}
 
       <DepositFix {...actionProps} />
     </Shell>

@@ -1,4 +1,5 @@
 import { titled } from "@/lib/i18n";
+import { isOwner } from "@/lib/auth";
 import { SettingsParts } from "../pengaturan/settings-parts";
 import { QuickMessages } from "./quick-messages";
 
@@ -9,9 +10,11 @@ export const generateMetadata = () => titled("Pesan & email", "Messages & email"
 // the same building blocks as Pengaturan. ?kamar=2-1 comes from a room page.
 export default async function MessagesPage({ searchParams }: PageProps<"/pesan">) {
   const { kamar } = await searchParams;
+  // Starts next to the settings instead of after them.
+  const messages = (await isOwner()) ? QuickMessages({ room: typeof kamar === "string" ? kamar : undefined }) : null;
   return (
     <SettingsParts tab="email">
-      <QuickMessages room={typeof kamar === "string" ? kamar : undefined} />
+      {messages}
     </SettingsParts>
   );
 }

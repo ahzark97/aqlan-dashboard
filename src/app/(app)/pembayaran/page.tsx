@@ -57,6 +57,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   if (owner) await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
+  const fees = owner ? LateFees() : null; // starts now, shown further down
   const [{ data, error }, { data: settings }, payouts, templates, { data: stays }, { data: rents }] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
@@ -130,7 +131,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
         </p>
       )}
 
-      {owner && <LateFees />}
+      {fees}
 
       <Tenants late={late} upcoming={upcoming} stays={(stays ?? []) as unknown as Stay[]} rents={rents ?? []} bank={bank} owner={owner} />
     </div>

@@ -1,7 +1,7 @@
 import { isOwner } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { isHouse } from "@/lib/house";
 import { dayStays } from "@/lib/relative-stays";
@@ -34,8 +34,19 @@ import { Friends } from "@/components/friends";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
+// Started at the top of the page and shared, so nothing below waits its turn.
+const makeBills = cache(async () => {
+  const supabase = await createClient();
+  // Rent bills due in the next 7 days and this month's building bills (both
+  // idempotent).
+  await Promise.all([supabase.rpc("generate_due_invoices", { p_horizon_days: 7 }), supabase.rpc("generate_monthly_bills")]);
+});
+const daily = cache(async () => dayStays(await createClient()));
+
 export default async function DashboardPage() {
   const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
+  if (owner) void makeBills();
+  void daily();
   // A new kos starts with the setup card; once someone lives there, the
   // people to chase come first and the card waits below.
   const started = owner && (await listRooms()).rooms.some((r) => r.status === "terisi" || r.status === "dipesan");
@@ -95,7 +106,7 @@ export default async function DashboardPage() {
 }
 
 async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
-  const [{ rooms, error }, { t, lang }, house, daily] = await Promise.all([listRooms(), getT(), isHouse(), dayStays(await createClient())]);
+  const [{ rooms, error }, { t, lang }, house, stays] = await Promise.all([listRooms(), getT(), isHouse(), daily()]);
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -137,9 +148,9 @@ async function OccupancyPanel({ dues }: { dues?: RoomDues }) {
         </Link>
       </div>
       <div className="space-y-4">
-        <Building street={house} rooms={rooms} size="sm" lang={lang} dues={dues} stays={daily} />
+        <Building street={house} rooms={rooms} size="sm" lang={lang} dues={dues} stays={stays} />
         <DueLegend rooms={rooms} dues={dues} lang={lang} />
-        <DayLegend stays={daily} lang={lang} />
+        <DayLegend stays={stays} lang={lang} />
       </div>
       </div>
     </section>
@@ -154,12 +165,7 @@ async function MoneyPanel({ started }: { started: boolean }) {
   const supabase = await createClient();
   const { t, lang } = await getT();
   const MONTH = new Intl.DateTimeFormat(locale(lang), { month: "long", year: "numeric", timeZone: "UTC" });
-  // Make sure rent bills due in the next 7 days and this month's building
-  // bills exist (both idempotent).
-  await Promise.all([
-    supabase.rpc("generate_due_invoices", { p_horizon_days: 7 }),
-    supabase.rpc("generate_monthly_bills"),
-  ]);
+  await makeBills();
 
   const today = todayJakarta();
   const monthStart = today.slice(0, 8) + "01";

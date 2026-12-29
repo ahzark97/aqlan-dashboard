@@ -15,13 +15,13 @@ import { ContractSend } from "./contract-send";
 export async function ContractCard({ code, tenancyId, name, whatsapp }: { code: string; tenancyId: string; name: string; whatsapp: string }) {
   const [user, { t, lang }, supabase] = await Promise.all([getCurrentUser(), getT(), createClient()]);
   if (user.profile?.role !== "owner") return null;
-  const { data, error } = await supabase.from("contracts").select("id, created_at, expires_at, signed_at, signed_name").eq("tenancy_id", tenancyId).order("created_at", { ascending: false });
-  if (error) return null; // until 0066 is in the database
-  // Asked for apart: fails until 0067 is in the database, and the e-meterai part stays away.
-  const [{ data: stamps }, { data: rule }] = await Promise.all([
+  const [{ data, error }, { data: stamps }, { data: rule }] = await Promise.all([
+    supabase.from("contracts").select("id, created_at, expires_at, signed_at, signed_name").eq("tenancy_id", tenancyId).order("created_at", { ascending: false }),
+    // Asked for apart: fails until 0067 is in the database, and the e-meterai part stays away.
     supabase.from("contracts").select("id, stamped_at, needs_stamp").eq("tenancy_id", tenancyId),
     supabase.from("property_settings").select("contract_stamp").maybeSingle(),
   ]);
+  if (error) return null; // until 0066 is in the database
   const stampOf = (id: string) => stamps?.find((x) => x.id === id);
   const signed = (data ?? []).filter((c) => c.signed_at);
   const waiting = (data ?? []).find((c) => !c.signed_at);
