@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Spacing on the landing page: SECTION between sections, 10 from a heading to
 // its content and between blocks, 5 between cards, 6 inside a card.
-export const SECTION = "scroll-mt-10! px-4 py-10 sm:scroll-mt-4! sm:px-6 sm:py-16";
+export const SECTION = "scroll-mt-10! px-4 py-8 sm:scroll-mt-4! sm:px-6 sm:py-11";
 
 // Two titles arrive word by word while they scroll into view, each in a way
 // that suits what it says; the others simply stand there (globals.css, .word-*):
@@ -46,7 +46,7 @@ export function Title({ children, move, reveal }: { children: string; move?: Mov
 // for the two sections that show one thing in the middle (demo and prices).
 export function SectionHead({ title, move, reveal, center, children }: { title: string; move?: Move; reveal?: Reveal; center?: boolean; children?: ReactNode }) {
   return (
-    <div className={"mb-7 sm:mb-10 " + (center ? "mx-auto max-w-3xl sm:text-center" : "lg:grid lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12")}>
+    <div className={"mb-6 sm:mb-8 " + (center ? "mx-auto max-w-3xl sm:text-center" : "lg:grid lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12")}>
       <Title move={move} reveal={reveal}>{title}</Title>
       {children && <p className={"mt-3 max-w-2xl text-pretty text-air-soft sm:mt-4 sm:text-lg [&_strong]:font-bold " + (center ? "sm:mx-auto sm:text-balance" : "lg:mt-0 lg:pb-1")}>{reveal && typeof children === "string" ? <SlowWords reveal={reveal} from={title.split(" ").length + 2}>{children}</SlowWords> : children}</p>}
     </div>

@@ -15,7 +15,8 @@ const LOOK: Record<Bar["kind"], string> = {
   closed: css.closed + " text-stone-700",
 };
 
-export function RoomCalendar({ rooms, view, today, words: w }: { rooms: CalRoom[]; view: View; today: string; words: Words }) {
+// onPick: the sample on the landing page chooses a room here instead of opening it.
+export function RoomCalendar({ rooms, view, today, words: w, picked, onPick }: { rooms: CalRoom[]; view: View; today: string; words: Words; picked?: string; onPick?: (code: string) => void }) {
   const at = ((Date.parse(today) - Date.parse(view.from)) / 86_400_000 / view.days) * 100;
   const now = at >= 0 && at < 100, month = view.days < 40, step = 100 / view.days;
   return (
@@ -28,7 +29,7 @@ export function RoomCalendar({ rooms, view, today, words: w }: { rooms: CalRoom[
             // every day has its place, but only some fit on a phone
             const quiet = month && !isNow && !(i === 0 || (i + 1) % 5 === 0);
             return (
-              <span key={x.label} className={"absolute bottom-1.5 whitespace-nowrap text-center " + (month ? "-translate-x-1/2 " : "") + (isNow ? "z-10 rounded-full bg-gold-500 px-1.5 font-bold text-on-gold" : quiet ? "hidden lg:inline" : now && month && Math.abs(x.at - at) < step * 2.2 ? "max-lg:hidden" : "")}
+              <span key={x.label} className={"absolute bottom-1.5 whitespace-nowrap text-center " + (month ? "-translate-x-1/2 " : "") + (isNow ? "z-10 rounded-full bg-gold-500 px-1.5 font-bold text-on-gold" : quiet ? (onPick ? "hidden" : "hidden lg:inline") : now && month && Math.abs(x.at - at) < step * 2.2 ? "max-lg:hidden" : "")}
                 style={{ left: `${x.at + (month ? step / 2 : 0.4)}%` }}>{w.tick(x.label)}</span>
             );
           })}
@@ -57,7 +58,7 @@ export function RoomCalendar({ rooms, view, today, words: w }: { rooms: CalRoom[
           );
           return (
             <li key={r.code} className={css.row + (floor ? " mt-2" : "")}>
-              {r.href ? <Link href={r.href} className={css.line + " rounded-xl hover:bg-stone-50"}>{inside}</Link> : <span className={css.line}>{inside}</span>}
+              {onPick ? <button type="button" aria-pressed={r.code === picked} onClick={() => onPick(r.code)} className={css.line + " w-full rounded-xl text-left hover:bg-stone-50 " + (r.code === picked ? "outline-2 outline-gold-500" : "")}>{inside}</button> : r.href ? <Link href={r.href} className={css.line + " rounded-xl hover:bg-stone-50"}>{inside}</Link> : <span className={css.line}>{inside}</span>}
             </li>
           );
         })}

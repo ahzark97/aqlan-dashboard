@@ -3,7 +3,7 @@
 import { PlanTag } from "@/components/plan-tag";
 import { useState, type ReactNode } from "react";
 import { MoreOnPhones } from "./more-on-phones";
-import { Zap } from "lucide-react";
+import { Lock, Zap } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { Pic } from "@/components/pic";
 import { Num } from "./num";
@@ -18,7 +18,7 @@ const INCOME = 21_600_000; // 12 rooms
 export function Rules() {
   const t = useT();
   return (
-    <MoreOnPhones className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" short="max-md:[&>li:nth-child(n+3)]:hidden" label={t("Lihat 4 aturan lagi", "See 4 more rules")}>
+    <MoreOnPhones className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" wide short="max-md:[&>li:nth-child(n+3)]:hidden md:max-lg:[&>li:nth-child(n+5)]:hidden lg:[&>li:nth-child(n+4)]:hidden" label={t("Lihat aturan lainnya", "See the other rules")}>
       {/* phones show the first two: a bill and the profit, not two about bills */}
       <DueDay t={t} />
       <Profit t={t} />
@@ -168,23 +168,30 @@ function Prepay({ t }: { t: T }) {
   );
 }
 
+// The three roles of the app (docs/ROLES-SPEC.md), on one made-up room.
 function Staff({ t }: { t: T }) {
   const [at, set] = useState(0);
   const row = "flex items-center justify-between gap-3 border-b border-emerald-200 py-1.5 last:border-0";
+  const closed = <span className="inline-flex items-center gap-1 font-normal text-stone-600"><Lock aria-hidden="true" className="h-3.5 w-3.5" />{t("tertutup", "closed")}</span>;
+  const rows: [string, ReactNode][] = [
+    [t("Shower 3-2 bocor", "Shower 3-2 leaking"), t("perlu dicek", "to check")],
+    [t("Penghuni 3-2", "Tenant of 3-2"), at > 0 ? "Laras" : closed],
+    [t("Catat pembayaran", "Record a payment"), at > 1 ? t("bisa", "yes") : closed],
+    [t("Harga dan rekening", "Prices and bank account"), closed],
+  ];
   return (
     <Rule
       pro
       pic="safe"
-      title={t("Akun penjaga", "Caretaker's login")}
+      title={t("Peran staf", "Staff roles")}
+      label={t("Yang bisa dibuka", "What they can open")}
       result={
         <dl className="text-sm text-stone-800">
-          <div className={row}><dt>{t("Shower 2-3 bocor", "Shower 2-3 leaking")}</dt><dd className="font-semibold">{t("perlu dicek", "to check")}</dd></div>
-          <div className={row}><dt>{t("AC 1-2 waktunya servis", "AC 1-2 due for service")}</dt><dd className="font-semibold">{t("bulan ini", "this month")}</dd></div>
-          <div className={row}><dt>{t("Sewa masuk", "Rent received")}</dt><dd className="font-semibold tabular-nums">{at ? rp(INCOME) : <><span aria-hidden="true">••••••••</span><span className="sr-only">{t("disembunyikan", "hidden")}</span></>}</dd></div>
+          {rows.map(([name, value]) => <div key={name} className={row}><dt>{name}</dt><dd className="font-semibold">{value}</dd></div>)}
         </dl>
       }
     >
-      {t("Penjaga", "Caretaker")} <Pick options={[t("tidak boleh", "can't"), t("boleh", "can")]} at={at} onPick={set} /> {t("lihat uang", "see the money")}
+      {t("Staf ini seorang", "This person is the")} <Pick options={["cleaner", "caretaker", "admin"]} at={at} onPick={set} />
     </Rule>
   );
 }

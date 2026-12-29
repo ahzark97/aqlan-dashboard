@@ -1,3 +1,4 @@
+import { FreeTools } from "./free-tools";
 import { RevealOnScroll } from "./reveal";
 import Link from "next/link";
 import Script from "next/script";
@@ -155,8 +156,8 @@ function HeroWords({ t, open, waiting = false }: { t: T; open: boolean; waiting?
                   {/* phones: short, so the house comes sooner; the prices list the rest */}
                   <span className="max-sm:hidden">{" "}
                     {t(
-                      "Kamar, penghuni, dan deposit tercatat di satu tempat. Paket Pro menambah fasilitas dan perbaikan, akun penjaga, biaya, sampai untung bersih.",
-                      "Rooms, tenants and deposits live in one place. The Pro plan adds facilities and repairs, a caretaker's login, costs and net profit.",
+                      "Kamar, penghuni, dan deposit tercatat di satu tempat. Paket Pro menambah fasilitas dan perbaikan, akun staf dengan perannya masing-masing, biaya, sampai untung bersih.",
+                      "Rooms, tenants and deposits live in one place. The Pro plan adds facilities and repairs, staff accounts with their own roles, costs and net profit.",
                     )}
                   </span>
                 </p>
@@ -230,6 +231,7 @@ async function Below({ lang, open }: { lang: Lang; open: boolean }) {
         <Steps t={t} />
         <Proof />
         <Pricing t={t} open={open} />
+        <FreeTools t={t} />
         <Faq t={t} open={open} />
         <About t={t} lang={lang} open={open} />
         {/* Once sign-up is open the page ends with the way in; until then the

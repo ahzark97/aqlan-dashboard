@@ -10,12 +10,15 @@ import { Door, Roof, Sky, Street } from "@/components/house";
 import { useLang, useT } from "@/components/lang-provider";
 import { BillIcon, RoomBadge, StatusText, SummaryStrip, WhatsAppIcon, buttonPrimary, buttonQuiet } from "@/components/ledger";
 import { LogoMark } from "@/components/logo";
+import { PlanTag } from "@/components/plan-tag";
 import { Pic } from "@/components/pic";
 import { TypeIcon } from "@/components/type-icon";
 import { Legend, MAP_ID } from "@/components/room-legend";
 import { WaBubble, WaChat } from "@/components/wa-chat";
 import { CONDITIONS, CONDITION_TONE, conditionLabel, groupOf, type Condition } from "@/lib/facilities";
 import { ROOMS, rp, type DemoRoom } from "./demo";
+import { RoomCalendar, type CalRoom } from "@/components/room-calendar";
+import { viewOf, type Stay } from "@/lib/room-calendar";
 import { DemoEmails } from "./demo-emails";
 import { DemoMessages } from "./demo-messages";
 
@@ -323,7 +326,24 @@ function TinyHouse({ kos }: { kos: Sample }) {
   );
 }
 
+// The same rooms as days in a row. The demo's "today" is 5 January 2027.
+const NOW = "2027-01-05";
+const MOVED: Record<string, [string, string | null]> = { "3-1": ["2026-10-05", null], "3-2": ["2026-08-08", null], "2-1": ["2026-06-03", null], "2-2": ["2026-11-28", "2027-01-27"], "2-4": ["2026-09-17", null], "1-1": ["2026-07-15", null], "3-4": ["2027-02-01", null] };
+function stayed(r: DemoRoom, t: ReturnType<typeof useT>): CalRoom {
+  const [from, until] = MOVED[r.code] ?? [NOW, null];
+  const one = (kind: Stay["kind"], name: string, a: string, b: string | null): Stay => ({ room: r.code, kind, name, from: a, until: b });
+  return {
+    code: r.code,
+    stays: r.status === "terisi" ? [one("lived", r.tenant!, from, until)]
+      : r.status === "dipesan" ? [one("lived", "Tiara", "2026-05-11", "2027-01-03"), one("booked", r.tenant!, from, null)]
+      : r.status === "perbaikan" ? [one("closed", t("Perbaikan", "Repair"), "2026-12-29", "2027-01-09")]
+      : r.status === "keluarga" ? [one("closed", t("Keluarga", "Family"), "2026-01-01", null)]
+      : [one("lived", "Mega", "2026-03-02", "2027-01-02")],
+  };
+}
+
 function Rooms({ kos, change, go }: Props) {
+  const [days, setDays] = useState(false);
   const t = useT();
   const lang = useLang();
   const [pick, setPick] = useState("2-1");
@@ -361,6 +381,20 @@ function Rooms({ kos, change, go }: Props) {
       />
       <div className="grid items-start gap-3 md:grid-cols-[1.35fr_1fr]">
         <div className="min-w-0">
+          <div role="group" aria-label={t("Tampilan kamar", "How to see the rooms")} className="mb-3 grid grid-cols-2 gap-2">
+            {([[false, t("Denah", "Map")], [true, t("Kalender", "Calendar")]] as const).map(([v, name]) => (
+              <button key={name} type="button" aria-pressed={days === v} onClick={() => setDays(v)} className={"key key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold " + (days === v ? "key-teal key-down" : "key-plain")}>
+                {name}{v && <PlanTag plan="pro" />}
+              </button>
+            ))}
+          </div>
+          {days ? (
+            <>
+              <RoomCalendar rooms={[...rooms].sort((a, b) => a.code.localeCompare(b.code)).map((r) => stayed(r, t))} view={viewOf("2027-01", false)} today={NOW} picked={room.code} onPick={setPick}
+                words={{ free: t("Kosong", "Empty"), until: (d) => t(`sampai ${d}`, `until ${d}`), from: (d) => t(`dari ${d}`, `from ${d}`), kind: { lived: t("Terisi", "Lived in"), booked: t("Dipesan", "Booked"), day: t("Harian", "By the day"), closed: t("Ditutup", "Closed") }, tick: (x) => x }} />
+              <p className="mt-2 text-sm text-stone-600">{t("Januari 2027. Kelihatan kapan tiap kamar kosong. Ketuk satu kamar.", "January 2027. See when each room is empty. Tap a room.")}</p>
+            </>
+          ) : <>
           <div id={MAP_ID} className="house-map">
             <Sky>
               <div className="mx-auto w-[96%] pt-7">
@@ -390,6 +424,7 @@ function Rooms({ kos, change, go }: Props) {
           </div>
           <Marks kos={kos} go={go} />
           <Legend counts={{ terisi: count("terisi"), kosong: count("kosong"), dipesan: count("dipesan"), perbaikan: count("perbaikan"), keluarga: count("keluarga") }} couples={0} lang={lang} />
+          </>}
         </div>
         <div className="min-w-0 space-y-3">
         <div className="slab flex min-h-[19rem] flex-col rounded-2xl bg-white p-4" aria-live="polite">
@@ -1061,7 +1096,7 @@ export function DemoScreens() {
   const [did, setDid] = useState({ n: 0, text: "" }); // what the last tap changed
   const [tap, setTap] = useState({ n: 0, x: 0, y: 0 }); // where the screen was tapped
   const [round, setRound] = useState(0); // "Start over" also empties each screen's own memory
-  const [full, setFull] = useState(false); // phones: the screen is cut short until someone wants more
+  const [full, setFull] = useState(false); // the screen is cut short until someone wants more, so the page stays short
   const list = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
@@ -1166,7 +1201,7 @@ export function DemoScreens() {
           }}
           // Tabbing into the part that is cut off opens it.
           onFocus={(e) => e.target.matches(":focus-visible:not([data-more])") && setFull(true)}
-          className={"in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200" + (full ? "" : " max-sm:max-h-[33rem]")}>
+          className={"in-app relative flex overflow-hidden rounded-[1.75rem] bg-stone-50 text-stone-900 shadow-2xl ring-1 ring-stone-200" + (full ? "" : " max-h-[31rem] sm:max-h-[42rem]")}>
           <span className="lamp-light" aria-hidden="true" />
           {tap.n > 0 && <span key={"tap" + tap.n} aria-hidden="true" className="tap-light" style={{ left: tap.x, top: tap.y }} />}
           {/* The app's teal menu, narrowed to its icons; the tabs above do the work. */}
@@ -1188,7 +1223,7 @@ export function DemoScreens() {
             ))}
           </div>
           {!full && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center bg-linear-to-t from-stone-50 from-40% to-transparent pb-4 pt-20 sm:hidden">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center bg-linear-to-t from-stone-50 from-40% to-transparent pb-4 pt-20">
               <button type="button" data-more="" onClick={() => setFull(true)} className="key key-teal key-small pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold">
                 {t("Lihat selengkapnya", "Show the rest")}
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />

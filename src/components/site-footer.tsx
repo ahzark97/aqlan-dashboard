@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, MessageCircle } from "lucide-react";
+import { FooterGroup } from "@/components/footer-group";
 import { LangSwitch } from "@/components/lang-switch";
 import { Logo } from "@/components/logo";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -33,10 +34,10 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
   ];
   const title = "font-display font-bold text-cream";
   return (
-    <footer className="foot-wash bg-chrome px-4 pb-8 pt-12 text-sm text-chrome-ink/80 sm:px-6">
+    <footer className="foot-wash bg-chrome px-4 pb-6 pt-9 md:pt-12 text-sm text-chrome-ink/80 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-[1.6fr_0.8fr_1.2fr_1fr_1.3fr]">
-          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+        <div className="grid gap-x-6 md:grid-cols-3 md:gap-y-8 lg:grid-cols-[1.6fr_0.8fr_1.2fr_1fr_1.3fr]">
+          <div className="max-md:mb-5 md:col-span-3 lg:col-span-1">
             <Logo tone="light" />
             <p className="mt-5 max-w-xs font-display text-xl font-bold leading-snug text-cream">
               {t("Tagihan kos siap otomatis. Anda tetap cozy.", "Rent bills make themselves. You stay cozy.")}
@@ -51,9 +52,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
             <SocialLinks t={t} />
           </div>
           {groups.map(([name, links]) => (
-            <nav key={name} aria-label={name}>
-              <p className={title}>{name}</p>
-              <ul className="mt-1.5">
+            <FooterGroup key={name} name={name}>
                 {links.map(([href, label]) => (
                   <li key={href}>
                     {href === SITE.deck ? (
@@ -63,10 +62,9 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
                     )}
                   </li>
                 ))}
-              </ul>
-            </nav>
+            </FooterGroup>
           ))}
-          <address className="not-italic">
+          <address className="not-italic max-md:mt-5">
             <p className={title}>{t("Hubungi kami", "Contact us")}</p>
             <ul className="mt-1.5">
               <li>
@@ -88,7 +86,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
             </ul>
           </address>
         </div>
-        <div className="mt-8 flex flex-col gap-1 border-t border-cream/15 pt-6 text-xs text-chrome-ink/70 sm:flex-row sm:justify-between sm:gap-6">
+        <div className="mt-5 flex flex-col gap-1 border-t border-cream/15 pt-4 md:mt-8 md:pt-6 text-xs text-chrome-ink/70 sm:flex-row sm:justify-between sm:gap-6">
           <p>© 2026 Kozin</p>
           <p>
             {t("Dikelola oleh ", "Run by ")}

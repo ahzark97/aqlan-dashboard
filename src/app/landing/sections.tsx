@@ -87,25 +87,18 @@ export function Steps({ t }: { t: T }) {
 }
 
 // Why Kozin and not another app, beside the prices. The same answers, longer,
-// are in the FAQ (potongan, aman, kontrakan): keep them in step.
+// are in the FAQ (potongan, aman, unduh, kontrakan): keep them in step.
 function Reassurance({ t }: { t: T }) {
   const facts = [
     { Icon: Wallet, title: t("Uang sewa langsung ke Anda", "Rent goes straight to you"), body: t("Penghuni membayar ke rekening Anda, tidak pernah lewat Kozin.", "Tenants pay into your account, never through Kozin.") },
     { Icon: Lock, title: t("Foto KTP hanya untuk pemilik", "KTP photos are for owners only"), body: t("Di aplikasi, hanya akun pemilik yang bisa membukanya. Staf tidak bisa.", "In the app, only the owner's account can open them. Staff can't.") },
+    { Icon: DatabaseBackup, title: t("Data Anda bisa diunduh kapan saja", "Download your data any time"), body: t("Satu file ZIP: Excel dan foto. Di paket Pro.", "One ZIP file: Excel and photos. With Pro.") },
     { Icon: SlidersHorizontal, title: t("Aturannya punya Anda", "Your own rules"), body: t("Tanggal, denda, diskon, sampai kata-kata pesannya bisa Anda ubah.", "Dates, late fees, discounts, even the wording of messages: you change them.") },
     { Icon: House, title: t("Kost dan kontrakan", "Kos and rental houses"), body: t("Per kamar tiap bulan, atau per rumah sampai 36 bulan.", "By the room each month, or by the house for up to 36 months.") },
   ];
   return (
     <>
-    {/* the promise that calms people most, so it is there without a tap */}
-    <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-3 rounded-2xl px-4 py-2.5 glass">
-      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-500 text-on-gold"><DatabaseBackup className="h-5 w-5" /></span>
-      <span className="min-w-0 leading-snug">
-        <span className="block font-semibold text-stone-900">{t("Data Anda bisa diunduh kapan saja", "Download your data any time")}</span>
-        <span className="block text-sm text-stone-600">{t("Satu file ZIP: Excel dan foto. Di paket Pro.", "One ZIP file: Excel and photos. With Pro.")}</span>
-      </span>
-    </p>
-    <MoreOnPhones className="mt-4 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6" short="max-md:[&>li:nth-child(n+2)]:hidden" label={t("Lihat 3 alasan lagi", "See 3 more reasons")}>
+    <MoreOnPhones className="mt-6 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6 lg:grid-cols-3" short="max-md:[&>li:nth-child(n+2)]:hidden" label={t("Lihat 4 alasan lagi", "See 4 more reasons")}>
       {facts.map(({ Icon, title, body }) => (
         <li key={title} className="flex items-start gap-4">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Icon className="h-5 w-5" /></span>
@@ -133,9 +126,9 @@ export function Pricing({ t, open }: { t: T; open: boolean }) {
         <PlanCards open={open} />
         <Reassurance t={t} />
         <PlanTable t={t} />
-        <p className="mx-auto mt-6 max-w-3xl text-balance text-center text-sm leading-relaxed text-stone-600">
-          {t("Segera = sedang direncanakan, belum ada tanggal, dan belum termasuk di harga sekarang. ", "Soon = planned, with no date yet, and not part of today's price. ")}
-          {t("Semua harga dalam Rupiah (IDR), tanpa tambahan biaya transaksi. Baca ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
+        <p className="mx-auto mt-4 max-w-3xl text-balance text-center text-xs leading-relaxed text-stone-600">
+          {t("Segera = belum ada tanggal dan belum termasuk harga sekarang. ", "Soon = planned, with no date yet, and not part of today's price. ")}
+          {t("Harga dalam Rupiah (IDR), tanpa biaya transaksi. ", "All prices are in Indonesian Rupiah (IDR), with no added transaction fee. See the ")}
           <Link href="/ketentuan" className="font-semibold text-emerald-800 underline">{t("Ketentuan layanan", "Terms of service")}</Link>
           {t(" dan ", " and the ")}
           <Link href="/pengembalian-dana" className="font-semibold text-emerald-800 underline">{t("Kebijakan pengembalian dana", "Refund policy")}</Link>.

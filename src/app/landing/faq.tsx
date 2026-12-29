@@ -1,10 +1,11 @@
 import { WhatsAppLogo } from "@/components/wa-chat";
 import type { Lang, T } from "@/lib/i18n-shared";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { gatewayReady } from "@/lib/gateway";
 import { PLANS, SITE, waLink } from "@/lib/site";
 import { ContactForm } from "./contact-form";
+import { FoldForm } from "./fold-form";
 import { FaqTopics, type FaqRoom } from "./faq-topics";
 import { SECTION, SectionHead, Title } from "./section-head";
 import { Glow } from "./decor";
@@ -44,10 +45,10 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
       ),
     ],
     penjaga: [
-      t("Bisa dipakai penjaga tanpa melihat uang?", "Can my caretaker use it without seeing the money?"),
+      t("Bisa dipakai staf tanpa melihat uang?", "Can my staff use it without seeing the money?"),
       t(
-        "Bisa. Akun staf melihat kamar, penghuni, dan fasilitas, plus daftar otomatis: barang yang perlu diperbaiki, AC yang perlu diservis, kamar yang perlu dicek. Anda juga bisa memberi tugas, sekali atau rutin, dan melihat foto hasilnya. Angka uang disembunyikan. Kalau ada staf yang Anda percaya, nyalakan izin lihat keuangan untuk orang itu; tetap hanya Anda yang bisa mengubahnya. Anda mengundang mereka lewat tautan yang berlaku 7 hari. Akun staf ada mulai paket Pro, sampai 3 orang.",
-        "Yes. Staff accounts see rooms, tenants and facilities, plus an automatic to-do list: items to repair, ACs due for service, rooms to check. You can give tasks too, once or repeating, and see a photo of the result. Money figures are hidden. For someone you trust, switch on access to the money; only you can change anything there. You invite them with a link that works for 7 days. Staff accounts come with Pro, for up to 3 people.",
+        "Bisa. Anda memilih perannya saat mengundang. Cleaner melihat kamar, tugas, dan barang, tanpa nama penghuni. Caretaker juga melihat kontak penghuni, dan angka uang disembunyikan kecuali Anda izinkan. Admin mengurus penghuni baru, tagihan, dan biaya, tapi harga, rekening, diskon, dan deposit tetap hanya Anda yang bisa mengubah. Anda bisa memberi tugas, melihat foto hasilnya, dan melihat siapa mengubah data apa. Undangannya lewat tautan yang berlaku 7 hari. Mulai paket Pro, sampai 3 orang.",
+        "Yes. You choose the role when you invite them. A cleaner sees rooms, tasks and items, without tenants' names. A caretaker also sees tenants' contacts, and money figures are hidden unless you allow them. An admin handles new tenants, bills and costs, but only you can change prices, the bank account, discounts and deposits. You can give tasks, see a photo of the result, and see who changed what. You invite them with a link that works for 7 days. From Pro up, for up to 3 people.",
       ),
     ],
     berhenti: [
@@ -180,8 +181,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     unduh: [
       t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
-        "Bisa. Mulai paket Pro, semua data bisa diunduh kapan saja dalam satu file ZIP: Excel berisi kamar, penghuni, tagihan, dan biaya, ditambah foto dan kontraknya. Foto KTP hanya ikut kalau Anda memilihnya. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "Yes. From Pro up, all your data downloads any time in one ZIP file: an Excel file with rooms, tenants, bills and costs, plus the photos and contracts. ID photos are only included if you choose so. For a copy of your data on Free, or to delete your account, send a message with the form below.",
+        "Bisa. Mulai paket Pro, semua data bisa diunduh kapan saja dalam satu file ZIP: Excel berisi kamar, penghuni, kendaraan, tamu, tagihan, diskon, biaya, layanan, tugas, dan harga, ditambah foto dan kontraknya. Foto KTP hanya ikut kalau Anda memilihnya. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "Yes. From Pro up, all your data downloads any time in one ZIP file: an Excel file with rooms, tenants, vehicles, guests, bills, discounts, costs, services, tasks and prices, plus the photos and contracts. ID photos are only included if you choose so. For a copy of your data on Free, or to delete your account, send a message with the form below.",
       ),
     ],
   } satisfies Record<string, [string, string]>;
@@ -214,6 +215,9 @@ function LinkedInLogo({ className }: { className: string }) {
     </svg>
   );
 }
+
+// While sign-up is closed the form is the point of the page, so it stays open.
+const Fold = ({ open, label, children }: { open: boolean; label: string; children: ReactNode }) => (open ? <FoldForm label={label}>{children}</FoldForm> : <>{children}</>);
 
 export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
   const about =
@@ -276,13 +280,15 @@ export function About({ t, lang, open }: { t: T; lang: Lang; open: boolean }) {
               </a>
             </div>
           </div>
-          <div id="kontak" className="scroll-mt-18! p-6 sm:p-8">
+          <div id="kontak" className="scroll-mt-18! p-4 md:p-8">
+            <Fold open={open} label={t("Kirim pertanyaan", "Send a question")}>
             {/* until sign-up opens this is the end of the page, so it answers the headline at the top */}
             {open ? <h3 className="text-lg">{t("Kirim pertanyaan", "Send a question")}</h3> : <h3 className="text-3xl tracking-[-0.02em] sm:text-4xl">{t("Siap check-in?", "Ready to check in?")}</h3>}
             <p className="mb-5 mt-1.5 text-sm text-stone-600">
               {open ? t("Saya balas lewat email atau WhatsApp.", "I'll reply by email or WhatsApp.") : t("Tinggalkan email, saya kabari begitu pendaftaran dibuka.", "Leave your email and I'll tell you when sign-up opens.")}
             </p>
             <ContactForm open={open} />
+            </Fold>
           </div>
         </div>
         </div>
