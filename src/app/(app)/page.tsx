@@ -1,4 +1,4 @@
-import { isOwner, manages, seesReports } from "@/lib/auth";
+import { isOwner, manages, seesReports, sources } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
 import { cache, Suspense } from "react";
@@ -431,9 +431,10 @@ async function Today() {
 // units are due, from the same rule as the Fasilitas page.
 async function Shortcuts({ owner, reports }: { owner: boolean; reports: boolean }) {
   const supabase = await createClient();
+  const src = await sources();
   const [{ t }, { data: kos }, { data: prefs }] = await Promise.all([
     getT(),
-    supabase.from("property_settings").select("caretaker_name, caretaker_phone").maybeSingle(),
+    supabase.from(src.kos).select("caretaker_name, caretaker_phone").maybeSingle(),
     supabase.from("user_preferences").select("dashboard_shortcuts").maybeSingle(),
   ]);
   const caretaker = kos?.caretaker_name?.trim() || t("penjaga kos", "the caretaker");

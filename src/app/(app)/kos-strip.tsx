@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
+import { sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { TYPE_STYLE, kosInitials, loadKosCard, typeLabel } from "@/lib/kos-profile";
@@ -8,7 +9,7 @@ import { TYPE_STYLE, kosInitials, loadKosCard, typeLabel } from "@/lib/kos-profi
 // The full card (address, map) lives in the setup guide and Pengaturan.
 export async function KosStrip({ owner }: { owner: boolean }) {
   const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
-  const kos = await loadKosCard(supabase);
+  const kos = await loadKosCard(supabase, (await sources()).kos);
   if (!kos.name) return null;
   return (
     <section

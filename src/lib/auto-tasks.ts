@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n";
 import { named } from "@/lib/i18n-shared";
 import { todayJakarta } from "@/lib/invoices";
 import { listRooms } from "@/lib/rooms";
-import { isCleaner } from "@/lib/auth";
+import { sources, isCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { weekFrom } from "@/lib/dues";
 
@@ -34,6 +34,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const today = todayJakarta();
   const cleaner = await isCleaner();
+  const src = await sources();
   const day = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
   const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }, { data: comingRows }, { data: goingRows }, { data: unnamed }] = await Promise.all([
     supabase.from("facility_items").select("id, condition, last_checked_on, notes, type:facility_types!inner(name, name_en), room:rooms(code)"),
@@ -41,11 +42,11 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
       .from("facility_items")
       .select("purchased_on, room:rooms(code), type:facility_types!inner(name), events:facility_events(event_type, event_date)")
       .eq("type.name", AC_NAME),
-    supabase.from("property_settings").select("ac_service_months").maybeSingle(),
+    supabase.from(src.kos).select("ac_service_months").maybeSingle(),
     listRooms(),
     // Who comes, and who goes, within three days either way, with the photos there are.
-    supabase.from("tenancies").select(STAY).in("status", ["active", "booked"]).gte("start_date", day(-3)).lte("start_date", day(3)).limit(100),
-    supabase.from("tenancies").select(STAY).in("status", ["active", "ended"]).gte("end_date", day(-3)).lte("end_date", day(3)).limit(100),
+    supabase.from(src.stays).select(STAY).in("status", ["active", "booked"]).gte("start_date", day(-3)).lte("start_date", day(3)).limit(100),
+    supabase.from(src.stays).select(STAY).in("status", ["active", "ended"]).gte("end_date", day(-3)).lte("end_date", day(3)).limit(100),
     cleaner ? supabase.rpc("cleaner_stays") : { data: null },
   ]);
   if (error) return null;

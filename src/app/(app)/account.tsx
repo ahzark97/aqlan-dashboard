@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { sources, getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { LogoutButton } from "@/components/logout-button";
 import { getT } from "@/lib/i18n";
@@ -106,6 +106,7 @@ export async function AccountGate({ children }: { children: ReactNode }) {
 // The kos name under the Kozin logo, set by the owner in Pengaturan.
 export async function KosName() {
   const supabase = await createClient();
-  const { data } = await supabase.from("property_settings").select("property_name").maybeSingle();
+  const src = await sources();
+  const { data } = await supabase.from(src.kos).select("property_name").maybeSingle();
   return <>{data?.property_name ?? "Kozin"}</>;
 }

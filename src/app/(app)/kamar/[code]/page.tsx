@@ -5,7 +5,7 @@ import { allowedOccupants } from "@/lib/kos-profile";
 import { BackLink } from "@/components/back-link";
 import { BlurredAmount } from "@/components/money-blur";
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { isCleaner, isOwner, seesMoney } from "@/lib/auth";
+import { sources, isCleaner, isOwner, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -24,10 +24,11 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
   const [{ code }, { tab }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   const [{ t, lang }, owner, money, cleaner] = await Promise.all([getT(), isOwner(), seesMoney(), isCleaner()]);
+  const src = await sources();
   if (!cleaner) void tenanciesIn(code); // the tenant panel needs it next
   const [room, { data: settings }, { data: rr }] = await Promise.all([
     getRoom(code),
-    supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, room_size, kos_types").maybeSingle(),
+    supabase.from(src.kos).select("rate_single, rate_putra, rate_couple, room_size, kos_types").maybeSingle(),
     // Only for who may see the money (RLS): a room's own price, if it has one.
     money ? supabase.from("room_rates").select("rate_single, rate_putra, rate_couple, reason, room:rooms!inner(code)").eq("room.code", code).maybeSingle() : { data: null },
   ]);

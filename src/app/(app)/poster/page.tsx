@@ -1,6 +1,6 @@
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
-import { isOwner, manages } from "@/lib/auth";
+import { sources, isOwner, manages } from "@/lib/auth";
 import { rulesText } from "@/lib/contract";
 import { isHouse } from "@/lib/house";
 import { getT, titled } from "@/lib/i18n";
@@ -15,8 +15,9 @@ export const generateMetadata = () => titled("Poster dan tanda", "Posters and si
 // logo, the house rules, the kind of tenants, and (owner only) the WiFi.
 export default async function PosterPage() {
   const [{ t }, owner, runs, house, supabase] = await Promise.all([getT(), isOwner(), manages(), isHouse(), createClient()]);
+  const src = await sources();
   const [{ data: s }, { data: wifi }] = await Promise.all([
-    supabase.from("property_settings").select("property_name, logo_path, house_rules, kos_types, caretaker_phone").maybeSingle(),
+    supabase.from(src.kos).select("property_name, logo_path, house_rules, kos_types, caretaker_phone").maybeSingle(),
     runs ? supabase.from("kos_secrets").select("wifi_name, wifi_password").maybeSingle() : { data: null },
   ]);
   const logo = s?.logo_path ? await loadFile(supabase, "kos-logo", s.logo_path) : null;

@@ -4,7 +4,7 @@ import { getT, titled } from "@/lib/i18n";
 import { ChevronDown, ChevronRight, History } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, sources } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
@@ -73,6 +73,7 @@ export default async function RoomFacilitiesPage({
   const { code } = await params;
   const shared = code === SHARED_CODE;
   if (!shared && !isRoomCode(code)) notFound();
+  const src = await sources();
 
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="fac" />;
   const supabase = await createClient();
@@ -93,10 +94,10 @@ export default async function RoomFacilitiesPage({
       .order("sort_order"),
     supabase.from("facility_items").select("facility_type_id, room_id"),
     supabase.from("rooms").select("id", { count: "exact", head: true }),
-    supabase.from("tenancies").select("room_id").eq("status", "active"),
+    supabase.from(src.stays).select("room_id").eq("status", "active"),
     supabase.from("rooms").select("id, electricity_meter_no").eq("code", code).maybeSingle(),
-    supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
-    loadTemplates(supabase),
+    supabase.from(src.kos).select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
+    loadTemplates(supabase, src.kos),
   ]);
   if (!shared) {
     if (!room) notFound();

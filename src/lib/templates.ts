@@ -115,10 +115,11 @@ export function unknownFills(key: TemplateKey, body: string): string[] {
   return [...new Set([...body.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).filter((n) => !allowed.has(n)))];
 }
 
-export async function loadTemplates(supabase: SupabaseClient): Promise<Templates> {
+// kos: where the kos's own details are read (sources() in lib/auth.ts).
+export async function loadTemplates(supabase: SupabaseClient, source = "property_settings"): Promise<Templates> {
   const [{ data }, { data: kos }] = await Promise.all([
     supabase.from("message_templates").select("key, body"),
-    supabase.from("property_settings").select("business_category").maybeSingle(),
+    supabase.from(source).select("business_category").maybeSingle(),
   ]);
   const own = Object.fromEntries((data ?? []).map((r) => [r.key, r.body])) as Templates;
   // A kontrakan's built-in wording says "rumah"; the owner's own stays as is.

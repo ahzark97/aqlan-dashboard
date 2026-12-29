@@ -67,16 +67,22 @@ test("staf tidak bisa mengubah sewa, deposit, atau masa sewa langsung di databas
   const { a, b } = await kos(t);
   await t.be(STAFF);
   for (const set of ["monthly_rate = 1", "deposit_amount = 0", "end_date = current_date", "status = 'ended', end_date = current_date", "rent_months = 12"])
-    await t.refused(`update tenancies set ${set} where id = $1`, [a], NO);
+    assert.equal((await t.q(`update tenancies set ${set} where id = $1 returning id`, [a])).length, 0, set); // closed since 0089
   await t.refused("insert into tenants (full_name, whatsapp) values ('Baru', '6281200000009')", [], NO);
   await t.refused("update rooms set electricity_meter_no = '123456789' where code = '1-1'", [], NO);
   // What the app gives a caretaker still works.
-  assert.equal((await t.q("update tenancies set notes = 'Suka kopi' where id = $1 returning id", [a])).length, 1);
+  await t.q("select note_stay($1, null, 'Suka kopi')", [a]);
   assert.equal((await t.q("update tenants set whatsapp = '6281200000077' where full_name = 'Rina' returning id")).length, 1);
   assert.equal((await t.q("update rooms set blocked_reason = 'maintenance' where code = '2-1' returning id")).length, 1);
   await t.q("select check_in($1)", [b]);
-  assert.equal(await t.one("select status::text from tenancies where id = $1", [b]), "active");
+  assert.equal(await t.one("select status::text from stays where id = $1", [b]), "active");
   await t.q(`select record_guest_stay($1, ${D}, 1, 'Adik')`, [a]);
+  // With "may see the money" the table opens, and the changes are still refused.
+  await t.be(OWNER);
+  await t.q("select set_staff_finance($1, true)", [STAFF]);
+  await t.be(STAFF);
+  for (const set of ["monthly_rate = 1", "deposit_amount = 0", "end_date = current_date", "rent_months = 12"]) await t.refused(`update tenancies set ${set} where id = $1`, [a], NO);
+  assert.equal((await t.q("update tenancies set notes = 'Teh' where id = $1 returning id", [a])).length, 1);
   // And the owner can do it all.
   await t.be(OWNER);
   assert.equal((await t.q("update tenancies set monthly_rate = 1200000 where id = $1 returning id", [a])).length, 1);

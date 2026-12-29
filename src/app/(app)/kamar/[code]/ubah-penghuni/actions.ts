@@ -6,7 +6,7 @@ import { RENT_MAX } from "@/lib/rent-term";
 import { getT } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireActiveUser } from "@/lib/auth";
+import { requireActiveUser, sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah } from "@/lib/format";
 import { normalizeWhatsapp } from "@/lib/phone";
@@ -55,7 +55,7 @@ export async function updateTenant(
 
   // Load the tenancy and make sure it belongs to this room.
   const { data: tenancy } = await supabase
-    .from("tenancies")
+    .from((await sources()).stays)
     .select("id, tenant_id, occupant_type, monthly_rate, rooms!inner(code)")
     .eq("id", tenancyId)
     .eq("rooms.code", code)
@@ -88,7 +88,8 @@ export async function updateTenant(
     .select("id");
   if (tenantError || !tenantRows?.length) return { error: t("Gagal menyimpan data penghuni. Coba lagi.", "Couldn't save the tenant. Try again.") };
 
-  const { error: tenancyError, data: tenancyRows } = await supabase
+  // Who may not see the money can't write in the stays themselves (0089).
+  const { error: tenancyError, data: tenancyRows } = !user.profile.finance ? await supabase.rpc("note_stay", { p_tenancy_id: tenancy.id, p_husband_name: husbandName, p_notes: notes }).then((r) => ({ error: r.error, data: [tenancy] })) : await supabase
     .from("tenancies")
     .update({
       ...(owner && monthlyRate ? { monthly_rate: monthlyRate } : {}),

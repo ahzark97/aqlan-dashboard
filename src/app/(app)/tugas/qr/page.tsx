@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import qrcode from "qrcode-generator";
 import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/ledger";
-import { getCurrentUser } from "@/lib/auth";
+import { sources, getCurrentUser } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
@@ -14,10 +14,11 @@ export const generateMetadata = () => titled("QR laporan kamar", "Room report QR
 export default async function QrPage() {
   const [{ t }, user, supabase, h] = await Promise.all([getT(), getCurrentUser(), createClient(), headers()]);
   const owner = user.profile?.role === "owner";
+  const src = await sources();
   const [{ data: rooms }, { data: links }, { data: s }] = await Promise.all([
     supabase.from("rooms").select("id, code").order("code"),
     owner ? supabase.from("report_links").select("room_id, code") : { data: null },
-    supabase.from("property_settings").select("property_name, reports_on").maybeSingle(),
+    supabase.from(src.kos).select("property_name, reports_on").maybeSingle(),
   ]);
   const host = h.get("host") ?? "";
   const base = /^localhost:\d+$/.test(host) ? `http://${host}` : SITE_URL;

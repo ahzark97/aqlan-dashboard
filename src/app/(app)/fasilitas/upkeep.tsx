@@ -1,6 +1,7 @@
 import { Hammer } from "lucide-react";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
+import { sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { bodyOf, loadTemplates } from "@/lib/templates";
 import { Fold } from "@/components/ledger";
@@ -10,7 +11,7 @@ import { UpkeepBoard, type UpkeepJob, type UpkeepTile } from "./upkeep-form";
 // Fasilitas: building upkeep the owner set up in Pengaturan (kuras toren,
 // pest control, …): when each was last done, and a short history.
 export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; today: string; rooms: string[] }) {
-  const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
+  const [{ t }, supabase, src] = await Promise.all([getT(), createClient(), sources()]);
   const [{ data: svcRows }, { data: jobs }, templates, { data: kos }] = await Promise.all([
     supabase.from("services").select(SERVICE_COLUMNS).eq("kind", "upkeep").eq("active", true).order("sort").order("created_at"),
     supabase
@@ -20,8 +21,8 @@ export async function UpkeepPanel({ owner, today, rooms }: { owner: boolean; tod
       .order("done_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(60),
-    loadTemplates(supabase),
-    supabase.from("property_settings").select("property_name").maybeSingle(),
+    loadTemplates(supabase, src.kos),
+    supabase.from(src.kos).select("property_name").maybeSingle(),
   ]);
   const services = (svcRows ?? []) as Service[];
   const history = (jobs ?? []) as unknown as {

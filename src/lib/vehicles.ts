@@ -6,9 +6,9 @@ export type Parking = { on: boolean; perTenant: number | null; types: VehicleTyp
 export type Vehicle = { id: string | null; typeId: string | null; kind: string; plate: string; note: string };
 
 // null until 0065 is in the database: the fields then stay hidden.
-export async function loadParking(supabase: SupabaseClient): Promise<Parking | null> {
+export async function loadParking(supabase: SupabaseClient, kos = "property_settings"): Promise<Parking | null> {
   const [{ data: s, error }, { data: types }] = await Promise.all([
-    supabase.from("property_settings").select("has_parking, vehicles_per_tenant").maybeSingle(),
+    supabase.from(kos).select("has_parking, vehicles_per_tenant").maybeSingle(),
     supabase.from("vehicle_types").select("id, name, monthly_fee, places").order("sort_order").order("name"),
   ]);
   if (error || !s) return null;

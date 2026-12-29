@@ -91,6 +91,13 @@ export async function seesReports(): Promise<boolean> {
   return (await getCurrentUser()).profile?.reports === true;
 }
 
+// Where stays and the kos's own details are read. Who may not see the money reads
+// views with the same columns, in which every amount and bank detail is empty
+// (0088); the database keeps the tables themselves closed to them (0089).
+export async function sources(): Promise<{ stays: "tenancies" | "stays"; kos: "property_settings" | "kos_info" }> {
+  return (await seesMoney()) ? { stays: "tenancies", kos: "property_settings" } : { stays: "stays", kos: "kos_info" };
+}
+
 // Looking at the money: owners, and staff the owner allowed (Data Kos → Staf,
 // migration 0061). The database applies the same rule.
 export async function seesMoney(): Promise<boolean> {

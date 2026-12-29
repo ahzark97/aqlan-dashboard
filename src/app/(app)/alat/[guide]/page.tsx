@@ -6,7 +6,7 @@ import { Content as Receipt } from "@/app/kwitansi-kos/content";
 import { Content as Calculate } from "@/app/kalkulator-kos/content";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, sources } from "@/lib/auth";
 import { HAS, type Ad } from "@/lib/ad-text";
 import { formatWhatsapp } from "@/lib/phone";
 import { listRooms } from "@/lib/rooms";
@@ -43,9 +43,9 @@ async function ownNumbers() {
 // may see the money.
 async function ownAdvert(): Promise<Partial<Ad>> {
   const supabase = await createClient();
-  const money = (await getCurrentUser()).profile?.finance === true;
+  const money = (await getCurrentUser()).profile?.finance === true, src = await sources();
   const [{ data: s }, { rooms }, { data: items }] = await Promise.all([
-    supabase.from("property_settings").select("property_name, kos_types, rate_single, security_deposit_amount, caretaker_phone").maybeSingle(),
+    supabase.from(src.kos).select("property_name, kos_types, rate_single, security_deposit_amount, caretaker_phone").maybeSingle(),
     listRooms(),
     supabase.from("facility_types").select("name, facility_items!inner(id)"),
   ]);
@@ -63,7 +63,7 @@ export default async function ToolPage({ params }: PageProps<"/alat/[guide]">) {
   const { guide } = await params;
   if (!(guide in TITLE)) notFound();
   const [{ t }, user, start, advert] = await Promise.all([getT(), getCurrentUser(), guide === "kalkulator" ? ownNumbers() : undefined, guide === "iklan" ? ownAdvert() : undefined]);
-  const kos = guide === "kwitansi" ? (await (await createClient()).from("property_settings").select("property_name").maybeSingle()).data?.property_name : undefined;
+  const kos = guide === "kwitansi" ? (await (await createClient()).from((await sources()).kos).select("property_name").maybeSingle()).data?.property_name : undefined;
   return (
     <div className="max-w-4xl space-y-5">
       <div>

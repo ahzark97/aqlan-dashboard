@@ -1,7 +1,7 @@
 import { Camera } from "lucide-react";
 import { Fold } from "@/components/ledger";
 import { NeedsPlan } from "@/components/needs-plan";
-import { getCurrentUser } from "@/lib/auth";
+import { sources, getCurrentUser } from "@/lib/auth";
 import { shortDate } from "@/lib/format";
 import { isHouse } from "@/lib/house";
 import { getT } from "@/lib/i18n";
@@ -51,7 +51,8 @@ export async function RoomPhotos({ tenancyId, title, bare = false, id = "foto" }
 export async function LastStayPhotos({ roomId }: { roomId: string }) {
   const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
   const since = new Date(Date.parse(todayJakarta()) - 14 * 86_400_000).toISOString().slice(0, 10);
-  const { data } = await supabase.from("tenancies").select("id, tenant:tenants(full_name)").eq("room_id", roomId).eq("status", "ended").gte("end_date", since).order("end_date", { ascending: false }).limit(1).maybeSingle();
+  const src = await sources();
+  const { data } = await supabase.from(src.stays).select("id, tenant:tenants(full_name)").eq("room_id", roomId).eq("status", "ended").gte("end_date", since).order("end_date", { ascending: false }).limit(1).maybeSingle();
   if (!data) return null;
   const who = (data.tenant as unknown as { full_name: string } | null)?.full_name ?? "";
   return <RoomPhotos id="foto-lama" tenancyId={data.id} title={t(`Foto kamar setelah ${who} keluar`, `Room photos after ${who} left`)} />;

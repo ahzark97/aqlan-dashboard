@@ -5,7 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { EmptyState, RoomBadge, buttonQuiet } from "@/components/ledger";
 import { SendFile } from "@/components/send-file";
 import { PageHeader } from "@/components/page-header";
-import { isCleaner, seesMoney } from "@/lib/auth";
+import { sources, isCleaner, seesMoney } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import type { T } from "@/lib/i18n-shared";
@@ -24,8 +24,9 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
   if (await isCleaner()) return <NoAccessPage title={["Penghuni lama", "Past tenants"]} />;
   const [{ q: rawQ, hal }, { t, lang }, money, supabase] = await Promise.all([searchParams, getT(), seesMoney(), createClient()]);
   const q = String(rawQ ?? "").trim().slice(0, 60);
+  const src = await sources();
   const { data, error } = await supabase
-    .from("tenancies")
+    .from(src.stays)
     .select("id, previous_tenancy_id, status, start_date, end_date, deposit_amount, deposit_returned_amount, deposit_deduction_note, room:rooms(code), tenant:tenants(id, full_name, whatsapp)")
     .order("start_date", { ascending: false })
     .limit(1000);

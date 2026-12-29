@@ -4,9 +4,8 @@ Owner's request, 29 Dec 2026: "staff nanti ada cleaner, caretaker, dan admin jug
 (most features can be accessed except the most upmost crucial that only the owner
 needs). for the feature access you sort it out."
 
-Status, 29 Dec 2026: all three roles and the list of staff changes are installed
-in the live database (0086, 0087). The pages to choose a role are built and
-tested, and wait for a deploy.
+Status, 29 Dec 2026: all three roles and the list of staff changes are live
+(0086, 0087).
 
 What differs from the table below, on purpose: moving out, moving rooms, late
 fees, deposits and cancelling a booking stay with the owner (money goes back);
@@ -48,10 +47,12 @@ Correction: a caretaker today can also change a tenant's name, WhatsApp,
 emergency contact, vehicles and notes, check in a booking, record a guest and
 close a room for repairs. 0086 keeps that.
 
-Known gap: every staff account can still read the kos's prices and bank account
-(`property_settings`) and a tenant's rent (`tenancies.monthly_rate`, not a
-cleaner) by asking the database directly; the pages don't show them. Closing it
-means moving those columns to a table of their own.
+Rent, prices and the bank account (0088, 0089): staff who may not see the money
+read the views `stays` and `kos_info`, which have the same columns with every
+amount empty; the tables themselves are closed to them. In the app
+`sources()` (lib/auth.ts) picks the right one. Order: 0088, then the deploy,
+then 0089. Still readable by a caretaker, because they charge or note it: guest
+and service prices, monthly fees, parking fees, and what items cost.
 
 ## Rules
 - The database decides, not the page: every rule above is an access rule on the

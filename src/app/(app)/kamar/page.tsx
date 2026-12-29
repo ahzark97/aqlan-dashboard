@@ -6,7 +6,7 @@ import { EmptyState, Panel, RoomBadge } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import { BlurredAmount } from "@/components/money-blur";
-import { isCleaner, isOwner, manages, seesMoney } from "@/lib/auth";
+import { sources, isCleaner, isOwner, manages, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -27,6 +27,7 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 export default async function RoomsPage() {
   const supabase = await createClient();
   const [{ t, lang }, owner, runs, money, cleaner] = await Promise.all([getT(), isOwner(), manages(), seesMoney(), isCleaner()]);
+  const src = await sources();
   // Unpaid bills up to a week ahead, for the marks on the map (owner only).
   const unpaid = async () => {
     if (!runs) return [];
@@ -36,13 +37,13 @@ export default async function RoomsPage() {
   };
   const [{ rooms, error }, { data: rates }, { data: stays }, bills, { data: parked }, daily] = await Promise.all([
     listRooms(),
-    supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, kos_types").maybeSingle(),
+    supabase.from(src.kos).select("rate_single, rate_putra, rate_couple, kos_types").maybeSingle(),
     supabase
-      .from("tenancies")
+      .from(src.stays)
       .select("id, start_date, billing_start, status, room:rooms!inner(code), tenant:tenants!inner(full_name)")
       .in("status", ["active", "booked"]),
     unpaid(),
-    supabase.from("tenancies").select("id, tenant:tenants!inner(tenant_vehicles(kind))").eq("status", "active"),
+    supabase.from(src.stays).select("id, tenant:tenants!inner(tenant_vehicles(kind))").eq("status", "active"),
     dayStays(supabase),
   ]);
   const vehicles: Record<string, string[]> = {};

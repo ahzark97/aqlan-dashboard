@@ -10,7 +10,7 @@ import Link from "next/link";
 import { GuestStays } from "./guest-stay";
 import { TenantServices } from "./tenant-services";
 import { DueDateForm } from "./due-date-form";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, rupiah } from "@/lib/format";
 import { formatWhatsapp } from "@/lib/phone";
@@ -69,7 +69,7 @@ type Tenancy = {
 // room itself (page.tsx), so it goes by the code; asked twice, it is one trip.
 export const tenanciesIn = cache(async (code: string) =>
   (await createClient())
-    .from("tenancies")
+    .from((await sources()).stays)
     .select(
       "id, status, occupant_type, tenant_gender, husband_name, start_date, billing_start, monthly_rate, intro_rate, intro_months, deposit_amount, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone), room:rooms!inner(code)",
     )
@@ -144,6 +144,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const runs = user.profile?.manages === true;
   const money = user.profile?.finance === true;
   const house = await isHouse();
+  const src = await sources();
   const mayMarry = owner && !house && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
   // The parts that ask the database themselves start now, next to the questions
   // below, instead of after them. They are put in their places further down.
@@ -174,10 +175,10 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         .in("status", ["unpaid", "partial"])
         .order("due_date"),
       loadStays(supabase, tenancy.id),
-      supabase.from("property_settings").select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
+      supabase.from(src.kos).select("guest_fee_per_night, rate_couple, kos_types").maybeSingle(),
       mayMarry ? loadDocRules(supabase) : null,
       loadVehicles(supabase, t.id),
-      loadDayRates(supabase),
+      loadDayRates(supabase, src.kos),
     ]);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",

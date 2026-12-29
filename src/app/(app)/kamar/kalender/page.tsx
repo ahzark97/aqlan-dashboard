@@ -5,7 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { PageHeader } from "@/components/page-header";
 import { RoomCalendar, type CalRoom } from "@/components/room-calendar";
-import { isCleaner, getCurrentUser } from "@/lib/auth";
+import { sources, isCleaner, getCurrentUser } from "@/lib/auth";
 import { shortDate } from "@/lib/format";
 import { isHouse } from "@/lib/house";
 import { getT, titled } from "@/lib/i18n";
@@ -32,6 +32,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
   const { bulan, lihat } = await searchParams;
   const supabase = await createClient();
   const [{ t, lang }, house] = await Promise.all([getT(), isHouse()]);
+  const src = await sources();
   const today = todayJakarta(), thisMonth = today.slice(0, 7);
   // Houses are let by the year, so that is what they start with.
   const year = lihat === "tahun" || (house && lihat !== "bulan");
@@ -42,7 +43,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kamar/k
 
   const [{ rooms, error }, { data: rows, error: failed }, { data: days }] = await Promise.all([
     listRooms(),
-    supabase.from("tenancies").select("room_id, status, start_date, end_date, tenant:tenants(full_name)").in("status", ["active", "booked", "ended"])
+    supabase.from(src.stays).select("room_id, status, start_date, end_date, tenant:tenants(full_name)").in("status", ["active", "booked", "ended"])
       .lt("start_date", view.until).or(`status.neq.ended,end_date.gte.${view.from}`).order("start_date").limit(1000),
     // Relatives renting a room by the day; empty until 0077 is in the database.
     supabase.from("guest_stays").select("room_id, start_date, nights").not("room_id", "is", null).is("cancelled_on", null)

@@ -1,5 +1,5 @@
 import { isHouse, termOf } from "@/lib/house";
-import { isOwner } from "@/lib/auth";
+import { sources, isOwner } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { notFound, redirect } from "next/navigation";
 import { getRoom } from "@/lib/rooms";
@@ -35,10 +35,11 @@ export default async function EditTenantPage({ params, searchParams }: PageProps
   const [{ code }, { sewa }] = await Promise.all([params, searchParams]);
   const [room, { t: tr }, owner] = await Promise.all([getRoom(code), getT(), isOwner()]);
   if (!room) notFound();
+  const src = await sources();
 
   const supabase = await createClient();
   const { data } = await supabase
-    .from("tenancies")
+    .from(src.stays)
     .select(
       "id, status, occupant_type, husband_name, monthly_rate, intro_rate, intro_months, notes, tenant:tenants(id, full_name, whatsapp, occupation, emergency_contact_name, emergency_contact_phone)",
     )
@@ -48,7 +49,7 @@ export default async function EditTenantPage({ params, searchParams }: PageProps
   const rows = (data ?? []) as unknown as Row[];
   const t = rows.find((r) => r.id === sewa) ?? rows.find((r) => r.status === "active") ?? rows[0];
   if (!t) redirect(`/kamar/${code}`);
-  const [parking, vehicles] = await Promise.all([loadParking(supabase), loadVehicles(supabase, t.tenant.id)]);
+  const [parking, vehicles] = await Promise.all([loadParking(supabase, src.kos), loadVehicles(supabase, t.tenant.id)]);
 
   return (
     <div className="space-y-8">

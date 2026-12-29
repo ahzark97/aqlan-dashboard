@@ -1,4 +1,5 @@
 import "server-only";
+import { sources } from "@/lib/auth";
 import type { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/invoices";
 import type { DayStays } from "@/components/building";
@@ -15,8 +16,8 @@ const day = (iso: string, add: number) => {
 };
 
 // Null until 0077 is in the database: the choice isn't shown then.
-export async function loadDayRates(supabase: Db): Promise<DayRates | null> {
-  const { data } = await supabase.from("property_settings").select("relative_day_rate_one, relative_day_rate_two").maybeSingle();
+export async function loadDayRates(supabase: Db, kos = "property_settings"): Promise<DayRates | null> {
+  const { data } = await supabase.from(kos).select("relative_day_rate_one, relative_day_rate_two").maybeSingle();
   if (!data) return null;
   const n = (v: unknown) => (v == null ? null : Number(v));
   return { one: n(data.relative_day_rate_one), two: n(data.relative_day_rate_two) };
@@ -38,7 +39,7 @@ export async function relativeIn(supabase: Db, roomId: string): Promise<{ from: 
   const today = todayJakarta();
   const { data } = await supabase
     .from("guest_stays")
-    .select("start_date, nights, people, tenancy:tenancies(tenant:tenants(full_name), room:rooms(code))")
+    .select(`start_date, nights, people, tenancy:${(await sources()).stays}(tenant:tenants(full_name), room:rooms(code))`)
     .eq("room_id", roomId)
     .is("cancelled_on", null)
     .gte("start_date", day(today, -31))

@@ -12,7 +12,7 @@ import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/l
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, itemAnchor, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
-import { getCurrentUser, isOwner, manages, seesMoney } from "@/lib/auth";
+import { sources, getCurrentUser, isOwner, manages, seesMoney } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { BlurredAmount } from "@/components/money-blur";
@@ -44,6 +44,7 @@ export default async function FacilitiesPage() {
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="fac" />;
   const supabase = await createClient();
   const [{ t, lang }, strict, owner, money] = await Promise.all([getT(), isOwner(), manages(), seesMoney()]);
+  const src = await sources();
   const yearStart = `${YEAR.format(new Date())}-01-01`;
   const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates, { data: types }, { data: used }, { data: living }, keys] = await Promise.all([
     supabase
@@ -56,12 +57,12 @@ export default async function FacilitiesPage() {
       .from("facility_items")
       .select("id, purchased_on, room:rooms(code), type:facility_types!inner(name), events:facility_events(event_type, event_date)")
       .eq("type.name", AC_NAME),
-    supabase.from("property_settings").select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
+    supabase.from(src.kos).select("property_name, ac_service_months, ac_technician_name, ac_technician_phone").maybeSingle(),
     supabase.from("building_meters").select("id, label, meter_no").order("sort_order"),
-    loadTemplates(supabase),
+    loadTemplates(supabase, src.kos),
     supabase.from("facility_types").select("id, name, name_en, sort_order").order("sort_order"),
     supabase.from("facility_items").select("facility_type_id"),
-    supabase.from("tenancies").select("room_id").eq("status", "active"),
+    supabase.from(src.stays).select("room_id").eq("status", "active"),
     strict ? loadSecrets(supabase) : null,
   ]);
   const techBody = bodyOf("teknisi", templates);

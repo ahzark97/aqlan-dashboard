@@ -35,11 +35,11 @@ export function kosInitials(name: string): string {
   );
 }
 
-// Reads the single property_settings row and signs the logo for an hour.
+// Reads the single row of the kos (from: sources() in lib/auth.ts) and signs the logo for an hour.
 // Owners and staff can both read it (RLS); the logo bucket allows staff reads.
-export async function loadKosCard(supabase: SupabaseClient): Promise<KosCardData> {
+export async function loadKosCard(supabase: SupabaseClient, from = "property_settings"): Promise<KosCardData> {
   const { data } = await supabase
-    .from("property_settings")
+    .from(from)
     .select("property_name, property_address, business_category, kos_types, opening_date, latitude, longitude, logo_path")
     .maybeSingle();
   let logoUrl: string | null = null;

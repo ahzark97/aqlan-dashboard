@@ -3,6 +3,7 @@ import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { formatDate } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
+import { sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { RoomPhotos } from "../../room-photos";
 
@@ -13,7 +14,7 @@ export default async function StayPhotosPage({ params }: PageProps<"/kamar/foto/
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
-  const { data } = await supabase.from("tenancies").select("status, start_date, end_date, room:rooms(code), tenant:tenants(full_name)").eq("id", id).maybeSingle();
+  const { data } = await supabase.from((await sources()).stays).select("status, start_date, end_date, room:rooms(code), tenant:tenants(full_name)").eq("id", id).maybeSingle();
   if (!data) {
     // A cleaner: the room, without the name.
     const { data: rows } = await supabase.rpc("cleaner_stays");

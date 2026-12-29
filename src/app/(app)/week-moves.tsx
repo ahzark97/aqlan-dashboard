@@ -7,6 +7,7 @@ import { weekFrom } from "@/lib/dues";
 import { shortDate } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
+import { sources } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 type Stay = { id: string; status: "active" | "booked"; start_date: string; billing_start: string | null; end_date: string | null; room: { code: string } | null; tenant: { full_name: string } | null };
@@ -16,7 +17,7 @@ type Stay = { id: string; status: "active" | "booked"; start_date: string; billi
 export async function WeekMoves() {
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const { data } = await supabase
-    .from("tenancies")
+    .from((await sources()).stays)
     .select("id, status, start_date, billing_start, end_date, room:rooms(code), tenant:tenants(full_name)")
     .in("status", ["active", "booked"]);
   const today = todayJakarta();
