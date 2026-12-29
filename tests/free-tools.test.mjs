@@ -33,6 +33,13 @@ test("iklan: yang kosong tidak ditulis, juga tidak setengah kalimat", () => {
     assert.ok(text.length > 40, id);
   }
 });
+test("setiap fasilitas yang dipilih muncul di semua versi, atau disebut tidak muat", () => {
+  for (const h of HAS) for (const x of adTexts({ ...full, has: [h.id] })) assert.ok(x.text.includes(h.id), `${x.id}: ${h.id}`);
+  for (const x of adTexts({ ...full, has: HAS.map((h) => h.id) })) {
+    for (const h of HAS) assert.ok(x.text.includes(h.id) || x.left?.includes(h.id), `${x.id}: ${h.id}`);
+    if (x.id !== "threads") assert.equal(x.left, undefined);
+  }
+});
 test("Threads dan X: selalu muat 280, yang penting tetap ada", () => {
   const of = (a) => adTexts(a).find((x) => x.id === "threads").text;
   assert.match(of(full), /kos putri di Tebet\? Kos Melati masih ada 2 kamar 🏠[\s\S]*Stasiun Tebet[\s\S]*1,5 juta\/bulan[\s\S]*WA 0812 3456 7890[\s\S]*#kosttebet$/);

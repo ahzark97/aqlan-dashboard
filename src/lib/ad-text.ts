@@ -35,9 +35,18 @@ const fitX = (parts: { text: string | false; drop?: number }[]): string => {
   }
 };
 
-export function adTexts(a: Ad): { id: string; where: [string, string]; text: string }[] {
+// left: chosen facilities that had no room (only the text for X has a limit).
+export function adTexts(a: Ad): { id: string; where: [string, string]; text: string; left?: string[] }[] {
   const name = a.kos.trim() || "Kos", place = a.place.trim(), near = a.near.trim(), more = a.more.trim(), phone = a.phone.trim();
   const who = a.who.toLowerCase(), left = a.empty > 0 ? `${a.empty} kamar kosong` : "", per = a.price ? `${rp(a.price)}/bulan` : "";
+  // As many of the chosen facilities as fit, the others by name.
+  const forX = (n: number): string => fitX([
+    { text: `Ada yang lagi cari kos ${who}${place ? ` di ${area(place)}` : ""}? ${name} masih ada ${a.empty > 0 ? `${a.empty} kamar` : "kamar"} 🏠` }, { text: "" },
+    { text: near !== "" && `📍 Dekat ${near}`, drop: 2 }, { text: a.price > 0 && `💰 ${short(a.price)}/bulan` }, { text: n > 0 && `✅ ${a.has.slice(0, n).join(", ")}`, drop: 3 }, { text: "" },
+    { text: phone ? `WA ${phone}, atau reply aja 😊` : "Reply atau DM aja ya 😊" }, { text: place ? tag(`kost ${area(place)}`) : "#infokost", drop: 4 },
+  ]);
+  let n = a.has.length;
+  while (n > 0 && !forX(n).includes("✅")) n--;
   return [
     {
       id: "situs", where: ["Mamikos, OLX, dan situs iklan", "Mamikos, OLX and listing sites"],
@@ -59,21 +68,17 @@ export function adTexts(a: Ad): { id: string; where: [string, string]; text: str
     },
     {
       id: "whatsapp", where: ["Status WhatsApp", "WhatsApp status"],
-      text: lines([`Ada kamar kosong di ${name}${place ? `, ${area(place)}` : ""} 🏠`, [`Kos ${who}`, a.price && `${short(a.price)}/bulan`, a.has.slice(0, 3).join(", ")].filter(Boolean).join(" · "), "Yang cari kos, atau punya teman yang cari, chat saya ya 😊"]),
+      text: lines([`Ada kamar kosong di ${name}${place ? `, ${area(place)}` : ""} 🏠`, [`Kos ${who}`, a.price && `${short(a.price)}/bulan`, a.has.join(", ")].filter(Boolean).join(" · "), "Yang cari kos, atau punya teman yang cari, chat saya ya 😊"]),
     },
     {
       id: "threads", where: ["Threads dan X (Twitter)", "Threads and X (Twitter)"],
-      text: fitX([
-        { text: `Ada yang lagi cari kos ${who}${place ? ` di ${area(place)}` : ""}? ${name} masih ada ${a.empty > 0 ? `${a.empty} kamar` : "kamar"} 🏠` }, { text: "" },
-        { text: near !== "" && `📍 Dekat ${near}`, drop: 2 }, { text: a.price > 0 && `💰 ${short(a.price)}/bulan` }, { text: a.has.length > 0 && `✅ ${a.has.slice(0, 4).join(", ")}`, drop: 3 }, { text: "" },
-        { text: phone ? `WA ${phone}, atau reply aja 😊` : "Reply atau DM aja ya 😊" }, { text: place ? tag(`kost ${area(place)}`) : "#infokost", drop: 4 },
-      ]),
+      text: forX(n), left: a.has.slice(n),
     },
     {
       id: "instagram", where: ["Instagram", "Instagram"],
       text: lines([
         `Cari kos ${who}${place ? ` di ${area(place)}` : ""}? ${name} masih ada kamar ✨`, "",
-        per && `💰 ${per}`, near && `📍 Dekat ${near}`, a.has.length > 0 && `🛏️ ${a.has.slice(0, 6).join(", ")}`, "",
+        per && `💰 ${per}`, near && `📍 Dekat ${near}`, a.has.length > 0 && `🛏️ ${a.has.join(", ")}`, "",
         phone ? `Chat WA ${phone} untuk jadwal survei.` : "DM untuk jadwal survei.", "",
         [...new Set(["#kost", "#infokost", tag(`kost ${a.who.split(" ")[0]}`), place && tag(`kost ${area(place)}`), place.includes(",") && tag(`kost ${place.split(",")[1]}`)].filter(Boolean))].join(" "),
       ]),

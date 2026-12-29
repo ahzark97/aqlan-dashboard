@@ -59,6 +59,7 @@ export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> })
             {all.map((x) => <button key={x.id} type="button" aria-pressed={x.id === at} onClick={() => setAt(x.id)} className={"key key-small min-h-11 rounded-xl px-3 text-sm font-semibold last:odd:col-span-2 " + (x.id === at ? "key-teal key-down" : "key-plain")}>{t(...x.where)}</button>)}
           </div>
           <p lang="id" aria-live="polite" className="min-h-64 whitespace-pre-line rounded-2xl bg-white p-4 text-[0.9375rem] leading-relaxed text-stone-900 ring-1 ring-stone-200 [overflow-wrap:anywhere]">{shown.text}</p>
+          {shown.left && shown.left.length > 0 && <p role="status" className="rounded-xl bg-gold-50 px-3 py-2.5 text-sm text-gold-700 ring-1 ring-gold-200">{t(`X hanya memuat 280 karakter. Tidak ikut: ${shown.left.join(", ")}.`, `X only takes 280 characters. Left out: ${shown.left.join(", ")}.`)}</p>}
           <div className="flex flex-wrap gap-2">
             <CopyButton text={shown.text} label={t("Salin teks", "Copy the text")} className="key key-teal inline-flex min-h-12 items-center gap-2 rounded-xl px-5 font-semibold" />
             <a href={waChat(null, shown.text)} target="_blank" rel="noopener noreferrer" className="key key-green inline-flex min-h-12 items-center rounded-xl px-5 font-semibold">{t("Kirim di WhatsApp", "Send on WhatsApp")}</a>
