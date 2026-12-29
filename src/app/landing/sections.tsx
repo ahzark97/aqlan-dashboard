@@ -40,8 +40,8 @@ export function Steps({ t }: { t: T }) {
     [
       t("Masukkan penghuni", "Add your tenants"),
       t(
-        "Nama, foto KTP, tanggal masuk, dan deposit. Penghuni lama juga bisa.",
-        "Name, KTP photo, move-in date and deposit. Current tenants too.",
+        "Impor dari Excel atau Google Sheets, atau isi satu per satu. Foto KTP diunggah per kamar.",
+        "Import from Excel or Google Sheets, or add them one by one. KTP photos are uploaded per room.",
       ),
     ],
     [

@@ -20,6 +20,7 @@ export function PlanTable({ t }: { t: T }) {
     [t("Kamar & penghuni", "Rooms & tenants"), [
       [t("Denah kamar dan statusnya", "Room map with each room's status"), true, true, true],
       [t("Data penghuni dan foto KTP", "Tenant records and ID photos"), true, true, true],
+      [t("Impor penghuni dan riwayat penghuni lama dari Excel", "Import tenants and past tenants from Excel"), true, true, true],
       [t("Booking, DP, dan deposit", "Bookings, down payments and deposits"), true, true, true],
       [t("Pesan kamar sebelum kosong", "Book a room before it's empty"), true, true, true],
       [t("Kendaraan penghuni, biaya dan batas parkir", "Tenants' vehicles, parking fees and limits"), true, true, true],
@@ -48,6 +49,7 @@ export function PlanTable({ t }: { t: T }) {
     ]],
     [t("Keuangan", "Money"), [
       [t("Biaya operasional dan biaya rutin", "Operating and recurring costs"), false, true, true],
+      [t("Impor biaya dan barang dari Excel", "Import costs and items from Excel"), false, true, true],
       [t("Untung bersih terhitung sendiri", "Automatic net profit"), false, true, true],
       [t("Laporan Excel dan PDF", "Excel and PDF reports"), false, true, true],
       [t("Semua properti di satu layar, laporan gabungan", "All properties on one screen, combined report"), false, false, "soon"],
