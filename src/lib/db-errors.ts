@@ -5,6 +5,12 @@ import type { Lang } from "@/lib/i18n-shared";
 // Messages our own database functions raise (supabase/migrations), in
 // Indonesian. English versions here; a part matched by (.+) is carried over.
 const EN: [RegExp, string][] = [
+  [/^Baris (\d+): Kamar ini sudah ada penghuninya\.$/, "Row $1: someone already lives in this room."],
+  [/^Baris (\d+): (.+)$/, "Row $1 can't be imported: $2"],
+  [/^Impor ini tidak bisa dibatalkan lagi\.$/, "This import can't be undone any more."],
+  [/^Sudah ada pembayaran, dokumen, atau catatan baru untuk penghuni dari impor ini, jadi tidak bisa dibatalkan sekaligus\.$/, "There are new payments, documents or notes for tenants from this import, so it can't be undone in one go."],
+  [/^Masih ada pembayaran langganan yang diproses\. Tunggu sampai selesai, lalu coba lagi\.$/, "A subscription payment is still being processed. Wait until it finishes, then try again."],
+  [/^Nama kos belum sama\.$/, "The name doesn't match yet."],
   [/^Paket Anda memuat paling banyak (.+) kamar\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 rooms. Upgrade under Subscription."],
   [/^Paket Anda memuat paling banyak (.+) staf\. Naikkan paket di menu Langganan\.$/, "Your plan holds at most $1 staff. Upgrade under Subscription."],
   [/^Paket Anda memuat paling banyak (.+) staf, termasuk undangan yang belum dipakai\. Hentikan akses atau batalkan undangan dulu\.$/, "Your plan holds at most $1 staff, counting invites not used yet. Stop someone's access or cancel an invite first."],

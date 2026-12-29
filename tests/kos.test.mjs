@@ -57,6 +57,7 @@ async function fill(t, who) {
   await t.q("select count_quick_message('harga', 'calon')");
   await t.q("insert into kos_secrets (wifi_name, gate_code) values ('Kos', '1234')");
   await t.q("select create_staff_invite('Budi')");
+  await t.q("insert into imports (file_name, tenants) values ('uji.xlsx', 1)");
   await t.be("admin");
   await t.q("insert into staff_log (property_id, who_name, about, what) select property_id, 'Uji', 'tenants', 'add' from profiles where id = $1", [who]);
   await t.q("insert into alert_log (property_id, day) select property_id, '2026-01-01' from profiles where id = $1", [who]);
@@ -362,3 +363,23 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
     await t.q("select accept_staff_invite($1, 'Sari')", [again]);
     assert.equal(await t.one("select is_staff()"), true);
   }));
+
+test("satu kos dihapus: semua tabelnya kosong, kos lain tidak berubah sedikit pun", () => as(db, "admin", async (t) => {
+  await fill(t, OWNER);
+  await t.be(OTHER); await newKos(t);
+  await fill(t, OTHER);
+  await t.be("admin");
+  await t.q("insert into private.app_secrets values ('alert', encode(sha256(convert_to('x', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex");
+  const [mine, theirs] = [await kosOf(t, OWNER), await kosOf(t, OTHER)], before = await snapshot(t, mine);
+  await t.be(OTHER); await t.q("select close_ask('Kos Dua', 'coba')");
+  await t.be("admin");
+  assert.equal(await t.one("select close_finish('x', $1)", [theirs]), false, "sakelar mati");
+  await t.q("update private.close_switch set live = true");
+  assert.equal(await t.one("select close_finish('x', $1)", [theirs]), false, "belum tanggalnya");
+  await t.q(`update private.closing set delete_on = ${TODAY}`);
+  assert.equal(await t.one("select close_finish('x', $1)", [mine]), false, "tidak diminta");
+  assert.equal(await t.one("select close_finish('x', $1)", [theirs]), true);
+  for (const n of tables) assert.equal(await t.one(`select count(*)::int from public."${n}" where property_id = $1`, [theirs]), 0, n);
+  assert.equal(await t.one("select count(*)::int from properties where id = $1", [theirs]), 0);
+  assert.equal(await snapshot(t, mine), before);
+}));

@@ -132,7 +132,7 @@ function sections(t: T): LegalSection[] {
           t("Kontrak digital: disimpan bersama data sewa. Tautan untuk penghuni berlaku 14 hari, dan 30 hari setelah ditandatangani atau diberi e-meterai.", "Digital contracts: kept with the tenancy records. The tenant's link works for 14 days, and for 30 days after signing or adding e-meterai."),
           t("Data sewa dan pembayaran: selama akun kos aktif, untuk pembukuan.", "Tenancy and payment records: while the kos account is active, for bookkeeping."),
           t("Cadangan terenkripsi: bisa masih memuat data yang sudah dihapus dari aplikasi, sampai cadangan itu ikut dihapus.", "Encrypted backups: may still hold data already deleted from the app, until the backup itself is deleted."),
-          t("Akun pemilik kos dan staf: selama akun aktif, lalu sampai Anda minta dihapus. Catatan pembayaran langganan bisa disimpan lebih lama untuk pembukuan dan pajak.", "Owner and staff accounts: while the account is active, then until you ask us to delete them. Subscription payment records may be kept longer for bookkeeping and tax."),
+          t("Akun pemilik kos dan staf: selama akun aktif. Kalau pemilik menghapus akunnya, semua data, foto, dan login kos itu dihapus 14 hari kemudian. Catatan pembayaran langganan bisa disimpan lebih lama untuk pembukuan dan pajak.", "Owner and staff accounts: while the account is active. If the owner deletes the account, all of that kos's data, photos and logins are deleted 14 days later. Subscription payment records may be kept longer for bookkeeping and tax."),
           t("Daftar tunggu: sampai Anda minta dihapus.", "Waitlist: until you ask us to delete it."),
         ],
       ],

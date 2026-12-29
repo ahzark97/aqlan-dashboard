@@ -5,7 +5,7 @@ import { SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, DatabaseBackup, Presentation, Signature, UserPlus, type LucideIcon } from "lucide-react";
+import { Building2, ChevronRight, DatabaseBackup, FileUp, Presentation, Signature, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT } from "@/lib/i18n";
@@ -181,6 +181,9 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/akun/tanda-tangan" Icon={Signature} title={t("Tanda tangan", "Signature")} note={t("Dipakai di kwitansi dan kontrak.", "Used on receipts and contracts.")} />
+      )}
+      {tab === "kos" && canEdit && (
+        <LinkRow href="/pengaturan/impor" Icon={FileUp} title={t("Impor data", "Import data")} note={t("Pindahkan daftar penghuni dari Excel atau Google Sheets.", "Bring your tenant list from Excel or Google Sheets.")} />
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />

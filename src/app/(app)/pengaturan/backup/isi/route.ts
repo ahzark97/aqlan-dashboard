@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (user.profile?.role !== "owner") return NextResponse.json({ error: "Tidak diizinkan" }, { status: 403 });
-  if (!planHas(user.plan, "pro")) return NextResponse.json({ error: "Paket Pro" }, { status: 402 });
+  // Whoever is leaving gets a copy, on any plan.
+  if (!planHas(user.plan, "pro") && !user.plan?.closing_on) return NextResponse.json({ error: "Paket Pro" }, { status: 402 });
   try {
     const body = await buildBackup(await createClient(), req.nextUrl.searchParams.get("ktp") === "1");
     return NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });

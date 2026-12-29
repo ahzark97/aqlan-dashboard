@@ -14,10 +14,11 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type Notice = {
   id: string;
-  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in" | "report";
+  kind: "ending7" | "ending1" | "paid" | "staff" | "contract" | "signup" | "let_in" | "report" | "closing" | "closing3";
   kos: string;
   plan: string;
   emails: string[];
+  closing_on?: string | null;
   until: string | null;
   days: number | null;
   trial: boolean;
@@ -28,7 +29,7 @@ export type Notice = {
   report?: { room: string | null; title: string; kind: ReportKind; photo: boolean } | null;
 };
 
-const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door", report: "bills" };
+const PIC: Record<Notice["kind"], MailPic> = { ending7: "calendar", ending1: "calendar", paid: "receipt", staff: "person", contract: "shield", signup: "person", let_in: "door", report: "bills", closing: "calendar", closing3: "calendar" };
 
 const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
 
@@ -80,6 +81,19 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
       link: `${home}/`,
     };
   }
+  if ((n.kind === "closing" || n.kind === "closing3") && n.closing_on) {
+    const on = formatDate(n.closing_on);
+    return {
+      subject: n.kind === "closing" ? `Akun Kozin ${n.kos} akan dihapus ${on}` : `Sebentar lagi: akun Kozin ${n.kos} dihapus ${on}`,
+      lines: [
+        `Ada permintaan untuk menghapus akun ${n.kos}. Pada ${on} semua data, foto, dan login pemilik serta stafnya dihapus dan tidak bisa dikembalikan.`,
+        "Sampai hari itu semuanya masih bisa dipakai, dan salinan data bisa diunduh, juga di paket Free.",
+        "Berubah pikiran, atau bukan Anda yang meminta? Batalkan dengan sekali ketuk, lalu ganti kata sandi Anda.",
+      ],
+      button: "Lihat atau batalkan",
+      link: `${home}/akun/hapus`,
+    };
+  }
   if (n.kind === "report" && n.report) {
     const r = n.report;
     const where = r.room ? `Kamar ${r.room}` : "Penghuni";
@@ -122,7 +136,7 @@ function content(n: Notice, home: string): { subject: string; lines: string[]; r
 export function noticeMail(n: Notice, home: string) {
   const c = content(n, home);
   if (!c) return null;
-  const foot = ["paid", "contract", "signup", "let_in"].includes(n.kind) ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di menu Pesan & email.";
+  const foot = ["paid", "contract", "signup", "let_in", "closing", "closing3"].includes(n.kind) ? `Ada yang keliru? Balas ke ${SITE.email}.` : "Email ini bisa dimatikan di menu Pesan & email.";
   return {
     subject: c.subject,
     replyTo: SITE.email,

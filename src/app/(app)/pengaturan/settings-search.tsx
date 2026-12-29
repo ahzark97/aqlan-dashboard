@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
-  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarPlus, Crown, DatabaseBackup, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarPlus, Crown, DatabaseBackup, FileUp, UserX, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 
@@ -28,6 +28,8 @@ const ENTRIES: Entry[] = [
   { tab: "kos", id: "s-contract", title: ["Kontrak dan peraturan properti", "Contract and house rules"], words: "kontrak digital perjanjian sewa peraturan tata tertib tanda tangan contract agreement house rules sign", Icon: FileSignature, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "kos", id: "", to: "/poster", title: ["Poster dan tanda", "Posters and signs"], words: "poster tanda cetak print aturan kulkas toilet dapur sepatu disewakan rokok cctv wifi tata tertib stiker sign", Icon: Presentation, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "kos", id: "", to: "/alat", title: ["Alat & panduan", "Tools & guides"], words: "alat panduan kwitansi manual teks iklan mamikos facebook promosi advert receipt kalkulator untung hitung cara menagih contoh kontrak tools guide calculator profit", Icon: Presentation, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "kos", id: "", to: "/pengaturan/impor", title: ["Impor data", "Import data"], words: "impor import excel csv google sheets pindah data lama masukkan daftar penghuni upload unggah migrasi", Icon: FileUp, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "kos", id: "", to: "/akun/hapus", title: ["Hapus akun", "Delete account"], words: "hapus akun tutup akun berhenti keluar delete account close stop", Icon: UserX, tone: "bg-stone-100 text-stone-600" },
   { tab: "kos", id: "", to: "/pengaturan/backup", title: ["Backup data", "Data backup"], words: "backup cadangan unduh semua data zip excel foto ekspor export download", Icon: DatabaseBackup, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "harga", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },

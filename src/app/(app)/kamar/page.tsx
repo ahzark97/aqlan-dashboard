@@ -130,6 +130,7 @@ export default async function RoomsPage() {
             action={firstEmpty ? { href: `/kamar/${firstEmpty.code}/penghuni-baru`, label: t(`Tambah penghuni di ${firstEmpty.code}`, `Add a tenant to ${firstEmpty.code}`) } : undefined}
           >
             {t("Belum ada penghuni. Tanggal sewa mereka muncul di sini.", "No tenants yet. Their rent days show up here.")}
+            {owner && <Link href="/pengaturan/impor" className="mt-2 block font-semibold text-emerald-800 underline">{t("Sudah punya daftarnya di Excel? Impor saja.", "Already have the list in Excel? Import it.")}</Link>}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-stone-100">

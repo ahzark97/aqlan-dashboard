@@ -33,8 +33,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     pindah: [
       t("Saya masih pakai buku atau Excel. Susah pindahnya?", "I still use a notebook or Excel. Is it hard to switch?"),
       t(
-        "Tidak, tapi datanya Anda isi sendiri; impor dari Excel belum ada. Buat kamarnya per lantai, lalu tambahkan penghuni yang sudah tinggal dengan tanggal masuknya. Sewa yang sudah jatuh tempo otomatis dicatat lunas dan tagihan berikutnya berjalan dari situ, jadi catatan lama tidak perlu disalin semua.",
-        "No, but you enter the data yourself; there's no Excel import yet. Set up your rooms floor by floor, then add the tenants who already live there with their move-in date. Rent already due is recorded as paid and the next bills carry on from there, so you don't need to copy all your old notes.",
+        "Tidak. Pilih file Excel atau CSV Anda, atau tempel dari Google Sheets. Kozin mengenali kolomnya, membuat kamar yang belum ada, dan menunjukkan baris yang perlu dibetulkan sebelum disimpan. Sewa yang sudah jatuh tempo dicatat lunas, kecuali yang Anda tandai belum bayar, dan impornya bisa dibatalkan 7 hari. Foto KTP diunggah belakangan per kamar. Masih pakai buku? Tambahkan penghuninya satu per satu dengan tanggal masuknya.",
+        "No. Choose your Excel or CSV file, or paste from Google Sheets. Kozin recognises the columns, makes rooms that don't exist yet, and shows which rows need correcting before anything is saved. Rent already due is recorded as paid, except where you mark it unpaid, and you can undo the import for 7 days. ID photos are uploaded later, per room. Still using a notebook? Add the tenants one by one with their move-in date.",
       ),
     ],
     aman: [
@@ -181,8 +181,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     unduh: [
       t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
-        "Bisa. Mulai paket Pro, semua data bisa diunduh kapan saja dalam satu file ZIP: Excel berisi kamar, penghuni, kendaraan, tamu, tagihan, diskon, biaya, layanan, tugas, dan harga, ditambah foto dan kontraknya. Foto KTP hanya ikut kalau Anda memilihnya. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "Yes. From Pro up, all your data downloads any time in one ZIP file: an Excel file with rooms, tenants, vehicles, guests, bills, discounts, costs, services, tasks and prices, plus the photos and contracts. ID photos are only included if you choose so. For a copy of your data on Free, or to delete your account, send a message with the form below.",
+        "Bisa. Mulai paket Pro, semua data bisa diunduh kapan saja dalam satu file ZIP: Excel berisi kamar, penghuni, kendaraan, tamu, tagihan, diskon, biaya, layanan, tugas, dan harga, ditambah foto dan kontraknya. Foto KTP hanya ikut kalau Anda memilihnya. Akun dihapus lewat Akun saya: ada jeda 14 hari, bisa dibatalkan, dan selama itu salinan data terbuka untuk semua paket. Untuk salinan data di paket Free tanpa menghapus akun, kirim pesan lewat formulir di bawah.",
+        "Yes. From Pro up, all your data downloads any time in one ZIP file: an Excel file with rooms, tenants, vehicles, guests, bills, discounts, costs, services, tasks and prices, plus the photos and contracts. ID photos are only included if you choose so. You delete your account under My account: there's a 14-day wait, you can cancel, and during it every plan can download a copy. For a copy on Free without deleting the account, send a message with the form below.",
       ),
     ],
   } satisfies Record<string, [string, string]>;

@@ -169,11 +169,14 @@ export default async function AccountPage() {
             {arrow}
           </Link>
         </li>
-        <li>
+        <li className="flex items-center">
+          <div className="min-w-0 flex-1">
           <LogoutButton className={row}>
             <LogOut className={icon} aria-hidden="true" />
             <span className="flex-1 font-medium text-stone-900">{t("Keluar", "Log out")}</span>
           </LogoutButton>
+          </div>
+          {owner && <Link href="/akun/hapus" className="key key-plain key-small mr-4 inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 text-sm font-semibold sm:mr-5">{t("Hapus akun", "Delete account")}</Link>}
         </li>
       </ul>
     </div>
