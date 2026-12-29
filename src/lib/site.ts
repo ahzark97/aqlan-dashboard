@@ -15,7 +15,7 @@ export const SITE = {
   linkedin: "https://www.linkedin.com/company/kozinindonesia", // Kozin's company page
   // Kozin's own accounts and its Google Play page. Empty = shown as "Segera",
   // without a link. Paste the full address once the account exists.
-  social: { youtube: "", instagram: "https://www.instagram.com/kozin.id/", threads: "https://www.threads.com/@kozin.id", tiktok: "", facebook: "" },
+  social: { youtube: "", instagram: "https://www.instagram.com/kozin.id/", threads: "https://www.threads.com/@kozin.id", tiktok: "", facebook: "https://www.facebook.com/profile.php?id=61598367682851" },
   playStore: "",
   // The landing page's film: a YouTube id (the part after "v="). Empty = the
   // screen says "Segera tayang". Name YouTube in /privasi before filling it in.
