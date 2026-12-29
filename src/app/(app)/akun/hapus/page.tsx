@@ -47,7 +47,7 @@ export default async function ClosePage() {
           </section>
         </>
       ) : (
-        <CloseSteps facts={f} free={user.plan?.plan === "free"} canBackup={planHas(user.plan, "pro")} email={SITE.email} whatsapp={SITE.whatsappText} />
+        <CloseSteps facts={f} free={user.plan?.plan === "free"} canBackup={planHas(user.plan, "pro")} email={SITE.email} />
       )}
     </div>
   );

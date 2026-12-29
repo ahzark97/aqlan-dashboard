@@ -2,7 +2,7 @@
 
 Akun saya → Hapus akun. Owners only; not Kozin's founding kos.
 
-1. Why? Each reason shows what may solve it (Free plan, backup, two-step sign-in, contact).
+1. Why? Each reason shows what may solve it (Free plan, backup, two-step sign-in). "Sulit dipakai" and "Alasan lain" have a message box instead: it goes to info@kozin.id by email, and a reply goes to the owner. It is optional and not stored in the app.
 2. What goes with it, in the owner's own numbers, each ticked: tenants living there, deposits held, unpaid bills, paid days left, other logins.
 3. The name of the kos, then a popup.
 
