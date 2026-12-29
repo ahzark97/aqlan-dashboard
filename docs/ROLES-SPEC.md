@@ -5,7 +5,7 @@ Owner's request, 29 Dec 2026: "staff nanti ada cleaner, caretaker, dan admin jug
 needs). for the feature access you sort it out."
 
 Status, 29 Dec 2026: the database part for **cleaner and caretaker** is written and
-tested (0086), waiting for the owner to install it. The pages to choose a role are
+tested, and installed on the live database on 29 Dec (0086). The pages to choose a role are
 not built; admin is only designed.
 
 ## Today
