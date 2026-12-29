@@ -5,7 +5,7 @@ import { SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, DatabaseBackup, Presentation, UserPlus, type LucideIcon } from "lucide-react";
+import { Building2, ChevronRight, DatabaseBackup, Presentation, Signature, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT } from "@/lib/i18n";
@@ -89,7 +89,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     dayRates,
     { data: recapRow },
   ] = await Promise.all([
-    tab === "tim" ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
+    tab === "tim" || prices ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
       .from("property_settings")
       .select(
@@ -165,7 +165,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         label={t("Bagian pengaturan", "Settings parts")}
         tabs={[
           { href: "/pengaturan", label: t("Harga & tagihan", "Prices & bills"), short: t("Harga", "Prices"), on: tab === "harga" },
-          { href: "/pengaturan?tab=kos", label: t("Dokumen", "Documents"), short: t("Dokumen", "Docs"), on: tab === "kos" },
+          { href: "/pengaturan?tab=kos", label: t("Dokumen & alat", "Documents & tools"), short: t("Dokumen", "Docs"), on: tab === "kos" },
           { href: "/pengaturan?tab=tim", label: t("Staf & servis", "Staff & service"), short: t("Staf", "Staff"), on: tab === "tim" },
           ...(canEdit ? [{ href: "/langganan", label: t("Langganan", "Subscription"), short: t("Paket", "Plan") }] : []),
         ]}
@@ -180,9 +180,12 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         <LinkRow href="/alat" Icon={Presentation} title={t("Poster, alat & panduan", "Posters, tools & guides")} note={t("Poster siap cetak, kalkulator untung, cara menagih, contoh kontrak.", "Posters to print, a profit calculator, how to collect rent, a sample contract.")} />
       )}
       {tab === "kos" && canEdit && (
+        <LinkRow href="/akun/tanda-tangan" Icon={Signature} title={t("Tanda tangan", "Signature")} note={t("Dipakai di kwitansi dan kontrak.", "Used on receipts and contracts.")} />
+      )}
+      {tab === "kos" && canEdit && (
         <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />
       )}
-      {tab === "tim" && canEdit && <ServicesForm services={services} />}
+      {tab === "tim" && canEdit && <ServicesForm kind="upkeep" services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}
       {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contract"]} about={["Penghuni membaca dan menandatangani kontrak Anda di HP-nya, tanpa akun.", "Tenants read and sign your contract on their phone, no account needed."]} />)}
       {SHOW[tab].length > 0 && <SettingsForm
@@ -230,6 +233,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} about={["Denda mengikuti aturan Anda dan ditagih sekali ketuk.", "Fees follow your own rule and are charged in one tap."]} />)}
       {tab === "harga" && canEdit && <MonthlyFeesForm fees={monthlyFees} rooms={(roomRows ?? []) as { id: string; code: string }[]} />}
+      {tab === "harga" && canEdit && <ServicesForm kind="tenant" services={services} />}
       {tab === "harga" && parking && <ParkingForm parking={parking} used={parked} />}
       {SHOW[tab].length > 0 && canEdit && (
         <div id={SAVE_SLOT} className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 md:bottom-4" />

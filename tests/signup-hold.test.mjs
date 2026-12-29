@@ -56,7 +56,7 @@ test("tanpa penahanan, pendaftar langsung masuk seperti dulu", () => as(db, OWNE
   assert.equal(await t.one(`select (my_plan() ->> 'trial_until')::date = ${D} + 14 and not (my_plan() ->> 'waiting')::boolean`), true);
 }));
 
-test("kos yang sudah ada tidak ikut menunggu", () => as(db, STAFF, async (t) => {
+test("kos yang sudah ada tidak ikut menunggu", () => as(db, OWNER, async (t) => {
   assert.equal((await t.one("select my_plan()")).waiting, false);
   await t.q(TENANT);
 }));

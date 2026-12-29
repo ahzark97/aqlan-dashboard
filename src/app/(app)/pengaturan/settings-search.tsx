@@ -30,7 +30,7 @@ const ENTRIES: Entry[] = [
   { tab: "kos", id: "", to: "/alat", title: ["Alat & panduan", "Tools & guides"], words: "alat panduan kalkulator untung hitung cara menagih contoh kontrak tools guide calculator profit", Icon: Presentation, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "kos", id: "", to: "/pengaturan/backup", title: ["Backup data", "Data backup"], words: "backup cadangan unduh semua data zip excel foto ekspor export download", Icon: DatabaseBackup, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-upkeep", title: ["Servis gedung", "Building upkeep"], words: "servis gedung kuras toren pest control tukang listrik pipa cat upkeep", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
-  { tab: "tim", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
+  { tab: "harga", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "tim", id: "", to: "/setup/staf#sorot", title: ["Akun staf", "Staff accounts"], words: "staf staff penjaga undang invite akses login akun keuangan access caretaker", Icon: UserPlus, tone: "bg-cat-net text-cat-net-ink" },
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
@@ -44,7 +44,7 @@ const ENTRIES: Entry[] = [
 
 const TAB_NAME: Record<Tab, [string, string]> = {
   harga: ["Harga & tagihan", "Prices & bills"],
-  kos: ["Dokumen", "Documents"],
+  kos: ["Dokumen & alat", "Documents & tools"],
   tim: ["Staf & servis", "Staff & service"],
   email: ["Pesan & email", "Messages & email"],
   langganan: ["Langganan", "Subscription"],

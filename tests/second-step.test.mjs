@@ -21,7 +21,7 @@ test("kata sandi saja tidak membuka apa pun setelah dua langkah menyala", () => 
   for (const table of ["tenants", "tenant_documents", "invoices", "payments", "contracts", "tasks", "property_settings", "subscriptions"])
     assert.equal(await t.one(`select count(*)::int from ${table}`), 0, table);
   assert.equal(await t.one("select my_plan() is null"), true);
-  await t.refused("insert into tenants (full_name, whatsapp) values ('X', '6281200000001')", [], /row-level security|null value/);
+  await t.refused("insert into tenants (full_name, whatsapp) values ('X', '6281200000001')", [], /row-level security|null value|Hanya pemilik/);
   await t.refused("select create_staff_invite('Sari', false)", [], /./);
   await level(t, "aal2");
   assert.deepEqual(await sees(t), ALL);

@@ -64,7 +64,7 @@ export function TenantServices({
         <p className="mt-3 rounded-xl border border-dashed border-stone-300 px-4 py-4 text-sm text-stone-600">
           {t("Belum ada layanan untuk penghuni (galon, gas, laundry…). ", "No tenant services yet (gallons, gas, laundry…). ")}
           {owner && (
-            <Link href="/pengaturan?tab=tim#s-layanan" className="font-semibold text-emerald-800 underline">
+            <Link href="/pengaturan?tab=harga#s-layanan" className="font-semibold text-emerald-800 underline">
               {t("Atur di Pengaturan", "Set them up in Settings")}
             </Link>
           )}

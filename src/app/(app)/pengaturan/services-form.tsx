@@ -13,25 +13,26 @@ import { keepOnError } from "@/lib/submit";
 
 const quiet = "key key-plain key-small inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold";
 
-// Pengaturan → Staf & servis: the owner's own list of services. Building
-// upkeep (vendor, usual price) and tenant services (price per unit).
-export function ServicesForm({ services }: { services: Service[] }) {
+// The owner's own list of services. Building upkeep (vendor, usual price) is
+// in Pengaturan → Staf & servis; tenant services (price per unit) are with the
+// prices, in Harga & tagihan.
+export function ServicesForm({ kind, services }: { kind: ServiceKind; services: Service[] }) {
   const t = useT();
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Group
-        kind="upkeep"
-        title={t("Servis gedung", "Building upkeep")}
-        hint={t("Kuras toren, pest control, tukang listrik… Biayanya jadi pengeluaran, jadi mengurangi laba.", "Tank cleaning, pest control, electricians… Costs are expenses, so they lower profit.")}
-        services={services.filter((s) => s.kind === "upkeep")}
-      />
-      <Group
-        kind="tenant"
-        title={t("Layanan untuk penghuni", "Services for tenants")}
-        hint={t("Galon, gas, laundry… Ditagihkan ke penghuni, jadi pemasukan saat dibayar.", "Gallons, gas, laundry… Billed to the tenant, so it's income once paid.")}
-        services={services.filter((s) => s.kind === "tenant")}
-      />
-    </div>
+  const own = services.filter((s) => s.kind === kind);
+  return kind === "upkeep" ? (
+    <Group
+      kind="upkeep"
+      title={t("Servis gedung", "Building upkeep")}
+      hint={t("Kuras toren, pest control, tukang listrik… Biayanya jadi pengeluaran, jadi mengurangi laba.", "Tank cleaning, pest control, electricians… Costs are expenses, so they lower profit.")}
+      services={own}
+    />
+  ) : (
+    <Group
+      kind="tenant"
+      title={t("Layanan untuk penghuni", "Services for tenants")}
+      hint={t("Galon, gas, laundry… Ditagihkan ke penghuni, jadi pemasukan saat dibayar.", "Gallons, gas, laundry… Billed to the tenant, so it's income once paid.")}
+      services={own}
+    />
   );
 }
 

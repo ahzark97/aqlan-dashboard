@@ -4,8 +4,9 @@ Owner's request, 29 Dec 2026: "staff nanti ada cleaner, caretaker, dan admin jug
 (most features can be accessed except the most upmost crucial that only the owner
 needs). for the feature access you sort it out."
 
-Status: designed, **not built**. Needs a database change (0086), which the owner
-approves separately.
+Status, 29 Dec 2026: the database part for **cleaner and caretaker** is written and
+tested (0086), waiting for the owner to install it. The pages to choose a role are
+not built; admin is only designed.
 
 ## Today
 One kind of staff. The owner can only choose "may see the money" (read only).
@@ -37,6 +38,15 @@ Read = see it. Do = see and change it.
 Why these stay with the owner: they change where money goes (bank account), can
 hide money that went missing (void, discounts), or take everyone's personal data
 out of Kozin (backup, ID photos).
+
+Correction: a caretaker today can also change a tenant's name, WhatsApp,
+emergency contact, vehicles and notes, check in a booking, record a guest and
+close a room for repairs. 0086 keeps that.
+
+Known gap: every staff account can still read the kos's prices and bank account
+(`property_settings`) and a tenant's rent (`tenancies.monthly_rate`, not a
+cleaner) by asking the database directly; the pages don't show them. Closing it
+means moving those columns to a table of their own.
 
 ## Rules
 - The database decides, not the page: every rule above is an access rule on the
