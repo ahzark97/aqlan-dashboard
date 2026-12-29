@@ -35,7 +35,7 @@ function Badge({ name, no, cx, cy, r, main, onMain }: { name: IconName; no: bool
   );
 }
 
-export type SheetKos = { name: string; logo: string | null };
+export type SheetKos = { guest?: boolean; name: string; logo: string | null };
 type Props = { p: Poster; kos: SheetKos; measure: Measure; font: string };
 
 // One A4 page as a drawing, in tenths of a millimetre. The same drawing is the
@@ -50,6 +50,7 @@ export function PosterSheet({ p, kos, measure, font, className }: Props & { clas
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${w} ${h}`} className={className} fontFamily={font} role="img" aria-label={[p.title, p.title2, p.lines].join(" ").trim()}>
       <rect width={w} height={h} fill={paper} />
       <Part p={p} kos={kos} measure={measure} font={font} c={c} w={w} h={h} />
+      {kos.guest && <text x={w - (p.kind === "rent" ? 90 : 60)} y={h - (p.kind === "rent" ? 85 : p.kind === "sign" ? 15 : 22)} fontSize={26} fontWeight={600} textAnchor="end" fill={p.kind === "rent" ? c.onMain : p.kind === "sign" && p.stripes ? c.onMain : c.ink}>Dibuat di kozin.id</text>}
     </svg>
   );
 }

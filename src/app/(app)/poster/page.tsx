@@ -24,7 +24,7 @@ export default async function PosterPage() {
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <BackLink href="/pengaturan?tab=kos">{t("Pengaturan", "Settings")}</BackLink>
+        <BackLink href="/alat">{t("Alat & panduan", "Tools & guides")}</BackLink>
         <div className="mt-2"><PageHeader pic="door" title={t("Poster dan tanda", "Posters and signs")} subtitle={t("Pilih, ubah tulisan dan warnanya, lalu cetak di kertas A4.", "Pick one, change the words and colours, then print on A4.")} /></div>
       </div>
       <PosterStudio

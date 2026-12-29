@@ -8,9 +8,10 @@ import { kosProfit } from "@/lib/kos-profit";
 const rp = (n: number) => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 
 // Everything stays in the browser: nothing typed here is sent anywhere.
-export function Calculator() {
+export type Start = { rooms: number; rent: number; full: number };
+export function Calculator({ start }: { start?: Start }) {
   const t = useT();
-  const [v, setV] = useState({ rooms: 10, rent: 1_500_000, full: 90, power: 1_200_000, net: 400_000, pay: 1_500_000, other: 800_000, capital: 0 });
+  const [v, setV] = useState({ rooms: 10, rent: 1_500_000, full: 90, power: 1_200_000, net: 400_000, pay: 1_500_000, other: 800_000, capital: 0, ...start });
   const set = (k: keyof typeof v) => (n: number) => setV({ ...v, [k]: n });
   const r = kosProfit({ rooms: v.rooms, rent: v.rent, full: v.full, costs: v.power + v.net + v.pay + v.other, capital: v.capital });
   const big = "font-display text-3xl font-bold tabular-nums sm:text-4xl";

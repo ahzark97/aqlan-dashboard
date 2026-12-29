@@ -177,7 +177,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
         <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Data Kos.", "Name, address, logo and rooms are changed in Kos Details.")} />
       )}
       {tab === "kos" && canEdit && (
-        <LinkRow href="/poster" Icon={Presentation} title={t("Poster dan tanda", "Posters and signs")} note={t("Aturan kulkas, toilet, lepas sepatu, tata tertib, kamar disewakan. Cetak sendiri.", "Fridge and toilet rules, shoes off, house rules, room for rent. Print them yourself.")} />
+        <LinkRow href="/alat" Icon={Presentation} title={t("Poster, alat & panduan", "Posters, tools & guides")} note={t("Poster siap cetak, kalkulator untung, cara menagih, contoh kontrak.", "Posters to print, a profit calculator, how to collect rent, a sample contract.")} />
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/kamar", "/pembayaran", "/pengaturan", "/laporan", "/bill", "/fasilitas", "/tugas", "/pesan", "/lapor", "/setup", "/login", "/api"],
+      disallow: ["/kamar", "/pembayaran", "/pengaturan", "/laporan", "/bill", "/fasilitas", "/tugas", "/alat", "/pesan", "/lapor", "/setup", "/login", "/api"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

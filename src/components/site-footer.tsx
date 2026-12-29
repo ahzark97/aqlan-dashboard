@@ -23,7 +23,7 @@ export function SiteFooter({ t, home = "/landing" }: { t: T; home?: string }) {
       ...(SITE.deck ? ([[SITE.deck, "Pitch deck (PDF)"]] as [string, string][]) : []),
       ["/login", t("Masuk", "Sign in")],
     ]],
-    [t("Panduan", "Guides"), GUIDES.map((g): [string, string] => [g.href, t(g.id, g.en)])],
+    [t("Alat gratis", "Free tools"), GUIDES.map((g): [string, string] => [g.href, t(g.id, g.en)])],
     [t("Aturan", "Policies"), [
       ["/privasi", t("Privasi", "Privacy")],
       ["/ketentuan", t("Ketentuan", "Terms")],

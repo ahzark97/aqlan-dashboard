@@ -20,7 +20,7 @@ function startOf(id: TemplateId, kos: PosterKos): Poster {
   if (id === "wifi") return { ...p, network: kos.wifi?.name ?? "", password: kos.wifi?.password ?? "" };
   return p;
 }
-const keyOf = (id: TemplateId, kos: PosterKos) => `kozin:poster:${kos.name}:${id}`;
+const keyOf = (id: TemplateId, kos: PosterKos) => `kozin:poster:${kos.guest ? "umum" : kos.name}:${id}`;
 // The WiFi password never stays on the device: it comes from Kozin each time.
 function readSaved(id: TemplateId, kos: PosterKos): Poster {
   const start = startOf(id, kos);
@@ -193,7 +193,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
             </div>
             {faint && <p className="text-xs text-stone-600">{t("Aksennya terlalu mirip warna utama, jadi tulisannya diganti supaya tetap terbaca.", "The accent is too close to the main colour, so those words use another colour to stay readable.")}</p>}
           </Section>
-          <p className="px-1 text-xs text-stone-600">{t("Perubahan tersimpan di perangkat ini.", "Changes are kept on this device.")} {!kos.logo && t("Logo kos muncul di poster setelah Anda mengunggahnya di Data Kos.", "Your logo appears on posters once you upload it in Kos Details.")}</p>
+          <p className="px-1 text-xs text-stone-600">{t("Perubahan tersimpan di perangkat ini.", "Changes are kept on this device.")} {!kos.logo && !kos.guest && t("Logo kos muncul di poster setelah Anda mengunggahnya di Data Kos.", "Your logo appears on posters once you upload it in Kos Details.")}</p>
         </div>
       </div>
       {popup}

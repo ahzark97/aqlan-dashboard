@@ -15,8 +15,8 @@ export default async function BackupPage() {
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="backup" />;
   const { t } = await getT();
   const inside = [
-    { Icon: FileSpreadsheet, tone: "bg-cat-net text-cat-net-ink", name: "Excel", note: t("Kamar, penghuni, tagihan, pembayaran, biaya, fasilitas", "Rooms, tenants, bills, payments, costs, facilities") },
-    { Icon: Images, tone: "bg-cat-pay text-cat-pay-ink", name: t("Foto dan kontrak", "Photos and contracts"), note: t("Bukti bayar, struk, foto kamar, foto barang, kontrak", "Payment proofs, receipts, room photos, item photos, contracts") },
+    { Icon: FileSpreadsheet, tone: "bg-cat-net text-cat-net-ink", name: "Excel", note: t("Kamar, penghuni, tagihan, biaya, fasilitas, kendaraan, tamu, layanan, tugas, diskon, harga", "Rooms, tenants, bills, costs, facilities, vehicles, guests, services, tasks, discounts, prices") },
+    { Icon: Images, tone: "bg-cat-pay text-cat-pay-ink", name: t("Foto dan kontrak", "Photos and contracts"), note: t("Bukti bayar, struk, foto kamar, barang, dan tugas, kontrak, tata tertib", "Payment proofs, receipts, photos of rooms, items and tasks, house rules, contracts") },
     { Icon: IdCard, tone: "bg-stone-100 text-stone-600", name: t("Foto KTP: tidak ikut", "ID photos: left out"), note: t("Kecuali Anda mencentangnya di bawah", "Unless you tick it below") },
   ];
   return (

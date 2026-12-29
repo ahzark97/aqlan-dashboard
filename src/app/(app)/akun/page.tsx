@@ -1,6 +1,6 @@
 import { PlanTag } from "@/components/plan-tag";
 import Link from "next/link";
-import { ChevronRight, DoorOpen, KeyRound, LogOut, ShieldCheck, Signature, Sparkles } from "lucide-react";
+import { ChevronRight, DoorOpen, KeyRound, LogOut, Presentation, ShieldCheck, Signature, Sparkles } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
 import { NightSky } from "@/components/motion";
 import { PageHeader } from "@/components/page-header";
@@ -134,6 +134,18 @@ export default async function AccountPage() {
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-stone-900">{t("Tanda tangan", "Signature")}</span>
                 <span className="block text-sm text-stone-600">{t("Untuk kwitansi PDF", "For PDF receipts")}</span>
+              </span>
+              {arrow}
+            </Link>
+          </li>
+        )}
+        {!owner && (
+          <li>
+            <Link href="/alat" className={row}>
+              <Presentation className={icon} aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-stone-900">{t("Poster, alat & panduan", "Posters, tools & guides")}</span>
+                <span className="block text-sm text-stone-600">{t("Cetak tanda dan aturan untuk gedung", "Print signs and rules for the building")}</span>
               </span>
               {arrow}
             </Link>

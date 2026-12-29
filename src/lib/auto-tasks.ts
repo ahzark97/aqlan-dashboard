@@ -15,6 +15,7 @@ import { weekFrom } from "@/lib/dues";
 // at the top of the staff Dashboard.
 
 const REPAIR_ROWS = 5;
+const STAY = "id, status, start_date, end_date, room:rooms(code), tenant:tenants(full_name), photos:room_photos(moment)";
 
 type Item = {
   id: string;
@@ -32,7 +33,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const today = todayJakarta();
   const day = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
-  const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }, { data: anyPhoto }, { data: near }] = await Promise.all([
+  const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }, { data: coming }, { data: going }] = await Promise.all([
     supabase.from("facility_items").select("id, condition, last_checked_on, notes, type:facility_types!inner(name, name_en), room:rooms(code)"),
     supabase
       .from("facility_items")
@@ -40,13 +41,9 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
       .eq("type.name", AC_NAME),
     supabase.from("property_settings").select("ac_service_months").maybeSingle(),
     listRooms(),
-    supabase.from("room_photos").select("id").limit(1),
-    // Who comes or goes within three days, with the photos there are.
-    supabase
-      .from("tenancies")
-      .select("id, status, start_date, end_date, room:rooms(code), tenant:tenants(full_name), photos:room_photos(moment)")
-      .or(`and(status.in.(active,booked),start_date.gte.${day(-3)},start_date.lte.${day(3)}),and(status.in.(active,ended),end_date.gte.${day(-3)},end_date.lte.${day(3)})`)
-      .limit(100),
+    // Who comes, and who goes, within three days either way, with the photos there are.
+    supabase.from("tenancies").select(STAY).in("status", ["active", "booked"]).gte("start_date", day(-3)).lte("start_date", day(3)).limit(100),
+    supabase.from("tenancies").select(STAY).in("status", ["active", "ended"]).gte("end_date", day(-3)).lte("end_date", day(3)).limit(100),
   ]);
   if (error) return null;
   const items = (rawItems ?? []) as unknown as Item[];
@@ -77,19 +74,18 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
     });
   }
 
-  // Photos of a room before and after a stay. Only for a kos that uses them:
-  // nobody is reminded of something they never started.
-  if (anyPhoto?.length) {
-    type Near = { id: string; status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string }; photos: { moment: string }[] };
-    for (const s of (near ?? []) as unknown as Near[]) {
-      const leaving = s.status !== "booked" && s.end_date !== null && s.end_date >= day(-3) && s.end_date <= day(3);
+  // Photos of a room before someone moves in and once they leave, for every
+  // kos (owner, 29 Dec 2026).
+  type Near = { id: string; status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string }; photos: { moment: string }[] };
+  for (const [stays, leaving] of [[coming, false], [going, true]] as const) {
+    for (const s of (stays ?? []) as unknown as Near[]) {
       if (s.photos.some((p) => p.moment === (leaving ? "out" : "in"))) continue;
       tasks.push({
-        key: `photo-${s.id}`,
-        href: s.status === "ended" ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
+        key: `photo-${leaving ? "out" : "in"}-${s.id}`,
+        href: s.status !== "active" ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
         icon: Camera,
         tone: "bg-cat-pay text-cat-pay-ink",
-        title: leaving ? t(`Foto kamar ${s.room.code} saat keluar`, `Photograph room ${s.room.code} at move-out`) : t(`Foto kamar ${s.room.code} saat masuk`, `Photograph room ${s.room.code} at move-in`),
+        title: leaving ? t(`Foto kamar ${s.room.code} saat keluar`, `Photograph room ${s.room.code} at move-out`) : t(`Foto kamar ${s.room.code} sebelum ditempati`, `Photograph room ${s.room.code} before move-in`),
         note: `${s.tenant.full_name}, ${shortDate(leaving ? s.end_date! : s.start_date, lang)}`,
       });
     }

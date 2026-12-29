@@ -51,6 +51,7 @@ export function BackupButton() {
       // Say plainly what isn't in it, also inside the file itself.
       const missing = names.filter((_, i) => !got[i]);
       const entries = got.filter((x): x is ZipEntry => x !== null);
+      entries.push(...uniqueNames(b.texts.map((x) => x.name)).map((name, i) => ({ name, data: new TextEncoder().encode("\uFEFF" + b.texts[i].text.replace(/\r?\n/g, "\r\n")) })));
       if (missing.length) entries.push({ name: "tidak-terbaca.txt", data: new TextEncoder().encode(missing.join("\r\n")) });
       const blob = new Blob(zipParts(entries, new Date()), { type: "application/zip" });
       const a = document.createElement("a");

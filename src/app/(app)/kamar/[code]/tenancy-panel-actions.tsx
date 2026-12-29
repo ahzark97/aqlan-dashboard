@@ -67,7 +67,7 @@ function ActionTabs(p: Props) {
     { id: "move", label: t("Pindah kamar", "Move room"), Icon: ArrowLeftRight, body: <MoveRoom {...p} /> },
     ...(p.pasutri ? [{ id: "couple", label: t("Jadi pasutri", "Now a couple"), Icon: Heart, body: <BecomeCouple {...p} /> }] : []),
     { id: "plan", label: t("Rencana keluar", "Plan to leave"), Icon: CalendarClock, body: <PlanMoveOut key={p.plannedEnd} {...p} /> },
-    { id: "out", label: t("Keluar kos", "Move out"), Icon: LogOut, body: <MoveOut {...p} /> },
+    { id: "out", label: t("Keluar", "Move out"), Icon: LogOut, body: <MoveOut {...p} /> },
   ];
   return (
     <Bare.Provider value>
@@ -332,7 +332,7 @@ function MoveOut({ code, tenancyId, tenantName, today, depositPaid }: Props) {
   const heldDate = held ? String(held.get("end_date")) : today;
 
   return (
-    <Section title={t("Keluar kos", "Move out")}>
+    <Section title={t("Keluar", "Move out")}>
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t("Tanggal keluar", "Move-out date")} htmlFor="end_date">
