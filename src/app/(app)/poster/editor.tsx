@@ -17,6 +17,7 @@ function startOf(id: TemplateId, kos: PosterKos): Poster {
   const p = TEMPLATES.find((x) => x.id === id)!.start;
   if (id === "tata-tertib") return { ...p, body: kos.rules };
   if (id === "disewakan") return { ...p, lines: kos.house ? "RUMAH\nDIKONTRAKKAN" : p.lines, sub: kos.only, phone: kos.phone };
+  if (id === "wifi" && kos.guest) return { ...p, network: "Kos Melati", password: "contoh1234" };
   if (id === "wifi") return { ...p, network: kos.wifi?.name ?? "", password: kos.wifi?.password ?? "" };
   return p;
 }
@@ -64,6 +65,8 @@ export function Editor({ kos }: { kos: PosterKos }) {
   const pick = (next: TemplateId) => { setId(next); setP(readSaved(next, kos)); setError(null); };
   const setRule = (i: number, patch: Partial<Rule>) => change({ rules: p.rules.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
   const move = (i: number, by: number) => { const rules = [...p.rules]; [rules[i], rules[i + by]] = [rules[i + by], rules[i]]; change({ rules }); };
+  // The WiFi sign is for accounts: visitors see a sample of it.
+  const locked = Boolean(kos.guest) && id === "wifi";
   const wide = landscape(p.kind), name = TEMPLATES.find((x) => x.id === id)!.name;
   const changed = JSON.stringify(p) !== JSON.stringify(startOf(id, kos));
   const faint = contrast(p.colors.accent, p.colors.main) < 3 && p.kind !== "sign";
@@ -92,15 +95,22 @@ export function Editor({ kos }: { kos: PosterKos }) {
           <div ref={box} className={"mx-auto overflow-hidden rounded-lg shadow-[0_18px_40px_-18px_rgb(0_0_0/0.55)] ring-1 ring-black/10 " + (wide ? "" : "max-w-72 sm:max-w-80 lg:max-w-sm")}>
             {font ? <PosterSheet p={p} kos={kos} measure={measure} font={font} className="block h-auto w-full" /> : <div className={"w-full animate-pulse bg-stone-200 " + (wide ? "aspect-[297/210]" : "aspect-[210/297]")} />}
           </div>
-          <div className="flex flex-wrap justify-center gap-2">
+          {!locked && <div className="flex flex-wrap justify-center gap-2">
             <button type="button" disabled={!font} onClick={() => window.print()} className="key key-teal inline-flex min-h-12 items-center gap-2 rounded-xl px-5 font-semibold"><Printer className="h-5 w-5" aria-hidden="true" />{t("Cetak atau PDF", "Print or PDF")}</button>
             <button type="button" disabled={!font || busy} onClick={download} className="key key-plain inline-flex min-h-12 items-center gap-2 rounded-xl px-5 font-semibold"><Download className="h-5 w-5" aria-hidden="true" />{busy ? t("Menyiapkan…", "Preparing…") : t("Gambar", "Picture")}</button>
-          </div>
+          </div>}
           {error && <p role="alert" className="text-center text-sm text-red-700">{error}</p>}
-          <p className="text-center text-xs text-stone-600">{wide ? t("A4 mendatar. Untuk PDF, pilih \"Simpan sebagai PDF\" di jendela cetak.", "A4 landscape. For a PDF, choose \"Save as PDF\" in the print window.") : t("A4 tegak. Untuk PDF, pilih \"Simpan sebagai PDF\" di jendela cetak.", "A4 portrait. For a PDF, choose \"Save as PDF\" in the print window.")}</p>
+          {!locked && <p className="text-center text-xs text-stone-600">{wide ? t("A4 mendatar. Untuk PDF, pilih \"Simpan sebagai PDF\" di jendela cetak.", "A4 landscape. For a PDF, choose \"Save as PDF\" in the print window.") : t("A4 tegak. Untuk PDF, pilih \"Simpan sebagai PDF\" di jendela cetak.", "A4 portrait. For a PDF, choose \"Save as PDF\" in the print window.")}</p>}
         </div>
 
-        <div className="space-y-3">
+        {locked && (
+          <div className="slab space-y-3 rounded-2xl bg-white p-5">
+            <h2 className="text-lg">{t("Contoh kartu WiFi", "A sample WiFi card")}</h2>
+            <p className="text-sm leading-relaxed text-stone-700">{t("Kartu ini memakai nama dan kata sandi WiFi yang tersimpan di akun Anda. Penghuni tinggal mengarahkan kamera, langsung tersambung. Akunnya gratis.", "This card uses the WiFi name and password saved in your account. Tenants point their camera at it and are connected. The account is free.")}</p>
+            <a href={kos.join} className="key key-gold inline-flex min-h-12 items-center rounded-xl px-6 font-semibold">{t("Daftar gratis", "Sign up free")}</a>
+          </div>
+        )}
+        {!locked && <div className="space-y-3">
           <Section Icon={Type} title={t("Tulisan", "Words")} tone="bg-cat-online text-cat-online-ink" action={changed && (
             <button type="button" onClick={() => ask({ title: t(`Kembalikan "${name[0]}" ke awal?`, `Put "${name[1]}" back to the start?`), body: t("Tulisan dan warna yang Anda ubah di poster ini hilang.", "The words and colours you changed on this poster are lost."), yes: t("Ya, kembalikan", "Yes, put back"), run: () => { try { localStorage.removeItem(keyOf(id, kos)); } catch {} setP(startOf(id, kos)); } })}
               className="key key-plain key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold"><RotateCcw className="h-4 w-4" aria-hidden="true" />{t("Awal", "Reset")}</button>
@@ -162,6 +172,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
             )}
             {p.kind === "wifi" && (
               <>
+                {kos.wifiAt && !kos.wifi && <p className="rounded-xl bg-gold-50 px-3 py-2.5 text-sm text-gold-700 ring-1 ring-gold-200">{t("WiFi kos belum disimpan. ", "The kos's WiFi isn't saved yet. ")}<a href={kos.wifiAt} className="font-semibold underline">{t("Simpan sekali", "Save it once")}</a>{t(", lalu kartu ini dan pesan WhatsApp terisi sendiri.", ", then this card and the WhatsApp messages fill themselves in.")}</p>}
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={t("Nama WiFi", "WiFi name")} htmlFor="po-net"><input id="po-net" value={p.network} maxLength={60} autoComplete="off" onChange={(e) => setP({ ...p, network: e.target.value })} className={inputClass} /></Field>
                   <Field label={t("Kata sandi", "Password")} htmlFor="po-pass"><input id="po-pass" value={p.password} maxLength={80} autoComplete="off" onChange={(e) => setP({ ...p, password: e.target.value })} className={inputClass} /></Field>
@@ -194,7 +205,7 @@ export function Editor({ kos }: { kos: PosterKos }) {
             {faint && <p className="text-xs text-stone-600">{t("Aksennya terlalu mirip warna utama, jadi tulisannya diganti supaya tetap terbaca.", "The accent is too close to the main colour, so those words use another colour to stay readable.")}</p>}
           </Section>
           <p className="px-1 text-xs text-stone-600">{t("Perubahan tersimpan di perangkat ini.", "Changes are kept on this device.")} {!kos.logo && !kos.guest && t("Logo kos muncul di poster setelah Anda mengunggahnya di Data Kos.", "Your logo appears on posters once you upload it in Kos Details.")}</p>
-        </div>
+        </div>}
       </div>
       {popup}
       {font && createPortal(

@@ -2,7 +2,7 @@ import { addMonths } from "@/lib/rent-term";
 import { rentTerms } from "@/lib/house";
 import { NoAccessPage, ViewOnlyNote } from "@/components/no-access";
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { isOwner, seesMoney } from "@/lib/auth";
+import { isOwner, manages, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -30,7 +30,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
   const { tab } = await searchParams;
   const history = tab === "riwayat";
   const { t } = await getT();
-  const owner = await isOwner();
+  const [owner, strict] = await Promise.all([manages(), isOwner()]); // owner here: whoever does the daily work
 
   return (
     <div className="space-y-6">
@@ -46,18 +46,18 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/pembaya
         ]}
       />
       {!owner && <ViewOnlyNote />}
-      {history ? <History owner={owner} /> : <OpenInvoices owner={owner} />}
+      {history ? <History owner={owner} strict={strict} /> : <OpenInvoices owner={owner} strict={strict} />}
     </div>
   );
 }
 
-async function OpenInvoices({ owner }: { owner: boolean }) {
+async function OpenInvoices({ owner, strict }: { owner: boolean; strict: boolean }) {
   const supabase = await createClient();
   const { t } = await getT();
   // Make sure every rent bill due in the next 7 days exists (idempotent).
   if (owner) await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
 
-  const fees = owner ? LateFees() : null; // starts now, shown further down
+  const fees = strict ? LateFees() : null; // starts now, shown further down
   const [{ data, error }, { data: settings }, payouts, templates, { data: stays }, { data: rents }] = await Promise.all([
     supabase.from("invoice_overview").select(INVOICE_COLUMNS).in("status", ["unpaid", "partial"]).order("due_date"),
     supabase.from("property_settings").select("property_name, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
@@ -112,7 +112,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
         ]}
       />
 
-      {owner && bank.number && (
+      {strict && bank.number && (
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
           {t("Rekening di pesan WhatsApp:", "Account in WhatsApp messages:")}{" "}
           <span className="font-semibold tabular-nums text-stone-900">
@@ -122,7 +122,7 @@ async function OpenInvoices({ owner }: { owner: boolean }) {
           <EditSettingLink href="/pengaturan?tab=harga#s-bank" what={t("rekening", "the account")} />
         </p>
       )}
-      {owner && !bank.number && (
+      {strict && !bank.number && (
         <p className="rounded-2xl bg-gold-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-gold-200">
           {t("Nomor rekening belum diisi, jadi pesan pengingat belum mencantumkannya.", "The bank account isn't filled in, so reminders don't include it yet.")}{" "}
           <Link href="/pengaturan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">
@@ -195,7 +195,7 @@ type PaymentRow = {
   };
 };
 
-async function History({ owner }: { owner: boolean }) {
+async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
   const supabase = await createClient();
   const { t, lang } = await getT();
   const [{ data, error }, { data: bills }, { data: settings }, templates, signed] = await Promise.all([
@@ -246,7 +246,7 @@ async function History({ owner }: { owner: boolean }) {
 
   return (
     <div className="space-y-8">
-      {owner && !signed && (
+      {strict && !signed && (
         <p className="px-1 text-sm text-stone-600">
           {t("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
           <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Tambah tanda tangan", "Add your signature")}</Link>

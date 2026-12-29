@@ -4,9 +4,14 @@ Owner's request, 29 Dec 2026: "staff nanti ada cleaner, caretaker, dan admin jug
 (most features can be accessed except the most upmost crucial that only the owner
 needs). for the feature access you sort it out."
 
-Status, 29 Dec 2026: the database part for **cleaner and caretaker** is written and
-tested, and installed on the live database on 29 Dec (0086). The pages to choose a role are
-not built; admin is only designed.
+Status, 29 Dec 2026: cleaner and caretaker are live in the database (0086). The
+admin, the list of staff changes (0087) and the pages to choose a role are built
+and tested; 0087 must be installed **before** this code is deployed.
+
+What differs from the table below, on purpose: moving out, moving rooms, late
+fees, deposits and cancelling a booking stay with the owner (money goes back);
+an admin can't enter a rent or deposit below the price list; "may see the money"
+on an admin means the profit reports.
 
 ## Today
 One kind of staff. The owner can only choose "may see the money" (read only).

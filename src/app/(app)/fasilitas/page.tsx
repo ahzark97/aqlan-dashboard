@@ -12,7 +12,7 @@ import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/l
 import { formatDate, rupiah } from "@/lib/format";
 import { FacilityArt, FacilityPhoto, facilityPhoto } from "@/components/facility-art";
 import { AC_NAME, itemAnchor, addMonths, conditionLabel, CONDITION_TONE, lastService, SHARED_CODE, technicianText, type Condition, type EventType } from "@/lib/facilities";
-import { getCurrentUser, isOwner, seesMoney } from "@/lib/auth";
+import { getCurrentUser, isOwner, manages, seesMoney } from "@/lib/auth";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { BlurredAmount } from "@/components/money-blur";
@@ -43,7 +43,7 @@ const YEAR = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia
 export default async function FacilitiesPage() {
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="fac" />;
   const supabase = await createClient();
-  const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
+  const [{ t, lang }, strict, owner, money] = await Promise.all([getT(), isOwner(), manages(), seesMoney()]);
   const yearStart = `${YEAR.format(new Date())}-01-01`;
   const [{ data, error }, { data: rooms }, { data: costs }, { data: acRaw }, { data: settings }, { data: buildingMeters }, templates, { data: types }, { data: used }, { data: living }, keys] = await Promise.all([
     supabase
@@ -62,7 +62,7 @@ export default async function FacilitiesPage() {
     supabase.from("facility_types").select("id, name, name_en, sort_order").order("sort_order"),
     supabase.from("facility_items").select("facility_type_id"),
     supabase.from("tenancies").select("room_id").eq("status", "active"),
-    owner ? loadSecrets(supabase) : null,
+    strict ? loadSecrets(supabase) : null,
   ]);
   const techBody = bodyOf("teknisi", templates);
   const today = todayJakarta();
@@ -202,7 +202,7 @@ export default async function FacilitiesPage() {
       {/* The page's main job: pick a place, then check it or report a problem. */}
       <Panel title={t("Pilih kamar untuk cek atau lapor", "Pick a room to check or report")} id="rooms">
         {(rooms ?? []).length === 0 ? (
-          <EmptyState pic="rooms" action={owner ? { href: "/setup", label: t("Atur kamar", "Set up rooms") } : undefined}>
+          <EmptyState pic="rooms" action={strict ? { href: "/setup", label: t("Atur kamar", "Set up rooms") } : undefined}>
             {t("Belum ada kamar.", "No rooms yet.")}
           </EmptyState>
         ) : (
@@ -283,7 +283,7 @@ export default async function FacilitiesPage() {
         </ul>
       </Fold>
 
-      <UpkeepPanel owner={owner} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
+      <UpkeepPanel owner={strict} today={today} rooms={(rooms ?? []).map((r) => r.code)} />
 
       {keys && (
         <Fold Icon={Wifi} tone="bg-cat-net text-cat-net-ink" title={t("WiFi, kode gerbang, dan grup", "WiFi, gate code and group")} id="wifi"

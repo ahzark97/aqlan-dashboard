@@ -1,14 +1,7 @@
 import Link from "next/link";
-import { CopyButton } from "@/components/copy-button";
+import { signupOpen } from "@/lib/signup";
 import type { T } from "@/lib/i18n-shared";
-
-// In Indonesian: they go to tenants.
-const MESSAGES: { when: [string, string]; text: string }[] = [
-  { when: ["3 hari sebelum jatuh tempo", "3 days before it's due"], text: "Halo Kak Rina, mengingatkan sewa kamar 2-1 bulan ini Rp1.500.000, jatuh tempo tanggal 5. Bisa transfer ke rekening BCA 1234567890 a.n. Dewi Contoh ya. Terima kasih 😊" },
-  { when: ["Hari jatuh tempo", "On the due date"], text: "Halo Kak Rina, hari ini jatuh tempo sewa kamar 2-1, Rp1.500.000. Kalau sudah transfer, boleh kirim buktinya ke sini ya. Terima kasih 🙏" },
-  { when: ["Telat 3 hari", "3 days late"], text: "Halo Kak Rina, sewa kamar 2-1 Rp1.500.000 belum kami terima, sudah lewat 3 hari. Apakah ada kendala? Kabari kapan bisa dibayar ya, supaya bisa kami catat." },
-  { when: ["Telat lebih dari seminggu", "More than a week late"], text: "Halo Kak Rina, sewa kamar 2-1 sudah lewat 8 hari. Sesuai perjanjian, ada denda keterlambatan. Mohon dilunasi paling lambat hari Jumat, atau hubungi saya hari ini untuk membicarakan solusinya. Terima kasih." },
-];
+import { CollectMessages } from "./messages";
 
 // Shown on the public page and in the app (/alat).
 export function Content({ t, app }: { t: T; app?: boolean }) {
@@ -25,15 +18,7 @@ export function Content({ t, app }: { t: T; app?: boolean }) {
     <section>
       <h2>{t("3. Ingatkan sebelum telat", "3. Remind people before they're late")}</h2>
       <p className="mb-4">{t("Banyak yang telat karena lupa, bukan karena tidak mau. Satu pesan beberapa hari sebelumnya sering sudah cukup. Tulis nama, kamar, jumlah, tanggal, dan rekening supaya tidak perlu bertanya balik.", "Many people are late because they forgot, not because they won't pay. One message a few days ahead is often enough. Include the name, room, amount, date and bank account, so nobody has to ask.")}</p>
-      <ul className="space-y-4">
-        {MESSAGES.map((m) => (
-          <li key={m.when[0]} className="rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
-            <p className="font-semibold text-stone-900">{t(...m.when)}</p>
-            <p lang="id" className="wa-bubble wa-out mt-2 text-sm leading-relaxed">{m.text}</p>
-            <CopyButton text={m.text} label={t("Salin pesan", "Copy message")} className="key key-plain key-small mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold" />
-          </li>
-        ))}
-      </ul>
+      <CollectMessages join={app ? undefined : signupOpen() ? "/daftar" : "/#kontak"} />
     </section>
     <section>
       <h2>{t("4. Tentukan denda yang masuk akal", "4. Set a fair late fee")}</h2>

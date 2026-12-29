@@ -1,10 +1,11 @@
+import { NoAccessPage } from "@/components/no-access";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { NeedsPlanPage } from "@/components/needs-plan";
 import { PageHeader } from "@/components/page-header";
 import { RoomCalendar, type CalRoom } from "@/components/room-calendar";
-import { getCurrentUser } from "@/lib/auth";
+import { isCleaner, getCurrentUser } from "@/lib/auth";
 import { shortDate } from "@/lib/format";
 import { isHouse } from "@/lib/house";
 import { getT, titled } from "@/lib/i18n";
@@ -26,6 +27,7 @@ type Row = { room_id: string; status: "active" | "booked" | "ended"; start_date:
 
 // ?bulan=2026-12, and ?lihat=tahun for twelve months at once.
 export default async function CalendarPage({ searchParams }: PageProps<"/kamar/kalender">) {
+  if (await isCleaner()) return <NoAccessPage title={["Kalender kamar", "Room calendar"]} />;
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="calendar" />;
   const { bulan, lihat } = await searchParams;
   const supabase = await createClient();

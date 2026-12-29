@@ -42,7 +42,7 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
   const { t, lang } = await getT();
   // ID documents are owner-only (RLS on tenant_documents and the private bucket).
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh menambah penghuni.", "Only an owner may add tenants.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang boleh menambah penghuni.", "Only an owner may add tenants.") };
   if (!isRoomCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
 
   // ---- Tenant ----
@@ -144,6 +144,18 @@ export async function addTenant(code: string, _prev: TenantFormState, formData: 
             : t("Kos ini tidak menerima putri. Ubah jenis kos di Data Kos.", "This kos doesn't take women. Change the kos type in Kos Details."),
       };
     }
+  }
+
+  // The price list is the owner's: an admin can't go below it.
+  if (user.profile.role !== "owner") {
+    const [{ data: s }, { data: r }] = await Promise.all([
+      supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, security_deposit_amount").maybeSingle(),
+      supabase.from("room_rates").select("rate_single, rate_putra, rate_couple").eq("room_id", room.id).maybeSingle(),
+    ]);
+    const list = couple ? (r?.rate_couple ?? s?.rate_couple) : who === "putra" ? (r?.rate_putra ?? r?.rate_single ?? s?.rate_putra ?? s?.rate_single) : (r?.rate_single ?? s?.rate_single);
+    if (list && monthlyRate < Number(list)) return { error: t("Sewa di bawah daftar harga hanya bisa diisi pemilik.", "Only the owner can set a rent below the price list."), field: "monthly_rate" };
+    if (hasIntro) return { error: t("Harga promo hanya bisa diisi pemilik.", "Only the owner can give a promo rate."), field: "intro_rate" };
+    if (!existing && deposit < Number(s?.security_deposit_amount ?? 0)) return { error: t("Deposit di bawah aturan hanya bisa diisi pemilik.", "Only the owner can set a lower deposit."), field: "deposit" };
   }
 
   const vehicles = readVehicles(formData);

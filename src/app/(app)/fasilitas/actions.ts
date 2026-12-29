@@ -78,7 +78,7 @@ export async function serviceAcs(_prev: FacilityState, formData: FormData): Prom
   const { t } = await getT();
   void _prev;
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang boleh mengubah ini.", "Only an owner may change this.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang boleh mengubah ini.", "Only an owner may change this.") };
   const ids = [...new Set(formData.getAll("item").map(String))];
   if (!ids.length || ids.length > 500 || !ids.every((id) => UUID.test(id))) return { error: t("Pilih AC-nya dulu.", "Choose the ACs first.") };
   const date = String(formData.get("event_date") ?? "");
@@ -119,7 +119,7 @@ export async function checkAll(code: string, itemIds: string[], _prev: FacilityS
 export async function addItem(code: string | null, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang bisa menambah barang.", "Only an owner can add items.") };
   if (code !== null && !validCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   let typeId = String(formData.get("type_id") ?? "");
   // One of the common items the owner's list doesn't have yet.
@@ -198,7 +198,7 @@ export async function addItem(code: string | null, _prev: FacilityState, formDat
 export async function deleteItem(code: string, itemId: string, everywhere: boolean): Promise<FacilityState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa menghapus barang.", "Only an owner can delete items.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang bisa menghapus barang.", "Only an owner can delete items.") };
   if (!validCode(code) || !UUID.test(itemId)) return { error: t("Barang tidak dikenal.", "Unknown item.") };
   const failed = t("Gagal menghapus. Coba lagi.", "Couldn't delete. Try again.");
 
@@ -266,7 +266,7 @@ export async function savePhoto(code: string, itemId: string, _prev: FacilitySta
 export async function saveMeterNumber(code: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
   if (!isRoomCode(code)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   const raw = String(formData.get("meter") ?? "").replace(/[\s.-]/g, "");
   if (raw && !/^[0-9]{6,20}$/.test(raw)) {
@@ -282,7 +282,7 @@ export async function saveMeterNumber(code: string, _prev: FacilityState, formDa
 export async function saveBuildingMeter(meterId: string, _prev: FacilityState, formData: FormData): Promise<FacilityState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner") return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
+  if (!user.profile.manages) return { error: t("Hanya pemilik yang bisa mengubah nomor meter.", "Only an owner can change the meter number.") };
   if (!UUID.test(meterId)) return { error: t("Meter tidak dikenal.", "Unknown meter.") };
   const raw = String(formData.get("meter") ?? "").replace(/[\s.-]/g, "");
   if (raw && !/^[0-9]{6,20}$/.test(raw)) {

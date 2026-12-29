@@ -5,7 +5,7 @@ import { allowedOccupants } from "@/lib/kos-profile";
 import { BackLink } from "@/components/back-link";
 import { BlurredAmount } from "@/components/money-blur";
 import { EditSettingLink } from "@/components/edit-setting-link";
-import { isOwner, seesMoney } from "@/lib/auth";
+import { isCleaner, isOwner, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { word } from "@/lib/i18n-shared";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
 import { getRoom, STATUS_LABEL, STATUS_STYLE } from "@/lib/rooms";
+import { RoomPhotos } from "../room-photos";
 import { RoomForm } from "./room-form";
 import { TenantPanel, tenanciesIn } from "./tenant-panel";
 
@@ -22,8 +23,8 @@ export const generateMetadata = () => titled("Detail kamar", "Room details");
 export default async function RoomPage({ params, searchParams }: PageProps<"/kamar/[code]">) {
   const [{ code }, { tab }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
-  const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
-  void tenanciesIn(code); // the tenant panel needs it next
+  const [{ t, lang }, owner, money, cleaner] = await Promise.all([getT(), isOwner(), seesMoney(), isCleaner()]);
+  if (!cleaner) void tenanciesIn(code); // the tenant panel needs it next
   const [room, { data: settings }, { data: rr }] = await Promise.all([
     getRoom(code),
     supabase.from("property_settings").select("rate_single, rate_putra, rate_couple, room_size, kos_types").maybeSingle(),
@@ -47,7 +48,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
       <dl className="slab grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2 sm:gap-2 sm:p-2.5 lg:grid-cols-4">
         <Info label={t("Ukuran", "Size")} value={settings?.room_size ?? "—"} />
         {!house && <Info label={t("Ranjang", "Bed")} value={room.has_couple_bed ? t("Pasutri 200×160", "Couple 200×160") : "Single"} />}
-        {prices.map((p) => (
+        {!cleaner && prices.map((p) => (
           <Info key={p.label} label={p.label + (p.own != null ? special : "")} value={money ? (p.value == null ? "–" : rupiah(p.value)) : noAccess} edit={owner ? t("harga sewa", "rent") : undefined} />
         ))}
       </dl>
@@ -70,7 +71,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
         ))}
       </nav>
 
-      <RoomForm
+      {!cleaner && <RoomForm
         code={room.code}
         hasTenant={Boolean(room.tenancy_id)}
         values={{
@@ -78,7 +79,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
           hasCoupleBed: room.has_couple_bed,
           notes: room.notes ?? "",
         }}
-      />
+      />}
     </div>
   );
 
@@ -95,7 +96,8 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/kam
         <p className="mt-1 text-sm text-stone-500">{house ? `${t("Blok", "Block")} ${blockLetter(room.floor)}` : `${t("Lantai", "Floor")} ${room.floor}`}</p>
       </div>
 
-      <TenantPanel room={room} roomPart={roomPart} tab={tab === "tagihan" || tab === "kamar" ? tab : "penghuni"} />
+      {/* A cleaner takes the photos and checks the items; who lives here is not shown. */}
+      {cleaner ? <>{roomPart}{room.tenancy_id && <RoomPhotos tenancyId={room.tenancy_id} />}</> : <TenantPanel room={room} roomPart={roomPart} tab={tab === "tagihan" || tab === "kamar" ? tab : "penghuni"} />}
     </div>
   );
 }

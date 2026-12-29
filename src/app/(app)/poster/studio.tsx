@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 // guest: a visitor of the free page (/poster-kos), without an account.
-export type PosterKos = { guest?: boolean; name: string; logo: string | null; rules: string; only: string; phone: string; house: boolean; wifi: { name: string; password: string } | null };
+export type PosterKos = { guest?: boolean; join?: string; wifiAt?: string; name: string; logo: string | null; rules: string; only: string; phone: string; house: boolean; wifi: { name: string; password: string } | null };
 
 // The editor measures letters and remembers changes on this device, so it only
 // runs in the browser.

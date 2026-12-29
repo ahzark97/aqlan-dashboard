@@ -62,7 +62,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const month = requested > thisMonth ? thisMonth : requested;
 
   // Create this month's rows for the standing bills (idempotent).
-  if (month === thisMonth && (await getCurrentUser()).profile?.role === "owner") await supabase.rpc("generate_monthly_bills");
+  if (month === thisMonth && (await getCurrentUser()).profile?.manages) await supabase.rpc("generate_monthly_bills");
 
   const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }, { data: nextRows }, { data: alertRow }, { data: pastRows }] = await Promise.all([
     supabase
@@ -110,7 +110,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   }
   const next = nextRows && new Map(nextRows.map((r) => [r.id, Boolean(r.due_next_month)]));
   const older = olderRows ?? [];
-  const isOwner = user.profile?.role === "owner";
+  const isOwner = user.profile?.role === "owner", runs = user.profile?.manages === true;
   const header = (
     <PageHeader pic="receipt"
       title={t("Biaya operasional", "Operating costs")}
@@ -297,7 +297,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         <BillActions
           bill={b}
           today={today}
-          isOwner={isOwner}
+          isOwner={runs}
+          mayFix={isOwner}
           mark={<BillMark category={b.category} name={`${b.description} ${b.typeName}`} logo={b.logo} />}
           tag={b.every > 1 ? (b.every === 12 ? t("Tahunan", "Yearly") : t(`Tiap ${b.every} bln`, `Every ${b.every} mo`)) : undefined}
           when={
@@ -368,8 +369,8 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         }))}
       />
 
-      {!isOwner && <ViewOnlyNote />}
-      {isOwner && <AddCost key={month} month={month} today={today} types={types} canNext={next !== null} />}
+      {!runs && <ViewOnlyNote />}
+      {runs && <AddCost key={month} month={month} today={today} types={types} canNext={next !== null} />}
 
       <Panel title={unpaid.length > 0 ? t("Belum dibayar", "To pay") : t("Tagihan", "Bills")} id="bills">
         {bills.length === 0 ? (
@@ -417,7 +418,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           </ul>
         </Panel>
       )}
-      {isOwner && proofPaths.length > 0 && (
+      {runs && proofPaths.length > 0 && (
         <p className="px-1 text-xs text-stone-600">
           {t(
             "Tautan struk berlaku 5 menit. Muat ulang halaman untuk membuka lagi.",

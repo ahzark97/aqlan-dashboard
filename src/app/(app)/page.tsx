@@ -1,4 +1,4 @@
-import { isOwner } from "@/lib/auth";
+import { isOwner, manages, seesReports } from "@/lib/auth";
 import Link from "next/link";
 import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
 import { cache, Suspense } from "react";
@@ -44,8 +44,8 @@ const makeBills = cache(async () => {
 const daily = cache(async () => dayStays(await createClient()));
 
 export default async function DashboardPage() {
-  const [{ t }, owner] = await Promise.all([getT(), isOwner()]);
-  if (owner) void makeBills();
+  const [{ t }, owner, runs, reports] = await Promise.all([getT(), isOwner(), manages(), seesReports()]);
+  if (runs) void makeBills();
   void daily();
   // A new kos starts with the setup card; once someone lives there, the
   // people to chase come first and the card waits below.
@@ -68,7 +68,7 @@ export default async function DashboardPage() {
       </PageHeader>
 
       <Suspense fallback={<div className="h-24 rounded-2xl bg-chrome sm:h-20" />}>
-        <Greeting owner={owner} />
+        <Greeting owner={runs} />
       </Suspense>
 
       {/* Staff (cleaning) see rooms and facilities, never money. */}
@@ -79,11 +79,12 @@ export default async function DashboardPage() {
         <WeekMoves />
       </Suspense>
 
-      {owner ? <MoneyPanel started={started} /> : <StaffTasks />}
+      {/* An admin works with bills, but the income is only for who may see reports. */}
+      {owner || (runs && reports) ? <MoneyPanel started={started || !owner} /> : <StaffTasks />}
 
       {started && <SetupChecklist />}
 
-      <Shortcuts owner={owner} />
+      <Shortcuts owner={runs} reports={reports} />
 
       {owner && (
         <Suspense fallback={null}>
@@ -91,16 +92,16 @@ export default async function DashboardPage() {
         </Suspense>
       )}
 
-      {owner && (
+      {runs && (
         <Suspense fallback={null}>
           <ReportNotice />
         </Suspense>
       )}
-      {owner && <FacilityNotice />}
+      {runs && <FacilityNotice />}
 
-      {!owner && <OccupancyPanel />}
+      {!owner && !(runs && reports) && <OccupancyPanel />}
 
-      <DailyTip owner={owner} />
+      <DailyTip owner={runs} />
     </div>
   );
 }
@@ -428,7 +429,7 @@ async function Today() {
 // One tap to the place where each frequent job is done: the token list to
 // top up electricity, the AC service list, and so on. AC tiles show how many
 // units are due, from the same rule as the Fasilitas page.
-async function Shortcuts({ owner }: { owner: boolean }) {
+async function Shortcuts({ owner, reports }: { owner: boolean; reports: boolean }) {
   const supabase = await createClient();
   const [{ t }, { data: kos }, { data: prefs }] = await Promise.all([
     getT(),
@@ -459,7 +460,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
   // money, staff with daily jobs. Staff never get money pages.
   const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };
   const all: Record<ShortcutKey, Shortcut> = { rent, late, report, tenant, tenants, upkeep, repairs, bills, token, ac, rooms, chat: chatTile, messages };
-  const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner);
+  const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner, reports);
   const links = picked.map((k) => all[k]);
   const free = !planHas((await getCurrentUser()).plan, "pro");
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";
@@ -469,7 +470,7 @@ async function Shortcuts({ owner }: { owner: boolean }) {
         <h2 id="pintas" className="text-lg">
           {t("Jalan pintas", "Shortcuts")}
         </h2>
-        <ShortcutsEditor items={allowedShortcuts(owner).map((k) => ({ key: k, label: all[k].label }))} current={picked} />
+        <ShortcutsEditor items={allowedShortcuts(owner, reports).map((k) => ({ key: k, label: all[k].label }))} current={picked} />
       </div>
       <ul className={"grid grid-cols-2 gap-2 " + cols}>
         {links.map((l, i) => (

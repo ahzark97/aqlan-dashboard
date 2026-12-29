@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n";
 import { named } from "@/lib/i18n-shared";
 import { todayJakarta } from "@/lib/invoices";
 import { listRooms } from "@/lib/rooms";
+import { isCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { weekFrom } from "@/lib/dues";
 
@@ -32,8 +33,9 @@ export type AutoTask = { key: string; href: string; icon: LucideIcon; tone: stri
 export async function autoTasks(): Promise<AutoTask[] | null> {
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const today = todayJakarta();
+  const cleaner = await isCleaner();
   const day = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
-  const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }, { data: coming }, { data: going }] = await Promise.all([
+  const [{ data: rawItems, error }, { data: rawAcs }, { data: settings }, { rooms }, { data: comingRows }, { data: goingRows }, { data: unnamed }] = await Promise.all([
     supabase.from("facility_items").select("id, condition, last_checked_on, notes, type:facility_types!inner(name, name_en), room:rooms(code)"),
     supabase
       .from("facility_items")
@@ -44,6 +46,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
     // Who comes, and who goes, within three days either way, with the photos there are.
     supabase.from("tenancies").select(STAY).in("status", ["active", "booked"]).gte("start_date", day(-3)).lte("start_date", day(3)).limit(100),
     supabase.from("tenancies").select(STAY).in("status", ["active", "ended"]).gte("end_date", day(-3)).lte("end_date", day(3)).limit(100),
+    cleaner ? supabase.rpc("cleaner_stays") : { data: null },
   ]);
   if (error) return null;
   const items = (rawItems ?? []) as unknown as Item[];
@@ -76,17 +79,27 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
 
   // Photos of a room before someone moves in and once they leave, for every
   // kos (owner, 29 Dec 2026).
-  type Near = { id: string; status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string }; photos: { moment: string }[] };
+  // A cleaner gets the same reminders with the date only.
+  type Bare = { id: string; room_id: string; status: string; start_date: string; end_date: string | null };
+  let coming: unknown[] | null = comingRows, going: unknown[] | null = goingRows;
+  if (cleaner && unnamed) {
+    const { data: done } = await supabase.from("room_photos").select("tenancy_id, moment");
+    const all = (unnamed as Bare[]).map((s) => ({ ...s, room: { code: rooms.find((r) => r.id === s.room_id)?.code ?? "" }, tenant: null, photos: (done ?? []).filter((p) => p.tenancy_id === s.id) }));
+    const near = (d: string | null) => d !== null && d >= day(-3) && d <= day(3);
+    coming = all.filter((s) => s.status !== "ended" && near(s.start_date));
+    going = all.filter((s) => s.status !== "booked" && near(s.end_date));
+  }
+  type Near = { id: string; status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string } | null; photos: { moment: string }[] };
   for (const [stays, leaving] of [[coming, false], [going, true]] as const) {
     for (const s of (stays ?? []) as unknown as Near[]) {
       if (s.photos.some((p) => p.moment === (leaving ? "out" : "in"))) continue;
       tasks.push({
         key: `photo-${leaving ? "out" : "in"}-${s.id}`,
-        href: s.status !== "active" ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
+        href: s.status !== "active" || cleaner ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
         icon: Camera,
         tone: "bg-cat-pay text-cat-pay-ink",
         title: leaving ? t(`Foto kamar ${s.room.code} saat keluar`, `Photograph room ${s.room.code} at move-out`) : t(`Foto kamar ${s.room.code} sebelum ditempati`, `Photograph room ${s.room.code} before move-in`),
-        note: `${s.tenant.full_name}, ${shortDate(leaving ? s.end_date! : s.start_date, lang)}`,
+        note: [s.tenant?.full_name, shortDate(leaving ? s.end_date! : s.start_date, lang)].filter(Boolean).join(", "),
       });
     }
   }

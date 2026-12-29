@@ -140,6 +140,8 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   const user = await getCurrentUser();
   // Staff (cleaning) see no amounts: rent, promo and deposit show "no access".
   const owner = user.profile?.role === "owner";
+  // An admin does the daily work with bills; discounts, deposits and ID photos stay with the owner.
+  const runs = user.profile?.manages === true;
   const money = user.profile?.finance === true;
   const house = await isHouse();
   const mayMarry = owner && !house && !couple && tenancy.tenant_gender !== "male" && tenancy.status === "active";
@@ -152,9 +154,9 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
     photos: RoomPhotos({ tenancyId: tenancy.id }),
     photosBefore: tenancy.status === "booked" ? LastStayPhotos({ roomId: room.id }) : null,
     discounts: owner ? Discounts({ code: room.code, tenancy, lang }) : null,
-    services: tenancy.status === "active" ? TenantServicesBlock({ code: room.code, tenancyId: tenancy.id, today: todayJakarta(), minDate: tenancy.start_date, owner }) : null,
+    services: tenancy.status === "active" ? TenantServicesBlock({ code: room.code, tenancyId: tenancy.id, today: todayJakarta(), minDate: tenancy.start_date, owner: runs }) : null,
   };
-  const papers = owner ? loadPapers(supabase, tenancy.id) : null;
+  const papers = runs ? loadPapers(supabase, tenancy.id) : null;
   const [{ rooms }, { data: depositRow }, { data: openBills }, guestStays, { data: guestRate }, docRules, vehicles, dayRates] =
     await Promise.all([
       listRooms(),
@@ -201,6 +203,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
     tenantName: t.full_name,
     status: tenancy.status,
     isOwner: owner,
+    manages: runs,
     today,
     startDate: tenancy.start_date,
     plannedEnd: tenancy.status === "active" ? room.end_date : null,
@@ -216,7 +219,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
         }
       : null,
   };
-  const bills = owner ? (openBills ?? []).map(toInvoice) : [];
+  const bills = runs ? (openBills ?? []).map(toInvoice) : [];
 
   const tenantPart = (
     <div className="space-y-6">
@@ -255,7 +258,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
             >
               WhatsApp {formatWhatsapp(t.whatsapp)}
             </a>
-            {owner && (
+            {runs && (
               <Link href={`/pesan?kamar=${room.code}#kirim`} className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold">
                 {tr("Pesan siap kirim", "Ready-made messages")}
               </Link>
@@ -299,7 +302,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
       {tenancy.status === "active" && (
         <NextTenant
           code={room.code}
-          isOwner={owner}
+          isOwner={runs}
           from={bookableFrom(room, today)}
           next={next && { id: next.id, name: next.tenant.full_name, whatsapp: next.tenant.whatsapp, start: next.start_date }}
         />
@@ -309,10 +312,10 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
   );
 
   const billsPart = (
-    <Shell title={owner ? tr("Tagihan", "Bills") : tr("Layanan", "Services")} quiet>
+    <Shell title={runs ? tr("Tagihan", "Bills") : tr("Layanan", "Services")} quiet>
       {papers && <OpenBills rows={bills} papers={await papers} lang={lang} />}
 
-      <dl className={"grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 " + (owner ? "mt-6 border-t border-stone-200 pt-5" : "")}>
+      <dl className={"grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 " + (runs ? "mt-6 border-t border-stone-200 pt-5" : "")}>
         <Row
           label={Number(tenancy.start_date.slice(8, 10)) === dueDay ? tr("Jatuh tempo", "Due day") : tr("Jatuh tempo (sudah digeser)", "Due day (moved)")}
           value={
@@ -361,13 +364,13 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
           tenancyId={tenancy.id}
           today={today}
           minDate={tenancy.start_date}
-          rate={owner ? Number(guestRate?.guest_fee_per_night ?? 0) : null}
-          stays={guestStays.map((g) => ({ ...g, rate: owner ? g.rate : 0 }))}
+          rate={runs ? Number(guestRate?.guest_fee_per_night ?? 0) : null}
+          stays={guestStays.map((g) => ({ ...g, rate: runs ? g.rate : 0 }))}
           other={dayRates && {
             rooms: actionProps.emptyRooms,
             // Staff only learn which of the two is offered, not the price.
-            one: owner ? dayRates.one : dayRates.one && 1,
-            two: owner ? dayRates.two : dayRates.two && 1,
+            one: runs ? dayRates.one : dayRates.one && 1,
+            two: runs ? dayRates.two : dayRates.two && 1,
           }}
         />
       )}

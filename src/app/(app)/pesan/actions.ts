@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/lib/i18n";
-import { requireActiveUser } from "@/lib/auth";
+import { isOwner, requireActiveUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
 import { BODY_MAX, GROUP_LINK, LIBRARY, ownKey, readWifis, wrongFills, type Audience } from "@/lib/wa-library";
@@ -16,7 +16,7 @@ const isAudience = (v: unknown): v is Audience => v === "calon" || v === "penghu
 async function start() {
   const [{ t }, user] = await Promise.all([getT(), requireActiveUser()]);
   const failed = t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.");
-  return { t, failed, owner: user.profile.role === "owner", supabase: await createClient() };
+  return { t, failed, owner: user.profile.manages, supabase: await createClient() };
 }
 
 export async function saveMessage(key: string | null, audience: Audience, title: string, body: string, group = ""): Promise<MessageState> {
@@ -70,8 +70,8 @@ export async function countMessage(key: string, audience: Audience): Promise<voi
 }
 
 export async function saveSecrets(_prev: MessageState, formData: FormData): Promise<MessageState> {
-  const { t, failed, owner, supabase } = await start();
-  if (!owner) return { error: failed };
+  const { t, failed, supabase } = await start();
+  if (!(await isOwner())) return { error: t("Hanya pemilik yang bisa mengubah ini.", "Only an owner can change this.") };
   const read = (name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max) || null;
   // As WhatsApp copies it, with or without what comes after "?".
   const group = String(formData.get("group_link") ?? "").trim().split("?")[0];

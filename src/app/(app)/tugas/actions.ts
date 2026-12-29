@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function saveTask(id: string | null, _prev: TaskState, form: FormData): Promise<TaskState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (id && (!UUID.test(id) || user.profile.role !== "owner")) return { error: t("Hanya pemilik yang bisa mengubah tugas.", "Only an owner can change a task.") };
+  if (id && (!UUID.test(id) || !user.profile.manages)) return { error: t("Hanya pemilik yang bisa mengubah tugas.", "Only an owner can change a task.") };
   const text = (name: string, max: number) => String(form.get(name) ?? "").trim().replace(/[ \t]+/g, " ").slice(0, max);
   const title = text("title", 80), note = text("note", 500), room = text("room", 40), due = text("due_on", 10), repeat = text("repeat", 10);
   if (title.length < 2) return { error: t("Tulis tugasnya.", "Write the task.") };
@@ -48,7 +48,7 @@ export async function setTask(id: string, status: TaskStatus, form?: FormData): 
 export async function deleteTask(id: string): Promise<string | null> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  if (user.profile.role !== "owner" || !UUID.test(id)) return t("Hanya pemilik yang bisa menghapus tugas.", "Only an owner can delete a task.");
+  if (!user.profile.manages || !UUID.test(id)) return t("Hanya pemilik yang bisa menghapus tugas.", "Only an owner can delete a task.");
   const { error } = await (await createClient()).from("tasks").delete().eq("id", id);
   if (error) return t("Belum terhapus. Coba lagi.", "Not deleted. Try again.");
   revalidatePath("/", "layout");

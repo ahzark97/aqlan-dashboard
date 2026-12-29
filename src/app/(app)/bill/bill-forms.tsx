@@ -120,6 +120,7 @@ export function BillActions({
   bill,
   today,
   isOwner,
+  mayFix,
   mark,
   tag,
   when,
@@ -128,7 +129,8 @@ export function BillActions({
 }: {
   bill: BillItem;
   today: string;
-  isOwner: boolean;
+  isOwner: boolean; // the owner, or an admin
+  mayFix: boolean; // undoing and deleting is for the owner
   mark: ReactNode;
   tag?: string;
   when: ReactNode;
@@ -207,12 +209,12 @@ export function BillActions({
             {t("Lihat struk", "View receipt")}
           </a>
         )}
-        {(isOwner || account) && moreButton}
+        {(mayFix || account) && moreButton}
         </>)}
         {more && (
         <div className="flex flex-wrap items-center gap-2 sm:pl-14">
         {more && account && <div className="basis-full">{account}</div>}
-        {more && !fixing && (
+        {more && mayFix && !fixing && (
           <button type="button" onClick={() => setFixing(true)} className={chip + " text-stone-700"}>
             <PenLine className="h-4 w-4" aria-hidden="true" />
             {t("Perbaiki", "Fix a mistake")}
@@ -242,7 +244,7 @@ export function BillActions({
           <button type="button" onClick={() => ui.show("edit")} className={quiet}>
             {bill.amount ? t("Ubah nominal atau tanggal", "Edit amount or date") : t("Isi nominal", "Enter amount")}
           </button>
-          {isOwner && !bill.recurring && confirm !== "delete" && (
+          {mayFix && !bill.recurring && confirm !== "delete" && (
             <button type="button" onClick={() => setConfirm("delete")} className={link + " key-danger"}>
               {t("Hapus", "Delete")}
             </button>

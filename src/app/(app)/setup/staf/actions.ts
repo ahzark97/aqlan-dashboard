@@ -16,8 +16,19 @@ export async function inviteStaff(_prev: InviteState, form: FormData): Promise<I
   const { t } = await getT();
   const name = String(form.get("nama") ?? "").trim();
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_staff_invite", { p_name: name, p_finance: form.get("keuangan") === "on" });
+  const { data, error } = await supabase.rpc("create_staff_invite", { p_name: name, p_finance: form.get("keuangan") === "on" && form.get("peran") !== "cleaner" });
   if (error || !data) return { error: await friendlyError(error?.message ?? "", t("Undangan belum bisa dibuat. Coba lagi.", "The invite couldn't be created. Try again.")) };
+  // The role goes on the invite, so the person can't choose their own.
+  const role = String(form.get("peran") ?? "caretaker");
+  if (role !== "caretaker") {
+    const { error: roleError } = await supabase.rpc("set_invite_role", { p_token: data, p_role: role });
+    if (roleError) {
+      // Never leave an invite behind with more access than was chosen.
+      const { data: latest } = await supabase.from("staff_invites").select("id").order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (latest) await supabase.from("staff_invites").delete().eq("id", latest.id);
+      return { error: t("Undangan belum bisa dibuat. Coba lagi.", "The invite couldn't be created. Try again.") };
+    }
+  }
   revalidatePath("/setup/staf");
   return { error: null, name, link: await joinLink(data) };
 }
@@ -44,6 +55,15 @@ export async function setStaffFinance(id: string, on: boolean): Promise<InviteSt
   const { t } = await getT();
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_staff_finance", { p_user_id: id, p_on: on });
+  if (error) return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
+  revalidatePath("/setup/staf");
+  return { error: null };
+}
+
+export async function setStaffRole(id: string, role: string): Promise<InviteState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_staff_role", { p_user_id: id, p_role: role });
   if (error) return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
   revalidatePath("/setup/staf");
   return { error: null };

@@ -3,10 +3,11 @@ import { GuidePage, guideMeta } from "@/components/guide-page";
 import { JsonLd } from "@/components/json-ld";
 import { DEFAULT_RULES } from "@/lib/contract";
 import { TEMPLATES } from "@/lib/poster";
+import { signupOpen } from "@/lib/signup";
 import { SITE_URL } from "@/lib/site-url";
 import { GuestPoster } from "./guest";
 
-export const generateMetadata = () => guideMeta("/poster-kos", "Buat Poster Kos Gratis: Tata Tertib, Kamar Disewakan, Aturan Dapur", "Buat poster kost siap cetak: tata tertib, kamar disewakan, aturan kulkas dan toilet, lepas sepatu, dilarang merokok, info WiFi. Ubah tulisan dan warna, cetak A4. Gratis, tanpa daftar.");
+export const generateMetadata = () => guideMeta("/poster-kos", "Poster dan Tanda Kos Siap Cetak: Tata Tertib, Kamar Disewakan", "Buat poster kost siap cetak: tata tertib, kamar disewakan, aturan kulkas dan toilet, lepas sepatu, dilarang merokok, area CCTV. Ubah tulisan dan warna, cetak A4. Gratis, tanpa daftar.");
 
 export default function Page() {
   return (
@@ -14,7 +15,7 @@ export default function Page() {
       <GuidePage
         wide
         href="/poster-kos"
-        title={["Buat poster kos, siap cetak", "Make a kos poster, ready to print"]}
+        title={["Poster dan tanda kos, siap cetak", "Kos posters and signs, ready to print"]}
         intro={["Pilih posternya, ubah tulisan dan warnanya, lalu cetak di kertas A4 atau simpan sebagai gambar. Gratis dan tanpa daftar.", "Pick a poster, change the words and colours, then print it on A4 or save it as a picture. Free, no sign-up. The posters are in Indonesian, for your tenants."]}
         cta={["Mau nama, logo, dan tata tertib kos Anda terisi sendiri?", "Want your kos's name, logo and rules filled in for you?"]}
         perk={["Poster dari akun Kozin memakai logo Anda dan tanpa tulisan kozin.id.", "Posters from a Kozin account carry your logo, without the kozin.id line."]}
@@ -22,7 +23,7 @@ export default function Page() {
         {(t) => (
           <>
             <JsonLd data={{ "@type": "WebApplication", name: "Poster kos Kozin", url: `${SITE_URL}/poster-kos`, applicationCategory: "DesignApplication", operatingSystem: "Web", inLanguage: "id", offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" } }} />
-            <GuestPoster rules={DEFAULT_RULES} />
+            <GuestPoster rules={DEFAULT_RULES} join={signupOpen() ? "/daftar" : "/#kontak"} />
             <section>
               <h2>{t("Poster yang bisa dibuat", "Posters you can make")}</h2>
               <ul className="grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">{TEMPLATES.map((x) => <li key={x.id}>{t(x.name[0], x.name[1])}</li>)}</ul>

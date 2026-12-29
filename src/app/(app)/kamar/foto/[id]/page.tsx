@@ -14,7 +14,19 @@ export default async function StayPhotosPage({ params }: PageProps<"/kamar/foto/
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ t, lang }, supabase] = await Promise.all([getT(), createClient()]);
   const { data } = await supabase.from("tenancies").select("status, start_date, end_date, room:rooms(code), tenant:tenants(full_name)").eq("id", id).maybeSingle();
-  if (!data) notFound();
+  if (!data) {
+    // A cleaner: the room, without the name.
+    const { data: rows } = await supabase.rpc("cleaner_stays");
+    const mine = ((rows ?? []) as { id: string; room_id: string }[]).find((r) => r.id === id);
+    if (!mine) notFound();
+    const { data: room } = await supabase.from("rooms").select("code").eq("id", mine.room_id).maybeSingle();
+    return (
+      <div className="space-y-5">
+        <div><BackLink href="/tugas">{t("Tugas", "Tasks")}</BackLink><div className="mt-2"><PageHeader pic="door" title={t(`Foto kamar ${room?.code ?? ""}`, `Photos of room ${room?.code ?? ""}`)} /></div></div>
+        <RoomPhotos tenancyId={id} bare />
+      </div>
+    );
+  }
   const s = data as unknown as { status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string } };
   return (
     <div className="space-y-5">

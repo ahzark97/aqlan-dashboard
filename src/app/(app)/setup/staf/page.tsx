@@ -10,7 +10,10 @@ import { planHas, staffLimit } from "@/lib/plan";
 import { setupFinished } from "@/lib/kos-profile";
 import { createClient } from "@/lib/supabase/server";
 import { KosTabs } from "../kos-tabs";
-import { DoneWaiting, FinanceSwitch, InviteActions, InviteForm, RemoveStaff } from "./forms";
+import type { StaffRole } from "@/lib/auth";
+import { roleName } from "@/lib/staff-roles";
+import { DoneWaiting, FinanceSwitch, InviteActions, InviteForm, RemoveStaff, RoleSelect } from "./forms";
+import { StaffLog } from "./log";
 
 export const generateMetadata = () => titled("Staf", "Staff");
 
@@ -24,7 +27,7 @@ export default async function StaffPage() {
   const [{ t, lang }, { data: people }, { data: invites }, { data: kos }] = await Promise.all([
     getT(),
     supabase.from("profiles").select("*").eq("role", "staff").order("full_name"),
-    supabase.from("staff_invites").select("id, name, expires_at, sees_finance").order("created_at"),
+    supabase.from("staff_invites").select("id, name, expires_at, sees_finance, staff_role").order("created_at"),
     supabase.from("property_settings").select("property_name, property_address, kos_types, rate_single, rate_putra, rate_couple, bank_name, bank_account_number, bank_account_holder").maybeSingle(),
   ]);
   const staff = (people ?? []).filter((p) => p.active !== false);
@@ -36,7 +39,7 @@ export default async function StaffPage() {
   const used = staff.length + (invites ?? []).filter((i) => i.expires_at >= now).length;
   return (
     <div className="space-y-8">
-      <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Staf melihat kamar, penghuni, dan fasilitas. Anda yang memilih siapa boleh lihat keuangan. Foto KTP tetap hanya untuk pemilik.", "Staff see rooms, tenants and facilities. You choose who may see the money. KTP photos stay with owners only.")}>
+      <PageHeader pic="safe" title={t("Staf", "Staff")} subtitle={t("Pilih peran tiap orang: cleaner, caretaker, atau admin. Harga, rekening, dan foto KTP tetap hanya untuk pemilik.", "Choose each person's role: cleaner, caretaker or admin. Prices, the bank account and ID photos stay with the owner.")}>
         {!finished && <Link href="/setup" className="key key-plain key-small inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">{t("Kembali ke Data Kos", "Back to Kos Details")}</Link>}
       </PageHeader>
       {finished && <KosTabs t={t} on="staf" />}
@@ -49,9 +52,12 @@ export default async function StaffPage() {
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
                 <span className="min-w-0">
                   <span className="block font-medium text-stone-900">{p.full_name}</span>
-                  <FinanceSwitch id={p.id} name={p.full_name} on={p.sees_finance === true} />
+                  {p.staff_role !== "cleaner" && <FinanceSwitch id={p.id} name={p.full_name} on={p.sees_finance === true} admin={p.staff_role === "admin"} />}
                 </span>
-                <RemoveStaff id={p.id} name={p.full_name} />
+                <span className="flex flex-wrap items-center gap-2">
+                  <RoleSelect id={p.id} name={p.full_name} role={(p.staff_role ?? "caretaker") as StaffRole} />
+                  <RemoveStaff id={p.id} name={p.full_name} />
+                </span>
               </li>
             ))}
             {(invites ?? []).map((i) => (
@@ -59,7 +65,7 @@ export default async function StaffPage() {
                 <span className="min-w-0">
                   <span className="block font-medium text-stone-900">{i.name}</span>
                   <span className="block text-sm text-stone-600">{i.expires_at >= now ? t(`Menunggu bergabung, sampai ${formatDate(jakartaDay(i.expires_at), lang)}`, `Waiting to join, until ${formatDate(jakartaDay(i.expires_at), lang)}`) : t("Undangan sudah kedaluwarsa", "This invite has expired")}</span>
-                  <span className="block text-sm text-stone-600">{i.sees_finance ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}</span>
+                  <span className="block text-sm text-stone-600">{t(...roleName(i.staff_role))}{i.sees_finance ? ", " + t("boleh lihat keuangan", "can see the money") : ""}</span>
                 </span>
                 <InviteActions id={i.id} name={i.name} kos={kosName} />
               </li>
@@ -79,6 +85,7 @@ export default async function StaffPage() {
           )}
         </section>
       )}
+      <StaffLog />
       {user.plan?.waiting && finished && <DoneWaiting />}
     </div>
   );

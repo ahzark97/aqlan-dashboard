@@ -7,6 +7,9 @@ import { HOUSE_COOKIE, makeT, type Lang } from "@/lib/i18n-shared";
 const LangContext = createContext<Lang>("id");
 // null while the page streams in: show only what every role may see.
 const RoleContext = createContext<"owner" | "staff" | null>(null);
+// The daily work: owner or admin. And who may open the reports.
+const ManagesContext = createContext(false);
+const ReportsContext = createContext(false);
 const HouseContext = createContext(false);
 const FinanceContext = createContext(false);
 // Signed in without access to any kos: every page only explains that.
@@ -21,6 +24,8 @@ const PlanContext = createContext<"pro" | "juragan" | null>(null);
 export function LangProvider({
   lang,
   role = null,
+  manages = role === "owner",
+  reports = role === "owner",
   finance = false,
   blocked = false,
   waiting = false,
@@ -31,6 +36,8 @@ export function LangProvider({
 }: {
   lang: Lang;
   role?: "owner" | "staff" | null;
+  manages?: boolean;
+  reports?: boolean;
   finance?: boolean;
   blocked?: boolean;
   waiting?: boolean;
@@ -55,11 +62,11 @@ export function LangProvider({
     <HouseContext.Provider value={house ?? false}>
     <LangContext.Provider value={lang}>
       <RoleContext.Provider value={role}>
-        <FinanceContext.Provider value={finance}>
+        <ManagesContext.Provider value={manages}><ReportsContext.Provider value={reports}><FinanceContext.Provider value={finance}>
           <BlockedContext.Provider value={blocked}>
             <WaitingContext.Provider value={waiting}><FreeContext.Provider value={free}><PlanContext.Provider value={plan}>{children}</PlanContext.Provider></FreeContext.Provider></WaitingContext.Provider>
           </BlockedContext.Provider>
-        </FinanceContext.Provider>
+        </FinanceContext.Provider></ReportsContext.Provider></ManagesContext.Provider>
       </RoleContext.Provider>
     </LangContext.Provider>
     </HouseContext.Provider>
@@ -89,6 +96,10 @@ export const useWaiting = () => useContext(WaitingContext);
 
 export const useFree = () => useContext(FreeContext);
 export const usePlan = () => useContext(PlanContext);
+
+// True for owners and admins.
+export const useManages = () => useContext(ManagesContext);
+export const useSeesReports = () => useContext(ReportsContext);
 
 // True only for owners.
 export function useIsOwner(): boolean {

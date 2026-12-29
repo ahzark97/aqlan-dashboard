@@ -1,11 +1,12 @@
+import { signupOpen } from "@/lib/signup";
 import type { T } from "@/lib/i18n-shared";
 import { Calculator, type Start } from "./calculator";
 
 // Shown on the public page and in the app (/alat).
-export function Content({ t, start }: { t: T; start?: Start }) {
+export function Content({ t, start, app }: { t: T; start?: Start; app?: boolean }) {
   return (
   <>
-    <Calculator start={start} />
+    <Calculator start={start} join={app ? undefined : signupOpen() ? "/daftar" : "/#kontak"} />
     <section>
       <h2>{t("Cara membaca hasilnya", "Reading the result")}</h2>
       <ul className="list-disc space-y-2 pl-5">

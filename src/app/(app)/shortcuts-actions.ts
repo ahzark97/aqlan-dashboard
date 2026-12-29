@@ -12,7 +12,7 @@ export type ShortcutsState = { ok: boolean; error: string | null };
 export async function saveShortcuts(keys: string[]): Promise<ShortcutsState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  const allowed = new Set<string>(allowedShortcuts(user.profile.role === "owner"));
+  const allowed = new Set<string>(allowedShortcuts(user.profile.manages, user.profile.reports));
   const picks = [...new Set(keys)].filter((k) => allowed.has(k));
   if (picks.length > SHORTCUT_MAX) return { ok: false, error: t(`Maksimal ${SHORTCUT_MAX} jalan pintas.`, `At most ${SHORTCUT_MAX} shortcuts.`) };
   const supabase = await createClient();

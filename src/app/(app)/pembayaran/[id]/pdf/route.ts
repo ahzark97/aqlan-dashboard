@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 export async function GET(req: NextRequest, { params }: RouteContext<"/pembayaran/[id]/pdf">) {
   const user = await getCurrentUser();
-  if (user.profile?.role !== "owner") return new NextResponse("Tidak ada akses", { status: 403 });
+  if (!user.profile?.manages) return new NextResponse("Tidak ada akses", { status: 403 });
   const { id } = await params;
   const payment = req.nextUrl.searchParams.get("bayar");
   if (!UUID.test(id) || (payment && !UUID.test(payment))) return new NextResponse("Tidak ditemukan", { status: 404 });

@@ -1,6 +1,6 @@
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
-import { isOwner } from "@/lib/auth";
+import { isOwner, manages } from "@/lib/auth";
 import { rulesText } from "@/lib/contract";
 import { isHouse } from "@/lib/house";
 import { getT, titled } from "@/lib/i18n";
@@ -14,10 +14,10 @@ export const generateMetadata = () => titled("Poster dan tanda", "Posters and si
 // Signs to print for the building. Kozin fills in what it knows: the name and
 // logo, the house rules, the kind of tenants, and (owner only) the WiFi.
 export default async function PosterPage() {
-  const [{ t }, owner, house, supabase] = await Promise.all([getT(), isOwner(), isHouse(), createClient()]);
+  const [{ t }, owner, runs, house, supabase] = await Promise.all([getT(), isOwner(), manages(), isHouse(), createClient()]);
   const [{ data: s }, { data: wifi }] = await Promise.all([
     supabase.from("property_settings").select("property_name, logo_path, house_rules, kos_types, caretaker_phone").maybeSingle(),
-    owner ? supabase.from("kos_secrets").select("wifi_name, wifi_password").maybeSingle() : { data: null },
+    runs ? supabase.from("kos_secrets").select("wifi_name, wifi_password").maybeSingle() : { data: null },
   ]);
   const logo = s?.logo_path ? await loadFile(supabase, "kos-logo", s.logo_path) : null;
   const types = ((s?.kos_types ?? []) as string[]).filter((x) => x === "putri" || x === "putra");
@@ -29,6 +29,7 @@ export default async function PosterPage() {
       </div>
       <PosterStudio
         kos={{
+          wifiAt: owner ? "/fasilitas#wifi" : undefined,
           name: s?.property_name ?? "",
           logo: logo && logo.length < 700_000 ? `data:image/${isPng(logo) ? "png" : logo[0] === 0x52 ? "webp" : "jpeg"};base64,${Buffer.from(logo).toString("base64")}` : null,
           rules: rulesText(s?.house_rules, house).trim(),

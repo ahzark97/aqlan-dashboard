@@ -1,10 +1,11 @@
+import { NoAccessPage } from "@/components/no-access";
 import Link from "next/link";
 import { ChevronDown, Search } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { EmptyState, RoomBadge, buttonQuiet } from "@/components/ledger";
 import { SendFile } from "@/components/send-file";
 import { PageHeader } from "@/components/page-header";
-import { seesMoney } from "@/lib/auth";
+import { isCleaner, seesMoney } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
 import { getT, titled } from "@/lib/i18n";
 import type { T } from "@/lib/i18n-shared";
@@ -20,6 +21,7 @@ const PER_PAGE = 15; // keeps one page's bills well under the database's 1,000-r
 // Who stayed, when, and how they paid. Staff without money access see who and
 // when only (the database keeps the bills from them).
 export default async function PastTenantsPage({ searchParams }: PageProps<"/kamar/riwayat">) {
+  if (await isCleaner()) return <NoAccessPage title={["Penghuni lama", "Past tenants"]} />;
   const [{ q: rawQ, hal }, { t, lang }, money, supabase] = await Promise.all([searchParams, getT(), seesMoney(), createClient()]);
   const q = String(rawQ ?? "").trim().slice(0, 60);
   const { data, error } = await supabase

@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { PlanTag, ProTag } from "@/components/plan-tag";
 import { isProPage } from "@/lib/plan";
-import { useBlocked, useFree, useIsOwner, usePlan, useSeesMoney, useT, useWaiting } from "@/components/lang-provider";
+import { useBlocked, useFree, useIsOwner, useManages, usePlan, useSeesMoney, useSeesReports, useT, useWaiting } from "@/components/lang-provider";
 import {
   BedDouble,
   ChartColumn,
@@ -44,17 +44,17 @@ export const MENU = [
 // their menu. On phones the daily pages (with Biaya, when
 // the person sees the money) sit in the bottom bar; the rest open from "Lainnya", which also holds the theme switch and Log out.
 // Staff's everyday pages are Fasilitas and Tugas, so they take the money spots.
-const OWNER_ONLY = new Set<string>(["/setup", "/pesan", "/pengaturan"]);
+const OWNER_ONLY = new Set<string>(["/setup", "/pengaturan"]);
 // Staff open these only when the owner allows it (Data Kos → Staf).
-const MONEY = new Set<string>(["/pembayaran", "/bill", "/laporan"]);
+const MONEY = new Set<string>(["/pembayaran", "/bill"]);
 
 function useMenu() {
   const owner = useIsOwner();
-  const money = useSeesMoney();
+  const money = useSeesMoney(), manages = useManages(), reports = useSeesReports();
   const waiting = useWaiting();
-  const all = MENU.filter((m) => (!waiting || m.href === "/" || m.href === "/setup") && (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)));
-  const third = owner ? "/pembayaran" : "/fasilitas";
-  const bar = all.filter((m) => waiting || m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (owner ? "/bill" : "/tugas"));
+  const all = MENU.filter((m) => (!waiting || m.href === "/" || m.href === "/setup") && (owner || !OWNER_ONLY.has(m.href)) && (money || !MONEY.has(m.href)) && (manages || m.href !== "/pesan") && (reports || m.href !== "/laporan"));
+  const third = manages ? "/pembayaran" : "/fasilitas";
+  const bar = all.filter((m) => waiting || m.href === "/" || m.href === "/kamar" || m.href === third || m.href === (manages ? "/bill" : "/tugas"));
   return { all, bar, more: all.filter((m) => !bar.some((b) => b.href === m.href)) };
 }
 

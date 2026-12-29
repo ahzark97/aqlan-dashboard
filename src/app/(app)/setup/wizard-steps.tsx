@@ -3,6 +3,7 @@
 import { TermField } from "@/components/term-field";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition, type ReactNode } from "react";
+import { useDraft } from "@/lib/start-draft";
 import { Check, ChevronDown, Landmark, MessageCircleQuestionMark, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 import { Popup, popupNo, popupYes } from "@/components/popup";
@@ -33,14 +34,20 @@ const nextKey = () => keySeq++;
 // It starts with one row of three.
 type Editing = { kind: "old"; id: string; confirm?: boolean } | { kind: "new"; key: number } | null;
 
-export function RoomsStep({ floors, kosName, finished = false }: { floors: FloorRooms[]; kosName: string; finished?: boolean }) {
+// The rooms counted in the free calculator, if any, are the first draft.
+export function RoomsStep(props: { floors: FloorRooms[]; kosName: string; finished?: boolean }) {
+  const counted = Math.min(30, useDraft().rooms ?? 0);
+  return <Rooms key={counted} {...props} counted={counted} />;
+}
+
+function Rooms({ floors, kosName, finished = false, counted }: { floors: FloorRooms[]; kosName: string; finished?: boolean; counted: number }) {
   const t = useT();
   const house = useHouse();
   const rowName = (n: number) => (house ? t(`Blok ${blockLetter(n)}`, `Block ${blockLetter(n)}`) : t(`Lantai ${n}`, `Floor ${n}`));
   const starter = (floor: number, n = 1): NewFloor => ({ floor, drafts: Array.from({ length: n }).reduce<Draft[]>((list) => [...list, { key: nextKey(), code: nextCode(floor, list.map((d) => d.code), house) }], []) });
   const [state, action, pending] = useActionState(saveRooms, initial);
   const hasRooms = floors.some((f) => f.rooms.length > 0);
-  const [plan, setPlan] = useState<NewFloor[]>(() => (hasRooms ? [] : [starter(1, house ? 3 : 1)]));
+  const [plan, setPlan] = useState<NewFloor[]>(() => (hasRooms ? [] : [starter(1, counted || (house ? 3 : 1))]));
   const [renames, setRenames] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, startDelete] = useTransition();
@@ -382,7 +389,15 @@ function ReasonPicker({ id, initial }: { id: string; initial: string | null }) {
 }
 
 // `finished`: only the rooms with their own price; the rest is in Pengaturan.
-export function PricesStep({ values, rooms, extras, finished = false }: { values: PriceValues; rooms: RoomPrice[]; extras: ReactNode; finished?: boolean }) {
+export function PricesStep(props: { values: PriceValues; rooms: RoomPrice[]; extras: ReactNode; finished?: boolean }) {
+  // Rent and deposit typed in a free tool, as long as nothing is saved yet.
+  const draft = useDraft(), v = props.values;
+  const fresh = !props.finished && v.rentMonths == null && v.rateSingle == null && v.ratePutra == null && v.rateCouple == null;
+  const values = fresh ? { ...v, rateSingle: draft.rent ?? null, deposit: draft.deposit ?? v.deposit } : v;
+  return <Prices key={`${values.rateSingle}-${values.deposit}`} {...props} values={values} />;
+}
+
+function Prices({ values, rooms, extras, finished = false }: { values: PriceValues; rooms: RoomPrice[]; extras: ReactNode; finished?: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState(savePricesStep, initial);
   const [custom, setCustom] = useState<Set<string>>(() => new Set(rooms.filter((r) => r.single != null || r.putra != null || r.couple != null).map((r) => r.id)));

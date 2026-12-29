@@ -26,7 +26,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
   const [{ t }, user, supabase, { tab: raw }] = await Promise.all([getT(), getCurrentUser(), createClient(), searchParams]);
   if (!planHas(user.plan, "pro")) return <NeedsPlanPage page="tasks" />;
   const tab = raw === "nanti" || raw === "selesai" ? raw : "sekarang";
-  const owner = user.profile?.role === "owner";
+  const owner = user.profile?.role === "owner", runs = user.profile?.manages === true;
   const month = new Date(new Date().getTime() - 30 * 86_400_000).toISOString();
   const all = supabase.from("tasks").select(COLUMNS);
   const [{ data, error }, auto, { data: rooms }, { data: people }, { data: settings }, { data: withPhoto }, { data: withDone }] = await Promise.all([
@@ -72,7 +72,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
             </EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
-              {shown.map((x) => <TaskItem key={x.id + x.status} task={x} owner={owner} rooms={list} today={today} />)}
+              {shown.map((x) => <TaskItem key={x.id + x.status} task={x} owner={runs} rooms={list} today={today} />)}
             </ul>
           )}
         </Panel>

@@ -87,7 +87,7 @@ test("hanya pemilik yang memilih peran, dan cleaner tidak pernah melihat uang", 
   await role(t, "cleaner");
   assert.equal(await t.one("select sees_finance from profiles where id = $1", [STAFF]), false);
   await t.refused("select set_staff_finance($1, true)", [STAFF], /kebersihan/);
-  await t.refused("select set_staff_role($1, 'admin')", [STAFF], /Pilih peran/);
+  await t.refused("select set_staff_role($1, 'bos')", [STAFF], /Pilih peran/);
   await t.refused("select set_staff_role($1, 'cleaner')", [OWNER], /tidak ditemukan/);
   await t.be(STAFF);
   await t.refused("select set_staff_role($1, 'caretaker')", [STAFF], NO);
@@ -100,4 +100,66 @@ test("undangan membawa peran, dan tanpa peran jadi caretaker", () => as(db, OWNE
   await t.refused("select set_invite_role($1, 'caretaker')", [token], NO);
   await t.q("select accept_staff_invite($1, 'Tono')", [token]);
   assert.deepEqual((await t.q("select staff_role, sees_finance from profiles where id = $1", [STRANGER]))[0], { staff_role: "cleaner", sees_finance: false });
+}));
+
+test("admin: menjalankan kos sehari-hari", () => as(db, OWNER, async (t) => {
+  const { a } = await kos(t);
+  await role(t, "admin");
+  await t.be(STAFF);
+  const id = await t.one("insert into tenants (full_name, whatsapp) values ('Tari', '6281200000088') returning id");
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', current_property_id() || '/k.jpg', auth.uid(), now())", [id]);
+  const s = await t.one(`select start_tenancy($1, (select id from rooms where code = '2-1'), 'single', null, ${D}, 1000000, null, 0::smallint, 500000, false)`, [id]);
+  const bill = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent'", [s]);
+  await t.q(`select record_payment($1, (select amount from invoices where id = $1), ${D}, null, null, null, 'cash')`, [bill]);
+  assert.equal(await t.one("select status::text from invoices where id = $1", [bill]), "paid");
+  await t.q("insert into expenses (category, description, period_month, amount) values ('lainnya', 'Sabun', date_trunc('month', current_date)::date, 25000)");
+  assert.equal((await t.q("update expenses set paid_on = current_date where description = 'Sabun' returning id")).length, 1);
+  assert.equal((await t.q(`update tenancies set end_date = ${D} + 30, notice_given_on = ${D} where id = $1 returning id`, [a])).length, 1);
+  assert.equal((await t.q("update tasks set title = 'Sapu halaman' returning id")).length, 1);
+  await t.q("insert into quick_messages (key, audience, title, body) values ('own-1', 'calon', 'Parkir', 'Parkir ada')");
+  assert.ok((await t.one("select delete_facility_items(array(select id from facility_items limit 1))")) === 1);
+}));
+
+test("admin: yang mengubah ke mana uang pergi tetap milik pemilik", () => as(db, OWNER, async (t) => {
+  const { a } = await kos(t);
+  const pay = await t.one("select id from payments limit 1"), rent = await t.one("select id from invoices where status = 'unpaid' or status = 'paid' limit 1");
+  await t.q("insert into expenses (category, description, period_month, amount) values ('lainnya', 'Uji', date_trunc('month', current_date)::date, 5000)");
+  await role(t, "admin");
+  await t.be(STAFF);
+  for (const [q, v] of [
+    ["update tenancies set monthly_rate = 1 where id = $1", [a]], ["update tenancies set deposit_amount = 0 where id = $1", [a]], ["update tenancies set status = 'ended' where id = $1", [a]],
+    ["update invoices set amount = 1 where id = $1", [rent]], ["update invoices set status = 'void' where id = $1", [rent]], ["update invoices set due_date = current_date + 90 where id = $1", [rent]],
+    ["select void_payment($1, 'salah catat')", [pay]], [`select move_out($1, ${D}, 0, null, true)`, [a]], ["select add_rent_discount($1, 'Promo', 'percent', 50, 1, 12)", [a]],
+    ["select create_staff_invite('Teman', true)", []], ["select set_staff_role($1, 'caretaker')", [STAFF]], ["select set_staff_finance($1, true)", [STAFF]],
+    ["insert into payout_accounts (kind, name, number) values ('bank', 'BCA', '9999999999')", []], ["insert into rooms (code, floor) values ('9-9', 9)", []],
+  ]) await t.refused(q, v, /./);
+  // Refused without a word: no row changes.
+  for (const q of ["update property_settings set bank_account_number = '9999999999' returning 1", "update property_settings set rate_single = 1 returning 1", "update payments set amount = 1 returning 1", "delete from expenses returning 1", "delete from payout_accounts returning 1", "delete from tenancies returning 1", "update profiles set role = 'owner' returning 1", "update monthly_fees set amount = 1 returning 1"])
+    assert.equal((await t.q(q)).length, 0, q);
+  for (const s of ["contracts", "subscriptions", "staff_invites", "staff_log", "rent_discounts"]) assert.equal(await t.one(`select count(*)::int from ${s}`), 0, s);
+}));
+
+test("admin: foto KTP bisa dimasukkan, tidak bisa dibuka lagi", () => as(db, OWNER, async (t) => {
+  await role(t, "admin");
+  await t.be(STAFF);
+  await t.q("insert into storage.objects (bucket_id, name) values ('tenant-docs', current_property_id() || '/x/ktp.jpg')");
+  assert.equal(await t.one("select count(*)::int from storage.objects where bucket_id = 'tenant-docs'"), 0);
+  await t.q("insert into storage.objects (bucket_id, name) values ('payment-proofs', current_property_id() || '/b.jpg')");
+  assert.equal(await t.one("select count(*)::int from storage.objects where bucket_id = 'payment-proofs'"), 1);
+}));
+
+test("catatan staf: siapa mengubah apa, hanya untuk pemilik, dan pemilik sendiri tidak dicatat", () => as(db, OWNER, async (t) => {
+  const { a } = await kos(t);
+  assert.equal(await t.one("select count(*)::int from staff_log"), 0);
+  await role(t, "admin");
+  await t.be(STAFF);
+  await t.q("update tenants set whatsapp = '6281200000077' where full_name = 'Rina'");
+  await t.q("insert into expenses (category, description, period_month, amount) values ('lainnya', 'Sabun', date_trunc('month', current_date)::date, 25000)");
+  await t.refused("insert into staff_log (property_id, who_name, about, what) select current_property_id(), 'x', 'tenants', 'add'", [], /permission denied/);
+  await t.be(OWNER);
+  await t.q("update tenancies set notes = 'x' where id = $1", [a]);
+  assert.deepEqual(await t.q("select who_name, about, what, label, amount::int, fields from staff_log order by id"), [
+    { who_name: "Staf Uji", about: "tenants", what: "change", label: "Rina", amount: null, fields: ["whatsapp"] },
+    { who_name: "Staf Uji", about: "expenses", what: "add", label: "Sabun", amount: 25000, fields: [] },
+  ]);
 }));

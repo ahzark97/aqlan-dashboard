@@ -25,14 +25,14 @@ export default async function NewTenantPage({ params }: PageProps<"/kamar/[code]
   const from = bookableFrom(room, today);
   if (room.status !== "kosong" && !from) redirect(`/kamar/${code}`);
 
-  if (user.profile?.role !== "owner") {
+  if (!user.profile?.manages) {
     return (
       <div className="space-y-4">
         <PageHeader pic="person" title={`${t("Tambah penghuni", "Add tenant")} · ${room.code}`} />
         <p className="rounded-2xl bg-gold-50 p-4 text-sm text-stone-800 ring-1 ring-gold-200">
           {t(
-            "Hanya akun pemilik yang bisa menambah penghuni, karena formulir ini menyimpan foto KTP.",
-            "Only an owner account can add tenants, because this form stores KTP photos.",
+            "Hanya pemilik dan admin yang bisa menambah penghuni, karena formulir ini menyimpan foto KTP.",
+            "Only the owner and an admin can add tenants, because this form stores KTP photos.",
           )}
         </p>
       </div>

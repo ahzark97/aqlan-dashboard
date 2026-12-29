@@ -55,7 +55,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   ]);
   if (!row) notFound();
   const inv = toInvoice(row);
-  const isOwner = user.profile?.role === "owner";
+  const isOwner = user.profile?.manages === true, strict = user.profile?.role === "owner";
   const open = inv.status === "unpaid" || inv.status === "partial";
 
   // DP shortcut on a booking's first-month bill that has no payment yet.
@@ -173,7 +173,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             {tr("Sewa", "Rent")} {rupiah(inv.amount - inv.fees_amount)} + {inv.fees_label ?? tr("biaya bulanan", "monthly fees")}
           </p>
         )}
-        {isOwner && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}
+        {strict && inv.kind === "late_fee" && inv.status === "unpaid" && inv.paid_amount === 0 && <WaiveFee feeId={inv.id} />}
         {isOwner && open && (
           <div className="flex flex-wrap items-start gap-2">
             <a href={waLink(reminderText(inv, bank), inv.whatsapp)} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>
@@ -237,14 +237,14 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3"
                       />
                     )}
-                    {isOwner && !p.voided_at && <VoidPayment invoiceId={inv.id} paymentId={p.id} />}
+                    {strict && !p.voided_at && <VoidPayment invoiceId={inv.id} paymentId={p.id} />}
                   </div>
                 </li>
               );
             })}
           </ul>
         )}
-        {isOwner && hasReceipt && !hasTtd && (
+        {strict && hasReceipt && !hasTtd && (
           <p className="text-xs text-stone-600">
             {tr("Kwitansi belum bertanda tangan.", "Receipts have no signature yet.")}{" "}
             <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{tr("Tambah tanda tangan", "Add your signature")}</Link>

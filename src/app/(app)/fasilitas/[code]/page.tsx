@@ -160,7 +160,7 @@ export default async function RoomFacilitiesPage({
     columns[to].push({ order, group, list });
     tall[to] += list.length + 1;
   });
-  const isOwner = user.profile?.role === "owner";
+  const isOwner = user.profile?.manages === true; // or an admin
   const money = user.profile?.finance === true;
   const today = todayJakarta();
 

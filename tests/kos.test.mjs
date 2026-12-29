@@ -58,6 +58,7 @@ async function fill(t, who) {
   await t.q("insert into kos_secrets (wifi_name, gate_code) values ('Kos', '1234')");
   await t.q("select create_staff_invite('Budi')");
   await t.be("admin");
+  await t.q("insert into staff_log (property_id, who_name, about, what) select property_id, 'Uji', 'tenants', 'add' from profiles where id = $1", [who]);
   await t.q("insert into alert_log (property_id, day) select property_id, '2026-01-01' from profiles where id = $1", [who]);
   return ids;
 }
@@ -329,7 +330,7 @@ test("undangan staf: sekali pakai, sesuai paket, dan akses bisa dihentikan", () 
     await t.be("admin");
     await t.q("insert into auth.users (id) values ($1)", [S]);
     await t.be(null);
-    assert.deepEqual(await t.one("select staff_invite_info($1)", [token]), { kos: "Kos Dua", name: "Sari", finance: false });
+    assert.deepEqual(await t.one("select staff_invite_info($1)", [token]), { kos: "Kos Dua", name: "Sari", finance: false, role: "caretaker" });
     assert.equal(await t.one("select staff_invite_info('tebak')"), null);
     await t.be(S);
     await t.refused("select accept_staff_invite('tebak', 'Sari')", [], /sudah dipakai atau kedaluwarsa/);

@@ -20,6 +20,7 @@ type Props = {
   tenantName: string;
   status: "active" | "booked";
   isOwner: boolean;
+  manages: boolean; // the owner, or an admin
   today: string;
   startDate: string;
   // The day they said they will leave.
@@ -50,7 +51,7 @@ const longDate = (iso: string, lang: Lang) =>
 export function TenancyActions(p: Props) {
   const t = useT();
   const booked = p.status === "booked";
-  if (!booked && !p.isOwner) return null;
+  if (!booked && !p.manages) return null;
   return (
     <div className="mt-6 border-t border-stone-200 pt-5">
       <h3 className="mb-3 text-base text-stone-900">{t("Tindakan", "Actions")}</h3>
@@ -68,7 +69,7 @@ function ActionTabs(p: Props) {
     ...(p.pasutri ? [{ id: "couple", label: t("Jadi pasutri", "Now a couple"), Icon: Heart, body: <BecomeCouple {...p} /> }] : []),
     { id: "plan", label: t("Rencana keluar", "Plan to leave"), Icon: CalendarClock, body: <PlanMoveOut key={p.plannedEnd} {...p} /> },
     { id: "out", label: t("Keluar", "Move out"), Icon: LogOut, body: <MoveOut {...p} /> },
-  ];
+  ].filter((x) => p.isOwner || x.id === "plan");
   return (
     <Bare.Provider value>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">

@@ -1,7 +1,7 @@
 import { defaultTerm, rentTerms } from "@/lib/house";
 import { NoAccessPage } from "@/components/no-access";
 import { NeedsPlanPage } from "@/components/needs-plan";
-import { getCurrentUser, seesMoney } from "@/lib/auth";
+import { getCurrentUser, seesReports } from "@/lib/auth";
 import { planHas } from "@/lib/plan";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
@@ -29,7 +29,7 @@ const lastDay = (m: string) => {
 };
 
 export default async function ReportPage({ searchParams }: PageProps<"/laporan">) {
-  if (!(await seesMoney())) return <NoAccessPage title={["Laporan Keuangan", "Financial Report"]} />;
+  if (!(await seesReports())) return <NoAccessPage title={["Laporan Keuangan", "Financial Report"]} />;
   if (!planHas((await getCurrentUser()).plan, "pro")) return <NeedsPlanPage page="report" />;
   const { tahun, bulan } = await searchParams;
   const supabase = await createClient();

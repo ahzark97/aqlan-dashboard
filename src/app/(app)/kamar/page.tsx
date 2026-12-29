@@ -6,7 +6,7 @@ import { EmptyState, Panel, RoomBadge } from "@/components/ledger";
 import { formatDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
 import { BlurredAmount } from "@/components/money-blur";
-import { isOwner, seesMoney } from "@/lib/auth";
+import { isCleaner, isOwner, manages, seesMoney } from "@/lib/auth";
 import { getT, titled } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
@@ -26,10 +26,10 @@ export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenant
 
 export default async function RoomsPage() {
   const supabase = await createClient();
-  const [{ t, lang }, owner, money] = await Promise.all([getT(), isOwner(), seesMoney()]);
+  const [{ t, lang }, owner, runs, money, cleaner] = await Promise.all([getT(), isOwner(), manages(), seesMoney(), isCleaner()]);
   // Unpaid bills up to a week ahead, for the marks on the map (owner only).
   const unpaid = async () => {
-    if (!owner) return [];
+    if (!runs) return [];
     await supabase.rpc("generate_due_invoices", { p_horizon_days: 7 });
     const { data } = await supabase.from("invoice_overview").select("tenancy_id, due_date, days_late").in("status", ["unpaid", "partial"]);
     return data ?? [];
@@ -105,9 +105,9 @@ export default async function RoomsPage() {
           `${counts.terisi} of ${rentableCount(rooms)} rooms occupied. Tap a room for details.`,
         )}
       >
-        <Link href="/kamar/kalender" className="key key-plain inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
+        {!cleaner && <Link href="/kamar/kalender" className="key key-plain inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
           <CalendarDays className="h-5 w-5" aria-hidden="true" />{t("Kalender", "Calendar")}{!pro && <ProTag />}
-        </Link>
+        </Link>}
       </PageHeader>
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
@@ -121,7 +121,7 @@ export default async function RoomsPage() {
       <Panel
         title={t("Jatuh tempo sewa", "Rent due days")}
         id="due"
-        action={<Link href="/kamar/riwayat" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Penghuni lama", "Past tenants")}</Link>}
+        action={cleaner ? undefined : <Link href="/kamar/riwayat" className="key key-plain key-small inline-flex min-h-11 items-center text-sm font-semibold rounded-lg px-3">{t("Penghuni lama", "Past tenants")}</Link>}
       >
         {dueList.length === 0 ? (
           <EmptyState

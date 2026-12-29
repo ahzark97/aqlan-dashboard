@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useLang, useT } from "@/components/lang-provider";
 import { PLANS } from "@/lib/site";
 import { createKos, type StartState } from "./actions";
+import { useDraft } from "@/lib/start-draft";
 import { keepOnError } from "@/lib/submit";
 
 const INPUT =
@@ -12,8 +13,10 @@ const INPUT =
 // Name, kos name, and how to start: a Pro trial or Free.
 export function StartForm() {
   const [state, action, pending] = useActionState<StartState, FormData>(createKos, { error: null });
-  const [name, setName] = useState("");
-  const [kos, setKos] = useState("");
+  const draft = useDraft(); // what they typed in a free tool before signing up
+  const [typedName, setName] = useState<string | null>(null);
+  const [typedKos, setKos] = useState<string | null>(null);
+  const name = typedName ?? draft.owner ?? "", kos = typedKos ?? draft.kos ?? "";
   const [plan, setPlan] = useState<"pro" | "free">("pro");
   const t = useT();
   const lang = useLang();

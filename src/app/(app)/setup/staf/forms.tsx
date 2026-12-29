@@ -6,8 +6,12 @@ import { CopyButton } from "@/components/copy-button";
 import { useT, useWaiting } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { WaitingPopup } from "../../waiting-popup";
-import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, type InviteState } from "./actions";
+import { cancelInvite, inviteStaff, removeStaff, renewInvite, setStaffFinance, setStaffRole, type InviteState } from "./actions";
+import { Select } from "@/components/select";
+import type { StaffRole } from "@/lib/auth";
+import { STAFF_ROLES } from "@/lib/staff-roles";
 import { keepOnError } from "@/lib/submit";
+import { Brush, KeyRound, UserCog } from "lucide-react";
 
 const START: InviteState = { error: null };
 
@@ -21,7 +25,7 @@ function Knob({ on }: { on: boolean }) {
 }
 
 // May this person look at the money? Saves on tap.
-export function FinanceSwitch({ id, name, on }: { id: string; name: string; on: boolean }) {
+export function FinanceSwitch({ id, name, on, admin = false }: { id: string; name: string; on: boolean; admin?: boolean }) {
   const [shown, show] = useOptimistic(on);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -37,14 +41,44 @@ export function FinanceSwitch({ id, name, on }: { id: string; name: string; on: 
         type="button"
         role="switch"
         aria-checked={shown}
-        aria-label={t(`${name} boleh lihat keuangan`, `${name} may see the money`)}
+        aria-label={admin ? t(`${name} boleh lihat laporan untung`, `${name} may see the profit reports`) : t(`${name} boleh lihat keuangan`, `${name} may see the money`)}
         disabled={pending}
-        onClick={() => shown ? save() : ask({ title: t(`Tampilkan keuangan ke ${name}?`, `Show the money to ${name}?`), body: t("Ia bisa melihat pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "They can see payments, operating costs and reports. View only, no changes."), yes: t("Ya, tampilkan", "Yes, show"), danger: false, run: save })}
+        onClick={() => shown ? save() : ask({ title: admin ? t(`Tampilkan laporan untung ke ${name}?`, `Show the profit reports to ${name}?`) : t(`Tampilkan keuangan ke ${name}?`, `Show the money to ${name}?`), body: admin ? t("Ia bisa melihat pemasukan, laba, dan laporan keuangan.", "They can see income, profit and the financial reports.") : t("Ia bisa melihat pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "They can see payments, operating costs and reports. View only, no changes."), yes: t("Ya, tampilkan", "Yes, show"), danger: false, run: save })}
         className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-left text-sm text-stone-700"
       >
         <Knob on={shown} />
-        {shown ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}
+        {admin ? (shown ? t("Boleh lihat laporan untung", "Can see the profit reports") : t("Laporan untung disembunyikan", "Profit reports are hidden")) : shown ? t("Boleh lihat keuangan", "Can see the money") : t("Keuangan disembunyikan", "Money is hidden")}
       </button>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {popup}
+    </div>
+  );
+}
+
+const ROLE_ICON = { cleaner: Brush, caretaker: KeyRound, admin: UserCog };
+
+// Another role for someone who works here already. Asks first.
+export function RoleSelect({ id, name, role }: { id: string; name: string; role: StaffRole }) {
+  const t = useT();
+  const [shown, show] = useOptimistic(role);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [ask, popup] = useAsk();
+  const change = (next: string) => {
+    const r = STAFF_ROLES.find((x) => x.id === next);
+    if (!r || r.id === shown) return;
+    ask({
+      title: t(`Jadikan ${name} ${r.name[0].toLowerCase()}?`, `Make ${name} ${r.id === "admin" ? "an" : "a"} ${r.name[1].toLowerCase()}?`),
+      body: `${t(...r.can)} ${t(...r.not)}`,
+      yes: t("Ya, ubah", "Yes, change"),
+      run: () => start(async () => { show(r.id); setError((await setStaffRole(id, r.id)).error); }),
+    });
+  };
+  return (
+    <div className="w-40">
+      <Select aria-label={t(`Peran ${name}`, `${name}'s role`)} value={shown} disabled={pending} onChange={(e) => change(e.target.value)}>
+        {STAFF_ROLES.map((r) => <option key={r.id} value={r.id}>{t(...r.name)}</option>)}
+      </Select>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {popup}
     </div>
@@ -55,6 +89,7 @@ export function InviteForm({ kos }: { kos: string }) {
   const [state, action, pending] = useActionState(inviteStaff, START);
   const [name, setName] = useState("");
   const [money, setMoney] = useState(false);
+  const [role, setRole] = useState<StaffRole>("caretaker");
   const t = useT();
   const waiting = useWaiting();
   const [read, setRead] = useState<string | null>(null); // the link whose popup was closed
@@ -74,14 +109,31 @@ export function InviteForm({ kos }: { kos: string }) {
             className="block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
           />
         </div>
-        <input type="hidden" name="keuangan" value={money ? "on" : ""} />
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Perannya", "Their role")}</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {STAFF_ROLES.map((r) => {
+              const Icon = ROLE_ICON[r.id], on = r.id === role;
+              return (
+                <label key={r.id} className={"key key-small flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-left has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500 " + (on ? "key-teal key-down" : "key-plain")}>
+                  <input type="radio" name="peran" value={r.id} checked={on} onChange={() => setRole(r.id)} className="sr-only" />
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 text-xs font-normal leading-snug"><span className="mb-0.5 block text-sm font-semibold">{t(...r.name)}</span>{t(...r.can)} {t(...r.not)}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        <input type="hidden" name="keuangan" value={money && role !== "cleaner" ? "on" : ""} />
+        {role !== "cleaner" && (
         <button type="button" role="switch" aria-checked={money} aria-labelledby="sf-uang" aria-describedby="sf-uang-ket" onClick={() => setMoney(!money)} className="flex min-h-11 items-start gap-3 rounded-lg text-left">
           <Knob on={money} />
           <span className="text-sm">
-            <span id="sf-uang" className="block font-medium text-stone-900">{t("Boleh lihat keuangan", "Can see the money")}</span>
-            <span id="sf-uang-ket" className="block text-stone-600">{t("Pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "Payments, operating costs and reports. View only, no changes.")}</span>
+            <span id="sf-uang" className="block font-medium text-stone-900">{role === "admin" ? t("Boleh lihat laporan untung", "Can see the profit reports") : t("Boleh lihat keuangan", "Can see the money")}</span>
+            <span id="sf-uang-ket" className="block text-stone-600">{role === "admin" ? t("Pemasukan dan laba. Tagihan dan biaya selalu bisa dilihat admin.", "Income and profit. An admin always sees bills and costs.") : t("Pembayaran, biaya operasional, dan laporan. Hanya melihat, tidak bisa mengubah.", "Payments, operating costs and reports. View only, no changes.")}</span>
           </span>
         </button>
+        )}
         <button type="submit" disabled={pending} className="key key-teal key-small inline-flex min-h-11 items-center rounded-xl px-5 font-semibold">
           {pending ? t("Membuat…", "Creating…") : t("Buat undangan", "Create invite")}
         </button>

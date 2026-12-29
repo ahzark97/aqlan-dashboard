@@ -9,6 +9,8 @@ import { getLang, titled } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n-shared";
 import { inviteCode } from "@/lib/signup";
 import { createClient } from "@/lib/supabase/server";
+import type { StaffRole } from "@/lib/auth";
+import { STAFF_ROLES } from "@/lib/staff-roles";
 import { JoinForm } from "./form";
 
 // The invite code is in the address: never pass it on to other sites.
@@ -38,10 +40,16 @@ async function Body({ searchParams }: { searchParams: Search }) {
       </AuthShell>
     );
   }
-  const { kos, name, finance } = info as { kos: string; name: string; finance?: boolean };
-  const sees = finance
-    ? t("bisa melihat kamar, penghuni, fasilitas, dan keuangan", "you'll see rooms, tenants, facilities and the money")
-    : t("bisa melihat kamar, penghuni, dan fasilitas", "you'll see rooms, tenants and facilities");
+  const { kos, name, finance, role } = info as { kos: string; name: string; finance?: boolean; role?: StaffRole };
+  const as = STAFF_ROLES.find((r) => r.id === role);
+  const sees = as?.id === "admin"
+    ? t("bisa mengurus penghuni, tagihan, biaya, dan pesan", "you'll handle tenants, bills, costs and messages")
+    : as?.id === "cleaner"
+      ? t("bisa melihat kamar, tugas, dan barang", "you'll see rooms, tasks and items")
+      : finance
+        ? t("bisa melihat kamar, penghuni, fasilitas, dan keuangan", "you'll see rooms, tenants, facilities and the money")
+        : t("bisa melihat kamar, penghuni, dan fasilitas", "you'll see rooms, tenants and facilities");
+  const job = as ? t(...as.name) : t("staf", "staff");
   const title = t(`Gabung ke ${kos}`, `Join ${kos}`);
   if (!data?.claims) {
     return (
@@ -60,7 +68,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
       intro={
         user.profile
           ? t("Akun ini sudah terhubung ke sebuah kos. Keluar dulu, lalu buka undangan ini dengan email lain.", "This account already belongs to a kos. Log out, then open this invite with another email.")
-          : t(`Anda diundang sebagai staf: ${sees}.`, `You're invited as staff: ${sees}.`)
+          : t(`Anda diundang sebagai ${job}: ${sees}.`, `You're invited as ${job}: ${sees}.`)
       }
     >
       {!user.profile && <JoinForm code={code} name={name} />}

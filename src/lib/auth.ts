@@ -5,13 +5,15 @@ import { createClient } from "@/lib/supabase/server";
 import type { KosPlan } from "@/lib/plan";
 
 export type Role = "owner" | "staff";
+// The kinds of staff (0086, 0087, docs/ROLES-SPEC.md).
+export type StaffRole = "cleaner" | "caretaker" | "admin";
 
 export type CurrentUser = {
   id: string;
   email: string | null;
   // null = logged in, but the owner hasn't activated this account yet
   // (no row in public.profiles). Such a user can read nothing.
-  profile: { fullName: string; role: Role; finance: boolean } | null;
+  profile: { fullName: string; role: Role; staffRole: StaffRole | null; manages: boolean; finance: boolean; reports: boolean } | null;
   // Worked at a kos before; the owner has stopped this person's access.
   removed: boolean;
   plan: KosPlan | null;
@@ -40,11 +42,19 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
-    profile: profile ? { fullName: profile.full_name, role: profile.role as Role, finance: profile.role === "owner" || profile.sees_finance === true } : null,
+    profile: profile ? access(profile) : null,
     removed: row?.active === false,
     plan: (plan as KosPlan | null) ?? null,
   };
 });
+
+// What the row in public.profiles means. manages: the owner, or an admin who
+// runs the kos day to day. finance: may look at bills and costs. reports: may
+// also see the profit (for an admin that is what the owner switches on).
+function access(p: { full_name: string; role: string; staff_role?: string | null; sees_finance?: boolean | null }) {
+  const owner = p.role === "owner", staffRole = owner ? null : ((p.staff_role ?? "caretaker") as StaffRole), admin = staffRole === "admin", sees = p.sees_finance === true;
+  return { fullName: p.full_name, role: p.role as Role, staffRole, manages: owner || admin, finance: owner || admin || sees, reports: owner || sees };
+}
 
 // For Server Actions: re-check the session and role inside every action
 // instead of trusting the page that called it. After a trial or paid period
@@ -67,6 +77,18 @@ export async function kosFile(path: string): Promise<string> {
 export async function isOwner(): Promise<boolean> {
   const user = await getCurrentUser();
   return user.profile?.role === "owner";
+}
+
+// The daily work with money and tenants: the owner, or an admin.
+export async function manages(): Promise<boolean> {
+  return (await getCurrentUser()).profile?.manages === true;
+}
+// Rooms and tasks only, never who lives there.
+export async function isCleaner(): Promise<boolean> {
+  return (await getCurrentUser()).profile?.staffRole === "cleaner";
+}
+export async function seesReports(): Promise<boolean> {
+  return (await getCurrentUser()).profile?.reports === true;
 }
 
 // Looking at the money: owners, and staff the owner allowed (Data Kos → Staf,

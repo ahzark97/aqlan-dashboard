@@ -3,19 +3,27 @@
 import { useId, useState } from "react";
 import { useT } from "@/components/lang-provider";
 import { inputClass } from "@/components/form-fields";
+import { TakeAlong } from "@/components/take-along";
+import { keepDraft } from "@/lib/start-draft";
 import { kosProfit } from "@/lib/kos-profit";
 
 const rp = (n: number) => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 
 // Everything stays in the browser: nothing typed here is sent anywhere.
 export type Start = { rooms: number; rent: number; full: number };
-export function Calculator({ start }: { start?: Start }) {
+// join: where a visitor can go on with these numbers; left out inside the app.
+export function Calculator({ start, join }: { start?: Start; join?: string }) {
   const t = useT();
   const [v, setV] = useState({ rooms: 10, rent: 1_500_000, full: 90, power: 1_200_000, net: 400_000, pay: 1_500_000, other: 800_000, capital: 0, ...start });
-  const set = (k: keyof typeof v) => (n: number) => setV({ ...v, [k]: n });
+  const set = (k: keyof typeof v) => (n: number) => {
+    const next = { ...v, [k]: n };
+    setV(next);
+    if (join) keepDraft({ rooms: next.rooms, rent: next.rent });
+  };
   const r = kosProfit({ rooms: v.rooms, rent: v.rent, full: v.full, costs: v.power + v.net + v.pay + v.other, capital: v.capital });
   const big = "font-display text-3xl font-bold tabular-nums sm:text-4xl";
   return (
+    <div className="space-y-4">
     <div className="grid gap-5 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:p-6 lg:grid-cols-[1.15fr_1fr]">
       <div className="grid content-start gap-3 sm:grid-cols-2">
         <Num label={t("Jumlah kamar", "Number of rooms")} value={v.rooms} max={500} onChange={set("rooms")} />
@@ -44,6 +52,12 @@ export function Calculator({ start }: { start?: Start }) {
           {v.capital > 0 && <div><dt>{t("Balik modal", "Money back in")}</dt><dd>{r.payback === null ? t("belum bisa, masih rugi", "never at this rate") : t(`${r.payback.toLocaleString("id-ID", { maximumFractionDigits: 1 })} tahun`, `${r.payback.toLocaleString("en", { maximumFractionDigits: 1 })} years`)}</dd></div>}
         </dl>
       </div>
+    </div>
+    {join && (
+      <TakeAlong href={join} action={t("Lanjut dengan angka ini", "Go on with these numbers")}>
+        {t(`Di Kozin, ${v.rooms} kamar dan sewa ${rp(v.rent)} ini langsung terisi. Setelah itu tagihan ${v.rooms} kamar disiapkan sendiri tiap bulan, dan untungnya dihitung dari uang yang benar-benar masuk (paket Pro).`, `In Kozin these ${v.rooms} rooms at ${rp(v.rent)} are filled in for you. Bills for ${v.rooms} rooms are then made every month, and the profit comes from what was really paid (Pro plan).`)}
+      </TakeAlong>
+    )}
     </div>
   );
 }

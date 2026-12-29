@@ -43,7 +43,7 @@ export default async function ToolPage({ params }: PageProps<"/alat/[guide]">) {
         <div className="mt-2"><PageHeader pic={guide === "kalkulator" ? "safe" : "mail"} title={t(...TITLE[guide])} subtitle={start ? t("Jumlah kamar, sewa, dan yang terisi diambil dari kos Anda. Ubah sesuka Anda, tidak ada yang tersimpan.", "Rooms, rent and occupancy come from your kos. Change anything: nothing is saved.") : undefined} /></div>
       </div>
       <div className="slab space-y-8 rounded-2xl bg-white p-4 leading-relaxed text-stone-700 sm:p-7 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:text-stone-900">
-        {guide === "kalkulator" ? <Calculate t={t} start={start} /> : guide === "menagih" ? <Collect t={t} app /> : <Contract t={t} />}
+        {guide === "kalkulator" ? <Calculate t={t} start={start} app /> : guide === "menagih" ? <Collect t={t} app /> : <Contract t={t} app />}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { roleName } from "@/lib/staff-roles";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -28,7 +29,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   if (place === "phone") return <LangSwitch tone="dark" />;
   const name = user.profile?.fullName ?? user.email ?? t("Pengguna", "User");
-  const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t("Staf", "Staff");
+  const role = user.profile?.role === "owner" ? t("Pemilik", "Owner") : t(...roleName(user.profile?.staffRole));
   const plan = paidPlan(user);
   const iconBtn = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-chrome-ink/70 hover:bg-snow/10 hover:text-snow";
   return (

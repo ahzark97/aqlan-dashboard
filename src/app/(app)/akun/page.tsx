@@ -1,3 +1,4 @@
+import { roleName } from "@/lib/staff-roles";
 import { PlanTag } from "@/components/plan-tag";
 import Link from "next/link";
 import { ChevronRight, DoorOpen, KeyRound, LogOut, Presentation, ShieldCheck, Signature, Sparkles } from "lucide-react";
@@ -97,7 +98,7 @@ export default async function AccountPage() {
         </span>
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-stone-900">{profile.fullName}</p>
-          <p className="text-sm text-stone-600">{owner ? t("Pemilik", "Owner") : t("Staf", "Staff")}</p>
+          <p className="text-sm text-stone-600">{owner ? t("Pemilik", "Owner") : t(...roleName(profile.staffRole))}</p>
           <p className="break-all text-sm text-stone-600">{user.email}</p>
         </div>
       </div>

@@ -109,7 +109,7 @@ export async function moveOut(code: string, tenancyId: string, _prev: ActionStat
 // Dashboard reminds the owner; no rent bills are made from that day on.
 export async function planMoveOut(code: string, tenancyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const { t } = await getT();
-  if (!(await ownerOnly())) return { error: t("Hanya pemilik yang bisa mengatur rencana keluar.", "Only an owner can plan a move-out.") };
+  if (!(await requireActiveUser()).profile.manages) return { error: t("Hanya pemilik yang bisa mengatur rencana keluar.", "Only an owner can plan a move-out.") };
   if (!CODE.test(code) || !UUID.test(tenancyId)) return { error: t("Data tidak dikenal.", "Unknown record.") };
   const date = formData.get("clear") ? null : String(formData.get("planned_date") ?? "");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
