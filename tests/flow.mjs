@@ -108,7 +108,7 @@ try {
 
   await press(PAY, { plan: "pro", months: "12" });
   const pro = (await orders()).at(-1);
-  assert.equal(mt.seen[1].transaction_details.gross_amount, 790000);
+  assert.equal(mt.seen[1].transaction_details.gross_amount, 590000);
   assert.ok(mt.seen[1].enabled_payments.includes("bca_va") && !mt.seen[1].enabled_payments.includes("other_qris"));
   assert.equal(mt.orders.get(o.order_id).status, "expire");
   step("ganti ke Pro setahun: pembayaran sebulan ditutup");
@@ -135,7 +135,7 @@ try {
   // The app stays in test mode, so a live payment is booked by hand through
   // the same function the webhook uses.
   await q("update subscription_orders set sandbox = false, status = 'new', transaction_id = null where order_id = $1", [pro.order_id]);
-  await q("select subscription_settle($1, $2, 'settlement', 'trx-live', 790000, 'BCA VA', now(), false)", [SECRET, pro.order_id]);
+  await q("select subscription_settle($1, $2, 'settlement', 'trx-live', 590000, 'BCA VA', now(), false)", [SECRET, pro.order_id]);
   assert.match(await page(), /Paket sekarang Pro Aktif sampai/);
   step("pembayaran asli mengaktifkan Pro");
 

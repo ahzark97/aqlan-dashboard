@@ -62,7 +62,7 @@ function call(url: string, init?: RequestInit) {
 // (midtrans.com/id/biaya, 2026-12-23). On a Rp49,000 plan a virtual account
 // would take 9%, so small amounts get QRIS and GoPay only.
 const BANKS = ["bca_va", "bni_va", "bri_va", "echannel", "permata_va", "cimb_va"];
-const QRIS_UP_TO = 600_000;
+const QRIS_UP_TO = 500_000; // a year of Pro (Rp590,000) is paid by bank, a month by QRIS
 
 // Prepares a payment at Midtrans, valid for 24 hours. Only the order, the
 // amount and the plan's name are sent: no name, phone or email of the owner.

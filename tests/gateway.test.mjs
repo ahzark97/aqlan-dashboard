@@ -44,9 +44,9 @@ open("bayar Pro sebulan mengaktifkan paket; pesan berulang tidak dihitung dua ka
 });
 
 open("bayar setahun dan perpanjang lebih awal: sisa hari tidak hilang", async (t) => {
-  await buy(t, "pro", 12, 790000);
+  await buy(t, "pro", 12, 590000);
   assert.deepEqual(await sub(t, 12), { plan: "pro", off: 0 });
-  await buy(t, "pro", 12, 790000);
+  await buy(t, "pro", 12, 590000);
   const s = await sub(t, 24);
   assert.equal(s.plan, "pro");
   assert.ok(Math.abs(s.off) <= 1, `selisih ${s.off} hari`);
@@ -93,7 +93,7 @@ open("ketuk bayar dua kali memakai pembayaran yang sama; pilihan lain menutup ya
   const a = await start(t, "pro", 1, 79000);
   await t.q("select public.subscription_opened($1, $2, 'https://contoh.test/a')", [SECRET, a.order_id]);
   assert.equal((await start(t, "pro", 1, 79000)).order_id, a.order_id);
-  assert.deepEqual((await start(t, "pro", 12, 790000)).stale, [a.order_id]);
+  assert.deepEqual((await start(t, "pro", 12, 590000)).stale, [a.order_id]);
 });
 
 open("uang dikembalikan masuk daftar cek", async (t) => {
