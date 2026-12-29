@@ -11,6 +11,8 @@ Goal: an owner with a list in Excel, Google Sheets or another app is running in 
 Four lists, each a tab: Penghuni, Penghuni lama, Biaya, Fasilitas. `src/lib/import/kinds.ts` holds what each one knows (columns, check, how a row looks); `import_more()` (0092) puts the last three in. What a file can't bring is said on the page before a file is chosen.
 
 - Penghuni lama: name, room and dates only. No bills, payments or deposits, because those would change reports of past months. Stays in one room can't overlap; the room must exist.
+The pages Biaya operasional, Fasilitas and Penghuni lama each have an "Impor dari Excel" button (`import-link.tsx`).
+
 - Biaya (Pro): all count as paid on their date and show in that month's report. The kind is recognised from the words; an unknown kind is made. Same date, amount and name as an existing cost: left out.
 - Fasilitas (Pro): a room or a place ("Dapur"). The price is a note on the item, not a cost. Same item in the same room: left out.
 

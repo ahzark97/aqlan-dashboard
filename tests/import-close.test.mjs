@@ -130,6 +130,14 @@ run("tips: fakta dalam satu panggilan, tiap orang punya catatannya sendiri", OTH
   await t.q("select tip_seen('import')"); await t.q("select tip_seen('import')"); await t.q("select tip_seen('Bukan Kunci!')");
   f = await t.one("select tip_facts()");
   assert.deepEqual([f.living, f.no_id, f.no_id_room, f.paid, f.late, f.rested, f.seen, f.imported], [1, 1, "A1", false, 1, false, ["import"], ["tenants"]]);
+  assert.deepEqual([f.tasks, f.late_fee, f.late_tenants, f.contracts, f.new_room], [false, false, 1, false, null], "yang diimpor bukan penghuni baru");
+  await t.q("insert into rooms (code, floor) values ('A2', 1)");
+  await t.q("insert into tenants (full_name, whatsapp) values ('Baru', '6281200000002')");
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) select id, 'ktp_tenant', 'x', $1, now() from tenants where full_name = 'Baru'", [OTHER]);
+  await t.q(`select start_tenancy((select id from tenants where full_name = 'Baru'), (select id from rooms where code = 'A2'), 'single', null, ${D}, 1000000, null, 0::smallint, 0, false)`);
+  await t.q("insert into tasks (title) values ('Sapu')");
+  await t.q(`update property_settings set late_fee_kind = 'once', late_fee_amount = 50000, late_fee_since = ${D}`);
+  f = await t.one("select tip_facts()"); assert.deepEqual([f.tasks, f.late_fee, f.new_room], [true, true, "A2"]);
   await t.be(STAFF); assert.equal(await t.one("select tip_facts()"), null);
   await t.be(OWNER); assert.deepEqual((await t.one("select tip_facts()")).seen, []);
 });

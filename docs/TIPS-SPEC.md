@@ -8,3 +8,5 @@ Owner's rule (29 Dec 2026): a feature shows itself with a tooltip at the right m
 - One tip a day at most, never again once closed, never when the feature is already used. `wakeTips()` skips the wait when something just happened that a tip answers: sending a staff invite brings up "Impor data".
 
 **Every new feature gets a tip**: add a fact to `tip_facts()` if needed, a rule to `TIPS`, and a line in `tests/tips.test.mjs`.
+
+Owner, 29 Dec 2026: 13 tips is the cap for what exists; from now on a tip is only added together with a new feature. The facts for tasks, late fees and contracts came with 0093; without it those three stay quiet.

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Repeat, Tags, TrendingUp } from "lucide-react";
 import { getCurrentUser, seesMoney } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ImportLink } from "@/components/import-link";
 import { PageHeader } from "@/components/page-header";
 import { rupiah, shortDate } from "@/lib/format";
 import { todayJakarta } from "@/lib/invoices";
@@ -118,7 +119,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         "Listrik, internet, air, gaji penjaga, tagihan tahunan, dan pengeluaran lain.",
         "Electricity, internet, water, caretaker's pay, yearly bills and other operating costs.",
       )}
-    />
+    ><ImportLink kind="costs" /></PageHeader>
   );
 
   if (error) {

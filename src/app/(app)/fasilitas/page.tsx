@@ -7,6 +7,7 @@ import { getT, titled } from "@/lib/i18n";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { bodyOf, loadTemplates } from "@/lib/templates";
+import { ImportLink } from "@/components/import-link";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState, Fold, Panel, RoomBadge, SummaryStrip } from "@/components/ledger";
 import { formatDate, rupiah } from "@/lib/format";
@@ -123,7 +124,7 @@ export default async function FacilitiesPage() {
       <PageHeader pic="repairs"
         title={t("Fasilitas & Inventaris", "Facilities & Inventory")}
         subtitle={shared ? t("Barang di tiap kamar dan area bersama, kondisinya, dan biaya perbaikan.", "Items in each room and shared area, their condition, and repair costs.") : t("Barang di tiap kamar, kondisinya, dan biaya perbaikan.", "Items in each room, their condition, and repair costs.")}
-      />
+      ><ImportLink kind="items" /></PageHeader>
 
       <SummaryStrip
         figures={[

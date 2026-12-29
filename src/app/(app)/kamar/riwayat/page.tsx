@@ -4,6 +4,7 @@ import { ChevronDown, Search } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { EmptyState, RoomBadge, buttonQuiet } from "@/components/ledger";
 import { SendFile } from "@/components/send-file";
+import { ImportLink } from "@/components/import-link";
 import { PageHeader } from "@/components/page-header";
 import { sources, isCleaner, seesMoney } from "@/lib/auth";
 import { formatDate, rupiah } from "@/lib/format";
@@ -60,12 +61,15 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
         <div className="mt-2">
           <PageHeader pic="person" title={t("Penghuni lama", "Past tenants")}
             subtitle={money ? t("Siapa yang pernah tinggal, kapan, dan bagaimana mereka membayar.", "Who stayed, when, and how they paid.") : t("Siapa yang pernah tinggal dan kapan.", "Who stayed and when.")}>
+            <div className="flex flex-wrap items-center gap-2.5 max-sm:w-full">
             {all.length > 5 && (
               <form action="/kamar/riwayat" className="flex w-full items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-brand sm:w-72">
                 <Search className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />
                 <input type="search" name="q" defaultValue={q} aria-label={t("Cari nama atau kamar", "Search a name or room")} placeholder={t("Cari nama atau kamar", "Search a name or room")} className="min-h-11 w-full bg-transparent text-sm outline-none" />
               </form>
             )}
+            <ImportLink kind="past" />
+            </div>
           </PageHeader>
         </div>
       </div>

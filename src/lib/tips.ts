@@ -7,6 +7,7 @@ export type TipFacts = {
   seen: string[]; rested: boolean; // rested: the last tip was closed yesterday or earlier
   units: number; living: number; staff: number; imported: string[]; costs: boolean; items: boolean;
   no_id: number; no_id_room: string | null; paid: boolean; late: number; wording: boolean; signature: boolean; second_step: boolean;
+  tasks: boolean; late_fee: boolean; late_tenants: number; contracts: boolean; new_room: string | null; // since 0093
 };
 export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
 type Rule = Omit<Tip, "href"> & { href: string | ((f: TipFacts) => string); pro?: true; when: (f: TipFacts) => boolean };
@@ -17,8 +18,14 @@ export const TIPS: Rule[] = [
     title: ["Penghuni sudah ada di Excel?", "Tenants already in Excel?"], body: ["Impor sekaligus, tidak perlu diketik satu-satu.", "Import them in one go, no typing one by one."], go: ["Impor data", "Import data"] },
   { key: "id-photos", menu: "/kamar", href: (f) => `/kamar/${f.no_id_room}`, when: (f) => f.no_id > 0 && !!f.no_id_room,
     title: ["Foto KTP masih kosong", "ID photos are still missing"], body: ["Foto tidak ikut dari file impor. Buka kamarnya, lalu unggah.", "Photos don't come with an imported file. Open the room and upload them."], go: ["Mulai dari satu kamar", "Start with one room"] },
+  { key: "tasks", menu: "/tugas", href: "/tugas", pro: true, when: (f) => f.staff > 0 && f.tasks === false,
+    title: ["Beri tugas pertama ke staf Anda", "Give your staff their first task"], body: ["Sekali atau rutin, lengkap dengan foto hasil kerjanya.", "Once or repeating, with a photo of the result."], go: ["Buat tugas", "Add a task"] },
+  { key: "contract", menu: "/kamar", href: (f) => `/kamar/${f.new_room}`, pro: true, when: (f) => !!f.new_room && f.contracts === false,
+    title: ["Kontrak untuk penghuni baru", "A contract for your new tenant"], body: ["Kirim tautannya, penghuni tanda tangan dari HP. Ada di halaman kamarnya.", "Send a link and they sign on their phone. It's on the room's page."], go: ["Buka kamarnya", "Open the room"] },
   { key: "wording", menu: "/pesan", href: "/pesan", when: (f) => f.late > 0 && !f.wording,
     title: ["Ada yang telat bayar?", "Someone paying late?"], body: ["Kata-kata pengingat WhatsApp bisa Anda ubah sesuai gaya kos Anda.", "You can change the WhatsApp reminder to suit your kos."], go: ["Ubah kata-katanya", "Change the wording"] },
+  { key: "late-fee", menu: "/pengaturan", href: "/pengaturan?tab=harga#denda", pro: true, when: (f) => f.late_tenants >= 2 && f.late_fee === false,
+    title: ["Sering ada yang telat bayar?", "Rent often paid late?"], body: ["Atur denda sesuai aturan Anda. Kozin yang menghitung, Anda yang memutuskan menagihnya.", "Set a late fee by your own rule. Kozin works it out, you decide whether to charge it."], go: ["Atur denda", "Set a late fee"] },
   { key: "costs", menu: "/bill", href: "/pengaturan/impor?jenis=biaya", pro: true, when: (f) => f.living > 0 && !f.costs,
     title: ["Biar untung bersihnya terlihat", "See your net profit"], body: ["Laporan butuh biaya listrik, air, dan gaji. Impor catatan lama, atau isi satu-satu di menu ini.", "Reports need your power, water and wages. Import old records, or add them one by one in this menu."], go: ["Impor biaya", "Import costs"] },
   { key: "signature", menu: "/akun", href: "/akun/tanda-tangan", when: (f) => f.paid && !f.signature,
