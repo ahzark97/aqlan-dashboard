@@ -9,6 +9,7 @@ const EN: [RegExp, string][] = [
   [/^Baris (\d+): (.+)$/, "Row $1 can't be imported: $2"],
   [/^Sudah ada catatan baru untuk data dari impor ini, jadi tidak bisa dibatalkan sekaligus\.$/, "Something new has been recorded for data from this import, so it can't be undone in one go."],
   [/^Hapus akun sedang ditutup\. Tulis ke info@kozin\.id\.$/, "Account deletion is closed for now. Write to info@kozin.id."],
+  [/^Orang ini tidak ada di tim kos ini\.$/, "This person isn't on this kos's team."],
   [/^Impor ini tidak bisa dibatalkan lagi\.$/, "This import can't be undone any more."],
   [/^Sudah ada pembayaran, dokumen, atau catatan baru untuk penghuni dari impor ini, jadi tidak bisa dibatalkan sekaligus\.$/, "There are new payments, documents or notes for tenants from this import, so it can't be undone in one go."],
   [/^Masih ada pembayaran langganan yang diproses\. Tunggu sampai selesai, lalu coba lagi\.$/, "A subscription payment is still being processed. Wait until it finishes, then try again."],

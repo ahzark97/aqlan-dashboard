@@ -13,11 +13,13 @@ import { createClient } from "@/lib/supabase/server";
 export async function StaffTasks() {
   const [{ t }, user, supabase] = await Promise.all([getT(), getCurrentUser(), createClient()]);
   if (!planHas(user.plan, "pro")) return null;
-  const [auto, { count }] = await Promise.all([
+  const [auto, { count }, { count: others }] = await Promise.all([
     autoTasks(),
-    // Written tasks and tenant reports that are due (null until 0070).
+    // Written tasks and tenant reports that are due (null until 0070),
+    // without the ones meant for a colleague (0094).
     supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done").or(`due_on.is.null,due_on.lte.${todayJakarta()}`),
-  ]);
+    supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "done").or(`due_on.is.null,due_on.lte.${todayJakarta()}`).not("for_id", "is", null).neq("for_id", user.id),
+  ]).then(([a, all, theirs]) => [a, { count: (all.count ?? 0) - (theirs.count ?? 0) }, theirs] as const);
   if (!auto) {
     return (
       <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -32,6 +34,7 @@ export async function StaffTasks() {
           {t(`${count} tugas dan laporan menunggu`, `${count} task${count === 1 ? "" : "s"} and reports waiting`)}
         </Link>
       ) : null}
+      {others ? <p className="border-b border-stone-100 px-4 py-3 text-sm text-stone-600 sm:px-5">{t(`${others} tugas lain dikerjakan rekan Anda.`, `${others} more ${others === 1 ? "is" : "are"} with your colleagues.`)}</p> : null}
       {auto.length === 0 && !count ? (
         <>
         <Friends of="tasks" />

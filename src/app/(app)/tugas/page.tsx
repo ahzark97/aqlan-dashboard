@@ -29,26 +29,32 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
   const owner = user.profile?.role === "owner", runs = user.profile?.manages === true;
   const month = new Date(new Date().getTime() - 30 * 86_400_000).toISOString();
   const all = supabase.from("tasks").select(COLUMNS);
-  const [{ data, error }, auto, { data: rooms }, { data: people }, { data: settings }, { data: withPhoto }, { data: withDone }] = await Promise.all([
+  const [{ data, error }, auto, { data: rooms }, { data: people }, { data: settings }, { data: withPhoto }, { data: withDone }, { data: given }] = await Promise.all([
     tab === "selesai" ? all.eq("status", "done").gte("done_at", month).order("done_at", { ascending: false }).limit(100) : all.neq("status", "done").order("due_on", { nullsFirst: true }).order("created_at"),
     tab === "sekarang" ? autoTasks() : [],
     supabase.from("rooms").select("id, code").order("code"),
-    supabase.from("profiles").select("id, full_name"),
+    supabase.rpc("team_names"),
     owner ? supabase.from("property_settings").select("reports_on").maybeSingle() : { data: null },
     // Only whether there is a photo; the pictures load when looked at.
     supabase.from("tasks").select("id").not("photo", "is", null),
     supabase.from("tasks").select("id").not("done_photo", "is", null),
+    // Apart from the rest: the list still works on a database before 0094.
+    supabase.from("tasks").select("id, for_id").not("for_id", "is", null),
   ]);
   const ready = !error; // false until 0070 is in the database: only what Kozin finds itself
   const today = todayJakarta();
-  const names = new Map((people ?? []).map((p) => [p.id as string, p.full_name as string]));
+  const everyone = (people ?? []) as { id: string; name: string; active: boolean }[], team = everyone.filter((p) => p.active);
+  const names = new Map(everyone.map((p) => [p.id, p.name])), forWhom = new Map((given ?? []).map((x) => [x.id as string, x.for_id as string]));
   const has = new Set((withPhoto ?? []).map((x) => x.id as string)), hasDone = new Set((withDone ?? []).map((x) => x.id as string));
   const tasks = ((data ?? []) as unknown as Raw[]).map((x): TaskRow & { roomId: string | null } => ({
     id: x.id, source: x.source, kind: x.kind, title: x.title, note: x.note, room: x.room?.code ?? null, roomId: x.room?.id ?? null, due: x.due_on, repeat: x.repeat, status: x.status,
-    createdAt: x.created_at, doneAt: x.done_at, doneBy: x.done_by ? (names.get(x.done_by) ?? null) : null, doneNote: x.done_note, photo: has.has(x.id), donePhoto: hasDone.has(x.id),
+    createdAt: x.created_at, doneAt: x.done_at, doneBy: x.done_by ? (names.get(x.done_by) ?? null) : null, doneNote: x.done_note, forId: forWhom.get(x.id) ?? null, photo: has.has(x.id), donePhoto: hasDone.has(x.id),
   }));
   const now = tasks.filter((x) => !x.due || x.due <= today || x.status === "doing");
   const shown = tab === "sekarang" ? now : tab === "nanti" ? tasks.filter((x) => !now.includes(x)) : tasks;
+  // Staff start with their own tasks and everyone's; a colleague's are folded away.
+  const others = runs ? [] : shown.filter((x) => x.forId && x.forId !== user.id), mine = runs ? shown : shown.filter((x) => !others.includes(x));
+  const item = (x: (typeof tasks)[number]) => <TaskItem key={x.id + x.status} task={x} owner={runs} rooms={list} today={today} team={team} me={user.id} />;
   const list = (rooms ?? []) as { id: string; code: string }[];
 
   return (
@@ -62,18 +68,24 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
           { href: "/tugas?tab=selesai", label: t("Selesai", "Done"), short: t("Selesai", "Done"), on: tab === "selesai" },
         ]}
       />
-      {ready && tab !== "selesai" && <AddTask rooms={list} today={today} />}
+      {ready && tab !== "selesai" && <AddTask rooms={list} today={today} team={runs ? team : []} me={user.id} />}
 
       {(ready || tab !== "sekarang") && (
         <Panel title={tab === "selesai" ? t("Selesai 30 hari terakhir", "Done in the last 30 days") : tab === "nanti" ? t("Dijadwalkan", "Scheduled") : t("Tugas dan laporan", "Tasks and reports")} id="tasks">
-          {shown.length === 0 ? (
+          {mine.length === 0 ? (
             <EmptyState small pic="shield">
               {tab === "selesai" ? t("Belum ada yang selesai bulan ini.", "Nothing done this month yet.") : tab === "nanti" ? t("Belum ada tugas untuk nanti.", "Nothing planned for later.") : t("Tidak ada tugas yang menunggu.", "No tasks waiting.")}
             </EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
-              {shown.map((x) => <TaskItem key={x.id + x.status} task={x} owner={runs} rooms={list} today={today} />)}
+              {mine.map(item)}
             </ul>
+          )}
+          {others.length > 0 && (
+            <details className="border-t border-stone-100">
+              <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold text-emerald-800 hover:bg-stone-50 sm:px-5">{t(`Untuk orang lain (${others.length})`, `For someone else (${others.length})`)}</summary>
+              <ul className="divide-y divide-stone-100 border-t border-stone-100">{others.map(item)}</ul>
+            </details>
           )}
         </Panel>
       )}

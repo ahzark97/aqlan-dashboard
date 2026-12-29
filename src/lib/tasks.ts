@@ -26,6 +26,7 @@ export type TaskRow = {
   doneAt: string | null;
   doneBy: string | null;
   doneNote: string | null;
+  forId: string | null; // one person's task; null = for everyone (0094)
   photo: boolean;
   donePhoto: boolean;
 };

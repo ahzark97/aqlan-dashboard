@@ -9,4 +9,6 @@ Owner's rule (29 Dec 2026): a feature shows itself with a tooltip at the right m
 
 **Every new feature gets a tip**: add a fact to `tip_facts()` if needed, a rule to `TIPS`, and a line in `tests/tips.test.mjs`.
 
+30 Dec 2026: a 14th came with giving a task to one person.
+
 Owner, 29 Dec 2026: 13 tips is the cap for what exists; from now on a tip is only added together with a new feature. The facts for tasks, late fees and contracts came with 0093; without it those three stay quiet.

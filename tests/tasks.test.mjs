@@ -91,3 +91,22 @@ owner("laporan penghuni hanya untuk paket Pro", async (t) => {
   await t.be(OWNER);
   await t.refused("select set_reports(true)", [], /paket Pro/);
 });
+
+owner("tugas untuk satu orang: hanya orang di tim ini, ikut ke tugas berikutnya, dan lepas saat ia berhenti", async (t) => {
+  await t.q(`insert into tasks (title, due_on, repeat, for_id) values ('Kuras toren', ${D} - 3, 'month', $1)`, [STAFF]);
+  assert.equal(await t.one("select tip_facts() ->> 'given'"), "true");
+  await t.refused("insert into tasks (title, for_id) values ('Salah kos', $1)", [STRANGER], /tidak ada di tim/);
+  await t.be(STAFF);
+  assert.deepEqual((await t.q("select name, active from team_names()")).map((x) => x.name), ["Pemilik Uji", "Staf Uji"]);
+  await t.q("update tasks set for_id = null");
+  assert.equal(await t.one("select for_id from tasks"), STAFF, "staf tidak bisa membagi ulang");
+  await t.q("select set_task((select id from tasks), 'done')");
+  assert.deepEqual(await t.q("select status, for_id from tasks order by due_on"), [{ status: "done", for_id: STAFF }, { status: "open", for_id: STAFF }]);
+  await t.be(STRANGER);
+  assert.deepEqual(await t.q("select * from team_names()"), []);
+  await t.be(OWNER);
+  await t.q("select remove_staff($1)", [STAFF]);
+  assert.deepEqual(await t.q("select status, for_id from tasks order by due_on"), [{ status: "done", for_id: STAFF }, { status: "open", for_id: null }]);
+  await t.refused("update tasks set for_id = $1 where status = 'open'", [STAFF], /tidak ada di tim/);
+  assert.deepEqual((await t.q("select active from team_names()")).map((x) => x.active), [true, false]);
+});

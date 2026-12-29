@@ -25,6 +25,15 @@ Staff start and finish tasks, with an optional note and photo. No money here.
 - Photos are kept in the database, shrunk, and removed 90 days after the task
   is done.
 
+## For one person (0094)
+Owner and admin choose who a task is for when adding it, or later in the list;
+tenant reports too. Empty = everyone. Shown once there are two people.
+- Staff see their own and everyone's tasks; a colleague's are under "Untuk
+  orang lain". Anyone on the team may still finish it: `done_by` says who did.
+- The next one of a repeating task stays with the same person.
+- Someone whose access is stopped hands open tasks back to everyone.
+- `team_names()` gives staff their colleagues' names, nothing else.
+
 ## Not in this version
-A question at move-out, messages to the tenant when the status changes, and
-assigning a task to one staff member.
+A question at move-out, messages to the tenant when the status changes, and a
+message to the person who gets a task.

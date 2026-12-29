@@ -23,7 +23,9 @@ export async function saveTask(id: string | null, _prev: TaskState, form: FormDa
   if (repeat && !REPEATS.includes(repeat as Repeat)) return { error: t("Pilih kapan diulang.", "Choose when it repeats.") };
   if (repeat && !due) return { error: t("Tugas berulang perlu tanggal pertama.", "A repeating task needs its first date.") };
   if (room && !UUID.test(room)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
-  const row = { title, note: note || null, room_id: room || null, due_on: due || null, repeat: repeat || null };
+  const person = text("for", 40); // only sent by the form for a new task
+  if (person && (!UUID.test(person) || !user.profile.manages)) return { error: t("Pilih orangnya lagi.", "Choose the person again.") };
+  const row = { title, note: note || null, room_id: room || null, due_on: due || null, repeat: repeat || null, ...(person ? { for_id: person } : {}) };
   const supabase = await createClient();
   const { error } = id ? await supabase.from("tasks").update(row).eq("id", id) : await supabase.from("tasks").insert(row);
   if (error) return { error: await friendlyError(error.message, t("Tugas belum tersimpan. Coba lagi.", "The task wasn't saved. Try again.")) };
@@ -43,6 +45,17 @@ export async function setTask(id: string, status: TaskStatus, form?: FormData): 
   if (error) return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
   revalidatePath("/", "layout");
   return { error: null };
+}
+
+// Whose task it is: one person's, or everyone's (null). Tenant reports too.
+export async function giveTask(id: string, person: string | null): Promise<string | null> {
+  const { t } = await getT();
+  const user = await requireActiveUser();
+  if (!user.profile.manages || !UUID.test(id) || (person && !UUID.test(person))) return t("Hanya pemilik atau admin yang bisa membagi tugas.", "Only an owner or admin can give out tasks.");
+  const { error } = await (await createClient()).from("tasks").update({ for_id: person }).eq("id", id);
+  if (error) return friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again."));
+  revalidatePath("/", "layout");
+  return null;
 }
 
 export async function deleteTask(id: string): Promise<string | null> {

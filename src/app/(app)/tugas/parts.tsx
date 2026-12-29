@@ -11,13 +11,15 @@ import { shortDate } from "@/lib/format";
 import { shrinkImage } from "@/lib/shrink-image";
 import { keepOnError } from "@/lib/submit";
 import { REPEATS, kindText, repeatText, type TaskRow } from "@/lib/tasks";
-import { deleteTask, saveTask, setReports, setTask, type TaskState } from "./actions";
+import { deleteTask, giveTask, saveTask, setReports, setTask, type TaskState } from "./actions";
 
 type Room = { id: string; code: string };
+type Person = { id: string; name: string };
 type Task = TaskRow & { roomId: string | null };
 const small = "key key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold ";
 
-export function AddTask({ rooms, today }: { rooms: Room[]; today: string }) {
+// team: who a task can be given to; empty for staff, who add tasks for everyone.
+export function AddTask({ rooms, today, team, me }: { rooms: Room[]; today: string; team: Person[]; me: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
@@ -33,12 +35,19 @@ export function AddTask({ rooms, today }: { rooms: Room[]; today: string }) {
           {ok && <p role="status" className="text-sm text-emerald-800">{ok}</p>}
         </div>
       )}
-      {open && <TaskForm key={round} id={null} rooms={rooms} today={today} onDone={(text) => { setOpen(false); setRound(round + 1); setOk(text); }} />}
+      {open && <TaskForm key={round} id={null} rooms={rooms} today={today} team={team} me={me} onDone={(text) => { setOpen(false); setRound(round + 1); setOk(text); }} />}
     </div>
   );
 }
 
-function TaskForm({ id, task, rooms, today, onDone }: { id: string | null; task?: Task; rooms: Room[]; today: string; onDone: (text: string | null) => void }) {
+// Everyone, or one person. Only worth showing with someone else on the team.
+// Plain <option>s, not a component: <Select> reads its children.
+const people = (team: Person[], me: string, t: ReturnType<typeof useT>, of = false) => [
+  <option key="" value="">{t("Semua", "Everyone")}</option>,
+  ...team.map((p) => <option key={p.id} value={p.id}>{of ? (p.id === me ? t("Untuk saya", "For me") : t(`Untuk ${p.name}`, `For ${p.name}`)) : p.id === me ? t("Saya", "Me") : p.name}</option>),
+];
+
+function TaskForm({ id, task, rooms, today, team = [], me = "", onDone }: { id: string | null; task?: Task; rooms: Room[]; today: string; team?: Person[]; me?: string; onDone: (text: string | null) => void }) {
   const t = useT();
   const [due, setDue] = useState(task?.due ?? "");
   const [state, action, pending] = useActionState(async (prev: TaskState, form: FormData) => {
@@ -69,6 +78,11 @@ function TaskForm({ id, task, rooms, today, onDone }: { id: string | null; task?
           </Select>
         </Field>
       </div>
+      {team.length > 1 && (
+        <Field label={t("Untuk siapa", "For whom")} htmlFor={`${p}-for`}>
+          <Select id={`${p}-for`} name="for" defaultValue="" className={inputClass}>{people(team, me, t)}</Select>
+        </Field>
+      )}
       <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-note`}>
         <input id={`${p}-note`} name="note" maxLength={500} defaultValue={task?.note ?? ""} className={inputClass} />
       </Field>
@@ -81,12 +95,18 @@ function TaskForm({ id, task, rooms, today, onDone }: { id: string | null; task?
   );
 }
 
-export function TaskItem({ task: x, owner, rooms, today }: { task: Task; owner: boolean; rooms: Room[]; today: string }) {
+export function TaskItem({ task: x, owner, rooms, today, team, me }: { task: Task; owner: boolean; rooms: Room[]; today: string; team: Person[]; me: string }) {
   const t = useT();
   const lang = useLang();
   const [mode, setMode] = useState<"done" | "edit" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  const [forId, showFor] = useOptimistic(x.forId);
+  const person = forId === me ? t("Anda", "you") : team.find((p) => p.id === forId)?.name;
+  const give = (id: string) => start(async () => {
+    showFor(id || null);
+    setError(await giveTask(x.id, id || null).catch(() => t("Tidak terhubung. Coba lagi.", "No connection. Try again.")));
+  });
   const report = x.source === "report";
   const late = x.due !== null && x.due < today && x.status !== "done";
   const run = (status: Task["status"], form?: FormData) => start(async () => {
@@ -109,6 +129,7 @@ export function TaskItem({ task: x, owner, rooms, today }: { task: Task; owner: 
         <span className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-xl " + (x.status === "done" ? "bg-emerald-100 text-emerald-800" : report ? "bg-red-50 text-red-700" : "bg-cat-water text-cat-water-ink")}><Icon className="h-5 w-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <p className="break-words font-semibold leading-tight text-stone-900">{x.title}{x.status === "doing" && <span className="ml-2 inline-block rounded-full bg-gold-100 px-2 py-0.5 align-middle text-xs font-semibold text-gold-700">{t("Dikerjakan", "In progress")}</span>}</p>
+          {person && !(owner && x.status !== "done") && <p className="mt-0.5 text-sm font-semibold text-emerald-800">{t(`Untuk ${person}`, `For ${person}`)}</p>}
           {facts && <p className={"mt-0.5 text-sm leading-snug " + (late ? "font-medium text-red-700" : "text-stone-600")}>{facts}</p>}
           {x.note && <p className="mt-1 text-sm text-stone-700">{x.note}</p>}
           {x.doneNote && <p className="mt-1 text-sm text-stone-700">{x.doneNote}</p>}
@@ -125,6 +146,9 @@ export function TaskItem({ task: x, owner, rooms, today }: { task: Task; owner: 
               {x.status === "done" && <button type="button" disabled={busy} onClick={() => run("open")} className={small + "key-plain"}><RotateCcw className="h-4 w-4" aria-hidden="true" />{t("Buka lagi", "Reopen")}</button>}
               {owner && !report && x.status !== "done" && <button type="button" onClick={() => setMode("edit")} aria-label={t(`Ubah ${x.title}`, `Edit ${x.title}`)} className="key key-plain key-small inline-flex h-11 w-11 items-center justify-center rounded-lg"><Pencil className="h-4 w-4" aria-hidden="true" /></button>}
               {owner && <ConfirmDelete compact label={t(`Hapus ${x.title}`, `Delete ${x.title}`)} onConfirm={() => deleteTask(x.id)} />}
+              {owner && team.length > 1 && x.status !== "done" && (
+                <div className="min-w-0 grow basis-32 sm:max-w-48"><Select aria-label={t(`Untuk siapa: ${x.title}`, `For whom: ${x.title}`)} value={forId ?? ""} disabled={busy} onChange={(e) => give(e.target.value)} className={inputClass}>{people(team, me, t, true)}</Select></div>
+              )}
             </div>
           )}
           {mode === "done" && (

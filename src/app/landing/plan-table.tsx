@@ -63,7 +63,7 @@ export function PlanTable({ t }: { t: T }) {
       [t("Barang tiap kamar dan perbaikan", "Room items and repairs"), false, true, true],
       [t("Jadwal servis AC", "AC service dates"), false, true, true],
       [t("Daftar tugas untuk penjaga", "Automatic to-do list for the caretaker"), false, true, true],
-      [t("Beri tugas ke penjaga, sekali atau rutin", "Give the caretaker tasks, once or repeating"), false, true, true],
+      [t("Beri tugas ke semua staf atau satu orang, sekali atau rutin", "Give tasks to all staff or one person, once or repeating"), false, true, true],
       [t("Laporan kerusakan dari penghuni lewat QR", "Damage reports from tenants by QR code"), false, true, true],
       [t("Peran staf: cleaner, caretaker, admin, dengan riwayat perubahannya", "Staff roles: cleaner, caretaker, admin, with a history of their changes"), false, true, true],
       [t("Akses staf per properti", "Staff access per property"), false, false, "soon"],
