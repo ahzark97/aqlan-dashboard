@@ -11,7 +11,7 @@ import { getT, titled } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
 import { planHas } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
-import type { TaskRow } from "@/lib/tasks";
+import { readJobPeople, type Job, type TaskRow } from "@/lib/tasks";
 import { AddTask, ReportsSwitch, TaskItem } from "./parts";
 
 export const generateMetadata = () => titled("Tugas", "Tasks");
@@ -29,7 +29,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
   const owner = user.profile?.role === "owner", runs = user.profile?.manages === true;
   const month = new Date(new Date().getTime() - 30 * 86_400_000).toISOString();
   const all = supabase.from("tasks").select(COLUMNS);
-  const [{ data, error }, auto, { data: rooms }, { data: people }, { data: settings }, { data: withPhoto }, { data: withDone }, { data: given }] = await Promise.all([
+  const [{ data, error }, auto, { data: rooms }, { data: people }, { data: settings }, { data: withPhoto }, { data: withDone }, { data: given }, { data: jobRows, error: noJobs }, { data: kinds }] = await Promise.all([
     tab === "selesai" ? all.eq("status", "done").gte("done_at", month).order("done_at", { ascending: false }).limit(100) : all.neq("status", "done").order("due_on", { nullsFirst: true }).order("created_at"),
     tab === "sekarang" ? autoTasks() : [],
     supabase.from("rooms").select("id, code").order("code"),
@@ -40,21 +40,29 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
     supabase.from("tasks").select("id").not("done_photo", "is", null),
     // Apart from the rest: the list still works on a database before 0094.
     supabase.from("tasks").select("id, for_id").not("for_id", "is", null),
+    // And before 0096: no kinds of work.
+    supabase.rpc("job_people"),
+    supabase.from("tasks").select("id, job").not("job", "is", null),
   ]);
   const ready = !error; // false until 0070 is in the database: only what Kozin finds itself
   const today = todayJakarta();
   const everyone = (people ?? []) as { id: string; name: string; active: boolean }[], team = everyone.filter((p) => p.active);
   const names = new Map(everyone.map((p) => [p.id, p.name])), forWhom = new Map((given ?? []).map((x) => [x.id as string, x.for_id as string]));
+  const jobs = readJobPeople(jobRows), jobOf = new Map((kinds ?? []).map((x) => [x.id as string, x.job as Job]));
   const has = new Set((withPhoto ?? []).map((x) => x.id as string)), hasDone = new Set((withDone ?? []).map((x) => x.id as string));
   const tasks = ((data ?? []) as unknown as Raw[]).map((x): TaskRow & { roomId: string | null } => ({
     id: x.id, source: x.source, kind: x.kind, title: x.title, note: x.note, room: x.room?.code ?? null, roomId: x.room?.id ?? null, due: x.due_on, repeat: x.repeat, status: x.status,
-    createdAt: x.created_at, doneAt: x.done_at, doneBy: x.done_by ? (names.get(x.done_by) ?? null) : null, doneNote: x.done_note, forId: forWhom.get(x.id) ?? null, photo: has.has(x.id), donePhoto: hasDone.has(x.id),
+    createdAt: x.created_at, doneAt: x.done_at, doneBy: x.done_by ? (names.get(x.done_by) ?? null) : null, doneNote: x.done_note, job: jobOf.get(x.id) ?? null, forId: forWhom.get(x.id) ?? null, photo: has.has(x.id), donePhoto: hasDone.has(x.id),
   }));
   const now = tasks.filter((x) => !x.due || x.due <= today || x.status === "doing");
   const shown = tab === "sekarang" ? now : tab === "nanti" ? tasks.filter((x) => !now.includes(x)) : tasks;
   // Staff start with their own tasks and everyone's; a colleague's are folded away.
   const others = runs ? [] : shown.filter((x) => x.forId && x.forId !== user.id), mine = runs ? shown : shown.filter((x) => !others.includes(x));
-  const item = (x: (typeof tasks)[number]) => <TaskItem key={x.id + x.status} task={x} owner={runs} rooms={list} today={today} team={team} me={user.id} />;
+  const item = (x: (typeof tasks)[number]) => <TaskItem key={x.id + x.status} task={x} owner={runs} rooms={list} today={today} team={team} me={user.id} kinds={!noJobs && team.length > 1} />;
+  // What Kozin finds itself goes by the kind of work.
+  const doer = (j: Job) => jobs?.[j] ?? null;
+  const autoMine = runs ? (auto ?? []) : (auto ?? []).filter((x) => !doer(x.job) || doer(x.job) === user.id), autoOthers = (auto ?? []).filter((x) => !autoMine.includes(x));
+  const forText = (j: Job) => (doer(j) ? (doer(j) === user.id ? t("Untuk Anda", "For you") : t(`Untuk ${names.get(doer(j)!) ?? "staf"}`, `For ${names.get(doer(j)!) ?? "staff"}`)) : null);
   const list = (rooms ?? []) as { id: string; code: string }[];
 
   return (
@@ -68,7 +76,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
           { href: "/tugas?tab=selesai", label: t("Selesai", "Done"), short: t("Selesai", "Done"), on: tab === "selesai" },
         ]}
       />
-      {ready && tab !== "selesai" && <AddTask rooms={list} today={today} team={runs ? team : []} me={user.id} />}
+      {ready && tab !== "selesai" && <AddTask rooms={list} today={today} team={runs ? team : []} me={user.id} kinds={!noJobs && team.length > 1} jobs={jobs} names={Object.fromEntries(team.map((p) => [p.id, p.name]))} />}
 
       {(ready || tab !== "sekarang") && (
         <Panel title={tab === "selesai" ? t("Selesai 30 hari terakhir", "Done in the last 30 days") : tab === "nanti" ? t("Dijadwalkan", "Scheduled") : t("Tugas dan laporan", "Tasks and reports")} id="tasks">
@@ -97,7 +105,15 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
           ) : auto.length === 0 ? (
             <EmptyState small pic="repairs">{t("Tidak ada barang rusak, servis AC, atau kamar yang perlu dicek.", "No repairs, AC services or rooms to check.")}</EmptyState>
           ) : (
-            <ul className="divide-y divide-stone-100">{auto.map((x) => <AutoTaskRow key={x.key} task={x} />)}</ul>
+            <>
+              <ul className="divide-y divide-stone-100">{autoMine.map((x) => <AutoTaskRow key={x.key} task={x} who={forText(x.job)} />)}</ul>
+              {autoOthers.length > 0 && (
+                <details className="border-t border-stone-100">
+                  <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold text-emerald-800 hover:bg-stone-50 sm:px-5">{t(`Untuk orang lain (${autoOthers.length})`, `For someone else (${autoOthers.length})`)}</summary>
+                  <ul className="divide-y divide-stone-100 border-t border-stone-100">{autoOthers.map((x) => <AutoTaskRow key={x.key} task={x} who={forText(x.job)} />)}</ul>
+                </details>
+              )}
+            </>
           )}
         </Panel>
       )}

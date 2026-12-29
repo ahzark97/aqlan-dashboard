@@ -58,6 +58,7 @@ async function fill(t, who) {
   await t.q("insert into kos_secrets (wifi_name, gate_code) values ('Kos', '1234')");
   await t.q("select create_staff_invite('Budi')");
   await t.q("insert into imports (file_name, tenants) values ('uji.xlsx', 1)");
+  await t.q("select set_job_people(null, null, null, null)");
   await t.q("select set_day_rent(true, 100000, null)");
   await t.q(`select book_day_rent('9-2', 'Tamu Uji', '6281200000008', 1, ${TODAY} + 200, 1, 'cash')`);
   await t.be("admin");
@@ -131,7 +132,7 @@ test("pemilik lain tidak bisa mengubah, menghapus, atau menyusupkan data", () =>
     await tryIt("insert into profiles (id, full_name, role, property_id) values (gen_random_uuid(), 'x', 'owner', $1)", [kosA]);
     await tryIt("update profiles set property_id = $1", [kosA]);
     // Every app function that takes an id, called with the other kos's ids.
-    const byName = { p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_stay_id: a.stay, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF, p_property: kosA };
+    const byName = { p_clean: OWNER, p_money: OWNER, p_home: OWNER, p_repair: OWNER, p_tenancy_id: a.tenancy, p_tenant_id: a.tenant, p_room_id: a.room, p_new_room_id: a.room2, p_invoice_id: a.invoice, p_rent_invoice_id: a.invoice, p_payment_id: a.payment, p_service_id: a.service, p_stay_id: a.stay, p_id: a.discount ?? a.invoice, p_fee_id: a.invoice, p_job_id: a.service, p_user_id: STAFF, p_property: kosA };
     await t.be("admin");
     const fns = await t.q(`select p.proname, p.proargnames[1:p.pronargs] as names, string_to_array(oidvectortypes(p.proargtypes), ', ') as types from pg_proc p
       where p.pronamespace = 'public'::regnamespace and has_function_privilege('authenticated', p.oid, 'execute') and oidvectortypes(p.proargtypes) like '%uuid%' and prorettype <> 'trigger'::regtype and p.proname not like '%alert%'`);

@@ -9,6 +9,7 @@ export type TipFacts = {
   no_id: number; no_id_room: string | null; paid: boolean; late: number; wording: boolean; signature: boolean; second_step: boolean;
   tasks: boolean; late_fee: boolean; late_tenants: number; contracts: boolean; new_room: string | null; // since 0093
   day_rent: boolean; // rooms by the day are on, or it is a kontrakan (0095)
+  jobs: boolean; // the owner said who does which work (0096)
   given: boolean; // a task was given to one person (0094)
 };
 export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
@@ -24,6 +25,8 @@ export const TIPS: Rule[] = [
     title: ["Beri tugas pertama ke staf Anda", "Give your staff their first task"], body: ["Sekali atau rutin, lengkap dengan foto hasil kerjanya.", "Once or repeating, with a photo of the result."], go: ["Buat tugas", "Add a task"] },
   { key: "one-person", menu: "/tugas", href: "/tugas", pro: true, when: (f) => f.staff >= 2 && f.tasks && f.given === false,
     title: ["Tugas untuk satu orang", "A task for one person"], body: ["Pilih siapa yang mengerjakan, supaya tidak saling menunggu.", "Choose who does it, so nobody waits for someone else."], go: ["Buka Tugas", "Open Tasks"] },
+  { key: "who-does-what", menu: "/pengaturan", href: "/pengaturan?tab=tim#s-jobs", pro: true, when: (f) => f.staff >= 1 && f.tasks && f.jobs === false,
+    title: ["Tugas bisa terbagi sendiri", "Tasks can share themselves out"], body: ["Atur sekali siapa yang bersih-bersih dan siapa yang mengurus perbaikan.", "Say once who cleans and who handles repairs."], go: ["Atur sekarang", "Set it up"] },
   { key: "contract", menu: "/kamar", href: (f) => `/kamar/${f.new_room}`, pro: true, when: (f) => !!f.new_room && f.contracts === false,
     title: ["Kontrak untuk penghuni baru", "A contract for your new tenant"], body: ["Kirim tautannya, penghuni tanda tangan dari HP. Ada di halaman kamarnya.", "Send a link and they sign on their phone. It's on the room's page."], go: ["Buka kamarnya", "Open the room"] },
   { key: "wording", menu: "/pesan", href: "/pesan", when: (f) => f.late > 0 && !f.wording,

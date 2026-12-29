@@ -6,7 +6,7 @@ import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { taskPhoto } from "@/lib/task-photo";
-import { REPEATS, type Repeat, type TaskStatus } from "@/lib/tasks";
+import { JOBS, REPEATS, readJobPeople, type Job, type Repeat, type TaskStatus } from "@/lib/tasks";
 
 export type TaskState = { error: string | null; ok?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,8 +25,13 @@ export async function saveTask(id: string | null, _prev: TaskState, form: FormDa
   if (room && !UUID.test(room)) return { error: t("Kamar tidak dikenal.", "Unknown room.") };
   const person = text("for", 40); // only sent by the form for a new task
   if (person && (!UUID.test(person) || !user.profile.manages)) return { error: t("Pilih orangnya lagi.", "Choose the person again.") };
-  const row = { title, note: note || null, room_id: room || null, due_on: due || null, repeat: repeat || null, ...(person ? { for_id: person } : {}) };
+  const job = text("job", 10);
+  if (job && !JOBS.includes(job as Job)) return { error: t("Pilih jenis tugasnya lagi.", "Choose the kind of task again.") };
   const supabase = await createClient();
+  // Staff don't choose who; their task goes to whoever does that work.
+  const doer = !id && job && !user.profile.manages ? readJobPeople((await supabase.rpc("job_people")).data)?.[job as Job] : null;
+  const forId = person || doer;
+  const row = { title, note: note || null, room_id: room || null, due_on: due || null, repeat: repeat || null, ...(form.has("job") ? { job: job || null } : {}), ...(forId ? { for_id: forId } : {}) };
   const { error } = id ? await supabase.from("tasks").update(row).eq("id", id) : await supabase.from("tasks").insert(row);
   if (error) return { error: await friendlyError(error.message, t("Tugas belum tersimpan. Coba lagi.", "The task wasn't saved. Try again.")) };
   revalidatePath("/", "layout");

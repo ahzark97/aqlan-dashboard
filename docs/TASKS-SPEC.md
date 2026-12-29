@@ -34,6 +34,22 @@ tenant reports too. Empty = everyone. Shown once there are two people.
 - Someone whose access is stopped hands open tasks back to everyone.
 - `team_names()` gives staff their colleagues' names, nothing else.
 
+## Kinds of work (0096)
+Cleaning, finance, security & household, repairs, or none. Guessed from the
+title (`src/lib/task-jobs.ts`), shown in the form and free to change. Only
+shown once there are two people.
+- Pengaturan → Staf & servis → Siapa mengerjakan apa: the owner picks a person
+  per kind, or everyone. Nothing is shared out before it is saved; the fields
+  start with the only person who has the fitting role.
+- The person follows the kind while adding a task. Staff don't choose: theirs
+  goes to whoever does that work. A tenant's report is always repairs.
+- What Kozin finds itself follows it too: rooms to check and photograph are
+  cleaning, broken items and AC services repairs.
+- A finance task is seen by owner, admins, the person it is for and who wrote
+  it. By itself it only goes to an owner or admin.
+- Tasks from before stay as they are, without a kind.
+- Stopping someone's access puts their kinds of work back to everyone.
+
 ## Not in this version
 A question at move-out, messages to the tenant when the status changes, and a
 message to the person who gets a task.

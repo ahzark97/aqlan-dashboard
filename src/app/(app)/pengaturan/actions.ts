@@ -7,6 +7,7 @@ import { friendlyError } from "@/lib/db-errors";
 import { getT } from "@/lib/i18n";
 import { renderAlert, sendEmail, type Digest } from "@/lib/alerts";
 import { SITE } from "@/lib/site";
+import { loadDayRent } from "@/lib/day-rent";
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -128,6 +129,22 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     if (value == null) return { ok: false, error: t(`${label} belum diisi.`, `${label} is empty.`), field: "rate_putra" };
     if (value < 100_000 || value > 50_000_000) return { ok: false, error: t(`${label} di luar batas wajar (Rp100.000–Rp50.000.000).`, `${label} is outside the sensible range (Rp100.000–Rp50.000.000).`), field: "rate_putra" };
     prices.rate_putra = value;
+  }
+
+  // Rooms by the day for the public (0095): first, so that a refusal saves nothing.
+  if (formData.has("day_rent")) {
+    const on = formData.get("day_rent") === "on", day: (number | null)[] = [];
+    for (const name of ["day_rate_one", "day_rate_two"]) {
+      const raw = String(formData.get(name) ?? "").trim(), value = raw ? parseRupiah(raw) || null : null;
+      if (raw && raw !== "0" && (value === null || value < 1000 || value > 10_000_000)) return { ok: false, error: t("Harga sewa harian antara Rp1.000 dan Rp10.000.000.", "The price per day is between Rp1,000 and Rp10,000,000."), field: name };
+      day.push(value);
+    }
+    if (on && !day[0] && !day[1]) return { ok: false, error: t("Isi harga sewa harian dulu, atau matikan.", "Enter a price per day first, or switch it off."), field: "day_rate_one" };
+    const was = await loadDayRent(supabase);
+    if (was && (was.on !== on || was.one !== day[0] || was.two !== day[1])) {
+      const { error: dayError } = await supabase.rpc("set_day_rent", { p_on: on, p_one: day[0], p_two: day[1] });
+      if (dayError) return { ok: false, error: await friendlyError(dayError.message, t("Sewa harian belum tersimpan. Coba lagi.", "Daily rent wasn't saved. Try again.")) };
+    }
   }
 
   const { data, error } = await supabase
@@ -316,15 +333,13 @@ export async function savePrepayRules(_prev: PrepayRulesState, formData: FormDat
 
 export type LateFeeState = { ok: string | null; error: string | null };
 
-// Owner only: rooms by the day for the public (docs/DAY-RENT-SPEC.md).
-export async function saveDayRent(on: boolean, form: FormData): Promise<string | null> {
+// Owner only: who does which kind of work (docs/TASKS-SPEC.md).
+export async function saveJobPeople(who: Record<string, string>): Promise<string | null> {
   const { t } = await getT();
   const user = await requireActiveUser();
   if (user.profile.role !== "owner") return t("Hanya pemilik yang boleh mengubah pengaturan.", "Only an owner may change settings.");
-  const price = (k: string) => parseRupiah(form.get(k)) || null, one = price("one"), two = price("two");
-  if (on && !one && !two) return t("Isi harga per hari dulu.", "Enter a price per day first.");
-  if ([one, two].some((p) => p !== null && (p < 1000 || p > 10_000_000))) return t("Harga per hari antara Rp1.000 dan Rp10.000.000.", "The price per day is between Rp1,000 and Rp10,000,000.");
-  const { error } = await (await createClient()).rpc("set_day_rent", { p_on: on === true, p_one: one, p_two: two });
+  const id = (k: string) => (/^[0-9a-f-]{36}$/i.test(who[k] ?? "") ? who[k] : null);
+  const { error } = await (await createClient()).rpc("set_job_people", { p_clean: id("clean"), p_money: id("money"), p_home: id("home"), p_repair: id("repair") });
   if (error) return friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again."));
   revalidatePath("/", "layout");
   return null;

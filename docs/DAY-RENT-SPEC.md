@@ -6,8 +6,8 @@ owner switches it on, after a popup: daily guests can count as lodging, with
 its own permits and local tax, and the rules differ by area.
 
 ## How it works
-1. Pengaturan → Harga & tagihan → Sewa harian untuk umum: a switch and a price
-   per day for one and for two people.
+1. Pengaturan → Harga & tagihan, inside the rent card: a switch, and a price per
+   day for one and for two people. Saved with the page's save bar.
 2. On an empty room's page, owner or admin records the guest: name, WhatsApp,
    how many, from when, how many days (1–31), how they paid, and a KTP photo if
    wanted. It is saved as paid: no money, no booking.

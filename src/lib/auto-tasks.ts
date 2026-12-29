@@ -9,6 +9,7 @@ import { listRooms } from "@/lib/rooms";
 import { sources, isCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { weekFrom } from "@/lib/dues";
+import type { Job } from "@/lib/task-jobs";
 
 // What there is to do that Kozin can see by itself, never money: rooms to
 // check before someone moves in, items to repair, ACs due for a service, and
@@ -27,7 +28,7 @@ type Item = {
   room: { code: string } | null;
 };
 type Ac = { purchased_on: string | null; room: { code: string } | null; events: { event_type: EventType; event_date: string }[] };
-export type AutoTask = { key: string; href: string; icon: LucideIcon; tone: string; title: string; note: string };
+export type AutoTask = { key: string; href: string; icon: LucideIcon; tone: string; title: string; note: string; job: Job };
 
 // null: the data could not be read.
 export async function autoTasks(): Promise<AutoTask[] | null> {
@@ -69,6 +70,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
   });
   for (const r of arriving) {
     tasks.push({
+      job: "clean",
       key: `in-${r.code}`,
       href: `/fasilitas/${r.code}`,
       icon: ClipboardCheck,
@@ -95,6 +97,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
     for (const s of (stays ?? []) as unknown as Near[]) {
       if (s.photos.some((p) => p.moment === (leaving ? "out" : "in"))) continue;
       tasks.push({
+        job: "clean",
         key: `photo-${leaving ? "out" : "in"}-${s.id}`,
         href: s.status !== "active" || cleaner ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
         icon: Camera,
@@ -110,6 +113,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
   for (const i of broken.slice(0, REPAIR_ROWS)) {
     const code = i.room?.code ?? SHARED_CODE;
     tasks.push({
+      job: "repair",
       key: i.id,
       href: `/fasilitas/${code}#${i.type.name === METER_NAME ? "meter" : i.type.name === AC_NAME ? "ac" : `item-${i.id}`}`,
       icon: Wrench,
@@ -120,7 +124,7 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
   }
   if (broken.length > REPAIR_ROWS) {
     const more = broken.length - REPAIR_ROWS;
-    tasks.push({ key: "more", href: "/fasilitas#issues", icon: Wrench, tone: "bg-red-50 text-red-700", title: t(`${more} barang rusak lainnya`, `${more} more to repair`), note: t("Lihat semua di Fasilitas", "See them all in Facilities") });
+    tasks.push({ job: "repair", key: "more", href: "/fasilitas#issues", icon: Wrench, tone: "bg-red-50 text-red-700", title: t(`${more} barang rusak lainnya`, `${more} more to repair`), note: t("Lihat semua di Fasilitas", "See them all in Facilities") });
   }
 
   // "1-1, 1-2, 1-3 and 4 more"; the word joiners keep "1-4" on one line.
@@ -137,13 +141,14 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
     .map((a) => a.room?.code ?? SHARED_CODE)
     .sort();
   if (acs.length) {
-    tasks.push({ key: "ac", href: "/fasilitas#ac", icon: Wind, tone: "bg-cat-water text-cat-water-ink", title: t(`Servis ${acs.length} AC`, `Service ${acs.length} AC unit${acs.length === 1 ? "" : "s"}`), note: list(acs) });
+    tasks.push({ job: "repair", key: "ac", href: "/fasilitas#ac", icon: Wind, tone: "bg-cat-water text-cat-water-ink", title: t(`Servis ${acs.length} AC`, `Service ${acs.length} AC unit${acs.length === 1 ? "" : "s"}`), note: list(acs) });
   }
 
   // 4. Places never checked, in one line: a new kos has all of them.
   const never = [...checkedOn].filter(([code, on]) => on === null && !arriving.some((r) => r.code === code)).map(([code]) => code).sort();
   if (never.length) {
     tasks.push({
+      job: "clean",
       key: "never",
       href: never.length === 1 ? `/fasilitas/${never[0]}` : "/fasilitas#rooms",
       icon: ClipboardCheck,

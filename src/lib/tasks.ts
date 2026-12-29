@@ -1,4 +1,14 @@
 import type { T } from "@/lib/i18n-shared";
+import type { Job } from "@/lib/task-jobs";
+export type { Job };
+
+// Kinds of work, and who does each (0096). null = everyone.
+export const JOBS = ["clean", "money", "home", "repair"] as const satisfies readonly Job[];
+export type JobPeople = Record<Job, string | null>;
+export const jobText = (j: Job, t: T) => ({ clean: t("Kebersihan", "Cleaning"), money: t("Keuangan", "Finance"), home: t("Keamanan & rumah tangga", "Security & household"), repair: t("Perbaikan", "Repairs") })[j];
+// From job_people(). null: never saved, or 0096 isn't in the database.
+export const readJobPeople = (rows: { job: string; person: string | null }[] | null): JobPeople | null =>
+  rows?.length ? (Object.fromEntries(JOBS.map((j) => [j, rows.find((r) => r.job === j)?.person ?? null])) as JobPeople) : null;
 
 // Tasks and tenant reports (migration 0070, docs/TASKS-SPEC.md).
 export type TaskStatus = "open" | "doing" | "done";
@@ -26,6 +36,7 @@ export type TaskRow = {
   doneAt: string | null;
   doneBy: string | null;
   doneNote: string | null;
+  job: Job | null; // the kind of work (0096)
   forId: string | null; // one person's task; null = for everyone (0094)
   photo: boolean;
   donePhoto: boolean;

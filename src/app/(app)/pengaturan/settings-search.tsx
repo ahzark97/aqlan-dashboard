@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
-  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarDays, CalendarPlus, Crown, DatabaseBackup, FileUp, UserX, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
+  BadgePercent, BedDouble, Bell, Bike, Building2, CalendarDays, UsersRound, CalendarPlus, Crown, DatabaseBackup, FileUp, UserX, Presentation, FileCheck2, FileSignature, HandPlatter, Home, Landmark, MessageSquareText, QrCode, Search, Signature, Timer, UserCog, UserPlus, Wallet, Wind, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import { useHouse, useT } from "@/components/lang-provider";
 
@@ -36,6 +36,7 @@ const ENTRIES: Entry[] = [
   { tab: "harga", id: "s-layanan", title: ["Layanan untuk penghuni", "Services for tenants"], words: "layanan galon gas laundry cleaning penghuni services", Icon: HandPlatter, tone: "bg-cat-online text-cat-online-ink" },
   { tab: "tim", id: "s-commission", title: ["Agen dan penjaga kos", "Agent and caretaker"], words: "agen komisi penjaga gaji whatsapp caretaker salary commission", Icon: UserCog, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "tim", id: "", to: "/setup/staf#sorot", title: ["Akun staf", "Staff accounts"], words: "staf staff penjaga undang invite akses login akun keuangan access caretaker", Icon: UserPlus, tone: "bg-cat-net text-cat-net-ink" },
+  { tab: "tim", id: "s-jobs", title: ["Siapa mengerjakan apa", "Who does what"], words: "tugas otomatis bagi staf kebersihan keuangan keamanan perbaikan jenis task assign auto cleaning finance security repair", Icon: UsersRound, tone: "bg-cat-pay text-cat-pay-ink" },
   { tab: "tim", id: "s-ac", title: ["Servis AC", "AC service"], words: "ac teknisi servis air conditioner", Icon: Wind, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "tim", id: "", to: "/tugas#laporan", title: ["Laporan penghuni lewat QR", "Tenant reports by QR"], words: "komplain keluhan laporan lapor rusak qr tugas penghuni complaint report problem task", Icon: Wrench, tone: "bg-cat-water text-cat-water-ink" },
   { tab: "email", id: "s-email", title: ["Email dan notifikasi", "Emails and notifications"], words: "email peringatan pagi notifikasi notification alert harian daily matikan turn off mute", Icon: Bell, tone: "bg-cat-power text-cat-power-ink" },

@@ -110,3 +110,58 @@ owner("tugas untuk satu orang: hanya orang di tim ini, ikut ke tugas berikutnya,
   await t.refused("update tasks set for_id = $1 where status = 'open'", [STAFF], /tidak ada di tim/);
   assert.deepEqual((await t.q("select active from team_names()")).map((x) => x.active), [true, false]);
 });
+
+const pro = async (t) => { await t.be("admin"); await t.q("update public.subscriptions set comped = true"); await t.be(OWNER); };
+owner("siapa mengerjakan apa: diatur pemilik, laporan penghuni langsung ke orangnya, lepas saat ia berhenti", async (t) => {
+  await livedIn(t);
+  await t.refused("select set_job_people($1, null, null, null)", [STRANGER], /tidak ada di tim/);
+  await t.refused("select set_job_people(null, $1, null, null)", [STAFF], /hanya untuk pemilik atau admin/);
+  assert.equal(await t.one("select tip_facts() ->> 'jobs'"), "false");
+  await t.q("select set_job_people(null, $1, null, $2)", [OWNER, STAFF]);
+  assert.equal(await t.one("select tip_facts() ->> 'jobs'"), "true");
+  await t.q("select set_reports(true)");
+  const code = await t.one("select l.code from report_links l join rooms r on r.id = l.room_id where r.code = '1-1'");
+  await t.be(null);
+  await t.q("select report_send($1, 'air', 'Keran bocor')", [code]);
+  await t.be(STAFF);
+  assert.deepEqual(await t.q("select job, for_id from tasks"), [{ job: "repair", for_id: STAFF }]);
+  assert.equal(await t.one("select person from job_people() where job = 'money'"), OWNER);
+  await t.refused("select set_job_people(null, null, null, null)", [], /Tidak diizinkan/);
+  await t.refused("update task_people set person = null", [], /permission denied/);
+  await t.be(STRANGER);
+  assert.deepEqual(await t.q("select * from job_people()"), []);
+  await t.be(OWNER);
+  await t.q("select remove_staff($1)", [STAFF]);
+  assert.equal(await t.one("select person from job_people() where job = 'repair'"), null);
+  assert.equal(await t.one("select for_id from tasks"), null);
+});
+
+owner("tugas keuangan: hanya pemilik, admin, orangnya, dan penulisnya", async (t) => {
+  await pro(t);
+  await t.q(`insert into tasks (title, job, due_on, repeat) values ('Bayar listrik', 'money', ${D}, 'month'), ('Sapu', 'clean', null, null)`);
+  const id = await t.one("select id from tasks where job = 'money'");
+  await t.be(STAFF);
+  assert.deepEqual((await t.q("select title from tasks")).map((x) => x.title), ["Sapu"]);
+  await t.refused("select set_task($1, 'done')", [id], /sudah tidak ada/);
+  await t.q("insert into tasks (title, job) values ('Bayar tukang', 'money')");
+  assert.equal(await t.one("select count(*)::int from tasks where job = 'money'"), 1, "yang ditulis sendiri");
+  await t.be("admin");
+  await t.q("update profiles set staff_role = 'admin' where id = $1", [STAFF]);
+  await t.be(STAFF);
+  assert.equal(await t.one("select count(*)::int from tasks where job = 'money'"), 2);
+  await t.be(OWNER);
+  await t.q("select set_job_people(null, $1, null, null)", [STAFF]);
+  await t.q("select set_task($1, 'done')", [id]);
+  assert.equal(await t.one("select job from tasks where title = 'Bayar listrik' and status = 'open'"), "money", "berikutnya sama jenisnya");
+  await t.be("admin");
+  await t.q("update profiles set staff_role = 'caretaker' where id = $1", [STAFF]);
+  await t.be(OWNER);
+  assert.equal(await t.one("select person from job_people() where job = 'money'"), null, "ganti peran");
+});
+
+owner("pembagian tugas hanya untuk paket Pro", async (t) => {
+  await t.be("admin");
+  await t.q("update public.subscriptions set comped = false, plan = 'free', trial_until = null, paid_until = null");
+  await t.be(OWNER);
+  await t.refused("select set_job_people(null, null, null, null)", [], /paket Pro/);
+});

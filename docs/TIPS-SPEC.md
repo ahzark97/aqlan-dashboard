@@ -9,6 +9,6 @@ Owner's rule (29 Dec 2026): a feature shows itself with a tooltip at the right m
 
 **Every new feature gets a tip**: add a fact to `tip_facts()` if needed, a rule to `TIPS`, and a line in `tests/tips.test.mjs`.
 
-30 Dec 2026: a 14th came with giving a task to one person, a 15th with rooms by the day (0095): at least one tenant and three units without one.
+30 Dec 2026: a 14th came with giving a task to one person, a 15th with rooms by the day (0095): at least one tenant and three units without one, and a 16th with who does what (0096): staff, a first task, and nothing set yet.
 
 Owner, 29 Dec 2026: 13 tips is the cap for what exists; from now on a tip is only added together with a new feature. The facts for tasks, late fees and contracts came with 0093; without it those three stay quiet.

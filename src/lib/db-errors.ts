@@ -15,6 +15,7 @@ const EN: [RegExp, string][] = [
   [/^Kamar (.+) masih ditempati\.$/, "Someone still lives in room $1."],
   [/^Sewa harian belum dinyalakan di Pengaturan\.$/, "Rooms by the day aren't switched on in Settings."],
   [/^Isi tanggal mulai yang benar\.$/, "Enter a valid first day."],
+  [/^Tugas keuangan hanya untuk pemilik atau admin\.$/, "Finance tasks are only for an owner or admin."],
   [/^Orang ini tidak ada di tim kos ini\.$/, "This person isn't on this kos's team."],
   [/^Impor ini tidak bisa dibatalkan lagi\.$/, "This import can't be undone any more."],
   [/^Sudah ada pembayaran, dokumen, atau catatan baru untuk penghuni dari impor ini, jadi tidak bisa dibatalkan sekaligus\.$/, "There are new payments, documents or notes for tenants from this import, so it can't be undone in one go."],

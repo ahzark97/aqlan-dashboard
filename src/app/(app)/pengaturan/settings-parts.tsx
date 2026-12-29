@@ -33,7 +33,8 @@ import { listPayouts } from "@/lib/payout";
 import { NeedsPlan } from "@/components/needs-plan";
 import { planHas } from "@/lib/plan";
 import { loadDayRent } from "@/lib/day-rent";
-import { DayRentForm } from "./day-rent-form";
+import { JobPeopleForm, type TeamMember } from "./job-people-form";
+import { readJobPeople } from "@/lib/tasks";
 import { LateFeeForm, type LateFeeRule } from "./late-fee-form";
 
 // Pengaturan, one part at a time; "email" is the page Pesan & email (/pesan).
@@ -106,6 +107,8 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     dayRates,
     { data: recapRow },
     dayRent,
+    { data: jobRows, error: noJobs },
+    { data: teamRows },
   ] = await Promise.all([
     tab === "tim" || prices ? supabase.from("services").select(SERVICE_COLUMNS).order("sort").order("created_at") : skip,
     supabase
@@ -137,7 +140,11 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
     mail ? supabase.from("property_settings").select("recap_hour").maybeSingle() : skip,
     // Null until 0095 is in the database; a kontrakan isn't let by the day.
     prices && user.plan?.category !== "kontrakan" ? loadDayRent(supabase) : null,
+    // An error until 0096 is in the database: the card isn't shown then.
+    canEdit && tab === "tim" ? supabase.rpc("job_people") : { data: null, error: null },
+    canEdit && tab === "tim" ? supabase.from("profiles").select("id, full_name, role, staff_role").eq("active", true).order("role").order("full_name") : skip,
   ]);
+  const team = ((teamRows ?? []) as { id: string; full_name: string; role: string; staff_role: TeamMember["role"] }[]).map((p): TeamMember => ({ id: p.id, name: p.full_name, me: p.id === user.id, role: p.role === "owner" ? "owner" : p.staff_role }));
   const parked: Record<string, number> = {};
   for (const v of (vehicleRows ?? []) as { type_id: string | null }[]) if (v.type_id) parked[v.type_id] = (parked[v.type_id] ?? 0) + 1;
   const services = (serviceRows ?? []) as Service[];
@@ -202,6 +209,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
           <LinkTile href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Semua data dan foto dalam satu ZIP.", "All data and photos in one ZIP.")} />
         </div>
       )}
+      {tab === "tim" && canEdit && !noJobs && (!planHas(user.plan, "pro") ? <NeedsPlan what={["Tugas dibagi otomatis", "Tasks shared out automatically"]} about={["Kebersihan, keuangan, dan perbaikan langsung ke orangnya.", "Cleaning, finance and repairs go straight to the right person."]} /> : team.length > 1 && <JobPeopleForm saved={readJobPeople(jobRows)} team={team} />)}
       {tab === "tim" && canEdit && <ServicesForm kind="upkeep" services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}
       {contractText && (planHas(user.plan, "pro") ? <ContractForm body={bodyText(contractText.contract_body, house)} rules={rulesText(contractText.house_rules, house)} stamp={stampRule(stampRow?.contract_stamp)} /> : <NeedsPlan what={["Kontrak digital", "Digital contract"]} about={["Penghuni membaca dan menandatangani kontrak Anda di HP-nya, tanpa akun.", "Tenants read and sign your contract on their phone, no account needed."]} />)}
@@ -231,6 +239,7 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
           deposit: data?.security_deposit_amount ?? null,
           guestFee: data?.guest_fee_per_night ?? null,
           dayRates,
+          dayRent: dayRent && { ...dayRent, pro: planHas(user.plan, "pro") },
           commission: data?.agent_commission_amount ?? null,
           agentName: data?.agent_name ?? "",
           caretakerName: data?.caretaker_name ?? "",
@@ -249,7 +258,6 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "harga" && canEdit && <PrepayRulesForm rules={prepayRules} house={house} />}
       {tab === "harga" && lateFee && (planHas(user.plan, "pro") ? <LateFeeForm rule={lateFee} /> : <NeedsPlan what={["Denda telat", "Late fees"]} about={["Denda mengikuti aturan Anda dan ditagih sekali ketuk.", "Fees follow your own rule and are charged in one tap."]} />)}
-      {tab === "harga" && canEdit && dayRent && (planHas(user.plan, "pro") ? <DayRentForm rule={dayRent} /> : <NeedsPlan what={["Sewa harian untuk umum", "Rooms by the day for the public"]} about={["Isi kamar kosong dengan tamu harian yang bayar di depan.", "Fill empty rooms with guests by the day who pay up front."]} />)}
       {/* What tenants pay on top of rent: every month, and per use. */}
       {tab === "harga" && canEdit && (
         <div className="grid gap-4 lg:grid-cols-2 *:min-w-0">

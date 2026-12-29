@@ -10,7 +10,8 @@ import { useAsk } from "@/components/popup";
 import { shortDate } from "@/lib/format";
 import { shrinkImage } from "@/lib/shrink-image";
 import { keepOnError } from "@/lib/submit";
-import { REPEATS, kindText, repeatText, type TaskRow } from "@/lib/tasks";
+import { JOBS, REPEATS, jobText, kindText, repeatText, type Job, type JobPeople, type TaskRow } from "@/lib/tasks";
+import { guessJob } from "@/lib/task-jobs";
 import { deleteTask, giveTask, saveTask, setReports, setTask, type TaskState } from "./actions";
 
 type Room = { id: string; code: string };
@@ -19,7 +20,8 @@ type Task = TaskRow & { roomId: string | null };
 const small = "key key-small inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold ";
 
 // team: who a task can be given to; empty for staff, who add tasks for everyone.
-export function AddTask({ rooms, today, team, me }: { rooms: Room[]; today: string; team: Person[]; me: string }) {
+// kinds: there is a team, so the kind of work matters; jobs: who does which.
+export function AddTask({ rooms, today, team, me, kinds, jobs, names }: { rooms: Room[]; today: string; team: Person[]; me: string; kinds: boolean; jobs: JobPeople | null; names: Record<string, string> }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
@@ -35,7 +37,7 @@ export function AddTask({ rooms, today, team, me }: { rooms: Room[]; today: stri
           {ok && <p role="status" className="text-sm text-emerald-800">{ok}</p>}
         </div>
       )}
-      {open && <TaskForm key={round} id={null} rooms={rooms} today={today} team={team} me={me} onDone={(text) => { setOpen(false); setRound(round + 1); setOk(text); }} />}
+      {open && <TaskForm key={round} id={null} rooms={rooms} today={today} team={team} me={me} kinds={kinds} jobs={jobs} names={names} onDone={(text) => { setOpen(false); setRound(round + 1); setOk(text); }} />}
     </div>
   );
 }
@@ -47,9 +49,16 @@ const people = (team: Person[], me: string, t: ReturnType<typeof useT>, of = fal
   ...team.map((p) => <option key={p.id} value={p.id}>{of ? (p.id === me ? t("Untuk saya", "For me") : t(`Untuk ${p.name}`, `For ${p.name}`)) : p.id === me ? t("Saya", "Me") : p.name}</option>),
 ];
 
-function TaskForm({ id, task, rooms, today, team = [], me = "", onDone }: { id: string | null; task?: Task; rooms: Room[]; today: string; team?: Person[]; me?: string; onDone: (text: string | null) => void }) {
+function TaskForm({ id, task, rooms, today, team = [], me = "", kinds = false, jobs = null, names = {}, onDone }: { id: string | null; task?: Task; rooms: Room[]; today: string; team?: Person[]; me?: string; kinds?: boolean; jobs?: JobPeople | null; names?: Record<string, string>; onDone: (text: string | null) => void }) {
   const t = useT();
   const [due, setDue] = useState(task?.due ?? "");
+  // Guessed from the title until chosen by hand; the person follows the kind.
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [picked, setPicked] = useState<Job | "" | null>(task ? (task.job ?? "") : null);
+  const [person, setPerson] = useState<string | null>(null);
+  const job = picked ?? guessJob(title) ?? "";
+  const doer = job ? (jobs?.[job] ?? "") : "";
+  const who = person ?? doer;
   const [state, action, pending] = useActionState(async (prev: TaskState, form: FormData) => {
     const r = await saveTask(id, prev, form);
     if (!r.error) onDone(r.ok ?? null);
@@ -59,7 +68,7 @@ function TaskForm({ id, task, rooms, today, team = [], me = "", onDone }: { id: 
   return (
     <form onSubmit={keepOnError(action)} className="slab space-y-3 rounded-2xl bg-white p-4 sm:p-5">
       <Field label={t("Tugas", "Task")} htmlFor={`${p}-title`}>
-        <input id={`${p}-title`} name="title" required minLength={2} maxLength={80} defaultValue={task?.title} placeholder={t("mis. Ganti lampu lorong", "e.g. Replace the hallway lamp")} className={inputClass} />
+        <input id={`${p}-title`} name="title" required minLength={2} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("mis. Ganti lampu lorong", "e.g. Replace the hallway lamp")} className={inputClass} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t("Kamar (opsional)", "Room (optional)")} htmlFor={`${p}-room`}>
@@ -78,10 +87,24 @@ function TaskForm({ id, task, rooms, today, team = [], me = "", onDone }: { id: 
           </Select>
         </Field>
       </div>
-      {team.length > 1 && (
-        <Field label={t("Untuk siapa", "For whom")} htmlFor={`${p}-for`}>
-          <Select id={`${p}-for`} name="for" defaultValue="" className={inputClass}>{people(team, me, t)}</Select>
-        </Field>
+      {(kinds || team.length > 1) && (
+        <div className="grid grid-cols-2 gap-3 *:min-w-0">
+          {kinds && (
+            <Field label={t("Jenis", "Kind")} htmlFor={`${p}-job`}>
+              <Select id={`${p}-job`} name="job" value={job} onChange={(e) => setPicked(e.target.value as Job | "")} className={inputClass}>
+                <option value="">{t("Umum", "General")}</option>
+                {JOBS.map((j) => <option key={j} value={j}>{jobText(j, t)}</option>)}
+              </Select>
+            </Field>
+          )}
+          {team.length > 1 && (
+            <Field label={t("Untuk siapa", "For whom")} htmlFor={`${p}-for`}>
+              <Select id={`${p}-for`} name="for" value={who} onChange={(e) => setPerson(e.target.value)} className={inputClass}>{people(team, me, t)}</Select>
+            </Field>
+          )}
+          {!task && !team.length && doer && <p className="self-end pb-3 text-sm font-semibold text-emerald-800">{doer === me ? t("Untuk Anda", "For you") : t(`Untuk ${names[doer] ?? "rekan Anda"}`, `For ${names[doer] ?? "a colleague"}`)}</p>}
+          {job === "money" && <p className="col-span-2 text-xs text-stone-600">{t("Tugas keuangan hanya terlihat oleh pemilik, admin, dan orang yang ditugaskan.", "Only the owner, admins and the person it's for see a finance task.")}</p>}
+        </div>
       )}
       <Field label={t("Catatan (opsional)", "Notes (optional)")} htmlFor={`${p}-note`}>
         <input id={`${p}-note`} name="note" maxLength={500} defaultValue={task?.note ?? ""} className={inputClass} />
@@ -95,7 +118,7 @@ function TaskForm({ id, task, rooms, today, team = [], me = "", onDone }: { id: 
   );
 }
 
-export function TaskItem({ task: x, owner, rooms, today, team, me }: { task: Task; owner: boolean; rooms: Room[]; today: string; team: Person[]; me: string }) {
+export function TaskItem({ task: x, owner, rooms, today, team, me, kinds }: { task: Task; owner: boolean; rooms: Room[]; today: string; team: Person[]; me: string; kinds: boolean }) {
   const t = useT();
   const lang = useLang();
   const [mode, setMode] = useState<"done" | "edit" | null>(null);
@@ -115,13 +138,14 @@ export function TaskItem({ task: x, owner, rooms, today, team, me }: { task: Tas
     if (!r.error) setMode(null);
   });
   const facts = [
+    kinds && x.job && !report && jobText(x.job, t),
     x.room && t(`Kamar ${x.room}`, `Room ${x.room}`),
     report && t(`Laporan penghuni, ${kindText(x.kind!, t).toLowerCase()}, ${shortDate(x.createdAt.slice(0, 10), lang)}`, `Tenant report, ${kindText(x.kind!, t).toLowerCase()}, ${shortDate(x.createdAt.slice(0, 10), lang)}`),
     x.status !== "done" && x.due && (late ? t(`telat, seharusnya ${shortDate(x.due, lang)}`, `late, was due ${shortDate(x.due, lang)}`) : x.due === today ? t("hari ini", "today") : shortDate(x.due, lang)),
     x.repeat && repeatText(x.repeat, t),
     x.doneAt && t(`selesai ${shortDate(x.doneAt.slice(0, 10), lang)}${x.doneBy ? ` oleh ${x.doneBy}` : ""}`, `done ${shortDate(x.doneAt.slice(0, 10), lang)}${x.doneBy ? ` by ${x.doneBy}` : ""}`),
   ].filter(Boolean).join(" · ");
-  if (mode === "edit") return <li className="p-3"><TaskForm id={x.id} task={x} rooms={rooms} today={today} onDone={() => setMode(null)} /></li>;
+  if (mode === "edit") return <li className="p-3"><TaskForm id={x.id} task={x} rooms={rooms} today={today} kinds={kinds} onDone={() => setMode(null)} /></li>;
   const Icon = x.status === "done" ? Check : report ? MessageSquareWarning : ClipboardList;
   return (
     <li className="px-4 py-3.5 sm:px-5">

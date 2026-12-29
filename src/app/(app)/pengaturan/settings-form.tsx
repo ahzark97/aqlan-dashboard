@@ -13,6 +13,7 @@ import { WaBubble, WaChat } from "@/components/wa-chat";
 import { emailKinds } from "@/lib/email-kinds";
 import { rupiahText } from "@/lib/money-client";
 import { saveSettings, type SettingsState } from "./actions";
+import { DayRentSwitch } from "./day-rent-form";
 
 export type SettingsValues = {
   propertyName: string;
@@ -45,6 +46,7 @@ export type SettingsValues = {
   deposit: number | null;
   guestFee: number | null;
   dayRates: { one: number | null; two: number | null } | null; // null = not in the database yet
+  dayRent: { on: boolean; pro: boolean; one: number | null; two: number | null } | null; // null: a kontrakan, or before 0095
 };
 
 const initialState: SettingsState = { ok: false, error: null };
@@ -146,7 +148,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
 
       <div className="grid gap-4 lg:grid-cols-2">
 
-      <Section id="s-rent" icon="rent" title={house ? t("Harga sewa", "Rent") : t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
+      <Section id="s-rent" icon="rent" title={house ? t("Harga sewa", "Rent") : values.dayRent ? t("Sewa bulanan & harian", "Monthly and daily rent") : t("Sewa bulanan", "Monthly rent")} hint={t("Untuk penghuni baru. Penghuni lama tetap di harga saat masuk.", "For new tenants. Current tenants keep their move-in price.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Only the prices this kos uses; the others stay as they are. */}
           {values.occupants.includes("putri") ? (
@@ -167,6 +169,14 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
             </Field>
           )}
         </div>
+        {values.dayRent && (
+          <DayRentSwitch on={values.dayRent.on} pro={values.dayRent.pro} onTouch={() => { setChanged(true); setBlocked(""); }}>
+            <div className="grid grid-cols-2 gap-3 *:min-w-0">
+              <Money name="day_rate_one" label={t("1 orang/hari", "1 person/day")} value={values.dayRent.one} state={state} />
+              <Money name="day_rate_two" label={t("2 orang/hari", "2 people/day")} value={values.dayRent.two} state={state} />
+            </div>
+          </DayRentSwitch>
+        )}
       </Section>
 
       <Section id="s-fees" icon="fees" title={house ? t("Biaya masuk", "Move-in fees") : t("Biaya masuk dan tamu", "Move-in and guest fees")} hint={t("DP masuk ke sewa bulan pertama, hangus jika batal. Deposit kembali saat keluar.", "The down payment goes toward month one and is kept on cancelling. The deposit is returned at move-out.")}>
@@ -307,6 +317,7 @@ function EditForm({ values, extra }: { values: SettingsValues; extra?: ReactNode
               type="button"
               onClick={() => {
                 form.current?.reset();
+                setTerm(values.rentMonths ?? 1);
                 setChanged(false);
                 setBlocked("");
                 requestAnimationFrame(readLive);
