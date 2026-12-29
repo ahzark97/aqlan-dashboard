@@ -180,8 +180,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     unduh: [
       t("Data saya bisa diunduh atau dihapus?", "Can I download or delete my data?"),
       t(
-        "Mulai paket Pro, laporan keuangan bisa diunduh sebagai Excel atau PDF kapan saja. Backup semua data dalam satu file ZIP direncanakan, belum ada tanggal. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
-        "From Pro up, the financial report downloads as Excel or PDF any time. A one-file ZIP backup of all your data is planned, with no date yet. For a copy of your data on Free, or to delete your account, send a message with the form below.",
+        "Bisa. Mulai paket Pro, semua data bisa diunduh kapan saja dalam satu file ZIP: Excel berisi kamar, penghuni, tagihan, dan biaya, ditambah foto dan kontraknya. Foto KTP hanya ikut kalau Anda memilihnya. Untuk salinan data di paket Free atau menghapus akun, kirim pesan lewat formulir di bawah.",
+        "Yes. From Pro up, all your data downloads any time in one ZIP file: an Excel file with rooms, tenants, bills and costs, plus the photos and contracts. ID photos are only included if you choose so. For a copy of your data on Free, or to delete your account, send a message with the form below.",
       ),
     ],
   } satisfies Record<string, [string, string]>;

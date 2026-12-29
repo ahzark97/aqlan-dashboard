@@ -19,6 +19,7 @@ import { NextTenant } from "./next-tenant";
 import { ContractCard } from "./contract-card";
 import { bookableFrom, listRooms, type RoomRow } from "@/lib/rooms";
 import { Handover } from "./handover";
+import { LastStayPhotos, RoomPhotos } from "../room-photos";
 import { DepositFix, EndEarly, TenancyActions } from "./tenancy-panel-actions";
 import { RoomTabs, type RoomTab } from "./room-tabs";
 import { DocumentManager } from "./document-manager";
@@ -118,6 +119,7 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
       <Shell title={title}>
         <EmptyDoor code={room.code} />
       </Shell>
+      <LastStayPhotos roomId={room.id} />
       {roomPart}
       </div>
     );
@@ -280,6 +282,8 @@ export async function TenantPanel({ room, roomPart, tab }: { room: RoomRow; room
 
         <TenancyActions {...actionProps} />
       </Shell>
+      <RoomPhotos tenancyId={tenancy.id} />
+      {tenancy.status === "booked" && <LastStayPhotos roomId={room.id} />}
       {tenancy.status === "active" && (
         <NextTenant
           code={room.code}

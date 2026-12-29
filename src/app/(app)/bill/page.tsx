@@ -7,7 +7,7 @@ import { costText, named } from "@/lib/i18n-shared";
 import { getT, titled } from "@/lib/i18n";
 import { locale } from "@/lib/i18n-shared";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Repeat, Tags } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Repeat, Tags, TrendingUp } from "lucide-react";
 import { getCurrentUser, seesMoney } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
@@ -26,6 +26,10 @@ import {
 import { everyLabel } from "@/lib/bill-cycle";
 import { AUTO_CATEGORIES, categoryLabel, listCategories, pickable, suggested } from "@/lib/expense-categories";
 import { BillHero } from "./bill-hero";
+import { BillWatch } from "./bill-watch";
+import { AlertForm } from "./alert-form";
+import { watchBill, type PastBill } from "@/lib/bill-watch";
+import { occupancyByMonth } from "@/lib/finance";
 
 export const generateMetadata = () => titled("Biaya operasional", "Operating costs");
 
@@ -60,7 +64,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   // Create this month's rows for the standing bills (idempotent).
   if (month === thisMonth && (await getCurrentUser()).profile?.role === "owner") await supabase.rpc("generate_monthly_bills");
 
-  const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }, { data: nextRows }] = await Promise.all([
+  const [{ data: rows, error }, { data: recurring }, user, categories, { data: olderRows }, { data: nextRows }, { data: alertRow }, { data: pastRows }] = await Promise.all([
     supabase
       .from("expenses")
       .select(
@@ -91,7 +95,19 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
     // Asked for apart: until 0062 is in the database this one just fails and
     // the choice isn't offered.
     supabase.from("recurring_bills").select("id, due_next_month"),
+    // Until 0085 is in the database this fails, and nothing is pointed out.
+    supabase.from("property_settings").select("bill_alert_percent").maybeSingle(),
+    // What the recurring bills were before, newest first.
+    supabase.from("expenses").select("recurring_bill_id, period_month, amount").not("recurring_bill_id", "is", null).not("amount", "is", null)
+      .lt("period_month", month).gte("period_month", shiftMonth(month, -36)).order("period_month", { ascending: false }).limit(600),
   ]);
+  const limit = (alertRow?.bill_alert_percent as number | undefined) ?? null;
+  const before = new Map<string, PastBill[]>();
+  if (limit && pastRows?.length) {
+    const lived = new Map((await occupancyByMonth(supabase, [...new Set([...pastRows.map((p) => p.period_month as string), month])].sort())).map((o) => [o.month, o.occupied]));
+    for (const p of pastRows) before.set(p.recurring_bill_id, [...(before.get(p.recurring_bill_id) ?? []), { month: p.period_month, amount: Number(p.amount), rooms: lived.get(p.period_month) ?? 0 }]);
+    before.set("now", [{ month, amount: 0, rooms: lived.get(month) ?? 0 }]);
+  }
   const next = nextRows && new Map(nextRows.map((r) => [r.id, Boolean(r.due_next_month)]));
   const older = olderRows ?? [];
   const isOwner = user.profile?.role === "owner";
@@ -170,6 +186,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         }
       : null,
   }));
+  const watches = new Map(bills.map((b) => [b.id, limit && b.recurringId ? watchBill({ ...b, rooms: before.get("now")?.[0].rooms ?? 0 }, before.get(b.recurringId) ?? [], limit) : null]));
   const paidTotal = bills
     .filter((b) => b.paidOn)
     .reduce((s, b) => s + (b.amount ?? 0), 0);
@@ -274,6 +291,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
   const billRow = (b: (typeof bills)[number]) => {
     const left = !b.paidOn && b.dueDate ? daysLeft(b.dueDate) : null;
     const rec = b.recurringId ? settings.get(b.recurringId) : undefined;
+    const watch = watches.get(b.id);
     return (
       <li key={b.id} className="px-4 py-3 sm:px-5">
         <BillActions
@@ -320,6 +338,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
           }
           settings={isOwner && rec ? settingsBox(rec) : undefined}
         />
+        {watch && <BillWatch watch={watch} t={t} />}
       </li>
     );
   };
@@ -364,7 +383,7 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
         )}
         {/* Paid ones step aside, unless there is nothing else to show. */}
         {paid.length > 0 && (
-          <details open={unpaid.length === 0} className="group/paid border-t border-stone-100">
+          <details open={unpaid.length === 0 || paid.some((b) => watches.get(b.id)?.kind === "high")} className="group/paid border-t border-stone-100">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-stone-700 sm:px-5">
               <span className="flex items-center gap-3"><span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><CircleCheck className="h-5 w-5" /></span>{t(`Sudah dibayar (${paid.length})`, `Paid (${paid.length})`)}</span>
               <span className="flex items-center gap-2 tabular-nums text-emerald-700">
@@ -438,6 +457,11 @@ export default async function BillPage({ searchParams }: PageProps<"/bill">) {
             {t("Dipakai untuk mengelompokkan biaya di Laporan.", "Used to group costs in Reports.")}
           </p>
           <CostTypes types={allTypes} />
+        </Fold>
+      )}
+      {isOwner && limit !== null && (
+        <Fold Icon={TrendingUp} tone="bg-cat-online text-cat-online-ink" title={t("Peringatan tagihan tidak biasa", "Unusual bill warning")} id="alert" note={limit ? `${limit}%` : t("Mati", "Off")}>
+          <AlertForm percent={limit} />
         </Fold>
       )}
     </div>

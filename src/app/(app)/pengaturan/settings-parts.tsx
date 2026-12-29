@@ -5,7 +5,7 @@ import { SettingsSearch } from "./settings-search";
 import { SERVICE_COLUMNS, type Service } from "@/lib/services";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, UserPlus, type LucideIcon } from "lucide-react";
+import { Building2, ChevronRight, DatabaseBackup, UserPlus, type LucideIcon } from "lucide-react";
 import { formatWhatsapp } from "@/lib/phone";
 import { NoAccessPage } from "@/components/no-access";
 import { getT } from "@/lib/i18n";
@@ -173,6 +173,9 @@ export async function SettingsParts({ tab, children }: { tab: Tab; children?: Re
       )}
       {tab === "kos" && canEdit && (
         <LinkRow href="/setup" Icon={Building2} title={t("Data kos dan kamar", "Kos details and rooms")} note={t("Nama, alamat, logo, dan kamar diubah di Data Kos.", "Name, address, logo and rooms are changed in Kos Details.")} />
+      )}
+      {tab === "kos" && canEdit && (
+        <LinkRow href="/pengaturan/backup" Icon={DatabaseBackup} title={t("Backup data", "Data backup")} note={t("Unduh semua data dan foto dalam satu file ZIP.", "Download all data and photos in one ZIP file.")} />
       )}
       {tab === "tim" && canEdit && <ServicesForm services={services} />}
       {tab === "kos" && docRules && <DocRulesForm rules={docRules} couplesAllowed={couplesAllowed && !house} house={house} />}

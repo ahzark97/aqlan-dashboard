@@ -669,3 +669,14 @@ export async function previewLogo(category: string, name: string, provider: stri
   await getCurrentUser();
   return brandLogo(String(category), String(name).slice(0, 60), String(provider).slice(0, 80));
 }
+
+// Owner only: from how much higher a bill is pointed out (0085).
+export async function saveBillAlert(percent: number): Promise<BillState> {
+  const { t } = await getT();
+  if (!(await owner())) return { error: t("Hanya pemilik yang bisa mengubah ini.", "Only an owner can change this.") };
+  if (!Number.isInteger(percent) || percent < 0 || percent > 200) return { error: t("Pilih batasnya.", "Choose a limit.") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("property_settings").update({ bill_alert_percent: percent }).not("property_name", "is", null).select("bill_alert_percent");
+  if (error || !data?.length) return { error: await friendlyError(error?.message ?? "", t("Gagal menyimpan. Coba lagi.", "Couldn't save. Try again.")) };
+  return done(t("Tersimpan.", "Saved."));
+}

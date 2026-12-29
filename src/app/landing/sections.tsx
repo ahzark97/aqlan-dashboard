@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { GoldWords } from "./gold-words";
 import Link from "next/link";
-import { House, Lock, SlidersHorizontal, Wallet } from "lucide-react";
+import { House, Lock, SlidersHorizontal, Wallet, DatabaseBackup } from "lucide-react";
 import type { T } from "@/lib/i18n-shared";
 import { PLANS } from "@/lib/site";
 import { PlanCards } from "./plan-cards";
@@ -96,7 +96,16 @@ function Reassurance({ t }: { t: T }) {
     { Icon: House, title: t("Kost dan kontrakan", "Kos and rental houses"), body: t("Per kamar tiap bulan, atau per rumah sampai 36 bulan.", "By the room each month, or by the house for up to 36 months.") },
   ];
   return (
-    <MoreOnPhones className="mt-8 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6" short="max-md:[&>li:nth-child(n+2)]:hidden" label={t("Lihat 3 alasan lagi", "See 3 more reasons")}>
+    <>
+    {/* the promise that calms people most, so it is there without a tap */}
+    <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-3 rounded-2xl px-4 py-2.5 glass">
+      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-500 text-on-gold"><DatabaseBackup className="h-5 w-5" /></span>
+      <span className="min-w-0 leading-snug">
+        <span className="block font-semibold text-stone-900">{t("Data Anda bisa diunduh kapan saja", "Download your data any time")}</span>
+        <span className="block text-sm text-stone-600">{t("Satu file ZIP: Excel dan foto. Di paket Pro.", "One ZIP file: Excel and photos. With Pro.")}</span>
+      </span>
+    </p>
+    <MoreOnPhones className="mt-4 grid gap-x-6 gap-y-5 rounded-2xl p-5 glass glass-tilt sm:grid-cols-2 sm:p-6" short="max-md:[&>li:nth-child(n+2)]:hidden" label={t("Lihat 3 alasan lagi", "See 3 more reasons")}>
       {facts.map(({ Icon, title, body }) => (
         <li key={title} className="flex items-start gap-4">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-cream"><Icon className="h-5 w-5" /></span>
@@ -107,6 +116,7 @@ function Reassurance({ t }: { t: T }) {
         </li>
       ))}
     </MoreOnPhones>
+    </>
   );
 }
 

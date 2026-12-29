@@ -1,5 +1,5 @@
 import "server-only";
-import { ClipboardCheck, Wind, Wrench, type LucideIcon } from "lucide-react";
+import { Camera, ClipboardCheck, Wind, Wrench, type LucideIcon } from "lucide-react";
 import { AC_NAME, addMonths, conditionLabel, lastService, METER_NAME, SHARED_CODE, type Condition, type EventType } from "@/lib/facilities";
 import { shortDate } from "@/lib/format";
 import { getT } from "@/lib/i18n";
@@ -67,6 +67,31 @@ export async function autoTasks(): Promise<AutoTask[] | null> {
       title: t(`Cek kamar ${r.code}`, `Check room ${r.code}`),
       note: t(`Penghuni baru masuk ${shortDate(r.next_booking_start!, lang)}`, `New tenant moves in ${shortDate(r.next_booking_start!, lang)}`),
     });
+  }
+
+  // Photos of a room before and after a stay. Only for a kos that uses them:
+  // nobody is reminded of something they never started.
+  const day = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+  const { data: any } = await supabase.from("room_photos").select("id").limit(1);
+  if (any?.length) {
+    const { data: near } = await supabase
+      .from("tenancies")
+      .select("id, status, start_date, end_date, room:rooms(code), tenant:tenants(full_name), photos:room_photos(moment)")
+      .or(`and(status.in.(active,booked),start_date.gte.${day(-3)},start_date.lte.${day(3)}),and(status.in.(active,ended),end_date.gte.${day(-3)},end_date.lte.${day(3)})`)
+      .limit(100);
+    type Near = { id: string; status: string; start_date: string; end_date: string | null; room: { code: string }; tenant: { full_name: string }; photos: { moment: string }[] };
+    for (const s of (near ?? []) as unknown as Near[]) {
+      const leaving = s.status !== "booked" && s.end_date !== null && s.end_date >= day(-3) && s.end_date <= day(3);
+      if (s.photos.some((p) => p.moment === (leaving ? "out" : "in"))) continue;
+      tasks.push({
+        key: `photo-${s.id}`,
+        href: s.status === "ended" ? `/kamar/foto/${s.id}` : `/kamar/${s.room.code}#foto`,
+        icon: Camera,
+        tone: "bg-cat-pay text-cat-pay-ink",
+        title: leaving ? t(`Foto kamar ${s.room.code} saat keluar`, `Photograph room ${s.room.code} at move-out`) : t(`Foto kamar ${s.room.code} saat masuk`, `Photograph room ${s.room.code} at move-in`),
+        note: `${s.tenant.full_name}, ${shortDate(leaving ? s.end_date! : s.start_date, lang)}`,
+      });
+    }
   }
 
   // 2. Items to repair or replace; the link opens that item.

@@ -31,6 +31,7 @@ async function fill(t, who) {
   await t.q("insert into monthly_fee_rooms (fee_id, room_id) values ($1, $2)", [ids.fee, ids.room]);
   ids.tenancy = await t.one(`select start_tenancy($1, $2, 'single', null, ${TODAY}, 1000000, null, 0::smallint, 500000, false)`, [ids.tenant, ids.room]);
   await t.q("insert into handovers (tenancy_id, moment, items) values ($1, 'in', '[{\"name\":\"Atap\",\"ok\":true}]')", [ids.tenancy]);
+  await t.q("insert into room_photos (tenancy_id, moment, spot, path) values ($1, 'in', 'Kamar mandi', current_property_id() || '/uji.jpg')", [ids.tenancy]);
   await t.q("select send_contract($1, $2, '', 'iVBORw0KGgo=')", [ids.tenancy, "Perjanjian sewa kamar antara pemilik dan penghuni, dibayar per bulan."]);
   ids.discount = await t.one("insert into rent_discounts (tenancy_id, name, kind, value, from_period, to_period, source) values ($1, 'Promo', 'amount', 1000, 5, 6, 'manual') returning id", [ids.tenancy]);
   ids.invoice = await t.one("select id from invoices where tenancy_id = $1 and kind = 'rent'", [ids.tenancy]);

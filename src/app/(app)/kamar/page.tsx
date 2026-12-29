@@ -17,6 +17,10 @@ import { duesByTenancy, weekFrom } from "@/lib/dues";
 import { allowedOccupants } from "@/lib/kos-profile";
 import { dayStays } from "@/lib/relative-stays";
 import { PageHeader } from "@/components/page-header";
+import { CalendarDays } from "lucide-react";
+import { ProTag } from "@/components/plan-tag";
+import { getCurrentUser } from "@/lib/auth";
+import { planHas } from "@/lib/plan";
 
 export const generateMetadata = () => titled("Kamar & Penghuni", "Rooms & Tenants");
 
@@ -59,6 +63,7 @@ export default async function RoomsPage() {
   }
 
   const counts = countByStatus(rooms);
+  const pro = planHas((await getCurrentUser()).plan, "pro");
   const firstEmpty = [...rooms].sort((a, b) => a.code.localeCompare(b.code)).find((r) => r.status === "kosong");
 
   // Each tenant's due day = the day of the month they moved in (or the room
@@ -99,7 +104,11 @@ export default async function RoomsPage() {
           `${counts.terisi} dari ${rentableCount(rooms)} kamar terisi. Ketuk kamar untuk melihat detail.`,
           `${counts.terisi} of ${rentableCount(rooms)} rooms occupied. Tap a room for details.`,
         )}
-      />
+      >
+        <Link href="/kamar/kalender" className="key key-plain inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
+          <CalendarDays className="h-5 w-5" aria-hidden="true" />{t("Kalender", "Calendar")}{!pro && <ProTag />}
+        </Link>
+      </PageHeader>
 
       <section aria-label={t("Denah kamar", "Room map")} className="space-y-4">
         <div id={MAP_ID} className="house-map">

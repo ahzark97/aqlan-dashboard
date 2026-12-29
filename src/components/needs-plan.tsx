@@ -53,6 +53,22 @@ const PAGES: Record<Preview, { title: [string, string]; points: [string, string]
       ["Unduh sebagai Excel atau PDF", "Download as Excel or PDF"],
     ],
   },
+  calendar: {
+    title: ["Kalender kamar", "Room calendar"],
+    points: [
+      ["Semua kamar dalam satu layar: terisi, dipesan, kosong", "Every room on one screen: lived in, booked, empty"],
+      ["Tahu kapan kamar kosong, sebelum kosong", "Know when a room falls empty before it does"],
+      ["Lihat per bulan atau setahun", "By month, or a year at once"],
+    ],
+  },
+  backup: {
+    title: ["Backup data", "Data backup"],
+    points: [
+      ["Semua data kos dalam satu file ZIP: Excel dan foto", "All your kos data in one ZIP file: Excel and photos"],
+      ["Sekali ketuk, langsung tersimpan di HP atau komputer Anda", "One tap, saved to your own phone or computer"],
+      ["Excel-nya terbuka tanpa Kozin", "The Excel file opens without Kozin"],
+    ],
+  },
   tasks: {
     title: ["Tugas", "Tasks"],
     points: [

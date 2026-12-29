@@ -42,6 +42,8 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
     : { data: [] };
   // Owners only (RLS); empty until 0066 is in the database.
   const { data: signed } = ids.length ? await supabase.from("contracts").select("id, tenancy_id").in("tenancy_id", ids).not("signed_at", "is", null) : { data: [] };
+  // Until 0085 is in the database there are none.
+  const { data: pictures } = ids.length ? await supabase.from("room_photos").select("tenancy_id").in("tenancy_id", ids) : { data: [] };
   const paidOf = (s: PastStay) => {
     const mine = ((bills ?? []) as BillRow[]).filter((b) => s.ids.includes(b.tenancy_id));
     const set = new Set(mine.map((b) => b.id));
@@ -76,7 +78,7 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
             </EmptyState>
           ) : (
             <ul className="divide-y divide-stone-100">
-              {shown.map((s) => <Past key={s.id} s={s} paid={money ? paidOf(s) : null} contracts={(signed ?? []).filter((c) => s.ids.includes(c.tenancy_id)).map((c) => c.id as string)} t={t} lang={lang} />)}
+              {shown.map((s) => <Past key={s.id} s={s} paid={money ? paidOf(s) : null} contracts={(signed ?? []).filter((c) => s.ids.includes(c.tenancy_id)).map((c) => c.id as string)} photos={s.ids.filter((id) => (pictures ?? []).some((p) => p.tenancy_id === id))} t={t} lang={lang} />)}
             </ul>
           )}
         </div>
@@ -93,7 +95,7 @@ export default async function PastTenantsPage({ searchParams }: PageProps<"/kama
   );
 }
 
-function Past({ s, paid, contracts, t, lang }: { s: PastStay; paid: HowPaid | null; contracts: string[]; t: T; lang: "id" | "en" }) {
+function Past({ s, paid, contracts, photos, t, lang }: { s: PastStay; paid: HowPaid | null; contracts: string[]; photos: string[]; t: T; lang: "id" | "en" }) {
   const counted = paid ? paid.onTime + paid.late : 0;
   // One line that answers "would I take them again?".
   const verdict = !paid ? null
@@ -133,6 +135,7 @@ function Past({ s, paid, contracts, t, lang }: { s: PastStay; paid: HowPaid | nu
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer" className={buttonQuiet}>WhatsApp {formatWhatsapp(s.whatsapp)}</a>
             {contracts.map((id) => <SendFile key={id} href={`/kamar/${s.rooms.at(-1)}/kontrak/${id}`} label={t("Kontrak PDF", "Contract PDF")} className={buttonQuiet} />)}
+            {photos.map((id) => <Link key={id} href={`/kamar/foto/${id}`} className={buttonQuiet}>{t("Foto sebelum dan sesudah", "Before and after photos")}</Link>)}
           </div>
         </div>
       </details>
