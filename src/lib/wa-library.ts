@@ -48,7 +48,7 @@ export const GROUPS: Record<Audience, Record<string, [string, string]>> = {
 };
 const IN: Record<string, string> = {
   info: "perkenalan harga fasilitas lokasi foto",
-  survei: "survei survei_besok tindak_lanjut",
+  survei: "survei survei_besok tindak_lanjut belum_balas",
   booking: "syarat tata_tertib dp konfirmasi",
   tolak: "penuh tidak_cocok",
   baru: "selamat_datang wifi gerbang penjaga grup",
@@ -77,6 +77,7 @@ export const LIBRARY: QuickMessage[] = [
   m("calon", "survei", "Jadwalkan survei", "Schedule a visit", "Halo Kak {nama}, surveinya saya jadwalkan ya:\n🗓️ {tanggal}, jam {jam}\n📍 {alamat}\n{maps}\n\nNanti ditemani {penjaga} ({no_penjaga}). Sampai ketemu!"),
   m("calon", "survei_besok", "Ingatkan jadwal survei", "Visit reminder", "Halo Kak {nama}, mengingatkan survei {kos} {tanggal} jam {jam} ya. Masih jadi? Kalau perlu ganti jam, kabari saja 😊"),
   m("calon", "tindak_lanjut", "Tanya kabar setelah survei", "Follow up after a visit", "Halo Kak {nama}, bagaimana kamarnya kemarin, cocok? Kamar {kamar} masih kosong. Kalau mau, bisa dikunci dengan DP {dp} dulu 😊"),
+  m("calon", "belum_balas", "Tanya yang belum balas", "Nudge someone who went quiet", "Halo Kak {nama}, soal kamar di {kos} kemarin, masih cari kos atau sudah dapat? 😊"),
   m("calon", "syarat", "Dokumen yang perlu dikirim", "Documents to send", "Halo Kak {nama}, untuk data penghuni mohon kirim foto:\n{syarat}\n\nFotonya hanya disimpan untuk data kos dan tidak dibagikan. Terima kasih 🙏"),
   m("calon", "tata_tertib", "Tata tertib", "House rules", "Halo Kak {nama}, ini tata tertib {kos}, mohon dibaca dulu ya:\n\n{aturan}\n\nKalau sudah setuju, balas \"setuju\" 😊"),
   m("calon", "dp", "Minta DP dan rekening", "Ask for the down payment", "Halo Kak {nama}, untuk mengunci kamar {kamar}, mohon transfer DP {dp} ke:\n{rekening}\n\nDP masuk ke sewa bulan pertama, dan hangus kalau batal. Kirim bukti transfernya ke sini ya 🙏"),

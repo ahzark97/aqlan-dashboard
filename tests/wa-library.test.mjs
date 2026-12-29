@@ -67,3 +67,9 @@ test("perubahan yang disimpan memakai isian lagi, bukan data satu orang", () => 
   assert.equal(unfill("Hai Kak Rina! Kamar 2-1 di Kos Melati ya.", body, v), "Hai Kak {nama}! Kamar {kamar} di {kos} ya.");
   assert.equal(unfill("Halo Kak, kamar 2-1 siap", body, { kamar: "2-1" }), "Halo Kak {nama}, kamar {kamar} siap");
 });
+
+test("calon yang belum balas: nama kos sendiri, dan kontrakan tidak disebut kos", () => {
+  const body = (house) => listMessages([], house).find((m) => m.key === "belum_balas").body;
+  assert.equal(fillBody(body(false), { nama: "Rina", kos: "Kos Melati" }), "Halo Kak Rina, soal kamar di Kos Melati kemarin, masih cari kos atau sudah dapat? 😊");
+  assert.equal(fillBody(body(true), { nama: "Rina", kos: "Griya Melati" }), "Halo Kak Rina, soal rumah di Griya Melati kemarin, masih cari kontrakan atau sudah dapat? 😊");
+});
