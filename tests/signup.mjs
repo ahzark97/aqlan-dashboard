@@ -106,7 +106,7 @@ try {
   step("pendaftar menunggu setelah setup; hanya pemilik Kozin melihat antreannya");
 
   const setup = await page("/setup", fresh);
-  assert.match(setup, /Masa coba: sisa 14 hari/);
+  assert.match(setup, /Masa coba Pro.*Sisa 14 hari, sampai/);
   assert.match(setup, /Kos Mawar/);
   assert.doesNotMatch(setup, /Aqlan|Didi|Ahza/);
   assert.match(await page("/setup?step=2", fresh), /Berapa kamar di tiap lantai/);
@@ -130,7 +130,7 @@ try {
 
   // Trial over: everything visible, nothing changes, Free opens it again.
   await q("update subscriptions set trial_until = current_date - 2 where property_id = $1", [me.property_id]);
-  assert.match(await page("/setup", fresh), /Masa coba sudah habis\. Semua data tetap bisa dilihat/);
+  assert.match(await page("/setup", fresh), /Masa coba sudah habis.*Semua data tetap bisa dilihat/);
   assert.match((await press("/setup/staf", fresh, "Buat undangan", { nama: "Tono" })).to ?? "", /\/langganan$/);
   assert.match(await page("/langganan", fresh), /Berakhir .* Data tetap bisa dilihat/);
   await press("/langganan", fresh, "Pakai paket Free");

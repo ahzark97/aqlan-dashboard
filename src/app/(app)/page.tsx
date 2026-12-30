@@ -32,6 +32,7 @@ import { allowedShortcuts, pickShortcuts, type ShortcutKey } from "@/lib/shortcu
 import { ShortcutsEditor } from "./shortcuts-editor";
 import { OldNotes } from "./old-notes";
 import { Friends } from "@/components/friends";
+import { TrialOffer } from "./trial-offer";
 
 export const generateMetadata = () => titled("Dashboard", "Dashboard");
 
@@ -103,6 +104,12 @@ export default async function DashboardPage() {
       {!owner && !(runs && reports) && <OccupancyPanel />}
 
       <DailyTip owner={runs} />
+
+      {owner && (
+        <Suspense fallback={null}>
+          <TrialOffer />
+        </Suspense>
+      )}
     </div>
   );
 }

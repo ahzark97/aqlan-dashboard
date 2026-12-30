@@ -3,6 +3,10 @@
 // Pure, so the choice can be tested (tests/tips.test.mjs). The first that fits wins.
 type Words = [string, string]; // Indonesian, English
 
+// Not a tip: the popup at the end of a trial (trial-offer.tsx). It is
+// remembered in the same list.
+export const TRIAL_OFFER = "trial-offer";
+
 export type TipFacts = {
   seen: string[]; rested: boolean; // rested: the last tip was closed yesterday or earlier
   units: number; living: number; staff: number; imported: string[]; costs: boolean; items: boolean;

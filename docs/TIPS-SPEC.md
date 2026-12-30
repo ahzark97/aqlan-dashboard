@@ -12,3 +12,5 @@ Owner's rule (29 Dec 2026): a feature shows itself with a tooltip at the right m
 30 Dec 2026: a 14th came with giving a task to one person, a 15th with rooms by the day (0095): at least one tenant and three units without one, and a 16th with who does what (0096): staff, a first task, and nothing set yet.
 
 Owner, 29 Dec 2026: 13 tips is the cap for what exists; from now on a tip is only added together with a new feature. The facts for tasks, late fees and contracts came with 0093; without it those three stay quiet.
+
+30 Dec 2026: the end-of-trial popup (`src/app/(app)/trial-offer.tsx`) is not a tip, but is remembered in the same list (`trial-offer`) and keeps tips quiet that day. Last 3 days, once, only when payments are real (not in Midtrans test mode).

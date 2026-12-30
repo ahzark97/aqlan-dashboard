@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 
 // "Are you sure?" in the middle of the screen. Every step that deletes
 // something, takes access away or changes who gets in asks with this.
 // Esc or a tap outside is always "no".
-export function Popup({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+// icon: something other than a warning, for a popup that only tells.
+export function Popup({ title, icon: Icon = TriangleAlert, children, onClose }: { title: string; icon?: LucideIcon; children: ReactNode; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     box.current?.showModal();
@@ -19,7 +20,7 @@ export function Popup({ title, children, onClose }: { title: string; children: R
       className="m-auto w-[calc(100%-2rem)] max-w-md whitespace-normal rounded-3xl bg-white p-0 text-left text-base font-normal text-stone-900 shadow-2xl backdrop:bg-black/60 motion-safe:animate-[pop-in_160ms_ease-out]">
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-50 text-gold-700 ring-1 ring-gold-200"><TriangleAlert className="h-5 w-5" /></span>
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-50 text-gold-700 ring-1 ring-gold-200"><Icon className="h-5 w-5" /></span>
           <p className="min-w-0 flex-1 self-center font-display text-lg font-bold leading-snug">{title}</p>
         </div>
         {children}
