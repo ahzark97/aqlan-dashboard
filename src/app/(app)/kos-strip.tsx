@@ -1,15 +1,14 @@
+import { kosCard } from "./account-face";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { sources } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
-import { TYPE_STYLE, kosInitials, loadKosCard, typeLabel } from "@/lib/kos-profile";
+import { TYPE_STYLE, kosInitials, typeLabel } from "@/lib/kos-profile";
 
 // Small kos card beside the Dashboard's title: logo, name and who can rent.
 // The full card (address, map) lives in the setup guide and Pengaturan.
 export async function KosStrip({ owner }: { owner: boolean }) {
-  const [{ t }, supabase] = await Promise.all([getT(), createClient()]);
-  const kos = await loadKosCard(supabase, (await sources()).kos);
+  const { t } = await getT();
+  const kos = await kosCard();
   if (!kos.name) return null;
   return (
     <section

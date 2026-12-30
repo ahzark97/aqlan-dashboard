@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { signupAllowed } from "@/lib/signup";
+import { AccountFace } from "./account-face";
 import { WaitGate } from "./waiting";
 import { PlanNotice } from "./plan-notice";
 import { PlanTag } from "@/components/plan-tag";
@@ -36,9 +37,7 @@ export async function UserBadge({ place }: { place: "phone" | "sidebar" }) {
     <div className="rounded-2xl bg-snow/5 p-3 ring-1 ring-snow/10 [@media(max-height:760px)]:p-2">
       <div className="flex items-center gap-3">
         <Link href="/akun" data-menu="/akun" title={t("Akun saya", "My account")} className="-m-1 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:bg-snow/10">
-          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-sm font-bold text-on-gold">
-            {name.trim().charAt(0).toUpperCase()}
-          </span>
+          <AccountFace size="small" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-cream">{name}</span>
             <span className="mt-0.5 flex items-center gap-2 text-xs text-chrome-ink/60">{role}{plan && <PlanTag plan={plan} />}</span>

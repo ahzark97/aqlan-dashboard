@@ -1,3 +1,4 @@
+import { AccountFace } from "../account-face";
 import { InstallApp } from "./install-app";
 import { roleName } from "@/lib/staff-roles";
 import { PlanTag } from "@/components/plan-tag";
@@ -94,9 +95,7 @@ export default async function AccountPage() {
     <div className="relative z-10 max-w-xl space-y-4 md:[@media(min-height:761px)]:space-y-6">
       <PageHeader pic="person" title={t("Akun saya", "My account")} />
       <div className="slab flex items-center gap-4 rounded-2xl bg-white px-5 py-3 md:[@media(min-height:761px)]:py-5">
-        <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-500 font-display text-xl font-bold text-on-gold">
-          {profile.fullName.trim().charAt(0).toUpperCase()}
-        </span>
+        <AccountFace size="big" />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-stone-900">{profile.fullName}</p>
           <p className="text-sm text-stone-600">{owner ? t("Pemilik", "Owner") : t(...roleName(profile.staffRole))}</p>
