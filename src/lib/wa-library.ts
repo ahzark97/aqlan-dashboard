@@ -43,17 +43,19 @@ export const fillsFor = (a: Audience) => FILL_KEYS.filter((k) => a === "penghuni
 
 // The tabs above the messages, in this order.
 export const GROUPS: Record<Audience, Record<string, [string, string]>> = {
-  calon: { info: ["Info kos", "About the kos"], survei: ["Survei", "Visits"], booking: ["Booking", "Booking"], tolak: ["Menolak", "Saying no"] },
-  penghuni: { baru: ["Baru masuk", "Just moved in"], kabar: ["Info", "Notices"], aturan: ["Aturan", "Rules"], sewa: ["Lanjut & keluar", "Renew & leave"] },
+  calon: { info: ["Info kos", "About the kos"], tanya: ["Sering ditanya", "Often asked"], survei: ["Survei", "Visits"], booking: ["Booking", "Booking"], tolak: ["Menolak", "Saying no"] },
+  penghuni: { baru: ["Baru masuk", "Just moved in"], kabar: ["Info", "Notices"], bantuan: ["Bantuan", "Help"], aturan: ["Aturan", "Rules"], sewa: ["Lanjut & keluar", "Renew & leave"] },
 };
 const IN: Record<string, string> = {
-  info: "perkenalan harga fasilitas lokasi foto",
-  survei: "survei survei_besok tindak_lanjut belum_balas",
-  booking: "syarat tata_tertib dp konfirmasi",
+  info: "perkenalan info_lengkap harga fasilitas lokasi foto",
+  tanya: "tamu_calon parkir video_call nego tanya_dulu",
+  survei: "survei survei_besok hari_survei tindak_lanjut belum_balas",
+  booking: "simpan dp syarat foto_ulang tata_tertib konfirmasi",
   tolak: "penuh tidak_cocok",
-  baru: "selamat_datang wifi gerbang penjaga grup",
-  kabar: "air_listrik masuk_kamar token harga_naik libur hari_raya",
-  aturan: "tamu berisik kebersihan",
+  baru: "pindahan selamat_datang wifi gerbang penjaga grup",
+  kabar: "air_listrik masuk_kamar harga_naik aturan_baru libur hari_raya",
+  bantuan: "keluhan keluhan_selesai barang_menyusul saya_cek token token_isi",
+  aturan: "tamu kamar_harian sehari_hari berisik kebersihan",
   sewa: "perpanjang keluar ulasan",
 };
 // The owner's own messages carry their group in the key ("own-booking-<id>");
@@ -69,34 +71,52 @@ export type QuickMessage = { key: string; audience: Audience; title: [string, st
 const m = (audience: Audience, key: string, id: string, en: string, body: string): QuickMessage => ({ key, audience, title: [id, en], body });
 
 export const LIBRARY: QuickMessage[] = [
-  m("calon", "perkenalan", "Balasan pertama", "First reply", "Halo Kak {nama}, terima kasih sudah tanya {kos} 😊\n\n🏠 Kamar kosong: {kamar_kosong}\n💰 Sewa: {harga}\n📍 {alamat}\n\nMau dikirim foto kamarnya, atau langsung jadwalkan survei?"),
-  m("calon", "harga", "Harga dan kamar kosong", "Prices and empty rooms", "Halo Kak {nama}, ini info terbaru {kos}:\n\n💰 Sewa: {harga}\n🚪 Kamar kosong: {kamar_kosong}\n🔒 Deposit: {deposit}, kembali saat keluar\n\nAda yang mau ditanyakan?"),
+  m("calon", "perkenalan", "Balasan pertama", "First reply", "Halo Kak {nama}, terima kasih sudah tanya {kos} 😊\n\n🏠 Kamar kosong: {kamar_kosong}\n💰 Sewa: {harga}\n📍 {alamat}\n\nBoleh tahu rencana masuk tanggal berapa, dan untuk berapa orang? Saya kirim foto kamarnya, atau langsung jadwalkan survei juga bisa."),
+  m("calon", "info_lengkap", "Info lengkap sekali kirim", "Everything in one message", "Halo Kak {nama}, ini info lengkap {kos} 🏡\n\n💰 Sewa: {harga}\n🚪 Kamar kosong: {kamar_kosong}\n🔒 Deposit: {deposit}, kembali saat keluar\n\n✨ Fasilitas\n{fasilitas}\n\n📍 {alamat}\n{maps}\n\nMau survei hari apa, Kak?"),
+  m("calon", "harga", "Harga dan kamar kosong", "Prices and empty rooms", "Halo Kak {nama}, ini info terbaru {kos}:\n\n💰 Sewa: {harga}\n🚪 Kamar kosong: {kamar_kosong}\n🔑 DP untuk mengunci kamar: {dp}, masuk ke sewa pertama\n🔒 Deposit: {deposit}, kembali saat keluar\n\nAda yang mau ditanyakan?"),
   m("calon", "fasilitas", "Fasilitas", "Facilities", "Halo Kak {nama}, fasilitas {kos}:\n\n{fasilitas}\n\nMau lihat langsung? Bisa saya jadwalkan surveinya 😊"),
-  m("calon", "lokasi", "Lokasi kos", "Location", "Halo Kak {nama}, ini lokasi {kos}:\n📍 {alamat}\n{maps}\n\nKabari kalau sudah dekat ya."),
+  m("calon", "lokasi", "Lokasi kos", "Location", "Halo Kak {nama}, ini lokasi {kos}:\n📍 {alamat}\n{maps}\n\nKalau naik ojek atau taksi online, titiknya bisa pakai alamat di atas. Kabari saat berangkat ya, supaya ada yang menyambut."),
   m("calon", "foto", "Kirim foto kos", "Send photos", "Halo Kak {nama}, ini foto kamar {kamar} di {kos} ya 📸\n\n💰 Sewa: {harga}\n\nKalau cocok, mau survei hari apa?"),
-  m("calon", "survei", "Jadwalkan survei", "Schedule a visit", "Halo Kak {nama}, surveinya saya jadwalkan ya:\n🗓️ {tanggal}, jam {jam}\n📍 {alamat}\n{maps}\n\nNanti ditemani {penjaga} ({no_penjaga}). Sampai ketemu!"),
+  m("calon", "tamu_calon", "Aturan tamu dan jam berkunjung", "Visitors and visiting hours", "Halo Kak {nama}, soal tamu di {kos}:\n\n👋 Berkunjung: {catatan}\n🌙 Menginap: {tarif_tamu}, kabari dulu sebelumnya\n\nAda yang mau dipastikan lagi? 😊"),
+  m("calon", "parkir", "Parkir motor dan mobil", "Parking", "Halo Kak {nama}, soal parkir di {kos}: {catatan}.\n\nUntuk menurunkan barang saat pindahan, kabari jamnya dulu ya, supaya kami bantu carikan tempat berhenti."),
+  m("calon", "video_call", "Tawarkan video call kamar", "Offer a video call", "Halo Kak {nama}, kalau belum sempat datang, kamarnya bisa dilihat lewat video call 📱\n\n🗓️ {tanggal}, jam {jam}\n\nJamnya cocok? Kalau tidak, kabari jam lain yang bisa ya."),
+  m("calon", "nego", "Menjawab tawaran harga", "Answer to a lower offer", "Halo Kak {nama}, terima kasih tawarannya 🙏 Harga sewanya {harga}, sudah termasuk fasilitas yang saya kirim.\n\nYang bisa saya bantu: {catatan}.\n\nBagaimana, cocok?"),
+  m("calon", "tanya_dulu", "Saya tanyakan dulu", "Let me check", "Halo Kak {nama}, pertanyaannya saya pastikan dulu ya, supaya jawabannya tidak salah. Saya kabari paling lambat {tanggal}, jam {jam} 🙏"),
+  m("calon", "survei", "Jadwalkan survei", "Schedule a visit", "Halo Kak {nama}, surveinya saya jadwalkan ya:\n🗓️ {tanggal}, jam {jam}\n📍 {alamat}\n{maps}\n\nNanti ditemani {penjaga} ({no_penjaga}). Mohon kabari saat berangkat, dan kalau perlu ganti jam. Sampai ketemu!"),
   m("calon", "survei_besok", "Ingatkan jadwal survei", "Visit reminder", "Halo Kak {nama}, mengingatkan survei {kos} {tanggal} jam {jam} ya. Masih jadi? Kalau perlu ganti jam, kabari saja 😊"),
-  m("calon", "tindak_lanjut", "Tanya kabar setelah survei", "Follow up after a visit", "Halo Kak {nama}, bagaimana kamarnya kemarin, cocok? Kamar {kamar} masih kosong. Kalau mau, bisa dikunci dengan DP {dp} dulu 😊"),
+  m("calon", "hari_survei", "Di hari survei: arah dan kontak", "On the day: directions", "Halo Kak {nama}, kamarnya siap dilihat hari ini ya 😊\n📍 {alamat}\n{maps}\n\nYang menemani: {penjaga} ({no_penjaga}). Kalau sudah dekat atau bingung arahnya, telepon saja. Kalau tidak diangkat, kabari saya di sini."),
+  m("calon", "tindak_lanjut", "Tanya kabar setelah survei", "Follow up after a visit", "Halo Kak {nama}, terima kasih sudah datang survei. Bagaimana kamarnya, cocok?\n\nKamar {kamar} masih kosong. Kalau mau, bisa dikunci dengan DP {dp}, lalu tentukan tanggal masuknya. Ada yang masih mau ditanyakan? 😊"),
   m("calon", "belum_balas", "Calon yang belum membalas", "Prospect who went quiet", "Halo Kak {nama}, soal kamar di {kos} kemarin, masih cari kos atau sudah dapat? 😊"),
-  m("calon", "syarat", "Dokumen yang perlu dikirim", "Documents to send", "Halo Kak {nama}, untuk data penghuni mohon kirim foto:\n{syarat}\n\nFotonya hanya disimpan untuk data kos dan tidak dibagikan. Terima kasih 🙏"),
+  m("calon", "simpan", "Kamar disimpan sampai tanggal", "Room held until a date", "Halo Kak {nama}, kamar {kamar} saya simpan sampai {tanggal} ya. Setelah itu saya tawarkan ke yang lain.\n\nKalau sudah cocok, bisa langsung dikunci dengan DP {dp}. Rencana masuk tanggal berapa? 🙏"),
+  m("calon", "syarat", "Dokumen yang perlu dikirim", "Documents to send", "Halo Kak {nama}, untuk data penghuni mohon kirim foto:\n{syarat}\n\nPastikan tulisannya terbaca, tidak buram, dan keempat sudutnya terlihat. Fotonya hanya disimpan untuk data kos dan tidak dibagikan. Terima kasih 🙏"),
+  m("calon", "foto_ulang", "Minta foto dokumen ulang", "Ask for a clearer photo", "Halo Kak {nama}, terima kasih fotonya. Maaf merepotkan, {catatan} belum terbaca jelas. Boleh difoto ulang di tempat terang, tanpa pantulan, dan keempat sudutnya terlihat? 🙏"),
   m("calon", "tata_tertib", "Tata tertib", "House rules", "Halo Kak {nama}, ini tata tertib {kos}, mohon dibaca dulu ya:\n\n{aturan}\n\nKalau sudah setuju, balas \"setuju\" 😊"),
-  m("calon", "dp", "Minta DP dan rekening", "Ask for the down payment", "Halo Kak {nama}, untuk mengunci kamar {kamar}, mohon transfer DP {dp} ke:\n{rekening}\n\nDP masuk ke sewa bulan pertama, dan hangus kalau batal. Kirim bukti transfernya ke sini ya 🙏"),
-  m("calon", "konfirmasi", "Konfirmasi tanggal check-in", "Confirm the move-in date", "Halo Kak {nama}, kamar {kamar} sudah kami siapkan ✨\n🗓️ Check-in: {tanggal}, jam {jam}\n📍 {alamat}\n\nSebelum masuk, mohon lunasi sisa sewa dan deposit {deposit} ke:\n{rekening}\n\nSampai ketemu!"),
+  m("calon", "dp", "Minta DP dan rekening", "Ask for the down payment", "Halo Kak {nama}, untuk mengunci kamar {kamar}, mohon transfer DP {dp} ke:\n{rekening}\n\nSetelah transfer, kirim ke sini ya:\n1. Bukti transfer\n2. Nama lengkap\n3. Tanggal masuk\n\nDP masuk ke sewa pertama, dan hangus kalau batal. Terima kasih 🙏"),
+  m("calon", "konfirmasi", "Konfirmasi tanggal check-in", "Confirm the move-in date", "Halo Kak {nama}, kamar {kamar} kami siapkan untuk:\n🗓️ {tanggal}, jam {jam}\n📍 {alamat}\n\nSebelum masuk, mohon:\n1. Lunasi sisa sewa dan deposit {deposit} ke:\n{rekening}\n2. Kirim dokumennya:\n{syarat}\n3. Baca tata tertib yang saya kirim\n\nKunci diserahkan {penjaga} ({no_penjaga}) saat Kakak datang. Kalau jamnya berubah, kabari ya. Sampai ketemu!"),
   m("calon", "penuh", "Kamar sedang penuh", "Fully booked", "Halo Kak {nama}, terima kasih sudah tanya {kos}. Sekarang kamarnya penuh. Mau saya kabari kalau ada yang kosong? 😊"),
   m("calon", "tidak_cocok", "Menolak dengan sopan", "Decline politely", "Halo Kak {nama}, terima kasih sudah tertarik dengan {kos}. Mohon maaf, kali ini belum bisa kami terima. Semoga segera dapat tempat yang cocok 🙏"),
 
-  m("penghuni", "selamat_datang", "Selamat datang", "Welcome", "Selamat datang di {kos}, Kak {nama}! 🎉\n\n🚪 Kamar: {kamar}\n📶 WiFi: {wifi}\n🔑 Kode gerbang: {kode_gerbang}\n🙋 Penjaga: {penjaga} ({no_penjaga})\n\nAda yang kurang di kamar? Kabari saja. Semoga betah ya 😊"),
+  m("penghuni", "pindahan", "Hari pindahan", "Moving day", "Halo Kak {nama}, pindahan ke kamar {kamar} saya catat {tanggal}, jam {jam}.\n\n🙋 Yang menunggu: {penjaga} ({no_penjaga})\n🚗 Bongkar barang: {catatan}\n\nMau titip barang lebih dulu? Boleh, kabari jamnya. Mohon beri tahu saat berangkat ya."),
+  m("penghuni", "selamat_datang", "Selamat datang", "Welcome", "Selamat datang di {kos}, Kak {nama}! 🎉\n\n🚪 Kamar: {kamar}\n📶 WiFi: {wifi}\n🔑 Kode gerbang: {kode_gerbang}\n🙋 Penjaga: {penjaga} ({no_penjaga})\n\nMohon cek dulu isi kamar: AC dan remotnya, lampu, keran, kunci. Kalau ada yang kurang atau rusak, kabari hari ini juga ya. Kode dan WiFi jangan dibagikan. Semoga betah 😊"),
   m("penghuni", "grup", "Undang ke grup", "Invite to the group", "Halo Kak {nama}, gabung ke grup WhatsApp {kos} ya, info penting saya kirim di sana:\n{grup}"),
   m("penghuni", "wifi", "Info WiFi", "WiFi details", "Halo Kak {nama}, ini WiFi {kos}:\n📶 {wifi}\n\nMohon tidak dibagikan ke luar ya 🙏"),
-  m("penghuni", "gerbang", "Kode gerbang", "Gate code", "Halo Kak {nama}, kode gerbang {kos}: {kode_gerbang}\n\nMohon jangan dibagikan ke siapa pun, dan pastikan gerbang tertutup lagi ya 🔒"),
-  m("penghuni", "penjaga", "Kontak penjaga", "Caretaker's contact", "Halo Kak {nama}, kalau perlu bantuan di {kos}, hubungi {penjaga} di {no_penjaga} ya 🙋"),
+  m("penghuni", "gerbang", "Kode gerbang", "Gate code", "Halo Kak {nama}, kode gerbang {kos}: {kode_gerbang}\n\nMohon jangan dibagikan ke siapa pun, dan pastikan gerbang tertutup lagi. Kalau memakai gembok angka, acak lagi angkanya setelah dibuka maupun dikunci ya 🔒"),
+  m("penghuni", "penjaga", "Kontak penjaga", "Caretaker's contact", "Halo Kak {nama}, untuk urusan kebersihan, keamanan, atau titip paket di {kos}, hubungi {penjaga} di {no_penjaga} ya 🙋\n\nKalau tidak diangkat, kabari saya."),
   m("penghuni", "air_listrik", "Air atau listrik mati", "Water or power is off", "Halo Kak {nama}, info dari {kos}: {catatan} pada {tanggal}, sekitar jam {jam}. Mohon siapkan cadangan dulu ya. Maaf atas ketidaknyamanannya 🙏"),
   m("penghuni", "masuk_kamar", "Izin masuk kamar", "Permission to enter the room", "Halo Kak {nama}, {tanggal} jam {jam} akan ada {catatan} di kamar {kamar}. Boleh kami masuk ditemani {penjaga}? Kalau kurang pas, kabari jam yang cocok ya 😊"),
-  m("penghuni", "tamu", "Aturan tamu menginap", "Overnight guest rules", "Halo Kak {nama}, kalau ada tamu yang mau menginap, mohon kabari dulu ya. Biayanya {tarif_tamu}, dibayar sebelum menginap. Terima kasih 🙏"),
+  m("penghuni", "aturan_baru", "Perubahan aturan atau biaya", "New rule or fee", "Halo Kak {nama}, info dari {kos}: mulai {tanggal}, {catatan}.\n\nSebelum tanggal itu masih memakai aturan lama. Kalau ada pertanyaan, kabari saya ya. Terima kasih pengertiannya 🙏"),
+  m("penghuni", "keluhan", "Keluhan diterima", "Complaint received", "Halo Kak {nama}, laporannya sudah saya terima: {catatan} di kamar {kamar}.\n\n🔧 Dicek: {tanggal}, jam {jam}\n\nBoleh kirim foto atau videonya supaya alatnya bisa disiapkan? Kalau ada air dekat listrik, jangan disentuh dan jauhi dulu, lalu langsung telepon ya. Maaf atas ketidaknyamanannya 🙏"),
+  m("penghuni", "keluhan_selesai", "Perbaikan selesai", "Repair done", "Halo Kak {nama}, {catatan} di kamar {kamar} sudah selesai diperbaiki ✅\n\nMohon dicek ya. Kalau masih bermasalah, langsung kabari supaya kami perbaiki lagi."),
+  m("penghuni", "barang_menyusul", "Barang kamar menyusul", "Item still to come", "Halo Kak {nama}, maaf, {catatan} untuk kamar {kamar} belum datang. Perkiraan sampai {tanggal}, dan langsung kami antar ke kamar.\n\nKalau sementara perlu pengganti, kabari ya 🙏"),
+  m("penghuni", "saya_cek", "Saya cek dulu", "Let me look into it", "Halo Kak {nama}, pesannya sudah saya baca. Saya cek dulu dan kabari paling lambat {tanggal}, jam {jam} ya 🙏"),
+  m("penghuni", "tamu", "Aturan tamu menginap", "Overnight guest rules", "Halo Kak {nama}, kalau ada tamu yang mau menginap, mohon kabari dulu ya. Biayanya {tarif_tamu}, dibayar sebelum menginap.\n\nYang perlu dikirim:\n1. Nama dan nomor HP tamu\n2. Berapa orang\n3. Tanggal masuk dan keluar\n4. Bukti transfer\n\nSelama menginap, tamu mengikuti tata tertib, dan Kakak tetap penanggung jawab kamarnya. Terima kasih 🙏"),
+  m("penghuni", "kamar_harian", "Kamar harian untuk keluarga atau teman", "A room by the day for family", "Halo Kak {nama}, untuk keluarga atau teman yang datang, pilihannya:\n\n1️⃣ Menginap di kamar Kakak: {tarif_tamu}\n2️⃣ Kamar terpisah: {catatan}\n\nMohon dibayar di muka ke:\n{rekening}\n\nMau yang mana, untuk berapa orang, dan tanggal berapa?"),
+  m("penghuni", "sehari_hari", "Sampah, paket, dan laundry", "Rubbish, parcels and laundry", "Halo Kak {nama}, info sehari-hari di {kos}:\n\n🗑️ Sampah: ikat plastiknya, lalu buang ke tempat sampah besar\n📦 Paket saat Kakak pergi: titip ke {penjaga} ({no_penjaga}), kabari dulu\n🧺 Laundry, warung, dan galon: {catatan}\n\nAda yang mau ditanyakan? 😊"),
   m("penghuni", "berisik", "Teguran suara berisik", "Noise reminder", "Halo Kak {nama}, ada penghuni yang terganggu suara dari kamar {kamar}. Boleh tolong dikecilkan, terutama setelah jam 22.00? Terima kasih pengertiannya 🙏"),
   m("penghuni", "kebersihan", "Ingatkan kebersihan", "Tidiness reminder", "Halo Kak {nama}, mohon bantu jaga kebersihan {kos} ya: {catatan}. Terima kasih banyak 🙏"),
   m("penghuni", "token", "Token listrik hampir habis", "Electricity token is low", "Halo Kak {nama}, meteran listrik kamar {kamar} sudah berbunyi, tokennya hampir habis. Mohon segera diisi supaya listriknya tidak mati ya ⚡"),
-  m("penghuni", "perpanjang", "Tanya perpanjang sewa", "Ask about renewing", "Halo Kak {nama}, sewa kamar {kamar} berlaku sampai {tanggal}. Mau lanjut? Mohon kabari supaya kamarnya tidak kami tawarkan ke orang lain 😊"),
+  m("penghuni", "token_isi", "Cara isi token listrik", "How to top up electricity", "Halo Kak {nama}, untuk listrik kamar {kamar}:\n\n⚡ Meteran: {catatan}\n1. Beli token lewat aplikasi bank, e-wallet, atau minimarket\n2. Cek nomor meterannya sebelum bayar\n3. Masukkan 20 angka tokennya, lalu tekan Enter\n\nKalau gagal, kirim foto layar meterannya ke sini ya."),
+  m("penghuni", "perpanjang", "Tanya perpanjang sewa", "Ask about renewing", "Halo Kak {nama}, sewa kamar {kamar} berlaku sampai {tanggal}. Mau lanjut?\n\nKalau lanjut, cukup balas \"lanjut\". Kalau mau pindah, mohon kabari dari sekarang, supaya deposit dan serah terima kuncinya bisa disiapkan 😊"),
   m("penghuni", "harga_naik", "Perubahan harga sewa", "Rent change", "Halo Kak {nama}, mulai {tanggal} sewa kamar {kamar} menjadi {catatan}. Terima kasih sudah betah di {kos}. Kalau ada pertanyaan, kabari saya ya 🙏"),
   m("penghuni", "keluar", "Langkah sebelum keluar", "Before moving out", "Halo Kak {nama}, sebelum keluar dari kamar {kamar} tanggal {tanggal}, mohon:\n1. Kosongkan dan bersihkan kamar\n2. Lunasi tagihan yang tersisa\n3. Kembalikan semua kunci ke {penjaga}\n4. Kirim nomor rekening untuk pengembalian deposit\n\nTerima kasih 🙏"),
   m("penghuni", "ulasan", "Terima kasih dan minta ulasan", "Thanks, and a review", "Terima kasih sudah tinggal di {kos}, Kak {nama} 😊 Kalau berkenan, boleh tulis ulasan singkat di Google Maps? Sangat membantu kami.\n{maps}"),
@@ -149,14 +169,17 @@ export const wrongFills = (body: string, audience: Audience): string[] => {
 };
 // What isn't known yet stays as "…", so a gap is easy to see.
 // A line that is only a missing piece of the kos's own data (say, no map link)
-// is left out.
+// is left out. So is an info line ("🔒 Deposit: {deposit}") when nothing in it
+// is known. WiFi and the gate code stay visible: someone is waiting for those.
+const LABEL = /^\p{Extended_Pictographic}/u;
 export const fillBody = (body: string, values: Partial<Record<FillKey, string>>) => {
   const has = (k: string) => Boolean(values[k as FillKey]?.trim());
   return body
     .split("\n")
     .filter((line) => {
-      const k = line.match(/^\{([a-z_]+)\}$/)?.[1];
-      return !k || !(k in FILLS) || FILLS[k as FillKey].ask || has(k);
+      const used = usedFills(line);
+      if (!used.length || !(LABEL.test(line) || /^\{[a-z_]+\}$/.test(line))) return true;
+      return used.some((k) => FILLS[k].ask || has(k) || (LABEL.test(line) && (k === "wifi" || k === "kode_gerbang")));
     })
     .join("\n")
     .replace(TOKEN, (all, k: string) => (k in FILLS ? values[k as FillKey]?.trim() || "…" : all));
@@ -171,7 +194,7 @@ export function listMessages(saved: SavedMessage[], house = false): ListedMessag
   const by = new Map(saved.map((s) => [s.key, s]));
   const known = LIBRARY.map((x) => {
     const s = by.get(x.key);
-    return { ...x, body: s?.body ?? (house ? houseWords(x.body) : x.body), uses: s?.uses ?? 0, pinned: s?.pinned ?? false, own: false, changed: Boolean(s?.body) };
+    return { ...x, title: house ? [houseWords(x.title[0]), houseWords(x.title[1], "en")] as [string, string] : x.title, body: s?.body ?? (house ? houseWords(x.body) : x.body), uses: s?.uses ?? 0, pinned: s?.pinned ?? false, own: false, changed: Boolean(s?.body) };
   });
   const own = saved.filter((s) => s.key.startsWith("own-") && s.title && s.body).map((s) => ({ key: s.key, audience: s.audience, title: [s.title!, s.title!] as [string, string], body: s.body!, uses: s.uses, pinned: s.pinned, own: true, changed: false }));
   return [...known, ...own].map((x, i) => ({ x, i })).sort((a, b) => Number(b.x.pinned) - Number(a.x.pinned) || b.x.uses - a.x.uses || a.i - b.i).map(({ x }) => x);

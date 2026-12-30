@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ProTag } from "@/components/plan-tag";
 import { Select } from "@/components/select";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { Ban, CalendarDays, ChevronDown, DoorOpen, House, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Ban, CalendarDays, ChevronDown, DoorOpen, House, LifeBuoy, MessageCircleQuestionMark, Images, KeyRound, Megaphone, Pencil, PenLine, Plus, RefreshCw, ScrollText, Search, Send, SlidersHorizontal, Star, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { light } from "@/components/scroll-to-hash";
@@ -26,7 +26,23 @@ const quiet = "key key-plain key-small inline-flex min-h-11 items-center justify
 const teal = "key key-teal key-small inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold";
 
 // A group is a tab with a picture; a message is a button. They never look alike.
-const ICON: Record<string, LucideIcon> = { top: Star, info: House, survei: CalendarDays, booking: KeyRound, tolak: Ban, baru: DoorOpen, kabar: Megaphone, aturan: ScrollText, sewa: RefreshCw, own: PenLine };
+const ICON: Record<string, LucideIcon> = { top: Star, info: House, tanya: MessageCircleQuestionMark, survei: CalendarDays, booking: KeyRound, tolak: Ban, baru: DoorOpen, kabar: Megaphone, bantuan: LifeBuoy, aturan: ScrollText, sewa: RefreshCw, own: PenLine };
+
+// What to write under "Keterangan", for the messages where it isn't obvious.
+const HINT: Record<string, [string, string]> = {
+  harga_naik: ["Rp1.600.000", "Rp1,600,000"],
+  tamu_calon: ["sampai jam 22.00, tamu pria di teras", "until 10 pm, men on the terrace"],
+  parkir: ["motor gratis, mobil belum ada tempat", "motorbikes free, no space for cars"],
+  nego: ["potongan kalau bayar 3 bulan sekaligus", "a discount for 3 months at once"],
+  foto_ulang: ["foto KTP", "the ID photo"],
+  pindahan: ["mobil bisa berhenti di depan gerbang", "a car can stop at the gate"],
+  aturan_baru: ["tamu menginap Rp50.000 per malam", "overnight guests Rp50,000 a night"],
+  keluhan: ["atap rembes", "leaking ceiling"], keluhan_selesai: ["atap yang rembes", "the leaking ceiling"],
+  barang_menyusul: ["rak sepatu", "the shoe rack"],
+  kamar_harian: ["Rp200.000 per hari untuk 2 orang", "Rp200,000 a day for 2 people"],
+  sehari_hari: ["laundry 2 menit jalan kaki dari kos", "laundry 2 minutes' walk away"],
+  token_isi: ["nomor 5 dari kiri", "number 5 from the left"],
+};
 
 // Pick a message, see it filled in, send it on WhatsApp. The ones used most
 // have the first tab; the rest is sorted by moment.
@@ -146,8 +162,8 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
         </button>
       </div>
 
-      {/* Groups: tabs with a picture, on one line. */}
-      <div role="group" aria-label={t("Kategori", "Category")} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="grid border-b border-stone-200 sm:flex sm:gap-1">
+      {/* Groups: tabs with a picture, on one line; on a phone two lines from the seventh on. */}
+      <div role="group" aria-label={t("Kategori", "Category")} style={{ gridTemplateColumns: `repeat(${tabs.length > 6 ? 4 : tabs.length}, minmax(0, 1fr))` }} className="grid border-b border-stone-200 sm:flex sm:gap-1">
         {tabs.map(([g, name]) => {
           const Icon = ICON[g];
           const on = group === g && find === null;
@@ -201,7 +217,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
               <div key={k} className={k === "catatan" ? "col-span-2" : ""}>
                 <Field label={label(k)} htmlFor={"wa-" + k}>
                   <input id={"wa-" + k} value={asked[k] ?? ""} onChange={(e) => setAsked({ ...asked, [k]: e.target.value })} maxLength={120} autoComplete="off"
-                    placeholder={{ nama: "Rina", kamar: "2-1", tanggal: t("Sabtu, 9 Jan", "Saturday, 9 Jan"), jam: "10.00", catatan: message.key === "harga_naik" ? "Rp1.600.000" : t("mis. servis AC", "e.g. AC service") }[k as "nama"] ?? ""} className={inputClass} />
+                    placeholder={{ nama: "Rina", kamar: "2-1", tanggal: t("Sabtu, 9 Jan", "Saturday, 9 Jan"), jam: "10.00", catatan: HINT[message.key] ? t("mis. ", "e.g. ") + t(...HINT[message.key]) : t("mis. servis AC", "e.g. AC service") }[k as "nama"] ?? ""} className={inputClass} />
                 </Field>
               </div>
             ))}

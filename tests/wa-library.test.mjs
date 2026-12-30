@@ -44,6 +44,12 @@ test("urutan: disematkan, paling sering dikirim, lalu bawaan; kata-kata pemilik 
 
 test("isian yang kosong terlihat", () => assert.equal(fillBody("Jam {jam} di {kos}", { kos: "Melati" }), "Jam … di Melati"));
 
+test("baris info tanpa data tidak ikut; yang diisi sendiri, WiFi dan kode tetap terlihat", () => {
+  assert.equal(fillBody("Halo\n🔒 Deposit: {deposit}, kembali saat keluar\n📍 {alamat}\n{maps}", { alamat: "Jakarta" }), "Halo\n📍 Jakarta");
+  assert.equal(fillBody("🗓️ {tanggal}, jam {jam}\n📶 WiFi: {wifi}\n🔑 Kode gerbang: {kode_gerbang}", {}), "🗓️ …, jam …\n📶 WiFi: …\n🔑 Kode gerbang: …");
+  assert.equal(fillBody("🙋 {penjaga} ({no_penjaga})", { penjaga: "Bu Sri" }), "🙋 Bu Sri (…)");
+});
+
 test("WiFi: per lantai kalau ada, kalau tidak yang umum", () => {
   const all = { name: "Kos", password: "abc" }, more = [{ floor: 2, name: "Kos-2", password: "" }, { floor: 1, name: "Kos-1", password: "x" }];
   assert.equal(wifiText(all, more, 2), "Kos-2");

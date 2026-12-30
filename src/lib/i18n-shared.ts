@@ -13,11 +13,11 @@ export const HOUSE_COOKIE = "kozin-rumah";
 // A kontrakan rents out houses, not rooms (docs/KONTRAKAN-SPEC.md): the same
 // texts, with those words changed. "Kamar mandi" and "kamar tidur" stay,
 // and so does the fill-in {kamar} of a message.
-const HOUSE_WORDS: Record<Lang, [RegExp, string][]> = {
-  id: [[/\bKamar\b(?! (?:mandi|tidur))/g, "Rumah"], [/(?<!\{)\bkamar\b(?! (?:mandi|tidur))/g, "rumah"], [/\bData Kos\b/g, "Data Kontrakan"], [/\bProfil kos\b/g, "Profil kontrakan"], [/\b([Pp])enjaga kos\b/g, "$1enjaga"], [/\bkos (Anda|ini)\b/g, "kontrakan $1"], [/\bKos ini\b/g, "Kontrakan ini"], [/\baturan kos\b/g, "aturan kontrakan"], [/\bAtur kos\b/g, "Atur kontrakan"]],
+const HOUSE_WORDS: Record<Lang, [RegExp, string | ((all: string, first: string) => string)][]> = {
+  id: [[/\bKamar\b(?! (?:mandi|tidur))/g, "Rumah"], [/(?<!\{)\bkamar\b(?! (?:mandi|tidur))/g, "rumah"], [/\b([Kk])amarnya\b/g, (_, k: string) => (k === "K" ? "Rumahnya" : "rumahnya")], [/\bData Kos\b/g, "Data Kontrakan"], [/\bProfil kos\b/g, "Profil kontrakan"], [/\b([Pp])enjaga kos\b/g, "$1enjaga"], [/\bkos (Anda|ini)\b/g, "kontrakan $1"], [/\bKos ini\b/g, "Kontrakan ini"], [/\baturan kos\b/g, "aturan kontrakan"], [/\bAtur kos\b/g, "Atur kontrakan"]],
   en: [[/\bRoom(s?)\b/g, "House$1"], [/\broom(s?)\b/g, "house$1"], [/\bKos Details\b/g, "Rental Details"], [/\b([Yy]our|[Tt]his) kos\b/g, "$1 rental"]],
 };
-export const houseWords = (text: string, lang: Lang = "id") => HOUSE_WORDS[lang].reduce((s, [from, to]) => s.replace(from, to), text);
+export const houseWords = (text: string, lang: Lang = "id") => HOUSE_WORDS[lang].reduce((s, [from, to]) => (typeof to === "string" ? s.replace(from, to) : s.replace(from, to)), text);
 
 // An agent commission is stored as "…: penghuni kamar 2-1"; a kontrakan has houses.
 export const costText = (text: string, category: string, house: boolean) => (house && category === "komisi" ? houseWords(text) : text);
