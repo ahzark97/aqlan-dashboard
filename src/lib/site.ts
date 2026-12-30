@@ -118,8 +118,8 @@ export const PLANS: Plan[] = [
     forEn: "See all your properties at once.",
     limitsId: "2–8 properti · unit dan staf tanpa batas",
     limitsEn: "2–8 properties · unlimited units and staff",
-    featuresId: ["Semua fitur Pro di tiap properti", "Semua kos dan kontrakan di satu layar, dengan satu laporan gabungan", "Bandingkan untung antar properti", "Akses staf per properti", "Rekap bulanan dan bagi hasil untuk keluarga atau rekan usaha", "Bantuan didahulukan lewat WhatsApp", "Bantuan setup langsung", "Pindahkan penghuni ke properti Anda yang lain"],
-    featuresEn: ["Everything in Pro, for each property", "All your kos and houses on one screen, with one combined report", "Compare profit between properties", "Staff access per property", "Monthly recap and profit sharing for family or business partners", "Priority help on WhatsApp", "Hands-on setup help", "Move a tenant to another of your properties"],
+    featuresId: ["Semua fitur Pro di tiap properti", "Semua kos dan kontrakan di satu layar, dengan satu laporan gabungan", "Bandingkan untung antar properti", "Akses staf per properti", "Rekap bulanan dan bagi hasil untuk keluarga atau rekan usaha", "Bantuan didahulukan lewat WhatsApp", "Pindahkan penghuni ke properti Anda yang lain"],
+    featuresEn: ["Everything in Pro, for each property", "All your kos and houses on one screen, with one combined report", "Compare profit between properties", "Staff access per property", "Monthly recap and profit sharing for family or business partners", "Priority help on WhatsApp", "Move a tenant to another of your properties"],
   },
 ];
 

@@ -45,7 +45,7 @@ export function PlanCards({ open }: { open: boolean }) {
       {PLANS.map((p) => {
         const on = p.id === picked;
         const ready = (lang === "en" ? p.featuresEn : p.featuresId).filter((f) => !isSoon(f));
-        const long = ready.length > FIRST;
+        const long = ready.length > FIRST + 1; // a tap for one more line saves no room
         return (
           <li
             key={p.id}

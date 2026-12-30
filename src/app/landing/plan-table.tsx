@@ -76,9 +76,8 @@ export function PlanTable({ t }: { t: T }) {
       [t("Email langsung saat penghuni melapor kerusakan", "Email right away when a tenant reports damage"), false, true, true],
       [t("Login dua langkah dengan kode dari HP", "Two-step sign-in with a code from your phone"), true, true, true],
       [t("Backup semua data dan foto (ZIP)", "Backup of all your data and photos (ZIP)"), false, true, true],
-      [t("Bantuan didahulukan", "Priority help"), false, false, true],
+      [t("Bantuan didahulukan lewat WhatsApp", "Priority help on WhatsApp"), false, false, true],
       [t("Poster kos siap cetak, dengan nama dan logo Anda", "Kos posters to print, with your name and logo"), true, true, true],
-      [t("Bantuan setup langsung", "Hands-on setup help"), false, false, true],
     ]],
   ];
   const cell = (v: Cell) =>
