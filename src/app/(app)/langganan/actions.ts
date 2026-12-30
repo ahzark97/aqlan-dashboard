@@ -32,6 +32,15 @@ export async function subscribe(_: PayState, form: FormData): Promise<PayState> 
   }
 }
 
+// Which property goes on when the plan holds only one (make_main, 0100).
+export async function makeMain(id: string): Promise<string | null> {
+  const { t } = await getT();
+  const { error } = await (await createClient()).rpc("make_main", { p_property: id });
+  if (error) return friendlyError(error.message, t("Belum bisa diganti. Coba lagi.", "Couldn't change it. Try again."));
+  refresh();
+  return null;
+}
+
 // Goes on with Free. The database refuses when the kos doesn't fit.
 export async function chooseFree(): Promise<{ error: string | null }> {
   const { t } = await getT();

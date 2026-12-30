@@ -64,7 +64,7 @@ export function PropertySwitch({ places, here, mayAdd }: { places: Place[]; here
                     className={"key key-small flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left " + (on ? "key-on key-down" : "key-plain")}>
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
-                    <span className="shrink-0 text-xs font-normal">{p.category === "kontrakan" ? "Kontrakan" : "Kos"}{p.role === "staff" && `, ${t(...roleName(p.staff_role))}`}</span>
+                    <span className="shrink-0 text-xs font-normal">{p.category === "kontrakan" ? "Kontrakan" : "Kos"}{p.role === "staff" && `, ${t(...roleName(p.staff_role))}`}{p.open === false && t(", lihat saja", ", view only")}</span>
                     {going === p.id ? <span className="text-xs">{t("Membuka…", "Opening…")}</span> : on ? <Check className="h-4 w-4 shrink-0" aria-label={t("Sedang dibuka", "Open now")} /> : <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   </button>
                 </li>

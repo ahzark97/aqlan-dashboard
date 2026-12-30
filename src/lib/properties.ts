@@ -6,7 +6,7 @@ export const PROPERTY_COOKIE = "kozin-kos";
 export const PAGE_HEADER = "x-kozin-page"; // "<property id>:<1 for a kontrakan>"
 export const MAX_PROPERTIES = 8;
 
-export type Place = { id: string; name: string; category: "kos" | "kontrakan"; role: "owner" | "staff"; staff_role: "cleaner" | "caretaker" | "admin" };
+export type Place = { id: string; name: string; category: "kos" | "kontrakan"; role: "owner" | "staff"; staff_role: "cleaner" | "caretaker" | "admin"; follows?: string | null; open?: boolean }; // since 0100: whose plan it follows, and whether it can be changed now
 export type Places = {
   me: { property: string; full_name: string; role: string; staff_role: string; sees_finance: boolean } | null;
   list: Place[];

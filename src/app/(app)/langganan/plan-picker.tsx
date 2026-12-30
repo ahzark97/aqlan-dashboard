@@ -3,9 +3,10 @@
 import { PlanName } from "@/components/plan-tag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useLang, useT } from "@/components/lang-provider";
+import { useAsk } from "@/components/popup";
 import { rupiah } from "@/lib/format";
 import type { SnapConfig } from "@/lib/midtrans";
 import { PLANS } from "@/lib/site";
@@ -40,7 +41,8 @@ const PAID = PLANS.filter((p) => p.price);
 
 // Month or year, tap a plan, then one button to pay for it. Plans marked
 // "soon" in site.ts show but can't be picked.
-export function PlanPicker({ current, canPay, snap }: { current: string | null; canPay: boolean; snap: SnapConfig | null }) {
+// main, others: with several properties, any plan but Juragan holds only the main one.
+export function PlanPicker({ current, canPay, snap, main, others }: { current: string | null; canPay: boolean; snap: SnapConfig | null; main: string; others: number }) {
   const t = useT();
   const lang = useLang();
   const [yearly, setYearly] = useState(false);
@@ -53,6 +55,7 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
   const [state, action, pending] = useActionState<PayState, FormData>(subscribe, { error: null });
   const months = yearly ? 12 : 1;
   const router = useRouter();
+  const [ask, popup] = useAsk();
   const [failed, setFailed] = useState(false);
   const opened = useRef<PayState | null>(null);
 
@@ -137,7 +140,18 @@ export function PlanPicker({ current, canPay, snap }: { current: string | null; 
           ))}
         </ul>
         {canPay && (
-          <form action={action} className="mt-5">
+          <form action={action} className="mt-5" onSubmit={(e) => {
+            if (!others || plan.id === "juragan") return;
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            ask({
+              title: t(`${plan.name} hanya untuk 1 properti`, `${plan.name} holds 1 property`),
+              body: t(`${main} tetap aktif. ${others} properti lain hanya bisa dilihat, datanya tidak dihapus. Anda bisa memilih properti yang aktif di halaman ini.`, `${main} stays active. Your ${others} other ${others === 1 ? "property" : "properties"} can only be looked at; nothing is deleted. You can choose the active one on this page.`),
+              yes: t(`Lanjut dengan ${plan.name}`, `Go on with ${plan.name}`), danger: false,
+              run: () => startTransition(() => action(form)),
+            });
+          }}>
+            {popup}
             <input type="hidden" name="plan" value={plan.id} />
             <input type="hidden" name="months" value={months} />
             <button

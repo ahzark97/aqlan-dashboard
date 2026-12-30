@@ -5,7 +5,8 @@ Owner, 30 Dec 2026: a kos and a kontrakan in one account comes with Juragan:
 account many properties."
 
 Status, 30 Dec 2026: steps 1 and 2 (migrations 0098 and 0099) are live in the
-database. The button of step 2 comes with the next deploy. The rest is a plan.
+database. The button of step 2 comes with the next deploy. Step 3 (0100) is built
+and tested, not in the live database yet. The rest is a plan.
 
 ## Rules
 - One login, up to 8 properties. Any mix of kos and kontrakan; the kind is
@@ -35,7 +36,9 @@ they are: only the answer to "which property?" has to change.
 3. `private.me()` answers who is asking, where, with which role. The helpers
    `current_property_id()`, `is_owner()`, `is_staff()`, `manages()`,
    `sees_finance()` and `sees_tenants()` all read it.
-4. `subscriptions` gets an account that pays; the properties under it follow its plan.
+4. One property is the main one and its subscription is what is paid (0100). The
+   others `follow` it and carry a copy of its plan and dates, kept right by a
+   trigger, so everything that asks for a property's plan works as before.
 
 ## What could go wrong
 - **Saving in the wrong property.** Two properties can both have a room 1-2. A tab
@@ -48,8 +51,11 @@ they are: only the answer to "which property?" has to change.
   a file is in and the person's role at that property, not from what is on screen.
 - Emails: one per person, not one per property.
 - A staff member working at two properties: one login, a role per property.
-- The plan ends: the owner picks one property to go on with. The others become
-  read only. Nothing is deleted.
+- The plan ends: all are read only until the owner pays. With Pro or Free only the
+  main property goes on; the owner picks which one in Langganan (`make_main`), at
+  most once in 30 days, or one Pro would run them all by turns. Back to Juragan
+  opens all of them. Nothing is deleted. The main one is deleted: the oldest other
+  one takes over the plan and the paid days.
 
 ## Slices, each tested with two and with eight properties
 1. Database: memberships, helpers, `close_finish()`. Nobody sees a difference.
@@ -58,8 +64,8 @@ they are: only the answer to "which property?" has to change.
 4. "Semua properti": money, late rent and empty units of all of them on one screen.
 5. Staff per property.
 6. Bring in a property that already has its own account.
-Step 2 is only for accounts that have Juragan for free, until step 3 can charge for
-several properties. A property added by mistake can't be removed by its owner yet:
+With step 3 a paid Juragan may add properties too; it isn't for sale until `soon`
+goes from site.ts. A property added by mistake can't be removed by its owner yet:
 that is the account deletion page, which is switched off.
 
 Then the landing page, prices and FAQ lose "Segera" for this part.

@@ -218,3 +218,98 @@ owner("berkas: menurut foldernya, bukan menurut properti yang sedang dibuka", as
   await t.q("insert into storage.objects (bucket_id, name) values ('tenant-docs', $1)", [`${home}/x.jpg`]);
   await t.be(STRANGER); assert.deepEqual(await seen(), []);
 });
+
+// Step 3 (0100): one subscription for all of them.
+const D = "(now() at time zone 'Asia/Jakarta')::date";
+const plan = (t, kos, set) => t.be("admin").then(() => t.q(`update subscriptions set ${set} where property_id = $1`, [kos]));
+const states = async (t) => { await t.be("admin"); return Object.fromEntries((await t.q(`select s.property_name n, b.plan, b.comped, b.paid_until - ${D} as days, private.kos_can_write(b.property_id) w, b.follows is null as main from subscriptions b join property_settings s on s.property_id = b.property_id where s.property_name <> 'Lain'`)).map(({ n, ...r }) => [n, r])); };
+// An ordinary owner with Juragan paid for 20 more days and two extra properties.
+async function three(t) {
+  const home = await here(t);
+  await t.be("admin"); await t.q("update property_settings set property_name = 'Satu' where property_id = $1", [home]);
+  await plan(t, home, `plan = 'juragan', comped = false, trial_until = null, paid_until = ${D} + 20, monthly_rate = 119000`);
+  await t.be(OWNER);
+  return { home, b: await t.one("select add_property('Dua')"), c: await t.one("select add_property('Tiga')") };
+}
+const PAY = "select public.subscription_start('rahasia-uji', $1, 1, $2, false)";
+const settle = async (t, order, amount) => { await t.be(null); return t.one("select public.subscription_settle('rahasia-uji', $1, 'settlement', $2, $3, 'QRIS', now(), false)", [order, "trx-" + order, amount]); };
+const gateway = async (t) => { await t.be("admin"); await t.q("insert into private.app_secrets (name, sha256_hex) values ('gateway', encode(sha256(convert_to('rahasia-uji', 'UTF8')), 'hex')) on conflict (name) do update set sha256_hex = excluded.sha256_hex"); await t.be(OWNER); };
+
+owner("satu pembayaran untuk semua, dari properti mana pun", async (t) => {
+  const { home, b } = await three(t); await gateway(t);
+  assert.deepEqual(await states(t), { Satu: { plan: "juragan", comped: false, days: 20, w: true, main: true }, Dua: { plan: "juragan", comped: false, days: 20, w: true, main: false }, Tiga: { plan: "juragan", comped: false, days: 20, w: true, main: false } });
+  await t.be(OWNER); await at(t, b);
+  assert.equal(await t.one("select property_id from subscriptions"), home, "halaman Langganan menunjukkan langganan utama");
+  const { order_id } = await t.one(PAY, ["juragan", 119000]);
+  assert.equal(await settle(t, order_id, 119000), "paid");
+  const s = await states(t); for (const n of ["Satu", "Dua", "Tiga"]) assert.ok(s[n].w && s[n].days >= 48, `${n}: ${s[n].days}`);
+  assert.equal(s.Satu.days, s.Tiga.days);
+  await t.be(OWNER); assert.equal(await t.one("select count(*)::int from subscription_orders"), 1);
+});
+
+owner("habis: semuanya hanya bisa dilihat, tidak ada yang hilang; pengingatnya satu", async (t) => {
+  const { home, b } = await three(t);
+  await t.be(OWNER); await at(t, b); await t.q("insert into rooms (code, floor) values ('1-1', 1)");
+  await plan(t, home, `paid_until = ${D} + 3`);
+  await t.q("create or replace function private.check_alert_secret(p_secret text) returns void language sql as 'select'");
+  await t.q("update private.notices set sent_at = now()"); await t.q("select notice_claim('x')");
+  assert.ok(await t.one("select count(*)::int from private.notices where kind like 'ending%'") <= 1);
+  await plan(t, home, `paid_until = ${D} - 1`);
+  assert.deepEqual(Object.values(await states(t)).map((x) => x.w), [false, false, false]);
+  await t.be(OWNER); await at(t, b);
+  assert.equal(await t.one("select count(*)::int from rooms"), 1);
+  await t.refused("insert into rooms (code, floor) values ('1-2', 1)");
+  await t.refused("select add_property('Empat')", [], /paket Juragan/);
+  assert.equal(await t.one("select my_plan() ->> 'left_out'"), "false");
+});
+
+owner("turun ke Pro: satu tetap aktif, pemilik memilih yang mana, sekali dalam 30 hari", async (t) => {
+  const { home, b, c } = await three(t); await gateway(t);
+  await t.be(OWNER); await at(t, home); await t.q("insert into rooms (code, floor) values ('7-7', 7)");
+  const { order_id } = await t.one(PAY, ["pro", 79000]);
+  assert.equal(await settle(t, order_id, 79000), "paid");
+  let s = await states(t);
+  assert.deepEqual([s.Satu.plan, s.Satu.w, s.Dua.w, s.Tiga.w], ["pro", true, false, false]);
+  await t.be(OWNER); await at(t, b); assert.equal(await t.one("select my_plan() ->> 'left_out'"), "true");
+  await t.q("select make_main($1)", [b]);
+  s = await states(t);
+  assert.deepEqual([s.Dua.plan, s.Dua.w, s.Dua.main, s.Satu.w, s.Tiga.w], ["pro", true, true, false, false]);
+  await t.be(OWNER); await at(t, home);
+  assert.equal(await t.one("select count(*)::int from rooms where code = '7-7'"), 1, "datanya tetap ada");
+  assert.equal(await t.one("select count(*)::int from subscription_orders"), 1, "riwayat pembayaran ikut");
+  await t.refused("select make_main($1)", [c], /bisa diganti lagi mulai/);
+  // Back to Juragan: all of them open again.
+  const again = await t.one(PAY, ["juragan", 119000]); assert.equal(await settle(t, again.order_id, 119000), "paid");
+  assert.deepEqual(Object.values(await states(t)).map((x) => x.w), [true, true, true]);
+  await t.be(OWNER); await t.q("select make_main($1)", [c]); // free to choose with Juragan
+});
+
+owner("pindah ke Free: hanya yang muat, dan bukan oleh orang lain", async (t) => {
+  const { kos: home } = await property(t, 9), P = uid(9);
+  await plan(t, home, `plan = 'juragan', comped = false, trial_until = null, paid_until = ${D} + 5`);
+  await t.be(P); const b = await t.one("select add_property('Dua')");
+  await plan(t, home, `paid_until = ${D} - 1`);
+  await t.be(P); await at(t, b); await t.q("select choose_free_plan()");
+  await t.be("admin"); const w = (k) => t.one("select private.kos_can_write($1)", [k]);
+  assert.deepEqual([await w(home), await w(b)], [true, false]);
+  await t.q("insert into rooms (code, floor, property_id) select '9-' || g, 9, $1 from generate_series(1, 11) g", [b]);
+  await t.be(P); await t.refused("select make_main($1)", [b], /11 kamar/);
+  const other = await property(t, 5); await t.be(P); await t.refused("select make_main($1)", [other.kos], /Tidak diizinkan/); await t.refused("select make_main($1)", [home], /Tidak diizinkan/);
+  await join(t, uid(5), b); // owner of an extra property only: sees it, can't pay for or steer the plan
+  await gateway(t); await t.be(uid(5)); await at(t, b);
+  await t.refused("select make_main($1)", [b], /Tidak diizinkan/); await t.refused(PAY, ["pro", 79000], /Not allowed/); await t.refused("select choose_free_plan()", [], /Not allowed/);
+});
+
+owner("properti utama dihapus: sisa harinya ikut ke properti lain", async (t) => {
+  const { home, b, c } = await three(t); await gateway(t);
+  const { order_id } = await t.one(PAY, ["juragan", 119000]); await settle(t, order_id, 119000);
+  await t.be(OWNER); assert.equal(await t.one("select close_facts() ->> 'paid_until'"), null, "tidak ada yang hangus");
+  await t.be("admin"); await t.q("update properties set founding = false where id = $1", [home]); await t.q("update subscriptions set created_at = now() - interval '1 day' where property_id = $1", [b]);
+  const days = (await states(t)).Satu.days;
+  await t.q("update private.close_switch set live = true"); await t.q("insert into private.closing (property_id, delete_on, reason) values ($1, current_date - 1, 'coba')", [home]);
+  await t.q("create or replace function private.check_alert_secret(p_secret text) returns void language sql as 'select'");
+  assert.equal(await t.one("select close_finish('x', $1)", [home]), true);
+  const s = await states(t);
+  assert.deepEqual([Object.keys(s).length, s.Dua.main, s.Dua.days, s.Dua.plan, s.Tiga.w, s.Tiga.main], [2, true, days, "juragan", true, false]);
+  await t.be(OWNER); await at(t); assert.ok([b, c].includes(await here(t)));
+});

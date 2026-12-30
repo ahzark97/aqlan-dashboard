@@ -66,6 +66,8 @@ export default async function AccountPage() {
   const until = plan?.paid_until ?? plan?.trial_until;
   const planLine = !plan
     ? t("Lihat paket dan pembayaran", "See plans and payments")
+    : plan.left_out
+    ? t("Properti ini hanya bisa dilihat", "You can only look at this property")
     : [
         PLANS.find((p) => p.id === plan.plan)?.name ?? plan.plan,
         plan.waiting
@@ -123,7 +125,7 @@ export default async function AccountPage() {
                 <span className="block font-medium text-stone-900">{t("Langganan", "Subscription")}</span>
                 <span className="block text-sm text-stone-600">{planLine}</span>
               </span>
-              {plan && plan.plan !== "free" && <PlanTag plan={plan.plan} size="md" />}
+              {plan && !plan.left_out && plan.plan !== "free" && <PlanTag plan={plan.plan} size="md" />}
               {arrow}
             </Link>
           </li>

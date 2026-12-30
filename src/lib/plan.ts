@@ -15,6 +15,7 @@ export type KosPlan = {
   closing_on?: string | null; // the owner asked to delete the account: the day it goes (0091)
   close_open?: boolean; // may owners delete their account now? Kozin's owner decides (0092)
   kozin?: boolean; // the owner of Kozin's own kos
+  left_out?: boolean | null; // follows another property, whose plan holds only one (0100)
 };
 
 const RANK: Record<Plan["id"], number> = { free: 0, pro: 1, juragan: 2 };
@@ -25,7 +26,7 @@ export const planHas = (plan: KosPlan | null, needs: "pro") => !plan || plan.com
 // The plan to put a mark on: an owner's Pro or Juragan. Not for staff, whose
 // menu shouldn't tell what the owner pays for.
 export const paidPlan = (user: { plan: KosPlan | null; profile: { role: string } | null }): "pro" | "juragan" | null =>
-  user.profile?.role === "owner" && user.plan && user.plan.plan !== "free" ? user.plan.plan : null;
+  user.profile?.role === "owner" && user.plan && !user.plan.left_out && user.plan.plan !== "free" ? user.plan.plan : null;
 
 // Whole pages that come with Pro. Free owners see them in the menu with a
 // "Pro" tag, and a sample inside.

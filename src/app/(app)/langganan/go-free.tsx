@@ -5,7 +5,7 @@ import { useT } from "@/components/lang-provider";
 import { useAsk } from "@/components/popup";
 import { chooseFree } from "./actions";
 
-export function GoFree() {
+export function GoFree({ main, others }: { main: string; others: number }) {
   const [state, action, pending] = useActionState(chooseFree, { error: null });
   const [ask, popup] = useAsk();
   const t = useT();
@@ -13,7 +13,7 @@ export function GoFree() {
     <form action={action} className="mt-4 space-y-2"
         onSubmit={(e) => { e.preventDefault(); ask({
           title: t("Pindah ke paket Free?", "Move to the Free plan?"),
-          body: t("Biaya operasional, Fasilitas, Tugas, Laporan, dan akun staf terkunci. Datanya tetap tersimpan, dan terbuka lagi kalau Anda kembali ke Pro.", "Operating costs, Facilities, Tasks, Reports and staff accounts are locked. The data is kept, and opens again when you go back to Pro."),
+          body: (others ? t(`Hanya ${main} yang tetap bisa diubah, ${others} properti lain hanya bisa dilihat. `, `Only ${main} can still be changed; your ${others} other ${others === 1 ? "property is" : "properties are"} view only. `) : "") + t("Biaya operasional, Fasilitas, Tugas, Laporan, dan akun staf terkunci. Datanya tetap tersimpan, dan terbuka lagi kalau Anda kembali ke Pro.", "Operating costs, Facilities, Tasks, Reports and staff accounts are locked. The data is kept, and opens again when you go back to Pro."),
           yes: t("Ya, pakai Free", "Yes, use Free"),
           run: () => startTransition(() => action()),
         }); }}>

@@ -20,6 +20,11 @@ export async function PlanNotice({ user }: { user: CurrentUser }) {
   );
   if (plan.waiting) return null; // waiting.tsx says so
   const left = trialDaysLeft(plan, todayJakarta());
+  if (!plan.can_write && plan.left_out) return (
+    <Strip urgent title={t("Properti ini hanya bisa dilihat", "You can only look at this property")}
+      note={t("Paket sekarang hanya untuk satu properti. Datanya tetap tersimpan.", "The plan now holds one property. The data is kept.") + (owner ? "" : t(" Hubungi pemilik kos.", " Ask the kos owner."))}
+      href={owner ? "/langganan#properti" : undefined} button={t("Atur", "Choose")} />
+  );
   if (!plan.can_write) return (
     <Strip urgent title={plan.paid_until ? t("Masa paket sudah habis", "Your plan has ended") : t("Masa coba sudah habis", "Your trial has ended")}
       note={t("Semua data tetap bisa dilihat, tetapi belum bisa diubah.", "You can still see all your data, but can't change it.") + (owner ? "" : t(" Hubungi pemilik kos.", " Ask the kos owner."))}

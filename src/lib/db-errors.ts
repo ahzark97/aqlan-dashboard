@@ -36,6 +36,7 @@ const EN: [RegExp, string][] = [
   [/^Isi nama properti \(2 sampai 60 huruf\)\.$/, "Enter the property's name (2 to 60 letters)."],
   [/^Anda sudah punya properti dengan nama ini\.$/, "You already have a property with this name."],
   [/^Satu akun memuat paling banyak 8 properti\.$/, "One account holds at most 8 properties."],
+  [/^Properti yang aktif bisa diganti lagi mulai (.+)\.$/, "You can choose another active property from $1."],
   [/^Akun ini sudah punya kos\.$/, "This account already has a kos."],
   [/^Undangan ini sudah dipakai atau kedaluwarsa\. Minta tautan baru ke pemilik kos\.$/, "This invite was already used or has expired. Ask the kos owner for a new link."],
   [/^Akun ini sudah terhubung ke sebuah kos\. Pakai email lain\.$/, "This account already belongs to a kos. Use another email."],

@@ -9,10 +9,10 @@ import { gatewayReady, loadSubscription, syncOrder } from "@/lib/gateway";
 import { getT, titled } from "@/lib/i18n";
 import { todayJakarta } from "@/lib/invoices";
 import { isSandbox, snapConfig } from "@/lib/midtrans";
-import { trialDaysLeft } from "@/lib/plan";
 import { PLANS, SITE } from "@/lib/site";
 import { GoFree } from "./go-free";
 import { PlanPicker } from "./plan-picker";
+import { PlanProperties } from "./plan-properties";
 
 export const generateMetadata = () => titled("Langganan", "Subscription");
 
@@ -44,11 +44,16 @@ export default async function SubscriptionPage() {
 
   const { sub } = data;
   const orders = data.orders.filter((o) => o.sandbox === isSandbox());
-  const { plan } = await getCurrentUser();
+  const { plan, places } = await getCurrentUser();
+  // Several properties, one plan: the main one, and those that follow it.
+  const mainId = places.find((p) => p.id === plan?.property)?.follows ?? plan?.property;
+  const covered = places.filter((p) => p.role === "owner" && (p.id === mainId || p.follows === mainId));
+  const main = covered.find((p) => p.id === mainId)?.name ?? "", others = Math.max(0, covered.length - 1);
   const today = todayJakarta();
-  const trial = trialDaysLeft(plan, today) !== null;
-  const over = Boolean(plan && !plan.can_write);
+  // About the plan that is paid, not the property on screen: that one may be left out of it.
+  const trial = !sub.comped && Boolean(sub.trial_until && sub.trial_until >= today);
   const until = trial ? sub.trial_until : (sub.paid_until ?? sub.trial_until);
+  const over = Boolean(!sub.comped && sub.plan !== "free" && until && until < today);
   // Free is offered whenever nothing paid would be lost.
   const canGoFree = !sub.comped && sub.plan !== "free" && !(sub.paid_until && sub.paid_until >= today);
   const waiting = orders.find((o) => o.status === "pending");
@@ -84,19 +89,23 @@ export default async function SubscriptionPage() {
         </p>
         <p className={"mt-1 text-sm " + (over && !sub.comped ? "text-red-700" : "text-stone-600")}>
           {sub.comped
-            ? t("Gratis untuk kos ini, tanpa batas waktu.", "Free of charge for this kos, with no end date.")
+            ? others
+              ? t("Gratis untuk semua properti Anda, tanpa batas waktu.", "Free of charge for all your properties, with no end date.")
+              : t("Gratis untuk kos ini, tanpa batas waktu.", "Free of charge for this kos, with no end date.")
             : until
               ? over
                 ? t(`Berakhir ${formatDate(until, lang)}. Data tetap bisa dilihat, tetapi belum bisa diubah.`, `Ended ${formatDate(until, lang)}. You can still see your data, but can't change it.`)
                 : t(`Aktif sampai ${formatDate(until, lang)}`, `Active until ${formatDate(until, lang)}`)
               : t("Tanpa batas waktu.", "No end date.")}
         </p>
-        {canGoFree && <GoFree />}
+        {canGoFree && <GoFree main={main} others={others} />}
       </section>
+
+      {others > 0 && mainId && <PlanProperties places={covered} main={mainId} all={sub.plan === "juragan"} />}
 
       <section aria-labelledby="pilih" className="space-y-3">
         <h2 id="pilih" className="text-lg">{t("Pilih paket", "Choose a plan")}</h2>
-        <PlanPicker current={sub.plan} canPay={canPay} snap={ready ? snapConfig() : null} />
+        <PlanPicker current={sub.plan} canPay={canPay} snap={ready ? snapConfig() : null} main={main} others={others} />
         <p className="text-sm text-stone-600">
           {!ready && !sub.comped ? t("Pembayaran di sini segera dibuka. Mau naik paket sekarang? Tulis ke " + SITE.email + ".", "Paying here opens soon. Want to upgrade now? Write to " + SITE.email + ".") : t(
             "Semua harga dalam Rupiah. Jendela pembayaran Midtrans terbuka di halaman ini: QRIS atau GoPay, atau virtual account bank untuk jumlah besar. Tidak ada tagihan otomatis: Anda memperpanjang sendiri. Sisa hari paket sekarang tidak hilang; kalau ganti paket, dihitung sesuai harganya.",
