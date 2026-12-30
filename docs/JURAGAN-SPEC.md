@@ -4,8 +4,8 @@ Owner, 30 Dec 2026: a kos and a kontrakan in one account comes with Juragan:
 "two kos 6 kontrakan, or 4 kos 4 kontrakan, any mixture of that (max 8). 1
 account many properties."
 
-Status, 30 Dec 2026: step 1 is written and tested (migration 0098), not yet
-installed in the live database. The rest is a plan.
+Status, 30 Dec 2026: step 1 (migration 0098) is live in the database. The rest
+is a plan.
 
 ## Rules
 - One login, up to 8 properties. Any mix of kos and kontrakan; the kind is
