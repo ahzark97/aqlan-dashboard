@@ -4,8 +4,9 @@ Owner, 30 Dec 2026: a kos and a kontrakan in one account comes with Juragan:
 "two kos 6 kontrakan, or 4 kos 4 kontrakan, any mixture of that (max 8). 1
 account many properties."
 
-Status, 30 Dec 2026: step 1 (migration 0098) is live in the database. The rest
-is a plan.
+Status, 30 Dec 2026: step 1 (migration 0098) is live in the database. Step 2
+(0099, the switch button and "Tambah properti") is built and tested, not yet
+installed. The rest is a plan.
 
 ## Rules
 - One login, up to 8 properties. Any mix of kos and kontrakan; the kind is
@@ -39,12 +40,13 @@ they are: only the answer to "which property?" has to change.
 
 ## What could go wrong
 - **Saving in the wrong property.** Two properties can both have a room 1-2. A tab
-  still open on A while the browser moved to B must never save into B: each form
-  says which property it was made for, and the database refuses another one.
+  still open on A while the browser moved to B must never save into B. Every tab
+  sends the property it shows with each request (`x-kozin-page`, lib/properties.ts),
+  so it keeps working in A; a newly loaded page follows the cookie.
 - **Deleting one property must not delete the login.** Done in 0098: the login
   moves to another property first (`private.move_home`).
-- Files (ID photos, logo, receipts): check on the live Supabase that Storage passes
-  the header on. If not, files of an extra property are refused, not leaked.
+- Files (ID photos, logo, receipts): since 0099 the access follows from the folder
+  a file is in and the person's role at that property, not from what is on screen.
 - Emails: one per person, not one per property.
 - A staff member working at two properties: one login, a role per property.
 - The plan ends: the owner picks one property to go on with. The others become
@@ -57,6 +59,10 @@ they are: only the answer to "which property?" has to change.
 4. "Semua properti": money, late rent and empty units of all of them on one screen.
 5. Staff per property.
 6. Bring in a property that already has its own account.
+Step 2 is only for accounts that have Juragan for free, until step 3 can charge for
+several properties. A property added by mistake can't be removed by its owner yet:
+that is the account deletion page, which is switched off.
+
 Then the landing page, prices and FAQ lose "Segera" for this part.
 
 Later, separate: profit sharing with partners, comparing profit between properties.

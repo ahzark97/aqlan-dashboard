@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { KosPlan } from "@/lib/plan";
+import type { Place, Places } from "@/lib/properties";
 
 export type Role = "owner" | "staff";
 // The kinds of staff (0086, 0087, docs/ROLES-SPEC.md).
@@ -16,6 +17,10 @@ export type CurrentUser = {
   profile: { fullName: string; role: Role; staffRole: StaffRole | null; manages: boolean; finance: boolean; reports: boolean } | null;
   // Worked at a kos before; the owner has stopped this person's access.
   removed: boolean;
+  // Not (any more) at the property this browser has open, but at another one.
+  elsewhere: boolean;
+  places: Place[]; // every property of this person
+  mayAdd: boolean; // one more property
   plan: KosPlan | null;
 };
 
@@ -29,21 +34,29 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const claims = data?.claims;
   if (!claims?.sub) redirect("/login");
 
-  const [{ data: row }, { data: plan }, { data: needsCode }] = await Promise.all([
+  const [{ data: row }, { data: plan }, { data: needsCode }, { data: known }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", claims.sub).maybeSingle(),
     supabase.rpc("my_plan"),
     supabase.rpc("needs_code"),
+    supabase.rpc("my_places"), // nothing until 0099 is in the database
   ]);
   // Two-step sign-in: the password was right, the code is still missing. The
   // database gives nothing until then (0075).
   if (needsCode === true) redirect("/login/kode");
-  const profile = row?.active === false ? null : row;
+  // Since 0099 the role comes from the property on screen; the row in profiles
+  // only holds the role at someone's first property.
+  const places = (known as Places | null) ?? null;
+  const first = row?.active === false ? null : row;
+  const profile = places?.list.length ? places.me : first;
 
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     profile: profile ? access(profile) : null,
-    removed: row?.active === false,
+    removed: row?.active === false && !places?.list.length,
+    elsewhere: Boolean(places?.list.length && !places.me),
+    places: places?.list ?? [],
+    mayAdd: places?.may_add === true,
     plan: (plan as KosPlan | null) ?? null,
   };
 });

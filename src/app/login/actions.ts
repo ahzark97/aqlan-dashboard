@@ -1,8 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { PROPERTY_COOKIE } from "@/lib/properties";
 import { getT } from "@/lib/i18n";
 
 export type LoginState = { error: string | null; email: string };
@@ -55,5 +56,6 @@ export async function logout() {
   // Only this device. The default ("global") would sign the same account out
   // on every phone and computer at once.
   await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(PROPERTY_COOKIE); // the next person has their own properties
   redirect("/login");
 }

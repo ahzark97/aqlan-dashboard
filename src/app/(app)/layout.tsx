@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BottomBar, BottomNav, MenuList, Nav } from "./nav";
 import { ScrollToHash } from "@/components/scroll-to-hash";
-import { AccountGate, KosName, UserBadge } from "./account";
+import { AccountGate, KosName, PropertySlot, UserBadge } from "./account";
 import { FeatureTip } from "./feature-tip";
 import { TapFeedback } from "@/components/tap-feedback";
 import { WithLang } from "@/components/with-lang";
@@ -39,6 +39,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               }
             />
           </Link>
+          <div className="mr-auto md:mr-0">
+            <Suspense fallback={null}>
+              <WithLang>
+                <PropertySlot />
+              </WithLang>
+            </Suspense>
+          </div>
           <div className="md:hidden">
             <Suspense fallback={<div className="h-8 w-24" />}>
               <WithLang>

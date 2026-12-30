@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { PAGE_HEADER, PROPERTY_COOKIE, chosen } from "@/lib/properties";
 import { io } from "next/cache";
 import { supabaseKey, supabaseUrl } from "./env";
 
@@ -14,7 +15,12 @@ export async function createClient() {
   // immediately during real requests.
   await io();
 
+  // Which property (0098). The database gives nothing for one this person
+  // doesn't belong to. Nobody has chosen: their first one.
+  const kos = chosen((await headers()).get(PAGE_HEADER), cookieStore.get(PROPERTY_COOKIE)?.value);
+
   return createServerClient(supabaseUrl(), supabaseKey(), {
+    ...(kos ? { global: { headers: { "x-kozin-kos": kos } } } : {}),
     cookies: {
       getAll() {
         return cookieStore.getAll();

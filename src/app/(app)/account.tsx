@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signupAllowed } from "@/lib/signup";
 import { AccountFace } from "./account-face";
 import { WaitGate } from "./waiting";
+import { PageProperty, PropertySwitch } from "./property-switch";
 import { PlanNotice } from "./plan-notice";
 import { PlanTag } from "@/components/plan-tag";
 import { paidPlan } from "@/lib/plan";
@@ -70,6 +71,17 @@ function LogoutHere({ label }: { label: string }) {
 export async function AccountGate({ children }: { children: ReactNode }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()]);
   if (!user.profile) {
+    if (user.elsewhere) {
+      return (
+        <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
+          <h1 className="text-lg">{t("Properti ini tidak bisa dibuka lagi", "You can't open this property any more")}</h1>
+          <p className="mt-2 text-sm">{t("Akses Anda ke properti ini sudah dihentikan, atau propertinya sudah dihapus.", "Your access to this property was stopped, or the property was deleted.")}</p>
+          {/* a whole new page on purpose: this tab still says it shows the old property */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/properti/awal" className="key key-teal key-small mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold">{t("Buka properti lain", "Open another property")}</a>
+        </div>
+      );
+    }
     if (user.removed) {
       return (
         <div className="mx-auto max-w-md rounded-2xl border border-gold-200 bg-gold-50 p-6 text-stone-900">
@@ -98,6 +110,19 @@ export async function AccountGate({ children }: { children: ReactNode }) {
     <>
       <PlanNotice user={user} />
       {user.plan?.waiting ? <WaitGate>{children}</WaitGate> : children}
+    </>
+  );
+}
+
+// Beside the logo: which property, and one tap to another. Only for who has
+// more than one, or may add one.
+export async function PropertySlot() {
+  const { places, mayAdd, plan, profile } = await getCurrentUser();
+  if (!plan || !profile || (places.length < 2 && !mayAdd)) return null;
+  return (
+    <>
+      <PageProperty id={plan.property} house={plan.category === "kontrakan"} />
+      <PropertySwitch places={places} here={plan.property} mayAdd={mayAdd} />
     </>
   );
 }

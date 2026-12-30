@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
+import { PAGE_HEADER, readPage } from "./properties";
 import { HOUSE_COOKIE, LANG_COOKIE, countryOf, firstLang, isLang, makeT, type Lang, type T } from "./i18n-shared";
 
 // Server side: the language saved on this device (cookie), else see firstLang.
@@ -21,7 +22,9 @@ export const pageT = (lang: Lang): T => makeT(lang, found().house);
 // Inside the app a kontrakan reads "rumah" for "kamar"; public pages pass false.
 export async function getT(app = true): Promise<{ t: T; lang: Lang }> {
   const lang = await getLang();
-  const house = app && (await cookies()).get(HOUSE_COOKIE)?.value === "1";
+  // A tab says what it is showing itself: another tab may have another property open.
+  const page = app ? readPage((await headers()).get(PAGE_HEADER)) : null;
+  const house = app && (page ? page.house : (await cookies()).get(HOUSE_COOKIE)?.value === "1");
   if (house) found().house = true;
   return { t: makeT(lang, house), lang };
 }

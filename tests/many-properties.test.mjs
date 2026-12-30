@@ -161,3 +161,60 @@ owner("daftar properti tidak bisa dibaca atau diisi dari aplikasi, dan login dua
   await t.q("select set_config('test.aal', 'aal2', true)");
   assert.equal(await here(t), b.kos);
 });
+
+// Step 2 (0099): adding and switching.
+const juragan = async (t, kos) => { await t.be("admin"); await t.q("update subscriptions set plan = 'juragan', comped = true where property_id = $1", [kos]); await t.be(OWNER); };
+owner("tambah properti: sampai 8, langsung siap dipakai, dan hanya dengan Juragan", async (t) => {
+  const home = await here(t);
+  await t.be("admin"); await t.q("update subscriptions set plan = 'pro', comped = true where property_id = $1", [home]); await t.be(OWNER);
+  await t.refused("select add_property('Kos Dua')", [], /paket Juragan/);
+  assert.equal(await t.one("select my_places() ->> 'may_add'"), "false");
+  await juragan(t, home);
+  assert.equal(await t.one("select tip_facts() ->> 'one_property'"), "true");
+  await t.refused("select add_property(' x ')", [], /Isi nama properti/);
+  const kos = await t.one("select add_property('Kos Dua')");
+  await t.refused("select add_property(' kos dua ')", [], /nama ini/);
+  assert.equal(await here(t), home, "tidak pindah sendiri");
+  await at(t, kos);
+  assert.deepEqual([await here(t), (await rights(t)).o, await t.one("select can_write()"), await t.one("select property_name from property_settings")], [kos, true, true, "Kos Dua"]);
+  for (const [n, min] of [["document_requirements", 6], ["expense_categories", 8], ["facility_types", 9]]) assert.ok(await t.one(`select count(*)::int from ${n}`) >= min, n);
+  await t.q("insert into rooms (code, floor) values ('1-1', 1)");
+  await at(t);
+  for (let n = 3; n <= 8; n++) await t.q("select add_property($1)", [`Properti ${n}`]);
+  await t.refused("select add_property('Yang kesembilan')", [], /paling banyak 8/);
+  const p = await t.one("select my_places()");
+  assert.deepEqual([p.list.length, p.list[0].id, p.may_add, p.me.role, p.me.property], [8, home, false, "owner", home]);
+  assert.equal(await t.one("select tip_facts() ->> 'one_property'"), "false");
+});
+
+owner("daftar properti: peran masing-masing, dan yang dihentikan tidak ada", async (t) => {
+  const b = await property(t, 1), c = await property(t, 2);
+  await join(t, OWNER, b.kos, { role: "staff", staff_role: "cleaner" }); await join(t, OWNER, c.kos, { active: false });
+  await t.be(OWNER); await at(t, b.kos);
+  const p = await t.one("select my_places()");
+  assert.deepEqual(p.list.map((x) => x.role), ["owner", "staff"]);
+  assert.deepEqual([p.me.property, p.me.role, p.me.staff_role], [b.kos, "staff", "cleaner"]);
+  await at(t, c.kos); const gone = await t.one("select my_places()");
+  assert.equal(gone.me, null); assert.equal(gone.list.length, 2);
+  await t.be(STRANGER); assert.deepEqual((await t.one("select my_places()")).list, []);
+  await t.be(null); await t.refused("select my_places()", [], /permission denied/); await t.refused("select add_property('x')", [], /permission denied/);
+});
+
+owner("berkas: menurut foldernya, bukan menurut properti yang sedang dibuka", async (t) => {
+  const home = await here(t), b = await property(t, 1), c = await property(t, 2);
+  await join(t, OWNER, b.kos, { role: "staff" }); await join(t, STAFF, b.kos, { role: "staff", staff_role: "admin" });
+  await t.be("admin");
+  for (const [bucket, name] of [["tenant-docs", "lama/ktp.jpg"], ["tenant-docs", `${home}/ktp.jpg`], ["tenant-docs", `${b.kos}/ktp.jpg`], ["tenant-docs", `${c.kos}/ktp.jpg`], ["facility-photos", `${home}/a.jpg`], ["facility-photos", `${b.kos}/b.jpg`], ["facility-photos", `${c.kos}/c.jpg`], ["payment-proofs", `${b.kos}/p.jpg`], ["kos-logo", `${b.kos}/l.png`]]) await t.q("insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, name]);
+  const seen = async () => (await t.q("select name from storage.objects")).map((x) => x.name.replace(home, "A").replace(b.kos, "B").replace(c.kos, "C")).sort();
+  for (const kos of [undefined, home, b.kos]) { // the same whatever is on screen
+    await t.be(OWNER); await at(t, kos);
+    assert.deepEqual(await seen(), ["A/a.jpg", "A/ktp.jpg", "B/b.jpg", "B/l.png", "lama/ktp.jpg"]);
+    await t.be(STAFF);
+    assert.deepEqual(await seen(), ["A/a.jpg", "B/b.jpg", "B/l.png", "B/p.jpg"]);
+  }
+  await t.be(OWNER);
+  await t.refused("insert into storage.objects (bucket_id, name) values ('tenant-docs', $1)", [`${b.kos}/x.jpg`]);
+  await t.refused("insert into storage.objects (bucket_id, name) values ('facility-photos', $1)", [`${c.kos}/x.jpg`]);
+  await t.q("insert into storage.objects (bucket_id, name) values ('tenant-docs', $1)", [`${home}/x.jpg`]);
+  await t.be(STRANGER); assert.deepEqual(await seen(), []);
+});

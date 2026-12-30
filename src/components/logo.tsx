@@ -41,7 +41,7 @@ export function Logo({
   const light = tone === "light";
   return (
     <span className={"inline-flex items-center " + (large ? "gap-3.5" : "gap-2.5")}>
-      <LogoMark className={large ? "h-14 w-14" : "h-9 w-9"} inverted={tone === "auto" ? "auto" : light} />
+      <LogoMark className={large ? "h-14 w-14 shrink-0" : "h-9 w-9 shrink-0"} inverted={tone === "auto" ? "auto" : light} />
       <span className="logo-words text-left leading-none">
         <span
           className={

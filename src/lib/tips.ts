@@ -15,6 +15,7 @@ export type TipFacts = {
   day_rent: boolean; // rooms by the day are on, or it is a kontrakan (0095)
   jobs: boolean; // the owner said who does which work (0096)
   given: boolean; // a task was given to one person (0094)
+  one_property?: boolean; // may add another property and hasn't (0099)
 };
 export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
 type Rule = Omit<Tip, "href"> & { href: string | ((f: TipFacts) => string); pro?: true; phone?: true; when: (f: TipFacts) => boolean };
@@ -49,6 +50,8 @@ export const TIPS: Rule[] = [
     title: ["Barang apa saja di tiap kamar?", "What's in each room?"], body: ["Catat kasur, AC, dan lemari, supaya jelas kalau ada yang rusak atau hilang. Daftar Excel bisa diimpor.", "Record mattresses, ACs and wardrobes, so damage or loss is clear. An Excel list can be imported."], go: ["Impor barang", "Import items"] },
   { key: "poster", menu: "/pengaturan", href: "/poster", when: (f) => f.living >= 3,
     title: ["Aturan kos siap cetak", "House rules, ready to print"], body: ["Ada poster aturan, WiFi, dan sampah. Tulisannya bisa diubah.", "Posters for rules, WiFi and rubbish. You can change the text."], go: ["Lihat poster", "See the posters"] },
+  { key: "properties", menu: "/setup", href: "/?properti", when: (f) => f.one_property === true && f.living >= 1,
+    title: ["Punya kos atau kontrakan lain?", "Do you have another kos or rental house?"], body: ["Tambahkan ke akun ini, lalu pindah dengan tombol di sebelah logo. Datanya tetap terpisah.", "Add it to this account, then switch with the button beside the logo. The data stays apart."], go: ["Tambah properti", "Add a property"] },
   { key: "past", menu: "/kamar", href: "/pengaturan/impor?jenis=lama", when: (f) => f.imported.includes("tenants") && !f.imported.includes("past") && f.living >= 3,
     title: ["Simpan riwayat penghuni lama", "Keep your past tenants"], body: ["Daftar siapa yang pernah tinggal juga bisa diimpor.", "Your list of who lived here before can be imported too."], go: ["Impor penghuni lama", "Import past tenants"] },
   { key: "day-rent", menu: "/pengaturan", href: "/pengaturan?tab=harga#s-day-rent", pro: true, when: (f) => f.day_rent === false && f.living >= 1 && f.units - f.living >= 3,
