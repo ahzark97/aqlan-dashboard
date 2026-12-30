@@ -1,6 +1,6 @@
-import { isOwner, manages, seesReports, sources } from "@/lib/auth";
+import { isCleaner, isOwner, manages, seesReports, sources } from "@/lib/auth";
 import Link from "next/link";
-import { BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
+import { ListTodo, CalendarDays, BarChart3, BedDouble, Hammer, MessageCircle, ReceiptText, UserPlus, Wallet, Wind, Wrench, Zap, type LucideIcon, AlarmClock, Users, MessageSquareText } from "lucide-react";
 import { cache, Suspense } from "react";
 import { listRooms, rentableCount } from "@/lib/rooms";
 import { isHouse } from "@/lib/house";
@@ -440,7 +440,7 @@ async function Today() {
 // units are due, from the same rule as the Fasilitas page.
 async function Shortcuts({ owner, reports }: { owner: boolean; reports: boolean }) {
   const supabase = await createClient();
-  const src = await sources();
+  const [src, cleaner] = await Promise.all([sources(), isCleaner()]);
   const [{ t }, { data: kos }, { data: prefs }] = await Promise.all([
     getT(),
     supabase.from(src.kos).select("caretaker_name, caretaker_phone").maybeSingle(),
@@ -466,11 +466,15 @@ async function Shortcuts({ owner, reports }: { owner: boolean; reports: boolean 
   const late: Shortcut = { href: "/pembayaran#late", label: t("Sewa telat", "Overdue rent"), note: t("Siapa yang belum bayar", "Who hasn't paid yet"), icon: AlarmClock };
   const tenants: Shortcut = { href: "/kamar#penghuni", label: t("Daftar penghuni", "Tenant list"), note: t("Kontak dan masa sewa", "Contacts and lease dates"), icon: Users };
   const messages: Shortcut = { href: "/pesan#kirim", label: t("Kirim pesan WhatsApp", "Send a WhatsApp message"), note: t("Calon penyewa dan penghuni", "Prospects and tenants"), icon: MessageSquareText };
+  const tasks: Shortcut = owner
+    ? { href: "/tugas?tambah=1", label: t("Tambah tugas", "Add a task"), note: t("Untuk Anda atau staf", "For you or your staff"), icon: ListTodo }
+    : { href: "/tugas", label: t("Tugas", "Tasks"), note: t("Yang perlu dikerjakan", "What needs doing"), icon: ListTodo };
+  const calendar: Shortcut = { href: "/kamar/kalender", label: t("Kalender kamar", "Room calendar"), note: t("Kapan kamar kosong", "When rooms are empty"), icon: CalendarDays };
   // Each user's own picks (Atur), or the built-in set: owners lead with
   // money, staff with daily jobs. Staff never get money pages.
   const chatTile: Shortcut = chat ?? { href: "/kamar", label: t(`Chat ${caretaker}`, `Chat ${caretaker}`), note: t("Nomor belum diisi pemilik", "The owner hasn't added the number"), icon: MessageCircle };
-  const all: Record<ShortcutKey, Shortcut> = { rent, late, report, tenant, tenants, upkeep, repairs, bills, token, ac, rooms, chat: chatTile, messages };
-  const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner, reports);
+  const all: Record<ShortcutKey, Shortcut> = { rent, late, report, tenant, tenants, upkeep, repairs, bills, token, ac, rooms, chat: chatTile, messages, tasks, calendar };
+  const picked = pickShortcuts(prefs?.dashboard_shortcuts as string[] | null, owner, reports, cleaner);
   const links = picked.map((k) => all[k]);
   const free = !planHas((await getCurrentUser()).plan, "pro");
   const cols = links.length >= 6 ? "sm:grid-cols-3" : links.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4";
@@ -480,7 +484,7 @@ async function Shortcuts({ owner, reports }: { owner: boolean; reports: boolean 
         <h2 id="pintas" className="text-lg">
           {t("Jalan pintas", "Shortcuts")}
         </h2>
-        <ShortcutsEditor items={allowedShortcuts(owner, reports).map((k) => ({ key: k, label: all[k].label }))} current={picked} />
+        <ShortcutsEditor items={allowedShortcuts(owner, reports, cleaner).map((k) => ({ key: k, label: all[k].label }))} current={picked} />
       </div>
       <ul className={"grid grid-cols-2 gap-2 " + cols}>
         {links.map((l, i) => (

@@ -29,7 +29,7 @@ export const paidPlan = (user: { plan: KosPlan | null; profile: { role: string }
 
 // Whole pages that come with Pro. Free owners see them in the menu with a
 // "Pro" tag, and a sample inside.
-const PRO_PAGES = ["/bill", "/fasilitas", "/tugas", "/laporan"];
+const PRO_PAGES = ["/bill", "/fasilitas", "/tugas", "/laporan", "/kamar/kalender"];
 export const isProPage = (href: string) => PRO_PAGES.includes(href.split(/[?#]/)[0]);
 
 // How many staff the plan holds (migration 0061 enforces it); null = no limit.

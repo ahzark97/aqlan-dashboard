@@ -23,7 +23,7 @@ type Raw = {
 const COLUMNS = "id, source, kind, title, note, due_on, repeat, status, created_at, done_at, done_note, done_by, room:rooms(id, code)";
 
 export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
-  const [{ t }, user, supabase, { tab: raw }] = await Promise.all([getT(), getCurrentUser(), createClient(), searchParams]);
+  const [{ t }, user, supabase, { tab: raw, tambah }] = await Promise.all([getT(), getCurrentUser(), createClient(), searchParams]);
   if (!planHas(user.plan, "pro")) return <NeedsPlanPage page="tasks" />;
   const tab = raw === "nanti" || raw === "selesai" ? raw : "sekarang";
   const owner = user.profile?.role === "owner", runs = user.profile?.manages === true;
@@ -76,7 +76,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tugas">) {
           { href: "/tugas?tab=selesai", label: t("Selesai", "Done"), short: t("Selesai", "Done"), on: tab === "selesai" },
         ]}
       />
-      {ready && tab !== "selesai" && <AddTask rooms={list} today={today} team={runs ? team : []} me={user.id} kinds={!noJobs && team.length > 1} jobs={jobs} names={Object.fromEntries(team.map((p) => [p.id, p.name]))} />}
+      {ready && tab !== "selesai" && <AddTask start={Boolean(tambah)} rooms={list} today={today} team={runs ? team : []} me={user.id} kinds={!noJobs && team.length > 1} jobs={jobs} names={Object.fromEntries(team.map((p) => [p.id, p.name]))} />}
 
       {(ready || tab !== "sekarang") && (
         <Panel title={tab === "selesai" ? t("Selesai 30 hari terakhir", "Done in the last 30 days") : tab === "nanti" ? t("Dijadwalkan", "Scheduled") : t("Tugas dan laporan", "Tasks and reports")} id="tasks">

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/lib/i18n";
-import { requireActiveUser } from "@/lib/auth";
+import { isCleaner, requireActiveUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { SHORTCUT_MAX, allowedShortcuts } from "@/lib/shortcuts";
 
@@ -12,7 +12,7 @@ export type ShortcutsState = { ok: boolean; error: string | null };
 export async function saveShortcuts(keys: string[]): Promise<ShortcutsState> {
   const { t } = await getT();
   const user = await requireActiveUser();
-  const allowed = new Set<string>(allowedShortcuts(user.profile.manages, user.profile.reports));
+  const allowed = new Set<string>(allowedShortcuts(user.profile.manages, user.profile.reports, await isCleaner()));
   const picks = [...new Set(keys)].filter((k) => allowed.has(k));
   if (picks.length > SHORTCUT_MAX) return { ok: false, error: t(`Maksimal ${SHORTCUT_MAX} jalan pintas.`, `At most ${SHORTCUT_MAX} shortcuts.`) };
   const supabase = await createClient();

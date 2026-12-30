@@ -21,9 +21,10 @@ const small = "key key-small inline-flex min-h-11 items-center gap-1.5 rounded-l
 
 // team: who a task can be given to; empty for staff, who add tasks for everyone.
 // kinds: there is a team, so the kind of work matters; jobs: who does which.
-export function AddTask({ rooms, today, team, me, kinds, jobs, names }: { rooms: Room[]; today: string; team: Person[]; me: string; kinds: boolean; jobs: JobPeople | null; names: Record<string, string> }) {
+// start: open straight away, from the Dashboard shortcut.
+export function AddTask({ start = false, rooms, today, team, me, kinds, jobs, names }: { start?: boolean; rooms: Room[]; today: string; team: Person[]; me: string; kinds: boolean; jobs: JobPeople | null; names: Record<string, string> }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(start);
   const [round, setRound] = useState(0);
   const [ok, setOk] = useState<string | null>(null);
   return (
