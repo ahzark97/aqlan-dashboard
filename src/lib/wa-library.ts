@@ -8,7 +8,7 @@ import { blockLetter } from "@/lib/room-code";
 export type Audience = "calon" | "penghuni";
 export type FillKey =
   | "nama" | "kamar" | "tanggal" | "jam" | "catatan"
-  | "kos" | "alamat" | "maps" | "harga" | "kamar_kosong" | "fasilitas" | "aturan" | "syarat" | "rekening" | "dp" | "deposit" | "tarif_tamu" | "penjaga" | "no_penjaga"
+  | "kos" | "alamat" | "maps" | "harga" | "kamar_kosong" | "fasilitas" | "aturan" | "aturan_tamu" | "syarat" | "rekening" | "dp" | "deposit" | "tarif_tamu" | "penjaga" | "no_penjaga"
   | "wifi" | "kode_gerbang" | "grup";
 
 // ask: filled in per message; the rest comes from the kos's own data.
@@ -26,6 +26,7 @@ export const FILLS: Record<FillKey, { id: string; en: string; ask?: boolean; whe
   kamar_kosong: { id: "Kamar kosong dan lantainya", en: "Empty rooms and floors", where: "/kamar" },
   fasilitas: { id: "Fasilitas", en: "Facilities", where: "/fasilitas" },
   aturan: { id: "Tata tertib", en: "House rules", where: "/pengaturan?tab=kos#s-contract" },
+  aturan_tamu: { id: "Aturan tamu di tata tertib", en: "Guest rule in the house rules", where: "/pengaturan?tab=kos#s-contract" },
   syarat: { id: "Dokumen yang diminta", en: "Documents asked for", where: "/pengaturan?tab=kos" },
   rekening: { id: "Rekening", en: "Account", where: "/pengaturan?tab=harga#s-bank" },
   dp: { id: "DP booking", en: "Down payment", where: "/pengaturan?tab=harga#s-fees" },
@@ -77,7 +78,7 @@ export const LIBRARY: QuickMessage[] = [
   m("calon", "fasilitas", "Fasilitas", "Facilities", "Halo Kak {nama}, fasilitas {kos}:\n\n{fasilitas}\n\nMau lihat langsung? Bisa saya jadwalkan surveinya 😊"),
   m("calon", "lokasi", "Lokasi kos", "Location", "Halo Kak {nama}, ini lokasi {kos}:\n📍 {alamat}\n{maps}\n\nKalau naik ojek atau taksi online, titiknya bisa pakai alamat di atas. Kabari saat berangkat ya, supaya ada yang menyambut."),
   m("calon", "foto", "Kirim foto kos", "Send photos", "Halo Kak {nama}, ini foto kamar {kamar} di {kos} ya 📸\n\n💰 Sewa: {harga}\n\nKalau cocok, mau survei hari apa?"),
-  m("calon", "tamu_calon", "Aturan tamu dan jam berkunjung", "Visitors and visiting hours", "Halo Kak {nama}, soal tamu di {kos}:\n\n👋 Berkunjung: {catatan}\n🌙 Menginap: {tarif_tamu}, kabari dulu sebelumnya\n\nAda yang mau dipastikan lagi? 😊"),
+  m("calon", "tamu_calon", "Aturan tamu dan jam berkunjung", "Visitors and visiting hours", "Halo Kak {nama}, soal tamu di {kos}:\n\n👋 Berkunjung: {catatan}\n🌙 Menginap: {tarif_tamu}, kabari dulu sebelumnya\n📋 Aturan: {aturan_tamu}\n\nAda yang mau dipastikan lagi? 😊"),
   m("calon", "parkir", "Parkir motor dan mobil", "Parking", "Halo Kak {nama}, soal parkir di {kos}: {catatan}.\n\nUntuk menurunkan barang saat pindahan, kabari jamnya dulu ya, supaya kami bantu carikan tempat berhenti."),
   m("calon", "video_call", "Tawarkan video call kamar", "Offer a video call", "Halo Kak {nama}, kalau belum sempat datang, kamarnya bisa dilihat lewat video call 📱\n\n🗓️ {tanggal}, jam {jam}\n\nJamnya cocok? Kalau tidak, kabari jam lain yang bisa ya."),
   m("calon", "nego", "Menjawab tawaran harga", "Answer to a lower offer", "Halo Kak {nama}, terima kasih tawarannya 🙏 Harga sewanya {harga}, sudah termasuk fasilitas yang saya kirim.\n\nYang bisa saya bantu: {catatan}.\n\nBagaimana, cocok?"),
@@ -109,7 +110,7 @@ export const LIBRARY: QuickMessage[] = [
   m("penghuni", "keluhan_selesai", "Perbaikan selesai", "Repair done", "Halo Kak {nama}, {catatan} di kamar {kamar} sudah selesai diperbaiki ✅\n\nMohon dicek ya. Kalau masih bermasalah, langsung kabari supaya kami perbaiki lagi."),
   m("penghuni", "barang_menyusul", "Barang kamar menyusul", "Item still to come", "Halo Kak {nama}, maaf, {catatan} untuk kamar {kamar} belum datang. Perkiraan sampai {tanggal}, dan langsung kami antar ke kamar.\n\nKalau sementara perlu pengganti, kabari ya 🙏"),
   m("penghuni", "saya_cek", "Saya cek dulu", "Let me look into it", "Halo Kak {nama}, pesannya sudah saya baca. Saya cek dulu dan kabari paling lambat {tanggal}, jam {jam} ya 🙏"),
-  m("penghuni", "tamu", "Aturan tamu menginap", "Overnight guest rules", "Halo Kak {nama}, kalau ada tamu yang mau menginap, mohon kabari dulu ya. Biayanya {tarif_tamu}, dibayar sebelum menginap.\n\nYang perlu dikirim:\n1. Nama dan nomor HP tamu\n2. Berapa orang\n3. Tanggal masuk dan keluar\n4. Bukti transfer\n\nSelama menginap, tamu mengikuti tata tertib, dan Kakak tetap penanggung jawab kamarnya. Terima kasih 🙏"),
+  m("penghuni", "tamu", "Aturan tamu menginap", "Overnight guest rules", "Halo Kak {nama}, kalau ada tamu yang mau menginap, mohon kabari dulu ya. Biayanya {tarif_tamu}, dibayar sebelum menginap.\n\n📋 Aturan: {aturan_tamu}\n\nYang perlu dikirim:\n1. Nama dan nomor HP tamu\n2. Berapa orang\n3. Tanggal masuk dan keluar\n4. Bukti transfer\n\nSelama menginap, tamu mengikuti tata tertib, dan Kakak tetap penanggung jawab kamarnya. Terima kasih 🙏"),
   m("penghuni", "kamar_harian", "Kamar harian untuk keluarga atau teman", "A room by the day for family", "Halo Kak {nama}, untuk keluarga atau teman yang datang, pilihannya:\n\n1️⃣ Menginap di kamar Kakak: {tarif_tamu}\n2️⃣ Kamar terpisah: {catatan}\n\nMohon dibayar di muka ke:\n{rekening}\n\nMau yang mana, untuk berapa orang, dan tanggal berapa?"),
   m("penghuni", "sehari_hari", "Sampah, paket, dan laundry", "Rubbish, parcels and laundry", "Halo Kak {nama}, info sehari-hari di {kos}:\n\n🗑️ Sampah: ikat plastiknya, lalu buang ke tempat sampah besar\n📦 Paket saat Kakak pergi: titip ke {penjaga} ({no_penjaga}), kabari dulu\n🧺 Laundry, warung, dan galon: {catatan}\n\nAda yang mau ditanyakan? 😊"),
   m("penghuni", "berisik", "Teguran suara berisik", "Noise reminder", "Halo Kak {nama}, ada penghuni yang terganggu suara dari kamar {kamar}. Boleh tolong dikecilkan, terutama setelah jam 22.00? Terima kasih pengertiannya 🙏"),
@@ -147,6 +148,21 @@ export const GROUP_LINK = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]{10,60}$
 
 // A message to a whole group greets everyone and names nobody.
 export const forGroup = (body: string) => body.replace(/\b(Halo|Hai) Kak \{nama\}/g, "$1 semua").replace(/, Kak \{nama\}/g, "").replace(/Kak \{nama\}/g, "semua");
+
+// What the kos's own house rules say about guests, so it is written once. A
+// rule headed "Tamu" wins; without one, every rule that mentions guests.
+export function guestRule(rules: string): string {
+  const points: string[] = [];
+  let open = false;
+  for (const raw of rules.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) open = false;
+    else if (open && !/^(?:\d+[.)]|[-•*])\s/.test(line)) points[points.length - 1] += " " + line;
+    else { points.push(line.replace(/^(?:\d+[.)]|[-•*])\s*/, "")); open = true; }
+  }
+  const headed = points.filter((p) => /^(?:aturan )?tamu\s*[.:]\s*\S/i.test(p));
+  return (headed.length ? headed.map((p) => p.replace(/^[^.:]*[.:]\s*/, "")) : points.filter((p) => /\btamu\b|\bberkunjung\b|lawan jenis/i.test(p))).join(" ");
+}
 
 // The other way round from fillBody: the text as it was changed by hand, with
 // what Kozin filled in turned back into fill-ins, so it can be kept.

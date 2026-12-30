@@ -13,7 +13,7 @@ import { listRooms } from "@/lib/rooms";
 import { dayStays, loadDayRates } from "@/lib/relative-stays";
 import { createClient } from "@/lib/supabase/server";
 import { rupiah } from "@/lib/format";
-import { listMessages, type FillKey, type SavedMessage } from "@/lib/wa-library";
+import { guestRule, listMessages, type FillKey, type SavedMessage } from "@/lib/wa-library";
 import { loadTemplates } from "@/lib/templates";
 import { TemplatesForm } from "../pengaturan/templates-form";
 import { loadPhotosSafe } from "./load-photos";
@@ -76,6 +76,7 @@ export async function QuickMessages({ room }: { room?: string }) {
     kamar_kosong: free.length ? free.map((r) => (house ? r.code : `${r.code} (lantai ${r.floor})`)).join(", ") : "sedang penuh",
     fasilitas: [inRoom.length ? word(`Di kamar: ${inRoom.join(", ")}`) : null, shared.length ? `Bersama: ${shared.join(", ")}` : null].filter(Boolean).join("\n"),
     aturan: rulesText(s?.house_rules, house).trim(),
+    aturan_tamu: guestRule(rulesText(s?.house_rules, house)),
     syarat: papers.map((p) => `• ${p}`).join("\n"),
     rekening: [main, ...payouts.map(payoutLine)].filter(Boolean).join("\n"),
     dp: money(s?.booking_dp_amount),

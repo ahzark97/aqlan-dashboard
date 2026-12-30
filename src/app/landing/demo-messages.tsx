@@ -47,6 +47,7 @@ export function DemoMessages({ rooms }: { rooms: DemoRoom[] }) {
     dp: rp(600000),
     rekening: "Bank Contoh 000-111-222 a.n. Ratna",
     tarif_tamu: `${rp(50000)} per orang per malam`,
+    aturan_tamu: "Tamu menginap diberitahukan dulu ke pemilik atau penjaga.",
     penjaga: "Pak Joko",
     no_penjaga: "0812-0000-0000",
     wifi: "KosMelati, kata sandi: contoh123",

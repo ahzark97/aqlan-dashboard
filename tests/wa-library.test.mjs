@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { createJiti } = createRequire(import.meta.url)("jiti");
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " ");
-const { GROUPS, GROUP_LINK, LIBRARY, TOP, fillBody, forGroup, groupOfMessage, listMessages, ownKey, readWifis, unfill, usedFills, wifiText, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
+const { GROUPS, GROUP_LINK, LIBRARY, TOP, fillBody, forGroup, groupOfMessage, guestRule, listMessages, ownKey, readWifis, unfill, usedFills, wifiText, wrongFills } = await createJiti(import.meta.url, { alias: { "@": root + "src" } }).import("../src/lib/wa-library.ts");
 
 test("setiap pesan bawaan memakai isian yang dikenal, dan kuncinya unik", () => {
   assert.equal(new Set(LIBRARY.map((m) => m.key)).size, LIBRARY.length);
@@ -43,6 +43,14 @@ test("urutan: disematkan, paling sering dikirim, lalu bawaan; kata-kata pemilik 
 });
 
 test("isian yang kosong terlihat", () => assert.equal(fillBody("Jam {jam} di {kos}", { kos: "Melati" }), "Jam … di Melati"));
+
+test("aturan tamu diambil dari tata tertib kos", () => {
+  assert.equal(guestRule("4. Larangan. Dilarang berjudi.\n\n5. Tamu. Tamu pria hanya sampai teras.\nLapor dulu.\n\n6. Kunci. Tamu tidak dipinjami kunci."), "Tamu pria hanya sampai teras. Lapor dulu.");
+  assert.equal(guestRule("1. Jaga ketenangan.\r\n2. Tamu menginap diberitahukan dulu.\r\n3. Jaga kebersihan."), "Tamu menginap diberitahukan dulu.");
+  assert.equal(guestRule("- Dilarang merokok\n- Tamu lawan jenis dilarang masuk"), "Tamu lawan jenis dilarang masuk");
+  assert.equal(guestRule("1. Jaga ketenangan."), "");
+  for (const k of ["tamu", "tamu_calon"]) assert.ok(usedFills(LIBRARY.find((m) => m.key === k).body).includes("aturan_tamu"), k);
+});
 
 test("baris info tanpa data tidak ikut; yang diisi sendiri, WiFi dan kode tetap terlihat", () => {
   assert.equal(fillBody("Halo\n🔒 Deposit: {deposit}, kembali saat keluar\n📍 {alamat}\n{maps}", { alamat: "Jakarta" }), "Halo\n📍 Jakarta");
