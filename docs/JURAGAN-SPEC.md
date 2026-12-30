@@ -4,7 +4,8 @@ Owner, 30 Dec 2026: a kos and a kontrakan in one account comes with Juragan:
 "two kos 6 kontrakan, or 4 kos 4 kontrakan, any mixture of that (max 8). 1
 account many properties."
 
-Status: plan only, nothing built.
+Status, 30 Dec 2026: step 1 is written and tested (migration 0098), not yet
+installed in the live database. The rest is a plan.
 
 ## Rules
 - One login, up to 8 properties. Any mix of kos and kontrakan; the kind is
@@ -23,23 +24,27 @@ A login belongs to exactly one property (`profiles.property_id`). Everything ask
 they are: only the answer to "which property?" has to change.
 
 ## How
-1. `memberships` (person, property, role, staff role, sees money). Filled from
-   `profiles`, so everyone keeps exactly what they have.
-2. The app sends the chosen property with every request; the database accepts it
-   only when there is an active membership. No choice sent: the first property.
-   Kept per browser, not in the database: a phone and a laptop can each have
-   another property open.
-3. The helpers `is_owner()`, `is_staff()`, `manages()`, `sees_finance()`,
-   `sees_tenants()` read the membership of the chosen property, not `profiles`.
+1. `profiles` stays as it is: a person's first property and their role there.
+   `private.memberships` holds only the extra ones (0098). Nothing is copied, so
+   nothing can get out of step, and with that table empty everything is as before.
+   `private.people` shows both together.
+2. The app sends the chosen property with every request, in the header
+   `x-kozin-kos`. No header: the first property. A property the person doesn't
+   belong to: no access at all, never quietly another one. Kept per browser, so a
+   phone and a laptop can each have another property open.
+3. `private.me()` answers who is asking, where, with which role. The helpers
+   `current_property_id()`, `is_owner()`, `is_staff()`, `manages()`,
+   `sees_finance()` and `sees_tenants()` all read it.
 4. `subscriptions` gets an account that pays; the properties under it follow its plan.
 
 ## What could go wrong
 - **Saving in the wrong property.** Two properties can both have a room 1-2. A tab
   still open on A while the browser moved to B must never save into B: each form
   says which property it was made for, and the database refuses another one.
-- **Deleting one property must not delete the login.** `close_finish()` now
-  removes every login of the property. It has to keep people who are in another
-  one. Must be changed before anyone can add a second property.
+- **Deleting one property must not delete the login.** Done in 0098: the login
+  moves to another property first (`private.move_home`).
+- Files (ID photos, logo, receipts): check on the live Supabase that Storage passes
+  the header on. If not, files of an extra property are refused, not leaked.
 - Emails: one per person, not one per property.
 - A staff member working at two properties: one login, a role per property.
 - The plan ends: the owner picks one property to go on with. The others become

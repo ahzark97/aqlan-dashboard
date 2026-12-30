@@ -1,0 +1,163 @@
+// One login, several properties (0098, docs/JURAGAN-SPEC.md). Run: npm test
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { openDb, as, OWNER, STAFF, STRANGER } from "./db.mjs";
+
+let db, tables;
+before(async () => {
+  db = await openDb();
+  await db.query("update private.signup_hold set hold = false");
+  tables = (await db.query("select c.table_name n from information_schema.columns c join information_schema.tables b using (table_schema, table_name) where column_name = 'property_id' and table_schema = 'public' and b.table_type = 'BASE TABLE' order by 1")).rows.map((r) => r.n);
+});
+after(() => db.close());
+
+const uid = (n) => `00000000-0000-0000-0000-0000000001${String(n).padStart(2, "0")}`;
+// The property the app says it is showing.
+const at = (t, kos) => t.q("select set_config('request.headers', $1, true)", [kos === undefined ? "" : JSON.stringify({ "x-kozin-kos": kos })]);
+const here = (t) => t.one("select current_property_id()");
+// Another property, set up by its own owner, with one room, tenant and rent bill.
+async function property(t, n, category = "kos") {
+  await t.be("admin"); await at(t);
+  await t.q("insert into auth.users (id, email) values ($1, $2)", [uid(n), `p${n}@example.test`]);
+  await t.be(uid(n));
+  const kos = await t.one("select create_kos($1, 'Pemilik Lain', true)", [`Properti ${n}`]);
+  await t.be("admin"); await t.q("update property_settings set business_category = $2 where property_id = $1", [kos, category]); await t.be(uid(n));
+  const room = await t.one("insert into rooms (code, floor) values ('1-2', 1) returning id");
+  const tenant = await t.one("insert into tenants (full_name, whatsapp) values ($1, '6281200000000') returning id", [`Penghuni ${n}`]);
+  await t.q("insert into tenant_documents (tenant_id, doc_type, storage_path, verified_by, verified_at) values ($1, 'ktp_tenant', $2, $3, now())", [tenant, `uji/${n}.jpg`, uid(n)]);
+  await t.q("select start_tenancy($1, $2, 'single', null, (now() at time zone 'Asia/Jakarta')::date, 1000000, null, 0::smallint, 0, false)", [tenant, room]);
+  return { kos, room, tenant };
+}
+const join = async (t, person, kos, o = {}) => {
+  await t.be("admin");
+  const v = { role: "owner", staff_role: "caretaker", sees_finance: false, active: true, ...o };
+  await t.q("insert into private.memberships (person, property_id, role, staff_role, sees_finance, active) values ($1, $2, $3, $4, $5, $6)", [person, kos, v.role, v.staff_role, v.sees_finance, v.active]);
+};
+const rights = (t) => t.q("select is_owner() o, is_staff() s, manages() m, sees_finance() f, sees_tenants() n").then((r) => r[0]);
+const owner = (name, fn) => test(name, () => as(db, OWNER, fn));
+
+owner("tanpa pilihan: properti pertama, seperti biasa; dengan pilihan: properti itu saja", async (t) => {
+  const home = await here(t), b = await property(t, 1);
+  await join(t, OWNER, b.kos);
+  await t.be(OWNER);
+  for (const none of [undefined, ""]) { await at(t, none); assert.equal(await here(t), home); }
+  await at(t, home); assert.equal(await here(t), home);
+  await at(t, b.kos); assert.equal(await here(t), b.kos);
+  assert.deepEqual((await t.q("select full_name from tenants")).map((x) => x.full_name), ["Penghuni 1"]);
+  for (const n of tables.filter((n) => n !== "profiles")) assert.equal(await t.one(`select count(*)::int from ${n} where property_id <> $1`, [b.kos]).catch((e) => { throw new Error(`${n}: ${e.message}`); }), 0, n);
+  assert.equal(await t.one("select my_plan() ->> 'property'"), b.kos);
+});
+
+owner("properti orang lain, yang dihentikan, atau pilihan ngawur: tidak ada apa-apa, bukan properti pertama", async (t) => {
+  const b = await property(t, 1), c = await property(t, 2);
+  await join(t, OWNER, c.kos, { active: false });
+  await t.be(OWNER);
+  for (const wrong of [b.kos, c.kos, "x", "' or true --", uid(99)]) {
+    await at(t, wrong);
+    assert.equal(await here(t), null, wrong);
+    assert.deepEqual(await rights(t), { o: false, s: false, m: false, f: false, n: false });
+    for (const n of ["rooms", "tenants", "invoices", "property_settings"]) assert.equal(await t.one(`select count(*)::int from ${n}`), 0, n);
+    await t.refused("insert into rooms (code, floor) values ('9-9', 9)");
+  }
+});
+
+owner("kamar 1-2 di dua properti: yang satu tidak bisa disentuh dari yang lain", async (t) => {
+  const b = await property(t, 1), c = await property(t, 2);
+  await join(t, OWNER, b.kos); await join(t, OWNER, c.kos);
+  await t.be(OWNER); await at(t, b.kos);
+  await t.q("update rooms set notes = 'diubah dari B' where id = $1", [c.room]);
+  await t.refused("insert into tasks (title, room_id) values ('Lampu', $1)", [c.room], /tidak ditemukan/);
+  await t.refused("select record_payment((select id from invoices where tenancy_id in (select id from tenancies where room_id = $1)), 1000, current_date)", [c.room]);
+  await t.refused("insert into tenants (full_name, whatsapp, property_id) values ('Salah', '6281200000001', $1)", [c.kos]);
+  await at(t, c.kos);
+  assert.equal(await t.one("select notes from rooms"), null);
+  assert.equal(await t.one("select count(*)::int from tasks"), 0);
+});
+
+owner("peran per properti: pemilik di sini, staf di sana", async (t) => {
+  const [a, b, c, d] = [await property(t, 1), await property(t, 2), await property(t, 3), await property(t, 4)];
+  await join(t, OWNER, a.kos, { role: "staff", staff_role: "cleaner" });
+  await join(t, OWNER, b.kos, { role: "staff" });
+  await join(t, OWNER, c.kos, { role: "staff", sees_finance: true });
+  await join(t, OWNER, d.kos, { role: "staff", staff_role: "admin" });
+  await t.be(OWNER);
+  const no = { o: false, s: true, m: false, f: false, n: false };
+  for (const [k, want] of [[a, no], [b, { ...no, n: true }], [c, { ...no, n: true, f: true }], [d, { ...no, n: true, f: true, m: true }]]) { await at(t, k.kos); assert.deepEqual(await rights(t), want); }
+  await at(t, a.kos); assert.equal(await t.one("select count(*)::int from tenants"), 0);
+  await at(t, b.kos); assert.equal(await t.one("select count(*)::int from payments"), 0); await t.refused("select set_staff_role($1, 'admin')", [OWNER], /Tidak diizinkan/);
+  await at(t); assert.equal((await rights(t)).o, true);
+});
+
+owner("8 properti campur kos dan kontrakan, masing-masing sendiri", async (t) => {
+  const home = await here(t), all = [];
+  for (let n = 1; n <= 7; n++) { const p = await property(t, n, n > 1 ? "kontrakan" : "kos"); await join(t, OWNER, p.kos); all.push(p); }
+  await t.be(OWNER);
+  for (const [i, p] of all.entries()) {
+    await at(t, p.kos);
+    assert.deepEqual([await t.one("select count(*)::int from rooms"), await t.one("select full_name from tenants"), await t.one("select my_plan() ->> 'category'")], [1, `Penghuni ${i + 1}`, i ? "kontrakan" : "kos"]);
+  }
+  await at(t); assert.equal(await here(t), home);
+  await t.be("admin"); assert.equal(await t.one("select count(*)::int from private.people where id = $1", [OWNER]), 8);
+});
+
+owner("tim dan batas staf menghitung orang dari properti lain juga", async (t) => {
+  const b = await property(t, 1);
+  await join(t, STAFF, b.kos, { role: "staff" });
+  await t.be(uid(1));
+  assert.deepEqual((await t.q("select name from team_names()")).map((x) => x.name), ["Pemilik Lain", "Staf Uji"]);
+  assert.equal(await t.one("select close_facts() ->> 'staff'"), "1");
+  await t.q("select set_job_people($1, null, null, null)", [STAFF]);
+  await t.refused("select set_job_people(null, $1, null, null)", [STAFF], /pemilik atau admin/);
+  await t.refused("select set_job_people($1, null, null, null)", [OWNER], /tidak ada di tim/);
+  await t.be("admin");
+  for (const n of [2, 3, 4]) await t.q("insert into auth.users (id) values ($1)", [uid(n)]);
+  const home = await t.one("select id from properties where founding");
+  await t.q("update subscriptions set comped = true where property_id = $1", [home]);
+  for (const n of [2, 3, 4]) await t.q("insert into profiles (id, full_name, role, property_id) values ($1, 'Staf', 'staff', $2)", [uid(n), home]);
+  for (const n of [2, 3]) await join(t, uid(n), b.kos, { role: "staff" });
+  await t.refused("insert into private.memberships (person, property_id, role) values ($1, $2, 'staff')", [uid(4), b.kos], /paling banyak 3 staf/);
+  await t.refused("insert into private.memberships (person, property_id, role) values ($1, $2, 'staff')", [STAFF, home], /sudah ada di properti ini/);
+});
+
+owner("satu properti dihapus: login, dan properti lainnya, tetap ada", async (t) => {
+  const b = await property(t, 1), c = await property(t, 2);
+  const [P, Q] = [uid(1), uid(2)];
+  // P owns b (their first) and c, and once worked somewhere else.
+  await join(t, P, c.kos);
+  await join(t, P, await t.one("select id from properties where founding"), { role: "staff", active: false });
+  // Q's first is c; they help at b.
+  await join(t, Q, b.kos, { role: "staff", staff_role: "admin" });
+  await t.q("insert into private.notices (property_id, kind, key) values ($1, 'signup', 'uji') on conflict do nothing", [c.kos]);
+  const notices = await t.one("select count(*)::int from private.notices where kind = 'staff'");
+  await t.q("update private.close_switch set live = true");
+  await t.q("insert into private.closing (property_id, delete_on, reason) values ($1, current_date - 1, 'coba')", [b.kos]);
+  await t.q("create or replace function private.check_alert_secret(p_secret text) returns void language sql as 'select'");
+  assert.equal(await t.one("select close_finish('x', $1)", [b.kos]), true);
+  assert.equal(await t.one("select count(*)::int from properties where id = $1", [b.kos]), 0);
+  assert.equal(await t.one("select count(*)::int from private.memberships where property_id = $1", [b.kos]), 0);
+  assert.equal(await t.one("select count(*)::int from auth.users where id in ($1, $2)", [P, Q]), 2);
+  assert.equal(await t.one("select count(*)::int from private.notices where kind = 'staff'"), notices, "pindah bukan staf baru");
+  await t.be(P); assert.equal(await here(t), c.kos); assert.equal((await rights(t)).o, true);
+  assert.equal(await t.one("select full_name from tenants"), "Penghuni 2");
+  // The last one too: then the login of whoever belongs nowhere else goes, and
+  // someone whose work is still in another kos stays, without access.
+  await t.be("admin");
+  await t.q("insert into private.closing (property_id, delete_on, reason) values ($1, current_date - 1, 'coba')", [c.kos]);
+  assert.equal(await t.one("select close_finish('x', $1)", [c.kos]), true);
+  assert.deepEqual((await t.q("select id from auth.users where id in ($1, $2)", [P, Q])).map((x) => x.id), [P]);
+  await t.be(P); assert.equal(await here(t), null);
+});
+
+owner("daftar properti tidak bisa dibaca atau diisi dari aplikasi, dan login dua langkah tetap berlaku", async (t) => {
+  const b = await property(t, 1);
+  await join(t, OWNER, b.kos);
+  for (const who of [OWNER, STAFF, STRANGER, null]) {
+    await t.be(who);
+    for (const q of ["select * from private.memberships", "select * from private.people", "select * from private.me()", "insert into private.memberships (person, property_id, role) select gen_random_uuid(), gen_random_uuid(), 'owner'"]) await t.refused(q, [], /permission denied/);
+  }
+  await t.be("admin"); await t.q("insert into auth.mfa_factors (user_id, status) values ($1, 'verified')", [OWNER]);
+  await t.be(OWNER); await at(t, b.kos);
+  assert.equal(await here(t), null);
+  await t.q("select set_config('test.aal', 'aal2', true)");
+  assert.equal(await here(t), b.kos);
+});
