@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { INSTALL_SCRIPT } from "@/lib/install";
 
 // Red Hat Text (body) and Red Hat Display (headings, amounts): one family
 // with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover", // the bottom bar keeps clear of the iPhone's home line
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#0b3e42" },
     { media: "(prefers-color-scheme: dark)", color: "#09110f" },
@@ -38,11 +40,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-theme="dark"
       suppressHydrationWarning
     >
+      {/* Installing on a phone (app/manifest.ts). Written out here: Next.js streams
+          its own metadata into <body>, where browsers ignore a manifest. */}
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/app/icon-apple.png" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Kozin" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+      </head>
       <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
         {/* First thing in <body>, not <head>: browser extensions often inject
             their own scripts into <head>, which made React report a hydration
             mismatch here. It still runs before anything is painted. */}
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + INSTALL_SCRIPT }} />
         {children}
       </body>
     </html>

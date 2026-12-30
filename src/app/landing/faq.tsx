@@ -75,8 +75,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     pasang: [
       t("Harus pasang aplikasi?", "Do I need to install an app?"),
       t(
-        "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Aplikasi HP direncanakan, belum ada tanggal.",
-        "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. A phone app is planned, with no date yet.",
+        "Tidak. Buka Kozin di browser HP, tablet, atau komputer, datanya sama di semuanya. Di HP, Kozin juga bisa dipasang ke layar utama lewat Akun saya, tanpa Play Store. Aplikasi di Play Store direncanakan, belum ada tanggal.",
+        "No. Open Kozin in the browser on your phone, tablet or computer, and you see the same data on each. On a phone you can also put Kozin on your home screen from My account, without the Play Store. An app in the Play Store is planned, with no date yet.",
       ),
     ],
     hilang: [

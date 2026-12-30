@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Lightbulb, X } from "lucide-react";
 import { useIsOwner, useT } from "@/components/lang-provider";
 import type { Tip } from "@/lib/tips";
+import { installed } from "@/lib/install";
 
 const WAKE = "kozin:tip";
 // Call after something a tip answers, such as sending a staff invite.
@@ -37,8 +38,8 @@ export function FeatureTip() {
     asked.current = Date.now();
     const on = here.current;
     if (QUIET.some((q) => on.startsWith(q))) return;
-    const found: Tip | null = await fetch("/tip" + (now ? "?now=1" : "")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const place = found && here.current === on && !on.startsWith(found.href.split("?")[0]) ? placeFor(found.menu) : null;
+    const found: Tip | null = await fetch("/tip?" + (now ? "now=1&" : "") + (window.innerWidth < 768 && !installed() ? "phone=1" : "")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const place = found && here.current === on && !on.startsWith(found.href.split(/[?#]/)[0]) ? placeFor(found.menu) : null;
     if (found && place) { shownAt.current = Date.now(); setTip({ tip: found, place, on }); }
   }, []);
   const seen = useCallback((key: string) => { void fetch("/tip", { method: "POST", body: key, keepalive: true }).catch(() => {}); }, []);

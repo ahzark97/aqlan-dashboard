@@ -1,3 +1,4 @@
+import { InstallApp } from "./install-app";
 import { roleName } from "@/lib/staff-roles";
 import { PlanTag } from "@/components/plan-tag";
 import Link from "next/link";
@@ -152,6 +153,7 @@ export default async function AccountPage() {
             </Link>
           </li>
         )}
+        <InstallApp className={row} icon={icon} />
         <li>
           <Link href="/akun/dua-langkah" className={row}>
             <ShieldCheck className={icon} aria-hidden="true" />

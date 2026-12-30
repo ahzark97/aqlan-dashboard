@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const { profile, plan } = await getCurrentUser();
   if (profile?.role !== "owner" || !plan?.can_write || plan.waiting || plan.closing_on) return say(null);
   const { data } = await (await createClient()).rpc("tip_facts");
-  return say(nextTip(data as TipFacts | null, planHas(plan, "pro"), request.nextUrl.searchParams.has("now")));
+  return say(nextTip(data as TipFacts | null, planHas(plan, "pro"), request.nextUrl.searchParams.has("now"), request.nextUrl.searchParams.has("phone")));
 }
 
 export async function POST(request: NextRequest) {

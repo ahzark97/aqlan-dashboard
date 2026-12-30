@@ -39,6 +39,8 @@ export async function updateSession(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
   // Logged-out visitors to the home page get the intro page, at the same URL.
+  // The installed app (?app, app/manifest.ts) goes to the login page.
+  if (!isLoggedIn && path === "/" && request.nextUrl.searchParams.has("app")) return redirectKeepingCookies(request, supabaseResponse, "/login");
   if (!isLoggedIn && path === "/") {
     const url = request.nextUrl.clone();
     url.pathname = "/landing";

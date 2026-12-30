@@ -17,7 +17,7 @@ export type TipFacts = {
   given: boolean; // a task was given to one person (0094)
 };
 export type Tip = { key: string; menu: string; href: string; title: Words; body: Words; go: Words };
-type Rule = Omit<Tip, "href"> & { href: string | ((f: TipFacts) => string); pro?: true; when: (f: TipFacts) => boolean };
+type Rule = Omit<Tip, "href"> & { href: string | ((f: TipFacts) => string); pro?: true; phone?: true; when: (f: TipFacts) => boolean };
 
 const fewTenants = (f: TipFacts) => f.living * 2 <= f.units || f.units === 0;
 export const TIPS: Rule[] = [
@@ -37,6 +37,8 @@ export const TIPS: Rule[] = [
     title: ["Ada yang telat bayar?", "Someone paying late?"], body: ["Kata-kata pengingat WhatsApp bisa Anda ubah sesuai gaya kos Anda.", "You can change the WhatsApp reminder to suit your kos."], go: ["Ubah kata-katanya", "Change the wording"] },
   { key: "late-fee", menu: "/pengaturan", href: "/pengaturan?tab=harga#denda", pro: true, when: (f) => f.late_tenants >= 2 && f.late_fee === false,
     title: ["Sering ada yang telat bayar?", "Rent often paid late?"], body: ["Atur denda sesuai aturan Anda. Kozin yang menghitung, Anda yang memutuskan menagihnya.", "Set a late fee by your own rule. Kozin works it out, you decide whether to charge it."], go: ["Atur denda", "Set a late fee"] },
+  { key: "install", menu: "/akun", href: "/akun#pasang", phone: true, when: (f) => f.living >= 2,
+    title: ["Pasang Kozin di HP", "Install Kozin on your phone"], body: ["Buka dari ikon di layar utama, layar penuh, tanpa Play Store.", "Open it from an icon on your home screen, full screen, without the Play Store."], go: ["Pasang", "Install"] },
   { key: "costs", menu: "/bill", href: "/pengaturan/impor?jenis=biaya", pro: true, when: (f) => f.living > 0 && !f.costs,
     title: ["Biar untung bersihnya terlihat", "See your net profit"], body: ["Laporan butuh biaya listrik, air, dan gaji. Impor catatan lama, atau isi satu-satu di menu ini.", "Reports need your power, water and wages. Import old records, or add them one by one in this menu."], go: ["Impor biaya", "Import costs"] },
   { key: "signature", menu: "/akun", href: "/akun/tanda-tangan", when: (f) => f.paid && !f.signature,
@@ -56,9 +58,9 @@ export const TIPS: Rule[] = [
 ];
 
 // `now`: something just happened that a tip answers (a staff invite was sent),
-// so it doesn't wait for tomorrow.
-export function nextTip(f: TipFacts | null, pro: boolean, now = false): Tip | null {
+// so it doesn't wait for tomorrow. `phone`: in a phone's browser, not installed.
+export function nextTip(f: TipFacts | null, pro: boolean, now = false, phone = false): Tip | null {
   if (!f || (!now && !f.rested)) return null;
-  const r = TIPS.find((x) => (pro || !x.pro) && !f.seen.includes(x.key) && x.when(f));
+  const r = TIPS.find((x) => (pro || !x.pro) && (phone || !x.phone) && !f.seen.includes(x.key) && x.when(f));
   return r ? { key: r.key, menu: r.menu, title: r.title, body: r.body, go: r.go, href: typeof r.href === "string" ? r.href : r.href(f) } : null;
 }

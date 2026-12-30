@@ -28,13 +28,14 @@ test("tiap tips muncul karena ada pemicunya, dan tidak lagi setelah fiturnya dip
   assert.equal(key({ ...busy, wording: true, late_tenants: 2 }), "late-fee"); assert.equal(key({ ...busy, late_tenants: 1 }), null); assert.equal(key({ ...busy, late_tenants: 3, late_fee: true }), null);
   assert.equal(nextTip(f({ ...busy, staff: 2, tasks: undefined, given: undefined, contracts: undefined, new_room: undefined, late_fee: undefined, late_tenants: undefined }), true), null, "sebelum 0093: tips baru diam");
   assert.equal(key({ ...busy, staff: 1, tasks: true, jobs: false }), "who-does-what"); assert.equal(key({ ...busy, staff: 0, tasks: true, jobs: false }), null);
+  assert.equal(nextTip(f(busy), true, false, true)?.key, "install", "di browser HP"); assert.equal(key({ ...busy }), null, "di komputer atau sudah dipasang");
   assert.equal(key({ ...busy, living: 6, day_rent: false }), "day-rent"); assert.equal(key({ ...busy, day_rent: false }), null, "hampir penuh"); assert.equal(key({ ...busy, living: 6, day_rent: undefined }), null);
   assert.equal(key({ ...busy, imported: [] }), null, "sudah hampir penuh: tidak ditawari impor");
 });
 test("semua tips menuju halaman yang ada dan menu yang ada", () => {
   const nav = fs.readFileSync("src/app/(app)/nav.tsx", "utf8");
   for (const t of TIPS) {
-    const page = (typeof t.href === "string" ? t.href : t.href(f({ no_id_room: "x", new_room: "x" }))).split("?")[0].replace("/kamar/x", "/kamar/[code]");
+    const page = (typeof t.href === "string" ? t.href : t.href(f({ no_id_room: "x", new_room: "x" }))).split(/[?#]/)[0].replace("/kamar/x", "/kamar/[code]");
     assert.ok(fs.existsSync(`src/app/(app)${page}/page.tsx`), page);
     assert.ok(t.menu === "/akun" || nav.includes(`href: "${t.menu}"`), t.menu);
     assert.match(t.key, /^[a-z-]{2,30}$/);
