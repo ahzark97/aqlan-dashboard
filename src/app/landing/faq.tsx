@@ -61,8 +61,8 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     banyak: [
       t("Satu akun bisa untuk beberapa properti?", "Can one account run several properties?"),
       t(
-        "Segera, dengan paket Juragan: 2–8 kos atau kontrakan dalam satu akun, ringkasannya di satu layar. Belum ada tanggal. Untuk sekarang, satu akun untuk satu properti, jadi buat akun terpisah untuk masing-masing.",
-        "Soon, with the Juragan plan: 2–8 properties in one account, all on one screen. There's no date yet. For now, one account runs one property, so create a separate account for each.",
+        "Segera, dengan paket Juragan: sampai 8 properti dalam satu akun, campuran kos dan kontrakan berapa pun, ringkasannya di satu layar. Belum ada tanggal. Untuk sekarang, satu akun untuk satu properti, jadi buat akun terpisah untuk masing-masing.",
+        "Soon, with the Juragan plan: up to 8 properties in one account, in any mix of kos and rental houses, all on one screen. There's no date yet. For now, one account runs one property, so create a separate account for each.",
       ),
     ],
     akun: [
@@ -145,15 +145,15 @@ export function Faq({ t, open }: { t: T; open: boolean }) {
     kwitansi: [
       t("Bisa kirim kwitansi resmi?", "Can I send a proper receipt?"),
       t(
-        "Bisa, di semua paket. Kwitansi dan tagihan jadi PDF dengan logo Anda, dan kwitansinya memakai tanda tangan yang Anda pasang di halaman Akun saya. Di HP yang mendukung, PDF-nya langsung dibagikan ke WhatsApp. Di komputer, PDF-nya terunduh dulu, lalu Anda lampirkan di chat.",
-        "Yes, on every plan. Receipts and bills are PDFs with your logo, and receipts carry the signature you add under My account. On a phone that supports it, you share the PDF straight to WhatsApp. On a computer it downloads first, then you attach it in the chat.",
+        "Bisa, di semua paket. Kwitansi dan tagihan jadi PDF dengan logo Anda, dan kwitansinya memakai tanda tangan yang Anda pasang di halaman Akun saya. Tamu sewa harian (mulai paket Pro) juga dapat kwitansi PDF. Di HP yang mendukung, PDF-nya langsung dibagikan ke WhatsApp. Di komputer, PDF-nya terunduh dulu, lalu Anda lampirkan di chat.",
+        "Yes, on every plan. Receipts and bills are PDFs with your logo, and receipts carry the signature you add under My account. Guests who rent by the day (from Pro up) get a PDF receipt too. On a phone that supports it, you share the PDF straight to WhatsApp. On a computer it downloads first, then you attach it in the chat.",
       ),
     ],
     kata: [
       t("Kata-kata pesan WhatsApp bisa diubah?", "Can I change the WhatsApp wording?"),
       t(
-        "Bisa. Ada lebih dari 30 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan mulai paket Pro Anda bisa menyimpan foto kos untuk disalin ke chat. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
-        "Yes. There are more than 30 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and from Pro up you can keep photos of your kos to paste in a chat. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
+        "Bisa. Ada 50 pesan siap kirim untuk calon penyewa dan penghuni, bisa diubah dan ditambah. Nama, harga, dan kamar kosong terisi sendiri, dan mulai paket Pro Anda bisa menyimpan foto kos untuk disalin ke chat. Kata-kata di balik tombol Kozin juga bisa diubah, ada 8 pesan: pengingat tagihan, tagihan tamu, tagihan layanan, peringatan telat, bukti pembayaran, panggil teknisi AC, jadwal perawatan gedung, dan kirim kontrak. Anda melihat contohnya sebelum menyimpan.",
+        "Yes. There are 50 ready-made messages for prospects and tenants, to change or add to. Names, prices and empty rooms fill themselves in, and from Pro up you can keep photos of your kos to paste in a chat. You can also change the 8 messages behind Kozin's own buttons: bill reminder, guest bill, service bill, late warning, payment receipt, AC technician request, building upkeep booking and sending a contract. You see a sample before saving.",
       ),
     ],
     semua: [

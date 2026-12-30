@@ -81,3 +81,8 @@ test("perubahan yang disimpan memakai isian lagi, bukan data satu orang", () => 
   assert.equal(unfill("Hai Kak Rina! Kamar 2-1 di Kos Melati ya.", body, v), "Hai Kak {nama}! Kamar {kamar} di {kos} ya.");
   assert.equal(unfill("Halo Kak, kamar 2-1 siap", body, { kamar: "2-1" }), "Halo Kak {nama}, kamar {kamar} siap");
 });
+
+test("jumlah pesan yang dijanjikan di halaman depan dan teks iklan benar", () => {
+  assert.ok(LIBRARY.length >= 50, "landing: 50 pesan siap kirim");
+  assert.ok(LIBRARY.filter((m) => m.audience === "calon").length >= 20, "teks iklan: 20+ balasan");
+});

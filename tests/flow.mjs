@@ -49,7 +49,7 @@ try {
   // What Midtrans checks on the public site, without logging in.
   const pub = async (p) => { const r = await fetch(APP + p, { redirect: "manual" }); assert.equal(r.status, 200, p); return (await r.text()).replace(/<!--.*?-->/g, ""); };
   const home = await pub("/");
-  for (const w of [/Rp79\.000/, /Rp119\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/, /href="\/kebijakan-editorial"/, /2–8 kos/]) assert.match(home, w);
+  for (const w of [/Rp79\.000/, /Rp119\.000/, /Rupiah \(IDR\)/, /info@kozin\.id/, /\+62 895-2480-7894/, /Ahza Rafie Khalis/, /Kemayoran, Jakarta Pusat/, /href="\/ketentuan#pengaduan"/, /href="\/ketentuan"/, /href="\/pengembalian-dana"/, /href="\/kebijakan-editorial"/, /sampai 8 properti/]) assert.match(home, w);
   assert.match(home, /Bagaimana cara membayar Kozin/);
   assert.match(home, /segera tayang/); // no video yet
   assert.doesNotMatch(home, /<blockquote/); // no testimonials yet: never a made-up one

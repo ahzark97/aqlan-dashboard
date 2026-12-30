@@ -69,7 +69,7 @@ export function AdMaker({ join, start }: { join?: string; start?: Partial<Ad> })
       </div>
       {join && (
         <TakeAlong href={join} action={t("Balas calon lebih cepat", "Reply faster")}>
-          {t("Setelah iklannya tayang, banyak yang bertanya hal yang sama. Di Kozin ada 30+ balasan siap kirim yang sudah terisi harga dan kamar kosong Anda. Gratis sampai 10 kamar.", "Once the advert is up, many people ask the same things. Kozin has 30+ ready replies with your prices and empty rooms filled in. Free for up to 10 rooms.")}
+          {t("Setelah iklannya tayang, banyak yang bertanya hal yang sama. Di Kozin ada 20+ balasan siap kirim yang sudah terisi harga dan kamar kosong Anda. Gratis sampai 10 kamar.", "Once the advert is up, many people ask the same things. Kozin has 20+ ready replies with your prices and empty rooms filled in. Free for up to 10 rooms.")}
         </TakeAlong>
       )}
     </div>
