@@ -2,6 +2,8 @@
    theme. Only the one that is shown is loaded. */
 .poster { background: var(--day) center / 100% 100% no-repeat; }
 .kos { --day: url("/landing/kos-poster-day.webp"); --night: url("/landing/kos-poster-night.webp"); }
+/* phones: a third of the weight, and still two dots per pixel */
+@media (width < 40rem) { .kos { --day: url("/landing/kos-poster-day-s.webp"); --night: url("/landing/kos-poster-night-s.webp"); } }
 .home { --day: url("/landing/home-poster-day.webp"); --night: url("/landing/home-poster-night.webp"); }
 .cat { --day: url("/landing/cat-poster-day.webp"); --night: url("/landing/cat-poster-night.webp"); }
 :global([data-theme="dark"]) .poster { background-image: var(--night); }

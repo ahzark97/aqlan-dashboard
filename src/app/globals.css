@@ -1122,3 +1122,13 @@ html:has(.akun-sky)::-webkit-scrollbar { display: none; }
   .plan-tag-juragan::before { animation: none; opacity: 1; }
   .plan-tag-juragan::after { animation: none; }
 }
+
+/* The installed app's loading screen (lib/launch.ts). Same teal as the phone's
+   own start screen (manifest), so one runs into the other. */
+#launch { display: none; }
+[data-launch] #launch { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; background: #0e4b50; }
+[data-launch="out"] #launch { opacity: 0; transition: opacity 0.24s; }
+#launch svg { width: 7.5rem; height: 7.5rem; }
+#launch i { width: 5.5rem; height: 4px; margin-top: 1.25rem; border-radius: 4px; background: linear-gradient(90deg, transparent, #c8923a, transparent) 0 0 / 200% 100%, rgb(246 240 229 / 0.18); animation: launch-run 1.1s linear infinite; }
+@keyframes launch-run { from { background-position: 200% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { #launch i { animation: none; } }

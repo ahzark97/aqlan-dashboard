@@ -55,9 +55,15 @@ const FACTS = {
   ],
 };
 
+// The still picture of the house is the biggest thing on the first screen. The
+// browser would only find it after the styles, so ask for it at once: the same
+// day or night one that 3d/stage.module.css is going to show.
+const HERO_PICTURE = `(function(){var t=document.documentElement.dataset.theme,l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="/landing/kos-poster-"+(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)?"night":"day")+(matchMedia("(width < 40rem)").matches?"-s":"")+".webp";document.head.appendChild(l)})()`;
+
 export default function LandingPage() {
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: HERO_PICTURE }} />
       <Suspense fallback={<Waiting />}>
         <Landing />
       </Suspense>

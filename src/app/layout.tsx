@@ -4,6 +4,8 @@ import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { INSTALL_SCRIPT } from "@/lib/install";
+import { IPHONES, LAUNCH_SCRIPT, launchPicture } from "@/lib/launch";
+import { LogoMark } from "@/components/logo";
 
 // Red Hat Text (body) and Red Hat Display (headings, amounts): one family
 // with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
@@ -45,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" sizes="180x180" href="/app/icon-apple.png" />
+        {IPHONES.map(launchPicture).map((p) => <link key={p.media} rel="apple-touch-startup-image" {...p} />)}
         <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Kozin" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       </head>
@@ -53,7 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* First thing in <body>, not <head>: browser extensions often inject
             their own scripts into <head>, which made React report a hydration
             mismatch here. It still runs before anything is painted. */}
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + INSTALL_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + INSTALL_SCRIPT + ";" + LAUNCH_SCRIPT }} />
+        <div id="launch" aria-hidden="true"><LogoMark /><i /></div>
         {children}
       </body>
     </html>
