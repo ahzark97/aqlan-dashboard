@@ -5,7 +5,7 @@ import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { INSTALL_SCRIPT } from "@/lib/install";
 import { IPHONES, LAUNCH_SCRIPT, launchPicture } from "@/lib/launch";
-import { LogoMark } from "@/components/logo";
+import { LaunchScreen } from "@/components/launch-screen";
 
 // Red Hat Text (body) and Red Hat Display (headings, amounts): one family
 // with a plain zero, a clear "1" and wide, easy numbers for rupiah amounts.
@@ -25,10 +25,6 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover", // the bottom bar keeps clear of the iPhone's home line
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b3e42" },
-    { media: "(prefers-color-scheme: dark)", color: "#09110f" },
-  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -42,10 +38,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-theme="dark"
       suppressHydrationWarning
     >
-      {/* Installing on a phone (app/manifest.ts). Written out here: Next.js streams
+      {/* Installing on a phone (lib/manifest.ts). Written out here: Next.js streams
           its own metadata into <body>, where browsers ignore a manifest. */}
       <head>
-        <link rel="manifest" href="/manifest.webmanifest" />
+        {/* with its cookies: the colours follow the theme (lib/theme.ts) */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <link rel="apple-touch-icon" sizes="180x180" href="/app/icon-apple.png" />
         {IPHONES.map(launchPicture).map((p) => <link key={p.media} rel="apple-touch-startup-image" {...p} />)}
         <meta name="mobile-web-app-capable" content="yes" />
@@ -58,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             their own scripts into <head>, which made React report a hydration
             mismatch here. It still runs before anything is painted. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + INSTALL_SCRIPT + ";" + LAUNCH_SCRIPT }} />
-        <div id="launch" aria-hidden="true"><LogoMark /><i /></div>
+        <LaunchScreen />
         {children}
       </body>
     </html>

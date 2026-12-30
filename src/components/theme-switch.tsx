@@ -38,6 +38,7 @@ function choose(theme: Theme) {
   }
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
+  window.kozinBars?.(); // the phone's own bars
   window.dispatchEvent(new Event(EVENT));
 }
 

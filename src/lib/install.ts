@@ -1,4 +1,4 @@
-// Installing Kozin on a phone (app/manifest.ts). The browser says once, early,
+// Installing Kozin on a phone (lib/manifest.ts). The browser says once, early,
 // that it can; INSTALL_SCRIPT in the root layout keeps that until it's needed.
 type Asking = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 declare global { interface Window { kozinInstall?: Asking } }

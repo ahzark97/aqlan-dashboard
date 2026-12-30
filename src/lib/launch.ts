@@ -1,4 +1,4 @@
-// The loading screen of the installed app (docs in app/manifest.ts): from the
+// The loading screen of the installed app (lib/manifest.ts): from the
 // tap on its icon until the first page has its content. Never in a browser tab,
 // and never again while the app stays open.
 
@@ -17,4 +17,4 @@ export const launchPicture = ([w, h, d]: [number, number, number]) => ({
 // Runs before anything is painted. It goes once <main> holds a page instead of
 // the grey placeholder (aria-busy), after at least half a second so it doesn't
 // flash by, and after 8 seconds whatever happens.
-export const LAUNCH_SCRIPT = `(function(){try{var h=document.documentElement;if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)||sessionStorage.getItem("kozin-open"))return;sessionStorage.setItem("kozin-open","1");h.dataset.launch="on";var s=Date.now(),i=setInterval(function(){var a=Date.now()-s,m=document.querySelector("main");if(a<8000&&(a<500||!m||!m.textContent.trim()||m.querySelector('[aria-busy="true"]')))return;clearInterval(i);h.dataset.launch="out";setTimeout(function(){delete h.dataset.launch},260)},80)}catch(e){delete document.documentElement.dataset.launch}})()`;
+export const LAUNCH_SCRIPT = `(function(){try{var h=document.documentElement;if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)||sessionStorage.getItem("kozin-open"))return;sessionStorage.setItem("kozin-open","1");h.dataset.launch="on";if(navigator.standalone===true)h.dataset.iphone="";var s=Date.now(),i=setInterval(function(){var a=Date.now()-s,m=document.querySelector("main");if(a<8000&&(a<500||!m||!m.textContent.trim()||m.querySelector('[aria-busy="true"]')))return;clearInterval(i);h.dataset.launch="out";setTimeout(function(){delete h.dataset.launch},560)},80)}catch(e){delete document.documentElement.dataset.launch}})()`;
