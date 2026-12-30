@@ -269,9 +269,17 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
           <Link href="/akun/tanda-tangan" className="key key-plain key-small inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold">{t("Tambah tanda tangan", "Add your signature")}</Link>
         </p>
       )}
-      {[...months].map(([key, list]) => {
+      {[...months].map(([key, list], at) => {
         const kept = list.filter((p) => !p.void);
         const total = kept.reduce((s, p) => s + p.amount, 0);
+        // What the total is made of; only shown when it's more than one thing.
+        const part = (of: (kind: InvoiceRow["kind"]) => boolean) => kept.filter((p) => of(p.payment?.invoice.kind ?? "rent")).reduce((s, p) => s + p.amount, 0);
+        const parts = [
+          [t("Sewa", "Rent"), part((k) => k === "rent")],
+          [t("Deposit", "Deposit"), part((k) => k === "deposit")],
+          [t("Lainnya", "Other"), part((k) => k !== "rent" && k !== "deposit")],
+        ].filter(([, n]) => n) as [string, number][];
+        const cut = stop !== "" && at === months.size - 1; // older payments of this month aren't in the list
         const label = monthName.format(new Date(key + "-01T00:00:00Z"));
         const recap = recapText(
           label,
@@ -289,8 +297,6 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
               <div>
                 <h2 className="text-lg">{monthShown.format(new Date(key + "-01T00:00:00Z"))}</h2>
                 <p className="text-sm text-stone-600">
-                  {t("Masuk", "In")}{" "}
-                  <span className="font-display font-medium tabular-nums text-emerald-800">{rupiah(total)}</span>,{" "}
                   {t(`${kept.length} pembayaran`, `${kept.length} payment${kept.length === 1 ? "" : "s"}`)}
                 </p>
               </div>
@@ -329,6 +335,15 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
                   </span>
                 </li>
               ))}
+              {kept.length > 0 && (
+                <li className="flex items-center justify-between gap-4 bg-stone-50 px-4 py-3 sm:px-5">
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-stone-900">{cut ? t("Total di daftar ini", "Total in this list") : t("Total masuk", "Total in")}</span>
+                    {parts.length > 1 && <span className="block text-sm tabular-nums text-stone-600">{parts.map(([name, n]) => `${name} ${rupiah(n)}`).join(", ")}</span>}
+                  </span>
+                  <span className="shrink-0 font-display text-lg font-semibold tabular-nums text-emerald-800">{rupiah(total)}</span>
+                </li>
+              )}
             </ul>
           </section>
         );
