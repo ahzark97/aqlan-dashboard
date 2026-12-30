@@ -188,7 +188,7 @@ export function BottomBar({ pathname }: { pathname: string | null }) {
             </div>
           </div>
         )}
-        <ul className="flex rounded-3xl bg-chrome px-1 *:min-w-0 *:flex-1 shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
+        <ul className="flex rounded-3xl bg-chrome px-2.5 *:flex-auto shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-snow/10">
           {BAR.map((item) => {
             const active = pathname !== null && isActive(pathname, item.href);
             return (
