@@ -2,3 +2,7 @@
 [functions.doc-purge]
 # No signed-in user calls it: it checks ALERT_SECRET itself.
 verify_jwt = false
+
+[functions.close-account]
+# The same: it checks ALERT_SECRET itself.
+verify_jwt = false
