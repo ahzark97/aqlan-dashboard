@@ -2,6 +2,7 @@ import "server-only";
 import { formatDate, rupiah } from "@/lib/format";
 import { invoiceTitle, type InvoiceRow } from "@/lib/invoices";
 import { billLines, type Line } from "@/lib/bill-lines";
+import { dayFacts, dayLine, type DayPaid } from "@/lib/day-receipt";
 import { methodName } from "@/lib/pay-methods";
 import { terbilang } from "@/lib/terbilang";
 import { GOLD, INK, LINE, MINT, MUTED, RED, Sheet, TEAL, WHITE, embed, newPdf, wrap, type Kit } from "./kit";
@@ -113,6 +114,20 @@ export async function receiptPdf(inv: InvoiceRow, p: Receipt, from: Issuer): Pro
   if (left === 0) stamp(kit, s, "LUNAS", TEAL);
   else stamp(kit, s, `SISA ${rupiah(left)}`, GOLD);
   await sign(kit, s, from, p.paid_on);
+  foot(kit, s);
+  return kit.doc.save();
+}
+
+// Someone who rented an empty room by the day: always paid in full.
+export async function dayReceiptPdf(d: DayPaid, from: Issuer): Promise<Uint8Array> {
+  const kit = await newPdf(`Kwitansi ${receiptNumber(d)}`, from.kos);
+  const { s, y: top } = await head(kit, from, "KWITANSI", receiptNumber(d), 0);
+  let y = facts(kit, s, top, [["Diterima dari", d.guest_name], ...dayFacts(d), ["Tanggal bayar", formatDate(d.paid_on)], ["Cara bayar", methodName(d.method, null, (id) => id)]]);
+  s.rule(M, y - 6, R - M);
+  y = items(kit, s, y + 11, [{ label: dayLine(d), amount: d.amount }]);
+  total(kit, s, y + 4, "Diterima", d.amount);
+  stamp(kit, s, "LUNAS", TEAL);
+  await sign(kit, s, from, d.paid_on);
   foot(kit, s);
   return kit.doc.save();
 }

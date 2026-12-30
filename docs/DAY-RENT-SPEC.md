@@ -26,6 +26,9 @@ its own permits and local tax, and the rules differ by area.
   since 0097, in the evening email under its own heading.
 - The KTP photo sits with the other ID photos, for the owner only, and is
   deleted three months after the last day, when the owner opens the Dashboard.
+- A PDF receipt (30 Dec 2026), for owner and admin: on the room's page while the
+  guest is there, and in Tagihan → Riwayat afterwards. None when the money went
+  back; when it was kept, the receipt says so.
 
 ## Not in this version
 Prices per season or per room, a deposit, paying later, online booking, day

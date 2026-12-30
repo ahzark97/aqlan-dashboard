@@ -742,7 +742,7 @@ async function dailyIn(supabase: Awaited<ReturnType<typeof createClient>>, roomI
     runs, one: rule?.on ? rule.one : null, two: rule?.on ? rule.two : null,
     stays: here.map((g) => {
       const m = paid.get(g.id);
-      return { id: g.id, name: g.guest_name, whatsapp: g.whatsapp, people: g.people, days: g.days, from: g.start_date, until: new Date(Date.parse(g.start_date + "T00:00:00Z") + g.days * 864e5).toISOString().slice(0, 10), amount: m ? Number(m.amount) : null, ktp: signed?.find((x) => x.path === m?.ktp_path)?.signedUrl ?? null };
+      return { id: g.id, name: g.guest_name, whatsapp: g.whatsapp, people: g.people, days: g.days, from: g.start_date, until: new Date(Date.parse(g.start_date + "T00:00:00Z") + g.days * 864e5).toISOString().slice(0, 10), amount: m ? Number(m.amount) : null, receipt: profile?.manages === true, ktp: signed?.find((x) => x.path === m?.ktp_path)?.signedUrl ?? null };
     }),
   };
 }

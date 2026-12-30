@@ -42,7 +42,7 @@ export async function bookDayRent(code: string, _prev: DayState, form: FormData)
     return { error: await friendlyError(error.message, t("Belum tersimpan. Coba lagi.", "Not saved. Try again.")) };
   }
   revalidatePath("/", "layout");
-  return { error: null, ok: t(`${name} tercatat, sudah lunas.`, `${name} is recorded, paid.`) };
+  return { error: null, ok: t(`${name} tercatat, sudah lunas. Kwitansinya bisa langsung dikirim.`, `${name} is recorded, paid. You can send the receipt right away.`) };
 }
 
 export async function cancelDayRent(id: string, keep: boolean): Promise<string | null> {

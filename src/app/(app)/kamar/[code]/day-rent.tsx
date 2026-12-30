@@ -5,15 +5,17 @@ import { CalendarDays, IdCard, Moon, Plus, UserRound } from "lucide-react";
 import { DateInput, Field, FormError, errorFor, inputClass, invalidProps } from "@/components/form-fields";
 import { useLang, useT } from "@/components/lang-provider";
 import { Popup } from "@/components/popup";
+import { SendFile } from "@/components/send-file";
 import { shortDate } from "@/lib/format";
 import { rupiahText } from "@/lib/money-client";
 import { FORM_METHODS, methodName } from "@/lib/pay-methods";
 import { shrinkImage } from "@/lib/shrink-image";
 import { waChat } from "@/lib/wa-link";
+import { dayMessage } from "@/lib/day-receipt";
 import { bookDayRent, cancelDayRent, type DayState } from "./day-rent-actions";
 import { Choice, Stepper } from "./guest-stay";
 
-export type DayStay = { id: string; name: string; whatsapp: string; people: number; from: string; until: string; days: number; amount: number | null; ktp: string | null };
+export type DayStay = { id: string; name: string; whatsapp: string; people: number; from: string; until: string; days: number; amount: number | null; receipt: boolean; ktp: string | null };
 
 // An empty room by the day (docs/DAY-RENT-SPEC.md): who has it, and for owner
 // and admin a form to record a guest who paid.
@@ -26,7 +28,7 @@ export function DayRent({ code, today, one, two, stays, runs }: { code: string; 
   return (
     <section aria-labelledby="harian" className="slab space-y-3 rounded-2xl bg-white p-5">
       <h2 id="harian" className="flex items-center gap-2 text-lg"><CalendarDays className="h-5 w-5 text-emerald-700" aria-hidden="true" />{t("Sewa harian", "By the day")}</h2>
-      {stays.length > 0 && <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">{stays.map((s) => <Row key={s.id} s={s} today={today} runs={runs} />)}</ul>}
+      {stays.length > 0 && <ul className="divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">{stays.map((s) => <Row key={s.id} s={s} code={code} today={today} runs={runs} />)}</ul>}
       {ok && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{ok}</p>}
       {offered && !open && (
         <button type="button" onClick={() => { setOpen(true); setOk(null); }} className="key key-plain key-small inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"><Plus className="h-4 w-4" aria-hidden="true" />{t("Catat tamu harian", "Record a day guest")}</button>
@@ -36,7 +38,7 @@ export function DayRent({ code, today, one, two, stays, runs }: { code: string; 
   );
 }
 
-function Row({ s, today, runs }: { s: DayStay; today: string; runs: boolean }) {
+function Row({ s, code, today, runs }: { s: DayStay; code: string; today: string; runs: boolean }) {
   const t = useT(), lang = useLang();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +53,7 @@ function Row({ s, today, runs }: { s: DayStay; today: string; runs: boolean }) {
         {s.amount !== null && <p className="shrink-0 text-right"><span className="block font-semibold tabular-nums">{rupiahText(s.amount)}</span><span className="text-xs font-semibold text-emerald-700">{t("Lunas", "Paid")}</span></p>}
       </div>
       <div className="flex flex-wrap gap-2">
+        {s.amount !== null && s.receipt && <SendFile href={`/pembayaran/harian/${s.id}/pdf`} label={t("Kwitansi PDF", "Receipt PDF")} {...dayMessage({ ...s, room: code, amount: s.amount })} className={small} />}
         <a href={waChat(s.whatsapp, "")} target="_blank" rel="noopener noreferrer" className={small}>{t("Chat WhatsApp", "WhatsApp chat")}</a>
         {s.ktp && <a href={s.ktp} target="_blank" rel="noopener" className={small}><IdCard className="h-4 w-4" aria-hidden="true" />{t("Foto KTP", "ID photo")}</a>}
         {runs && <button type="button" disabled={busy} onClick={() => setAsking(true)} className={small + "key-danger"}>{busy ? t("Membatalkan…", "Cancelling…") : t("Batalkan", "Cancel stay")}</button>}

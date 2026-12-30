@@ -12,6 +12,7 @@ import { TabBar } from "@/components/tab-bar";
 import { PageHeader } from "@/components/page-header";
 import { CopyButton } from "@/components/copy-button";
 import { SendFile } from "@/components/send-file";
+import { dayMessage } from "@/lib/day-receipt";
 import { hasSignature } from "@/lib/signature";
 import { EmptyState, Panel, RoomBadge, SummaryStrip, buttonQuiet } from "@/components/ledger";
 import { InvoiceRowItem } from "@/components/invoice-row";
@@ -196,7 +197,7 @@ type PaymentRow = {
 };
 
 // A guest who rented a room by the day (0095): paid at once, no bill.
-type DayRow = { id: string; amount: number; paid_on: string; guest_name: string; start_date: string; days: number; cancelled_on: string | null; kept: boolean; room: { code: string } };
+type DayRow = { id: string; amount: number; paid_on: string; guest_name: string; whatsapp: string; start_date: string; days: number; cancelled_on: string | null; kept: boolean; room: { code: string } };
 const HISTORY = 200;
 
 async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
@@ -217,7 +218,7 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
     loadTemplates(supabase),
     hasSignature(supabase),
     // Nothing until 0095 is in the database.
-    supabase.from("day_rents").select("id, amount, paid_on, guest_name, start_date, days, cancelled_on, kept, room:rooms!inner(code)").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(HISTORY),
+    supabase.from("day_rents").select("id, amount, paid_on, guest_name, whatsapp, start_date, days, cancelled_on, kept, room:rooms!inner(code)").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(HISTORY),
   ]);
   const billOf = new Map((bills ?? []).map((b) => [b.id as string, toInvoice(b)]));
   const message = (p: PaymentRow) => {
@@ -234,9 +235,9 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
   // off, day guests stop at the same date, so no month shows half.
   const stop = paid.length === HISTORY ? paid[paid.length - 1].paid_on : "";
   const rows = [
-    ...paid.map((p) => ({ id: p.id, payment: p as PaymentRow | null, void: Boolean(p.voided_at), paid_on: p.paid_on, amount: Number(p.amount), room: p.invoice.tenancy.room.code, name: p.invoice.tenancy.tenant.full_name, href: `/pembayaran/${p.invoice.id}`, title: invoiceTitle(p.invoice, lang), plain: invoiceTitle(p.invoice) })),
+    ...paid.map((p) => ({ id: p.id, payment: p as PaymentRow | null, guest: null as DayRow | null, void: Boolean(p.voided_at), paid_on: p.paid_on, amount: Number(p.amount), room: p.invoice.tenancy.room.code, name: p.invoice.tenancy.tenant.full_name, href: `/pembayaran/${p.invoice.id}`, title: invoiceTitle(p.invoice, lang), plain: invoiceTitle(p.invoice) })),
     ...((daily ?? []) as unknown as DayRow[]).filter((d) => d.paid_on >= stop).map((d) => ({
-      id: d.id, payment: null, void: d.cancelled_on !== null && !d.kept, paid_on: d.paid_on, amount: Number(d.amount), room: d.room.code, name: d.guest_name, href: `/kamar/${d.room.code}`,
+      id: d.id, payment: null, guest: d, void: d.cancelled_on !== null && !d.kept, paid_on: d.paid_on, amount: Number(d.amount), room: d.room.code, name: d.guest_name, href: `/kamar/${d.room.code}`,
       title: t(`Sewa harian, ${d.days} hari`, `By the day, ${d.days} day${d.days === 1 ? "" : "s"}`), plain: `Sewa harian, ${d.days} hari`,
     })),
   ].sort((a, b) => b.paid_on.localeCompare(a.paid_on));
@@ -316,6 +317,11 @@ async function History({ owner, strict }: { owner: boolean; strict: boolean }) {
                   {owner && p.payment && !p.void && (
                     <div className="px-4 pb-3 sm:p-0">
                       <SendFile href={`/pembayaran/${p.payment.invoice.id}/pdf?bayar=${p.id}`} label={t("Kwitansi PDF", "Receipt PDF")} {...message(p.payment)} className={buttonQuiet + " w-full sm:w-auto"} />
+                    </div>
+                  )}
+                  {owner && p.guest && !p.void && (
+                    <div className="px-4 pb-3 sm:p-0">
+                      <SendFile href={`/pembayaran/harian/${p.id}/pdf`} label={t("Kwitansi PDF", "Receipt PDF")} {...dayMessage({ name: p.name, whatsapp: p.guest.whatsapp, room: p.room, from: p.guest.start_date, days: p.guest.days, amount: p.amount })} className={buttonQuiet + " w-full sm:w-auto"} />
                     </div>
                   )}
                   <span className={"hidden w-32 shrink-0 text-right font-display font-medium tabular-nums sm:block " + (p.void ? "text-stone-500 line-through" : "text-stone-900")}>
