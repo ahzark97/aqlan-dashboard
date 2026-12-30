@@ -15,6 +15,7 @@ import { WhatsAppLogo } from "@/components/wa-chat";
 import { normalizeWhatsapp } from "@/lib/phone";
 import type { Lang } from "@/lib/i18n-shared";
 import { BODY_MAX, FILLS, GROUPS, TOP, fillBody, unfill, fillsFor, forGroup, groupOfMessage, usedFills, wifiText, wrongFills, type Audience, type FillKey, type ListedMessage } from "@/lib/wa-library";
+import { tidyNote, tidyTime } from "@/lib/wa-format";
 import { countMessage, resetMessage, saveMessage, starMessage, type MessageState } from "./actions";
 import type { KosPhoto } from "./load-photos";
 import { Photos } from "./photos";
@@ -30,16 +31,16 @@ const ICON: Record<string, LucideIcon> = { top: Star, info: House, tanya: Messag
 
 // What to write under "Keterangan", for the messages where it isn't obvious.
 const HINT: Record<string, [string, string]> = {
-  harga_naik: ["Rp1.600.000", "Rp1,600,000"],
-  tamu_calon: ["sampai jam 22.00, tamu pria di teras", "until 10 pm, men on the terrace"],
+  harga_naik: ["Rp1.600.000", "Rp1.600.000"],
+  tamu_calon: ["sampai jam 22.00, tamu pria di teras", "until 22.00, men on the terrace"],
   parkir: ["motor gratis, mobil belum ada tempat", "motorbikes free, no space for cars"],
   nego: ["potongan kalau bayar 3 bulan sekaligus", "a discount for 3 months at once"],
   foto_ulang: ["foto KTP", "the ID photo"],
   pindahan: ["mobil bisa berhenti di depan gerbang", "a car can stop at the gate"],
-  aturan_baru: ["tamu menginap Rp50.000 per malam", "overnight guests Rp50,000 a night"],
+  aturan_baru: ["tamu menginap Rp50.000 per malam", "overnight guests Rp50.000 a night"],
   keluhan: ["atap rembes", "leaking ceiling"], keluhan_selesai: ["atap yang rembes", "the leaking ceiling"],
   barang_menyusul: ["rak sepatu", "the shoe rack"],
-  kamar_harian: ["Rp200.000 per hari untuk 2 orang", "Rp200,000 a day for 2 people"],
+  kamar_harian: ["Rp200.000 per hari untuk 2 orang", "Rp200.000 a day for 2 people"],
   sehari_hari: ["laundry 2 menit jalan kaki dari kos", "laundry 2 minutes' walk away"],
   token_isi: ["nomor 5 dari kiri", "number 5 from the left"],
 };
@@ -73,7 +74,9 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
   const [group, setGroup] = useState("top");
   const [find, setFind] = useState<string | null>(null); // null: the search field is closed
   const [who, setWho] = useState(tenants.find((x) => x.room === room)?.id ?? "");
-  const [asked, setAsked] = useState<Partial<Record<FillKey, string>>>({});
+  const [typedIn, setAsked] = useState<Partial<Record<FillKey, string>>>({});
+  // Times read 17.00 and amounts 10.000, however they were typed.
+  const asked = { ...typedIn, ...(typedIn.jam ? { jam: tidyTime(typedIn.jam) } : {}), ...(typedIn.catatan ? { catatan: tidyNote(typedIn.catatan) } : {}) };
   const [phone, setPhone] = useState("");
   const [own, setOwn] = useState<{ from: string; text: string } | null>(null); // the text changed by hand, for this one time
   const [editing, setEditing] = useState<"no" | "edit" | "new">("no");
@@ -216,7 +219,7 @@ export function MessageSender({ messages, values, tenants, vacant, room, secrets
             {toFill.map((k) => (
               <div key={k} className={k === "catatan" ? "col-span-2" : ""}>
                 <Field label={label(k)} htmlFor={"wa-" + k}>
-                  <input id={"wa-" + k} value={asked[k] ?? ""} onChange={(e) => setAsked({ ...asked, [k]: e.target.value })} maxLength={120} autoComplete="off"
+                  <input id={"wa-" + k} value={typedIn[k] ?? ""} onChange={(e) => setAsked({ ...typedIn, [k]: e.target.value })} onBlur={() => setAsked(asked)} maxLength={120} autoComplete="off"
                     placeholder={{ nama: "Rina", kamar: "2-1", tanggal: t("Sabtu, 9 Jan", "Saturday, 9 Jan"), jam: "10.00", catatan: HINT[message.key] ? t("mis. ", "e.g. ") + t(...HINT[message.key]) : t("mis. servis AC", "e.g. AC service") }[k as "nama"] ?? ""} className={inputClass} />
                 </Field>
               </div>
